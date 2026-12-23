@@ -4,6 +4,31 @@ import type fr from './interactions.fr';
 const interactions: Traduction<typeof fr> = {
   fermer: 'Close',
   demo: {
+    dialogue: {
+      titre: 'Dialog',
+      exemples: { court: 'Short content', long: 'Long content', titreLong: 'Long title, no subtitle' },
+      court: {
+        declencheur: 'Share',
+        titre: 'Share this tournament',
+        sousTitre: 'Tekken 8 National Open — Stage 3',
+        texte: 'Send the tournament link to your teammates.',
+        lien: 'See the components',
+        bouton: 'Copy the link',
+      },
+      long: {
+        declencheur: 'Read the rules',
+        titre: 'Rules',
+        sousTitre: 'Tekken 8 National Open',
+        paragraphe: 'Every player arrives at the stated time and abides by the referees’ decisions.',
+        lien: 'End of the rules, see the components',
+      },
+      titreLong: {
+        declencheur: 'View the invitation',
+        titre: 'Invitation to the third stage of the Tekken 8 National Open held in Abomey-Calavi',
+        texte: 'Please report to the front desk with an identity document.',
+      },
+      page: 'This paragraph lengthens the page, to check that it stays still behind the open dialog.',
+    },
     onglets: {
       titre: 'Tabs',
       exemples: { liens: 'As links', longs: 'Long labels', panneaux: 'With panels' },

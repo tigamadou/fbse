@@ -26,13 +26,13 @@ autorité). Plan de la mission `fondations`, lot `6-interactions` sur 11.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 5
+Statut : 🟡 en cours · Prochaine tâche : 6
 
 - [x] **Tâche 1** Dictionnaire et onglets-liens · `feature/fondations-6-interactions`
 - [x] **Tâche 2** Onglets-panneaux
 - [x] **Tâche 3** Démonstration, tests navigateur et fiche de `c-tabs`
 - [x] **Tâche 4** `Dialog`
-- [ ] **Tâche 5** Démonstration, tests navigateur et fiche de `c-dialog`
+- [x] **Tâche 5** Démonstration, tests navigateur et fiche de `c-dialog`
 - [ ] **Tâche 6** Vérification du lot
 
 > Reprise : (vide)

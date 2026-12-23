@@ -1,9 +1,10 @@
 import { NextRequest } from 'next/server';
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { config, proxy } from './proxy';
 
 const SITE = 'http://localhost:3400';
-const passer = (chemin: string) => proxy(new NextRequest(`${SITE}${chemin}`));
+const passer = (chemin: string, headers?: Record<string, string>) =>
+  proxy(new NextRequest(`${SITE}${chemin}`, { headers }));
 const reecriture = (chemin: string) => passer(chemin).headers.get('x-middleware-rewrite');
 
 test.each([
@@ -38,6 +39,53 @@ test.each(['/en', '/en/contact', '/en?a=1', '/qr/t/otk3.svg', '/icon.png', '/fon
     expect(reponse.headers.get('location')).toBeNull();
   },
 );
+
+describe('porte des démonstrations', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  const demonstrations = ['', '/en', '/fr'].flatMap((prefixe) =>
+    ['/demo', '/demo/composants', '/demo/composants/c-button'].map((page) => `${prefixe}${page}`),
+  );
+  const entetes: [string, Record<string, string>][] = [
+    ['sans en-tête', {}],
+    ['avec RSC: 1', { RSC: '1' }],
+  ];
+
+  describe.each(entetes)('%s', (_, headers) => {
+    test.each([...demonstrations, '/demo/composants.rsc', '/demo.rsc', '/demo/composants?_rsc=1'])(
+      'répond 404 à %s en production, avant tout rendu',
+      (chemin) => {
+        vi.stubEnv('FBSE_ENV', 'production');
+
+        const reponse = passer(chemin, headers);
+
+        expect(reponse.status).toBe(404);
+        expect(reponse.headers.get('x-middleware-rewrite')).toBeNull();
+        expect(reponse.headers.get('x-middleware-next')).toBeNull();
+      },
+    );
+
+    test.each(demonstrations)('laisse %s ouverte en local', (chemin) => {
+      vi.stubEnv('FBSE_ENV', 'local');
+
+      expect(passer(chemin, headers).status).not.toBe(404);
+    });
+  });
+
+  test('reste fermée sans FBSE_ENV', () => {
+    vi.stubEnv('FBSE_ENV', undefined);
+
+    expect(passer('/demo/composants').status).toBe(404);
+  });
+
+  test.each(['/', '/demonstration', '/en/demos', '/contact/demo'])('ne ferme pas %s', (chemin) => {
+    vi.stubEnv('FBSE_ENV', 'production');
+
+    expect(passer(chemin).status).toBe(200);
+  });
+});
 
 describe('matcher', () => {
   const concerne = (chemin: string) => config.matcher.some((motif) => new RegExp(`^${motif}$`).test(chemin));

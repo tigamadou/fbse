@@ -8,7 +8,10 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-/** Porte unique de toutes les pages `/demo/…` : fermées en production. */
+/**
+ * Seconde barrière des pages `/demo/…`. La porte est dans `src/proxy.ts` : seule, celle-ci donne le statut 404 mais
+ * n'empêche pas la page d'être rendue et envoyée.
+ */
 export default function Layout({ children }: { children: ReactNode }) {
   if (estProduction()) notFound();
   return children;

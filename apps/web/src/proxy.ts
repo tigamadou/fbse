@@ -1,9 +1,14 @@
 import { type NextRequest, NextResponse } from 'next/server';
+import { estProduction } from '@/config/site';
 import { LANGUE_DEFAUT, decomposer } from '@/i18n/langues';
 
 /** Le français n'a pas de préfixe : « /x » est servi par la route « /fr/x », et « /fr/x » redirige vers « /x ». */
 export function proxy(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
+  // Porte des démonstrations, avant tout rendu : un notFound() de mise en page laisse la page partir dans la réponse
+  if (estProduction() && /^\/demo([/.]|$)/.test(decomposer(pathname).chemin)) {
+    return new NextResponse(null, { status: 404 });
+  }
   const url = request.nextUrl.clone();
 
   if (/^\/fr(\/|$)/.test(pathname)) {

@@ -13,4 +13,5 @@
 
 Ajouter une démonstration : créer `app/[langue]/(demo)/demo/composants/c-x/page.tsx` sur le modèle de `c-button`
 (`generateMetadata` avec `indexer: false`, puis `PageDemo` et des `Exemple`). La porte de production est déjà posée par
-`demo/layout.tsx` : les démonstrations n'existent que si `FBSE_ENV=local`.
+`src/proxy.ts`, avant tout rendu : hors `FBSE_ENV=local`, toute adresse `/demo…` répond 404 sans contenu. Le
+`notFound()` de `demo/layout.tsx` n'est qu'une seconde barrière : seul, il laisse la page partir dans la réponse.

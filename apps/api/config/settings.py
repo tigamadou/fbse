@@ -48,6 +48,9 @@ MIDDLEWARE = [
 ROOT_URLCONF = "config.urls"
 APPEND_SLASH = False
 
+# Base des adresses publiques : liens courts imprimés sur les affiches
+SITE_URL = obligatoire("SITE_URL").rstrip("/")
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",

@@ -1,0 +1,72 @@
+@use 'abstracts' as *;
+
+.c-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: sp(3) sp(6);
+
+  &__resume {
+    color: $color-ink-2;
+
+    @include type(label);
+  }
+
+  &__liste {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp(1);
+  }
+
+  // Sous md : les flèches et « Page 4 sur 963 » ; à partir de md : les numéros
+  &__court {
+    padding-inline: sp(2);
+
+    @include type(label);
+
+    @include mq(md) {
+      display: none;
+    }
+  }
+
+  &__numero {
+    display: none;
+
+    @include mq(md) {
+      display: block;
+    }
+  }
+
+  &__case {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: $tap-target;
+    min-height: $tap-target;
+    padding-inline: sp(1);
+    border: 1px solid $color-line;
+    border-radius: $radius-button;
+    font-weight: $weight-medium;
+    text-decoration: none;
+
+    @include type(label);
+
+    &--inactive {
+      color: $color-ink-4;
+    }
+  }
+
+  // Couleurs redites au survol : « a:hover » du socle l'emporterait
+  a.c-pagination__case:hover {
+    background: $color-surface-alt;
+    color: $color-ink;
+  }
+
+  a.c-pagination__case[aria-current='page'] {
+    border-color: $color-ink;
+    background: $color-ink;
+    color: $color-surface;
+  }
+}

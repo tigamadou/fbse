@@ -27,15 +27,15 @@ Plan de la mission `fondations`, lot 3-cartes sur 11.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé · Prochaine tâche : aucune
 
-- [ ] **Tâche 1** Dictionnaire et `c-status` · `feature/fondations-3-cartes`
-- [ ] **Tâche 2** `c-label`
-- [ ] **Tâche 3** `c-card` compacte (joueur, team, tournoi)
-- [ ] **Tâche 4** `c-card` avec photo (tournoi)
-- [ ] **Tâche 5** `c-match-row`
-- [ ] **Tâche 6** `c-podium`
-- [ ] **Tâche 7** Vérification du lot
+- [x] **Tâche 1** Dictionnaire et `c-status` · `feature/fondations-3-cartes`
+- [x] **Tâche 2** `c-label`
+- [x] **Tâche 3** `c-card` compacte (joueur, team, tournoi)
+- [x] **Tâche 4** `c-card` avec photo (tournoi)
+- [x] **Tâche 5** `c-match-row`
+- [x] **Tâche 6** `c-podium`
+- [x] **Tâche 7** Vérification du lot
 
 > Reprise : (vide)
 

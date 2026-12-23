@@ -1,0 +1,153 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { expect, test } from 'vitest';
+import { formaterDate, formaterNombre } from '@/i18n/formats';
+import { Card } from './Card';
+
+const rendre = renderToStaticMarkup;
+const joueur = { type: 'joueur', langue: 'fr', href: '/joueurs/kp', pseudo: 'Kpakpato' } as const;
+const team = { type: 'team', langue: 'fr', href: '/teams/ctn', nom: 'Cotonou Titans', tag: 'CTN' } as const;
+const tournoi = {
+  type: 'tournoi',
+  langue: 'fr',
+  href: '/tournois/coupe',
+  titre: 'Coupe du Bénin',
+  code: 'JDF',
+  statut: 'inscriptions-ouvertes',
+} as const;
+
+test.each([
+  [joueur, 'Kpakpato'],
+  [team, 'Cotonou Titans'],
+  [tournoi, 'Coupe du Bénin'],
+])('chaque type de carte contient un seul lien, qui porte le nom', (carte, nom) => {
+  const html = rendre(<Card {...carte} />);
+
+  expect(html).toContain(`<article class="c-card c-card--${carte.type}">`);
+  expect(html.match(/<a /g)).toHaveLength(1);
+  expect(html).toContain(`<h3 class="c-card__titre"><a class="c-card__lien" href="${carte.href}">${nom}</a>`);
+});
+
+test('le niveau du titre est choisi par la page', () => {
+  expect(rendre(<Card {...joueur} niveau={2} />)).toContain('<h2 class="c-card__titre">');
+});
+
+test.each([
+  [joueur, 'KP'],
+  [team, 'CTN'],
+  [tournoi, 'JDF'],
+])('sans image, affiche initiales, tag ou code', (carte, repli) => {
+  const html = rendre(<Card {...carte} />);
+
+  expect(html).toContain(`<span class="c-card__vignette" aria-hidden="true">${repli}</span>`);
+  expect(html).not.toContain('<img');
+});
+
+test.each([
+  [joueur, 52],
+  [team, 52],
+  [tournoi, 40],
+])("avec image, l'image est décorative et différée", (carte, cote) => {
+  const image = { src: '/a.png', srcSet: '/a.png 1x, /b.png 2x', sizes: '52px' };
+  const html = rendre(<Card {...carte} image={image} />);
+
+  expect(html).toMatch(/<img [^>]*alt=""/);
+  expect(html).toContain('loading="lazy"');
+  expect(html).toContain('decoding="async"');
+  expect(html).toContain('srcSet="/a.png 1x, /b.png 2x"');
+  expect(html).toContain('sizes="52px"');
+  expect(html).toContain(`width="${cote}" height="${cote}"`);
+});
+
+test('écrit les métadonnées du joueur et de la team', () => {
+  const carteJoueur = rendre(
+    <Card {...joueur} departement="Littoral" team="[CTN] Cotonou Titans" jeux={['Jeu A', 'Jeu B']} />,
+  );
+  expect(carteJoueur).toContain('<p class="c-card__ligne">Littoral · [CTN] Cotonou Titans</p>');
+  expect(carteJoueur).toContain('<p class="c-card__ligne c-card__ligne--discrete">Jeu A · Jeu B</p>');
+
+  const carteTeam = rendre(<Card {...team} jeu="Jeu A" ville="Cotonou" joueurs={8} podiums={5} />);
+  expect(carteTeam).toContain('<span class="c-card__tag">[CTN]</span>');
+  expect(carteTeam).toContain('<p class="c-card__ligne">Jeu A · Cotonou</p>');
+  expect(carteTeam).toContain('<p class="c-card__ligne c-card__ligne--discrete">8 joueurs · 5 podiums</p>');
+});
+
+test.each([joueur, team, tournoi])(
+  "n'écrit ni séparateur orphelin ni ligne vide quand les données manquent",
+  (carte) => {
+    const html = rendre(<Card {...carte} />);
+
+    expect(html).not.toContain('·');
+    expect(html).not.toContain('<p');
+  },
+);
+
+test('ne laisse pas de séparateur avec une seule donnée ou une liste vide', () => {
+  const html = rendre(<Card {...joueur} team="Titans" jeux={[]} />);
+
+  expect(html).toContain('<p class="c-card__ligne">Titans</p>');
+  expect(html).not.toContain('·');
+  expect(html).not.toContain('c-card__ligne--discrete');
+});
+
+test('accorde joueur et podium au singulier', () => {
+  expect(rendre(<Card {...team} joueurs={1} podiums={1} />)).toContain('1 joueur · 1 podium<');
+  expect(rendre(<Card {...team} langue="en" joueurs={1} podiums={1} />)).toContain('1 player · 1 podium<');
+  expect(rendre(<Card {...team} langue="en" joueurs={0} />)).toContain('0 players<');
+});
+
+test("écrit le nombre d'inscrits, sans barre", () => {
+  const html = rendre(<Card {...tournoi} inscrits={1096} places={1128} />);
+
+  expect(html).toContain(`${formaterNombre(1096, 'fr')} / ${formaterNombre(1128, 'fr')} inscrits`);
+  expect(html).not.toContain('<progress');
+  expect(rendre(<Card {...tournoi} inscrits={96} />)).toContain('>96 inscrits<');
+  expect(rendre(<Card {...tournoi} inscrits={1} />)).toContain('>1 inscrit<');
+  expect(rendre(<Card {...tournoi} langue="en" inscrits={96} places={128} />)).toContain('96 / 128 registered');
+  expect(rendre(<Card {...tournoi} places={128} />)).not.toContain('128');
+});
+
+test('date le tournoi avec formaterDate dans la langue', () => {
+  const date = new Date('2026-10-24T09:00:00Z');
+
+  expect(rendre(<Card {...tournoi} date={date} lieu="Cotonou" />)).toContain(`${formaterDate(date, 'fr')} · Cotonou`);
+  expect(rendre(<Card {...tournoi} langue="en" date={date} />)).toContain(formaterDate(date, 'en'));
+});
+
+test("l'en-tête du tournoi porte le label dense, s'il existe, et le statut", () => {
+  const html = rendre(<Card {...tournoi} label="officiel" />);
+
+  expect(html).toContain('c-label--officiel c-label--dense');
+  expect(html).toContain('c-status--inscriptions-ouvertes');
+  expect(rendre(<Card {...tournoi} />)).not.toContain('c-label');
+});
+
+const photo = { ...tournoi, avecPhoto: true, image: { src: '/a.png', srcSet: '/a.png 1x' } } as const;
+
+test('la variante photo montre le statut blanc et un seul lien', () => {
+  const html = rendre(<Card {...photo} />);
+
+  expect(html).toContain('<article class="c-card c-card--tournoi c-card--photo">');
+  expect(html.match(/<a /g)).toHaveLength(1);
+  expect(html).toContain('c-status--inscriptions-ouvertes c-status--sur-photo');
+  expect(html).toMatch(/<img [^>]*alt=""/);
+  expect(html).toContain('loading="lazy"');
+  expect(html).toContain('srcSet="/a.png 1x"');
+  expect(html).toContain('c-card__voile');
+});
+
+test('sans image, affiche le code du jeu sur fond neutre', () => {
+  const html = rendre(<Card {...photo} image={undefined} />);
+
+  expect(html).toContain('<span class="c-card__code" aria-hidden="true">JDF</span>');
+  expect(html).not.toContain('<img');
+  expect(html).not.toContain('c-card__voile');
+});
+
+test("la variante photo n'affiche ni label, ni date, ni lieu, ni inscrits", () => {
+  const html = rendre(
+    <Card {...photo} label="officiel" date={new Date('2026-10-24T09:00:00Z')} lieu="Cotonou" inscrits={96} />,
+  );
+
+  expect(html).not.toContain('c-label');
+  expect(html).not.toContain('<p');
+});

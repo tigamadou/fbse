@@ -1,0 +1,42 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import DemoLigneDeMatch, { generateMetadata } from './page';
+
+const params = (langue: string) => Promise.resolve({ langue });
+
+beforeEach(() => {
+  vi.stubEnv('SITE_URL', 'https://fbse.bj');
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+test.each([
+  ['fr', 'Ligne de match', 'En direct', 'Vainqueur : '],
+  ['en', 'Match row', 'Live', 'Winner: '],
+])('montre les états de la ligne en %s', async (langue, titre, exemple, vainqueur) => {
+  const html = renderToStaticMarkup(await DemoLigneDeMatch({ params: params(langue) }));
+
+  expect(html).toContain(`>${titre}</h1>`);
+  expect(html).toContain(`>${exemple}</h2>`);
+  expect(html).toContain(vainqueur);
+  for (const marque of ['c-match-row__direct', '<time', 'is-loser', 'c-match-row__heure"></span>']) {
+    expect(html).toContain(marque);
+  }
+});
+
+test('ses métadonnées sont non indexées et canoniques', async () => {
+  expect(await generateMetadata({ params: params('fr') })).toMatchObject({
+    title: 'Ligne de match',
+    alternates: { canonical: 'https://fbse.bj/demo/composants/c-match-row' },
+    robots: { index: false, follow: false },
+  });
+});
+
+test('une langue inconnue répond 404', async () => {
+  const introuvable = { digest: 'NEXT_HTTP_ERROR_FALLBACK;404' };
+
+  await expect(DemoLigneDeMatch({ params: params('de') })).rejects.toMatchObject(introuvable);
+  await expect(generateMetadata({ params: params('de') })).rejects.toMatchObject(introuvable);
+});

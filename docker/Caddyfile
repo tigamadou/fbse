@@ -31,6 +31,34 @@
 		}
 	}
 
+	# Liens courts : Django décide du statut, Next.js affiche la page
+	@lien {
+		method GET HEAD
+		path_regexp ^/[A-Za-z]/[A-Za-z0-9-]{2,16}(/[A-Za-z]{2})?$
+	}
+	handle @lien {
+		reverse_proxy api:8000 {
+			# Ne réécrit que la copie envoyée à l'API : la requête d'origine reste intacte
+			rewrite /api/v1/liens{http.request.uri.path}/aller
+
+			@introuvable status 404
+			handle_response @introuvable {
+				reverse_proxy web:3000
+			}
+
+			@supprime status 410
+			handle_response @supprime {
+				rewrite * /lien-supprime
+				reverse_proxy web:3000 {
+					@page status 200
+					handle_response @page {
+						copy_response 410
+					}
+				}
+			}
+		}
+	}
+
 	handle {
 		reverse_proxy web:3000
 	}

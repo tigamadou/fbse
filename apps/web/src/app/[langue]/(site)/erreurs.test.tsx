@@ -3,8 +3,8 @@ import { cleanup, fireEvent, render } from '@testing-library/react';
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { proxy } from '@/proxy';
-import Erreur from '../error';
-import Introuvable from '../not-found';
+import Erreur from './error';
+import Introuvable from './not-found';
 
 const next = vi.hoisted(() => ({ chemin: '/', refresh: vi.fn() }));
 

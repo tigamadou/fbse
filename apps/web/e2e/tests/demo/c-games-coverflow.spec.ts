@@ -45,6 +45,28 @@ async function ouvrir(page: Page) {
   return jeux;
 }
 
+/** Bords du texte d'un nom qui dépassent de son panneau, donc rognés. */
+const depassements = (nom: Locator) =>
+  nom.evaluate((e) => {
+    const panneau = e.closest('.c-games-coverflow__panneau')!.getBoundingClientRect();
+    // Les rectangles du texte lui-même : un mot insécable sort de sa boîte sans l'élargir
+    const texte = document.createRange();
+    texte.selectNodeContents(e);
+    return Array.from(texte.getClientRects()).flatMap((ligne) =>
+      (
+        [
+          ['gauche', panneau.left - ligne.left],
+          ['droite', ligne.right - panneau.right],
+          ['haut', panneau.top - ligne.top],
+          ['bas', ligne.bottom - panneau.bottom],
+        ] as const
+      )
+        // Un demi-pixel d'arrondi
+        .filter(([, depasse]) => depasse > 0.5)
+        .map(([bord, depasse]) => `${bord} : ${Math.round(depasse)} px`),
+    );
+  });
+
 /** Sort la souris et le focus de la section. */
 async function sortir(page: Page): Promise<void> {
   // La section va d'un bord à l'autre : le coin de l'écran n'est hors d'elle qu'en haut de la page
@@ -404,4 +426,47 @@ test('un ou deux jeux restent côte à côte sans déborder', async ({ page }, i
     await expect(section.getByRole('button')).toHaveCount(0);
   }
   await capturer(exemple(page, 'Deux jeux'), `c-games-coverflow-deux-${info.project.name}`);
+});
+
+for (const { langue, prefixe, exempleLongs, afficher } of [
+  { langue: 'fr', prefixe: '', exempleLongs: 'Noms longs', afficher: 'Afficher' },
+  { langue: 'en', prefixe: '/en', exempleLongs: 'Long names', afficher: 'Show' },
+]) {
+  test(`un nom long tient entièrement dans le panneau actif (${langue})`, async ({ page }) => {
+    await page.clock.install({ time: 0 });
+    await page.clock.pauseAt(1000);
+    await page.goto(`${prefixe}${ADRESSE}`);
+    const { section, actif, nom } = elements(exemple(page, exempleLongs));
+    await enMarche(section, true);
+    await page.evaluate(() => document.fonts.ready);
+
+    for (const jeu of [
+      'Jeu Alpha des Championnats Nationaux par Équipes',
+      'Jeu Interdisciplinaritecompetitive',
+      'Jeu Charlie : la Grande Ligue des Associations',
+    ]) {
+      await section.getByRole('button', { name: `${afficher} ${jeu}`, exact: true }).click();
+      await expect(nom).toHaveText(jeu);
+      await stabiliser(section);
+
+      await expect(actif).toHaveCount(1);
+      expect(await depassements(nom), jeu).toEqual([]);
+    }
+  });
+}
+
+test('un clic sur un panneau latéral met son jeu au centre', async ({ page }) => {
+  const { section, actif, nom, panneaux } = await ouvrir(page);
+  await actif.scrollIntoViewIfNeeded();
+
+  // Le voisin de droite, puis celui de gauche : le jeu qu'on vient de quitter
+  for (const [rang, jeu] of [
+    [1, 'Jeu Bravo'],
+    [0, 'Jeu Alpha'],
+  ] as const) {
+    await stabiliser(section);
+    // Un vrai clic : il échoue si le bouton est recouvert ou hors de la scène
+    await panneaux.nth(rang).locator('.c-games-coverflow__choisir').click();
+    await expect(nom).toHaveText(jeu);
+  }
 });

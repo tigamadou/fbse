@@ -1,10 +1,20 @@
-import { existsSync } from 'node:fs';
-import path from 'node:path';
-import { expect, test } from 'vitest';
+import { afterEach, expect, test } from 'vitest';
+import { PAGES } from '@/config/navigation';
 import { adresseArticle } from './lien-article';
 
-test('ne rend une adresse que si la fiche existe', () => {
-  const fiche = path.join(import.meta.dirname, '[slug]/page.tsx');
+afterEach(() => {
+  PAGES.actualites.disponible = true;
+});
 
-  expect(adresseArticle('fr', 'x') !== undefined).toBe(existsSync(fiche));
+test.each([
+  ['fr', '/actualites/x'],
+  ['en', '/en/actualites/x'],
+] as const)('adresse de la fiche (%s)', (langue, adresse) => {
+  expect(adresseArticle(langue, 'x')).toBe(adresse);
+});
+
+test('aucune adresse si les actualités ne sont pas disponibles', () => {
+  PAGES.actualites.disponible = false;
+
+  expect(adresseArticle('fr', 'x')).toBeUndefined();
 });

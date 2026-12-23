@@ -1,19 +1,302 @@
 @use 'abstracts' as *;
 
+// Sous « nav » : une colonne flex. Une grille bornerait la barre collante à sa seule cellule
+.p-article {
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+
+  > * {
+    min-width: 0;
+  }
+
+  > .c-breadcrumb {
+    display: none;
+
+    @include mq(md) {
+      display: block;
+      padding: sp(5) $gutter-desktop 0;
+    }
+  }
+
+  @include mq(nav) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, rem($reading-width)) minmax(0, 1fr);
+    column-gap: sp(10);
+
+    > * {
+      grid-column: 1 / -1;
+    }
+
+    // Lignes explicites : le corps et le partage se partagent la septième
+    > .c-breadcrumb {
+      grid-row: 1;
+    }
+
+    > .p-article__categorie {
+      grid-row: 2;
+    }
+
+    > .p-article__titre-bloc {
+      grid-row: 3;
+    }
+
+    > .p-article__chapo {
+      grid-row: 4;
+    }
+
+    > .p-article__signature {
+      grid-row: 5;
+    }
+
+    > .p-article__figure {
+      grid-row: 6;
+    }
+
+    > .p-article__lies {
+      grid-row: 8;
+    }
+  }
+}
+
+.p-article__categorie,
+.p-article__titre-bloc,
+.p-article__chapo,
+.p-article__signature {
+  width: 100%;
+  max-width: calc(#{rem($article-header-width)} + #{2 * $gutter-mobile});
+  margin-inline: auto;
+  padding-inline: $gutter-mobile;
+
+  @include mq(md) {
+    max-width: calc(#{rem($article-header-width)} + #{2 * $gutter-desktop});
+    padding-inline: $gutter-desktop;
+  }
+}
+
+// Sous « md », l'ordre de 30b ; rien de focalisable n'est déplacé
+.p-article__categorie {
+  order: 1;
+  padding-top: sp(5);
+
+  @include mq(md) {
+    order: 0;
+    padding-top: sp(10);
+  }
+}
+
+.p-article__puce {
+  display: inline-block;
+  padding: sp(1) sp(2);
+  border: 1px solid $color-line;
+  border-radius: $radius-chip;
+  font-weight: $weight-medium;
+
+  @include type(meta);
+}
+
+.p-article__titre-bloc {
+  order: 2;
+  margin-top: sp(3);
+
+  @include mq(md) {
+    order: 0;
+    margin-top: sp(4);
+  }
+}
+
+.p-article__titre {
+  @include display-title(h1);
+}
+
+.p-article__chapo {
+  order: 5;
+  margin-top: sp(5);
+  color: $color-ink-2;
+
+  @include type(chapo);
+
+  @include mq(md) {
+    order: 0;
+    margin-top: sp(4);
+  }
+}
+
+.p-article__signature {
+  order: 3;
+  display: flex;
+  align-items: center;
+  gap: sp(3);
+  margin-top: sp(3);
+  padding-bottom: sp(4);
+  color: $color-ink-2;
+
+  @include type(label);
+
+  @include mq(md) {
+    order: 0;
+    margin-top: sp(5);
+    padding-bottom: sp(8);
+  }
+}
+
+.p-article__auteur {
+  color: $color-ink;
+  font-weight: $weight-medium;
+}
+
+.p-article__avatar,
+.p-article__auteur,
+.p-article__separateur,
+.p-article__lecture {
+  display: none;
+
+  @include mq(md) {
+    display: inline;
+  }
+}
+
+.p-article__avatar {
+  @include mq(md) {
+    display: block;
+    flex: none;
+    width: $avatar-sm;
+    height: $avatar-sm;
+    border-radius: $radius-pill;
+    background: $color-surface-neutral;
+  }
+}
+
+.p-article__court {
+  @include mq(md) {
+    display: none;
+  }
+}
+
+// Pleine largeur sous « md »
+.p-article__figure {
+  order: 4;
+  display: flex;
+  flex-direction: column;
+  gap: sp(2);
+  width: 100%;
+
+  @include mq(md) {
+    order: 0;
+    max-width: calc(#{rem($article-figure-width)} + #{2 * $gutter-desktop});
+    margin-inline: auto;
+    padding-inline: $gutter-desktop;
+  }
+
+  .c-photo {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+
+    @include mq(md) {
+      aspect-ratio: 21 / 9;
+      border-radius: $radius-media;
+    }
+  }
+
+  figcaption {
+    padding-inline: $gutter-mobile;
+    color: $color-ink-2;
+
+    @include type(label);
+
+    @include mq(md) {
+      padding-inline: 0;
+    }
+  }
+}
+
+.p-article__corps {
+  order: 6;
+  display: flex;
+  flex-direction: column;
+  gap: sp(8);
+  width: 100%;
+  max-width: calc(#{rem($reading-width)} + #{2 * $gutter-mobile});
+  margin-inline: auto;
+  padding: sp(5) $gutter-mobile 0;
+
+  @include mq(md) {
+    order: 0;
+    max-width: calc(#{rem($reading-width)} + #{2 * $gutter-desktop});
+    padding: sp(12) $gutter-desktop 0;
+  }
+
+  // Même ligne que la colonne de partage, sinon elle ne colle pas pendant la lecture
+  @include mq(nav) {
+    max-width: none;
+    padding-inline: 0;
+
+    .p-article > & {
+      grid-area: 7 / 2;
+    }
+  }
+}
+
+.p-article__lies {
+  order: 8;
+  padding-block: sp(10) sp(12);
+
+  @include container;
+
+  @include mq(md) {
+    order: 0;
+    padding-block: sp(18) sp(16);
+  }
+}
+
+.p-article__lies-titre {
+  margin-bottom: sp(5);
+
+  @include display-title(h3);
+}
+
+.p-article__lies-grille[role='list'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: sp(6);
+
+  @include mq(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.p-article--panne {
+  padding-block: sp(8) sp(12);
+}
+
 // Sous « nav » : barre en bas de l'écran, tant que l'article est visible
 .p-article__partage {
+  order: 7;
   position: sticky;
   bottom: 0;
   z-index: 1;
+  margin-top: sp(6);
   padding: sp(3) sp(5);
   border-top: 1px solid $color-line;
   background: $color-surface;
 
+  @include mq(md) {
+    order: 0;
+    padding-inline: $gutter-desktop;
+  }
+
   @include mq(nav) {
     position: static;
-    padding: 0;
+    margin-top: 0;
+    padding: sp(12) 0 0;
     border-top: 0;
     background: none;
+
+    .p-article > & {
+      grid-area: 7 / 1;
+      justify-self: end;
+    }
   }
 }
 

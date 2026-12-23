@@ -5,18 +5,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { Liste } from '@/api/actualites';
 import type { ArticleResume } from '@/api/contenus';
 import type { Parametres } from '@/composants/FilterChips/adresse';
-import { adresseArticle } from './lien-article';
 import Actualites, { generateMetadata } from './page';
-
-// La fiche d'article n'existe pas encore : une adresse est forcée pour éprouver la forme avec lien
-const fiche = vi.hoisted(() => ({ forcee: false }));
-vi.mock('./lien-article', async (importOriginal) => {
-  const original = await importOriginal<typeof import('./lien-article')>();
-  return {
-    adresseArticle: (langue: 'fr' | 'en', slug: string) =>
-      fiche.forcee ? `/fiche/${slug}` : original.adresseArticle(langue, slug),
-  };
-});
 
 let serveur: Server;
 let demandes: URL[];
@@ -50,7 +39,6 @@ const servir = (liste: Partial<Liste> = {}) => {
 
 beforeEach(async () => {
   demandes = [];
-  fiche.forcee = false;
   servir();
   serveur = createServer((requete, sortie) => {
     demandes.push(new URL(requete.url!, 'http://api'));
@@ -125,17 +113,9 @@ test('une grande image sans photo garde sa place, sans balise img', async () => 
   expect(html).not.toContain('<img');
 });
 
-test('sans fiche, la grande image n’est pas un lien et n’invite pas à lire', async () => {
+test('toute la grande image est un seul lien vers la fiche, qui invite à lire', async () => {
   const html = await rendre();
-
-  expect(html).toContain(`<div ${VEDETTE_CLASSE}>`);
-  expect(html).not.toContain('Lire l’article');
-});
-
-test('avec une fiche, toute la grande image est un seul lien', async () => {
-  fiche.forcee = true;
-  const html = await rendre();
-  const bloc = /<a class="p-actualites__vedette" href="\/fiche\/vedette">(.*?)<\/a>/.exec(html)![1]!;
+  const bloc = /<a class="p-actualites__vedette" href="\/actualites\/vedette">(.*?)<\/a>/.exec(html)![1]!;
 
   expect(bloc).toContain('Titre vedette');
   expect(bloc).toContain('Lire l’article');
@@ -146,15 +126,16 @@ test('les six articles sont là, une fois chacun, en variante ligne et au niveau
   const html = await rendre();
 
   expect(html.match(/c-news-card--ligne/g)).toHaveLength(6);
-  for (const { titre } of SIX) expect(html.split(`>${titre}</h2>`)).toHaveLength(2);
+  for (const { titre } of SIX) expect(html.split(`>${titre}</a></h2>`)).toHaveLength(2);
 });
 
-test('les liens des cartes sont ceux d’adresseArticle', async () => {
-  const attendus = SIX.map(({ slug }) => adresseArticle('fr', slug)).filter(Boolean);
-  expect(hrefs(await rendre(), 'c-news-card__lien')).toEqual(attendus);
-
-  fiche.forcee = true;
-  expect(hrefs(await rendre(), 'c-news-card__lien')).toEqual(SIX.map(({ slug }) => `/fiche/${slug}`));
+test.each([
+  ['fr', ''],
+  ['en', '/en'],
+])('les cartes de la liste mènent à la fiche (%s)', async (langue, prefixe) => {
+  expect(hrefs(await rendre({}, langue), 'c-news-card__lien')).toEqual(
+    SIX.map(({ slug }) => `${prefixe}/actualites/${slug}`),
+  );
 });
 
 test('les filtres, dans l’ordre ; un filtre garde q et retire page', async () => {
@@ -245,8 +226,8 @@ test('un article non traduit porte lang="fr" sous /en, grande image comprise', a
 
   expect(html).toContain('<h2 class="p-actualites__vedette-titre" lang="fr">');
   expect(html).toContain('<p class="p-actualites__vedette-chapo" lang="fr">');
-  expect(html).toContain('<h2 class="c-news-card__titre">Titre traduit</h2>');
-  expect(html).toContain('<h2 class="c-news-card__titre" lang="fr">Titre brut</h2>');
+  expect(html).toMatch(/<h2 class="c-news-card__titre"><a [^>]*>Titre traduit<\/a><\/h2>/);
+  expect(html).toMatch(/<h2 class="c-news-card__titre" lang="fr"><a [^>]*>Titre brut<\/a><\/h2>/);
 });
 
 test('un article dans la langue de la page n’ajoute aucun lang', async () => {

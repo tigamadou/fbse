@@ -1,6 +1,7 @@
 from typing import Any
 
 import pytest
+from pytest_django import DjangoAssertNumQueries
 
 from apps.actualites.blocs import ArticleRefuse, BlocRefuse, est_lien_autorise, textes, valider_blocs
 from apps.actualites.tests.fabriques import creer_image, paragraphe
@@ -60,6 +61,13 @@ def test_accepte_les_six_types() -> None:
     corps = corps_complet()
 
     assert valider_blocs(corps, "fr") == corps
+
+
+def test_une_seule_requete_pour_les_images_du_corps(django_assert_num_queries: DjangoAssertNumQueries) -> None:
+    corps = [image(image=creer_image().pk) for _ in range(3)]
+
+    with django_assert_num_queries(1):
+        assert valider_blocs(corps, "fr") == corps
 
 
 def test_retire_les_styles_faux_de_la_copie() -> None:

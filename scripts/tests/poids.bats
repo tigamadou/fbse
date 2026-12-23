@@ -205,6 +205,7 @@ case "$*" in
   *poids-mesure.mjs*) echo '{"pages": []}' ;;
   *poids-mesure.test.mjs*) exit "${FAUX_TESTS:-0}" ;;
   *poids-verdict.py*) exit "${FAUX_VERDICT:-0}" ;;
+  *poids-production.py*--api-arretee) exit "${FAUX_PANNE:-0}" ;;
   *poids-production.py*) exit "${FAUX_PRODUCTION:-0}" ;;
 esac
 FAUX
@@ -304,18 +305,54 @@ dernier_appel() { [[ "$(tail -n 1 "$APPELS")" == "$1"* ]] || { echo "dernier app
   appel "poids-verdict.py scripts/tests/poids-plafonds-nuls.json"
 }
 
+@test "les 503 sont contrôlés sur le même site, une fois l'API arrêtée" {
+  faux_docker
+  run "$SCRIPTS/poids.sh"
+  [ "$status" -eq 0 ]
+  appel "docker stop fbse-poids-principal-api"
+  appel "poids-production.py http://127.0.0.1:3001 --api-arretee"
+  [ "$(rang 'poids-mesure.mjs http')" -lt "$(rang 'stop fbse-poids-principal-api')" ]
+  [ "$(rang 'poids-production.py')" -lt "$(rang 'stop fbse-poids-principal-api')" ]
+  [ "$(rang 'stop fbse-poids-principal-api')" -lt "$(rang '--api-arretee')" ]
+}
+
+@test "un écart API arrêtée fait échouer" {
+  faux_docker
+  FAUX_PANNE=1 run "$SCRIPTS/poids.sh"
+  [ "$status" -eq 1 ]
+  dernier_appel "docker network rm"
+}
+
+@test "un écart avant l'arrêt n'empêche pas le contrôle des 503, et fait échouer" {
+  faux_docker
+  FAUX_PRODUCTION=1 run "$SCRIPTS/poids.sh"
+  [ "$status" -eq 1 ]
+  appel "--api-arretee"
+}
+
 # --- contrôles du site démarré en production, sur un faux site ---
 
 teardown() {
   [ -z "${SITE_PID:-}" ] || kill "$SITE_PID" 2>/dev/null || true
 }
 
-production() { # [défaut du faux site…]
-  local port="$BATS_TEST_TMPDIR/port"
+production() { # [défaut du faux site…] ; « api-arretee » contrôle le site dans cet état
+  local port="$BATS_TEST_TMPDIR/port" option=()
+  [[ " $* " != *" api-arretee "* ]] || option=(--api-arretee)
   python3 "$BATS_TEST_DIRNAME/poids-faux-site.py" "$port" "$@" 3>&- &
   SITE_PID=$!
   timeout 10 sh -c "until [ -s '$port' ]; do sleep 0.05; done"
-  run python3 "$SCRIPTS/poids-production.py" "http://127.0.0.1:$(cat "$port")"
+  run python3 "$SCRIPTS/poids-production.py" "http://127.0.0.1:$(cat "$port")" ${option[@]+"${option[@]}"}
+}
+relancer() { # [défaut…] : un autre faux site dans le même test
+  kill "$SITE_PID"
+  rm "$BATS_TEST_TMPDIR/port"
+  production "$@"
+}
+refuse() { # <chemin>… : en échec, chacun nommé
+  [ "$status" -eq 1 ] || { echo "accepté ; reçu : $output"; return 1; }
+  local chemin
+  for chemin in "$@"; do message "ÉCHEC $chemin :" || return 1; done
 }
 
 @test "un site fermé comme attendu passe" {
@@ -376,6 +413,69 @@ production() { # [défaut du faux site…]
     kill "$SITE_PID"
     rm "$BATS_TEST_TMPDIR/port"
   done
+}
+
+RETIRE=/actualites/ancien-appel-aux-benevoles
+ARTICLE=/actualites/la-selection-tekken-devoilee-pour-les-championnats-dafrique
+
+@test "les fiches absentes et retirées sont contrôlées dans les deux langues" {
+  production
+  [ "$status" -eq 0 ]
+  message "OK /actualites/article-inconnu : 404"
+  message "OK /en/actualites/article-inconnu : 404"
+  message "OK $RETIRE : 410"
+  message "OK /en$RETIRE : 410"
+  pas_de_message "503"
+}
+
+@test "un article inconnu qui ne répond pas 404 échoue" {
+  production article-inconnu-present
+  refuse /actualites/article-inconnu /en/actualites/article-inconnu
+  message "404 attendu"
+  pas_de_message "ÉCHEC /inconnu"
+  pas_de_message "ÉCHEC $RETIRE"
+}
+
+@test "un article retiré qui répond 404 au lieu de 410 échoue" {
+  production retire-oublie
+  refuse "$RETIRE" "/en$RETIRE"
+  message "410 attendu"
+  message "h1 « This content no longer exists » absent"
+  pas_de_message "ÉCHEC /actualites/article-inconnu"
+}
+
+@test "API arrêtée : la liste et la fiche répondent 503, et l'accueil 200" {
+  production api-arretee
+  [ "$status" -eq 0 ]
+  message "OK / : 200"
+  for chemin in /actualites /en/actualites "$ARTICLE" "/en$ARTICLE"; do message "OK $chemin : 503"; done
+  pas_de_message "410"
+}
+
+@test "API arrêtée : une liste ou une fiche qui ne répond pas 503 échoue" {
+  production api-arretee panne-ignoree
+  refuse /actualites /en/actualites "$ARTICLE" "/en$ARTICLE"
+  message "503 attendu"
+}
+
+@test "API arrêtée : un accueil en panne échoue" {
+  production api-arretee accueil
+  refuse /
+}
+
+@test "une fiche 410 ou 503 sans la langue, le titre, l'en-tête, le pied ou le rendu serveur échoue" {
+  production
+  for defaut in langue titre sans-entete sans-pied vide-rendue-par-le-navigateur; do
+    relancer "$defaut"
+    refuse "/en$RETIRE" || { echo "accepté (410) : $defaut"; return 1; }
+    relancer api-arretee "$defaut"
+    refuse /en/actualites "/en$ARTICLE" || { echo "accepté (503) : $defaut"; return 1; }
+  done
+}
+
+@test "un argument inconnu est refusé" {
+  run python3 "$SCRIPTS/poids-production.py" http://127.0.0.1:1 --autre
+  [ "$status" -eq 2 ]
 }
 
 @test "un site injoignable échoue" {

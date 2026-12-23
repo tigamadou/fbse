@@ -28,7 +28,7 @@ Plan de la mission `fondations`, lot 5 sur 11.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 7
+Statut : ✅ terminé
 
 - [x] **Tâche 1** Dictionnaire et état de formulaire · `feature/fondations-5-formulaires`
 - [x] **Tâche 2** `Field` : saisies d'une ligne, aide, erreur
@@ -36,7 +36,7 @@ Statut : 🟡 en cours · Prochaine tâche : 7
 - [x] **Tâche 4** `Form` : résumé, focus, saisie conservée, succès
 - [x] **Tâche 5** Démonstration `c-field` et fiche
 - [x] **Tâche 6** Démonstration `c-form` avec action serveur et fiche
-- [ ] **Tâche 7** Vérification du lot
+- [x] **Tâche 7** Vérification du lot
 
 > Reprise : (vide)
 
@@ -347,12 +347,12 @@ export function FormulaireDemo(p: { langue: Langue; textes: TextesDemo }): React
 
 **Fichiers :** aucun nouveau (corrections éventuelles dans les fichiers du lot).
 
-- [ ] `make lint` et `make typecheck` verts.
-- [ ] `make test-cible T="apps/web/src/composants/Field apps/web/src/composants/Form apps/web/src/app/[langue]/(demo)/demo/composants/c-field apps/web/src/app/[langue]/(demo)/demo/composants/c-form"`.
-- [ ] `make coverage-diff BASE=feature/fondations` : 100 % du code modifié (ne pas lancer en même temps que `test-cible`).
-- [ ] `make check-generated` et `make migrations-check` : sans objet (aucune API ni modèle touché).
-- [ ] `make e2e ARGS="tests/demo/c-field.spec.ts tests/demo/c-form.spec.ts"`, avec le jeton e2e du superviseur.
-- [ ] Une clé retirée de `formulaires.en.ts` fait échouer `make typecheck` (essai local, puis rétablir).
-- [ ] Périmètre : `make devteam-perimetre LOT=5-formulaires PLAN=docs/superpowers/plans/fondations/5-formulaires.md BASE=origin/feature/fondations` ;
+- [x] `make lint` et `make typecheck` verts.
+- [x] `make test-cible T="apps/web/src/composants/Field apps/web/src/composants/Form apps/web/src/app/[langue]/(demo)/demo/composants/c-field apps/web/src/app/[langue]/(demo)/demo/composants/c-form"`.
+- [x] `make coverage-diff BASE=feature/fondations` : 100 % du code modifié (ne pas lancer en même temps que `test-cible`).
+- [x] `make check-generated` et `make migrations-check` : sans objet (aucune API ni modèle touché).
+- [x] `make e2e ARGS="tests/demo/c-field.spec.ts tests/demo/c-form.spec.ts"`, avec le jeton e2e du superviseur.
+- [x] Une clé retirée de `formulaires.en.ts` fait échouer `make typecheck` (essai local, puis rétablir).
+- [x] Périmètre : `make devteam-perimetre LOT=5-formulaires PLAN=docs/superpowers/plans/fondations/5-formulaires.md BASE=origin/feature/fondations` ;
   attendu : « Périmètre OK » (une ligne `HORS PÉRIMÈTRE` est corrigée ou signalée, jamais le plan modifié pour la faire disparaître).
-- [ ] Rapport final : `Statut: DONE|PARTIAL|BLOCKED`, tâches, commits, commandes et résultats, points à signaler.
+- [x] Rapport final : `Statut: DONE|PARTIAL|BLOCKED`, tâches, commits, commandes et résultats, points à signaler.

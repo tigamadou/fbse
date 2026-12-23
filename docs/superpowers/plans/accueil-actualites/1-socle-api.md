@@ -30,14 +30,14 @@ elle fait autorité). Plan de la mission `accueil-actualites`, lot 1 sur 14.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 6
+Statut : 🟡 en cours · Prochaine tâche : 7
 
 - [x] **Tâche 1** Contenus traduits · `feature/accueil-actualites-1-socle-api`
 - [x] **Tâche 2** Recherche sans accents
 - [x] **Tâche 3** Pillow, app `images`, vérification et nettoyage d'une image
 - [x] **Tâche 4** Modèle `Image`, déclinaisons, image de partage, stockage
 - [x] **Tâche 5** `ImageSerializer`, composant OpenAPI `Image`
-- [ ] **Tâche 6** Photos de démonstration
+- [x] **Tâche 6** Photos de démonstration
 - [ ] **Tâche 7** Vérification du lot
 
 > Reprise : (vide)

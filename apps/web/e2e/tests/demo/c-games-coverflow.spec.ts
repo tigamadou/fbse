@@ -450,6 +450,8 @@ for (const { langue, prefixe, exempleLongs, afficher } of [
       await stabiliser(section);
 
       await expect(actif).toHaveCount(1);
+      // Un nom masqué n'a aucun rectangle, donc aucun dépassement
+      await expect(nom).toBeVisible();
       expect(await depassements(nom), jeu).toEqual([]);
     }
   });

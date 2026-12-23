@@ -236,7 +236,8 @@ const mesurer = (texte: Locator) =>
     // Hors la marge intérieure qui laisse leur place aux accents
     return {
       lignes: (e.clientHeight - parseFloat(paddingTop)) / parseFloat(lineHeight),
-      coupe: e.scrollHeight > e.clientHeight,
+      // Au moins une demi-ligne cachée : avec l'interligne serré du titre, les jambages dépassent sans coupe
+      coupe: e.scrollHeight - e.clientHeight > parseFloat(lineHeight) / 2,
       debordement: e.scrollWidth - e.clientWidth,
     };
   });

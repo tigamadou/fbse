@@ -26,3 +26,10 @@ sont exportés. `href` est reçu déjà localisé.
 - **Donnée absente** : ni ligne ni séparateur ; sans `inscrits`, rien ; sans `places`, « 96 inscrits ». Pas de barre.
 - **Casse** : les titres de tournoi sont en capitales ; les noms de joueurs et de teams gardent la leur.
 - **Texte long** : passe à la ligne, mot sans espace compris.
+
+## Tournoi avec photo (`avecPhoto`)
+
+- Photo en 16/9 sous un voile, statut en haut à gauche, titre dessous. **`label`, `date`, `lieu`, `inscrits` et
+  `places` sont ignorés.**
+- **Sans image** : le code du jeu sur fond neutre.
+- **Survol** : la photo seule s'agrandit, la carte ne bouge pas ; aucun mouvement si le mouvement réduit est demandé.

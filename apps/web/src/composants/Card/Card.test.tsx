@@ -120,3 +120,34 @@ test("l'en-tête du tournoi porte le label dense, s'il existe, et le statut", ()
   expect(html).toContain('c-status--inscriptions-ouvertes');
   expect(rendre(<Card {...tournoi} />)).not.toContain('c-label');
 });
+
+const photo = { ...tournoi, avecPhoto: true, image: { src: '/a.png', srcSet: '/a.png 1x' } } as const;
+
+test('la variante photo montre le statut blanc et un seul lien', () => {
+  const html = rendre(<Card {...photo} />);
+
+  expect(html).toContain('<article class="c-card c-card--tournoi c-card--photo">');
+  expect(html.match(/<a /g)).toHaveLength(1);
+  expect(html).toContain('c-status--inscriptions-ouvertes c-status--sur-photo');
+  expect(html).toMatch(/<img [^>]*alt=""/);
+  expect(html).toContain('loading="lazy"');
+  expect(html).toContain('srcSet="/a.png 1x"');
+  expect(html).toContain('c-card__voile');
+});
+
+test('sans image, affiche le code du jeu sur fond neutre', () => {
+  const html = rendre(<Card {...photo} image={undefined} />);
+
+  expect(html).toContain('<span class="c-card__code" aria-hidden="true">JDF</span>');
+  expect(html).not.toContain('<img');
+  expect(html).not.toContain('c-card__voile');
+});
+
+test("la variante photo n'affiche ni label, ni date, ni lieu, ni inscrits", () => {
+  const html = rendre(
+    <Card {...photo} label="officiel" date={new Date('2026-10-24T09:00:00Z')} lieu="Cotonou" inscrits={96} />,
+  );
+
+  expect(html).not.toContain('c-label');
+  expect(html).not.toContain('<p');
+});

@@ -17,6 +17,8 @@ const cartes = {
   inscrits: 'inscrits',
   demo: {
     carte: {
+      photo: 'Avec photo',
+      sansImage: 'Sans image',
       titre: 'Carte',
       joueurs: 'Joueurs',
       teams: 'Teams',

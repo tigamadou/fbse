@@ -74,3 +74,35 @@ test('le titre de tournoi est en Rajdhani capitales, le nom d’un joueur garde 
   await expect(joueur).toHaveCSS('text-transform', 'none');
   await expect(joueur).toHaveCSS('font-family', /^Rajdhani/);
 });
+
+test('le survol agrandit la photo', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const carte = page.locator('.c-card--photo').first();
+  const image = carte.locator('img');
+  await expect(image).toHaveCSS('transform', 'none');
+  await carte.hover();
+
+  await expect(image).not.toHaveCSS('transform', 'none');
+});
+
+test('mouvement réduit : la photo ne bouge pas', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(ADRESSE);
+  const carte = page.locator('.c-card--photo').first();
+  await carte.hover();
+
+  await expect(carte.locator('img')).toHaveCSS('transform', 'none');
+});
+
+test('le titre passe sous la photo, le statut dessus', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const carte = page.locator('.c-card--photo').first();
+  const media = (await carte.locator('.c-card__media').boundingBox())!;
+  const statut = (await carte.locator('.c-status').boundingBox())!;
+  const titre = (await carte.locator('.c-card__titre').boundingBox())!;
+
+  expect(titre.y).toBeGreaterThanOrEqual(media.y + media.height);
+  expect(statut.y).toBeGreaterThan(media.y);
+  expect(statut.y + statut.height).toBeLessThan(media.y + media.height);
+  expect(statut.x).toBeGreaterThan(media.x);
+});

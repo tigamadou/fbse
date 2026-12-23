@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Card } from '@/composants/Card/Card';
 import { Exemple, PageDemo } from '@/composants/Demo/Demo';
+import { STATUTS } from '@/composants/Status/Status';
 import { choisir } from '@/i18n/dictionnaire';
 import cartesEn from '@/i18n/dictionnaires/cartes.en';
 import cartesFr from '@/i18n/dictionnaires/cartes.fr';
@@ -62,6 +63,19 @@ export default async function DemoCarte({ params }: Proprietes) {
             statut="en-direct"
             image={image}
           />
+        </div>
+      </Exemple>
+      <Exemple titre={textes.photo}>
+        <div className="p-demo-card__grille">
+          {STATUTS.map((statut) => (
+            <Card key={statut} {...tournoi} titre={textes.coupe} code="JDF" statut={statut} image={image} avecPhoto />
+          ))}
+        </div>
+      </Exemple>
+      <Exemple titre={textes.sansImage}>
+        <div className="p-demo-card__grille">
+          <Card {...tournoi} titre={textes.openNational} code="JDC" statut="a-venir" avecPhoto />
+          <Card {...tournoi} titre={textes.titreLong} code="JDC" statut="en-cours" image={image} avecPhoto />
         </div>
       </Exemple>
       <Exemple titre={textes.absents}>

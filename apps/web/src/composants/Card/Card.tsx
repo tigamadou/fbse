@@ -47,7 +47,7 @@ export type CarteTournoi = Commun & {
 export function Card(p: CarteJoueur | CarteTeam | CarteTournoi) {
   if (p.type === 'joueur') return <Joueur {...p} />;
   if (p.type === 'team') return <Team {...p} />;
-  return <Tournoi {...p} />;
+  return p.avecPhoto ? <TournoiPhoto {...p} /> : <Tournoi {...p} />;
 }
 
 /** Assemble les données présentes : ni séparateur orphelin, ni ligne vide. */
@@ -149,6 +149,31 @@ function Tournoi(p: CarteTournoi) {
       </div>
       <Ligne texte={joindre(p.date && formaterDate(p.date, p.langue), p.lieu)} />
       <Ligne texte={inscriptions(p)} discrete />
+    </article>
+  );
+}
+
+/** Photo, statut et titre seulement : le reste se lit sur la fiche du tournoi. */
+function TournoiPhoto(p: CarteTournoi) {
+  return (
+    <article className="c-card c-card--tournoi c-card--photo">
+      <Titre {...p} texte={p.titre} />
+      <div className="c-card__media">
+        {p.image ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element -- adresses S3 et srcset fournis par l'appelant */}
+            <img {...p.image} alt="" width={320} height={180} loading="lazy" decoding="async" />
+            <span className="c-card__voile" />
+          </>
+        ) : (
+          <span className="c-card__code" aria-hidden="true">
+            {p.code}
+          </span>
+        )}
+        <span className="c-card__statut-photo">
+          <Status statut={p.statut} langue={p.langue} surPhoto />
+        </span>
+      </div>
     </article>
   );
 }

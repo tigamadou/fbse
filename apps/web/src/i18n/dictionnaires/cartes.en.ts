@@ -20,6 +20,8 @@ const cartes: Traduction<typeof fr> = {
   inscrits: 'registered',
   demo: {
     carte: {
+      photo: 'With a photo',
+      sansImage: 'Without image',
       titre: 'Card',
       joueurs: 'Players',
       teams: 'Teams',

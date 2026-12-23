@@ -13,3 +13,8 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+// Les formes sans couleur sont noires : inversées, elles se voient sur le fond sombre du média
+.p-demo-card__grille .c-card--photo img {
+  filter: invert(1);
+}

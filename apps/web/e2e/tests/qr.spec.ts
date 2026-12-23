@@ -101,7 +101,10 @@ test.describe('plein écran', () => {
     await page.goto(PAGE);
 
     const texte = await lireImage(page.locator('.c-qr'));
-    expect(texte).toMatch(/^https?:\/\/.+\/d\/otk3$/);
+    // Un QR imprimé ne se corrige plus : son hôte doit être celui du site, tel que la page le déclare
+    const canonique = (await page.locator('link[rel="canonical"]').getAttribute('href'))!;
+    expect(new URL(texte).origin).toBe(new URL(canonique).origin);
+    expect(new URL(texte).pathname).toBe('/d/otk3');
 
     // Le port local n'est pas joignable depuis le conteneur : seul le chemin lu est suivi, sur le même site
     const reponse = await request.get(new URL(texte).pathname, { maxRedirects: 0 });
@@ -111,6 +114,14 @@ test.describe('plein écran', () => {
     await expect(fermer).toHaveAttribute('href', cible);
     await fermer.click();
     await expect(page).toHaveURL(/\/demo\/composants$/);
+  });
+
+  test('« Fermer » offre au moins 44 px sur 44 au doigt', async ({ page }) => {
+    await page.goto(PAGE);
+    const boite = (await page.getByRole('link', { name: 'Fermer' }).boundingBox())!;
+
+    expect(boite.width).toBeGreaterThanOrEqual(44);
+    expect(boite.height).toBeGreaterThanOrEqual(44);
   });
 
   test('les fichiers téléchargés se lisent', async ({ page, request }) => {

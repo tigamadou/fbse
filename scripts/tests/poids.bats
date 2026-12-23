@@ -19,6 +19,14 @@ page() { # <chemin> <type> <statut> [ressource…]
   printf '{"nom":"p","chemin":"%s","final":"%s","type":"%s","statut":%s,"ressources":[%s]}' \
     "$chemin" "${FINAL:-$chemin}" "$type" "$statut" "$*"
 }
+page_images() { # <budget, tel quel en JSON> <chemin> <type> <statut> [ressource…]
+  local budget="$1"
+  shift
+  local json
+  json="$(page "$@")"
+  printf '%s,"images":%s}' "${json%\}}" "$budget"
+}
+photo() { ressource "/media/$1.jpg" Image image/jpeg "$2"; }
 verdict() { # [page…]
   local IFS=,
   printf '{"pages":[%s]}' "$*" > "$MESURES"
@@ -102,6 +110,56 @@ verdict() { # [page…]
   [ "$status" -eq 2 ]
 }
 
+# --- budget d'images, facultatif, déclaré par la page ---
+
+@test "des images pile au budget passent" {
+  verdict "$(page_images 120 / accueil 200 "$(document)" "$(photo a 120000)")"
+  [ "$status" -eq 0 ]
+  message "OK / (accueil)"
+  message "· images 120,0/120 Ko"
+}
+
+@test "un octet d'image en trop fait échouer" {
+  verdict "$(page_images 120 / accueil 200 "$(document)" "$(photo lourde 120001)")"
+  [ "$status" -eq 1 ]
+  message "DÉPASSEMENT / (accueil) : images"
+  message "/media/lourde.jpg"
+  message "relever un plafond demande l'accord du porteur"
+}
+
+@test "toutes les images comptent ensemble" {
+  verdict "$(page_images 120 / accueil 200 "$(document)" "$(photo a 70000)" \
+    "$(ressource /icon.svg Other image/svg+xml 60000)")"
+  [ "$status" -eq 1 ]
+  message "images 130,0 Ko pour 120 Ko (+10,0 Ko)"
+}
+
+@test "sans budget, les images ne sont ni jugées ni affichées" {
+  verdict "$(page / accueil 200 "$(document)" "$(photo a 900000)")"
+  [ "$status" -eq 0 ]
+  pas_de_message "images"
+}
+
+@test "un budget nul refuse la moindre image" {
+  verdict "$(page_images 0 / accueil 200 "$(document)" "$(photo a 1)")"
+  [ "$status" -eq 1 ]
+  message "DÉPASSEMENT / (accueil) : images"
+}
+
+@test "les images ne pèsent pas dans le total" {
+  verdict "$(page_images 600 / standard 200 "$(document)" "$(photo a 500000)")"
+  [ "$status" -eq 0 ]
+  message "total 1,0/405 Ko"
+}
+
+@test "un budget d'images invalide est refusé" {
+  for budget in '"120"' true -1; do
+    verdict "$(page_images "$budget" /liste accueil 200 "$(document)")"
+    [ "$status" -eq 2 ] || { echo "accepté : $budget"; return 1; }
+    message "/liste"
+  done
+}
+
 # --- poids.sh, avec un faux docker qui journalise chaque appel ---
 @test "une ressource en 4xx ou 5xx échoue, nommée, même si le poids passe" {
   verdict "$(page /demo/mesure standard 200 "$(document)" \
@@ -132,8 +190,17 @@ faux_docker() {
 #!/usr/bin/env bash
 echo "docker $*" >> "$APPELS"
 case "$*" in
+  *"config --images api") echo img-api ;;
+  *"config --images web") echo img-web ;;
+  *"config --images e2e") echo img-e2e ;;
+  *"config --images proxy") echo img-proxy ;;
+  # « - » et non « :- » : une liste vide reste vide
+  *"compose.infra.yml config --images"*) printf '%b' "${FAUX_INFRA-redis:8\npostgres:18\nrustfs/rustfs:1\n}" ;;
   inspect*) echo "${FAUX_ETAT:-true}" ;;
-  exec*) exit "${FAUX_SONDE:-0}" ;;
+  *"manage.py shell"*) echo /media/poids/temoin.txt ;;
+  exec*http://proxy/media/*) exit "${FAUX_MEDIA:-0}" ;;
+  "exec ${FAUX_SONDE_DE:-aucun} "*) exit 1 ;;
+  exec*) exit 0 ;;
   logs*) echo "journal du serveur" ;;
   *poids-mesure.mjs*) echo '{"pages": []}' ;;
   *poids-mesure.test.mjs*) exit "${FAUX_TESTS:-0}" ;;
@@ -143,10 +210,11 @@ esac
 FAUX
   chmod +x "$BATS_TEST_TMPDIR/bin/docker"
   export PATH="$BATS_TEST_TMPDIR/bin:$PATH" COMPOSE="docker compose -p essai"
-  unset AGENT_LOT PLAFONDS
+  unset AGENT_LOT PLAFONDS POIDS_DELAI FAUX_INFRA
 }
 appel() { grep -qF -- "$1" "$APPELS" || { echo "appel attendu absent : $1"; cat "$APPELS"; return 1; }; }
 pas_d_appel() { ! grep -qF -- "$1" "$APPELS" || { echo "appel interdit : $1"; cat "$APPELS"; return 1; }; }
+rang() { grep -nF -m 1 -- "$1" "$APPELS" | cut -d: -f1; }
 dernier_appel() { [[ "$(tail -n 1 "$APPELS")" == "$1"* ]] || { echo "dernier appel attendu : $1"; cat "$APPELS"; return 1; }; }
 
 @test "compile et sert dans un conteneur jetable, supprimé à la fin" {
@@ -157,7 +225,7 @@ dernier_appel() { [[ "$(tail -n 1 "$APPELS")" == "$1"* ]] || { echo "dernier app
   appel "next start --hostname 0.0.0.0 --port 3000"
   appel "FBSE_ENV=local"
   appel "rm -f -v fbse-poids-principal"
-  dernier_appel "docker rm -f -v fbse-poids-principal"
+  dernier_appel "docker network rm fbse-poids-principal"
   pas_d_appel " exec web"
   pas_d_appel " up "
   pas_d_appel " down"
@@ -173,11 +241,15 @@ dernier_appel() { [[ "$(tail -n 1 "$APPELS")" == "$1"* ]] || { echo "dernier app
   appel "poids-production.py http://127.0.0.1:3001"
 }
 
-@test "un lot a son propre conteneur" {
+@test "un lot a sa propre pile" {
   faux_docker
-  AGENT_LOT=11-poids run "$SCRIPTS/poids.sh"
+  AGENT_LOT=4-poids run "$SCRIPTS/poids.sh"
   [ "$status" -eq 0 ]
-  appel "--name fbse-poids-11-poids"
+  appel "network create fbse-poids-4-poids"
+  appel "--name fbse-poids-4-poids "
+  for service in postgres redis s3 api proxy mesure; do appel "--name fbse-poids-4-poids-$service "; done
+  appel "network rm fbse-poids-4-poids"
+  pas_d_appel "fbse-poids-principal"
 }
 
 @test "un verdict en échec fait échouer et supprime le conteneur" {
@@ -186,7 +258,7 @@ dernier_appel() { [[ "$(tail -n 1 "$APPELS")" == "$1"* ]] || { echo "dernier app
   [ "$status" -eq 1 ]
   # Les contrôles de production ont lieu quand même : tout se voit en une exécution
   appel "poids-production.py"
-  dernier_appel "docker rm -f -v"
+  dernier_appel "docker network rm"
 }
 
 @test "un écart en production fait échouer" {
@@ -194,12 +266,12 @@ dernier_appel() { [[ "$(tail -n 1 "$APPELS")" == "$1"* ]] || { echo "dernier app
   FAUX_PRODUCTION=1 run "$SCRIPTS/poids.sh"
   [ "$status" -eq 1 ]
   appel "poids-verdict.py"
-  dernier_appel "docker rm -f -v"
+  dernier_appel "docker network rm"
 }
 
 @test "un serveur arrêté échoue avec ses journaux, sans mesurer" {
   faux_docker
-  FAUX_ETAT=false FAUX_SONDE=1 run "$SCRIPTS/poids.sh"
+  FAUX_ETAT=false FAUX_SONDE_DE=fbse-poids-principal run "$SCRIPTS/poids.sh"
   [ "$status" -eq 1 ]
   appel "logs fbse-poids-principal"
   pas_d_appel "poids-mesure.mjs"
@@ -208,10 +280,22 @@ dernier_appel() { [[ "$(tail -n 1 "$APPELS")" == "$1"* ]] || { echo "dernier app
 
 @test "un serveur qui ne répond pas est abandonné au bout du délai" {
   faux_docker
-  POIDS_DELAI=1 FAUX_SONDE=1 run "$SCRIPTS/poids.sh"
+  POIDS_DELAI=1 FAUX_SONDE_DE=fbse-poids-principal run "$SCRIPTS/poids.sh"
   [ "$status" -eq 1 ]
   appel "logs fbse-poids-principal"
   pas_d_appel "poids-mesure.mjs"
+}
+
+@test "chaque sonde d'attente est bornée : un service muet ne bloque pas la boucle" {
+  faux_docker
+  run "$SCRIPTS/poids.sh"
+  [ "$status" -eq 0 ]
+  appel "exec fbse-poids-principal-postgres pg_isready -t 3 "
+  appel "exec fbse-poids-principal-redis timeout 3 redis-cli ping"
+  appel "exec fbse-poids-principal-s3 curl --max-time 3 "
+  appel "timeout=3)"
+  appel "AbortSignal.timeout(10000)"
+  appel "exec fbse-poids-principal-proxy wget -T 3 "
 }
 
 @test "PLAFONDS choisit le fichier de plafonds" {
@@ -313,11 +397,83 @@ production() { # [défaut du faux site…]
   FAUX_TESTS=1 run "$SCRIPTS/poids.sh"
   [ "$status" -eq 1 ]
   pas_d_appel "next build"
+  pas_d_appel "network create"
 }
 
 @test "le message du délai dépassé dit que la compilation y est comprise" {
   faux_docker
-  POIDS_DELAI=1 FAUX_SONDE=1 run "$SCRIPTS/poids.sh"
+  POIDS_DELAI=1 FAUX_SONDE_DE=fbse-poids-principal run "$SCRIPTS/poids.sh"
   [ "$status" -eq 1 ]
   message "au bout de 1 s, compilation comprise (POIDS_DELAI)"
+}
+
+# --- la pile jetable : API, données de démonstration et /media/ ---
+
+@test "la mesure a sa propre pile, sans toucher à une pile existante" {
+  faux_docker
+  run "$SCRIPTS/poids.sh"
+  [ "$status" -eq 0 ]
+  appel "network create fbse-poids-principal"
+  appel "--name fbse-poids-principal "
+  for service in postgres redis s3 api proxy; do appel "--name fbse-poids-principal-$service "; done
+  for interdit in " up" " down" " exec -p" "fbse_infra" "-p 127.0.0.1" " --publish"; do pas_d_appel "$interdit"; done
+  ! grep -E 'compose .* run ' "$APPELS" || { echo "conteneur lancé par Compose"; return 1; }
+}
+
+@test "l'API est peuplée et prête avant la compilation du site" {
+  faux_docker
+  run "$SCRIPTS/poids.sh"
+  [ "$status" -eq 0 ]
+  appel "-e API_URL=http://api:8000"
+  pas_d_appel "127.0.0.1:9 "
+  [ "$(rang donnees_demo)" -lt "$(rang api/v1/sante)" ]
+  [ "$(rang api/v1/sante)" -lt "$(rang 'next build')" ]
+}
+
+@test "la mesure passe par le proxy, qui sert /media/" {
+  faux_docker
+  run "$SCRIPTS/poids.sh"
+  [ "$status" -eq 0 ]
+  appel "docker/Caddyfile:/etc/caddy/Caddyfile:ro"
+  appel "poids-mesure.mjs http://proxy /pages"
+  [ "$(rang http://proxy/media/poids/temoin.txt)" -lt "$(rang 'poids-mesure.mjs http')" ]
+}
+
+@test "un /media/ non servi échoue sans mesurer" {
+  faux_docker
+  FAUX_MEDIA=1 run "$SCRIPTS/poids.sh"
+  [ "$status" -eq 1 ]
+  message "poids : /media/ n'est pas servi"
+  appel "logs fbse-poids-principal-proxy"
+  appel "logs fbse-poids-principal-s3"
+  pas_d_appel "poids-mesure.mjs http"
+}
+
+@test "une API qui ne démarre pas échoue avec ses journaux" {
+  faux_docker
+  POIDS_DELAI=1 FAUX_SONDE_DE=fbse-poids-principal-api run "$SCRIPTS/poids.sh"
+  [ "$status" -eq 1 ]
+  message "fbse-poids-principal-api"
+  appel "logs fbse-poids-principal-api"
+  pas_d_appel "next build"
+}
+
+@test "tout est supprimé à la fin, succès ou échec" {
+  local noms="fbse-poids-principal" service
+  for service in postgres redis s3 api proxy mesure; do noms="$noms fbse-poids-principal-$service"; done
+  for verdict in 0 1; do
+    faux_docker
+    FAUX_VERDICT="$verdict" run "$SCRIPTS/poids.sh"
+    [ "$status" -eq "$verdict" ]
+    [ "$(tail -n 2 "$APPELS")" = "docker rm -f -v $noms"$'\n'"docker network rm fbse-poids-principal" ] \
+      || { cat "$APPELS"; return 1; }
+  done
+}
+
+@test "une image d'infrastructure introuvable arrête tout" {
+  faux_docker
+  FAUX_INFRA="" run "$SCRIPTS/poids.sh"
+  [ "$status" -eq 2 ]
+  message "compose.infra.yml"
+  pas_d_appel "network create"
 }

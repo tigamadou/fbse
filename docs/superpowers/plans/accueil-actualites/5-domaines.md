@@ -29,18 +29,18 @@ elle fait autorité). Plan de la mission `accueil-actualites`, lot 5 sur 14.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé
 
-- [ ] **Tâche 1** Jeux · `feature/accueil-actualites-5-domaines`
-  - [ ] Modèle, migration, fabrique, tests
-  - [ ] Démonstration
-- [ ] **Tâche 2** Tournois
-  - [ ] Modèles, migration, fabrique, tests
-  - [ ] Démonstration
-- [ ] **Tâche 3** Communautés
-- [ ] **Tâche 4** Associations et partenaires
-- [ ] **Tâche 5** Chiffres clés et chargement complet
-- [ ] **Tâche 6** Vérification du lot
+- [x] **Tâche 1** Jeux · `feature/accueil-actualites-5-domaines`
+  - [x] Modèle, migration, fabrique, tests
+  - [x] Démonstration
+- [x] **Tâche 2** Tournois
+  - [x] Modèles, migration, fabrique, tests
+  - [x] Démonstration
+- [x] **Tâche 3** Communautés
+- [x] **Tâche 4** Associations et partenaires
+- [x] **Tâche 5** Chiffres clés et chargement complet
+- [x] **Tâche 6** Vérification du lot
 
 > Reprise : (vide)
 

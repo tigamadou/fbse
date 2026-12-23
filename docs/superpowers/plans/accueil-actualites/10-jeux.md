@@ -28,15 +28,22 @@ travail » ; elle fait autorité). Plan de la mission `accueil-actualites`, lot 
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé · Prochaine tâche : aucune
 
-- [ ] **Tâche 1** Préalables, dictionnaire, rendu serveur (rangée, côte à côte, vide) · `feature/accueil-actualites-10-jeux`
-- [ ] **Tâche 2** Mode perspective : géométrie, défilement, commandes, fond
-- [ ] **Tâche 3** Balayage au doigt, inclinaison et reflet à la souris
-- [ ] **Tâche 4** Démonstration, tests navigateur et fiche
-- [ ] **Tâche 5** Vérification du lot
+- [x] **Tâche 1** Préalables, dictionnaire, rendu serveur (rangée, côte à côte, vide) · `feature/accueil-actualites-10-jeux`
+- [x] **Tâche 2** Mode perspective : géométrie, défilement, commandes, fond
+- [x] **Tâche 3** Balayage au doigt, inclinaison et reflet à la souris
+- [x] **Tâche 4** Démonstration, tests navigateur et fiche
+- [x] **Tâche 5** Vérification du lot
 
 > Reprise : (vide)
+>
+> Écart après revue : la scène porte `touch-action: pan-y pinch-zoom`, et non `pan-y` (tâche 3), qui bloquait le zoom à
+> deux doigts (WCAG 1.4.4).
+>
+> Écarts après la revue 6486242366 : points inactifs en `$color-on-dark-2` et non `$color-ink-2` (2,1:1, WCAG 1.4.11),
+> point actif plus épais ; `overflow: clip` sur la scène et la section ; `sizes` propre au mode côte à côte ; voile
+> assombri aussi en haut et liseré sombre autour de l'anneau de focus.
 
 Statuts : ⬜ à faire · 🟡 en cours · ✅ terminé. Cocher une case **seulement après tests verts**. Interruption en cours
 de tâche : cocher ce qui est fini et noter ici `> Reprise :` l'étape en cours, les fichiers touchés et la prochaine

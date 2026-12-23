@@ -1,0 +1,10 @@
+@use 'abstracts' as *;
+
+// La section va d'un bord à l'autre du conteneur, comme sur l'accueil
+.p-demo-coverflow {
+  margin-inline: calc(-1 * #{$gutter-mobile});
+
+  @include mq(md) {
+    margin-inline: calc(-1 * #{$gutter-desktop});
+  }
+}

@@ -12,6 +12,11 @@ const erreurs: Traduction<typeof erreursFr> = {
     message: 'Please try again in a moment.',
     reessayer: 'Try again',
   },
+  indisponible: {
+    titre: 'Page temporarily unavailable',
+    cause: 'This content could not be loaded',
+    explication: 'The service is not responding. Please try again in a moment.',
+  },
 };
 
 export default erreurs;

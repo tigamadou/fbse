@@ -1,11 +1,13 @@
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { NextRequest } from 'next/server';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { config, proxy } from './proxy';
 
 const SITE = 'http://localhost:3400';
 const passer = (chemin: string, headers?: Record<string, string>) =>
   proxy(new NextRequest(`${SITE}${chemin}`, { headers }));
-const reecriture = (chemin: string) => passer(chemin).headers.get('x-middleware-rewrite');
+const reecriture = async (chemin: string) => (await passer(chemin)).headers.get('x-middleware-rewrite');
 
 test.each([
   ['/contact?a=1', '/fr/contact?a=1'],
@@ -13,8 +15,8 @@ test.each([
   ['/?a=1', '/fr?a=1'],
   ['/english', '/fr/english'],
   ['/d/otk3', '/fr/d/otk3'],
-])('réécrit %s vers %s', (chemin, cible) => {
-  expect(reecriture(chemin)).toBe(`${SITE}${cible}`);
+])('réécrit %s vers %s', async (chemin, cible) => {
+  expect(await reecriture(chemin)).toBe(`${SITE}${cible}`);
 });
 
 test.each([
@@ -23,8 +25,8 @@ test.each([
   ['/fr?a=1', '/?a=1'],
   // Jamais de « //hôte », que le navigateur lirait comme un autre site
   ['/fr//exemple.org', '/exemple.org'],
-])('redirige %s vers %s en 308', (chemin, cible) => {
-  const reponse = passer(chemin);
+])('redirige %s vers %s en 308', async (chemin, cible) => {
+  const reponse = await passer(chemin);
 
   expect(reponse.status).toBe(308);
   expect(reponse.headers.get('location')).toBe(`${SITE}${cible}`);
@@ -32,8 +34,8 @@ test.each([
 
 test.each(['/en', '/en/contact', '/en?a=1', '/qr/t/otk3.svg', '/icon.png', '/fonts/Geist-Bold.woff2', '/inconnu.PNG'])(
   'laisse passer %s',
-  (chemin) => {
-    const reponse = passer(chemin);
+  async (chemin) => {
+    const reponse = await passer(chemin);
 
     expect(reponse.headers.get('x-middleware-next')).toBe('1');
     expect(reponse.headers.get('location')).toBeNull();
@@ -56,10 +58,10 @@ describe('porte des démonstrations', () => {
   describe.each(entetes)('%s', (_, headers) => {
     test.each([...demonstrations, '/demo/composants.rsc', '/demo.rsc', '/demo/composants?_rsc=1'])(
       'répond 404 à %s en production, avant tout rendu',
-      (chemin) => {
+      async (chemin) => {
         vi.stubEnv('FBSE_ENV', 'production');
 
-        const reponse = passer(chemin, headers);
+        const reponse = await passer(chemin, headers);
 
         expect(reponse.status).toBe(404);
         expect(reponse.headers.get('x-middleware-rewrite')).toBeNull();
@@ -67,17 +69,17 @@ describe('porte des démonstrations', () => {
       },
     );
 
-    test.each(demonstrations)('laisse %s ouverte en local', (chemin) => {
+    test.each(demonstrations)('laisse %s ouverte en local', async (chemin) => {
       vi.stubEnv('FBSE_ENV', 'local');
 
-      expect(passer(chemin, headers).status).not.toBe(404);
+      expect((await passer(chemin, headers)).status).not.toBe(404);
     });
   });
 
-  test('reste fermée sans FBSE_ENV', () => {
+  test('reste fermée sans FBSE_ENV', async () => {
     vi.stubEnv('FBSE_ENV', undefined);
 
-    expect(passer('/demo/composants').status).toBe(404);
+    expect((await passer('/demo/composants')).status).toBe(404);
   });
 
   // Adresses que le proxy laisse telles quelles : leur premier segment, quel qu'il soit, devient [langue]
@@ -85,24 +87,27 @@ describe('porte des démonstrations', () => {
     ['/_proxy', '/_proxyz', '/_next', '/api', '/media', '/API', '/%61pi', '/x', '/a.b'].map(
       (prefixe) => `${prefixe}/demo/composants/c-x/a.png`,
     ),
-  )('répond 404 à %s en production', (chemin) => {
+  )('répond 404 à %s en production', async (chemin) => {
     vi.stubEnv('FBSE_ENV', 'production');
 
-    expect(passer(chemin).status).toBe(404);
+    expect((await passer(chemin)).status).toBe(404);
   });
 
   // Réécrites sous /fr, ces adresses n'atteignent aucune route de démonstration
-  test.each(['/_proxy', '/_proxyz', '/_next', '/api', '/media'])('sert %s/demo sous le français', (prefixe) => {
+  test.each(['/_proxy', '/_proxyz', '/_next', '/api', '/media'])('sert %s/demo sous le français', async (prefixe) => {
     vi.stubEnv('FBSE_ENV', 'production');
 
-    expect(reecriture(`${prefixe}/demo/composants`)).toBe(`${SITE}/fr${prefixe}/demo/composants`);
+    expect(await reecriture(`${prefixe}/demo/composants`)).toBe(`${SITE}/fr${prefixe}/demo/composants`);
   });
 
-  test.each(['/', '/demonstration', '/en/demos', '/contact/demo', '/qr/t/demo.svg'])('ne ferme pas %s', (chemin) => {
-    vi.stubEnv('FBSE_ENV', 'production');
+  test.each(['/', '/demonstration', '/en/demos', '/contact/demo', '/qr/t/demo.svg'])(
+    'ne ferme pas %s',
+    async (chemin) => {
+      vi.stubEnv('FBSE_ENV', 'production');
 
-    expect(passer(chemin).status).toBe(200);
-  });
+      expect((await passer(chemin)).status).toBe(200);
+    },
+  );
 });
 
 describe('matcher', () => {
@@ -130,8 +135,8 @@ describe('matcher', () => {
 });
 
 // Next transmet à la page les en-têtes de requête réécrits sous ce préfixe
-const langueTransmise = (chemin: string, headers?: Record<string, string>) =>
-  passer(chemin, headers).headers.get('x-middleware-request-x-fbse-langue');
+const langueTransmise = async (chemin: string, headers?: Record<string, string>) =>
+  (await passer(chemin, headers)).headers.get('x-middleware-request-x-fbse-langue');
 
 describe('langue transmise à la page 404 globale', () => {
   test.each([
@@ -141,20 +146,150 @@ describe('langue transmise à la page 404 globale', () => {
     ['/inconnu.png', 'fr'],
     ['/en', 'en'],
     ['/en/inconnu', 'en'],
-  ])('%s → %s', (chemin, langue) => {
-    expect(langueTransmise(chemin)).toBe(langue);
+  ])('%s → %s', async (chemin, langue) => {
+    expect(await langueTransmise(chemin)).toBe(langue);
   });
 
   test.each([
     ['/inconnu', 'fr'],
     ['/en/inconnu', 'en'],
-  ])('écrase la valeur envoyée par le client sur %s', (chemin, langue) => {
-    expect(langueTransmise(chemin, { 'x-fbse-langue': 'xx' })).toBe(langue);
+  ])('écrase la valeur envoyée par le client sur %s', async (chemin, langue) => {
+    expect(await langueTransmise(chemin, { 'x-fbse-langue': 'xx' })).toBe(langue);
   });
 
-  test('garde les autres en-têtes de la requête', () => {
-    const reponse = passer('/inconnu', { 'accept-language': 'en' });
+  test('garde les autres en-têtes de la requête', async () => {
+    const reponse = await passer('/inconnu', { 'accept-language': 'en' });
 
     expect(reponse.headers.get('x-middleware-request-accept-language')).toBe('en');
+  });
+});
+
+describe('fiches', () => {
+  let serveur: Server;
+  let adresseApi: string;
+  let demandes: (string | undefined)[] = [];
+  /** Statut rendu par la fausse API, par chemin ; 204 sinon. */
+  let statuts: Record<string, number> = {};
+
+  beforeAll(async () => {
+    serveur = createServer((requete, reponse) => {
+      demandes.push(requete.url);
+      reponse.writeHead(statuts[requete.url!] ?? 204).end();
+    });
+    await new Promise<void>((pret) => serveur.listen(0, '127.0.0.1', pret));
+    adresseApi = `http://127.0.0.1:${(serveur.address() as AddressInfo).port}`;
+  });
+
+  beforeEach(() => {
+    demandes = [];
+    statuts = { '/api/v1/liens/d/zzzz': 404, '/api/v1/liens/d/retire': 410 };
+    vi.stubEnv('API_URL', adresseApi);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  afterAll(() => {
+    serveur.closeAllConnections();
+    serveur.close();
+  });
+
+  test.each([
+    ['/demo/fiche/zzzz', 404, '/fr/_fiche-introuvable'],
+    ['/en/demo/fiche/zzzz?a=1', 404, '/en/_fiche-introuvable?a=1'],
+    ['/demo/fiche/retire?a=1', 410, '/fr/lien-supprime?a=1'],
+    ['/en/demo/fiche/retire', 410, '/en/lien-supprime'],
+    ['/demo/fiche/panne', 503, '/fr/indisponible'],
+    ['/en/demo/fiche/panne?a=1', 503, '/en/indisponible?a=1'],
+  ])('fiche %s : statut et cible', async (chemin, statut, cible) => {
+    const reponse = await passer(chemin);
+
+    expect(reponse.status).toBe(statut);
+    expect(reponse.headers.get('x-middleware-rewrite')).toBe(`${SITE}${cible}`);
+    expect(reponse.headers.get('x-middleware-request-x-fbse-langue')).toBe(chemin.startsWith('/en') ? 'en' : 'fr');
+  });
+
+  test.each([
+    ['/demo/fiche/panne?a=1&c=1&c=2', '/demo/fiche/panne?a=1&c=1&c=2'],
+    ['/en/demo/fiche/panne', '/demo/fiche/panne'],
+  ])('%s transmet son adresse sans langue à la page indisponible', async (chemin, attendu) => {
+    const reponse = await passer(chemin, { 'x-fbse-chemin': '/ailleurs' });
+
+    expect(reponse.headers.get('x-middleware-request-x-fbse-chemin')).toBe(attendu);
+  });
+
+  test.each(['/contact', '/en/contact', '/demo/fiche/otk3', '/en/demo/fiche/zzzz'])(
+    'efface x-fbse-chemin envoyé par le client (%s)',
+    async (chemin) => {
+      const reponse = await passer(chemin, { 'x-fbse-chemin': '/ailleurs' });
+
+      expect(reponse.headers.get('x-middleware-request-x-fbse-chemin')).toBeNull();
+      expect(reponse.headers.get('x-middleware-override-headers')).not.toContain('x-fbse-chemin');
+    },
+  );
+
+  test('la porte des démonstrations passe avant les fiches', async () => {
+    vi.stubEnv('FBSE_ENV', 'production');
+
+    const reponse = await passer('/demo/fiche/retire');
+
+    expect(reponse.status).toBe(404);
+    expect(reponse.headers.get('x-middleware-rewrite')).toBeNull();
+    expect(demandes).toEqual([]);
+  });
+
+  describe.each([
+    ['', 'fr'],
+    ['/en', 'en'],
+  ])('%s/actualites/x', (prefixe, langue) => {
+    const chemin = `${prefixe}/actualites/x`;
+
+    test.each([
+      [204, 200, prefixe === '' ? '/fr/actualites/x' : null],
+      [404, 404, `/${langue}/_fiche-introuvable`],
+      [410, 410, `/${langue}/lien-supprime`],
+      [500, 503, `/${langue}/indisponible`],
+    ])('réponse de l’API %i → statut %i', async (api, statut, cible) => {
+      statuts['/api/v1/etats/actualites/x'] = api;
+
+      const reponse = await passer(chemin);
+
+      expect(reponse.status).toBe(statut);
+      expect(reponse.headers.get('x-middleware-rewrite')).toBe(cible && `${SITE}${cible}`);
+      expect(demandes).toEqual(['/api/v1/etats/actualites/x']);
+    });
+  });
+
+  test.each(['/actualites', '/en/actualites', '/actualites/x'])('API injoignable : %s répond 503', async (chemin) => {
+    vi.stubEnv('API_URL', 'http://127.0.0.1:1');
+
+    expect((await passer(chemin)).status).toBe(503);
+  });
+
+  test('un article présent garde ses paramètres', async () => {
+    expect(await reecriture('/actualites/x?a=1')).toBe(`${SITE}/fr/actualites/x?a=1`);
+    expect(demandes).toEqual(['/api/v1/etats/actualites/x']);
+  });
+
+  test('/actualites/inconnu.png absent répond 404 par la fiche', async () => {
+    const reponse = await passer('/actualites/inconnu.png');
+
+    expect(reponse.status).toBe(404);
+    expect(reponse.headers.get('x-middleware-rewrite')).toBe(`${SITE}/fr/_fiche-introuvable`);
+    expect(demandes).toEqual([]);
+  });
+
+  test('/fr/actualites/x redirige sans appeler l’API', async () => {
+    const reponse = await passer('/fr/actualites/x');
+
+    expect(reponse.status).toBe(308);
+    expect(demandes).toEqual([]);
+  });
+
+  test.each(['/', '/contact', '/en/contact'])('aucune demande pour %s', async (chemin) => {
+    await passer(chemin);
+
+    expect(demandes).toEqual([]);
   });
 });

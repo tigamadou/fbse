@@ -5,6 +5,7 @@ from django.utils import timezone
 from apps.actualites.models import Article
 from apps.actualites.services import DonneesArticle, enregistrer_article, publier
 from apps.actualites.tests.fabriques import paragraphe
+from apps.chiffres.models import ChiffreCle
 
 
 def article(titre: str, *, vedette: bool = False, il_y_a: timedelta, anglais: bool = False) -> Article:
@@ -19,3 +20,7 @@ def article(titre: str, *, vedette: bool = False, il_y_a: timedelta, anglais: bo
         vedette=vedette,
     )
     return publier(enregistrer_article(donnees), le=timezone.now() - il_y_a)
+
+
+def chiffre(cle: ChiffreCle.Cle, valeur: int) -> ChiffreCle:
+    return ChiffreCle.objects.create(cle=cle, valeur=valeur)

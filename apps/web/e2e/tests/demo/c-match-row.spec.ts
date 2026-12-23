@@ -36,3 +36,21 @@ test('des noms longs ne débordent pas à la largeur courante', async ({ page })
 
   expect(debordements).toBe(0);
 });
+
+test('dans un parent commun, seule la dernière ligne n’a pas de filet', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const lignes = page.locator('.c-match-row');
+
+  await expect(lignes.nth(0)).toHaveCSS('border-bottom-width', '1px');
+  await expect(lignes.nth(1)).toHaveCSS('border-bottom-width', '0px');
+});
+
+test('en liste, une ligne par élément, seule la dernière n’a pas de filet', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const lignes = page.locator('li > .c-match-row');
+
+  await expect(lignes).toHaveCount(3);
+  await expect(lignes.nth(0)).toHaveCSS('border-bottom-width', '1px');
+  await expect(lignes.nth(1)).toHaveCSS('border-bottom-width', '1px');
+  await expect(lignes.nth(2)).toHaveCSS('border-bottom-width', '0px');
+});

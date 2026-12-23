@@ -34,6 +34,19 @@ export default async function DemoLigneDeMatch({ params }: Proprietes) {
           <MatchRow langue={langue} camps={['Zangbéto', 'Mawuena']} score={[0, 2]} heure={HEURE} vainqueur={1} />
         </div>
       </Exemple>
+      <Exemple titre={`${textes.termine} · <ul>`}>
+        <ul role="list">
+          <li>
+            <MatchRow langue={langue} camps={['Sèna', 'Mawuena']} score={[2, 0]} heure={HEURE} vainqueur={0} />
+          </li>
+          <li>
+            <MatchRow langue={langue} camps={['Ayaba', 'Gbèto']} score={[1, 2]} heure={HEURE} vainqueur={1} />
+          </li>
+          <li>
+            <MatchRow langue={langue} camps={['Kpakpato', 'Zangbéto']} score={[2, 1]} heure={HEURE} vainqueur={0} />
+          </li>
+        </ul>
+      </Exemple>
       <Exemple titre={textes.direct}>
         <MatchRow langue={langue} camps={['Sèna', 'Gbèto']} score={[1, 1]} direct />
       </Exemple>

@@ -51,6 +51,16 @@ test.each([
   expect(adresse(await rendre(langue, chemin))).toBe(attendu);
 });
 
+test('paramètres répétés : valeurs toutes conservées, lues une fois par clé distincte', async () => {
+  const lectures = vi.spyOn(URLSearchParams.prototype, 'getAll');
+
+  const html = await rendre('fr', '/actualites?c=1&q=a&c=2&c=3');
+
+  expect(adresse(html)).toBe('/actualites?c=1&c=2&c=3&q=a');
+  expect(lectures.mock.calls).toEqual([['c'], ['q']]);
+  lectures.mockRestore();
+});
+
 test.each([
   ['fr', '/'],
   ['en', '/en'],

@@ -21,15 +21,33 @@ test('la planche n’est pas indexée', async ({ page }) => {
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
 });
 
-test('les libellés de la grille des boutons tiennent sur une ligne', async ({ page }) => {
-  await page.goto(ADRESSE);
-  const hauteurs = await page
-    .locator('[data-etat] button')
-    .evaluateAll((boutons) => boutons.map((b) => b.clientHeight));
+// L'anglais allonge les libellés : les deux contrôles « sur une ligne » valent dans les deux langues
+for (const { prefixe, langue } of [
+  { prefixe: '', langue: 'fr' },
+  { prefixe: '/en', langue: 'en' },
+]) {
+  test(`les libellés de la grille des boutons tiennent sur une ligne, en ${langue}`, async ({ page }) => {
+    await page.goto(`${prefixe}${ADRESSE}`);
+    await expect(page.locator('html')).toHaveAttribute('lang', langue);
+    const hauteurs = await page
+      .locator('[data-etat] button')
+      .evaluateAll((boutons) => boutons.map((b) => b.clientHeight));
 
-  expect(hauteurs).toEqual(Array(12).fill(hauteurs[0]));
-  expect(hauteurs[0]).toBeLessThanOrEqual(44);
-});
+    expect(hauteurs).toEqual(Array(12).fill(hauteurs[0]));
+    expect(hauteurs[0]).toBeLessThanOrEqual(44);
+  });
+
+  test(`les noms d’un match ne se coupent pas, en ${langue}`, async ({ page }) => {
+    await page.goto(`${prefixe}${ADRESSE}`);
+    await expect(page.locator('html')).toHaveAttribute('lang', langue);
+    const lignes = page.locator('.p-planche__matchs');
+
+    for (const nom of ['Kpakpato', 'Ayaba', 'Sèna', 'Gbèto']) {
+      // Une seule ligne de texte : moins de deux fois l'interligne
+      expect((await lignes.getByText(nom, { exact: true }).boundingBox())?.height).toBeLessThan(30);
+    }
+  });
+}
 
 test('le podium se lit 1, 2, 3', async ({ page }) => {
   await page.goto(ADRESSE);
@@ -69,9 +87,17 @@ test('un tableau trié depuis l’adresse reste accessible', async ({ page }) =>
 });
 
 test('aucune animation avec mouvement réduit', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto(ADRESSE);
+  const blocs = page.locator('[data-planche] .c-skeleton__bloc');
+  const animations = () => blocs.evaluateAll((e) => [...new Set(e.map((b) => getComputedStyle(b).animationName))]);
+  // Témoin : sans préférence, les blocs de chargement sont bien animés
+  expect(await animations()).toEqual(['c-skeleton-pulsation']);
 
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+
+  // « none », et pas seulement une durée écrasée par la règle globale du socle
+  expect(await animations()).toEqual(['none']);
   expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)).toBe(0);
 });
 
@@ -115,16 +141,6 @@ test('capture la planche avec les états forcés', async ({ page }, info) => {
   await page
     .locator('[data-planche]')
     .screenshot({ path: `resultats/captures/planche-etats-${info.project.name}.png` });
-});
-
-test('les noms d’un match ne se coupent pas', async ({ page }) => {
-  await page.goto(ADRESSE);
-  const lignes = page.locator('.p-planche__matchs');
-
-  for (const nom of ['Kpakpato', 'Ayaba', 'Sèna', 'Gbèto']) {
-    // Une seule ligne de texte : moins de deux fois l'interligne
-    expect((await lignes.getByText(nom, { exact: true }).boundingBox())?.height).toBeLessThan(30);
-  }
 });
 
 test('le second contour borde la zone de silence, en retrait sur les quatre bords', async ({ page }) => {

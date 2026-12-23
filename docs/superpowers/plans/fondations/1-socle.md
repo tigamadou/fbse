@@ -24,9 +24,9 @@
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Tokens et graisses · `feature/fondations-1-socle`
+- [x] **Tâche 1** Tokens et graisses · `feature/fondations-1-socle`
 - [ ] **Tâche 2** Langues, dictionnaires, formats
 - [ ] **Tâche 3** Configuration du site, registre de navigation, variables compose
 - [ ] **Tâche 4** Adresses : métadonnées, proxy, déplacement de la page provisoire

@@ -21,7 +21,7 @@
     --gutter: #{$gutter-desktop};
   }
 
-  @include mq(lg) {
+  @include mq(nav) {
     --header-h: #{$header-height};
   }
 }

@@ -35,3 +35,17 @@ Un refus lève `BlocRefuse`, avec la langue et le numéro du bloc (à partir de 
 
 `GET /api/v1/actualites/<slug>` rend le même format, sauf l'image : sa clé est remplacée par l'objet `Image`. Un bloc
 dont l'image a disparu est omis.
+
+## Démonstration
+
+`demo.py` charge 24 articles fictifs (`demo_articles.py`), dont six en vedette. Ceux que les pages éprouvent :
+
+| Cas | Slug |
+|---|---|
+| Article complet de l'écran 30a (tous les blocs, tournoi lié, `/a/sel-tk`) | `la-selection-tekken-devoilee-pour-les-championnats-dafrique` |
+| Non traduit | `ligue-du-littoral-la-sixieme-journee-en-resume` |
+| Brouillon (404) | `projet-de-calendrier-2027` |
+| Daté dans le futur (404) | `finale-nationale-le-programme` |
+| Retiré (410) | `ancien-appel-aux-benevoles` |
+
+Sans photo : `girls-level-up-lance-un-tournoi-feminin-mensuel`.

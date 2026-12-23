@@ -21,9 +21,9 @@
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Textes, adresses et canaux · `feature/fondations-9-partage`
+- [x] **Tâche 1** Textes, adresses et canaux · `feature/fondations-9-partage`
 - [ ] **Tâche 2** Téléchargements SVG et PNG
 - [ ] **Tâche 3** Page QR plein écran
 - [ ] **Tâche 4** Composant `SharePanel`

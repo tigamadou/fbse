@@ -264,6 +264,25 @@ test('panne : c-error-state et Réessayer vers la même recherche', async () => 
   expect(html).not.toContain('c-category-filter');
 });
 
+test.each([
+  ['sans critère', {}],
+  ['en page 2', { page: '2' }],
+  ['avec un filtre', { categorie: 'selection' }],
+])('en panne %s, la page demande à ne pas être indexée, en un seul appel', async (_nom, parametres) => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  reponse = (_, sortie) => sortie.writeHead(500).end();
+
+  expect(await rendre(parametres)).toContain('<meta name="robots" content="noindex"/>');
+  expect(demandes).toHaveLength(1);
+});
+
+test.each([
+  ['sans critère', {}],
+  ['en page 2', { page: '2' }],
+])('la liste servie %s ne pose aucune règle d’indexation', async (_nom, parametres) => {
+  expect(await rendre(parametres)).not.toContain('name="robots"');
+});
+
 test('liens préfixés /en', async () => {
   const html = await rendre({}, 'en');
 

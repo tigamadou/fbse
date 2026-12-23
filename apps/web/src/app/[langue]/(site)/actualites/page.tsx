@@ -199,13 +199,18 @@ export default async function Actualites({ params, searchParams }: Proprietes) {
         {lecture.etat === 'ok' ? (
           <Resultats liste={lecture.liste} criteres={criteres} langue={langue} />
         ) : (
-          <ErrorState
-            langue={langue}
-            chemin={CHEMIN}
-            parametres={{ categorie, q, page: page?.toString() }}
-            titre={textes.panne.titre}
-            explication={textes.panne.explication}
-          />
+          <>
+            {/* Panne survenue après le contrôle du proxy : réponse 200, à ne pas indexer. React place la balise dans
+                l'en-tête ; les métadonnées, elles, n'interrogent pas l'API sans numéro de page. */}
+            <meta name="robots" content="noindex" />
+            <ErrorState
+              langue={langue}
+              chemin={CHEMIN}
+              parametres={{ categorie, q, page: page?.toString() }}
+              titre={textes.panne.titre}
+              explication={textes.panne.explication}
+            />
+          </>
         )}
       </div>
     </main>

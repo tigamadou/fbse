@@ -32,3 +32,9 @@ def test_en_local_aucune_cle_n_est_demandee() -> None:
 def test_une_variable_obligatoire_absente_est_nommee() -> None:
     with pytest.raises(ImproperlyConfigured, match="VARIABLE_ABSENTE"):
         obligatoire("VARIABLE_ABSENTE")
+
+
+def test_sans_adresse_du_site_l_api_ne_demarre_pas() -> None:
+    resultat = _demarrer(FBSE_ENV="local", SITE_URL="")
+    assert resultat.returncode != 0
+    assert "SITE_URL" in resultat.stderr

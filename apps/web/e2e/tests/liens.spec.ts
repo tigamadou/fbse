@@ -1,0 +1,98 @@
+import { expect, type Page, test } from '@playwright/test';
+import { verifierAccessibilite } from '../outils/accessibilite';
+
+const SUPPRIME = "Ce contenu n'existe plus";
+
+const sansRedirection = { maxRedirects: 0 };
+
+/** Erreurs de la page, hors celle que le navigateur signale pour le statut 410 lui-même. */
+function releverErreurs(page: Page): string[] {
+  const erreurs: string[] = [];
+  page.on('pageerror', (erreur) => erreurs.push(erreur.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error' && !message.text().includes('410 (Gone)')) erreurs.push(message.text());
+  });
+  return erreurs;
+}
+
+test('le lien de démonstration mène à sa page', async ({ page, request }) => {
+  for (const adresse of ['/d/otk3', '/D/OTK3']) {
+    const reponse = await request.get(adresse, sansRedirection);
+
+    expect(reponse.status()).toBe(302);
+    expect(reponse.headers()['location']).toBe('/demo/composants');
+  }
+
+  const arrivee = await page.goto('/d/otk3');
+
+  expect(arrivee?.status()).toBe(200);
+  expect(new URL(page.url()).pathname).toBe('/demo/composants');
+});
+
+test('inconnu et non publié donnent la 404 du site', async ({ request }) => {
+  for (const adresse of ['/d/zzzz', '/d/prive', `/d/${'a'.repeat(17)}`]) {
+    const reponse = await request.get(adresse, sansRedirection);
+    const corps = await reponse.text();
+
+    expect(reponse.status()).toBe(404);
+    expect(reponse.headers()['content-type']).toContain('text/html');
+    expect(corps).not.toContain('Open National');
+    expect(corps).not.toContain('"detail"');
+  }
+});
+
+test('la troisième partie est réservée', async ({ request }) => {
+  for (const adresse of ['/k/tkc/wa', '/d/otk3/wa']) {
+    expect((await request.get(adresse, sansRedirection)).status()).toBe(404);
+  }
+});
+
+test('un contenu supprimé répond 410 à son adresse courte', async ({ page }, info) => {
+  const erreurs = releverErreurs(page);
+
+  const reponse = await page.goto('/d/retire');
+  await page.waitForLoadState('networkidle');
+
+  expect(reponse?.status()).toBe(410);
+  await expect(page.getByRole('heading', { level: 1, name: SUPPRIME })).toBeVisible();
+  expect(new URL(page.url()).pathname).toBe('/d/retire');
+  await verifierAccessibilite(page);
+  const debordement = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(debordement).toBe(0);
+  await page.screenshot({ path: `resultats/captures/lien-supprime-${info.project.name}.png`, fullPage: true });
+  expect(erreurs).toEqual([]);
+});
+
+test('la page des contenus supprimés existe en anglais', async ({ page }) => {
+  await page.goto('/en/lien-supprime');
+
+  await expect(page.getByRole('heading', { level: 1, name: 'This content no longer exists' })).toBeVisible();
+});
+
+test('le proxy sert toujours l’API et les fichiers', async ({ request }) => {
+  const sante = await request.get('/api/v1/sante');
+  expect(sante.status()).toBe(200);
+  expect(sante.headers()['content-type']).toContain('application/json');
+
+  expect((await request.get('/api/v1/liens/d/otk3')).status()).toBe(200);
+  expect((await request.post('/media/x')).status()).toBe(405);
+
+  const fichier = await request.get('/media/absent');
+  expect(fichier.status()).not.toBe(200);
+  expect(fichier.headers()['content-security-policy']).toContain("default-src 'none'");
+
+  expect((await request.get('/_proxy')).status()).toBe(204);
+});
+
+test.describe('sans JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('affiche le contenu supprimé', async ({ page }) => {
+    const reponse = await page.goto('/d/retire');
+
+    expect(reponse?.status()).toBe(410);
+    await expect(page.getByRole('heading', { level: 1, name: SUPPRIME })).toBeVisible();
+  });
+});

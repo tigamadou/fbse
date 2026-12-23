@@ -29,12 +29,12 @@ autorité). Plan de la mission `fondations`, lot 8 sur 11.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 4
+Statut : 🟡 en cours · Prochaine tâche : 5
 
 - [x] **Tâche 1** Dépendances · `feature/fondations-8-qr`
 - [x] **Tâche 2** Sigle « FBSE » en tracé
 - [x] **Tâche 3** Générateur `qrSvg` et `qrPng`, lecture par un décodeur indépendant
-- [ ] **Tâche 4** Composant `c-qr`, dictionnaire, fiche
+- [x] **Tâche 4** Composant `c-qr`, dictionnaire, fiche
 - [ ] **Tâche 5** Démonstration et lecture réelle à l'écran
 - [ ] **Tâche 6** Favicon
 - [ ] **Tâche 7** Vérification du lot

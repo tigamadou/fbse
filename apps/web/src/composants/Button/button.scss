@@ -1,0 +1,123 @@
+@use 'abstracts' as *;
+
+// Le contour de focus est celui du socle (:focus-visible)
+.c-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: sp(2);
+  max-width: 100%;
+  padding-block: sp(2);
+  border: 1px solid transparent;
+  border-radius: $radius-button;
+  font-family: $font-display;
+  font-weight: $weight-bold;
+  letter-spacing: $tracking-button;
+  text-align: center;
+  text-transform: uppercase;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition:
+    color $dur-fast,
+    background-color $dur-fast,
+    border-color $dur-fast;
+
+  @include type(button);
+
+  &__icone {
+    display: inline-flex;
+    flex: none;
+  }
+
+  &--40 {
+    min-height: $control-sm;
+    padding-inline: sp(4);
+
+    @include type(label);
+
+    // Zone tactile plus haute que le dessin
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      inset-inline: 0;
+      height: $tap-target;
+      translate: 0 -50%;
+    }
+  }
+
+  &--44 {
+    min-height: $control-md;
+    padding-inline: sp(5);
+  }
+
+  &--48 {
+    min-height: $control-lg;
+    padding-inline: sp(6);
+  }
+
+  &--pleine {
+    display: flex;
+    width: 100%;
+  }
+
+  // Les couleurs sont redites au survol : « a:hover » du socle l'emporterait sur la seule classe
+  &--principal {
+    background: $color-ink;
+    color: $color-surface;
+
+    &:hover {
+      background: $color-action-hover;
+      color: $color-surface;
+    }
+
+    &:disabled,
+    &[aria-disabled='true'] {
+      background: $color-line;
+      color: $color-ink-4;
+    }
+  }
+
+  &--secondaire {
+    border-color: $color-ink;
+    background: transparent;
+    color: $color-ink;
+
+    &:hover {
+      background: $color-surface-alt;
+      color: $color-ink;
+    }
+
+    &:disabled,
+    &[aria-disabled='true'] {
+      border-color: $color-line;
+      background: transparent;
+      color: $color-ink-4;
+    }
+  }
+
+  &--tertiaire {
+    border-color: $color-line;
+    background: transparent;
+    color: $color-ink;
+
+    &:hover {
+      border-color: $color-line-strong;
+      background: $color-surface-alt;
+      color: $color-ink;
+    }
+
+    &:disabled,
+    &[aria-disabled='true'] {
+      border-color: $color-surface-neutral;
+      background: transparent;
+      color: $color-line-strong;
+    }
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    cursor: default;
+  }
+}

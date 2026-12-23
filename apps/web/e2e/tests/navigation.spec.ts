@@ -12,6 +12,10 @@ test('le contrôle rejette une adresse absente', async ({ request }) => {
   ]);
 });
 
+test('le contrôle rejette une adresse redirigée', async ({ request }) => {
+  expect(await adressesEnEchec(request, '/fr')).toContain('/fr : 308');
+});
+
 test('toute adresse disponible répond 200, en FR et en EN', async ({ request }) => {
   const echecs: string[] = [];
   for (const chemin of ADRESSES_DISPONIBLES) echecs.push(...(await adressesEnEchec(request, chemin)));

@@ -4,8 +4,52 @@ import { verifierDemo } from '../../outils/demo';
 const ADRESSE = '/demo/composants/c-community-card';
 const cartes = (page: Page, cas: string) => page.locator(`[data-cas="${cas}"] .c-community-card`);
 
+async function cliquerLaCouverture(page: Page): Promise<void> {
+  await page.goto(ADRESSE);
+  const media = cartes(page, 'liens').first().locator('.c-community-card__media');
+  await media.scrollIntoViewIfNeeded();
+  const boite = (await media.boundingBox())!;
+  await page.mouse.click(boite.x + boite.width / 2, boite.y + boite.height / 2);
+}
+
 test('conforme en FR et EN', async ({ page }, info) => {
   await verifierDemo(page, info, 'c-community-card');
+});
+
+test('un clic sur la couverture suit le lien', async ({ page }) => {
+  await cliquerLaCouverture(page);
+
+  await expect(page).toHaveURL(/#communaute$/);
+});
+
+test.describe('sans JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('un clic sur la couverture suit le lien', async ({ page }) => {
+    await cliquerLaCouverture(page);
+
+    await expect(page).toHaveURL(/#communaute$/);
+  });
+});
+
+test('le survol agrandit la couverture, avec lien seulement', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const avecLien = cartes(page, 'liens').first();
+  await avecLien.hover();
+  await expect(avecLien.locator('.c-photo')).not.toHaveCSS('transform', 'none');
+
+  const sansLien = cartes(page, 'liens').nth(1);
+  await sansLien.hover();
+  await expect(sansLien.locator('.c-photo')).toHaveCSS('transform', 'none');
+});
+
+test('mouvement réduit : la couverture ne bouge pas', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(ADRESSE);
+  const carte = cartes(page, 'liens').first();
+  await carte.hover();
+
+  await expect(carte.locator('.c-photo')).toHaveCSS('transform', 'none');
 });
 
 test('sans lien, la carte n’a aucun arrêt clavier', async ({ page }) => {

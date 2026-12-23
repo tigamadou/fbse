@@ -29,6 +29,22 @@ test('le principal fonce au survol', async ({ page }) => {
   await expect(bouton).toHaveCSS('background-color', 'rgb(51, 51, 51)');
 });
 
+// Le fond est attendu d'abord : la couleur du texte suit la même transition, et vaut encore l'ancienne à son début.
+for (const { variante, fond, texte } of [
+  { variante: 'principal', fond: 'rgb(51, 51, 51)', texte: 'rgb(255, 255, 255)' },
+  { variante: 'secondaire', fond: 'rgb(247, 247, 247)', texte: 'rgb(20, 20, 20)' },
+  { variante: 'tertiaire', fond: 'rgb(247, 247, 247)', texte: 'rgb(20, 20, 20)' },
+]) {
+  test(`un lien ${variante} reste lisible au survol`, async ({ page }) => {
+    await page.goto(ADRESSE);
+    const lien = page.locator(`a.c-button--${variante}[href]`).first();
+    await lien.hover();
+
+    await expect(lien).toHaveCSS('background-color', fond);
+    await expect(lien).toHaveCSS('color', texte);
+  });
+}
+
 test('le focus clavier dessine un contour de 2 px, blanc sur fond sombre', async ({ page }) => {
   await page.goto(ADRESSE);
   // Le premier arrêt est le retour à la liste, le second le premier bouton

@@ -59,7 +59,9 @@ def composer() -> Accueil:
         chiffres=_chiffres(),
         tournois=_tournois(),
         jeux=list(Jeu.objects.filter(actif=True).select_related("image").order_by("ordre", "nom", "pk")),
-        communautes=list(Communaute.objects.select_related("jeu", "image").order_by("-membres", "nom", "pk")[:COMMUNAUTES]),
+        communautes=list(
+            Communaute.objects.select_related("jeu", "image").order_by("-membres", "nom", "pk")[:COMMUNAUTES]
+        ),
         associations=list(Association.objects.select_related("image").order_by(Lower("nom"), "pk")[:ASSOCIATIONS]),
         partenaires=list(Partenaire.objects.select_related("image").order_by("ordre", "nom", "pk")),
     )

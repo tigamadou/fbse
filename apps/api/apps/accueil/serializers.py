@@ -16,7 +16,6 @@ from apps.tournois.models import Tournoi
 STATUTS_PUBLICS = ["en-cours", "a-venir"]
 
 
-
 class AccueilChiffreSerializer(serializers.Serializer[Any]):
     cle = serializers.CharField()
     valeur = serializers.IntegerField()

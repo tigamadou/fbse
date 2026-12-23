@@ -44,7 +44,7 @@
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 6
+Statut : 🟡 en cours (vérification du lot) · Prochaine tâche : 6
 
 - [x] **Tâche 1** Variante compacte de `SharePanel` et textes du préfixe `a` · `feature/accueil-actualites-13-article`
 - [x] **Tâche 2** Balises de partage et image par défaut
@@ -53,7 +53,9 @@ Statut : 🟡 en cours · Prochaine tâche : 6
 - [x] **Tâche 5** Tests navigateur et poids
 - [ ] **Tâche 6** Vérification du lot
 
-> Reprise : (vide)
+> Reprise : tâche 6 faite, sauf `make e2e` entier : 5 échecs, tous `tests/habillage.spec.ts` (« aucun lien affiché ne mène
+> ailleurs qu'en 200 », une fois par largeur), fichier hors du lot. Le test exige 3 liens par page ; `/qr/a/sel-tk`, liée
+> par le déclencheur de partage de l'article, n'en a qu'un. Arbitrage demandé sur l'issue #83.
 
 Statuts : ⬜ à faire · 🟡 en cours · ✅ terminé. Cocher une case **seulement après tests verts**. Interruption en cours
 de tâche : cocher ce qui est fini et noter ici `> Reprise :` l'étape en cours, les fichiers touchés et la prochaine

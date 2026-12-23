@@ -19,4 +19,8 @@
 - **Vainqueur** : en gras, le perdant en gris, et « Vainqueur : … » pour les lecteurs d'écran ; jamais par la couleur.
 - **Liste** : le filet bas disparaît sur la dernière ligne, que les lignes partagent un parent ou soient chacune dans
   un `<li>` d'une même liste (`<ul role="list">`).
+- **Colonne étroite** : quand la ligne fait moins de 320 px (quel que soit l'écran), l'heure ou « Direct » passe
+  au-dessus des camps, qui se partagent la largeur avec le score ; sans heure, aucune ligne vide. L'ordre de lecture ne
+  change pas.
+- **Largeur** : la ligne prend celle de son parent ; son contenu ne la dimensionne pas.
 - **Texte long** : les noms passent à la ligne, mot sans espace compris.

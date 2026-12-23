@@ -128,8 +128,9 @@ partenaires sont des noms propres : un seul champ.
 ### Lien court
 
 Préfixe `a`. Un code est tiré au sort à la **première publication** ; un code choisi (`sel-tk`) peut s'y ajouter. Brouillon ou
-date future : 404. Retiré : 410. Quand un article a plusieurs codes, le site montre **le plus récent** ; les autres
-fonctionnent toujours. L'app déclare son préfixe comme prévu par les Fondations. Textes du panneau :
+date future : 404. Retiré après avoir été visible : 410 (retiré avant : 404, § 14). Quand un article a plusieurs codes, le
+site montre **le plus récent** ; les autres fonctionnent toujours. L'app déclare son préfixe comme prévu par les
+Fondations. Textes du panneau :
 « Partager l'article » et « Scannez pour lire l'article ».
 
 ## 6. Accueil
@@ -215,7 +216,7 @@ Adresse `/actualites`, écrans 29a et 29b : fil d'Ariane, titre, grande image, f
 - **Aperçu de partage** : titre, chapô et photo de l'article dans WhatsApp, Facebook et X, par une image JPEG de
   1200 × 630 ; sans photo, une image au sigle FBSE. C'est le principal canal de diffusion : à vérifier dans les balises.
 - **Introuvable** : slug inconnu, brouillon ou date future, réponse 404, sans révéler qu'un article existe.
-  **Retiré** : la page « Ce contenu n'existe plus », réponse 410.
+  **Retiré** après avoir été visible : la page « Ce contenu n'existe plus », réponse 410.
 - **Ces deux pages s'affichent aussi sans JavaScript**, avec l'habillage. Aujourd'hui, Next.js rend alors une page vide (voir
   [README](README.md)). Proposition : le proxy de Next demande l'état de l'article à l'API avant le rendu. La solution
   retenue sert à toutes les fiches des specs 2b à 4c : c'est le **premier travail** de la mission, prouvé par un test.
@@ -519,5 +520,8 @@ export function lireArticle(slug: string, langue: Langue):
   photos différées proches de l'écran : elles comptent. Les photos suivantes du carrousel, elles, ne sont pas demandées.
 - **Liens d'un article** : l'API refuse à l'enregistrement et le site refuse à l'affichage ; les deux contrôles sont voulus.
 - **Parcours des liens** (`habillage.spec.ts`) : statut de toutes les adresses, mais une seule page ouverte par modèle d'adresse.
+- **Retrait avant parution** : un article retiré sans avoir jamais été visible perd sa date de publication et répond
+  404, non 410.
+- **Reprogrammation** : un article déjà visible ne peut plus être reprogrammé à une date future.
 - `/api/v1/etats/…` est une route à part, sans corps : un appel léger avant chaque page, et aucun slug ne peut entrer en
   conflit avec elle.

@@ -28,9 +28,9 @@ travail » ; elle fait autorité). Plan de la mission `accueil-actualites`, lot 
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Préalables, dictionnaire, rendu serveur (rangée, côte à côte, vide) · `feature/accueil-actualites-10-jeux`
+- [x] **Tâche 1** Préalables, dictionnaire, rendu serveur (rangée, côte à côte, vide) · `feature/accueil-actualites-10-jeux`
 - [ ] **Tâche 2** Mode perspective : géométrie, défilement, commandes, fond
 - [ ] **Tâche 3** Balayage au doigt, inclinaison et reflet à la souris
 - [ ] **Tâche 4** Démonstration, tests navigateur et fiche

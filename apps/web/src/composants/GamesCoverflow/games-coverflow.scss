@@ -1,0 +1,137 @@
+@use 'sass:map';
+@use 'abstracts' as *;
+
+.c-games-coverflow {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: $color-dark-2;
+  color: $color-on-dark;
+
+  .c-games-coverflow__surtitre {
+    color: $color-on-dark-2;
+  }
+
+  &__piste {
+    display: flex;
+    gap: sp(2);
+    height: map.get($coverflow-height, 'base');
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @include mq(md) {
+      gap: sp(3);
+      height: map.get($coverflow-height, 'md');
+    }
+
+    @include mq(lg) {
+      height: map.get($coverflow-height, 'lg');
+    }
+  }
+
+  &__panneau {
+    isolation: isolate;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: sp(3);
+    min-width: 0;
+    padding: sp(3);
+    overflow: hidden;
+    border-radius: $radius-card;
+    box-shadow: $shadow-panel-edge;
+
+    &.is-sans-image {
+      background: $color-dark-line;
+    }
+
+    @include mq(md) {
+      padding: sp(5);
+    }
+  }
+
+  &__visuel,
+  &__voile {
+    position: absolute;
+    inset: 0;
+  }
+
+  &__visuel {
+    z-index: -2;
+
+    .c-photo {
+      height: 100%;
+    }
+  }
+
+  &__voile {
+    z-index: -1;
+  }
+
+  // Le voile n'assombrit que les images
+  &__panneau:not(.is-sans-image) &__voile {
+    background: $gradient-game-panel;
+  }
+
+  &__code {
+    font-family: $font-display;
+    font-weight: $weight-bold;
+
+    @include type(jeu-code);
+  }
+
+  &__nom {
+    max-width: 100%;
+    margin-top: auto;
+    overflow-wrap: anywhere;
+
+    @include display-title(h3);
+  }
+
+  &__lien {
+    position: absolute;
+    inset: 0;
+    border-radius: $radius-card;
+
+    &:focus-visible {
+      outline: $focus-ring-on-dark;
+      outline-offset: calc(-1 * #{sp(1)});
+    }
+  }
+
+  // ---- Rangée à faire défiler : sans JavaScript et en mouvement réduit
+  &.is-rangee &__scene {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+
+    &:focus-visible {
+      outline: $focus-ring-on-dark;
+      outline-offset: 2px;
+    }
+  }
+
+  &.is-rangee &__panneau {
+    flex: none;
+    width: map.get($coverflow-active, 'base');
+    scroll-snap-align: start;
+  }
+
+  // ---- Un ou deux jeux : côte à côte
+  &.is-cote &__piste {
+    justify-content: center;
+  }
+
+  &.is-cote &__panneau {
+    flex: 1 1 0;
+    max-width: map.get($coverflow-active, 'xl');
+  }
+
+  &.is-cote &__nom {
+    @include mq(lg) {
+      @include type(jeu);
+    }
+  }
+}

@@ -44,18 +44,16 @@
 
 ## Avancement
 
-Statut : 🟡 en cours (vérification du lot) · Prochaine tâche : 6
+Statut : ✅ terminé · Prochaine tâche : aucune
 
 - [x] **Tâche 1** Variante compacte de `SharePanel` et textes du préfixe `a` · `feature/accueil-actualites-13-article`
 - [x] **Tâche 2** Balises de partage et image par défaut
 - [x] **Tâche 3** Barre de partage et tournoi lié
 - [x] **Tâche 4** Page article
 - [x] **Tâche 5** Tests navigateur et poids
-- [ ] **Tâche 6** Vérification du lot
+- [x] **Tâche 6** Vérification du lot
 
-> Reprise : tâche 6 faite, sauf `make e2e` entier : 5 échecs, tous `tests/habillage.spec.ts` (« aucun lien affiché ne mène
-> ailleurs qu'en 200 », une fois par largeur), fichier hors du lot. Le test exige 3 liens par page ; `/qr/a/sel-tk`, liée
-> par le déclencheur de partage de l'article, n'en a qu'un. Arbitrage demandé sur l'issue #83.
+> Reprise : (vide)
 
 Statuts : ⬜ à faire · 🟡 en cours · ✅ terminé. Cocher une case **seulement après tests verts**. Interruption en cours
 de tâche : cocher ce qui est fini et noter ici `> Reprise :` l'étape en cours, les fichiers touchés et la prochaine
@@ -67,6 +65,7 @@ de tâche : cocher ce qui est fini et noter ici `> Reprise :` l'étape en cours,
 - `apps/web/src/app/[langue]/(site)/actualites/lien-article*.ts` (repris du lot 12 : le brancher sur la fiche, tâche 4)
 - `apps/web/src/app/[langue]/(site)/actualites/page.test.tsx` (repris du lot 12, arbitrage de la PR #126 : ses points seuls)
 - `apps/web/e2e/tests/actualites.spec.ts` (repris du lot 12, même arbitrage)
+- `apps/web/e2e/tests/habillage.spec.ts` (arbitrage de la PR #131 : le seul parcours des liens)
 - `apps/web/next.config.ts` (repris du lot 3 : `htmlLimitedBots` **seulement si** le test des balises l'exige, tâche 5)
 - `apps/web/src/composants/SharePanel/**`
 - `apps/web/src/app/[langue]/(demo)/demo/composants/c-share-panel/**` (cas de la variante compacte)

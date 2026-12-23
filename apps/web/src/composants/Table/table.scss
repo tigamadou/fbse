@@ -1,0 +1,85 @@
+@use 'abstracts' as *;
+
+// Le tableau défile dans son cadre, jamais la page
+.c-table {
+  position: relative;
+  max-width: 100%;
+  overflow-x: auto;
+
+  &__tableau {
+    width: 100%;
+    min-width: rem(720px);
+    border-top: 1px solid $color-line;
+  }
+
+  &__entete {
+    height: $tap-target;
+    padding-inline: sp(3);
+    border-bottom: 1px solid $color-line;
+    color: $color-ink-3;
+    font-weight: $weight-medium;
+    letter-spacing: $tracking-button;
+    text-align: left;
+    text-transform: uppercase;
+
+    @include type(meta);
+
+    &[aria-sort] {
+      color: $color-ink;
+    }
+
+    &--numerique {
+      text-align: right;
+    }
+  }
+
+  &__tri {
+    display: inline-flex;
+    align-items: center;
+    gap: sp(1);
+    min-width: $tap-target;
+    min-height: $tap-target;
+    text-decoration: none;
+
+    // Le contour reste dans le cadre, qui couperait ce qui en dépasse
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  &__entete--numerique &__tri {
+    justify-content: flex-end;
+  }
+
+  &__ligne:nth-child(even) {
+    background: $color-surface-alt;
+  }
+
+  &__cellule {
+    height: rem(48px);
+    padding-inline: sp(3);
+    color: $color-ink-2;
+    font-weight: $weight-regular;
+    text-align: left;
+
+    @include type(label);
+
+    &--numerique {
+      text-align: right;
+    }
+
+    &--fort {
+      color: $color-ink;
+      font-weight: $weight-bold;
+    }
+  }
+
+  th.c-table__cellule {
+    color: $color-ink;
+    font-weight: $weight-medium;
+  }
+
+  th.c-table__cellule--fort {
+    font-weight: $weight-bold;
+  }
+}

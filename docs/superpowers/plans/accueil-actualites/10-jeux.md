@@ -37,6 +37,9 @@ Statut : ✅ terminé · Prochaine tâche : aucune
 - [x] **Tâche 5** Vérification du lot
 
 > Reprise : (vide)
+>
+> Écart après revue : la scène porte `touch-action: pan-y pinch-zoom`, et non `pan-y` (tâche 3), qui bloquait le zoom à
+> deux doigts (WCAG 1.4.4).
 
 Statuts : ⬜ à faire · 🟡 en cours · ✅ terminé. Cocher une case **seulement après tests verts**. Interruption en cours
 de tâche : cocher ce qui est fini et noter ici `> Reprise :` l'étape en cours, les fichiers touchés et la prochaine

@@ -121,6 +121,20 @@ test("avance après 3,8 s et s'arrête au survol, au focus et par le bouton", as
   await avancer('Jeu Echo');
 });
 
+test('le repère suit le jeu actif, même défilement suspendu', async ({ page }) => {
+  const { section, point, suivant, pause } = await ouvrir(page);
+  const repere = (cible: Locator) => cible.evaluate((e) => getComputedStyle(e, '::before').backgroundColor);
+  await pause.click();
+  await enMarche(section, false);
+
+  await suivant.click();
+
+  await expect(point('Jeu Bravo')).toHaveAttribute('aria-current', 'true');
+  await expect(point('Jeu Bravo')).toBeVisible();
+  await expect(section.locator('[aria-current]')).toHaveCount(1);
+  expect(await repere(point('Jeu Bravo'))).not.toBe(await repere(point('Jeu Alpha')));
+});
+
 test('tout se fait au clavier', async ({ page }) => {
   const { section, nom, point, precedent, suivant, pause, reprendre } = await ouvrir(page);
   const tab = async (cible: Locator) => {
@@ -149,6 +163,12 @@ test('tout se fait au clavier', async ({ page }) => {
 
 test.describe('au doigt', () => {
   test.use({ hasTouch: true });
+
+  test('la scène laisse le zoom à deux doigts et le défilement vertical', async ({ page }) => {
+    const { scene } = await ouvrir(page);
+
+    await expect(scene).toHaveCSS('touch-action', 'pan-y pinch-zoom');
+  });
 
   test('un balayage au doigt change de jeu', async ({ page }) => {
     const { scene, nom } = await ouvrir(page);

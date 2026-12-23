@@ -161,7 +161,9 @@
 
   .c-games-coverflow__scene {
     overflow: hidden;
-    touch-action: pan-y;
+
+    // Le balayage horizontal est pris ici ; le zoom à deux doigts reste au navigateur (WCAG 1.4.4)
+    touch-action: pan-y pinch-zoom;
   }
 
   .c-games-coverflow__piste {

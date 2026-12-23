@@ -77,6 +77,22 @@ def test_les_inscriptions_ouvertes_s_affichent_a_venir(client: Client) -> None:
     assert [t["statut"] for t in lire(client)["tournois"]] == ["a-venir"]
 
 
+@pytest.mark.parametrize(
+    ("ouvertes", "annonce", "attendu"),
+    [(2, 5, ["ouvertes", "annonce"]), (5, 2, ["annonce", "ouvertes"])],
+    ids=["ouvertes d'abord", "annonce d'abord"],
+)
+def test_les_inscriptions_ouvertes_se_classent_par_date_parmi_les_tournois_a_venir(
+    client: Client, ouvertes: int, annonce: int, attendu: list[str]
+) -> None:
+    tournois = [("ouvertes", Statut.INSCRIPTIONS_OUVERTES, ouvertes), ("annonce", Statut.A_VENIR, annonce)]
+    # Le plus lointain est créé en premier : l'ordre de création ne donne pas le résultat
+    for slug, statut, decalage in sorted(tournois, key=lambda tournoi: tournoi[2], reverse=True):
+        creer_tournoi(slug=slug, statut=statut, **jour(decalage))
+
+    assert [t["slug"] for t in lire(client)["tournois"]] == attendu
+
+
 def test_six_tournois_au_plus(client: Client) -> None:
     for rang in (8, 3, 1, 6, 2, 7, 5, 4):
         creer_tournoi(slug=f"t{rang}", **jour(rang))
@@ -161,14 +177,23 @@ def test_six_associations_par_ordre_alphabetique(client: Client) -> None:
     assert [a["nom"] for a in associations] == ["Alpha", "béta", "delta", "Élan", "gamma", "zeta"]
 
 
-def test_tous_les_partenaires_dans_l_ordre_choisi(client: Client) -> None:
-    for rang in range(8, 0, -1):
-        creer_partenaire(nom=f"P{rang}", ordre=rang, lien=f"https://example.org/{rang}")
+def test_tous_les_partenaires_dans_l_ordre_choisi_puis_par_nom(client: Client) -> None:
+    # Ni l'ordre alphabétique ni l'ordre de création ne donnent le résultat, même à « ordre » égal
+    for nom, ordre in [("Charlie", 2), ("Alpha", 3), ("Echo", 1), ("Bravo", 1), ("Delta", 4)]:
+        creer_partenaire(nom=nom, ordre=ordre, lien=f"https://example.org/{nom}")
+    for rang in range(5, 8):
+        creer_partenaire(nom=f"P{rang}", ordre=rang)
 
     partenaires = lire(client)["partenaires"]
 
-    assert [p["nom"] for p in partenaires] == [f"P{rang}" for rang in range(1, 9)]
-    assert partenaires[0] == {"nom": "P1", "lien": "https://example.org/1", "image": None}
+    assert [p["nom"] for p in partenaires] == ["Bravo", "Echo", "Charlie", "Alpha", "Delta", "P5", "P6", "P7"]
+    assert partenaires[0] == {"nom": "Bravo", "lien": "https://example.org/Bravo", "image": None}
+
+
+def test_un_partenaire_sans_lien_a_un_lien_vide(client: Client) -> None:
+    creer_partenaire()
+
+    assert [p["lien"] for p in lire(client)["partenaires"]] == [""]
 
 
 def test_une_image_est_decrite_ou_nulle(client: Client) -> None:
@@ -179,6 +204,25 @@ def test_une_image_est_decrite_ou_nulle(client: Client) -> None:
     jeux = lire(client)["jeux"]
 
     assert [j["image"] for j in jeux] == [
+        {
+            "adresse": image.adresse,
+            "largeur": image.largeur,
+            "hauteur": image.hauteur,
+            "partage": image.partage,
+            "declinaisons": image.declinaisons,
+        },
+        None,
+    ]
+
+
+def test_l_image_d_un_tournoi_est_decrite_ou_nulle(client: Client) -> None:
+    image = photo_demo(1)
+    creer_tournoi(image=image, **jour(1))
+    creer_tournoi(**jour(2))
+
+    tournois = lire(client)["tournois"]
+
+    assert [t["image"] for t in tournois] == [
         {
             "adresse": image.adresse,
             "largeur": image.largeur,

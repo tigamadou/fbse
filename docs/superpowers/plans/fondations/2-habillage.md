@@ -28,7 +28,7 @@ travail » § 13 ; elle fait autorité). Plan de la mission `fondations`, lot 2 
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 7
+Statut : 🟡 en cours · Prochaine tâche : 9
 
 - [x] **Tâche 1** Libellés et composition de la navigation · `feature/fondations-2-habillage`
 - [x] **Tâche 2** `c-lang-switch`
@@ -37,7 +37,7 @@ Statut : 🟡 en cours · Prochaine tâche : 7
 - [x] **Tâche 5** `c-site-footer`
 - [x] **Tâche 6** Mise en page `(site)`, lien d'évitement, parcours des liens
 - [ ] **Tâche 7** Page 404 et page d'erreur
-- [ ] **Tâche 8** `c-breadcrumb` et `c-lang-notice`
+- [x] **Tâche 8** `c-breadcrumb` et `c-lang-notice`
 - [ ] **Tâche 9** Vérification du lot
 
 > Reprise : tâche 7 codée et commitée, non cochée. Seul le test « sans JavaScript, le texte de la 404 est visible » (e2e/tests/erreurs.spec.ts) échoue : la correction touche le socle (voir l’issue 5). Tâches suivantes indépendantes.

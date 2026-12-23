@@ -18,7 +18,23 @@ const cartes = {
   direct: 'Direct',
   vainqueur: 'Vainqueur :',
   contre: 'contre',
+  titrePodium: 'Podium',
+  exAequo: 'ex æquo',
+  rangs: {
+    1: '1er',
+    2: '2e',
+    3: '3e',
+  },
   demo: {
+    podium: {
+      titre: 'Podium',
+      trois: 'Trois rangs',
+      deux: 'Deux rangs',
+      un: 'Un seul rang',
+      premier: 'Ex æquo au 1er rang',
+      troisieme: 'Ex æquo au 3e rang',
+      longs: 'Noms longs, avec images et liens',
+    },
     match: {
       titre: 'Ligne de match',
       termine: 'Terminé',

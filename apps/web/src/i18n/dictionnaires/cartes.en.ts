@@ -21,7 +21,23 @@ const cartes: Traduction<typeof fr> = {
   direct: 'Live',
   vainqueur: 'Winner:',
   contre: 'versus',
+  titrePodium: 'Podium',
+  exAequo: 'tied',
+  rangs: {
+    1: '1st',
+    2: '2nd',
+    3: '3rd',
+  },
   demo: {
+    podium: {
+      titre: 'Podium',
+      trois: 'Three ranks',
+      deux: 'Two ranks',
+      un: 'A single rank',
+      premier: 'Tied for 1st place',
+      troisieme: 'Tied for 3rd place',
+      longs: 'Long names, with images and links',
+    },
     match: {
       titre: 'Match row',
       termine: 'Finished',

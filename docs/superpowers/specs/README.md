@@ -23,3 +23,11 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
 | 7a. Recherche | Recherche globale | L6 | 4c | À écrire |
 | 7b. Affiches | Affiches imprimables | L7 | 4a, 3c | À écrire |
 | 8. Mise en production | Hébergement, sauvegardes, supervision, contenus réels | aucune | toutes | À écrire |
+
+## Points à trancher dans les specs à venir
+
+- Avant le premier formulaire réel à fichier (contact en 2b, ou plus tôt) : une action serveur de Next refuse un envoi de
+  plus de 1 Mo avant la validation (500 sans JavaScript, voir [`docs/composants/c-form.md`](../../composants/c-form.md)) :
+  fixer la limite et le message.
+- Tout champ saisi est borné côté serveur, avant toute expression régulière.
+- Le contenu réel d'un fichier envoyé est vérifié, pas seulement le type annoncé.

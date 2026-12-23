@@ -9,7 +9,8 @@ const config: NextConfig = {
   poweredByHeader: false,
   // Les consignes aux agents sont dans CLAUDE.md, à la racine
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  // « global-not-found » : la 404 des adresses sans route, rendue par le serveur malgré la racine « [langue] »
+  experimental: { agentUpgrade: false, globalNotFound: true },
 };
 
 export default config;

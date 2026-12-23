@@ -2,6 +2,9 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { estProduction } from '@/config/site';
 import { LANGUE_DEFAUT, decomposer } from '@/i18n/langues';
 
+/** Langue de l'adresse, pour la page 404 globale, qui n'a pas de paramètre de route. */
+export const ENTETE_LANGUE = 'x-fbse-langue';
+
 /** Le français n'a pas de préfixe : « /x » est servi par la route « /fr/x », et « /fr/x » redirige vers « /x ». */
 export function proxy(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
@@ -20,10 +23,13 @@ export function proxy(request: NextRequest): NextResponse {
     url.pathname = decomposer(pathname).chemin.replace(/^\/+/, '/');
     return NextResponse.redirect(url, 308);
   }
-  if (telQuel) return NextResponse.next();
+  // Toute valeur envoyée par le client est écrasée
+  const headers = new Headers(request.headers);
+  headers.set(ENTETE_LANGUE, decomposer(pathname).langue);
+  if (telQuel) return NextResponse.next({ request: { headers } });
 
   url.pathname = `/${LANGUE_DEFAUT}${pathname === '/' ? '' : pathname}`;
-  return NextResponse.rewrite(url);
+  return NextResponse.rewrite(url, { request: { headers } });
 }
 
 // La seconde règle reprend les démonstrations sous les préfixes écartés par la première

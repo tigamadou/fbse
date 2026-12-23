@@ -1,0 +1,173 @@
+@use 'abstracts' as *;
+
+.c-join-benefits {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: sp(6);
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  @include mq(lg) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
+    grid-template-areas:
+      'intro liste'
+      'actions liste';
+    grid-template-rows: auto 1fr;
+    column-gap: sp(10);
+  }
+
+  &__intro {
+    min-width: 0;
+
+    @include mq(lg) {
+      grid-area: intro;
+      max-width: $join-intro-width;
+    }
+  }
+
+  &__sur-titre {
+    @include kicker;
+  }
+
+  &__titre {
+    margin-block: sp(2) sp(3);
+
+    @include display-title(h2);
+  }
+
+  &__chapo {
+    color: $color-ink-2;
+
+    @include type(body);
+  }
+
+  &__liste {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: sp(3);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @include mq(md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: sp(4);
+    }
+
+    @include mq(lg) {
+      grid-area: liste;
+    }
+
+    @include mq(xl) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  // En mobile, l'icône à gauche ; au-dessus dès « md »
+  &__avantage {
+    display: grid;
+    grid-template-columns: sp(10) minmax(0, 1fr);
+    grid-template-areas:
+      'icone nom'
+      'icone texte';
+    grid-template-rows: auto 1fr;
+    align-content: start;
+    gap: sp(1) sp(3);
+    min-width: 0;
+    padding: sp(4);
+    border: 1px solid $color-line;
+    border-radius: $radius-card;
+
+    @include mq(md) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'icone numero'
+        'nom nom'
+        'texte texte';
+      grid-template-rows: auto auto 1fr;
+      gap: sp(3);
+    }
+
+    @include mq(lg) {
+      padding: sp(6);
+    }
+  }
+
+  &__icone {
+    grid-area: icone;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: sp(10);
+    height: sp(10);
+    border-radius: $radius-button;
+    background: $color-ink;
+    color: $color-on-dark;
+
+    svg {
+      width: $icon-size;
+      height: $icon-size;
+    }
+
+    @include mq(md) {
+      width: $control-lg;
+      height: $control-lg;
+    }
+  }
+
+  &__numero {
+    display: none;
+    color: $color-ink-3;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+
+    @include type(meta);
+
+    @include mq(md) {
+      grid-area: numero;
+      display: block;
+    }
+  }
+
+  &__nom {
+    grid-area: nom;
+    min-width: 0;
+
+    @include display-title(h3);
+  }
+
+  &__texte {
+    grid-area: texte;
+    min-width: 0;
+    color: $color-ink-2;
+
+    @include type(label);
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    gap: sp(3);
+    min-width: 0;
+
+    @include mq(md) {
+      flex-flow: row wrap;
+      align-items: flex-start;
+    }
+
+    @include mq(lg) {
+      grid-area: actions;
+      align-content: flex-start;
+    }
+  }
+
+  // Redit sur les deux classes : « .c-button » pose son propre display
+  &__actions &__savoir {
+    display: none;
+
+    @include mq(lg) {
+      display: inline-flex;
+    }
+  }
+}

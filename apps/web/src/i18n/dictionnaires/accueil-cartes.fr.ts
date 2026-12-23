@@ -1,4 +1,34 @@
 const accueilCartes = {
+  rejoindre: {
+    surTitre: 'Rejoindre la FBSE',
+    titre: 'Pourquoi nous rejoindre',
+    chapo: 'Joueur, team, association ou lieu : rejoindre la FBSE vous ouvre les compétitions officielles, le classement national et la route vers la sélection.',
+    rejoindre: 'Nous rejoindre',
+    enSavoirPlus: 'En savoir plus',
+    avantages: {
+      competitions: {
+        titre: 'Compétitions officielles',
+        texte: 'Accès à tous les tournois FBSE, en salle et en ligne, sur tous les jeux officiels.',
+      },
+      classement: {
+        titre: 'Classement national',
+        texte: 'Chaque match officiel compte : votre palmarès est suivi et reconnu dans tout le pays.',
+      },
+      selection: {
+        titre: 'Sélection nationale',
+        texte: 'Les meilleurs du classement représentent le Bénin dans les compétitions internationales.',
+      },
+      formation: {
+        titre: 'Formation et encadrement',
+        texte: 'Ateliers, arbitres et coachs certifiés pour progresser dans un cadre structuré.',
+      },
+      communaute: { titre: 'Communauté', texte: 'Rejoignez des joueurs, teams et communautés partout au Bénin.' },
+      equite: {
+        titre: 'Cadre équitable',
+        texte: 'Règlement clair, arbitrage officiel et lutte contre la triche sur chaque compétition.',
+      },
+    },
+  },
   demo: {
     actualite: {
       titre: 'Carte d’actualité',
@@ -33,6 +63,11 @@ const accueilCartes = {
       matchs: 'matchs disputés',
       lieux: 'lieux partenaires',
       long: 'joueurs référencés dans les douze départements depuis la création de la fédération',
+    },
+    rejoindre: {
+      titre: 'Pourquoi nous rejoindre',
+      deux: 'Avec les deux adresses',
+      aucune: 'Sans adresse',
     },
   },
 };

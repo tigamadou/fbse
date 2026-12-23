@@ -521,6 +521,8 @@ export function lireArticle(slug: string, langue: Langue):
   photos différées proches de l'écran : elles comptent. Les photos suivantes du carrousel, elles, ne sont pas demandées.
 - **Liens d'un article** : l'API refuse à l'enregistrement et le site refuse à l'affichage ; les deux contrôles sont voulus.
 - **Parcours des liens** (`habillage.spec.ts`) : statut de toutes les adresses, mais une seule page ouverte par modèle d'adresse.
+  Une adresse liée comme téléchargement (`download`) est contrôlée par son statut, sans être ouverte. La page QR plein écran
+  (`/qr/…`, écran 2e) n'a ni en-tête ni pied : un seul lien y est exigé, trois partout ailleurs.
 - **Retrait avant parution** : un article retiré sans avoir jamais été visible perd sa date de publication et répond
   404, non 410. Sans date de publication, son adresse suit de nouveau le titre à l'enregistrement suivant.
 - **Reprogrammation** : un article déjà visible ne peut plus être reprogrammé à une date future.

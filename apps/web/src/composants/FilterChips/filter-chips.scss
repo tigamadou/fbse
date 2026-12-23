@@ -1,0 +1,69 @@
+@use 'abstracts' as *;
+
+.c-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: sp(2);
+
+  &__element {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  // La zone tactile est le lien, la pastille dessinée est plus basse
+  &__lien {
+    display: inline-flex;
+    align-items: center;
+    min-width: $tap-target;
+    min-height: $tap-target;
+    max-width: 100%;
+    border-radius: $radius-pill;
+    text-decoration: none;
+  }
+
+  &__puce,
+  &__tout {
+    display: inline-flex;
+    align-items: center;
+    min-height: rem(32px);
+    border-radius: $radius-pill;
+    font-weight: $weight-medium;
+    overflow-wrap: anywhere;
+
+    @include type(meta);
+  }
+
+  &__puce {
+    gap: sp(2);
+    padding-inline: sp(3) sp(1);
+    background: $color-ink;
+    color: $color-surface;
+  }
+
+  &__croix {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: rem(24px);
+    height: rem(24px);
+
+    @include type(body);
+  }
+
+  &__tout {
+    padding-inline: sp(3);
+    border: 1px solid $color-line;
+    background: $color-surface;
+    color: $color-ink;
+  }
+
+  &__lien:hover &__puce {
+    background: $color-action-hover;
+  }
+
+  &__lien:hover &__tout {
+    border-color: $color-line-strong;
+    background: $color-surface-alt;
+  }
+}

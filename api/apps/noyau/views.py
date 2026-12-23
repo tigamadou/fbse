@@ -11,6 +11,7 @@ from apps.noyau.sante import etat_des_services
 class ServicesSerializer(serializers.Serializer[dict[str, bool]]):
     base = serializers.BooleanField()
     cache = serializers.BooleanField()
+    stockage = serializers.BooleanField()
 
 
 class SanteSerializer(serializers.Serializer[dict[str, object]]):

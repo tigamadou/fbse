@@ -15,6 +15,11 @@ x-api: &api
     DB_USER: fbse
     DB_PASSWORD: fbse
     REDIS_URL_CACHE: redis://redis:6379/${REDIS_DB_1:-0}
+    S3_ENDPOINT: http://s3:9000
+    S3_ENDPOINT_NAVIGATEUR: http://localhost:3402
+    S3_BUCKET: ${S3_BUCKET:-fbse}
+    S3_ACCESS_KEY: fbse
+    S3_SECRET_KEY: fbse-local
     EMAIL_HOST: mailpit
     EMAIL_PORT: 1025
     REDIS_URL_FILE: redis://redis:6379/${REDIS_DB_2:-1}
@@ -25,7 +30,7 @@ x-api: &api
 services:
   api:
     <<: *api
-    command: sh -c "python manage.py migrate --noinput && exec python manage.py runserver 0.0.0.0:8000"
+    command: sh -c "python manage.py migrate --noinput && python manage.py preparer_stockage && exec python manage.py runserver 0.0.0.0:8000"
     healthcheck:
       test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/sante', timeout=3)"]
       interval: 5s

@@ -68,6 +68,20 @@ CACHES = {
     }
 }
 
+# Fichiers envoyés. Le stockage par défaut est privé : un oubli ne publie rien.
+STORAGES = {
+    "default": {"BACKEND": "apps.noyau.stockage.StockagePrive"},
+    "public": {"BACKEND": "apps.noyau.stockage.StockagePublic"},
+}
+AWS_S3_ENDPOINT_URL = obligatoire("S3_ENDPOINT")
+S3_ENDPOINT_NAVIGATEUR = obligatoire("S3_ENDPOINT_NAVIGATEUR")
+AWS_STORAGE_BUCKET_NAME = obligatoire("S3_BUCKET")
+AWS_S3_ACCESS_KEY_ID = obligatoire("S3_ACCESS_KEY")
+AWS_S3_SECRET_ACCESS_KEY = obligatoire("S3_SECRET_KEY")
+AWS_S3_REGION_NAME = os.environ.get("S3_REGION", "us-east-1")
+AWS_S3_ADDRESSING_STYLE = "path"
+AWS_S3_FILE_OVERWRITE = False
+
 CELERY_BROKER_URL = obligatoire("REDIS_URL_FILE")
 CELERY_TASK_IGNORE_RESULT = True
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True

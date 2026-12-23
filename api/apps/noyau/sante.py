@@ -3,8 +3,11 @@
 import logging
 from collections.abc import Callable
 
+from django.conf import settings
 from django.core.cache import cache
 from django.db import connection
+
+from apps.noyau.stockage import client_s3
 
 journal = logging.getLogger(__name__)
 
@@ -18,7 +21,11 @@ def _cache() -> None:
     cache.get("sante")
 
 
-CONTROLES: dict[str, Callable[[], None]] = {"base": _base, "cache": _cache}
+def _stockage() -> None:
+    client_s3().head_bucket(Bucket=settings.AWS_STORAGE_BUCKET_NAME)
+
+
+CONTROLES: dict[str, Callable[[], None]] = {"base": _base, "cache": _cache, "stockage": _stockage}
 
 
 def etat_des_services() -> dict[str, bool]:

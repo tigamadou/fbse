@@ -1,0 +1,88 @@
+@use 'abstracts' as *;
+
+.c-logo-row {
+  display: flex;
+  gap: sp(3);
+  min-width: 0;
+
+  // Débord jusqu'aux bords de l'écran : la marge du conteneur est compensée
+  margin: 0 calc(-1 * #{$gutter-mobile});
+
+  // La marge haute et basse laisse la place à l'anneau de focus, que le défilement rognerait
+  padding: sp(1) $gutter-mobile;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: $gutter-mobile;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  li {
+    display: flex;
+    flex: none;
+    width: $logo-tile-width-sm;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  &__case {
+    // Retient le nom masqué, positionné en absolu : il élargirait la page hors de la rangée
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: $logo-tile-height-sm;
+    padding: sp(2);
+    border: 1px solid $color-line;
+    border-radius: $radius-card;
+    background: $color-surface;
+    color: $color-ink-2;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    text-align: center;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    @include type(h3);
+
+    // Hauteur de la case, moins ses marges et sa bordure
+    .c-photo {
+      height: calc(#{$logo-tile-height-sm} - #{sp(4)} - 2px);
+      object-fit: contain;
+    }
+  }
+
+  a#{&}__case {
+    &:hover,
+    &:focus-visible {
+      border-color: $color-ink;
+      color: $color-ink-2;
+    }
+  }
+
+  @include mq(md) {
+    flex-wrap: wrap;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+
+    li {
+      flex: 1 1 sp(22);
+      width: auto;
+      max-width: calc(#{sp(22)} * 2.5);
+    }
+
+    &__case {
+      min-height: $logo-tile-height;
+
+      .c-photo {
+        height: calc(#{$logo-tile-height} - #{sp(4)} - 2px);
+      }
+    }
+  }
+}

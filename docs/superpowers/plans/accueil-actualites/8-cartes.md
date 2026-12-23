@@ -28,15 +28,15 @@ fait autorité). Plan de la mission `accueil-actualites`, lot 8-cartes sur 14.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé
 
-- [ ] **Tâche 1** `c-news-card` · `feature/accueil-actualites-8-cartes`
-- [ ] **Tâche 2** `c-community-card`
-- [ ] **Tâche 3** `c-stat-tile`
-- [ ] **Tâche 4** `c-join-benefits`
-- [ ] **Tâche 5** `c-logo-row`
-- [ ] **Tâche 6** `c-card` sans lien
-- [ ] **Tâche 7** Vérification du lot
+- [x] **Tâche 1** `c-news-card` · `feature/accueil-actualites-8-cartes`
+- [x] **Tâche 2** `c-community-card`
+- [x] **Tâche 3** `c-stat-tile`
+- [x] **Tâche 4** `c-join-benefits`
+- [x] **Tâche 5** `c-logo-row`
+- [x] **Tâche 6** `c-card` sans lien
+- [x] **Tâche 7** Vérification du lot
 
 > Reprise : (vide)
 

@@ -1,0 +1,200 @@
+@use 'abstracts' as *;
+
+.c-news-card {
+  position: relative;
+
+  // Le z-index du lien étendu reste interne à la carte
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: sp(3);
+  min-width: 0;
+  color: $color-ink;
+  overflow-wrap: anywhere;
+
+  &__titre,
+  &__meta,
+  &__chapo {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  &__titre {
+    @include display-title(titre-carte-sm);
+  }
+
+  // Le lien couvre la carte : elle reste cliquable sans JavaScript, et ne compte qu'un lien
+  &__lien {
+    text-decoration: none;
+
+    &:hover {
+      color: inherit;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      border-radius: $radius-card;
+    }
+
+    // L'anneau entoure la carte, pas le texte
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        @include focus-ring;
+      }
+    }
+  }
+
+  &__media {
+    order: -2;
+    position: relative;
+    align-self: stretch;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: $radius-button;
+
+    .c-photo {
+      height: 100%;
+      transition: transform $dur-slow $ease-out;
+    }
+  }
+
+  &__vide {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: $color-line;
+  }
+
+  &__meta {
+    order: -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp(1) sp(2);
+    color: $color-ink-3;
+
+    @include type(meta);
+  }
+
+  &__categorie {
+    color: $color-ink;
+    font-weight: $weight-medium;
+  }
+
+  &__chapo {
+    color: $color-ink-2;
+
+    @include type(label);
+  }
+
+  &--liste &__categorie {
+    padding: sp(1) sp(2);
+    border: 1px solid $color-line;
+    border-radius: $radius-chip;
+  }
+
+  &:has(&__lien):hover &__media .c-photo {
+    transform: scale(1.06);
+  }
+
+  @include reduced-motion {
+    &__media .c-photo {
+      transition: none;
+    }
+
+    &:has(&__lien):hover &__media .c-photo {
+      transform: none;
+    }
+  }
+}
+
+.c-news-card--accueil {
+  gap: 0;
+  border: 1px solid $color-line;
+  border-radius: $radius-card;
+  background: $color-surface;
+
+  // Pas de rognage sur la carte, il effacerait l'anneau de focus : le média arrondit ses coins
+  .c-news-card__media {
+    border-radius: $radius-card $radius-card 0 0;
+  }
+
+  .c-news-card__titre {
+    padding: sp(4);
+
+    @include display-title(h3);
+
+    @include mq(lg) {
+      padding: sp(5);
+    }
+  }
+
+  // La catégorie est posée sur la photo
+  .c-news-card__meta {
+    position: absolute;
+    top: sp(3);
+    left: sp(3);
+    max-width: calc(100% - #{sp(6)});
+    padding: sp(1) sp(2);
+    border-radius: $radius-chip;
+    background: $color-surface;
+  }
+
+  .c-news-card__categorie {
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    letter-spacing: $tracking-status;
+    text-transform: uppercase;
+  }
+}
+
+// En mobile : vignette carrée à gauche, sans chapô ; au-dessus, comme « liste »
+.c-news-card--ligne {
+  display: grid;
+  grid-template:
+    'media meta' auto
+    'media titre' 1fr / #{$news-thumb} minmax(0, 1fr);
+  gap: sp(1) sp(3);
+  padding-block: sp(3);
+  border-bottom: 1px solid $color-line;
+
+  .c-news-card__media {
+    grid-area: media;
+    align-self: start;
+    aspect-ratio: 1;
+  }
+
+  .c-news-card__meta {
+    grid-area: meta;
+  }
+
+  .c-news-card__titre {
+    grid-area: titre;
+  }
+
+  .c-news-card__chapo {
+    display: none;
+  }
+
+  @include mq(md) {
+    display: flex;
+    gap: sp(3);
+    padding-block: 0;
+    border-bottom: 0;
+
+    .c-news-card__media {
+      align-self: stretch;
+      aspect-ratio: 16 / 10;
+    }
+
+    .c-news-card__chapo {
+      display: block;
+    }
+  }
+}

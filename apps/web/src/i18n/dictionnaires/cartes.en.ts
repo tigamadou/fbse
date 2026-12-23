@@ -18,6 +18,9 @@ const cartes: Traduction<typeof fr> = {
   podiums: 'podiums',
   inscrit: 'registered',
   inscrits: 'registered',
+  membre: 'member',
+  membres: 'members',
+  plateformes: 'Platforms',
   direct: 'Live',
   vainqueur: 'Winner:',
   contre: 'versus',
@@ -48,6 +51,7 @@ const cartes: Traduction<typeof fr> = {
     },
     carte: {
       photo: 'With a photo',
+      sansLien: 'Without a link',
       sansImage: 'Without image',
       titre: 'Card',
       joueurs: 'Players',

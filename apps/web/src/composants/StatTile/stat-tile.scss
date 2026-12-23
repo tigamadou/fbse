@@ -1,0 +1,60 @@
+@use 'abstracts' as *;
+
+.c-stat-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: sp(1);
+  min-width: 0;
+  margin: 0;
+  padding: sp(4);
+  border: 1px solid $color-on-dark-track;
+  border-radius: $radius-chip;
+  background: $color-kpi-cell;
+  color: $color-on-dark;
+  overflow-wrap: anywhere;
+
+  @include mq(lg) {
+    padding: sp(6);
+  }
+
+  // Les deux équerres
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    width: $stat-corner;
+    height: $stat-corner;
+    border: 0 solid $color-on-dark;
+  }
+
+  &::before {
+    top: -1px;
+    left: -1px;
+    border-top-width: 2px;
+    border-left-width: 2px;
+  }
+
+  &::after {
+    right: -1px;
+    bottom: -1px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+  }
+
+  &__valeur {
+    min-width: 0;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    font-variant-numeric: tabular-nums;
+
+    @include type(stat);
+  }
+
+  &__libelle {
+    min-width: 0;
+    font-weight: $weight-medium;
+
+    @include type(label);
+  }
+}

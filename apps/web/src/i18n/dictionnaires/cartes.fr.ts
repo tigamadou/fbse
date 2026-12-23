@@ -15,6 +15,9 @@ const cartes = {
   podiums: 'podiums',
   inscrit: 'inscrit',
   inscrits: 'inscrits',
+  membre: 'membre',
+  membres: 'membres',
+  plateformes: 'Plateformes',
   direct: 'Direct',
   vainqueur: 'Vainqueur :',
   contre: 'contre',
@@ -45,6 +48,7 @@ const cartes = {
     },
     carte: {
       photo: 'Avec photo',
+      sansLien: 'Sans lien',
       sansImage: 'Sans image',
       titre: 'Carte',
       joueurs: 'Joueurs',

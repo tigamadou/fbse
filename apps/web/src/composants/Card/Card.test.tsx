@@ -151,3 +151,30 @@ test("la variante photo n'affiche ni label, ni date, ni lieu, ni inscrits", () =
   expect(html).not.toContain('c-label');
   expect(html).not.toContain('<p');
 });
+
+test.each([
+  [joueur, 'Kpakpato'],
+  [team, 'Cotonou Titans'],
+  [tournoi, 'Coupe du Bénin'],
+  [{ ...tournoi, avecPhoto: true }, 'Coupe du Bénin'],
+])('sans href, aucun lien et le titre reste dans son niveau', (carte, nom) => {
+  const html = rendre(<Card {...carte} href={undefined} />);
+
+  expect(html).not.toContain('<a ');
+  expect(html).toContain(`<h3 class="c-card__titre">${nom}`);
+});
+
+test('sans href, la team garde son tag', () => {
+  expect(rendre(<Card {...team} href={undefined} />)).toContain('<span class="c-card__tag">[CTN]</span>');
+});
+
+test('langueTitre marque le titre seul', () => {
+  const html = rendre(<Card {...tournoi} langue="en" langueTitre="fr" />);
+
+  expect(html.match(/lang="fr"/g)).toHaveLength(1);
+  expect(html).toContain('<h3 class="c-card__titre" lang="fr">');
+});
+
+test('langueTitre égale à la langue de la page : aucun lang', () => {
+  expect(rendre(<Card {...tournoi} langueTitre="fr" />)).not.toContain('lang=');
+});

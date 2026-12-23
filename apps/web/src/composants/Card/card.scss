@@ -16,7 +16,7 @@
   color: $color-ink;
   overflow-wrap: anywhere;
 
-  &:hover {
+  &:has(.c-card__lien):hover {
     border-color: $color-ink-4;
   }
 
@@ -148,7 +148,7 @@
   gap: 0;
   padding: 0;
 
-  &:hover {
+  &:has(.c-card__lien):hover {
     border-color: $color-line;
 
     .c-card__media img {
@@ -219,7 +219,7 @@
       transition: none;
     }
 
-    &:hover .c-card__media img {
+    &:has(.c-card__lien):hover .c-card__media img {
       transform: none;
     }
   }

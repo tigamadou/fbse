@@ -4,19 +4,30 @@ import type { ReactNode } from 'react';
 import { Button } from '@/composants/Button/Button';
 import { Card } from '@/composants/Card/Card';
 import { PageDemo } from '@/composants/Demo/Demo';
+import { EmptyState } from '@/composants/EmptyState/EmptyState';
+import { ErrorState } from '@/composants/ErrorState/ErrorState';
+import type { Parametres } from '@/composants/FilterChips/adresse';
 import { FilterChips } from '@/composants/FilterChips/FilterChips';
 import { Label } from '@/composants/Label/Label';
 import { MatchRow } from '@/composants/MatchRow/MatchRow';
+import { lirePage } from '@/composants/Pagination/pages';
+import { Pagination } from '@/composants/Pagination/Pagination';
 import { type Place, Podium } from '@/composants/Podium/Podium';
+import { Skeleton } from '@/composants/Skeleton/Skeleton';
 import { STATUTS, Status } from '@/composants/Status/Status';
+import { type Colonne, Table } from '@/composants/Table/Table';
+import { lireTri, type Tri } from '@/composants/Table/tri';
 import { choisir } from '@/i18n/dictionnaire';
+import listesEn from '@/i18n/dictionnaires/listes.en';
+import listesFr from '@/i18n/dictionnaires/listes.fr';
 import plancheEn from '@/i18n/dictionnaires/planche.en';
 import plancheFr from '@/i18n/dictionnaires/planche.fr';
+import { formaterNombre } from '@/i18n/formats';
 import { estLangue, type Langue, localiser } from '@/i18n/langues';
 import { metadonnees } from '@/i18n/metadonnees';
 import './planche.scss';
 
-type Proprietes = { params: Promise<{ langue: string }> };
+type Proprietes = { params: Promise<{ langue: string }>; searchParams: Promise<Parametres> };
 type Textes = typeof plancheFr;
 
 const CHEMIN = '/demo/composants/planche';
@@ -29,9 +40,36 @@ const PODIUM: Place[] = [
   { rang: 3, nom: 'Ayaba' },
 ];
 
+type Joueur = {
+  rang: number;
+  joueur: string;
+  departement: string;
+  team?: string;
+  tournois: number;
+  points: number;
+};
+
+const JOUEURS: Joueur[] = [
+  { rang: 1, joueur: 'Zangbéto', departement: 'Ouémé', tournois: 9, points: 1284 },
+  { rang: 2, joueur: 'Kpakpato', departement: 'Littoral', team: '[CTN] Cotonou Titans', tournois: 11, points: 1210 },
+  { rang: 3, joueur: 'Ayaba', departement: 'Atlantique', team: '[AKP] Akpakpa FC', tournois: 8, points: 917 },
+  { rang: 4, joueur: 'Mawuena', departement: 'Mono', tournois: 7, points: 804 },
+  { rang: 5, joueur: 'Sèna', departement: 'Ouémé', team: '[PNV] Porto-Novo Vaillants', tournois: 10, points: 788 },
+];
+// La planche annonce un classement entier, dont elle ne montre que cinq lignes
+const TOTAL = 4812;
+const PAR_PAGE = 5;
+
+const TRI_DEFAUT: Tri = { colonne: 'joueur', sens: 'asc' };
+const COMPARAISONS: Record<string, (a: Joueur, b: Joueur) => number> = {
+  joueur: (a, b) => a.joueur.localeCompare(b.joueur, 'fr'),
+  tournois: (a, b) => a.tournois - b.tournois,
+  points: (a, b) => a.points - b.points,
+};
+
 const textesDe = (langue: Langue): Textes => choisir(langue, { fr: plancheFr, en: plancheEn });
 
-export async function generateMetadata({ params }: Proprietes): Promise<Metadata> {
+export async function generateMetadata({ params }: Pick<Proprietes, 'params'>): Promise<Metadata> {
   const { langue } = await params;
   if (!estLangue(langue)) notFound();
 
@@ -184,11 +222,94 @@ function Cartes({ langue, textes }: { langue: Langue; textes: Textes['cartes'] }
   );
 }
 
+function colonnesDe(langue: Langue, titres: Textes['tableau']['colonnes']): Colonne<Joueur>[] {
+  const chiffre = { numerique: true, triable: true, premierSens: 'desc' } as const;
+
+  return [
+    { cle: 'rang', titre: titres.rang, rendu: (j) => j.rang, fort: true },
+    {
+      cle: 'joueur',
+      titre: titres.joueur,
+      rendu: (j) => (
+        <span className="p-planche__joueur">
+          <span className="p-planche__avatar" aria-hidden="true" />
+          {j.joueur}
+        </span>
+      ),
+      enTeteLigne: true,
+      triable: true,
+    },
+    { cle: 'departement', titre: titres.departement, rendu: (j) => j.departement },
+    { cle: 'team', titre: titres.team, rendu: (j) => j.team ?? '—' },
+    { cle: 'tournois', titre: titres.tournois, rendu: (j) => formaterNombre(j.tournois, langue), ...chiffre },
+    { cle: 'points', titre: titres.points, rendu: (j) => formaterNombre(j.points, langue), fort: true, ...chiffre },
+  ];
+}
+
+function Tableau({ langue, textes, parametres }: { langue: Langue; textes: Textes['tableau']; parametres: Parametres }) {
+  const tri = lireTri(parametres, Object.keys(COMPARAISONS), TRI_DEFAUT);
+  const ordre = tri.sens === 'asc' ? 1 : -1;
+  const lignes = [...JOUEURS].sort((a, b) => ordre * COMPARAISONS[tri.colonne]!(a, b));
+
+  return (
+    <>
+      <Table
+        id="classement"
+        langue={langue}
+        chemin={CHEMIN}
+        parametres={parametres}
+        legende={textes.legende}
+        colonnes={colonnesDe(langue, textes.colonnes)}
+        lignes={lignes}
+        cleLigne={(j) => j.joueur}
+        tri={tri}
+      />
+      <Pagination
+        langue={langue}
+        chemin={CHEMIN}
+        parametres={parametres}
+        page={lirePage(parametres, Math.ceil(TOTAL / PAR_PAGE))}
+        parPage={PAR_PAGE}
+        total={TOTAL}
+        nomTotal={textes.joueurs}
+      />
+    </>
+  );
+}
+
+function Etats({ langue, textes, parametres }: { langue: Langue; textes: Textes['etats']; parametres: Parametres }) {
+  const { chargement } = choisir(langue, { fr: listesFr, en: listesEn }).squelette;
+
+  return (
+    <div className="p-planche__etats">
+      <div className="p-planche__cadre p-planche__chargement">
+        <p className="p-planche__legende">{textes.chargement}</p>
+        <Skeleton forme="ligne-tableau" nombre={4} libelle={chargement} />
+      </div>
+      <EmptyState
+        niveau={3}
+        titre={textes.vide.titre}
+        explication={textes.vide.explication}
+        action={{ libelle: textes.vide.action, href: localiser(langue, CHEMIN) }}
+      />
+      <ErrorState
+        niveau={3}
+        langue={langue}
+        chemin={CHEMIN}
+        parametres={parametres}
+        titre={textes.erreur.titre}
+        explication={textes.erreur.explication}
+      />
+    </div>
+  );
+}
+
 /** Les sections 05 à 09 de la planche « Design System », avec les vrais composants et des données fictives. */
-export default async function Planche({ params }: Proprietes) {
+export default async function Planche({ params, searchParams }: Proprietes) {
   const { langue } = await params;
   if (!estLangue(langue)) notFound();
   const textes = textesDe(langue);
+  const parametres = await searchParams;
 
   return (
     <PageDemo titre={textes.titre} langue={langue}>
@@ -201,6 +322,12 @@ export default async function Planche({ params }: Proprietes) {
         </Section>
         <Section id="cartes" titre={textes.cartes.titre}>
           <Cartes langue={langue} textes={textes.cartes} />
+        </Section>
+        <Section id="tableau" titre={textes.tableau.titre}>
+          <Tableau langue={langue} textes={textes.tableau} parametres={parametres} />
+        </Section>
+        <Section id="etats" titre={textes.etats.titre}>
+          <Etats langue={langue} textes={textes.etats} parametres={parametres} />
         </Section>
       </div>
     </PageDemo>

@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import Planche, { generateMetadata } from './page';
 
 const params = (langue: string) => Promise.resolve({ langue });
-const rendre = async (langue = 'fr') => renderToStaticMarkup(await Planche({ params: params(langue) }));
+const rendre = async (langue = 'fr', recherche: Record<string, string> = {}) =>
+  renderToStaticMarkup(await Planche({ params: params(langue), searchParams: Promise.resolve(recherche) }));
 const compter = (html: string, motif: RegExp) => html.match(motif)?.length ?? 0;
 
 beforeEach(() => {
@@ -24,7 +25,7 @@ describe('05 · boutons, chips, badges', () => {
       expect(compter(html, new RegExp(`data-etat="${etat}"`, 'g'))).toBe(3);
     }
     for (const variante of ['principal', 'secondaire', 'tertiaire']) {
-      expect(compter(html, new RegExp(`c-button--${variante} c-button--44`, 'g'))).toBe(4);
+      expect(compter(html, new RegExp(`<button [^>]*c-button--${variante} c-button--44`, 'g'))).toBe(4);
     }
     for (const statut of ['À venir', 'Inscriptions ouvertes', 'En direct', 'Terminé', 'Annulé']) {
       expect(html).toContain(`${statut}</span>`);
@@ -78,5 +79,51 @@ describe('06 · cartes et lignes', () => {
     expect(html).toContain('96 / 128 inscrits');
     expect(html).not.toMatch(/<progress|role="progressbar"/);
     expect(compter(html, /Vainqueur : Kpakpato/g)).toBe(1);
+  });
+});
+
+describe('07 · filtres, tableau, pagination', () => {
+  const lignes = (html: string) => html.match(/<tr class="c-table__ligne">.*?<\/tr>/g) ?? [];
+
+  test('montre le tableau trié par joueur et sa pagination, sans recherche ni export', async () => {
+    const html = await rendre();
+
+    expect(lignes(html)).toHaveLength(5);
+    ['Ayaba', 'Kpakpato', 'Mawuena', 'Sèna', 'Zangbéto'].forEach((nom, rang) => {
+      expect(lignes(html)[rang]).toContain(nom);
+    });
+    expect(compter(html, /aria-sort="/g)).toBe(1);
+    expect(html).toContain('aria-sort="ascending"');
+    expect(html.replace(/\s/g, ' ')).toContain('1–5 sur 4 812 joueurs');
+    expect(html).toContain('href="/demo/composants/planche?page=963"');
+    expect(html).not.toMatch(/<input|<select|CSV/);
+  });
+
+  test('range les lignes selon le tri lu dans l’adresse', async () => {
+    const html = await rendre('fr', { tri: 'points', sens: 'desc' });
+
+    expect(lignes(html)[0]).toContain('Zangbéto');
+    expect(lignes(html)[4]).toContain('Sèna');
+    expect(html).toContain('aria-sort="descending"');
+  });
+
+  test('range aussi les lignes par nombre de tournois', async () => {
+    const html = await rendre('fr', { tri: 'tournois', sens: 'asc' });
+
+    expect(lignes(html)[0]).toContain('Mawuena');
+    expect(lignes(html)[4]).toContain('Kpakpato');
+  });
+});
+
+describe('08 · états', () => {
+  test('montre le chargement, le vide et l’erreur', async () => {
+    const html = await rendre();
+
+    expect(compter(html, /aria-busy="true"/g)).toBe(1);
+    expect(compter(html, /class="c-skeleton__element"/g)).toBe(4);
+    expect(html).toContain('Aucun tournoi ne correspond</h3>');
+    expect(html).toContain('Le classement n’a pas pu être chargé</h3>');
+    expect(html).toMatch(/href="\/demo\/composants\/planche" class="c-button[^"]*">Effacer les filtres</);
+    expect(html).toMatch(/href="\/demo\/composants\/planche" class="c-button[^"]*">Réessayer</);
   });
 });

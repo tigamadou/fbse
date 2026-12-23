@@ -28,6 +28,32 @@ const planche = {
     codeDuJeu: 'FC27',
     coupe: 'Coupe du Bénin EA FC 27',
   },
+  tableau: {
+    titre: '07 · Filtres, tableau, pagination',
+    legende: 'Classement national des joueurs.',
+    colonnes: {
+      rang: 'Rang',
+      joueur: 'Joueur',
+      departement: 'Département',
+      team: 'Team',
+      tournois: 'Tournois',
+      points: 'Points',
+    },
+    joueurs: 'joueurs',
+  },
+  etats: {
+    titre: '08 · États : chargement, vide, erreur',
+    chargement: 'Chargement · squelettes, jamais de spinner centré',
+    vide: {
+      titre: 'Aucun tournoi ne correspond',
+      explication: 'Aucun tournoi Clash Royale dans le Zou ce mois-ci. Élargissez la période ou le département.',
+      action: 'Effacer les filtres',
+    },
+    erreur: {
+      titre: 'Le classement n’a pas pu être chargé',
+      explication: 'La connexion semble lente ou interrompue. Vos filtres sont conservés.',
+    },
+  },
 };
 
 export default planche;

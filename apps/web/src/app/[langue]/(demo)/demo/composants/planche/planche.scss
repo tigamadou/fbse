@@ -168,4 +168,37 @@
   &__podium {
     padding: sp(4);
   }
+
+  // 07 · Tableau : le rond tient la place de l'avatar
+  &__joueur {
+    display: inline-flex;
+    align-items: center;
+    gap: sp(3);
+  }
+
+  &__avatar {
+    flex: none;
+    width: $avatar-xs;
+    height: $avatar-xs;
+    border-radius: $radius-pill;
+    background: $color-line;
+  }
+
+  // 08 · États
+  &__etats {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: sp(4);
+
+    @include mq(md) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  &__chargement {
+    display: flex;
+    flex-direction: column;
+    gap: sp(4);
+    padding: sp(5);
+  }
 }

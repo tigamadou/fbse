@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { verifierAccessibilite } from '../../outils/accessibilite';
 import { verifierDemo } from '../../outils/demo';
 
 const ADRESSE = '/demo/composants/planche';
@@ -38,4 +39,29 @@ test('chaque carte est un seul lien qui répond 200', async ({ page, request }) 
     const adresse = await carte.getByRole('link').getAttribute('href');
     expect((await request.get(adresse!)).status()).toBe(200);
   }
+});
+
+test('le tableau défile dans son cadre : la dernière colonne reste atteignable', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const points = page.getByRole('columnheader', { name: 'Points' });
+  await points.scrollIntoViewIfNeeded();
+
+  await expect(points).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
+    0,
+  );
+});
+
+test('un tableau trié depuis l’adresse reste accessible', async ({ page }) => {
+  await page.goto(`${ADRESSE}?tri=points&sens=desc`);
+
+  await expect(page.locator('tbody tr').first()).toContainText('Zangbéto');
+  await verifierAccessibilite(page);
+});
+
+test('aucune animation avec mouvement réduit', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(ADRESSE);
+
+  expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)).toBe(0);
 });

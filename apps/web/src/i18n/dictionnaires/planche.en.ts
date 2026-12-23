@@ -28,6 +28,32 @@ const planche: Traduction<typeof fr> = {
     codeDuJeu: 'FC27',
     coupe: 'Benin Cup EA FC 27',
   },
+  tableau: {
+    titre: '07 · Filters, table, pagination',
+    legende: 'National player ranking.',
+    colonnes: {
+      rang: 'Rank',
+      joueur: 'Player',
+      departement: 'Department',
+      team: 'Team',
+      tournois: 'Tournaments',
+      points: 'Points',
+    },
+    joueurs: 'players',
+  },
+  etats: {
+    titre: '08 · States: loading, empty, error',
+    chargement: 'Loading · skeletons, never a centred spinner',
+    vide: {
+      titre: 'No matching tournament',
+      explication: 'No Clash Royale tournament in Zou this month. Widen the period or the department.',
+      action: 'Clear the filters',
+    },
+    erreur: {
+      titre: 'The ranking could not be loaded',
+      explication: 'The connection seems slow or interrupted. Your filters are kept.',
+    },
+  },
 };
 
 export default planche;

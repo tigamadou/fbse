@@ -1,0 +1,137 @@
+@use 'abstracts' as *;
+
+.c-card {
+  position: relative;
+  display: flex;
+  gap: sp(4);
+  min-width: 0;
+  padding: sp(4);
+  border: 1px solid $color-line;
+  border-radius: $radius-card;
+  background: $color-surface;
+  box-shadow: $shadow-card;
+  color: $color-ink;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    border-color: $color-ink-4;
+  }
+
+  &--tournoi {
+    flex-direction: column;
+    gap: sp(3);
+  }
+
+  &__corps {
+    display: flex;
+    flex-direction: column;
+    gap: sp(1);
+    min-width: 0;
+  }
+
+  &__titre {
+    min-width: 0;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+
+    @include type(h3);
+  }
+
+  &--tournoi &__titre {
+    @include display-title(h3);
+  }
+
+  // Le lien couvre la carte : elle reste cliquable sans JavaScript, et ne compte qu'un lien
+  &__lien {
+    text-decoration: none;
+
+    &:hover {
+      color: inherit;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      border-radius: $radius-card;
+    }
+
+    // L'anneau entoure la carte, pas le texte
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        @include focus-ring;
+      }
+    }
+  }
+
+  &__tag {
+    color: $color-ink-3;
+  }
+
+  &__ligne {
+    color: $color-ink-2;
+
+    @include type(label);
+
+    &--discrete {
+      color: $color-ink-3;
+
+      @include type(meta);
+    }
+  }
+
+  &__vignette {
+    order: -1;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: $avatar-md;
+    height: $avatar-md;
+    overflow: hidden;
+    object-fit: cover;
+    background: $color-surface-alt;
+    color: $color-ink-2;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+  }
+
+  &--joueur &__vignette {
+    border-radius: 50%;
+  }
+
+  &--team &__vignette {
+    border-radius: $radius-button;
+    background: $color-ink;
+    color: $color-on-dark;
+  }
+
+  &__entete {
+    order: -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp(2) sp(3);
+    min-width: 0;
+  }
+
+  &--tournoi &__vignette {
+    width: sp(10);
+    height: sp(10);
+    border: 1px solid $color-line;
+    border-radius: $radius-button;
+    font-family: $font-mono;
+
+    @include type(meta);
+  }
+
+  &__statut {
+    display: inline-flex;
+    min-width: 0;
+    max-width: 100%;
+    margin-left: auto;
+  }
+}

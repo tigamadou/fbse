@@ -26,9 +26,9 @@ elle fait autorité). Plan de la mission `accueil-actualites`, lot 12-liste, sur
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ⬜ à faire · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Lecture des actualités dans l'API · `feature/accueil-actualites-12-liste`
+- [x] **Tâche 1** Lecture des actualités dans l'API · `feature/accueil-actualites-12-liste`
 - [ ] **Tâche 2** Textes et `c-category-filter`
 - [ ] **Tâche 3** `c-search-box`
 - [ ] **Tâche 4** Page `/actualites`

@@ -111,7 +111,8 @@ contenus saisis ont un champ par langue ; un contenu non traduit s'affiche en fr
 
 ## 4. Enchaînement des plans
 
-Chaque plan commence quand la PR finale du précédent est fusionnée.
+Chaque plan commence quand la PR finale du précédent est fusionnée. **[décidé]** Un plan large est découpé en plusieurs
+specs séparées, chacune avec sa mission et sa PR finale : voir le [tableau des specs](README.md).
 
 | Plan | Contenu | Lots du kit | Exécution |
 |---|---|---|---|
@@ -178,7 +179,7 @@ Rendre `ci-ok` obligatoire modifie les réglages GitHub : fait seulement avec l'
 
 ## 6. Déroulé d'une mission (plans 1 à 7)
 
-1. **Spec courte de la mission**, écrite avec le porteur : périmètre, règles métier absentes du kit, critères
+1. **Spec complète de la mission [décidé]**, une par périmètre (liste : [README](README.md)) : périmètre, règles métier absentes du kit, critères
    d'acceptation repris des fiches de lot. Elle renvoie aux fiches et captures du kit sans les recopier.
 2. **`/devteam:demarrer`** découpe la mission en lots à fichiers exclusifs et fait rédiger un plan par lot. Pour chaque
    fonctionnalité, le contrat d'API est fixé d'abord ; l'API et les écrans peuvent alors avancer en parallèle.

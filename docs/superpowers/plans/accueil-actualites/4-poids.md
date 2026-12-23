@@ -29,9 +29,9 @@ Caddy 2.11.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Budget d'images dans le verdict · `feature/accueil-actualites-4-poids`
+- [x] **Tâche 1** Budget d'images dans le verdict · `feature/accueil-actualites-4-poids`
 - [ ] **Tâche 2** La mesure transmet le budget et pèse l'ouverture sans défilement
 - [ ] **Tâche 3** Pile jetable : API, données de démonstration et `/media/`
 - [ ] **Tâche 4** Documentation

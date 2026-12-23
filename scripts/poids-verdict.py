@@ -15,10 +15,14 @@ CATEGORIES = (("javascript", "JavaScript"), ("polices", "polices"), ("total", "t
 HORS_PLAFOND = re.compile(r"Rajdhani-\d{3}-ext[^/]*\.woff2")
 
 
+def est_image(ressource):
+    return ressource["genre"] == "Image" or ressource["mime"].startswith("image/")
+
+
 def categories(ressource):
     """Catégories dans lesquelles compte une ressource ; les images ne comptent dans aucune."""
     genre, mime = ressource["genre"], ressource["mime"]
-    if genre == "Image" or mime.startswith("image/"):
+    if est_image(ressource):
         return set()
     trouvees = {"total"}
     if genre == "Script" or "javascript" in mime:
@@ -57,10 +61,14 @@ def juger(page, plafonds):
         if HORS_PLAFOND.search(r["url"]):
             print(f"hors plafond {titre} : {urlsplit(r['url']).path} {ko(r['octets'])} Ko")
 
+    limites = [(nom, [r for r in comptees if cle in categories(r)], plafonds[cle]) for cle, nom in CATEGORIES]
+    # Le budget d'images est déclaré par la page, pas par son type
+    if "images" in page:
+        limites.append(("images", [r for r in comptees if est_image(r)], page["images"]))
+
     detail, depassements = [], 0
-    for cle, nom in CATEGORIES:
-        fichiers = [r for r in comptees if cle in categories(r)]
-        octets, plafond = sum(r["octets"] for r in fichiers), plafonds[cle]
+    for nom, fichiers, plafond in limites:
+        octets = sum(r["octets"] for r in fichiers)
         detail.append(f"{nom} {ko(octets)}/{plafond} Ko")
         if octets > plafond * KO:
             depassements += 1
@@ -84,6 +92,11 @@ def main(chemin):
         inconnus = sorted({p["type"] for p in pages} - set(plafonds))
         if inconnus:
             raise ValueError(f"type de page inconnu : {', '.join(inconnus)}")
+        for page in pages:
+            # « true » est un entier pour Python
+            budget = page.get("images", 0)
+            if type(budget) is not int or budget < 0:
+                raise ValueError(f"budget d'images invalide pour {page['chemin']} : {budget!r}")
         echecs = [juger(page, plafonds[page["type"]]) for page in pages]
     except (OSError, ValueError, KeyError, TypeError) as erreur:
         print(f"poids : entrée ou configuration invalide : {erreur!r}", file=sys.stderr)

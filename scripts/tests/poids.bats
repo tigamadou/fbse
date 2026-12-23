@@ -19,6 +19,14 @@ page() { # <chemin> <type> <statut> [ressource…]
   printf '{"nom":"p","chemin":"%s","final":"%s","type":"%s","statut":%s,"ressources":[%s]}' \
     "$chemin" "${FINAL:-$chemin}" "$type" "$statut" "$*"
 }
+page_images() { # <budget, tel quel en JSON> <chemin> <type> <statut> [ressource…]
+  local budget="$1"
+  shift
+  local json
+  json="$(page "$@")"
+  printf '%s,"images":%s}' "${json%\}}" "$budget"
+}
+photo() { ressource "/media/$1.jpg" Image image/jpeg "$2"; }
 verdict() { # [page…]
   local IFS=,
   printf '{"pages":[%s]}' "$*" > "$MESURES"
@@ -100,6 +108,56 @@ verdict() { # [page…]
   message "mystere"
   verdict
   [ "$status" -eq 2 ]
+}
+
+# --- budget d'images, facultatif, déclaré par la page ---
+
+@test "des images pile au budget passent" {
+  verdict "$(page_images 120 / accueil 200 "$(document)" "$(photo a 120000)")"
+  [ "$status" -eq 0 ]
+  message "OK / (accueil)"
+  message "· images 120,0/120 Ko"
+}
+
+@test "un octet d'image en trop fait échouer" {
+  verdict "$(page_images 120 / accueil 200 "$(document)" "$(photo lourde 120001)")"
+  [ "$status" -eq 1 ]
+  message "DÉPASSEMENT / (accueil) : images"
+  message "/media/lourde.jpg"
+  message "relever un plafond demande l'accord du porteur"
+}
+
+@test "toutes les images comptent ensemble" {
+  verdict "$(page_images 120 / accueil 200 "$(document)" "$(photo a 70000)" \
+    "$(ressource /icon.svg Other image/svg+xml 60000)")"
+  [ "$status" -eq 1 ]
+  message "images 130,0 Ko pour 120 Ko (+10,0 Ko)"
+}
+
+@test "sans budget, les images ne sont ni jugées ni affichées" {
+  verdict "$(page / accueil 200 "$(document)" "$(photo a 900000)")"
+  [ "$status" -eq 0 ]
+  pas_de_message "images"
+}
+
+@test "un budget nul refuse la moindre image" {
+  verdict "$(page_images 0 / accueil 200 "$(document)" "$(photo a 1)")"
+  [ "$status" -eq 1 ]
+  message "DÉPASSEMENT / (accueil) : images"
+}
+
+@test "les images ne pèsent pas dans le total" {
+  verdict "$(page_images 600 / standard 200 "$(document)" "$(photo a 500000)")"
+  [ "$status" -eq 0 ]
+  message "total 1,0/405 Ko"
+}
+
+@test "un budget d'images invalide est refusé" {
+  for budget in '"120"' true -1; do
+    verdict "$(page_images "$budget" /liste accueil 200 "$(document)")"
+    [ "$status" -eq 2 ] || { echo "accepté : $budget"; return 1; }
+    message "/liste"
+  done
 }
 
 # --- poids.sh, avec un faux docker qui journalise chaque appel ---

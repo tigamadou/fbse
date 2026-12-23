@@ -1,6 +1,6 @@
 import { createServer, type RequestListener, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi, type MockInstance } from 'vitest';
 import { lireEtat } from './etat';
 
 let serveur: Server | undefined;
@@ -22,7 +22,15 @@ const statut =
   (_, reponse) =>
     reponse.writeHead(code, { Location: '/ailleurs' }).end();
 
+/** Lignes écrites côté serveur, sans les laisser dans la sortie des tests. */
+let journal: MockInstance<typeof console.error>;
+
+beforeEach(() => {
+  journal = vi.spyOn(console, 'error').mockImplementation(() => {});
+});
+
 afterEach(() => {
+  journal.mockRestore();
   vi.unstubAllEnvs();
   serveur?.closeAllConnections();
   serveur?.close();
@@ -38,6 +46,7 @@ test.each([
   await api(statut(code));
 
   expect(await lireEtat('/api/v1/etats/actualites')).toBe(etat);
+  expect(journal).not.toHaveBeenCalled();
 });
 
 test.each([500, 502, 302, 401])('une réponse %i donne « indisponible », sans suivre de redirection', async (code) => {
@@ -45,12 +54,14 @@ test.each([500, 502, 302, 401])('une réponse %i donne « indisponible », sans 
 
   expect(await lireEtat('/api/v1/etats/actualites')).toBe('indisponible');
   expect(chemins).toHaveLength(1);
+  expect(journal.mock.calls).toEqual([[`Fiche indisponible : /api/v1/etats/actualites : statut ${code}`]]);
 });
 
-test('API injoignable : indisponible', async () => {
+test('API injoignable : indisponible, et l’erreur est journalisée', async () => {
   vi.stubEnv('API_URL', 'http://127.0.0.1:1');
 
   expect(await lireEtat('/api/v1/etats/actualites')).toBe('indisponible');
+  expect(journal.mock.calls).toEqual([['Fiche indisponible : /api/v1/etats/actualites :', expect.any(Error)]]);
 });
 
 test('délai dépassé : indisponible', async () => {

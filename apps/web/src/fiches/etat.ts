@@ -19,8 +19,11 @@ export async function lireEtat(api: string, delai = 3000): Promise<Etat> {
     if (reponse.ok) return 'present';
     if (reponse.status === 404) return 'introuvable';
     if (reponse.status === 410) return 'supprime';
+    // Seul le chemin demandé à l'API est écrit : rien de la requête du visiteur
+    console.error(`Fiche indisponible : ${api} : statut ${reponse.status}`);
     return 'indisponible';
-  } catch {
+  } catch (erreur) {
+    console.error(`Fiche indisponible : ${api} :`, erreur);
     return 'indisponible';
   }
 }

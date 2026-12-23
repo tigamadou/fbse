@@ -1,0 +1,210 @@
+@use 'abstracts' as *;
+
+// Sous « nav » : barre en bas de l'écran, tant que l'article est visible
+.p-article__partage {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: sp(3) sp(5);
+  border-top: 1px solid $color-line;
+  background: $color-surface;
+
+  @include mq(nav) {
+    position: static;
+    padding: 0;
+    border-top: 0;
+    background: none;
+  }
+}
+
+// Un élément focalisé ou visé ne passe pas sous la barre
+html:has(.p-article__partage) {
+  scroll-padding-bottom: calc(#{$control-md} + #{sp(8)});
+
+  @include mq(nav) {
+    scroll-padding-bottom: 0;
+  }
+}
+
+.p-article__partage-contenu {
+  display: flex;
+  gap: sp(2);
+
+  @include mq(nav) {
+    position: sticky;
+    top: sp(6);
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+.p-article__partage-titre {
+  display: none;
+  color: $color-ink-3;
+  letter-spacing: $tracking-kicker;
+  text-transform: uppercase;
+
+  @include type(meta);
+
+  @include mq(nav) {
+    display: block;
+  }
+}
+
+// « [role='list'] » : la remise à zéro de la base l'emporterait sur une seule classe
+.p-article__canaux[role='list'] {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+
+  @include mq(nav) {
+    flex: none;
+    flex-direction: column;
+    gap: sp(2);
+  }
+}
+
+.p-article__canal-item {
+  display: none;
+
+  &--whatsapp {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+  }
+
+  @include mq(nav) {
+    display: flex;
+
+    &--whatsapp {
+      flex: none;
+    }
+  }
+}
+
+.p-article__canal {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: $control-md;
+  padding-inline: sp(3);
+  border: 1px solid $color-ink;
+  border-radius: $radius-button;
+  background: $color-ink;
+  color: $color-surface;
+  font-weight: $weight-medium;
+  text-align: center;
+  text-decoration: none;
+
+  @include type(label);
+
+  // Redit : « a:hover » de la base l'emporterait sur la seule classe
+  &:hover {
+    background: $color-action-hover;
+    color: $color-surface;
+  }
+
+  @include mq(nav) {
+    flex: none;
+    width: $control-md;
+    height: $control-md;
+    padding: 0;
+    border-color: $color-line;
+    border-radius: $radius-pill;
+    background: $color-surface;
+    color: $color-ink;
+    font-weight: $weight-bold;
+
+    @include type(meta);
+
+    &:hover {
+      background: $color-surface-alt;
+      color: $color-ink;
+    }
+  }
+}
+
+.p-article__canal-sigle {
+  display: none;
+
+  @include mq(nav) {
+    display: inline;
+  }
+}
+
+.p-article__canal-nom {
+  @include mq(nav) {
+    @include visually-hidden;
+  }
+}
+
+.p-article__tournoi {
+  display: grid;
+  grid-template-columns: sp(14) minmax(0, 1fr) auto;
+  gap: sp(4);
+  align-items: center;
+  padding: sp(4);
+  border: 1px solid $color-ink;
+  border-radius: $radius-card;
+  color: $color-ink;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+a.p-article__tournoi:hover {
+  background: $color-surface-alt;
+  color: $color-ink;
+}
+
+.p-article__tournoi-code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: sp(14);
+  height: sp(14);
+  border: 1px solid $color-line;
+  border-radius: $radius-button;
+  background: $color-surface-alt;
+  color: $color-ink-2;
+  font-family: $font-mono;
+  font-weight: $weight-bold;
+
+  @include type(meta);
+}
+
+.p-article__tournoi-texte {
+  display: flex;
+  flex-direction: column;
+  gap: sp(1);
+  min-width: 0;
+}
+
+.p-article__tournoi-surtitre {
+  color: $color-ink-2;
+  font-weight: $weight-medium;
+  letter-spacing: $tracking-button;
+  text-transform: uppercase;
+
+  @include type(meta);
+}
+
+.p-article__tournoi-nom {
+  font-weight: $weight-bold;
+
+  @include type(titre-carte-sm);
+}
+
+.p-article__tournoi-date,
+.p-article__tournoi-voir {
+  @include type(label);
+}
+
+.p-article__tournoi-date {
+  color: $color-ink-2;
+}
+
+.p-article__tournoi-voir {
+  font-weight: $weight-medium;
+}

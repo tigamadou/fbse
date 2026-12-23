@@ -13,7 +13,7 @@ from apps.tournois.tests.fabriques import creer_tournoi
 pytestmark = pytest.mark.django_db
 
 
-def donnees(**champs: object) -> DonneesArticle:
+def donnees(**champs: Any) -> DonneesArticle:
     valeurs: dict[str, Any] = {
         "categorie": "competition",
         "titre_fr": "La finale",

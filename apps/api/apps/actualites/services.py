@@ -3,8 +3,9 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
+from typing import cast
 
-from django.db import transaction
+from django.db import models, transaction
 from django.utils import timezone
 from django.utils.text import slugify
 
@@ -46,8 +47,8 @@ class DonneesArticle:
 
 def _texte_simple(nom: str, valeur: str) -> str:
     texte = valeur.strip()
-    maximum = Article._meta.get_field(nom).max_length
-    assert maximum is not None
+    champ = cast("models.CharField[str, str]", Article._meta.get_field(nom))
+    maximum = cast(int, champ.max_length)
     try:
         if len(texte) > maximum:
             raise ArticleRefuse(f"{maximum} caractères au plus")

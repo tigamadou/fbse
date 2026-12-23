@@ -1,4 +1,5 @@
 from datetime import timedelta
+from typing import Any
 
 import pytest
 from django.test import Client
@@ -13,10 +14,10 @@ from apps.liens.models import Lien
 
 pytestmark = pytest.mark.django_db
 
-TRADUIT = {"titre_en": "The final", "chapo_en": "Standfirst", "corps_en": [paragraphe("Text.")]}
+TRADUIT: dict[str, Any] = {"titre_en": "The final", "chapo_en": "Standfirst", "corps_en": [paragraphe("Text.")]}
 
 
-def publie(le_dans: int = -1, **champs: object) -> Article:
+def publie(le_dans: int = -1, **champs: Any) -> Article:
     article = creer_article(etat=Article.Etat.BROUILLON, publie_le=None, titre_fr="La finale", **champs)
     return publier(article, le=timezone.now() + timedelta(days=le_dans), code="sel-tk")
 
@@ -60,7 +61,7 @@ def test_lien_retire_avant_sa_date_404(client: Client) -> None:
     ],
 )
 def test_titre_selon_la_traduction(
-    client: Client, champs: dict[str, object], titre: str, surtitre: str, langue: str
+    client: Client, champs: dict[str, Any], titre: str, surtitre: str, langue: str
 ) -> None:
     publie(categorie="selection", **champs)
 

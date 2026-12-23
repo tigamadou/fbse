@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/api/v1/actualites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Page de la liste : article en vedette, six articles et leur total. */
+        get: operations["lister_actualites"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/actualites/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Article visible, avec son tournoi, les articles liés et son lien court. */
+        get: operations["lire_article"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/liens/{prefixe}/{code}": {
         parameters: {
             query?: never;
@@ -42,8 +76,152 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * @description * `gauche` - gauche
+         *     * `droite` - droite
+         * @enum {string}
+         */
+        AlignementEnum: "gauche" | "droite";
+        Article: {
+            slug: string;
+            categorie: components["schemas"]["CategorieEnum"];
+            titre: string;
+            chapo: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** Format: date-time */
+            publie_le: string;
+            /** @description Temps de lecture */
+            minutes: number;
+            image: components["schemas"]["Image"] | null;
+            description_photo: string;
+            legende: string;
+            credit: string;
+            signature: string;
+            corps: components["schemas"]["Bloc"][];
+            tournoi: components["schemas"]["TournoiLie"] | null;
+            lies: components["schemas"]["ArticleResume"][];
+            lien: components["schemas"]["LienArticle"];
+        };
+        ArticleResume: {
+            slug: string;
+            categorie: components["schemas"]["CategorieEnum"];
+            titre: string;
+            chapo: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** Format: date-time */
+            publie_le: string;
+            /** @description Temps de lecture */
+            minutes: number;
+            image: components["schemas"]["Image"] | null;
+        };
+        Bloc: components["schemas"]["BlocParagraphe"] | components["schemas"]["BlocIntertitre"] | components["schemas"]["BlocCitation"] | components["schemas"]["BlocListe"] | components["schemas"]["BlocTableau"] | components["schemas"]["BlocImage"];
+        BlocCitation: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "citation";
+            texte: components["schemas"]["Segment"][];
+            auteur: string;
+        };
+        /** @enum {string} */
+        BlocCitationTypeEnum: "citation";
+        BlocImage: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "image";
+            image: components["schemas"]["Image"];
+            description: string;
+            legende: string;
+            credit: string;
+        };
+        /** @enum {string} */
+        BlocImageTypeEnum: "image";
+        BlocIntertitre: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "intertitre";
+            niveau: components["schemas"]["NiveauEnum"];
+            texte: string;
+        };
+        /** @enum {string} */
+        BlocIntertitreTypeEnum: "intertitre";
+        BlocListe: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "liste";
+            numerotee: boolean;
+            elements: components["schemas"]["Segment"][][];
+        };
+        /** @enum {string} */
+        BlocListeTypeEnum: "liste";
+        BlocParagraphe: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "paragraphe";
+            texte: components["schemas"]["Segment"][];
+        };
+        /** @enum {string} */
+        BlocParagrapheTypeEnum: "paragraphe";
+        BlocTableau: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "tableau";
+            colonnes: components["schemas"]["ColonneTableau"][];
+            lignes: string[][];
+        };
+        /** @enum {string} */
+        BlocTableauTypeEnum: "tableau";
+        /**
+         * @description * `competition` - competition
+         *     * `institution` - institution
+         *     * `selection` - selection
+         *     * `communaute` - communaute
+         * @enum {string}
+         */
+        CategorieEnum: "competition" | "institution" | "selection" | "communaute";
+        ColonneTableau: {
+            titre: string;
+            alignement: components["schemas"]["AlignementEnum"];
+        };
+        Declinaison: {
+            largeur: number;
+            adresse: string;
+        };
+        ErreurArticle: {
+            detail: string;
+        };
         ErreurLien: {
             detail: string;
+        };
+        Image: {
+            adresse: string;
+            largeur: number;
+            hauteur: number;
+            partage: string;
+            declinaisons: components["schemas"]["Declinaison"][];
         };
         /**
          * @description * `fr` - fr
@@ -51,6 +229,10 @@ export interface components {
          * @enum {string}
          */
         LangueEnum: "fr" | "en";
+        LienArticle: {
+            prefixe: string;
+            code: string;
+        };
         LienCourt: {
             prefixe: string;
             code: string;
@@ -68,9 +250,25 @@ export interface components {
              */
             langue: components["schemas"]["LangueEnum"];
         };
+        ListeActualites: {
+            vedette: components["schemas"]["ArticleResume"] | null;
+            articles: components["schemas"]["ArticleResume"][];
+            page: number;
+            par_page: number;
+            /** @description La vedette n'est pas comptée */
+            total: number;
+        };
+        /** @enum {integer} */
+        NiveauEnum: 2 | 3;
         Sante: {
             statut: components["schemas"]["StatutEnum"];
             services: components["schemas"]["Services"];
+        };
+        Segment: {
+            texte: string;
+            gras?: boolean;
+            italique?: boolean;
+            lien?: string;
         };
         Services: {
             base: boolean;
@@ -83,6 +281,22 @@ export interface components {
          * @enum {string}
          */
         StatutEnum: "ok" | "degrade";
+        TournoiLie: {
+            slug: string;
+            nom: string;
+            /** @description Code du premier jeu ; vide s'il n'y en a pas */
+            code: string;
+            /** Format: date */
+            debut: string;
+            lieu: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+        };
     };
     responses: never;
     parameters: never;
@@ -92,6 +306,74 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    lister_actualites: {
+        parameters: {
+            query?: {
+                /** @description Ignorée si elle est inconnue */
+                categorie?: string;
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+                /** @description Ramenée à une page existante */
+                page?: string;
+                /** @description Recherche dans le titre et le chapô, 100 caractères au plus */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListeActualites"];
+                };
+            };
+        };
+    };
+    lire_article: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Article"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurArticle"];
+                };
+            };
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurArticle"];
+                };
+            };
+        };
+    };
     lire_lien: {
         parameters: {
             query?: {

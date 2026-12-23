@@ -28,6 +28,7 @@ class Page:
     page: int
     # La vedette n'est pas comptée
     total: int
+    par_page: int = PAR_PAGE
 
 
 def langue_article(article: Article, demandee: Langue) -> Langue:

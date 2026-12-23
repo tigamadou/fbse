@@ -29,13 +29,13 @@ Caddy 2.11.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé · Prochaine tâche : aucune
 
-- [ ] **Tâche 1** Budget d'images dans le verdict · `feature/accueil-actualites-4-poids`
-- [ ] **Tâche 2** La mesure transmet le budget et pèse l'ouverture sans défilement
-- [ ] **Tâche 3** Pile jetable : API, données de démonstration et `/media/`
-- [ ] **Tâche 4** Documentation
-- [ ] **Tâche 5** Vérification du lot
+- [x] **Tâche 1** Budget d'images dans le verdict · `feature/accueil-actualites-4-poids`
+- [x] **Tâche 2** La mesure transmet le budget et pèse l'ouverture sans défilement
+- [x] **Tâche 3** Pile jetable : API, données de démonstration et `/media/`
+- [x] **Tâche 4** Documentation
+- [x] **Tâche 5** Vérification du lot
 
 > Reprise : (vide)
 

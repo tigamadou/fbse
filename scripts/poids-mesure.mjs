@@ -1,6 +1,8 @@
 // Mesure ce que chaque page transfère à son premier chargement en 375 px. Tourne dans le conteneur « e2e ».
 // Usage : node poids-mesure.mjs <adresse> <dossier des pages> · Sortie standard : le JSON lu par poids-verdict.py
-// Variable : POIDS_MESURE_DELAI (millisecondes) · Sorties : 0 mesuré, 1 ressource non chargée, 2 aucune page à mesurer.
+// Une page : { "chemin", "type", "images" (facultatif, budget en Ko) }.
+// Variable : POIDS_MESURE_DELAI (millisecondes) · Sorties : 0 mesuré, 1 ressource non chargée, 2 aucune page à mesurer
+// ou clé inconnue dans un fichier de page.
 import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -19,8 +21,20 @@ if (fichiers.length === 0) {
   process.exit(2);
 }
 
+// Toutes les pages sont lues avant d'ouvrir le navigateur : une faute de frappe ferait ignorer un budget en silence
+const CLES = new Set(['chemin', 'type', 'images']);
+const descriptions = fichiers.map((fichier) => {
+  const description = JSON.parse(readFileSync(path.join(dossier, fichier), 'utf8'));
+  const inconnue = Object.keys(description).find((cle) => !CLES.has(cle));
+  if (inconnue !== undefined) {
+    console.error(`poids : ${fichier} : clé inconnue : ${inconnue}`);
+    process.exit(2);
+  }
+  return { nom: path.basename(fichier, '.json'), ...description };
+});
+
 /** Tailles réellement transférées (compressées, en-têtes compris), lues dans le navigateur. */
-async function mesurer(navigateur, nom, { chemin, type }) {
+async function mesurer(navigateur, { nom, chemin, type, images }) {
   // Un contexte neuf par page : cache vide
   const contexte = await navigateur.newContext({
     viewport: { width: 375, height: 812 },
@@ -96,15 +110,15 @@ async function mesurer(navigateur, nom, { chemin, type }) {
   }
   await contexte.close();
 
-  return { nom, chemin, final, type, statut: reponse.status(), ressources };
+  // Un budget absent reste absent : « JSON.stringify » omet les valeurs indéfinies
+  return { nom, chemin, final, type, images, statut: reponse.status(), ressources };
 }
 
 const navigateur = await chromium.launch();
 try {
   const pages = [];
-  for (const fichier of fichiers) {
-    const description = JSON.parse(readFileSync(path.join(dossier, fichier), 'utf8'));
-    pages.push(await mesurer(navigateur, path.basename(fichier, '.json'), description));
+  for (const description of descriptions) {
+    pages.push(await mesurer(navigateur, description));
   }
   process.stdout.write(`${JSON.stringify({ pages })}\n`);
 } catch (erreur) {

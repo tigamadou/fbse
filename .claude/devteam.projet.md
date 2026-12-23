@@ -40,7 +40,8 @@ Toutes lancées depuis le worktree : `make test-cible T=<chemins>`, `make covera
   sans test échoue.
 - `test-cible` et `coverage-diff` emploient la même base de test : ne pas les lancer en même temps dans un même lot.
 - `e2e` : pile du lot lancée et `make e2e-fixtures` passé ; tests dans `apps/web/e2e/tests/` ; un seul fichier avec `ARGS="tests/<fichier>"`.
-- `poids` : compile le site pour la production dans un conteneur jetable et le mesure ; ne touche pas à la pile en cours.
+- `poids` : compile le site pour la production et le mesure avec sa propre pile jetable (base, stockage, API, données de
+  démonstration) ; ne touche à aucune pile en cours.
 - `format` corrige la mise en forme avant `lint`.
 
 ## branches

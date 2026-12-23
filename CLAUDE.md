@@ -52,7 +52,9 @@ Sur la machine : seulement `docker`, `make`, `git`, `gh`. `make help` liste tout
 `make e2e-fixtures` · `make e2e` · `make poids`
 
 Chaque page livrée ajoute son fichier dans `apps/web/poids/`. Un dépassement se corrige ; relever un plafond
-(`scripts/poids-plafonds.json`) demande l’accord du porteur.
+(`scripts/poids-plafonds.json`) demande l’accord du porteur. `make poids` lance sa propre API avec les données de
+démonstration ; une page peut déclarer dans son fichier un budget d'images `"images": <Ko>`, mesuré à l'ouverture en
+375 px, sans défilement.
 
 ## Tests
 

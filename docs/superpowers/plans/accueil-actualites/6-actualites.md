@@ -28,9 +28,9 @@ travail » ; elle fait autorité). Plan de la mission `accueil-actualites`, lot 
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** App, modèle `Article`, articles visibles · `feature/accueil-actualites-6-actualites`
+- [x] **Tâche 1** App, modèle `Article`, articles visibles · `feature/accueil-actualites-6-actualites`
 - [ ] **Tâche 2** Validation des blocs et documentation du format
 - [ ] **Tâche 3** Enregistrer un article (slug compris)
 - [ ] **Tâche 4** Publier, retirer, lien court `a`

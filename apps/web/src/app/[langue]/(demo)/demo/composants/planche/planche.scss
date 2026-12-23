@@ -1,0 +1,122 @@
+@use 'abstracts' as *;
+
+// Mise en page de la planche seule : les composants gardent leur propre style
+.p-planche {
+  display: flex;
+  flex-direction: column;
+  gap: sp(10) * 2;
+  padding-block: sp(6);
+
+  @include mq(xl) {
+    margin-inline: sp(6);
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: sp(6);
+    min-width: 0;
+  }
+
+  &__titre {
+    padding-bottom: sp(3);
+    border-bottom: 1px solid $color-ink;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+
+    @include type(meta);
+  }
+
+  // 05 · Boutons et badges
+  &__duo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: sp(6) * 2;
+
+    @include mq(lg) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  &__boutons,
+  &__badges {
+    display: flex;
+    flex-direction: column;
+    gap: sp(4);
+    min-width: 0;
+  }
+
+  // Sous md : deux états par rangée, sous le nom de la variante
+  &__ligne {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: sp(3);
+
+    @include mq(md) {
+      grid-template-columns: sp(22) repeat(4, minmax(0, 1fr));
+    }
+
+    &--entete {
+      display: none;
+      color: $color-ink-3;
+
+      @include type(meta);
+
+      @include mq(md) {
+        display: grid;
+      }
+    }
+  }
+
+  &__variante {
+    grid-column: 1 / -1;
+    color: $color-ink-2;
+
+    @include type(meta);
+
+    @include mq(md) {
+      grid-column: auto;
+    }
+  }
+
+  &__cellule {
+    display: flex;
+    flex-direction: column;
+    gap: sp(1);
+    min-width: 0;
+  }
+
+  // Dès md, la ligne d'en-têtes nomme les colonnes : le nom reste lu, sans être montré
+  &__etat {
+    color: $color-ink-3;
+
+    @include type(meta);
+
+    @include mq(md) {
+      @include visually-hidden;
+    }
+  }
+
+  &__rangee {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp(2);
+    min-width: 0;
+  }
+
+  &__note {
+    color: $color-ink-3;
+
+    @include type(meta);
+  }
+
+  &__aide {
+    color: $color-ink-2;
+
+    @include type(meta);
+  }
+}

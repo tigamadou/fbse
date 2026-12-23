@@ -1,0 +1,12 @@
+@use 'abstracts' as *;
+
+.c-lang-notice {
+  margin-bottom: sp(4);
+  padding: sp(3) sp(4);
+  border: 1px solid $color-line;
+  border-radius: $radius-button;
+  background: $color-surface-alt;
+  color: $color-ink-2;
+
+  @include type(label);
+}

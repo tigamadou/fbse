@@ -1,0 +1,100 @@
+@use 'abstracts' as *;
+
+.c-match-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  container-type: inline-size;
+
+  // Le confinement annule la largeur propre : sans elle, un parent dimensionné par son contenu tombe à 0.
+  // Le plafond évite qu'elle déborde d'un écran plus étroit
+  contain-intrinsic-inline-size: min(#{rem($match-row-narrow)}, 100vw - #{2 * $gutter-mobile});
+  min-height: sp(14);
+  padding-block: sp(2);
+  border-bottom: 1px solid $color-line-soft;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  // En liste, chaque ligne est la dernière de son élément : seul le dernier élément perd son filet
+  li:not(:last-child) > &:last-child {
+    border-bottom: 1px solid $color-line-soft;
+  }
+
+  &__grille {
+    display: grid;
+    grid-template-columns: sp(18) minmax(0, 1fr) sp(14) minmax(0, 1fr);
+    align-items: center;
+    gap: sp(2);
+  }
+
+  &__heure,
+  &__direct {
+    min-width: 0;
+
+    @include type(meta);
+  }
+
+  &__heure {
+    color: $color-ink-3;
+  }
+
+  &__direct {
+    color: $color-red-text;
+    font-weight: $weight-bold;
+    text-transform: uppercase;
+  }
+
+  &__camp {
+    min-width: 0;
+    font-weight: $weight-medium;
+
+    &--1 {
+      text-align: right;
+    }
+
+    &.is-winner {
+      font-weight: $weight-bold;
+    }
+
+    &.is-loser {
+      color: $color-ink-3;
+      font-weight: $weight-regular;
+    }
+  }
+
+  &__score {
+    min-width: 0;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    text-align: center;
+  }
+}
+
+// L'ordre du document ne change pas : heure, camp 1, score, camp 2
+@container (width < #{rem($match-row-narrow)}) {
+  .c-match-row__grille {
+    grid-template-columns: minmax(0, 1fr) sp(14) minmax(0, 1fr);
+    row-gap: sp(1);
+  }
+
+  // Sans crénage, la largeur mesurée avant de couper un mot trop long reste celle de la ligne coupée
+  .c-match-row__camp {
+    font-kerning: none;
+  }
+
+  .c-match-row__heure,
+  .c-match-row__direct {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+
+  .c-match-row__heure:empty {
+    display: none;
+  }
+}

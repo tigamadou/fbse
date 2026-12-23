@@ -9,6 +9,7 @@ x-api: &api
     dockerfile: ../../docker/api.Dockerfile
   environment:
     FBSE_ENV: local
+    SITE_URL: http://localhost:${AGENT_PORT:-3400}
     AGENT_LOT: ${AGENT_LOT:-}
     DB_HOST: postgres
     DB_NAME: ${DB_NAME:-fbse}
@@ -54,6 +55,8 @@ services:
       dockerfile: ../../docker/web.Dockerfile
     environment:
       API_URL: http://api:8000
+      FBSE_ENV: local
+      SITE_URL: http://localhost:${AGENT_PORT:-3400}
     volumes:
       - ./apps/web:/app
       - /app/node_modules

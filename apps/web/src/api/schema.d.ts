@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/v1/liens/{prefixe}/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Adresse courte, page, titre et sur-titre d'un lien, dans la langue demandée. */
+        get: operations["lire_lien"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sante": {
         parameters: {
             query?: never;
@@ -25,6 +42,32 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ErreurLien: {
+            detail: string;
+        };
+        /**
+         * @description * `fr` - fr
+         *     * `en` - en
+         * @enum {string}
+         */
+        LangueEnum: "fr" | "en";
+        LienCourt: {
+            prefixe: string;
+            code: string;
+            /** @description Adresse complète, http(s):// compris */
+            adresse_courte: string;
+            /** @description Chemin interne, sans langue */
+            page: string;
+            titre: string;
+            surtitre: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+        };
         Sante: {
             statut: components["schemas"]["StatutEnum"];
             services: components["schemas"]["Services"];
@@ -49,6 +92,47 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    lire_lien: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path: {
+                code: string;
+                prefixe: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LienCourt"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurLien"];
+                };
+            };
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurLien"];
+                };
+            };
+        };
+    };
     sante: {
         parameters: {
             query?: never;

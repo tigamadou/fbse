@@ -1,0 +1,261 @@
+import { expect, type Locator, type Page, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { prepareZXingModule, readBarcodes } from 'zxing-wasm/reader';
+import { verifierAccessibilite } from '../outils/accessibilite';
+
+// Par défaut, la bibliothèque télécharge son wasm d'un CDN
+const wasm = createRequire(import.meta.url).resolve('zxing-wasm/reader/zxing_reader.wasm');
+prepareZXingModule({ overrides: { wasmBinary: new Uint8Array(readFileSync(wasm)).buffer } });
+
+const DEMO = '/demo/composants/c-share-panel';
+const NOM = 'Open National Tekken 8 — Étape 3';
+
+const bloc = (page: Page, cas = 'defaut') => page.locator(`[data-cas="${cas}"]`);
+const declencheur = (page: Page, cas = 'defaut') => bloc(page, cas).locator('.c-share-panel__declencheur');
+const dialogue = (page: Page) => page.getByRole('dialog');
+
+/** Ouvre le panneau d'un cas, une fois la page hydratée, et attend la fin de l'animation d'entrée. */
+async function ouvrir(page: Page, cas = 'defaut'): Promise<Locator> {
+  await expect(declencheur(page, cas)).toHaveAttribute('aria-haspopup', 'dialog');
+  await declencheur(page, cas).click();
+  await expect(dialogue(page)).toBeVisible();
+  await dialogue(page).evaluate(async (e) => {
+    await Promise.all(e.getAnimations().map((a) => a.finished));
+  });
+  return dialogue(page);
+}
+
+const debordement = (cible: Locator) => cible.evaluate((e) => e.scrollWidth - e.clientWidth);
+
+/** Presse-papiers du navigateur remplacé : absent sur « http://proxy », et illisible ailleurs sans permission. */
+const simulerPressePapiers = (page: Page, accepte: boolean) =>
+  page.addInitScript((oui) => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (texte: string) => {
+          if (!oui) throw new Error('refus');
+          (window as unknown as { copie: string }).copie = texte;
+        },
+      },
+    });
+  }, accepte);
+
+test('ouvre le panneau ; Échap le ferme et rend le focus à « Partager »', async ({ page }) => {
+  await page.goto(DEMO);
+  const panneau = await ouvrir(page);
+
+  await expect(panneau).toHaveAccessibleName('Partager');
+  await expect(panneau).toHaveAccessibleDescription(NOM);
+  await expect(panneau.getByRole('button', { name: 'Fermer' })).toBeFocused();
+  await page.keyboard.press('Escape');
+
+  await expect(dialogue(page)).toBeHidden();
+  await expect(declencheur(page)).toBeFocused();
+  expect(new URL(page.url()).pathname).toBe(DEMO);
+});
+
+for (const cas of ['defaut', 'inscription', 'long', 'sans-surtitre']) {
+  test(`panneau ouvert, cas « ${cas} » : accessible et sans débordement, FR et EN`, async ({ page }, info) => {
+    for (const [prefixe, langue] of [
+      ['', 'fr'],
+      ['/en', 'en'],
+    ] as const) {
+      await page.goto(`${prefixe}${DEMO}`);
+      const panneau = await ouvrir(page, cas);
+
+      await verifierAccessibilite(page);
+      expect(await debordement(page.locator('html'))).toBe(0);
+      expect(await debordement(panneau)).toBe(0);
+      expect(await debordement(panneau.locator('.c-dialog__contenu'))).toBe(0);
+      await page.screenshot({
+        path: `resultats/captures/partage-${cas}-${langue}-${info.project.name}.png`,
+        style: 'nextjs-portal { display: none }',
+      });
+    }
+  });
+}
+
+test('le QR mesure 200 px en feuille, 240 px en modale, et se lit', async ({ page }) => {
+  await page.goto(DEMO);
+  const panneau = await ouvrir(page);
+  const qr = panneau.locator('.c-qr');
+
+  await expect(panneau.locator('.c-qr')).toHaveCount(1);
+  expect((await qr.boundingBox())!.width).toBeCloseTo(page.viewportSize()!.width < 768 ? 200 : 240, 0);
+  // Le badge de développement de Next, fixe en bas de fenêtre, peut recouvrir le code
+  const image = await qr.screenshot({ style: 'nextjs-portal { display: none }' });
+  const [resultat] = await readBarcodes(image, { formats: ['QRCode'], tryHarder: true });
+
+  expect(resultat?.text).toMatch(/^https?:\/\/.+\/d\/otk3$/);
+  await expect(panneau.getByRole('textbox', { name: 'Lien à partager' })).toHaveValue(
+    resultat!.text.replace(/^https?:\/\//, ''),
+  );
+});
+
+test('zones tactiles d’au moins 44 px', async ({ page }) => {
+  await page.goto(DEMO);
+  const panneau = await ouvrir(page);
+  const cibles = await panneau.locator('a, button, input').all();
+
+  expect(cibles).toHaveLength(11);
+  for (const cible of cibles) {
+    const { width, height } = (await cible.boundingBox())!;
+    expect(Math.min(width, height), await cible.innerText()).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test('à 375 px, l’adresse d’un code de 16 caractères se lit sans faire défiler le champ', async ({ page }, info) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(DEMO);
+  const panneau = await ouvrir(page, 'long');
+  const champ = panneau.getByRole('textbox', { name: 'Lien à partager' });
+
+  await expect(champ).toHaveValue(/\/d\/abcdefghij-12345$/);
+  expect(await debordement(champ)).toBe(0);
+  expect(await debordement(panneau)).toBe(0);
+  expect(await debordement(panneau.locator('.c-dialog__contenu'))).toBe(0);
+  await page.screenshot({
+    path: `resultats/captures/partage-long-375-${info.project.name}.png`,
+    style: 'nextjs-portal { display: none }',
+  });
+});
+
+test('à 375 px, « Copier » reste à côté d’une adresse courte', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(DEMO);
+  const panneau = await ouvrir(page);
+
+  const champ = (await panneau.getByRole('textbox', { name: 'Lien à partager' }).boundingBox())!;
+  const copier = (await panneau.getByRole('button', { name: 'Copier' }).boundingBox())!;
+
+  expect(copier.y).toBeCloseTo(champ.y, 0);
+});
+
+test('sur un écran bas, le contenu défile jusqu’au plein écran', async ({ page }, info) => {
+  await page.setViewportSize({ width: 375, height: 600 });
+  await page.goto(DEMO);
+  const panneau = await ouvrir(page);
+  const plein = panneau.getByRole('link', { name: 'Afficher en plein écran' });
+  await expect(plein).not.toBeInViewport({ ratio: 1 });
+
+  await plein.scrollIntoViewIfNeeded();
+
+  await expect(plein).toBeInViewport({ ratio: 1 });
+  await expect(panneau.getByRole('button', { name: 'Fermer' })).toBeInViewport({ ratio: 1 });
+  await page.screenshot({
+    path: `resultats/captures/partage-bas-${info.project.name}.png`,
+    style: 'nextjs-portal { display: none }',
+  });
+});
+
+test('copie l’adresse complète et l’annonce pendant 2 secondes', async ({ page }) => {
+  await simulerPressePapiers(page, true);
+  await page.clock.install();
+  await page.goto(DEMO);
+  const panneau = await ouvrir(page);
+
+  await panneau.getByRole('button', { name: 'Copier' }).click();
+
+  await expect(panneau.getByRole('button', { name: 'Copié' })).toBeVisible();
+  await expect(panneau.getByRole('status')).toHaveText('Lien copié');
+  expect(await page.evaluate(() => (window as unknown as { copie: string }).copie)).toMatch(/^https?:\/\/.+\/d\/otk3$/);
+  await page.clock.runFor(2000);
+  await expect(panneau.getByRole('button', { name: 'Copier' })).toBeVisible();
+});
+
+test('en anglais, « Copied » ne change ni la largeur ni la place du bouton', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await simulerPressePapiers(page, true);
+  await page.clock.install();
+  await page.goto(`/en${DEMO}`);
+  const panneau = await ouvrir(page);
+  const bouton = panneau.locator('.c-share-panel__copier');
+  const champ = panneau.getByRole('textbox', { name: 'Link to share' });
+
+  // La plus longue adresse à côté de laquelle le bouton tient encore : c’est là qu’il sautait
+  await champ.evaluate((saisie) => {
+    const copier = saisie.nextElementSibling as HTMLElement;
+    for (let longueur = 40; longueur > 0; longueur -= 1) {
+      saisie.style.setProperty('--c-share-panel-longueur', String(longueur));
+      if (copier.offsetTop === (saisie as HTMLElement).offsetTop) break;
+    }
+  });
+  const avant = (await bouton.boundingBox())!;
+  expect(avant.y).toBeCloseTo((await champ.boundingBox())!.y, 0);
+
+  await panneau.getByRole('button', { name: 'Copy', exact: true }).click();
+
+  await expect(panneau.getByRole('button', { name: 'Copied', exact: true })).toBeVisible();
+  await expect(panneau.getByRole('status')).toHaveText('Link copied');
+  expect(await bouton.boundingBox()).toEqual(avant);
+  await page.clock.runFor(2000);
+  await expect(panneau.getByRole('button', { name: 'Copy', exact: true })).toBeVisible();
+  expect(await bouton.boundingBox()).toEqual(avant);
+});
+
+for (const [nom, preparer] of [
+  ['refusée', (page: Page) => simulerPressePapiers(page, false)],
+  // Hors contexte sûr, « http://proxy » n'a pas de presse-papiers : aucun script
+  ['sans presse-papiers', async () => {}],
+] as const) {
+  test(`copie ${nom} : l’adresse complète est sélectionnée`, async ({ page }) => {
+    await preparer(page);
+    await page.goto(DEMO);
+    const panneau = await ouvrir(page);
+
+    await panneau.getByRole('button', { name: 'Copier' }).click();
+
+    const champ = panneau.getByRole('textbox', { name: 'Lien à partager' });
+    await expect(champ).toBeFocused();
+    await expect(champ).toHaveValue(/^https?:\/\/.+\/d\/otk3$/);
+    expect(
+      await champ.evaluate((e: HTMLInputElement) => [e.selectionStart, e.selectionEnd === e.value.length]),
+    ).toEqual([0, true]);
+    await expect(panneau.getByRole('status')).toHaveText('Copie impossible : le lien est sélectionné');
+  });
+}
+
+test('les canaux visent l’adresse courte, sans aucune requête vers un autre hôte', async ({ page, baseURL }) => {
+  const ailleurs: string[] = [];
+  page.on('request', (requete) => {
+    const { protocol, host } = new URL(requete.url());
+    if (protocol.startsWith('http') && host !== new URL(baseURL!).host) ailleurs.push(requete.url());
+  });
+  await page.goto(DEMO);
+  const panneau = await ouvrir(page);
+  // Ici pour observer les requêtes émises, pas pour l'hydratation, déjà acquise par « ouvrir »
+  await page.waitForLoadState('networkidle');
+
+  for (const nom of ['WhatsApp', 'Facebook', 'X', 'Telegram', 'Email']) {
+    await expect(panneau.getByRole('link', { name: nom, exact: true })).toHaveAttribute('href', /%2Fd%2Fotk3/);
+  }
+  expect(ailleurs).toEqual([]);
+});
+
+test('les deux fichiers se téléchargent', async ({ page }) => {
+  await page.goto(DEMO);
+  const panneau = await ouvrir(page);
+
+  for (const format of ['PNG', 'SVG']) {
+    const attendu = page.waitForEvent('download');
+    await panneau.getByRole('link', { name: format }).click();
+
+    expect((await attendu).suggestedFilename()).toBe(`fbse-d-otk3.${format.toLowerCase()}`);
+  }
+  await expect(panneau).toBeVisible();
+});
+
+test.describe('sans JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('« Partager » mène à la page plein écran', async ({ page }) => {
+    await page.goto(DEMO);
+
+    await declencheur(page).click();
+
+    await expect(page).toHaveURL(/\/qr\/d\/otk3$/);
+    await expect(page.getByRole('heading', { level: 1, name: NOM })).toBeVisible();
+    await expect(page.locator('.c-qr')).toBeVisible();
+  });
+});

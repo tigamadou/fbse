@@ -30,7 +30,7 @@
   font-family: $font-display;
   font-weight: $weight-bold;
   text-transform: uppercase;
-  letter-spacing: 0.01em;
+  letter-spacing: $tracking-title;
   text-wrap: balance;
 
   @include type($key);
@@ -41,7 +41,7 @@
   font-family: $font-text;
   font-size: rem(13px);
   font-weight: $weight-medium;
-  letter-spacing: 0.08em;
+  letter-spacing: $tracking-kicker;
   text-transform: uppercase;
   color: $color-ink-2;
 }

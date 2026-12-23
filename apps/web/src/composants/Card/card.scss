@@ -1,0 +1,226 @@
+@use 'abstracts' as *;
+
+.c-card {
+  position: relative;
+
+  // Le z-index du lien étendu reste interne à la carte
+  isolation: isolate;
+  display: flex;
+  gap: sp(4);
+  min-width: 0;
+  padding: sp(4);
+  border: 1px solid $color-line;
+  border-radius: $radius-card;
+  background: $color-surface;
+  box-shadow: $shadow-card;
+  color: $color-ink;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    border-color: $color-ink-4;
+  }
+
+  &--tournoi {
+    flex-direction: column;
+    gap: sp(3);
+  }
+
+  &__corps {
+    display: flex;
+    flex-direction: column;
+    gap: sp(1);
+    min-width: 0;
+  }
+
+  &__titre {
+    min-width: 0;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+
+    @include type(h3);
+  }
+
+  &--tournoi &__titre {
+    @include display-title(h3);
+  }
+
+  // Le lien couvre la carte : elle reste cliquable sans JavaScript, et ne compte qu'un lien
+  &__lien {
+    text-decoration: none;
+
+    &:hover {
+      color: inherit;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      border-radius: $radius-card;
+    }
+
+    // L'anneau entoure la carte, pas le texte
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        @include focus-ring;
+      }
+    }
+  }
+
+  &__tag {
+    color: $color-ink-3;
+  }
+
+  &__ligne {
+    color: $color-ink-2;
+
+    @include type(label);
+
+    &--discrete {
+      color: $color-ink-3;
+
+      @include type(meta);
+    }
+  }
+
+  &__vignette {
+    order: -1;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: $avatar-md;
+    height: $avatar-md;
+    overflow: hidden;
+    object-fit: cover;
+    background: $color-surface-alt;
+    color: $color-ink-2;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+  }
+
+  &--joueur &__vignette {
+    border-radius: 50%;
+  }
+
+  &--team &__vignette {
+    border-radius: $radius-button;
+  }
+
+  // Aplat anthracite derrière le tag seulement : un logo transparent y disparaîtrait
+  &--team span#{&}__vignette {
+    background: $color-ink;
+    color: $color-on-dark;
+  }
+
+  &__entete {
+    order: -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp(2) sp(3);
+    min-width: 0;
+  }
+
+  &--tournoi &__vignette {
+    width: sp(10);
+    height: sp(10);
+    border: 1px solid $color-line;
+    border-radius: $radius-button;
+    font-family: $font-mono;
+
+    @include type(meta);
+  }
+
+  &__statut {
+    display: inline-flex;
+    min-width: 0;
+    max-width: 100%;
+    margin-left: auto;
+  }
+}
+
+// Variante photo : le média en haut, le titre dessous
+.c-card--photo {
+  gap: 0;
+  padding: 0;
+
+  &:hover {
+    border-color: $color-line;
+
+    .c-card__media img {
+      transform: scale(1.06);
+    }
+  }
+
+  .c-card__titre {
+    padding: sp(5);
+  }
+
+  .c-card__media {
+    position: relative;
+    display: flex;
+    order: -1;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: $radius-card $radius-card 0 0;
+    background: $color-dark-2;
+
+    img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform $dur-slow $ease-out;
+    }
+
+    // Sans image : le code du jeu sur fond neutre
+    &:has(.c-card__code) {
+      background: $color-surface-grey;
+    }
+  }
+
+  .c-card__voile {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, #{$color-ink} 85%, transparent),
+      color-mix(in srgb, #{$color-ink} 10%, transparent) 55%,
+      color-mix(in srgb, #{$color-ink} 35%, transparent)
+    );
+  }
+
+  .c-card__code {
+    color: $color-ink-2;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+
+    @include type(h3);
+  }
+
+  .c-card__statut-photo {
+    position: absolute;
+    top: sp(3);
+    right: sp(3);
+    left: sp(3);
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  @include reduced-motion {
+    .c-card__media img {
+      transition: none;
+    }
+
+    &:hover .c-card__media img {
+      transform: none;
+    }
+  }
+}

@@ -1,0 +1,19 @@
+"""Liens de démonstration, préfixe « d » (voir `contrat.py`)."""
+
+from apps.liens.contrat import Contenu, Indisponible, Texte
+
+PREFIXE = "d"
+
+OPEN_NATIONAL = Contenu(
+    page="/demo/composants",
+    fr=Texte(titre="Open National Tekken 8 — Étape 3", surtitre="Tournoi · Tekken 8"),
+    en=Texte(titre="Open National Tekken 8 — Stage 3", surtitre="Tournament · Tekken 8"),
+)
+
+
+def trouver(cible: str) -> Contenu | Indisponible:
+    if cible == "open-national":
+        return OPEN_NATIONAL
+    if cible == "brouillon":
+        return Indisponible.NON_PUBLIE
+    return Indisponible.SUPPRIME

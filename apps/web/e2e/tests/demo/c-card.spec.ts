@@ -1,0 +1,141 @@
+import { expect, type Page, test } from '@playwright/test';
+import { verifierDemo } from '../../outils/demo';
+import { attendreHydratation } from '../../outils/hydratation';
+
+const ADRESSE = '/demo/composants/c-card';
+
+async function cliquerLeCoin(page: Page): Promise<void> {
+  await page.goto(ADRESSE);
+  const carte = page.locator('.c-card--joueur').first();
+  await carte.scrollIntoViewIfNeeded();
+  const boite = (await carte.boundingBox())!;
+  await page.mouse.click(boite.x + boite.width - 6, boite.y + boite.height - 6);
+}
+
+test('conforme en FR et EN', async ({ page }, info) => {
+  await verifierDemo(page, info, 'c-card');
+});
+
+test('un clic loin du titre suit le lien de la carte', async ({ page }) => {
+  await cliquerLeCoin(page);
+
+  await expect(page).toHaveURL(/#joueur$/);
+});
+
+test.describe('sans JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('la carte reste entièrement cliquable', async ({ page }) => {
+    await cliquerLeCoin(page);
+
+    await expect(page).toHaveURL(/#joueur$/);
+  });
+});
+
+test('le lien étendu reste sous ce qui recouvre la carte', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const carte = page.locator('.c-card--joueur').first();
+  // La page hydratée, le DOM peut être modifié sans écart d'hydratation
+  await attendreHydratation(carte);
+  await carte.scrollIntoViewIfNeeded();
+  const auCentre = () =>
+    carte.evaluate((c) => {
+      const { left, top, width, height } = c.getBoundingClientRect();
+      return document.elementFromPoint(left + width / 2, top + height / 2)?.className;
+    });
+  // Témoin : sans rien par-dessus, le lien étendu prend le centre de la carte
+  expect(await auCentre()).toBe('c-card__lien');
+
+  await carte.evaluate((c) => {
+    const { left, top, width, height } = c.getBoundingClientRect();
+    const dessus = document.createElement('div');
+    dessus.className = 'recouvrement';
+    // Positionné, sans z-index ; hors de l'arbre rendu par la page, que React ne reconstruit donc pas
+    Object.assign(dessus.style, {
+      position: 'fixed',
+      left: `${left}px`,
+      top: `${top}px`,
+      width: `${width}px`,
+      height: `${height}px`,
+    });
+    document.body.append(dessus);
+  });
+
+  expect(await auCentre()).toBe('recouvrement');
+});
+
+test('au clavier, le focus entoure la carte', async ({ page }) => {
+  await page.goto(ADRESSE);
+  // Le premier arrêt est le retour à la liste, le second la première carte
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  const lien = page.locator('.c-card__lien').first();
+
+  await expect(lien).toBeFocused();
+  await expect(lien).toHaveCSS('outline-style', 'none');
+  expect(await lien.evaluate((element) => getComputedStyle(element, '::after').outlineStyle)).toBe('solid');
+});
+
+test('le survol fonce la bordure sans déplacer la carte', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const carte = page.locator('.c-card--team').first();
+  await carte.scrollIntoViewIfNeeded();
+  const avant = await carte.boundingBox();
+  await carte.hover();
+
+  await expect(carte).toHaveCSS('border-top-color', 'rgb(138, 138, 138)');
+  expect(await carte.boundingBox()).toEqual(avant);
+});
+
+test('un nom très long ne déborde pas', async ({ page }) => {
+  await page.goto(ADRESSE);
+
+  const debordements = await page
+    .locator('.c-card')
+    .evaluateAll((cartes) => cartes.filter((carte) => carte.scrollWidth > carte.clientWidth).length);
+
+  expect(debordements).toBe(0);
+});
+
+test('le titre de tournoi est en Rajdhani capitales, le nom d’un joueur garde sa casse', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const tournoi = page.locator('.c-card--tournoi .c-card__titre').first();
+  const joueur = page.locator('.c-card--joueur .c-card__titre').first();
+
+  await expect(tournoi).toHaveCSS('text-transform', 'uppercase');
+  await expect(tournoi).toHaveCSS('font-family', /^Rajdhani/);
+  await expect(joueur).toHaveCSS('text-transform', 'none');
+  await expect(joueur).toHaveCSS('font-family', /^Rajdhani/);
+});
+
+test('le survol agrandit la photo', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const carte = page.locator('.c-card--photo').first();
+  const image = carte.locator('img');
+  await expect(image).toHaveCSS('transform', 'none');
+  await carte.hover();
+
+  await expect(image).not.toHaveCSS('transform', 'none');
+});
+
+test('mouvement réduit : la photo ne bouge pas', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(ADRESSE);
+  const carte = page.locator('.c-card--photo').first();
+  await carte.hover();
+
+  await expect(carte.locator('img')).toHaveCSS('transform', 'none');
+});
+
+test('le titre passe sous la photo, le statut dessus', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const carte = page.locator('.c-card--photo').first();
+  const media = (await carte.locator('.c-card__media').boundingBox())!;
+  const statut = (await carte.locator('.c-status').boundingBox())!;
+  const titre = (await carte.locator('.c-card__titre').boundingBox())!;
+
+  expect(titre.y).toBeGreaterThanOrEqual(media.y + media.height);
+  expect(statut.y).toBeGreaterThan(media.y);
+  expect(statut.y + statut.height).toBeLessThan(media.y + media.height);
+  expect(statut.x).toBeGreaterThan(media.x);
+});

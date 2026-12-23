@@ -1,0 +1,102 @@
+@use 'sass:list';
+@use 'abstracts' as *;
+
+// Statut : (fond, texte, pastille) teintés ; (texte, pastille) sur photo
+$teintes: (
+  'a-venir': (
+    $color-status-soon-bg,
+    $color-ink-2,
+    $color-ink-4,
+    $color-ink-2,
+    $color-ink-4,
+  ),
+  'inscriptions-ouvertes': (
+    $color-green-tint,
+    $color-green-text,
+    $color-green,
+    $color-green-text,
+    $color-green,
+  ),
+  'en-cours': (
+    $color-green-tint,
+    $color-green-text,
+    $color-green,
+    $color-green-text,
+    $color-green,
+  ),
+  'en-direct': (
+    $color-red-tint,
+    $color-red-text,
+    $color-red,
+    $color-red-text,
+    $color-red,
+  ),
+  'termine': (
+    $color-ink-2,
+    $color-on-dark,
+    $color-on-dark,
+    $color-ink-2,
+    $color-ink-2,
+  ),
+  'annule': (
+    $color-status-cancelled-bg,
+    $color-ink-3,
+    $color-ink-4,
+    $color-ink-3,
+    $color-ink-4,
+  ),
+);
+
+.c-status {
+  display: inline-flex;
+  align-items: center;
+  gap: sp(2);
+  max-width: 100%;
+  min-width: 0;
+  min-height: sp(6);
+  padding: 0 sp(2);
+  border-radius: $radius-chip;
+  font-family: $font-text;
+  font-weight: $weight-medium;
+  overflow-wrap: anywhere;
+
+  @include type(meta);
+
+  &__point {
+    flex: none;
+    width: sp(2);
+    height: sp(2);
+    border-radius: 50%;
+  }
+
+  @each $statut, $couleurs in $teintes {
+    &--#{$statut} {
+      background: list.nth($couleurs, 1);
+      color: list.nth($couleurs, 2);
+
+      .c-status__point {
+        background: list.nth($couleurs, 3);
+      }
+
+      &.c-status--sur-photo {
+        background: $color-surface;
+        color: list.nth($couleurs, 4);
+
+        .c-status__point {
+          background: list.nth($couleurs, 5);
+        }
+      }
+    }
+  }
+
+  &--annule {
+    text-decoration: line-through;
+  }
+
+  &--sur-photo {
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    letter-spacing: $tracking-status;
+    text-transform: uppercase;
+  }
+}

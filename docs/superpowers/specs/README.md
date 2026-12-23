@@ -23,3 +23,23 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
 | 7a. Recherche | Recherche globale | L6 | 4c | À écrire |
 | 7b. Affiches | Affiches imprimables | L7 | 4a, 3c | À écrire |
 | 8. Mise en production | Hébergement, sauvegardes, supervision, contenus réels | aucune | toutes | À écrire |
+
+## Points à trancher dans les specs à venir
+
+- Avant le premier formulaire réel à fichier (contact en 2b, ou plus tôt) : une action serveur de Next refuse un envoi de
+  plus de 1 Mo avant la validation (500 sans JavaScript, voir [`docs/composants/c-form.md`](../../composants/c-form.md)) :
+  fixer la limite et le message.
+- Tout champ saisi est borné côté serveur, avant toute expression régulière.
+- Le contenu réel d'un fichier envoyé est vérifié, pas seulement le type annoncé.
+- Fiches introuvables (2a, 3a à 4c) : un `notFound()` levé par une page du site n'est rendu que par le navigateur, donc
+  vide sans JavaScript ; `global-not-found` ne couvre que les adresses sans route. À trancher avant la première fiche.
+- Erreur au rendu serveur, sans JavaScript : réponse 500 à corps vide. À trancher avec les fiches introuvables.
+- Adresse inconnue finissant par une extension (`/inconnu.png`, en français et à un seul segment) : 404 sans contenu rendu
+  par le serveur ; avec JavaScript, la 404 anglaise de Next s'affiche, sans habillage.
+- `globalNotFound` est une option expérimentale de Next : à revérifier à chaque montée de version.
+- Toute nouvelle limite d'erreur pose son propre titre de document.
+- 4a : le déclencheur « Partager » est un `c-button` secondaire (bord sombre), la maquette 2a dessine un bord gris.
+- Mise en production (spec 8) : envisager une limite de débit sur `/qr/*.png`, image produite à chaque demande.
+- Poids des pages (5a, et toute page qui appelle l'API depuis le navigateur) : `make poids` échoue dès qu'une ressource
+  d'une page mesurée répond 4xx ou 5xx, un 401 ou 403 attendu compris, et la mesure se fait sans API. À prévoir avant de
+  mesurer une telle page.

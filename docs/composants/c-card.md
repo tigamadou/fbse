@@ -1,0 +1,35 @@
+# c-card
+
+- **Rôle** : carte d'un joueur, d'une team ou d'un tournoi, qui mène à sa fiche
+- **Code** : `apps/web/src/composants/Card/`
+- **Pages** : annuaires, calendrier, accueil ; démonstration : `/demo/composants/c-card`
+- **Lot** : Fondations, cartes · **Statut** : fait
+
+`Card` est un composant serveur ; `type` choisit la carte. Les types `CarteJoueur`, `CarteTeam` et `CarteTournoi`
+sont exportés. `href` est reçu déjà localisé.
+
+| Propriété commune | Valeurs | Défaut |
+| --- | --- | --- |
+| `type` | `joueur`, `team`, `tournoi` | obligatoire |
+| `langue`, `href` | | obligatoires |
+| `niveau` | `2`, `3`, `4` : niveau du titre | `3` |
+| `image` | `{ src, srcSet?, sizes? }`, décorative et différée | repli |
+
+| Carte | Obligatoire | Facultatif | Repli sans image |
+| --- | --- | --- | --- |
+| `joueur` | `pseudo` | `departement`, `team`, `jeux` | initiales (`initiales.ts`) |
+| `team` | `nom`, `tag` | `jeu`, `ville`, `joueurs`, `podiums` | `tag` |
+| `tournoi` | `titre`, `code`, `statut` | `label`, `date`, `lieu`, `inscrits`, `places`, `avecPhoto` | `code` |
+
+- **Un seul lien**, sur le nom, étendu à toute la carte : elle est cliquable sans JavaScript.
+- **États** : repos, survol (bordure foncée, sans déplacement), focus clavier (anneau autour de la carte).
+- **Donnée absente** : ni ligne ni séparateur ; sans `inscrits`, rien ; sans `places`, « 96 inscrits ». Pas de barre.
+- **Casse** : les titres de tournoi sont en capitales ; les noms de joueurs et de teams gardent la leur.
+- **Texte long** : passe à la ligne, mot sans espace compris.
+
+## Tournoi avec photo (`avecPhoto`)
+
+- Photo en 16/9 sous un voile, statut en haut à gauche, titre dessous. **`label`, `date`, `lieu`, `inscrits` et
+  `places` sont ignorés.**
+- **Sans image** : le code du jeu sur fond neutre.
+- **Survol** : la photo seule s'agrandit, la carte ne bouge pas ; aucun mouvement si le mouvement réduit est demandé.

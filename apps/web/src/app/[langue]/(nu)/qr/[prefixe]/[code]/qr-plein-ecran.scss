@@ -1,0 +1,104 @@
+@use 'abstracts' as *;
+
+$qr-paysage: 60dvh; // part de la hauteur, en paysage et sur grand écran
+
+.p-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100dvh;
+  padding: sp(3) $gutter-mobile;
+  background: $color-surface;
+  color: $color-ink;
+  text-align: center;
+  overflow-wrap: anywhere;
+
+  &__fermer {
+    display: inline-flex;
+    flex: none;
+    align-self: flex-end;
+    align-items: center;
+    justify-content: center;
+    width: $tap-target;
+    height: $tap-target;
+    border-radius: $radius-button;
+    text-decoration: none;
+
+    @include type(h3);
+  }
+
+  &__corps {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: sp(3);
+    width: 100%;
+  }
+
+  &__surtitre {
+    @include kicker;
+  }
+
+  &__titre {
+    @include display-title(h2);
+
+    @media (orientation: landscape) {
+      @include type(h3);
+    }
+  }
+
+  &__code {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+
+  // Sélecteur plus précis que « .c-qr », dont la largeur vient d'une variable posée en ligne
+  &__code .c-qr {
+    width: min(100%, rem($qr-size-fullscreen));
+
+    @media (orientation: landscape) {
+      width: min(100%, max(rem($qr-size-min), $qr-paysage));
+    }
+
+    @include mq(lg) {
+      width: min(100%, max(rem($qr-size-min), $qr-paysage));
+    }
+  }
+
+  &__invitation,
+  &__message {
+    font-weight: $weight-bold;
+
+    @include type(lead);
+  }
+
+  &__lien {
+    font-family: $font-mono;
+
+    @include type(lead);
+  }
+
+  &__sigle {
+    flex: none;
+    padding-block: sp(2);
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    letter-spacing: $tracking-button;
+
+    @include type(h3);
+  }
+
+  &__message {
+    margin-block: auto sp(4);
+  }
+
+  &__reessayer {
+    display: inline-flex;
+    align-items: center;
+    min-height: $tap-target;
+    margin-bottom: auto;
+  }
+}

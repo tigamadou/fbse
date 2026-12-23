@@ -1,27 +1,35 @@
 import { expect, test } from '@playwright/test';
 import { verifierAccessibilite } from '../outils/accessibilite';
 
-test("affiche l'état de l'API", async ({ page }, info) => {
-  await page.goto('/');
+// La page provisoire reste en français sous /en : seuls son adresse et l'attribut « lang » changent
+for (const { adresse, capture } of [
+  { adresse: '/', capture: 'accueil' },
+  { adresse: '/en', capture: 'accueil-en' },
+]) {
+  test.describe(adresse, () => {
+    test("affiche l'état de l'API", async ({ page }, info) => {
+      await page.goto(adresse);
 
-  await expect(page.getByRole('heading', { level: 1, name: 'FBSE' })).toBeVisible();
-  await expect(page.getByText('API disponible')).toBeVisible();
-  await page.screenshot({ path: `resultats/captures/accueil-${info.project.name}.png`, fullPage: true });
-});
+      await expect(page.getByRole('heading', { level: 1, name: 'FBSE' })).toBeVisible();
+      await expect(page.getByText('API disponible')).toBeVisible();
+      await page.screenshot({ path: `resultats/captures/${capture}-${info.project.name}.png`, fullPage: true });
+    });
+
+    test('ne défile pas horizontalement', async ({ page }) => {
+      await page.goto(adresse);
+
+      const debordement = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(debordement).toBe(0);
+    });
+  });
+}
 
 test('respecte les règles WCAG 2.1 AA', async ({ page }) => {
   await page.goto('/');
 
   await verifierAccessibilite(page);
-});
-
-test('ne défile pas horizontalement', async ({ page }) => {
-  await page.goto('/');
-
-  const debordement = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(debordement).toBe(0);
 });
 
 test('charge la police Geist depuis le site', async ({ page }) => {

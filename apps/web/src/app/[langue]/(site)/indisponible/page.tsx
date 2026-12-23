@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Proprietes): Promise<Metadata
 /** « ?c=1&c=2 » donne les deux valeurs : un filtre répété survit à « Réessayer ». */
 function parametresDe(requete: string): Record<string, string[]> {
   const recherche = new URLSearchParams(requete);
-  return Object.fromEntries([...recherche.keys()].map((cle) => [cle, recherche.getAll(cle)]));
+  return Object.fromEntries([...new Set(recherche.keys())].map((cle) => [cle, recherche.getAll(cle)]));
 }
 
 /** Affichée par le proxy, avec le statut 503, à l'adresse d'une fiche dont l'état n'a pas pu être lu. */

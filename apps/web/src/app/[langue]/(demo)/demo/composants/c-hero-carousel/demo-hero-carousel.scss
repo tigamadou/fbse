@@ -1,0 +1,29 @@
+@use 'abstracts' as *;
+
+.p-demo-carrousel {
+  // Pleine largeur, hors du conteneur de la démonstration, comme sur l'accueil
+  width: 100vw;
+  margin-inline-start: calc(50% - 50vw);
+
+  &__choix {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 sp(4);
+    margin-bottom: sp(4);
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: $tap-target;
+    }
+
+    [aria-current='page'] {
+      font-weight: $weight-bold;
+    }
+  }
+}
+
+// La barre de défilement, quand elle prend de la place, est comprise dans 100vw
+main:has(.p-demo-carrousel) {
+  overflow-x: clip;
+}

@@ -63,7 +63,8 @@ async function mesurer(...descriptions) {
   const dossier = await mkdtemp(path.join(racine, 'pages-'));
   for (const [rang, description] of descriptions.entries()) {
     const page = typeof description === 'string' ? { chemin: description, type: 'standard' } : description;
-    await writeFile(path.join(dossier, `${rang}.json`), JSON.stringify(page));
+    // « brut » : contenu écrit tel quel, pour les fichiers mal formés
+    await writeFile(path.join(dossier, `${rang}.json`), page.brut ?? JSON.stringify(page));
   }
   return new Promise((resoudre) => {
     const environnement = { ...process.env, POIDS_MESURE_DELAI: '3000' };
@@ -156,6 +157,16 @@ describe('poids-mesure.mjs', { concurrency: true }, () => {
     assert.match(erreurs, /0\.json : clé inconnue : image/);
     assert.deepEqual(pages, []);
   });
+
+  for (const contenu of ['{ "chemin": "/juste",', 'null', '[]', '"/juste"']) {
+    test(`un fichier de page ${contenu} : sortie 2, sans pile d’appels`, async () => {
+      const { code, erreurs, pages } = await mesurer({ brut: contenu });
+
+      assert.equal(code, 2);
+      assert.equal(erreurs, 'poids : 0.json : JSON invalide\n');
+      assert.deepEqual(pages, []);
+    });
+  }
 
   test('seules les images chargées à l’ouverture sont pesées, sans défilement', async () => {
     const { code, erreurs, pages } = await mesurer('/illustree');

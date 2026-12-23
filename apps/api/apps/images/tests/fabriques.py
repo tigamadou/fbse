@@ -10,6 +10,7 @@ from typing import Any
 
 from django.conf import settings as reglages
 from PIL import Image as ImagePIL
+from PIL import ImageCms
 
 from apps.noyau.stockage import client_s3
 
@@ -37,6 +38,13 @@ def moitie_rouge_moitie_bleue(largeur: int = 400, hauteur: int = 200, **options:
     image = ImagePIL.new("RGB", (largeur, hauteur), "blue")
     image.paste("red", (0, 0, largeur // 2, hauteur))
     return octets(image, "JPEG", **options)
+
+
+def profil_rouge_bleu_echanges() -> bytes:
+    """Profil ICC différent de sRGB : ses primaires rouge et bleue sont interverties."""
+    profil = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+    # Seuls les noms des étiquettes s'échangent, dans la table : les valeurs ne bougent pas
+    return profil.replace(b"rXYZ", b"????").replace(b"bXYZ", b"rXYZ").replace(b"????", b"bXYZ")
 
 
 def exif_avec_gps(orientation: int | None = None) -> ImagePIL.Exif:

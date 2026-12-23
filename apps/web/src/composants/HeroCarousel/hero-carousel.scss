@@ -1,0 +1,464 @@
+@use 'abstracts' as *;
+
+// Largeur de rangée pour cinq segments, le compteur (48 px réservés), la pause et deux écarts
+$largeur-commandes: 5 * $tap-target + sp(12) + $control-lg + 2 * sp(2);
+
+.c-hero-carousel {
+  // Les diapositives sont empilées dans la même case : la hauteur ne change pas d'un article à l'autre
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: $hero-height-mobile;
+  overflow: hidden;
+  isolation: isolate;
+  background: $color-dark-2;
+  color: $color-on-dark;
+
+  // Avec un balayage (les commandes sont là) : de côté, le doigt change d'image ; le défilement de haut en bas et le
+  // zoom à deux doigts restent au navigateur
+  &:has(&__commandes) {
+    touch-action: pan-y pinch-zoom;
+  }
+
+  @include mq(xl) {
+    min-height: $hero-height;
+  }
+
+  :focus-visible {
+    outline: $focus-ring-on-dark;
+    outline-offset: 2px;
+  }
+
+  &__diapo {
+    position: relative;
+    z-index: 0;
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-width: 0;
+    background: $color-dark-2;
+    visibility: hidden;
+
+    // La précédente reste dessous pendant le balayage
+    &.is-leaving {
+      visibility: visible;
+    }
+
+    &.is-active,
+    &--presentation {
+      z-index: 1;
+      visibility: visible;
+    }
+
+    .c-photo {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+    }
+
+    // Voile : au-dessus de la photo, sous le texte
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: $gradient-hero-mobile;
+
+      @include mq(lg) {
+        background: $gradient-hero;
+      }
+    }
+  }
+
+  &__contenu {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: sp(3);
+    padding-top: sp(10);
+    padding-bottom: sp(22);
+
+    @include mq(lg) {
+      gap: sp(4);
+      padding-bottom: calc(2 * #{sp(22)});
+    }
+
+    > * {
+      max-width: min(100%, #{$hero-content-max});
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__surtitre {
+    font-weight: $weight-medium;
+    letter-spacing: $tracking-kicker;
+    text-transform: uppercase;
+    color: $color-on-dark-soft;
+
+    @include type(meta);
+  }
+
+  &__titre {
+    @include display-title(display);
+  }
+
+  // Deux classes : ce texte est plus étroit que les autres éléments du contenu
+  &__contenu &__texte {
+    max-width: min(100%, #{$hero-text-max});
+  }
+
+  &__texte {
+    color: $color-on-dark-soft;
+
+    @include type(lead);
+  }
+
+  &__contenu &__texte--long {
+    display: none;
+
+    @include mq(lg) {
+      display: block;
+    }
+  }
+
+  &__contenu &__texte--court {
+    @include mq(lg) {
+      display: none;
+    }
+  }
+
+  // Titre et chapô d'un article : trois lignes chacun
+  [role='group'] &__titre,
+  [role='group'] &__texte {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+
+  // La coupe rognerait les accents des capitales, plus hauts que l'interligne : de la place au-dessus, reprise en marge
+  [role='group'] &__titre {
+    margin-top: calc(-1 * #{sp(3)});
+    padding-top: sp(3);
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    gap: sp(3);
+    margin-top: sp(2);
+
+    @include mq(md) {
+      flex-flow: row wrap;
+      align-self: flex-start;
+    }
+  }
+
+  // Boutons sur fond sombre ; les classes en plus l'emportent sur les couleurs du bouton, survol compris
+  &__actions .c-button--principal {
+    background: $color-surface;
+    color: $color-ink;
+
+    &:hover {
+      background: $color-line-soft;
+      color: $color-ink;
+    }
+  }
+
+  &__actions .c-button--secondaire {
+    border-color: $color-on-dark-border;
+    color: $color-on-dark;
+
+    &:hover {
+      background: $color-on-dark-fill;
+      color: $color-on-dark;
+    }
+  }
+
+  &__commandes {
+    position: absolute;
+    inset-inline: 0;
+    bottom: sp(6);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: sp(2);
+    container-type: inline-size;
+
+    @include mq(lg) {
+      bottom: sp(8);
+      align-items: flex-end;
+      gap: sp(7);
+    }
+  }
+
+  &__onglets {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+
+    @include mq(lg) {
+      gap: sp(5);
+    }
+  }
+
+  // Sous 1024 px : un segment par article, dans une zone de 44 px
+  &__onglet {
+    position: relative;
+    flex: 1 0 $tap-target;
+    height: $tap-target;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: $color-on-dark-2;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: calc(50% - 1px);
+      inset-inline: sp(1);
+      height: 2px;
+      background: $color-on-dark-track;
+    }
+
+    &:hover,
+    &[aria-current='true'] {
+      color: $color-on-dark;
+    }
+
+    // Le trait désigne l'article courant même quand la barre est vide (défilement suspendu)
+    &[aria-current='true']::before {
+      background: $color-on-dark-border;
+    }
+
+    @include mq(lg) {
+      display: flex;
+      flex: 1 1 0;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: sp(1);
+      min-width: 0;
+      height: auto;
+      padding-top: sp(3);
+      border-top: 2px solid $color-on-dark-track;
+      text-align: left;
+
+      &::before {
+        content: none;
+      }
+
+      &[aria-current='true'] {
+        border-top-color: $color-on-dark-border;
+      }
+    }
+  }
+
+  &__numero,
+  &__categorie {
+    @include visually-hidden;
+
+    @include mq(lg) {
+      position: static !important;
+      width: auto;
+      height: auto;
+      margin: 0;
+      clip-path: none;
+      font-family: $font-display;
+      font-weight: $weight-bold;
+
+      @include type(label);
+    }
+  }
+
+  &__categorie {
+    @include mq(lg) {
+      max-width: 100%;
+      letter-spacing: $tracking-button;
+      text-overflow: ellipsis;
+      text-transform: uppercase;
+    }
+  }
+
+  // Avancement vers l'article suivant, sur le trait du bouton courant
+  &__barre {
+    position: absolute;
+    top: calc(50% - 1px);
+    left: sp(1);
+    width: calc(100% - #{sp(1)} - #{sp(1)});
+    height: 2px;
+    background: $color-on-dark;
+
+    @include mq(lg) {
+      top: -2px;
+      left: 0;
+      width: 100%;
+    }
+  }
+
+  &__compteur {
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    white-space: nowrap;
+
+    @include type(meta);
+
+    @include mq(lg) {
+      align-self: center;
+    }
+  }
+
+  // Trop étroit (320 px) : le compteur, décoratif, cède la place aux zones de 44 px
+  @container (max-width: #{$largeur-commandes - 1px}) {
+    &__compteur {
+      display: none;
+    }
+  }
+
+  .c-bouton-pause {
+    border-color: $color-on-dark-border-soft;
+  }
+
+  &__fleches {
+    display: none;
+
+    @include mq(lg) {
+      display: flex;
+      gap: sp(2);
+    }
+  }
+
+  &__fleche {
+    width: $control-lg;
+    height: $control-lg;
+    padding: 0;
+    border: 1px solid $color-on-dark-border-soft;
+    border-radius: $radius-pill;
+    background: $color-on-dark-fill;
+    color: $color-on-dark;
+
+    &:hover {
+      background: $color-on-dark;
+      color: $color-ink;
+    }
+  }
+}
+
+// Rien ne s'anime à l'ouverture, pour l'affichage en 3G : seulement aux changements, hors la barre
+@media (prefers-reduced-motion: no-preference) {
+  .c-hero-carousel {
+    &__barre:not(.is-full) {
+      animation: hero-carousel-barre $dur-slide linear both;
+    }
+
+    &__barre.is-paused {
+      animation-play-state: paused;
+    }
+
+    &.has-changed .is-active {
+      animation: hero-carousel-balayage $dur-wipe $ease-wipe both;
+
+      .c-photo {
+        animation: hero-carousel-zoom $dur-zoom $ease-zoom both;
+      }
+
+      .c-hero-carousel__surtitre {
+        animation: hero-carousel-montee $dur-rise $ease-out 0.16s both;
+      }
+
+      .c-hero-carousel__titre {
+        animation:
+          hero-carousel-montee $dur-rise $ease-out 0.28s both,
+          hero-carousel-glitch $dur-glitch steps(1) 0.62s;
+      }
+
+      .c-hero-carousel__texte {
+        animation: hero-carousel-montee $dur-rise $ease-out 0.42s both;
+      }
+
+      .c-hero-carousel__actions {
+        animation: hero-carousel-montee $dur-rise $ease-out 0.56s both;
+      }
+    }
+  }
+}
+
+@keyframes hero-carousel-balayage {
+  from {
+    clip-path: polygon(0 0, 0 0, -22% 100%, 0 100%);
+  }
+
+  to {
+    clip-path: polygon(0 0, 122% 0, 100% 100%, 0 100%);
+  }
+}
+
+@keyframes hero-carousel-zoom {
+  from {
+    transform: scale(1.14) translateX(2%);
+  }
+
+  to {
+    transform: scale(1) translateX(0);
+  }
+}
+
+@keyframes hero-carousel-montee {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// En gris : le vert et le rouge sont réservés aux statuts
+@keyframes hero-carousel-glitch {
+  0%,
+  100% {
+    text-shadow: none;
+    clip-path: none;
+  }
+
+  14% {
+    text-shadow:
+      (-$glitch-offset) 0 $color-ink-4,
+      $glitch-offset 0 $color-on-dark-2;
+    clip-path: inset(8% 0 52% 0);
+  }
+
+  28% {
+    text-shadow:
+      $glitch-offset 0 $color-ink-4,
+      (-$glitch-offset) 0 $color-on-dark-2;
+    clip-path: inset(46% 0 18% 0);
+  }
+
+  42% {
+    text-shadow:
+      (-$glitch-offset * 0.6) 0 $color-ink-4,
+      ($glitch-offset * 0.6) 0 $color-on-dark-2;
+    clip-path: none;
+  }
+
+  58% {
+    text-shadow:
+      ($glitch-offset * 0.4) 0 $color-ink-4,
+      (-$glitch-offset * 0.4) 0 $color-on-dark-2;
+  }
+
+  72% {
+    text-shadow: none;
+  }
+}
+
+@keyframes hero-carousel-barre {
+  from {
+    width: 0;
+  }
+}

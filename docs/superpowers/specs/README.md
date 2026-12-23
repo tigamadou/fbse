@@ -33,8 +33,9 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
 - Le contenu réel d'un fichier envoyé est vérifié, pas seulement le type annoncé.
 - Fiches (2a à 4c) : le proxy lit l'état avant le rendu (`apps/web/src/fiches/registre.ts`) ; toute nouvelle fiche y
   déclare son entrée et fournit sa route `/api/v1/etats/…`. Ses pages ne traitent que le contenu présent.
-- Limite acceptée : une erreur imprévue pendant le rendu serveur (bogue, API qui tombe entre la lecture de l'état et
-  celle de la page) répond encore 500 à corps vide sans JavaScript. À revoir avec la mise en production (spec 8).
+- Limite acceptée : une erreur imprévue pendant le rendu serveur (bogue) répond encore 500 à corps vide sans
+  JavaScript. À revoir avec la mise en production (spec 8). Une API qui tombe entre la lecture de l'état et celle de la
+  page n'en fait pas partie : la page traite ce cas avec `c-error-state`, sans lever d'erreur.
 - Adresse inconnue finissant par une extension (`/inconnu.png`, en français et à un seul segment) : 404 sans contenu rendu
   par le serveur ; avec JavaScript, la 404 anglaise de Next s'affiche, sans habillage. Les adresses de fiche ne sont
   pas concernées.

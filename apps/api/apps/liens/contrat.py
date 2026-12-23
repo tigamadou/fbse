@@ -27,7 +27,9 @@ class Texte:
 class Contenu:
     """Contenu publié."""
 
-    # Chemin interne sans langue, commence par « / »
+    # Chemin interne sans langue : une seule « / » en tête, puis seulement A-Z a-z 0-9 . _ ~ - / ? = & % #.
+    # Tout autre caractère (lettre accentuée, espace, « : », « + », « , »…) s'écrit encodé en %xx, segment par segment
+    # et valeur par valeur (`urllib.parse.quote(valeur, safe="")`) ; sinon le lien répond 404 et seul le journal le dit.
     page: str
     fr: Texte
     # None : tout le contenu est servi en français

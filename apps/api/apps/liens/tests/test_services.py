@@ -165,3 +165,23 @@ def test_une_page_externe_n_est_jamais_rendue(declarer: Declarer, caplog: pytest
 
     assert resoudre("t", "otk3") == Absent.INTROUVABLE
     assert "page non interne" in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("page", "encodee"),
+    [
+        ("/équipes", "/%C3%A9quipes"),
+        ("/tournois/a:b", "/tournois/a%3Ab"),
+        ("/tournois?q=a+b", "/tournois?q=a%2Bb"),
+        ("/tournois?jeux=a,b", "/tournois?jeux=a%2Cb"),
+    ],
+)
+def test_un_caractere_hors_contrat_s_ecrit_encode(declarer: Declarer, page: str, encodee: str) -> None:
+    texte = Texte(titre="Titre", surtitre="Sur-titre")
+    creer_lien("d", "open-national", "otk3")
+
+    declarer("d", contenu=Contenu(page=page, fr=texte))
+    assert resoudre("d", "otk3") == Absent.INTROUVABLE
+
+    declarer("d", contenu=Contenu(page=encodee, fr=texte))
+    assert not isinstance(resoudre("d", "otk3"), Absent)

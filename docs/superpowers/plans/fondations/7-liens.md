@@ -28,11 +28,11 @@ autorité). Plan de la mission `fondations`, lot `7-liens` sur 11.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 3
+Statut : 🟡 en cours · Prochaine tâche : 4
 
 - [x] **Tâche 1** Table permanente · `feature/fondations-7-liens`
 - [x] **Tâche 2** Contrat `liens.py`, création et résolution des codes
-- [ ] **Tâche 3** API et fichiers générés
+- [x] **Tâche 3** API et fichiers générés
 - [ ] **Tâche 4** `lireLien` côté site
 - [ ] **Tâche 5** Page « Ce contenu n'existe plus »
 - [ ] **Tâche 6** Proxy et tests navigateur

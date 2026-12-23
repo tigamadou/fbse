@@ -3,12 +3,59 @@ info:
   title: API FBSE
   version: 1.0.0
 paths:
+  /api/v1/liens/{prefixe}/{code}:
+    get:
+      operationId: lire_lien
+      description: Adresse courte, page, titre et sur-titre d'un lien, dans la langue
+        demandée.
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: path
+        name: prefixe
+        schema:
+          type: string
+        required: true
+      tags:
+      - liens
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LienCourt'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurLien'
+          description: ''
+        '410':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurLien'
+          description: ''
   /api/v1/sante:
     get:
       operationId: sante
       description: État de l'API et de ses services.
       tags:
-      - api
+      - sante
       security:
       - {}
       responses:
@@ -26,6 +73,54 @@ paths:
           description: ''
 components:
   schemas:
+    ErreurLien:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
+    LangueEnum:
+      enum:
+      - fr
+      - en
+      type: string
+      description: |-
+        * `fr` - fr
+        * `en` - en
+    LienCourt:
+      type: object
+      properties:
+        prefixe:
+          type: string
+        code:
+          type: string
+        adresse_courte:
+          type: string
+          description: Adresse complète, http(s):// compris
+        page:
+          type: string
+          description: Chemin interne, sans langue
+        titre:
+          type: string
+        surtitre:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+      required:
+      - adresse_courte
+      - code
+      - langue
+      - page
+      - prefixe
+      - surtitre
+      - titre
     Sante:
       type: object
       properties:

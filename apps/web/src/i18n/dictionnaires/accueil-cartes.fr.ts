@@ -69,6 +69,17 @@ const accueilCartes = {
       deux: 'Avec les deux adresses',
       aucune: 'Sans adresse',
     },
+    logos: {
+      titre: 'Rangée de logos',
+      associations: 'Six associations, sans logo',
+      partenaires: 'Partenaires avec image et lien',
+      sansLien: 'Partenaires sans lien',
+      long: 'Nom long',
+      douze: 'Douze logos',
+      association: 'Association',
+      partenaire: 'Partenaire',
+      nomLong: 'Association béninoise des joueurs de jeux vidéo de compétition',
+    },
   },
 };
 

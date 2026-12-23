@@ -1,0 +1,16 @@
+# c-logo-row
+
+- **Rôle** : rangée de logos d'associations ou de partenaires
+- **Code** : `apps/web/src/composants/LogoRow/`
+- **Pages** : accueil ; démonstration : `/demo/composants/c-logo-row`
+- **Lot** : Accueil et actualités, cartes · **Statut** : fait
+
+`LogoRow` est un composant serveur : `LogoRow({ logos })`, avec `logos: { nom, repli, image, href? }[]`.
+
+- **Avec image** : le logo entier, dans sa case ; `nom` en est la description.
+- **Sans image** : `repli` (sigle ou nom) ; le nom complet est lu s'il diffère.
+- **`href`** : la case est un lien, avec bordure foncée au survol et au focus ; sans lui, aucun lien. Liste vide : rien.
+- **Mobile** : la rangée défile au doigt et au clavier (`tabindex="0"`), jusqu'aux bords de l'écran. **Dès 768 px** :
+  les cases passent à la ligne.
+
+À placer directement dans un `.l-container` : le débord mobile compense sa marge.

@@ -72,6 +72,17 @@ const accueilCartes: Traduction<typeof fr> = {
       deux: 'With both addresses',
       aucune: 'Without any address',
     },
+    logos: {
+      titre: 'Logo row',
+      associations: 'Six associations, without logo',
+      partenaires: 'Partners with image and link',
+      sansLien: 'Partners without a link',
+      long: 'Long name',
+      douze: 'Twelve logos',
+      association: 'Association',
+      partenaire: 'Partner',
+      nomLong: 'Benin association of competitive video game players and clubs',
+    },
   },
 };
 

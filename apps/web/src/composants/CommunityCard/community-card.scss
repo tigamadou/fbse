@@ -1,0 +1,161 @@
+@use 'abstracts' as *;
+
+.c-community-card {
+  position: relative;
+
+  // Le z-index du lien étendu reste interne à la carte
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid $color-line;
+  border-radius: $radius-card;
+  background: $color-surface;
+  color: $color-ink;
+  overflow-wrap: anywhere;
+
+  &__titre,
+  &__lieu,
+  &__pied {
+    min-width: 0;
+    padding-inline: sp(4);
+  }
+
+  &__titre {
+    padding-top: sp(10);
+
+    @include display-title(h3);
+  }
+
+  // Le lien couvre la carte : elle reste cliquable sans JavaScript, et ne compte qu'un lien
+  &__lien {
+    text-decoration: none;
+
+    &:hover {
+      color: inherit;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      border-radius: $radius-card;
+    }
+
+    // L'anneau entoure la carte, pas le texte
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        @include focus-ring;
+      }
+    }
+  }
+
+  &__lieu {
+    margin-block: sp(1) sp(4);
+    color: $color-ink-2;
+
+    @include type(label);
+  }
+
+  &__pied {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: sp(2);
+    margin-top: auto;
+    margin-inline: sp(4);
+    padding: sp(3) 0 sp(4);
+    border-top: 1px solid $color-line;
+  }
+
+  &__membres {
+    color: $color-ink-2;
+
+    @include type(meta);
+
+    b {
+      color: $color-ink;
+      font-family: $font-display;
+      font-weight: $weight-bold;
+      font-variant-numeric: tabular-nums;
+
+      @include type(h3);
+    }
+  }
+
+  &__plateformes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: sp(1);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      min-width: 0;
+      padding: sp(1) sp(2);
+      border: 1px solid $color-line;
+      border-radius: $radius-pill;
+      font-weight: $weight-medium;
+
+      @include type(meta);
+    }
+  }
+
+  &__media {
+    position: relative;
+    order: -1;
+    height: $community-cover-height;
+  }
+
+  &__couverture {
+    height: 100%;
+    overflow: hidden;
+    border-radius: $radius-card $radius-card 0 0;
+    background: $color-ink;
+
+    .c-photo {
+      height: 100%;
+      transition: transform $dur-slow $ease-out;
+    }
+  }
+
+  // La pastille est à cheval sur le bas de la couverture
+  &__sigle {
+    position: absolute;
+    bottom: 0;
+    left: sp(4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: $avatar-community;
+    height: $avatar-community;
+    overflow: hidden;
+    translate: 0 50%;
+    border: 3px solid $color-surface;
+    border-radius: 50%;
+    background: $color-ink;
+    color: $color-on-dark;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+  }
+
+  &:has(&__lien):hover &__couverture .c-photo {
+    transform: scale(1.06);
+  }
+
+  @include reduced-motion {
+    &__couverture .c-photo {
+      transition: none;
+    }
+
+    &:has(&__lien):hover &__couverture .c-photo {
+      transform: none;
+    }
+  }
+}

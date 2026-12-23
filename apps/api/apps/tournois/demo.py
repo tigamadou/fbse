@@ -1,0 +1,157 @@
+"""Les tournois de la maquette, datés par rapport au jour du chargement : « à venir » le reste."""
+
+from datetime import timedelta
+from typing import NamedTuple
+
+from django.utils import timezone
+
+from apps.images.demo import photo_demo
+from apps.jeux import demo as demo_jeux
+from apps.jeux.models import Jeu
+from apps.tournois.models import Tournoi
+
+Statut = Tournoi.Statut
+
+
+class Exemple(NamedTuple):
+    slug: str
+    nom_fr: str
+    nom_en: str
+    jeux: tuple[str, ...]  # codes, le premier en tête
+    debut: int  # en jours à partir d'aujourd'hui
+    fin: int
+    lieu_fr: str
+    lieu_en: str
+    statut: Tournoi.Statut
+    officiel: bool
+    photo: int | None
+
+
+TOURNOIS = [
+    Exemple(
+        "open-national-tekken-8-etape-3",
+        "Open National Tekken 8 — Étape 3",
+        "Tekken 8 National Open — Stage 3",
+        ("TK8",),
+        0,
+        1,
+        "Palais des Sports, Cotonou",
+        "Sports Palace, Cotonou",
+        Statut.EN_COURS,
+        True,
+        2,
+    ),
+    Exemple(
+        "nuit-des-combattants",
+        "Street Fighter 6 — Nuit des Combattants",
+        "Street Fighter 6 — Fighters' Night",
+        ("SF6", "TK8"),
+        6,
+        6,
+        "Cyber Akpakpa, Cotonou",
+        "Akpakpa Cyber Café, Cotonou",
+        Statut.INSCRIPTIONS_OUVERTES,
+        False,
+        5,
+    ),
+    Exemple(
+        "coupe-du-benin-ea-fc-27",
+        "Coupe du Bénin EA FC 27",
+        "EA FC 27 Benin Cup",
+        ("FC27",),
+        14,
+        15,
+        "Stade de l'Amitié, Cotonou",
+        "Friendship Stadium, Cotonou",
+        Statut.INSCRIPTIONS_OUVERTES,
+        True,
+        3,
+    ),
+    Exemple(
+        "championnat-national-mlbb-saison-1",
+        "Championnat national MLBB — Saison 1",
+        "MLBB National Championship — Season 1",
+        ("MLBB",),
+        22,
+        64,
+        "En ligne",
+        "Online",
+        Statut.INSCRIPTIONS_OUVERTES,
+        True,
+        1,
+    ),
+    Exemple(
+        "clash-royale-parakou-cup",
+        "Clash Royale Parakou Cup",
+        "Clash Royale Parakou Cup",
+        ("CR",),
+        28,
+        29,
+        "Espace Jeunes, Parakou",
+        "Youth Centre, Parakou",
+        Statut.A_VENIR,
+        False,
+        4,
+    ),
+    Exemple(
+        "efootball-ligue-atlantique",
+        "eFootball Ligue Atlantique",
+        "eFootball Atlantic League",
+        ("eFB",),
+        35,
+        35,
+        "Salle Pahou, Ouidah",
+        "Pahou Hall, Ouidah",
+        Statut.A_VENIR,
+        True,
+        2,
+    ),
+    Exemple(
+        "open-national-tekken-8-etape-2",
+        "Open National Tekken 8 — Étape 2",
+        "Tekken 8 National Open — Stage 2",
+        ("TK8",),
+        -7,
+        -6,
+        "Palais des Sports, Cotonou",
+        "Sports Palace, Cotonou",
+        Statut.TERMINE,
+        True,
+        None,
+    ),
+    Exemple(
+        "open-des-collines",
+        "Open des Collines",
+        "",
+        ("eFB",),
+        50,
+        50,
+        "Dassa-Zoumè",
+        "",
+        Statut.BROUILLON,
+        False,
+        None,
+    ),
+]
+
+
+def charger() -> None:
+    demo_jeux.charger()
+    jeux = {jeu.code: jeu for jeu in Jeu.objects.all()}
+    aujourdhui = timezone.localdate()
+    for exemple in TOURNOIS:
+        tournoi, _ = Tournoi.objects.update_or_create(
+            slug=exemple.slug,
+            defaults={
+                "nom_fr": exemple.nom_fr,
+                "nom_en": exemple.nom_en,
+                "debut": aujourdhui + timedelta(days=exemple.debut),
+                "fin": aujourdhui + timedelta(days=exemple.fin),
+                "lieu_fr": exemple.lieu_fr,
+                "lieu_en": exemple.lieu_en,
+                "statut": exemple.statut,
+                "officiel": exemple.officiel,
+                "image": None if exemple.photo is None else photo_demo(exemple.photo),
+            },
+        )
+        tournoi.definir_jeux([jeux[code] for code in exemple.jeux])

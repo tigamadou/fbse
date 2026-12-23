@@ -41,6 +41,24 @@ test('inconnu et non publié donnent la 404 du site', async ({ request }) => {
   }
 });
 
+test('la redirection n’est pas mise en cache', async ({ request }) => {
+  const reponse = await request.get('/d/otk3', sansRedirection);
+
+  expect(reponse.status()).toBe(302);
+  expect(reponse.headers()['cache-control']).toBe('no-store');
+});
+
+// Les aperçus de lien et les robots interrogent en HEAD
+test('HEAD donne la redirection sans cache, la 404 et la 410', async ({ request }) => {
+  const redirection = await request.head('/d/otk3', sansRedirection);
+
+  expect(redirection.status()).toBe(302);
+  expect(redirection.headers()['location']).toBe('/demo/composants');
+  expect(redirection.headers()['cache-control']).toBe('no-store');
+  expect((await request.head('/d/zzzz', sansRedirection)).status()).toBe(404);
+  expect((await request.head('/d/retire', sansRedirection)).status()).toBe(410);
+});
+
 test('la troisième partie est réservée', async ({ request }) => {
   for (const adresse of ['/k/tkc/wa', '/d/otk3/wa']) {
     expect((await request.get(adresse, sansRedirection)).status()).toBe(404);

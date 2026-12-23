@@ -1,10 +1,12 @@
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { NAVIGATION, PAGES, PIED } from './navigation';
 
 const SITE = path.join(import.meta.dirname, '../app/[langue]/(site)');
+// Lue au lancement du test, sans import : la construction du site ne dépend pas de e2e/
+const ADRESSES_E2E = path.join(import.meta.dirname, '../../e2e/outils/adresses.json');
 const aUnePage = (racine: string, chemin: string) => existsSync(path.join(racine, chemin, 'page.tsx'));
 
 test('le registre suit les adresses du § 4', () => {
@@ -68,6 +70,17 @@ describe('pages disponibles', () => {
     expect(aUnePage(racine, '/presente')).toBe(true);
     expect(aUnePage(racine, '/absente')).toBe(false);
     rmSync(racine, { recursive: true });
+  });
+
+  test('la liste des tests navigateur reprend les pages disponibles', () => {
+    const adresses: string[] = JSON.parse(readFileSync(ADRESSES_E2E, 'utf8'));
+    const disponibles = Object.values(PAGES).filter(({ disponible }) => disponible);
+
+    expect(
+      [...adresses].sort(),
+      'Compléter apps/web/e2e/outils/adresses.json : il doit lister le « chemin » de chaque page « disponible: true » ' +
+        'de apps/web/src/config/navigation.ts, et aucun autre.',
+    ).toEqual(disponibles.map(({ chemin }) => chemin).sort());
   });
 
   test('toute page disponible a un fichier page.tsx sous (site)', () => {

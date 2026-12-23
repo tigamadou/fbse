@@ -2,6 +2,9 @@
 
 .c-card {
   position: relative;
+
+  // Le z-index du lien étendu reste interne à la carte
+  isolation: isolate;
   display: flex;
   gap: sp(4);
   min-width: 0;

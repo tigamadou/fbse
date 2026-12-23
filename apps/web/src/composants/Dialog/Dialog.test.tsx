@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { Dialog } from './Dialog';
 import { installerSubstitutDialog } from './substitut';
@@ -17,7 +18,7 @@ afterEach(() => {
 
 const onFermer = vi.fn();
 
-const dialogue = (ouvert: boolean, sousTitre?: string) => (
+const dialogue = (ouvert: boolean, sousTitre?: ReactNode) => (
   <Dialog ouvert={ouvert} onFermer={onFermer} titre="Partager" sousTitre={sousTitre} libelleFermer="Fermer">
     <p>Contenu</p>
   </Dialog>
@@ -42,7 +43,7 @@ test("sans sous-titre, pas d'aria-describedby", () => {
   render(dialogue(true));
 
   expect(element().hasAttribute('aria-describedby')).toBe(false);
-  expect(element().querySelector('p.c-dialog__sous-titre')).toBeNull();
+  expect(element().querySelector('.c-dialog__sous-titre')).toBeNull();
 });
 
 test("s'ouvre et se ferme avec la propriété ouvert", () => {
@@ -94,6 +95,7 @@ test('un clic sur le voile appelle onFermer une fois', () => {
   render(dialogue(true));
 
   fireEvent.pointerDown(element());
+  fireEvent.pointerUp(element());
   fireEvent.click(element());
 
   expect(onFermer).toHaveBeenCalledTimes(1);
@@ -110,4 +112,29 @@ test('un clic dans le cadre, ou un glissé parti du cadre, ne ferme pas', () => 
   fireEvent.click(element());
 
   expect(onFermer).not.toHaveBeenCalled();
+});
+
+test('un appui sur le voile relâché dans le cadre ne ferme pas', () => {
+  render(dialogue(true));
+
+  fireEvent.pointerDown(element());
+  fireEvent.pointerUp(screen.getByText('Contenu'));
+  // Le navigateur émet le clic sur leur ancêtre commun, le dialogue
+  fireEvent.click(element());
+
+  expect(onFermer).not.toHaveBeenCalled();
+});
+
+test('un sous-titre fait de blocs reste dans un conteneur qui les admet', () => {
+  render(
+    dialogue(
+      true,
+      <ul>
+        <li>Étape 3</li>
+      </ul>,
+    ),
+  );
+
+  expect(element().querySelector('.c-dialog__sous-titre')?.tagName).toBe('DIV');
+  expect(texteDe('aria-describedby')).toBe('Étape 3');
 });

@@ -16,6 +16,11 @@
     border-bottom: 0;
   }
 
+  // En liste, chaque ligne est la dernière de son élément : seul le dernier élément perd son filet
+  li:not(:last-child) > &:last-child {
+    border-bottom: 1px solid $color-line-soft;
+  }
+
   &__heure,
   &__direct {
     min-width: 0;

@@ -40,3 +40,6 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
 - Toute nouvelle limite d'erreur pose son propre titre de document.
 - 4a : le déclencheur « Partager » est un `c-button` secondaire (bord sombre), la maquette 2a dessine un bord gris.
 - Mise en production (spec 8) : envisager une limite de débit sur `/qr/*.png`, image produite à chaque demande.
+- Poids des pages (5a, et toute page qui appelle l'API depuis le navigateur) : `make poids` échoue dès qu'une ressource
+  d'une page mesurée répond 4xx ou 5xx, un 401 ou 403 attendu compris, et la mesure se fait sans API. À prévoir avant de
+  mesurer une telle page.

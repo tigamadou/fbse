@@ -1,11 +1,17 @@
 """Images de test, fabriquées en mémoire : aucune photo réelle, aucune coordonnée réelle."""
 
+import os
 import struct
+import urllib.error
+import urllib.request
 import zlib
 from io import BytesIO
 from typing import Any
 
+from django.conf import settings as reglages
 from PIL import Image as ImagePIL
+
+from apps.noyau.stockage import client_s3
 
 Couleur = str | int | tuple[int, ...]
 
@@ -54,3 +60,22 @@ def png_forge(largeur: int, hauteur: int) -> bytes:
 
     entete = struct.pack(">IIBBBBB", largeur, hauteur, 8, 2, 0, 0, 0)
     return b"\x89PNG\r\n\x1a\n" + bloc(b"IHDR", entete) + bloc(b"IDAT", zlib.compress(b"\x00")) + bloc(b"IEND", b"")
+
+
+def adresse_directe(chemin: str) -> str:
+    return f"{os.environ['S3_ENDPOINT']}/{reglages.AWS_STORAGE_BUCKET_NAME}/{chemin}"
+
+
+def reponse_http(url: str) -> tuple[int, str]:
+    """Code et type MIME servis à un visiteur sans identifiant."""
+    try:
+        with urllib.request.urlopen(url, timeout=5) as reponse:
+            return int(reponse.status), str(reponse.headers["Content-Type"])
+    except urllib.error.HTTPError as erreur:
+        with erreur:
+            return erreur.code, str(erreur.headers["Content-Type"])
+
+
+def cles_du_bucket() -> set[str]:
+    pages = client_s3().get_paginator("list_objects_v2").paginate(Bucket=reglages.AWS_STORAGE_BUCKET_NAME)
+    return {objet["Key"] for page in pages for objet in page.get("Contents", [])}

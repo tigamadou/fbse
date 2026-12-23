@@ -1,14 +1,27 @@
-"""Images envoyées : vérification, redressement et retrait de toute métadonnée."""
+"""Images envoyées : vérification, nettoyage de toute métadonnée, déclinaisons et image de partage."""
 
 from io import BytesIO
+from typing import Any
+from uuid import uuid4
 
+from django.core.files.base import ContentFile
+from django.core.files.storage import storages
 from PIL import Image as ImagePIL
 from PIL import ImageCms, ImageOps
+
+from apps.images.models import Image
 
 POIDS_MAX = 10 * 1024 * 1024
 PIXELS_MAX = 40_000_000
 FORMATS = ("JPEG", "PNG", "WEBP")
+EXTENSIONS = {"JPEG": "jpg", "MPO": "jpg", "PNG": "png", "WEBP": "webp"}
 CONTENU_ILLISIBLE = "Ce fichier n'est pas une image JPEG, PNG ou WebP lisible."
+
+LARGEURS = (480, 768, 1200, 1920)
+HAUTEUR_MAX_WEBP = 16_383
+QUALITE_WEBP = 75
+TAILLE_PARTAGE = (1200, 630)
+QUALITE_PARTAGE = 80
 
 
 class ImageRefusee(Exception):
@@ -17,11 +30,36 @@ class ImageRefusee(Exception):
 
 def preparer(contenu: bytes) -> ImagePIL.Image:
     """Image vérifiée, redressée, en RGB ou RGBA, sans aucune métadonnée."""
+    return _ouvrir(contenu)[0]
+
+
+def enregistrer_image(contenu: bytes) -> Image:
+    """Garde l'original en privé et publie ses déclinaisons WebP et son image de partage.
+
+    Une image refusée n'écrit rien. Tout est calculé avant la première écriture.
+    """
+    source, format = _ouvrir(contenu)
+    dimensions = _dimensions(*source.size)
+    fichiers = {f"{largeur}.webp": _webp(source, largeur, hauteur) for largeur, hauteur in dimensions}
+    fichiers["partage.jpg"] = _partage(source)
+
+    identifiant = uuid4().hex
+    image = Image(dossier=f"images/{identifiant}", largeurs_hauteurs=[list(taille) for taille in dimensions])
+    for nom, octets in fichiers.items():
+        storages["public"].save(f"{image.dossier}/{nom}", ContentFile(octets))
+    image.original.save(f"{identifiant}.{EXTENSIONS[format]}", ContentFile(contenu), save=False)
+    image.save()
+    return image
+
+
+def _ouvrir(contenu: bytes) -> tuple[ImagePIL.Image, str]:
+    """Image préparée et format reconnu dans le contenu."""
     if len(contenu) > POIDS_MAX:
         raise ImageRefusee("L'image dépasse 10 Mo.")
     try:
         # formats limite les décodeurs ; une photo de téléphone au format MPO passe par celui du JPEG
         image: ImagePIL.Image = ImagePIL.open(BytesIO(contenu), formats=FORMATS)
+        format = str(image.format)
         if image.width * image.height > PIXELS_MAX:
             raise ImageRefusee("L'image dépasse 40 mégapixels.")
         image.load()
@@ -36,7 +74,7 @@ def preparer(contenu: bytes) -> ImagePIL.Image:
         raise ImageRefusee(CONTENU_ILLISIBLE) from erreur
     # Ni EXIF, ni XMP, ni profil, ni commentaire ne doivent être repris à l'enregistrement
     image.info.clear()
-    return image
+    return image, format
 
 
 def _convertir(image: ImagePIL.Image) -> ImagePIL.Image:
@@ -70,3 +108,33 @@ def _en_srgb(image: ImagePIL.Image, profil: bytes) -> ImagePIL.Image | None:
         )
     except OSError, ImageCms.PyCMSError:
         return None
+
+
+def _dimensions(largeur: int, hauteur: int) -> list[tuple[int, int]]:
+    """Tailles des déclinaisons : jamais plus larges que la source."""
+    plus_grande = min(largeur, LARGEURS[-1])
+    largeurs = [cible for cible in LARGEURS if cible < plus_grande] + [plus_grande]
+    dimensions = [(cible, max(1, round(hauteur * cible / largeur))) for cible in largeurs]
+    if dimensions[-1][1] > HAUTEUR_MAX_WEBP:
+        raise ImageRefusee("L'image est trop allongée : recadrez-la avant de l'envoyer.")
+    return dimensions
+
+
+def _encoder(image: ImagePIL.Image, format: str, **options: Any) -> bytes:
+    tampon = BytesIO()
+    image.save(tampon, format=format, **options)
+    return tampon.getvalue()
+
+
+def _webp(source: ImagePIL.Image, largeur: int, hauteur: int) -> bytes:
+    return _encoder(source.resize((largeur, hauteur), ImagePIL.Resampling.LANCZOS), "WEBP", quality=QUALITE_WEBP)
+
+
+def _partage(source: ImagePIL.Image) -> bytes:
+    """JPEG à la taille des aperçus de lien, recadré au centre ; la transparence est posée sur blanc."""
+    recadree = ImageOps.fit(source, TAILLE_PARTAGE, ImagePIL.Resampling.LANCZOS)
+    if recadree.mode == "RGBA":
+        fond = ImagePIL.new("RGB", TAILLE_PARTAGE, "white")
+        fond.paste(recadree, mask=recadree.getchannel("A"))
+        recadree = fond
+    return _encoder(recadree, "JPEG", quality=QUALITE_PARTAGE, optimize=True)

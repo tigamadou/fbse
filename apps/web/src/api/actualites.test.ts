@@ -122,7 +122,7 @@ test('lireListe : API injoignable, « indisponible » et l’erreur est écrite,
   expect(String((journal.mock.calls[0]![1] as Error).cause)).not.toContain('secret');
 });
 
-test("lireListe : pas de réponse en trois secondes, « indisponible »", { timeout: 10_000 }, async () => {
+test('lireListe : pas de réponse en trois secondes, « indisponible »', { timeout: 10_000 }, async () => {
   await api(() => {});
   const debut = performance.now();
 

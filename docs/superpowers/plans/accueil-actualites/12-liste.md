@@ -26,12 +26,12 @@ elle fait autorité). Plan de la mission `accueil-actualites`, lot 12-liste, sur
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 4
+Statut : ⬜ à faire · Prochaine tâche : 5
 
 - [x] **Tâche 1** Lecture des actualités dans l'API · `feature/accueil-actualites-12-liste`
 - [x] **Tâche 2** Textes et `c-category-filter`
 - [x] **Tâche 3** `c-search-box`
-- [ ] **Tâche 4** Page `/actualites`
+- [x] **Tâche 4** Page `/actualites`
 - [ ] **Tâche 5** « Actualités » déclarée disponible
 - [ ] **Tâche 6** Tests navigateur de la page et poids
 - [ ] **Tâche 7** Vérification du lot

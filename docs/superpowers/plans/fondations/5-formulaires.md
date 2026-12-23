@@ -28,11 +28,11 @@ Plan de la mission `fondations`, lot 5 sur 11.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 3
+Statut : 🟡 en cours · Prochaine tâche : 4
 
 - [x] **Tâche 1** Dictionnaire et état de formulaire · `feature/fondations-5-formulaires`
 - [x] **Tâche 2** `Field` : saisies d'une ligne, aide, erreur
-- [ ] **Tâche 3** `Field` : liste, case, radios, interrupteur, fichier, zone de texte à compteur
+- [x] **Tâche 3** `Field` : liste, case, radios, interrupteur, fichier, zone de texte à compteur
 - [ ] **Tâche 4** `Form` : résumé, focus, saisie conservée, succès
 - [ ] **Tâche 5** Démonstration `c-field` et fiche
 - [ ] **Tâche 6** Démonstration `c-form` avec action serveur et fiche

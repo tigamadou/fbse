@@ -55,7 +55,124 @@
     }
   }
 
+  &--zone-de-texte &__saisie {
+    height: auto;
+    padding-block: sp(3);
+    resize: vertical;
+  }
+
+  &--fichier &__saisie {
+    height: auto;
+    min-height: $control-lg;
+    padding-block: sp(2);
+  }
+
   &.has-error &__saisie {
     border-color: $color-red;
+  }
+
+  &__compteur {
+    align-self: flex-end;
+    color: $color-ink-3;
+
+    @include type(meta);
+  }
+
+  // Ligne d'une case, d'un radio ou d'un interrupteur : le libellé la remplit, elle se clique partout
+  &__ligne {
+    display: flex;
+    align-items: center;
+    min-height: $tap-target;
+
+    label {
+      flex: 1;
+      align-self: stretch;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: center;
+      column-gap: sp(1);
+      min-width: 0;
+      padding-block: sp(2);
+      padding-inline-start: sp(3);
+      cursor: pointer;
+    }
+  }
+
+  &__choix {
+    @include type(body);
+  }
+
+  &__coche {
+    flex: none;
+    width: sp(5);
+    height: sp(5);
+    margin: 0;
+    accent-color: $color-ink;
+    cursor: pointer;
+  }
+
+  // Radios : le groupe est un fieldset, sans son dessin d'origine
+  &--radios {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  &--radios &__libelle {
+    margin-bottom: sp(2);
+    padding: 0;
+  }
+
+  // Interrupteur : libellé à gauche, piste à droite
+  &--interrupteur &__ligne {
+    flex-direction: row-reverse;
+
+    label {
+      padding-inline: 0 sp(3);
+    }
+  }
+
+  &--interrupteur &__coche {
+    position: relative;
+    appearance: none;
+    width: calc(#{sp(10)} + #{sp(2)});
+    height: calc(#{sp(6)} + #{sp(1)});
+    border-radius: $radius-pill;
+    background: $color-field-border;
+    transition: background-color $dur-fast;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: sp(1);
+      left: sp(1);
+      width: sp(5);
+      height: sp(5);
+      border-radius: $radius-pill;
+      background: $color-surface;
+      box-shadow: $shadow-card;
+      transition: translate $dur-fast;
+    }
+
+    &:checked {
+      background: $color-green-text;
+
+      &::before {
+        translate: sp(5) 0;
+      }
+    }
+  }
+
+  &.is-disabled &__coche,
+  &.is-disabled label {
+    cursor: default;
+  }
+
+  &.is-disabled label {
+    color: $color-ink-4;
+  }
+
+  &.is-disabled &__coche {
+    opacity: 0.55;
   }
 }

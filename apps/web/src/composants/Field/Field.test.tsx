@@ -104,3 +104,117 @@ test('un mot de passe ne rend jamais de valeur', () => {
 
   expect(html).not.toContain('secret-factice');
 });
+
+const options = [
+  { valeur: 'a', libelle: 'Premier' },
+  { valeur: 'b', libelle: 'Second' },
+];
+
+describe('liste', () => {
+  test('la valeur choisie d’une liste est sélectionnée', () => {
+    const html = rendre({ type: 'liste', nom: 'x', libelle: 'X', textes, options, valeur: 'b' });
+
+    expect(html).toContain('<option value="b" selected="">Second</option>');
+    expect(html).not.toContain('value="a" selected');
+  });
+
+  test('l’invite est la première option, sans valeur', () => {
+    const html = rendre({ type: 'liste', nom: 'x', libelle: 'X', textes, options, invite: 'Choisir' });
+
+    expect(html).toMatch(/<select [^>]*><option value="" selected="">Choisir<\/option>/);
+  });
+});
+
+describe('case et interrupteur', () => {
+  test.each(['case', 'interrupteur'] as const)('%s : cochée si la valeur vaut on, décochée si vide', (type) => {
+    expect(rendre({ type, nom: 'x', libelle: 'X', textes, valeur: 'on' })).toContain('checked=""');
+    expect(rendre({ type, nom: 'x', libelle: 'X', textes, valeur: '' })).not.toContain('checked');
+  });
+
+  test('la case précède son libellé, porte sa mention, et envoie « on » sans attribut value', () => {
+    const html = rendre({ type: 'case', nom: 'x', libelle: 'J’accepte', textes, obligatoire: true, erreur: 'Non' });
+
+    expect(html).toMatch(/<input [^>]*type="checkbox"[^>]*\/><label /);
+    expect(html).not.toContain('value=');
+    expect(html).not.toContain('role="switch"');
+    expect(html).toContain('(obligatoire)');
+    expect(html).toContain('aria-describedby="champ-x-erreur"');
+  });
+
+  test('l’interrupteur est une case de rôle switch sans mention', () => {
+    const html = rendre({ type: 'interrupteur', nom: 'x', libelle: 'Alertes', textes, aide: 'Par e-mail' });
+
+    expect(html).toContain('type="checkbox"');
+    expect(html).toContain('role="switch"');
+    expect(html).not.toContain('(facultatif)');
+    expect(html).toContain('aria-describedby="champ-x-aide"');
+  });
+});
+
+describe('radios', () => {
+  const groupe: FieldProps = { type: 'radios', nom: 'x', libelle: 'Mode', textes, options, erreur: 'Choisissez' };
+
+  test('le groupe radio est nommé et son erreur reliée', () => {
+    const html = rendre(groupe);
+
+    expect(html).toMatch(/<fieldset [^>]*role="radiogroup"/);
+    expect(html).toContain('aria-labelledby="champ-x-legende"');
+    expect(html).toMatch(/<legend [^>]*id="champ-x-legende"/);
+    expect(html).toMatch(/<fieldset [^>]*aria-describedby="champ-x-erreur"[^>]*aria-invalid="true"/);
+    expect(html.match(/aria-describedby="champ-x-erreur"/g)).toHaveLength(3);
+  });
+
+  test('le premier radio porte l’identifiant visé par le résumé', () => {
+    const html = rendre(groupe);
+
+    expect(html).toContain('id="champ-x" ');
+    expect(html).toContain('id="champ-x-1"');
+    expect(html).toContain('for="champ-x-1"');
+  });
+
+  test('la valeur choisie est cochée', () => {
+    const html = rendre({ ...groupe, type: 'radios', options, valeur: 'b' });
+
+    expect(html).toMatch(/<input [^>]*id="champ-x-1"[^>]*checked=""/);
+    expect(html.match(/checked/g)).toHaveLength(1);
+  });
+
+  test('sans options, il reste la légende et l’aide', () => {
+    const html = rendre({ type: 'radios', nom: 'x', libelle: 'Mode', textes, options: [], aide: 'Bientôt' });
+
+    expect(html).toContain('<legend');
+    expect(html).toContain('Bientôt');
+    expect(html).not.toContain('<input');
+    expect(html).not.toContain('aria-invalid');
+  });
+});
+
+test('un fichier ne rend pas de valeur', () => {
+  const inattendu = { valeur: 'secret.pdf' } as object;
+  const html = rendre({ type: 'fichier', nom: 'x', libelle: 'X', textes, accept: '.pdf', ...inattendu });
+
+  expect(html).toContain('type="file"');
+  expect(html).toContain('accept=".pdf"');
+  expect(html).not.toContain('secret.pdf');
+});
+
+describe('zone de texte', () => {
+  const zone: FieldProps = { type: 'zone-de-texte', nom: 'x', libelle: 'X', textes, maxLength: 100 };
+
+  test('le compteur part de la longueur de la valeur', () => {
+    const html = rendre({ ...zone, type: 'zone-de-texte', maxLength: 100, valeur: 'Bonjour' });
+
+    expect(html).toContain('>7 / 100</');
+    expect(html).toContain('rows="7"');
+    expect(html).toContain('maxLength="100"');
+    expect(html).not.toContain('aria-live');
+  });
+
+  test('le compteur est décrit après l’aide et l’erreur', () => {
+    const html = rendre({ ...zone, type: 'zone-de-texte', maxLength: 100, lignes: 3, aide: 'A', erreur: 'E' });
+
+    expect(html).toContain('rows="3"');
+    expect(html).toContain('aria-describedby="champ-x-aide champ-x-erreur champ-x-compteur"');
+    expect(html).toContain('id="champ-x-compteur"');
+  });
+});

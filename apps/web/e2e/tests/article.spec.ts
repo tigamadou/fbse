@@ -83,6 +83,8 @@ test('mise en page : ordre et photo selon la largeur', async ({ page }) => {
     expect(photo.width / photo.height).toBeCloseTo(16 / 10, 1);
   } else {
     await expect(fil).toBeVisible();
+    // Contenu limité à 1440 px : le fil d'Ariane commence où commencent les articles liés
+    expect((await boite(fil)).x).toBeCloseTo((await boite(page.locator('.p-article__lies'))).x, 0);
     await expect(page.locator('.p-article__auteur')).toBeVisible();
     expect(await haut('.p-article__chapo')).toBeLessThan(await haut('.p-article__signature'));
     expect(await haut('.p-article__signature')).toBeLessThan(await haut('.p-article__figure'));

@@ -1,0 +1,20 @@
+@use 'abstracts' as *;
+
+.p-demo-card__grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: sp(4);
+
+  @include mq(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include mq(xl) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+// Les formes sans couleur sont noires : inversées, elles se voient sur le fond sombre du média
+.p-demo-card__grille .c-card--photo img {
+  filter: invert(1);
+}

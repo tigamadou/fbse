@@ -22,6 +22,18 @@ const accueilCartes = {
       jeu: 'Jeu de combat',
       nomLong: 'La grande communauté des joueurs de jeux de combat d’Abomey-Calavi et environs',
     },
+    chiffre: {
+      titre: 'Chiffre clé',
+      valeurs: 'Cinq chiffres',
+      limites: 'Cas limites',
+      bas: 'Sous la ligne de flottaison',
+      joueurs: 'joueurs référencés',
+      teams: 'teams',
+      tournois: 'tournois organisés',
+      matchs: 'matchs disputés',
+      lieux: 'lieux partenaires',
+      long: 'joueurs référencés dans les douze départements depuis la création de la fédération',
+    },
   },
 };
 

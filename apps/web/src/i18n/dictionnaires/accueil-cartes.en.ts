@@ -25,6 +25,18 @@ const accueilCartes: Traduction<typeof fr> = {
       jeu: 'Fighting game',
       nomLong: 'The large community of fighting game players from Abomey-Calavi and surroundings',
     },
+    chiffre: {
+      titre: 'Key figure',
+      valeurs: 'Five figures',
+      limites: 'Edge cases',
+      bas: 'Below the fold',
+      joueurs: 'registered players',
+      teams: 'teams',
+      tournois: 'tournaments organised',
+      matchs: 'matches played',
+      lieux: 'partner venues',
+      long: 'players registered across the twelve departments since the federation was founded',
+    },
   },
 };
 

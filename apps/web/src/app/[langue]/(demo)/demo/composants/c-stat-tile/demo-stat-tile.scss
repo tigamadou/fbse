@@ -1,0 +1,24 @@
+@use 'abstracts' as *;
+
+.p-demo-stat-tile__grille {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: sp(4);
+
+  > :last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+
+  @include mq(lg) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+
+    > :last-child:nth-child(odd) {
+      grid-column: auto;
+    }
+  }
+}
+
+// Assez loin pour que la tuile soit hors écran à l'ouverture, aux cinq largeurs
+.p-demo-stat-tile__bas {
+  padding-top: 150vh;
+}

@@ -43,7 +43,7 @@ def test_un_code_choisi_est_enregistre_en_minuscules() -> None:
     assert creer_lien("d", "open-national", "Finale-2026").code == "finale-2026"
 
 
-@pytest.mark.parametrize("code", ["", "a", "a" * 17, "a/b", "a b", "é2", "\u212Aa", "ab\n"])
+@pytest.mark.parametrize("code", ["", "a", "a" * 17, "a/b", "a b", "é2", "\u212aa", "ab\n"])
 def test_un_code_invalide_est_refuse(code: str) -> None:
     with pytest.raises(services.CodeInvalide):
         creer_lien("d", "open-national", code)
@@ -130,7 +130,7 @@ def test_le_contenu_publie_est_rendu() -> None:
 
 
 @pytest.mark.parametrize(
-    ("prefixe", "code"), [("d", "zzzz"), ("z", "otk3"), ("dd", "otk3"), ("d", "a"), ("d", "\u212Aa")]
+    ("prefixe", "code"), [("d", "zzzz"), ("z", "otk3"), ("dd", "otk3"), ("d", "a"), ("d", "\u212aa")]
 )
 def test_un_lien_inconnu_ou_mal_forme_est_introuvable(prefixe: str, code: str) -> None:
     creer_lien("d", "open-national", "ka")
@@ -159,9 +159,7 @@ def test_d_est_refuse_en_production(settings: Settings) -> None:
         "tournois",
     ],
 )
-def test_une_page_externe_n_est_jamais_rendue(
-    declarer: Declarer, caplog: pytest.LogCaptureFixture, page: str
-) -> None:
+def test_une_page_externe_n_est_jamais_rendue(declarer: Declarer, caplog: pytest.LogCaptureFixture, page: str) -> None:
     declarer("t", contenu=Contenu(page=page, fr=Texte(titre="Titre", surtitre="Sur-titre")))
     creer_lien("t", "1", "otk3")
 

@@ -4,6 +4,9 @@
 # les données de démonstration, site compilé et proxy Caddy. Ni port publié, ni volume nommé : la pile en cours et son
 # « .next » ne sont pas touchés, et tout est supprimé à la fin. Compose ne sert qu'à construire les images et à donner
 # leurs noms.
+# Une seule mesure à la fois par lot : le nettoyage initial supprime tout ce qui porte le nom « fbse-poids-<lot> », y
+# compris la pile d'une mesure en cours. Il ne refuse pas de démarrer : il doit aussi retirer les conteneurs restés en
+# marche après une exécution tuée.
 # Usage : COMPOSE="docker compose …" scripts/poids.sh · Variables : PLAFONDS, AGENT_LOT, POIDS_DELAI (secondes, 180 par
 # défaut : attente de chaque service ; pour le site, compilation comprise)
 # Sorties : 0 tout passe, 1 dépassement, écart en production ou service qui ne démarre pas, 2 configuration invalide.

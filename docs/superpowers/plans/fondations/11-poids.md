@@ -27,10 +27,10 @@ mission `fondations`, lot `11-poids`, onzième de 11.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 2
+Statut : 🟡 en cours · Prochaine tâche : 3
 
 - [x] **Tâche 1** Plafonds et verdict · `feature/fondations-11-poids`
-- [ ] **Tâche 2** Page `/demo/mesure`
+- [x] **Tâche 2** Page `/demo/mesure`
 - [ ] **Tâche 3** Mesure du site compilé et `make poids`
 - [ ] **Tâche 4** CI et documentation des commandes
 - [ ] **Tâche 5** Vérification du lot

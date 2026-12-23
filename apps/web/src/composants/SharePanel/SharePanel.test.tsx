@@ -71,8 +71,7 @@ test.each([
   expect(lien).not.toContain('aria-haspopup');
 });
 
-const rendreBouton = () =>
-  renderToStaticMarkup(<SharePanel lien={LIEN} langue="fr" declencheur="bouton" />);
+const rendreBouton = () => renderToStaticMarkup(<SharePanel lien={LIEN} langue="fr" declencheur="bouton" />);
 
 test('sans « declencheur », le bouton « Partager » est inchangé', () => {
   const html = rendre('fr');

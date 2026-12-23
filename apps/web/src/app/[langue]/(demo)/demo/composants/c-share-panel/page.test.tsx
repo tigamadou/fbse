@@ -20,7 +20,8 @@ test.each([
   const html = await rendre(langue);
 
   expect(html).toContain(`>${titre}</h1>`);
-  for (const cas of ['defaut', 'inscription', 'long', 'sans-surtitre', 'compact']) expect(html).toContain(`data-cas="${cas}"`);
+  for (const cas of ['defaut', 'inscription', 'long', 'sans-surtitre', 'compact'])
+    expect(html).toContain(`data-cas="${cas}"`);
   expect(html.match(/<dialog /g)).toHaveLength(5);
   expect(html).toContain(nom);
   expect(html).toContain(`href="${pleinEcran}"`);

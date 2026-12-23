@@ -28,7 +28,15 @@ export default async function DemoPartage({ params }: Proprietes) {
     { repere: 'inscription', titre: cas.inscription, prefixe: 'i', code: 'otk3', nom, surtitre },
     { repere: 'long', titre: cas.long, prefixe: 'd', code: 'abcdefghij-12345', nom: nomLong, surtitre },
     { repere: 'sans-surtitre', titre: cas.sansSurtitre, prefixe: 'd', code: 'otk3', nom, surtitre: '' },
-    { repere: 'compact', titre: cas.compact, prefixe: 'a', code: 'sel-tk', nom, surtitre, declencheur: 'compact' as const },
+    {
+      repere: 'compact',
+      titre: cas.compact,
+      prefixe: 'a',
+      code: 'sel-tk',
+      nom,
+      surtitre,
+      declencheur: 'compact' as const,
+    },
   ];
 
   return (

@@ -21,8 +21,9 @@
     border-radius: $radius-button;
     background: $color-surface;
     color: $color-ink;
-    font-size: rem(18px);
     text-decoration: none;
+
+    @include type(article-h3);
 
     @include mq(nav) {
       border-color: $color-ink;

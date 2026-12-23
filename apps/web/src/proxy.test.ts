@@ -80,7 +80,25 @@ describe('porte des démonstrations', () => {
     expect(passer('/demo/composants').status).toBe(404);
   });
 
-  test.each(['/', '/demonstration', '/en/demos', '/contact/demo'])('ne ferme pas %s', (chemin) => {
+  // Adresses que le proxy laisse telles quelles : leur premier segment, quel qu'il soit, devient [langue]
+  test.each(
+    ['/_proxy', '/_proxyz', '/_next', '/api', '/media', '/API', '/%61pi', '/x', '/a.b'].map(
+      (prefixe) => `${prefixe}/demo/composants/c-x/a.png`,
+    ),
+  )('répond 404 à %s en production', (chemin) => {
+    vi.stubEnv('FBSE_ENV', 'production');
+
+    expect(passer(chemin).status).toBe(404);
+  });
+
+  // Réécrites sous /fr, ces adresses n'atteignent aucune route de démonstration
+  test.each(['/_proxy', '/_proxyz', '/_next', '/api', '/media'])('sert %s/demo sous le français', (prefixe) => {
+    vi.stubEnv('FBSE_ENV', 'production');
+
+    expect(reecriture(`${prefixe}/demo/composants`)).toBe(`${SITE}/fr${prefixe}/demo/composants`);
+  });
+
+  test.each(['/', '/demonstration', '/en/demos', '/contact/demo', '/qr/t/demo.svg'])('ne ferme pas %s', (chemin) => {
     vi.stubEnv('FBSE_ENV', 'production');
 
     expect(passer(chemin).status).toBe(200);
@@ -94,7 +112,19 @@ describe('matcher', () => {
     expect(concerne(chemin)).toBe(false);
   });
 
-  test.each(['/', '/contact', '/en/contact', '/fr'])('retient %s', (chemin) => {
+  test.each([
+    '/',
+    '/contact',
+    '/en/contact',
+    '/fr',
+    // Sans le proxy, ces préfixes atteindraient les démonstrations par [langue]
+    '/_proxy/demo/composants',
+    '/_proxyz/demo/composants',
+    '/_next/demo',
+    '/_next/demo/composants',
+    '/api/demo/composants/c-x',
+    '/media/demo/composants',
+  ])('retient %s', (chemin) => {
     expect(concerne(chemin)).toBe(true);
   });
 });

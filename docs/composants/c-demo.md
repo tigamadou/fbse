@@ -14,4 +14,7 @@
 Ajouter une démonstration : créer `app/[langue]/(demo)/demo/composants/c-x/page.tsx` sur le modèle de `c-button`
 (`generateMetadata` avec `indexer: false`, puis `PageDemo` et des `Exemple`). La porte de production est déjà posée par
 `src/proxy.ts`, avant tout rendu : hors `FBSE_ENV=local`, toute adresse `/demo…` répond 404 sans contenu. Le
-`notFound()` de `demo/layout.tsx` n'est qu'une seconde barrière : seul, il laisse la page partir dans la réponse.
+`notFound()` de `demo/layout.tsx` n'est qu'une seconde barrière : seul, il laisse la page partir dans la réponse. Une
+nouvelle page sous `demo/` est fermée d'office. Son `notFound()` pour une langue inconnue reste de mise, comme dans le
+modèle, mais la fermeture en production n'en dépend pas. Toucher au `matcher` ou aux adresses non réécrites de
+`src/proxy.ts` demande de garder ces préfixes couverts (`proxy.test.ts`).

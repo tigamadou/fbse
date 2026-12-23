@@ -79,3 +79,11 @@ def reponse_http(url: str) -> tuple[int, str]:
 def cles_du_bucket() -> set[str]:
     pages = client_s3().get_paginator("list_objects_v2").paginate(Bucket=reglages.AWS_STORAGE_BUCKET_NAME)
     return {objet["Key"] for page in pages for objet in page.get("Contents", [])}
+
+
+def exif_mal_forme(orientation: int) -> bytes:
+    """EXIF lisible mais incohérent : XResolution (0x011A), un rationnel, y est déclarée en texte."""
+    entete = b"Exif\x00\x00MM\x00*" + struct.pack(">IH", 8, 2)
+    etiquette_orientation = struct.pack(">HHIH2x", 0x0112, 3, 1, orientation)
+    etiquette_resolution = struct.pack(">HHI4s", 0x011A, 2, 4, b"abc\x00")
+    return entete + etiquette_orientation + etiquette_resolution + struct.pack(">I", 0)

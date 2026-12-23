@@ -16,6 +16,17 @@ PIXELS_MAX = 40_000_000
 FORMATS = ("JPEG", "PNG", "WEBP")
 EXTENSIONS = {"JPEG": "jpg", "MPO": "jpg", "PNG": "png", "WEBP": "webp"}
 CONTENU_ILLISIBLE = "Ce fichier n'est pas une image JPEG, PNG ou WebP lisible."
+TROP_DE_PIXELS = "L'image dépasse 40 mégapixels."
+# Transformation qui redresse l'image, selon l'orientation EXIF (étiquette 0x0112)
+REDRESSEMENTS = {
+    2: ImagePIL.Transpose.FLIP_LEFT_RIGHT,
+    3: ImagePIL.Transpose.ROTATE_180,
+    4: ImagePIL.Transpose.FLIP_TOP_BOTTOM,
+    5: ImagePIL.Transpose.TRANSPOSE,
+    6: ImagePIL.Transpose.ROTATE_270,
+    7: ImagePIL.Transpose.TRANSVERSE,
+    8: ImagePIL.Transpose.ROTATE_90,
+}
 
 LARGEURS = (480, 768, 1200, 1920)
 HAUTEUR_MAX_WEBP = 16_383
@@ -61,20 +72,23 @@ def _ouvrir(contenu: bytes) -> tuple[ImagePIL.Image, str]:
         image: ImagePIL.Image = ImagePIL.open(BytesIO(contenu), formats=FORMATS)
         format = str(image.format)
         if image.width * image.height > PIXELS_MAX:
-            raise ImageRefusee("L'image dépasse 40 mégapixels.")
+            raise ImageRefusee(TROP_DE_PIXELS)
         image.load()
-        image = _convertir(ImageOps.exif_transpose(image))
-    except (
-        OSError,
-        SyntaxError,
-        ValueError,
-        ImagePIL.DecompressionBombError,
-        ImagePIL.DecompressionBombWarning,
-    ) as erreur:
+        image = _convertir(_redresser(image))
+    except (ImagePIL.DecompressionBombError, ImagePIL.DecompressionBombWarning) as erreur:
+        # Au-delà de ses propres seuils, Pillow refuse dès l'ouverture, avant le contrôle ci-dessus
+        raise ImageRefusee(TROP_DE_PIXELS) from erreur
+    except (OSError, SyntaxError, ValueError) as erreur:
         raise ImageRefusee(CONTENU_ILLISIBLE) from erreur
     # Ni EXIF, ni XMP, ni profil, ni commentaire ne doivent être repris à l'enregistrement
     image.info.clear()
     return image, format
+
+
+def _redresser(image: ImagePIL.Image) -> ImagePIL.Image:
+    """Applique l'orientation sans réécrire l'EXIF : ImageOps.exif_transpose échoue sur un EXIF mal formé."""
+    redressement = REDRESSEMENTS.get(image.getexif().get(0x0112, 1))
+    return image if redressement is None else image.transpose(redressement)
 
 
 def _convertir(image: ImagePIL.Image) -> ImagePIL.Image:

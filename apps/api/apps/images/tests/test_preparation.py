@@ -7,6 +7,7 @@ from PIL import ImageCms
 from apps.images.services import POIDS_MAX, ImageRefusee, preparer
 from apps.images.tests.fabriques import (
     exif_avec_gps,
+    exif_mal_forme,
     moitie_rouge_moitie_bleue,
     octets,
     octets_image,
@@ -85,7 +86,7 @@ def test_plus_de_40_megapixels_est_refuse() -> None:
 
 @pytest.mark.parametrize("cote", [10_000, 50_000], ids=["avertissement", "erreur"])
 def test_une_bombe_de_decompression_est_refusee(cote: int) -> None:
-    with pytest.raises(ImageRefusee):
+    with pytest.raises(ImageRefusee, match="40 mégapixels"):
         preparer(png_forge(cote, cote))
 
 
@@ -169,3 +170,41 @@ def test_un_profil_illisible_est_ignore() -> None:
     assert image.mode == "RGB"
     assert proche(image.getpixel((0, 0)), (255, 0, 0))
     assert "icc_profile" not in image.info
+
+
+def test_un_exif_mal_forme_n_empeche_pas_de_redresser_la_photo() -> None:
+    image = preparer(moitie_rouge_moitie_bleue(exif=exif_mal_forme(orientation=6)))
+
+    assert image.size == (200, 400)
+    assert proche(image.getpixel((100, 50)), (255, 0, 0))
+    assert proche(image.getpixel((100, 350)), (0, 0, 255))
+    assert image.info == {}
+
+
+# Source de trois pixels sur deux : a b c / d e f. Attendu selon la norme EXIF, ligne par ligne.
+@pytest.mark.parametrize(
+    ("orientation", "attendu"),
+    [
+        (1, ["abc", "def"]),
+        (2, ["cba", "fed"]),
+        (3, ["fed", "cba"]),
+        (4, ["def", "abc"]),
+        (5, ["ad", "be", "cf"]),
+        (6, ["da", "eb", "fc"]),
+        (7, ["fc", "eb", "da"]),
+        (8, ["cf", "be", "ad"]),
+        (9, ["abc", "def"]),
+    ],
+)
+def test_chaque_orientation_est_appliquee(orientation: int, attendu: list[str]) -> None:
+    gris = {lettre: rang * 40 for rang, lettre in enumerate("abcdef")}
+    source = ImagePIL.new("L", (3, 2))
+    source.putdata(list(gris.values()))
+    exif = ImagePIL.Exif()
+    exif[0x0112] = orientation
+
+    image = preparer(octets(source, "PNG", exif=exif))
+
+    assert image.size == (len(attendu[0]), len(attendu))
+    pixels = [image.getpixel((x, y)) for y in range(image.height) for x in range(image.width)]
+    assert pixels == [(gris[lettre],) * 3 for ligne in attendu for lettre in ligne]

@@ -7,7 +7,14 @@ const cartes = {
     termine: 'Terminé',
     annule: 'Annulé',
   },
+  officiel: 'Officiel FBSE',
+  communautaire: 'Communautaire',
   demo: {
+    label: {
+      titre: 'Label',
+      encadre: 'Encadré',
+      dense: 'Dense, en liste',
+    },
     statut: {
       titre: 'Statut',
       teintes: 'Teintés',

@@ -1,0 +1,38 @@
+@use 'abstracts' as *;
+
+.c-label {
+  display: inline-flex;
+  align-items: center;
+  gap: sp(2);
+  max-width: 100%;
+  min-width: 0;
+  min-height: sp(8);
+  padding: 0 sp(3);
+  border: 1px solid $color-line;
+  border-radius: $radius-chip;
+  font-weight: $weight-medium;
+  overflow-wrap: anywhere;
+
+  @include type(label);
+
+  &--communautaire {
+    color: $color-ink-2;
+  }
+
+  &--dense {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    color: $color-ink-2;
+
+    @include type(meta);
+  }
+
+  &__point {
+    flex: none;
+    width: sp(2);
+    height: sp(2);
+    border-radius: 50%;
+    background: $color-green;
+  }
+}

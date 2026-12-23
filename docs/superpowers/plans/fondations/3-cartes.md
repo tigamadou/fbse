@@ -27,10 +27,10 @@ Plan de la mission `fondations`, lot 3-cartes sur 11.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 2
+Statut : 🟡 en cours · Prochaine tâche : 3
 
 - [x] **Tâche 1** Dictionnaire et `c-status` · `feature/fondations-3-cartes`
-- [ ] **Tâche 2** `c-label`
+- [x] **Tâche 2** `c-label`
 - [ ] **Tâche 3** `c-card` compacte (joueur, team, tournoi)
 - [ ] **Tâche 4** `c-card` avec photo (tournoi)
 - [ ] **Tâche 5** `c-match-row`

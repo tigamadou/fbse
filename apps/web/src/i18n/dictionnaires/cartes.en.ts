@@ -10,7 +10,14 @@ const cartes: Traduction<typeof fr> = {
     termine: 'Finished',
     annule: 'Cancelled',
   },
+  officiel: 'FBSE official',
+  communautaire: 'Community',
   demo: {
+    label: {
+      titre: 'Label',
+      encadre: 'Framed',
+      dense: 'Dense, in a list',
+    },
     statut: {
       titre: 'Status',
       teintes: 'Tinted',

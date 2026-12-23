@@ -45,11 +45,11 @@ elle fait autorité). Plan de la mission `accueil-actualites`, lot 11-corps, sur
 
 ## Avancement
 
-Statut : 🟨 en cours · Prochaine tâche : 3
+Statut : 🟨 en cours · Prochaine tâche : 4
 
 - [x] **Tâche 1** Adresse d'un lien · `feature/accueil-actualites-11-corps`
 - [x] **Tâche 2** Texte enrichi
-- [ ] **Tâche 3** Paragraphe, intertitre, citation, liste
+- [x] **Tâche 3** Paragraphe, intertitre, citation, liste
 - [ ] **Tâche 4** Tableau, image et style
 - [ ] **Tâche 5** Démonstration, test navigateur, fiche
 - [ ] **Tâche 6** Vérification du lot

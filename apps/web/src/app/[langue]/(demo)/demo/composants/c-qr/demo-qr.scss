@@ -1,0 +1,7 @@
+@use 'abstracts' as *;
+
+.p-demo-qr__lien {
+  margin-top: sp(2);
+  font-family: $font-mono;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,18 @@
+@use 'abstracts' as *;
+
+.c-qr {
+  width: var(--c-qr-taille);
+  max-width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: $radius-button;
+
+  // Noir sur blanc, même sur une section sombre
+  background: $color-surface;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}

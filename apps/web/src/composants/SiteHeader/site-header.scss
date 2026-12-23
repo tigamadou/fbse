@@ -43,7 +43,7 @@
     min-height: $tap-target;
     font-family: $font-display;
     font-weight: $weight-bold;
-    letter-spacing: 0.06em;
+    letter-spacing: $tracking-button;
     text-decoration: none;
 
     @include type(logo-compact);

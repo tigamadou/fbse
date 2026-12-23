@@ -27,14 +27,14 @@ travail » ; elle fait autorité). Plan de la mission `accueil-actualites`, lot 
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 6
+Statut : ✅ terminé · Prochaine tâche : aucune
 
 - [x] **Tâche 1** Photo, dictionnaire et présentation de la fédération · `feature/accueil-actualites-9-carrousel`
 - [x] **Tâche 2** Rendu serveur des articles (sans JavaScript)
 - [x] **Tâche 3** Interactions et chargement des photos
 - [x] **Tâche 4** Démonstration et tests navigateur
 - [x] **Tâche 5** Styles, animations, contrôle visuel et fiche
-- [ ] **Tâche 6** Vérification du lot
+- [x] **Tâche 6** Vérification du lot
 
 > Reprise : (vide)
 

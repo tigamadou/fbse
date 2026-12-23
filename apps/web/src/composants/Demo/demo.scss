@@ -1,0 +1,51 @@
+@use 'abstracts' as *;
+
+.c-demo {
+  &__retour {
+    display: inline-flex;
+    align-items: center;
+    min-height: $tap-target;
+  }
+
+  &__titre {
+    margin-bottom: sp(4);
+
+    @include display-title(h1);
+  }
+
+  &__liste a {
+    display: inline-flex;
+    align-items: center;
+    min-height: $tap-target;
+    font-family: $font-mono;
+  }
+
+  &__exemple {
+    padding-block: sp(5);
+    border-top: 1px solid $color-line;
+
+    &--sombre {
+      padding-inline: sp(4);
+      border-top: 0;
+      background: $color-dark;
+      color: $color-on-dark;
+
+      :focus-visible {
+        outline: $focus-ring-on-dark;
+      }
+    }
+  }
+
+  &__sous-titre {
+    margin-bottom: sp(3);
+
+    @include display-title(h3);
+  }
+
+  &__rangee {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp(3);
+  }
+}

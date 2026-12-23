@@ -24,14 +24,14 @@
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 6
+Statut : 🟡 en cours · Prochaine tâche : 7
 
 - [x] **Tâche 1** Tokens et graisses · `feature/fondations-1-socle`
 - [x] **Tâche 2** Langues, dictionnaires, formats
 - [x] **Tâche 3** Configuration du site, registre de navigation, variables compose
 - [x] **Tâche 4** Adresses : métadonnées, proxy, déplacement de la page provisoire
 - [x] **Tâche 5** `c-button`
-- [ ] **Tâche 6** Modèle de démonstration, porte de production, démonstration de `c-button`
+- [x] **Tâche 6** Modèle de démonstration, porte de production, démonstration de `c-button`
 - [ ] **Tâche 7** Vérification du lot
 
 > Reprise : (vide)

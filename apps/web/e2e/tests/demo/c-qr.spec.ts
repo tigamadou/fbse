@@ -41,6 +41,21 @@ test('le code de 16 caractères se lit', async ({ page }) => {
   await lireAffiche(page, 'long', 240);
 });
 
+test('un conteneur plus étroit que sa taille réduit le code, qui se lit encore', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const bloc = page.locator('[data-exemple="240"]');
+  await bloc.evaluate((e: HTMLElement) => (e.style.width = '160px'));
+
+  const qr = (await bloc.locator('.c-qr').boundingBox())!;
+  expect([qr.width, qr.height]).toEqual([160, 160]);
+  const svg = (await bloc.locator('.c-qr svg').boundingBox())!;
+  expect(svg.x).toBeGreaterThanOrEqual(qr.x);
+  expect(svg.y).toBeGreaterThanOrEqual(qr.y);
+  expect(svg.x + svg.width).toBeLessThanOrEqual(qr.x + qr.width);
+  expect(svg.y + svg.height).toBeLessThanOrEqual(qr.y + qr.height);
+  await lireAffiche(page, '240', 160);
+});
+
 test('reste noir sur blanc sur fond sombre', async ({ page }) => {
   await page.goto(ADRESSE);
 

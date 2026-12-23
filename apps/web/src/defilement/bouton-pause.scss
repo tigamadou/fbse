@@ -1,0 +1,33 @@
+@use 'abstracts' as *;
+
+// Couleurs héritées : lisible sur fond clair comme sur fond sombre
+.c-bouton-pause {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: $control-lg;
+  height: $control-lg;
+  padding: 0;
+  border: 1px solid currentcolor;
+  border-radius: $radius-pill;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &__icone {
+    width: $icon-size;
+    height: $icon-size;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+
+    outline-color: currentcolor;
+  }
+
+  // Rien ne défile : rien à mettre en pause
+  @include reduced-motion {
+    display: none;
+  }
+}

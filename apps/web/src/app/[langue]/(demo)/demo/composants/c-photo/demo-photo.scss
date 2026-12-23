@@ -1,0 +1,6 @@
+@use 'sass:map';
+@use 'abstracts' as *;
+
+.p-demo-photo__etroit {
+  max-width: map.get($breakpoints, 'sm');
+}

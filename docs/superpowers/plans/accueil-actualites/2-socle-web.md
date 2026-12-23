@@ -27,15 +27,15 @@ travail » § 14 ; elle fait autorité). Plan de la mission `accueil-actualites`
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé · Prochaine tâche : aucune
 
-- [ ] **Tâche 1** Tokens de la mission · `feature/accueil-actualites-2-socle-web`
-- [ ] **Tâche 2** Types JSON et `Photo`
-- [ ] **Tâche 3** Démonstration `c-photo` et images de `public/demo/`
-- [ ] **Tâche 4** `adresseDisponible`
-- [ ] **Tâche 5** `useDefilement`
-- [ ] **Tâche 6** `BoutonPause` et sa démonstration
-- [ ] **Tâche 7** Vérification du lot
+- [x] **Tâche 1** Tokens de la mission · `feature/accueil-actualites-2-socle-web`
+- [x] **Tâche 2** Types JSON et `Photo`
+- [x] **Tâche 3** Démonstration `c-photo` et images de `public/demo/`
+- [x] **Tâche 4** `adresseDisponible`
+- [x] **Tâche 5** `useDefilement`
+- [x] **Tâche 6** `BoutonPause` et sa démonstration
+- [x] **Tâche 7** Vérification du lot
 
 > Reprise : (vide)
 

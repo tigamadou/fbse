@@ -41,11 +41,14 @@ def _chiffres() -> list[ChiffreCle]:
 
 def _tournois() -> list[Tournoi]:
     en_cours_d_abord = Case(When(statut=Tournoi.Statut.EN_COURS, then=Value(0)), default=Value(1))
-    annonces = Tournoi.objects.filter(statut__in=TOURNOIS_ANNONCES)
+    annonces = Tournoi.objects.filter(statut__in=TOURNOIS_ANNONCES).select_related("image")
+    # « premier_jeu » lit les liaisons, seules à garder l'ordre choisi
+    annonces = annonces.prefetch_related("liaisons__jeu")
     return list(annonces.order_by(en_cours_d_abord, "debut", "pk")[:TOURNOIS])
 
 
 def composer() -> Accueil:
+    """Chaque relation lue par le sérialiseur est chargée ici : le nombre de requêtes ne dépend pas du volume."""
     articles = Article.objects.visibles().select_related("image")
     carrousel = list(articles.filter(vedette=True)[:CARROUSEL])
     # Seul ce que le carrousel montre est écarté : une vedette de trop reste dans les actualités
@@ -55,8 +58,8 @@ def composer() -> Accueil:
         actualites=actualites,
         chiffres=_chiffres(),
         tournois=_tournois(),
-        jeux=list(Jeu.objects.filter(actif=True).order_by("ordre", "nom", "pk")),
-        communautes=list(Communaute.objects.order_by("-membres", "nom", "pk")[:COMMUNAUTES]),
-        associations=list(Association.objects.order_by(Lower("nom"), "pk")[:ASSOCIATIONS]),
-        partenaires=list(Partenaire.objects.order_by("ordre", "nom", "pk")),
+        jeux=list(Jeu.objects.filter(actif=True).select_related("image").order_by("ordre", "nom", "pk")),
+        communautes=list(Communaute.objects.select_related("jeu", "image").order_by("-membres", "nom", "pk")[:COMMUNAUTES]),
+        associations=list(Association.objects.select_related("image").order_by(Lower("nom"), "pk")[:ASSOCIATIONS]),
+        partenaires=list(Partenaire.objects.select_related("image").order_by("ordre", "nom", "pk")),
     )

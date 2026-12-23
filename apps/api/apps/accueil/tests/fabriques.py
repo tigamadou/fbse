@@ -6,9 +6,12 @@ from apps.actualites.models import Article
 from apps.actualites.services import DonneesArticle, enregistrer_article, publier
 from apps.actualites.tests.fabriques import paragraphe
 from apps.chiffres.models import ChiffreCle
+from apps.images.models import Image
 
 
-def article(titre: str, *, vedette: bool = False, il_y_a: timedelta, anglais: bool = False) -> Article:
+def article(
+    titre: str, *, vedette: bool = False, il_y_a: timedelta, anglais: bool = False, image: Image | None = None
+) -> Article:
     donnees = DonneesArticle(
         categorie=Article.Categorie.COMPETITION,
         titre_fr=titre,
@@ -18,6 +21,7 @@ def article(titre: str, *, vedette: bool = False, il_y_a: timedelta, anglais: bo
         chapo_en="Standfirst" if anglais else "",
         corps_en=[paragraphe("Text.")] if anglais else [],
         vedette=vedette,
+        image=image,
     )
     return publier(enregistrer_article(donnees), le=timezone.now() - il_y_a)
 

@@ -11,9 +11,9 @@ COMPOSE := docker compose -p fbse -f compose.infra.yml -f compose.apps.yml
 endif
 
 # Lancés par « make up ». L'infrastructure n'y est pas : la recréer couperait les agents en cours.
-SERVICES_APPS := api worker
+SERVICES_APPS := api worker web proxy
 
-.PHONY: help build infra up down logs ps demo
+.PHONY: help build infra up down logs ps demo generate
 
 help: ## Liste des commandes
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | sort | awk 'BEGIN { FS = ":.*## " } { printf "  %-20s %s\n", $$1, $$2 }'
@@ -40,3 +40,8 @@ ps: ## État des conteneurs
 
 demo: infra ## Charge les données de démonstration
 	@$(COMPOSE) run --rm api sh -c "python manage.py migrate --noinput && python manage.py donnees_demo"
+
+generate: ## Régénère le contrat d'API : api/openapi.yaml puis web/src/api/schema.d.ts
+	@$(COMPOSE) run --rm --no-deps -T api python manage.py spectacular --validate --fail-on-warn --file openapi.yaml
+	@$(COMPOSE) run --rm --no-deps -T -v "$(CURDIR)/api/openapi.yaml:/contrat/openapi.yaml:ro" web \
+	  npx openapi-typescript /contrat/openapi.yaml --output src/api/schema.d.ts

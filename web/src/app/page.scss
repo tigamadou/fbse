@@ -1,0 +1,7 @@
+@use 'abstracts' as *;
+
+.p-provisoire__titre {
+  margin-bottom: sp(4);
+
+  @include display-title(display);
+}

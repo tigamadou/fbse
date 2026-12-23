@@ -47,3 +47,38 @@ services:
       retries: 3
       start_period: 60s
       start_interval: 5s
+
+  web:
+    build:
+      context: web
+      dockerfile: ../docker/web.Dockerfile
+    environment:
+      API_URL: http://api:8000
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+      - /app/.next
+    networks: [default]
+    healthcheck:
+      # Ouvre l'accueil : la page est déjà compilée quand la pile est déclarée prête
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 30s
+      retries: 3
+      start_period: 120s
+      start_interval: 2s
+
+  proxy:
+    image: caddy:2.11.9-alpine
+    environment:
+      S3_BUCKET: ${S3_BUCKET:-fbse}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+    networks: [default, fichiers]
+    ports:
+      - "127.0.0.1:${AGENT_PORT:-3400}:80"
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:80/_proxy"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

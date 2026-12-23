@@ -1,0 +1,61 @@
+@use 'abstracts' as *;
+
+// L'anneau de focus est celui du socle (:focus-visible)
+.c-field {
+  display: flex;
+  flex-direction: column;
+  gap: sp(2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  &__libelle {
+    font-weight: $weight-medium;
+    color: $color-ink-2;
+
+    @include type(label);
+  }
+
+  &__mention {
+    font-weight: $weight-regular;
+    color: $color-ink-3;
+  }
+
+  &__aide,
+  &__erreur {
+    margin: 0;
+
+    @include type(meta);
+  }
+
+  &__aide {
+    color: $color-ink-2;
+  }
+
+  &__erreur {
+    color: $color-red-text;
+  }
+
+  &__saisie {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: $control-lg;
+    padding-inline: sp(3);
+    border: 1px solid $color-field-border;
+    border-radius: $radius-button;
+    background: $color-surface;
+    color: $color-ink;
+    font-family: $font-text;
+
+    @include type(field);
+
+    &:disabled {
+      background: $color-surface-alt;
+      color: $color-ink-4;
+    }
+  }
+
+  &.has-error &__saisie {
+    border-color: $color-red;
+  }
+}

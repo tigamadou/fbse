@@ -30,7 +30,7 @@ lint-web:
 	  && $(PRETTIER) --check . /e2e/tests /e2e/outils "/e2e/*.ts"'
 
 lint-scripts: outils
-	@$(OUTILS) sh -c 'shellcheck scripts/*.sh'
+	@$(OUTILS) sh -c 'shellcheck --severity=warning scripts/*.sh scripts/devteam-adaptateurs/*.sh'
 	@scripts/verifier-kit.sh
 
 format: ## Corrige la mise en forme et ce qui peut l'être

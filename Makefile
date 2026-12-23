@@ -42,3 +42,5 @@ demo: infra ## Charge les données de démonstration
 	@$(COMPOSE) run --rm api sh -c "python manage.py migrate --noinput && python manage.py donnees_demo"
 
 include make/standard.mk
+-include make/devteam.mk
+-include make/devteam-agent.mk

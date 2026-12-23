@@ -1,0 +1,8 @@
+# Ajouté à compose.apps.yml dans l'environnement d'un lot : l'infrastructure est celle de la pile principale.
+networks:
+  infra:
+    name: fbse_infra
+    external: true
+  fichiers:
+    name: fbse_fichiers
+    external: true

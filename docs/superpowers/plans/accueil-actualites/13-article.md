@@ -44,10 +44,10 @@
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 2
+Statut : 🟡 en cours · Prochaine tâche : 3
 
 - [x] **Tâche 1** Variante compacte de `SharePanel` et textes du préfixe `a` · `feature/accueil-actualites-13-article`
-- [ ] **Tâche 2** Balises de partage et image par défaut
+- [x] **Tâche 2** Balises de partage et image par défaut
 - [ ] **Tâche 3** Barre de partage et tournoi lié
 - [ ] **Tâche 4** Page article
 - [ ] **Tâche 5** Tests navigateur et poids

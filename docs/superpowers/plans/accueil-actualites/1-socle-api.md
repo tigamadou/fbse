@@ -30,9 +30,9 @@ elle fait autorité). Plan de la mission `accueil-actualites`, lot 1 sur 14.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Contenus traduits · `feature/accueil-actualites-1-socle-api`
+- [x] **Tâche 1** Contenus traduits · `feature/accueil-actualites-1-socle-api`
 - [ ] **Tâche 2** Recherche sans accents
 - [ ] **Tâche 3** Pillow, app `images`, vérification et nettoyage d'une image
 - [ ] **Tâche 4** Modèle `Image`, déclinaisons, image de partage, stockage

@@ -55,3 +55,37 @@ test('contenu servi dans une autre langue : son nom le dit', () => {
 test('aucune mention d’affiche', () => {
   expect(rendre('fr')).not.toMatch(/l[’']affiche|A4|A5/);
 });
+
+const ARTICLE = { prefixe: 'a', code: 'sel-tk' };
+const compact = (langue: 'fr' | 'en') =>
+  renderToStaticMarkup(<SharePanel lien={{ ...LIEN, ...ARTICLE }} langue={langue} declencheur="compact" />);
+
+test.each([
+  ['fr', '/qr/a/sel-tk', 'Autres options de partage et QR code'],
+  ['en', '/en/qr/a/sel-tk', 'More sharing options and QR code'],
+] as const)('compact sans JavaScript (%s) : un lien nommé vers la page plein écran', (langue, href, nom) => {
+  const lien = /<a [^>]*c-share-panel__declencheur--compact[^>]*>/.exec(compact(langue))![0];
+
+  expect(lien).toContain(`href="${href}"`);
+  expect(lien).toContain(`aria-label="${nom}"`);
+  expect(lien).not.toContain('aria-haspopup');
+});
+
+const rendreBouton = () =>
+  renderToStaticMarkup(<SharePanel lien={LIEN} langue="fr" declencheur="bouton" />);
+
+test('sans « declencheur », le bouton « Partager » est inchangé', () => {
+  const html = rendre('fr');
+
+  expect(rendreBouton()).toBe(html);
+  expect(html).toContain('class="c-button c-button--secondaire c-button--44 c-share-panel__declencheur"');
+  expect(html).not.toContain('--compact');
+  expect(html).not.toContain('aria-label="Autres options');
+});
+
+test.each([
+  ['fr', 'Partager l&#x27;article'],
+  ['en', 'Share the article'],
+] as const)('préfixe a : titre du panneau (%s)', (langue, attendu) => {
+  expect(compact(langue)).toMatch(new RegExp(`<h2[^>]*>${attendu}</h2>`));
+});

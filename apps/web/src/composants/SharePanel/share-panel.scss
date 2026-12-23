@@ -9,6 +9,47 @@
     gap: sp(5);
   }
 
+  // Le déclencheur compact est hors du dialogue, mais partage le bloc BEM
+  &__declencheur--compact {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: $control-md;
+    height: $control-md;
+    border: 1px solid $color-line;
+    border-radius: $radius-button;
+    background: $color-surface;
+    color: $color-ink;
+    font-size: rem(18px);
+    text-decoration: none;
+
+    @include mq(nav) {
+      border-color: $color-ink;
+      border-radius: $radius-pill;
+    }
+
+    // Redit : « a:hover » du socle l'emporterait sur la seule classe
+    &:hover {
+      background: $color-surface-alt;
+      color: $color-ink;
+    }
+  }
+
+  &__qr-icone {
+    display: none;
+
+    @include mq(nav) {
+      display: block;
+    }
+  }
+
+  &__options {
+    @include mq(nav) {
+      display: none;
+    }
+  }
+
   &__qr {
     display: flex;
     justify-content: center;

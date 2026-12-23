@@ -16,16 +16,18 @@ afterEach(() => {
 test.each([
   ['fr', 'Panneau Partager', 'Open National Tekken 8 — Étape 3', '/qr/d/otk3'],
   ['en', 'Share panel', 'Open National Tekken 8 — Stage 3', '/en/qr/d/otk3'],
-])('les quatre cas sont rendus en %s', async (langue, titre, nom, pleinEcran) => {
+])('les cinq cas sont rendus en %s', async (langue, titre, nom, pleinEcran) => {
   const html = await rendre(langue);
 
   expect(html).toContain(`>${titre}</h1>`);
-  for (const cas of ['defaut', 'inscription', 'long', 'sans-surtitre']) expect(html).toContain(`data-cas="${cas}"`);
-  expect(html.match(/<dialog /g)).toHaveLength(4);
+  for (const cas of ['defaut', 'inscription', 'long', 'sans-surtitre', 'compact']) expect(html).toContain(`data-cas="${cas}"`);
+  expect(html.match(/<dialog /g)).toHaveLength(5);
   expect(html).toContain(nom);
   expect(html).toContain(`href="${pleinEcran}"`);
   expect(html).toContain('value="fbse.bj/i/otk3"');
   expect(html).toContain('value="fbse.bj/d/abcdefghij-12345"');
+  expect(html).toContain('value="fbse.bj/a/sel-tk"');
+  expect(html.match(/c-share-panel__declencheur--compact/g)).toHaveLength(1);
   // Le contenu est servi dans la langue de la page
   expect(html).not.toContain('<span lang=');
 });

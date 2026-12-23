@@ -18,6 +18,7 @@ const LIBELLES = {
   canaux: 'Envoyer par',
   telecharger: 'Télécharger le QR',
   pleinEcran: 'Afficher en plein écran',
+  autresOptions: 'Autres options de partage et QR code',
 };
 
 const panneau = (
@@ -254,4 +255,33 @@ test('le bouton de copie réserve la largeur de son autre libellé', async () =>
   await copier();
 
   expect(bouton('Copié').getAttribute('data-autre')).toBe('Copier');
+});
+
+const compact = <PanneauPartage {...panneau.props} declencheur="compact" />;
+const lienCompact = () => screen.getByRole('link', { name: LIBELLES.autresOptions });
+
+test('déclencheur compact : un lien nommé qui ouvre le dialogue sans suivre le lien', () => {
+  render(compact);
+  const lien = lienCompact();
+
+  expect(lien.getAttribute('href')).toBe('/qr/d/otk3');
+  expect(lien.getAttribute('aria-haspopup')).toBe('dialog');
+  expect(lien.className).toBe('c-share-panel__declencheur c-share-panel__declencheur--compact');
+  const dessins = [...lien.children];
+  expect(dessins.map((dessin) => dessin.getAttribute('aria-hidden'))).toEqual(['true', 'true']);
+  expect(dessins.map((dessin) => dessin.getAttribute('class'))).toEqual([
+    'c-share-panel__options',
+    'c-share-panel__qr-icone',
+  ]);
+  expect(screen.queryByRole('link', { name: 'Partager' })).toBeNull();
+
+  expect(fireEvent.click(lien)).toBe(false);
+  expect(dialogue().open).toBe(true);
+});
+
+test('compact avec Ctrl : le lien garde son effet', () => {
+  render(compact);
+
+  expect(fireEvent.click(lienCompact(), { ctrlKey: true })).toBe(true);
+  expect(dialogue().open).toBe(false);
 });

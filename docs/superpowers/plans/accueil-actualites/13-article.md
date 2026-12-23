@@ -44,9 +44,9 @@
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Variante compacte de `SharePanel` et textes du préfixe `a` · `feature/accueil-actualites-13-article`
+- [x] **Tâche 1** Variante compacte de `SharePanel` et textes du préfixe `a` · `feature/accueil-actualites-13-article`
 - [ ] **Tâche 2** Balises de partage et image par défaut
 - [ ] **Tâche 3** Barre de partage et tournoi lié
 - [ ] **Tâche 4** Page article
@@ -63,6 +63,8 @@ de tâche : cocher ce qui est fini et noter ici `> Reprise :` l'étape en cours,
 
 - `apps/web/src/app/[langue]/(site)/actualites/[slug]/**` [nouveau]
 - `apps/web/src/app/[langue]/(site)/actualites/lien-article*.ts` (repris du lot 12 : le brancher sur la fiche, tâche 4)
+- `apps/web/src/app/[langue]/(site)/actualites/page.test.tsx` (repris du lot 12, arbitrage de la PR #126 : ses points seuls)
+- `apps/web/e2e/tests/actualites.spec.ts` (repris du lot 12, même arbitrage)
 - `apps/web/next.config.ts` (repris du lot 3 : `htmlLimitedBots` **seulement si** le test des balises l'exige, tâche 5)
 - `apps/web/src/composants/SharePanel/**`
 - `apps/web/src/app/[langue]/(demo)/demo/composants/c-share-panel/**` (cas de la variante compacte)

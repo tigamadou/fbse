@@ -3,6 +3,7 @@ const partage = {
   // Une entrée par préfixe de lien court ; sans elle, le texte général
   prefixes: {
     i: { titre: "Partager le lien d'inscription", invitation: 'Scannez pour vous inscrire' },
+    a: { titre: "Partager l'article", invitation: "Scannez pour lire l'article" },
   },
   bouton: 'Partager',
   fermer: 'Fermer',
@@ -14,6 +15,7 @@ const partage = {
   canaux: 'Envoyer par',
   telecharger: 'Télécharger le QR',
   pleinEcran: 'Afficher en plein écran',
+  autresOptions: 'Autres options de partage et QR code',
   nomQr: (adresse: string) => `QR code vers ${adresse}`,
   indisponible: 'Le lien est momentanément indisponible.',
   reessayer: 'Réessayer',
@@ -24,6 +26,7 @@ const partage = {
       inscription: 'Lien d’inscription',
       long: 'Nom et code longs',
       sansSurtitre: 'Sans sur-titre',
+      compact: 'Déclencheur compact d’un article',
     },
     inscriptionSansPage: 'Ce lien est fictif : son plein écran et ses téléchargements répondent 404.',
     surtitre: 'Tournoi · Tekken 8',

@@ -7,7 +7,7 @@ import { choisir } from '@/i18n/dictionnaire';
 import erreursEn from '@/i18n/dictionnaires/erreurs.en';
 import erreursFr from '@/i18n/dictionnaires/erreurs.fr';
 import { decomposer } from '@/i18n/langues';
-import './[...reste]/erreurs.scss';
+import './erreurs.scss';
 
 /** Erreur inattendue. L'erreur elle-même n'est pas lue : aucun détail technique à l'écran. */
 export default function Erreur({ reset }: { error: Error & { digest?: string }; reset: () => void }) {

@@ -11,7 +11,7 @@ import habillageEn from '@/i18n/dictionnaires/habillage.en';
 import habillageFr from '@/i18n/dictionnaires/habillage.fr';
 import { LANGUE_DEFAUT, type Langue, estLangue, localiser } from '@/i18n/langues';
 import { ENTETE_LANGUE } from '@/proxy';
-import './[langue]/(site)/[...reste]/erreurs.scss';
+import './[langue]/(site)/erreurs.scss';
 import './globals.scss';
 
 /** La langue de l'adresse, posée par le proxy. */

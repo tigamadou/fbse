@@ -6,7 +6,7 @@ import { choisir } from '@/i18n/dictionnaire';
 import erreursEn from '@/i18n/dictionnaires/erreurs.en';
 import erreursFr from '@/i18n/dictionnaires/erreurs.fr';
 import { decomposer, localiser } from '@/i18n/langues';
-import './[...reste]/erreurs.scss';
+import './erreurs.scss';
 
 /** 404 du site. Next ne lui passe pas la langue : l'adresse la donne. */
 export default function Introuvable() {

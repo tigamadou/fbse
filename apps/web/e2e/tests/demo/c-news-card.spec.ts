@@ -120,3 +120,24 @@ test('la catégorie n’est en capitales que sur la carte d’accueil', async ({
     await expect(categorie(cas)).toHaveCSS('font-weight', '500');
   }
 });
+
+test('la catégorie est encadrée comme « liste » ; « · » ne précède la date que sans cadre', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const large = page.viewportSize()!.width >= 768;
+
+  for (const [cas, encadree] of [
+    ['liste', true],
+    ['ligne', large],
+    ['liee', false],
+  ] as const) {
+    const carte = cartes(page, cas).first();
+    const categorie = carte.locator('.c-news-card__categorie');
+    await expect(categorie, cas).toHaveCSS('border-top-width', encadree ? '1px' : '0px');
+    await expect(categorie, cas).toHaveCSS('border-top-left-radius', encadree ? '4px' : '0px');
+    await expect(categorie, cas).toHaveCSS('padding', encadree ? '4px 8px' : '0px');
+    // Le texte rendu : un séparateur masqué n'y figure pas
+    await expect(carte.locator('.c-news-card__date'), cas).toHaveText(encadree ? /^[^·]/ : /^· /, {
+      useInnerText: true,
+    });
+  }
+});

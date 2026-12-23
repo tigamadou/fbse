@@ -23,10 +23,10 @@ test('une langue inconnue répond 404', async () => {
 
 test.each(['/demo/erreur', '/en/demo/erreur', '/fr/demo/erreur', '/demo/erreur.rsc', '/en/demo/erreur?_rsc=1'])(
   'en production, %s répond 404 par la porte du proxy, avant tout rendu',
-  (chemin) => {
+  async (chemin) => {
     vi.stubEnv('FBSE_ENV', 'production');
 
-    const reponse = proxy(new NextRequest(`http://fbse.bj${chemin}`));
+    const reponse = await proxy(new NextRequest(`http://fbse.bj${chemin}`));
 
     expect(reponse.status).toBe(404);
     expect(reponse.headers.get('x-middleware-rewrite')).toBeNull();

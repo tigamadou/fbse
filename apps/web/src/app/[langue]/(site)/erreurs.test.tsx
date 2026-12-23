@@ -67,10 +67,10 @@ test('Réessayer relance le rendu du serveur et réinitialise', () => {
 
 test.each(['/demo', '/demo/inconnu', '/demo/composants/inconnu', '/en/demo/inconnu', '/fr/demo/inconnu'])(
   'en production, %s reste fermé par le proxy',
-  (chemin) => {
+  async (chemin) => {
     vi.stubEnv('FBSE_ENV', 'production');
 
-    const reponse = proxy(new NextRequest(`http://fbse.bj${chemin}`));
+    const reponse = await proxy(new NextRequest(`http://fbse.bj${chemin}`));
 
     expect(reponse.status).toBe(404);
     expect(reponse.headers.get('x-middleware-rewrite')).toBeNull();

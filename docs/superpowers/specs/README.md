@@ -31,11 +31,13 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
   fixer la limite et le message.
 - Tout champ saisi est borné côté serveur, avant toute expression régulière.
 - Le contenu réel d'un fichier envoyé est vérifié, pas seulement le type annoncé.
-- Fiches introuvables (2a, 3a à 4c) : un `notFound()` levé par une page du site n'est rendu que par le navigateur, donc
-  vide sans JavaScript ; `global-not-found` ne couvre que les adresses sans route. À trancher avant la première fiche.
-- Erreur au rendu serveur, sans JavaScript : réponse 500 à corps vide. À trancher avec les fiches introuvables.
+- Fiches (2a à 4c) : le proxy lit l'état avant le rendu (`apps/web/src/fiches/registre.ts`) ; toute nouvelle fiche y
+  déclare son entrée et fournit sa route `/api/v1/etats/…`. Ses pages ne traitent que le contenu présent.
+- Limite acceptée : une erreur imprévue pendant le rendu serveur (bogue, API qui tombe entre la lecture de l'état et
+  celle de la page) répond encore 500 à corps vide sans JavaScript. À revoir avec la mise en production (spec 8).
 - Adresse inconnue finissant par une extension (`/inconnu.png`, en français et à un seul segment) : 404 sans contenu rendu
-  par le serveur ; avec JavaScript, la 404 anglaise de Next s'affiche, sans habillage.
+  par le serveur ; avec JavaScript, la 404 anglaise de Next s'affiche, sans habillage. Les adresses de fiche ne sont
+  pas concernées.
 - `globalNotFound` est une option expérimentale de Next : à revérifier à chaque montée de version.
 - Toute nouvelle limite d'erreur pose son propre titre de document.
 - 4a : le déclencheur « Partager » est un `c-button` secondaire (bord sombre), la maquette 2a dessine un bord gris.

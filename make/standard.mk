@@ -60,7 +60,7 @@ migrations-check: infra ## Échoue s'il manque une migration
 e2e-fixtures: demo ## Données des tests de bout en bout (celles de démonstration)
 
 e2e: ## Tests de bout en bout sur la pile en cours : make e2e [ARGS="--project=375"]
-	@$(COMPOSE) run --rm -T --no-deps e2e sh -c "npx tsc --noEmit && npx playwright test $(ARGS)"
+	@$(COMPOSE) run --build --rm -T --no-deps e2e sh -c "npx tsc --noEmit && npx playwright test $(ARGS)"
 
 scripts-test: outils ## Tests des scripts du dépôt
 	@$(OUTILS) bats scripts/tests

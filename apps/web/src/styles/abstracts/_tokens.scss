@@ -7,16 +7,22 @@ $color-ink: #141414; // texte principal, titres, QR
 $color-ink-2: #4a4a4a; // texte courant, libellés
 $color-ink-3: #6a6a6a; // métadonnées (≥ 13 px)
 $color-ink-4: #8a8a8a; // métadonnées ≥ 14 px, icônes inactives
+$color-field-border: #8a8a8a; // bordure des champs, 3:1 sur blanc
+$color-action-hover: #333; // bouton principal au survol
 $color-line: #e4e4e4; // séparateurs, bordures de cartes
 $color-line-soft: #ededed;
+$color-line-strong: #c8c8c8; // survol tertiaire, texte désactivé, état vide
 $color-surface: #fff;
 $color-surface-alt: #f7f7f7; // sections alternées, lignes paires
 $color-surface-grey: #efefef; // sections « grises » (compétitions, communautés)
+$color-surface-neutral: #f0f0f0; // « À venir », avatars, tertiaire désactivé
 $color-dark: #0e0e0e; // sections noires (chiffres clés), sidebar admin
 $color-dark-2: #141414; // section jeux, footer
 $color-dark-line: #2e2e2e;
+$color-dark-line-strong: #3a3a3a; // réseaux et FR / EN du pied de page
 $color-on-dark: #fff;
 $color-on-dark-2: #b5b5b5;
+$color-overlay: rgb(20 20 20 / 55%); // voile de modale
 
 // ---- Couleurs : accents fonctionnels (jamais décoratifs)
 $color-green: #008751; // inscriptions ouvertes, succès, « en cours »
@@ -28,6 +34,10 @@ $color-red-tint: #fdecee;
 $color-yellow: #fcd116; // fond uniquement, jamais en texte
 $color-warn-text: #7a5300; // brouillon, modifications non enregistrées
 $color-warn-tint: #fff4d6;
+
+// ---- Statuts (fonds)
+$color-status-soon-bg: $color-surface-neutral;
+$color-status-cancelled-bg: $color-surface-alt;
 
 // ---- Podium (liseré métal, jamais en aplat)
 $color-gold: #b8962e;
@@ -46,7 +56,7 @@ $font-mono: ui-monospace, menlo, consolas, monospace; // liens courts (fbse.bj/�
 
 $weight-regular: 400;
 $weight-medium: 500;
-$weight-semibold: 600;
+$weight-semibold: 600; // Rajdhani seulement
 $weight-bold: 700;
 
 // Échelle (px → rem dans les composants via rem()) — titres en Rajdhani capitales
@@ -95,6 +105,34 @@ $type-scale: (
     desktop: 13px,
     lh: 1.3,
   ),
+  // boutons, en Rajdhani capitales
+  'button': (
+    mobile: 15px,
+    desktop: 15px,
+    lh: 1,
+  ),
+  // saisie : 16 px, sinon iOS zoome
+  'field': (
+    mobile: 16px,
+    desktop: 16px,
+    lh: 1.4,
+  ),
+  // sigle « FBSE » : en-tête mobile, en-tête, pied de page
+  'logo-compact': (
+    mobile: 26px,
+    desktop: 26px,
+    lh: 1,
+  ),
+  'logo': (
+    mobile: 30px,
+    desktop: 30px,
+    lh: 1,
+  ),
+  'logo-pied': (
+    mobile: 34px,
+    desktop: 34px,
+    lh: 1,
+  ),
 );
 
 // ---- Espacements (multiples de 4)
@@ -117,10 +155,24 @@ $space: (
 $radius-chip: 4px;
 $radius-button: 6px;
 $radius-card: 10px;
+$radius-sheet: 14px; // coins hauts de la feuille mobile
 $radius-pill: 999px;
 $shadow-card: 0 1px 2px rgb(20 20 20 / 5%);
 $shadow-raised: 0 34px 70px rgb(0 0 0 / 60%); // panneau de jeu actif
+$shadow-dialog: 0 8px 32px rgb(0 0 0 / 12%); // modales seules
 $focus-ring: 2px solid $color-ink;
+$focus-ring-on-dark: 2px solid $color-on-dark;
+
+// ---- Contrôles
+$control-sm: 40px;
+$control-md: 44px;
+$control-lg: 48px;
+$tap-target: 44px; // zone tactile minimale
+$tracking-button: 0.05em;
+$avatar-xs: 28px;
+$avatar-sm: 36px;
+$avatar-md: 52px;
+$avatar-lg: 64px;
 
 // ---- Mise en page
 $container-max: 1440px; // conteneur, marges comprises
@@ -129,12 +181,14 @@ $gutter-desktop: 40px;
 $header-height: 72px;
 $header-height-sm: 56px;
 $admin-sidebar: 260px;
+$dialog-width: 480px;
 
 // ---- Points de rupture (mobile d'abord)
 $breakpoints: (
   'sm': 480px,
   'md': 768px,
   'lg': 1024px,
+  'nav': 1280px,
   'xl': 1440px,
   'xxl': 1920px,
 );

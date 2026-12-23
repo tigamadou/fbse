@@ -15,7 +15,12 @@ COMPOSE = docker compose -p fbse -f compose.infra.yml -f compose.apps.yml
 endif
 
 # Lancés par « make up ». L'infrastructure n'y est pas : la recréer couperait les agents en cours.
+# Un lot de profil « web » travaille sans API : mêmes services que DEVTEAM_SERVICES_web dans devteam.agent.conf.
+ifeq ($(AGENT_PROFIL),web)
+SERVICES_APPS := web proxy
+else
 SERVICES_APPS := api worker web proxy
+endif
 
 .PHONY: help build infra up down logs ps demo env-worktree
 

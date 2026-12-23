@@ -1,0 +1,131 @@
+@use 'abstracts' as *;
+
+// Mobile : feuille collée en bas ; à partir de « md » : modale centrée
+.c-dialog {
+  width: 100%;
+  max-width: 100%;
+  max-height: calc(100dvh - #{sp(10)});
+  margin: auto 0 0;
+  padding: 0; // Un clic sur le dialogue lui-même est donc un clic sur le voile
+  border: 0;
+  border-radius: $radius-sheet $radius-sheet 0 0;
+  background: $color-surface;
+  color: $color-ink;
+  overflow: hidden;
+
+  @include mq(md) {
+    width: $dialog-width;
+    max-width: calc(100% - #{sp(10)});
+    max-height: calc(100dvh - #{sp(14)});
+    margin: auto;
+    border-radius: $radius-card;
+    box-shadow: $shadow-dialog;
+  }
+
+  // Ouvert seulement : sinon le dialogue fermé s'afficherait
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    animation: c-dialog-feuille $dur-base $ease-out;
+
+    @include mq(md) {
+      animation: c-dialog-fondu $dur-fast $ease-out;
+    }
+
+    @include reduced-motion {
+      animation: none;
+    }
+  }
+
+  &::backdrop {
+    background: $color-overlay;
+  }
+
+  &__cadre {
+    display: flex;
+    flex-direction: column;
+    gap: sp(4);
+    min-height: 0;
+    padding: sp(3) sp(5) sp(6);
+
+    @include mq(md) {
+      gap: sp(5);
+      padding: sp(6);
+    }
+  }
+
+  &__poignee {
+    flex: none;
+    align-self: center;
+    width: sp(10);
+    height: sp(1);
+    border-radius: $radius-pill;
+    background: $color-line;
+
+    @include mq(md) {
+      display: none;
+    }
+  }
+
+  &__entete {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    gap: sp(1) sp(3);
+    overflow-wrap: anywhere;
+  }
+
+  &__titre {
+    grid-column: 1;
+
+    @include display-title(h3);
+  }
+
+  &__sous-titre {
+    grid-column: 1;
+    color: $color-ink-2;
+
+    @include type(label);
+  }
+
+  &__fermer {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+    width: $tap-target;
+    height: $tap-target;
+    padding: 0;
+    border: 0;
+    border-radius: $radius-button;
+    background: $color-surface-alt;
+
+    @include type(lead);
+  }
+
+  &__contenu {
+    min-height: 0;
+
+    // Laisse la place aux contours de focus, que le défilement couperait
+    margin: calc(-1 * #{sp(1)});
+    padding: sp(1);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+// La page derrière reste fixe
+html:has(.c-dialog[open]) {
+  overflow: hidden;
+}
+
+@keyframes c-dialog-feuille {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes c-dialog-fondu {
+  from {
+    opacity: 0;
+  }
+}

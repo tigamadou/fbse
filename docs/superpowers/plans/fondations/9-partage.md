@@ -21,14 +21,14 @@
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 6
+Statut : ✅ terminé
 
 - [x] **Tâche 1** Textes, adresses et canaux · `feature/fondations-9-partage`
 - [x] **Tâche 2** Téléchargements SVG et PNG
 - [x] **Tâche 3** Page QR plein écran
 - [x] **Tâche 4** Composant `SharePanel`
 - [x] **Tâche 5** Démonstration, fiche et tests navigateur du panneau
-- [ ] **Tâche 6** Vérification du lot
+- [x] **Tâche 6** Vérification du lot
 
 > Reprise : (vide)
 
@@ -276,11 +276,11 @@ Fiche : rôle, code, propriétés, textes par préfixe (comment une spec ajoute 
 
 **Fichiers :** aucun nouveau (corrections éventuelles dans les fichiers du lot).
 
-- [ ] `make lint` et `make typecheck` verts.
-- [ ] `make test-cible T="apps/web/src/composants/SharePanel apps/web/src/app"`.
-- [ ] `make coverage-diff BASE=feature/fondations` : 100 % du code modifié (pas en même temps que `test-cible`).
-- [ ] `make check-generated` et `make migrations-check` (aucun changement attendu).
-- [ ] `make up`, `make e2e-fixtures`, puis, avec le jeton e2e du superviseur, `make e2e ARGS="tests/partage.spec.ts tests/qr.spec.ts tests/demo/c-share-panel.spec.ts"` aux cinq largeurs.
-- [ ] Contrôle visuel des captures à 375, 768, 1024, 1440 et 1920 px (2c, 2d, 2e ; § 3 appliqué).
-- [ ] Périmètre : `make devteam-perimetre LOT=9-partage PLAN=docs/superpowers/plans/fondations/9-partage.md BASE=origin/feature/fondations` ; attendu « Périmètre OK ».
-- [ ] Rapport final : `Statut: DONE|PARTIAL|BLOCKED`, tâches, commits, commandes et résultats, points à signaler.
+- [x] `make lint` et `make typecheck` verts.
+- [x] `make test-cible T="apps/web/src/composants/SharePanel apps/web/src/app"`.
+- [x] `make coverage-diff BASE=feature/fondations` : 100 % du code modifié (pas en même temps que `test-cible`).
+- [x] `make check-generated` et `make migrations-check` (aucun changement attendu).
+- [x] `make up`, `make e2e-fixtures`, puis, avec le jeton e2e du superviseur, `make e2e ARGS="tests/partage.spec.ts tests/qr.spec.ts tests/demo/c-share-panel.spec.ts"` aux cinq largeurs.
+- [x] Contrôle visuel des captures à 375, 768, 1024, 1440 et 1920 px (2c, 2d, 2e ; § 3 appliqué).
+- [x] Périmètre : `make devteam-perimetre LOT=9-partage PLAN=docs/superpowers/plans/fondations/9-partage.md BASE=origin/feature/fondations` ; attendu « Périmètre OK ».
+- [x] Rapport final : `Statut: DONE|PARTIAL|BLOCKED`, tâches, commits, commandes et résultats, points à signaler.

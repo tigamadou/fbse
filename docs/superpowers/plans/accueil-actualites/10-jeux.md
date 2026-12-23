@@ -28,13 +28,13 @@ travail » ; elle fait autorité). Plan de la mission `accueil-actualites`, lot 
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 5
+Statut : ✅ terminé · Prochaine tâche : aucune
 
 - [x] **Tâche 1** Préalables, dictionnaire, rendu serveur (rangée, côte à côte, vide) · `feature/accueil-actualites-10-jeux`
 - [x] **Tâche 2** Mode perspective : géométrie, défilement, commandes, fond
 - [x] **Tâche 3** Balayage au doigt, inclinaison et reflet à la souris
 - [x] **Tâche 4** Démonstration, tests navigateur et fiche
-- [ ] **Tâche 5** Vérification du lot
+- [x] **Tâche 5** Vérification du lot
 
 > Reprise : (vide)
 

@@ -1,0 +1,70 @@
+@use 'abstracts' as *;
+
+.c-tabs {
+  &__liste {
+    display: flex;
+    overflow-x: auto;
+    border-bottom: 1px solid $color-line;
+
+    @include mq(md) {
+      gap: sp(1);
+    }
+  }
+
+  &__onglet {
+    // Contient le compteur masqué, qui sinon élargirait la page depuis la barre défilante
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: sp(2);
+    min-width: $tap-target;
+    height: $control-lg;
+    padding-inline: sp(3);
+
+    // Le filet actif est une bordure : le lint refuse une ombre en pixels
+    border-bottom: 2px solid transparent;
+    color: $color-ink-2;
+    font-family: $font-display;
+    font-weight: $weight-semibold;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+
+    @include type(body);
+
+    // Redit au survol : « a:hover » du socle l'emporterait sur la seule classe
+    &:hover {
+      color: $color-ink;
+    }
+
+    &.is-actif {
+      color: $color-ink;
+      border-bottom-color: $color-ink;
+    }
+
+    // Contour rentré : le cadre défilant couperait un contour extérieur
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  // Masqué sur petit écran, comme sur la maquette, mais toujours lu
+  &__compteur {
+    color: $color-ink-3;
+
+    @include type(meta);
+    @include visually-hidden;
+
+    @include mq(md) {
+      // !important : celui de visually-hidden
+      position: static !important;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip-path: none;
+    }
+  }
+}

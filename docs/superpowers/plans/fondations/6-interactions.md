@@ -26,9 +26,9 @@ autorité). Plan de la mission `fondations`, lot `6-interactions` sur 11.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Dictionnaire et onglets-liens · `feature/fondations-6-interactions`
+- [x] **Tâche 1** Dictionnaire et onglets-liens · `feature/fondations-6-interactions`
 - [ ] **Tâche 2** Onglets-panneaux
 - [ ] **Tâche 3** Démonstration, tests navigateur et fiche de `c-tabs`
 - [ ] **Tâche 4** `Dialog`

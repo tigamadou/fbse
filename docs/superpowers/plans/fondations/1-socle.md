@@ -24,10 +24,10 @@
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 2
+Statut : 🟡 en cours · Prochaine tâche : 3
 
 - [x] **Tâche 1** Tokens et graisses · `feature/fondations-1-socle`
-- [ ] **Tâche 2** Langues, dictionnaires, formats
+- [x] **Tâche 2** Langues, dictionnaires, formats
 - [ ] **Tâche 3** Configuration du site, registre de navigation, variables compose
 - [ ] **Tâche 4** Adresses : métadonnées, proxy, déplacement de la page provisoire
 - [ ] **Tâche 5** `c-button`

@@ -15,7 +15,18 @@ const cartes = {
   podiums: 'podiums',
   inscrit: 'inscrit',
   inscrits: 'inscrits',
+  direct: 'Direct',
+  vainqueur: 'Vainqueur :',
+  contre: 'contre',
   demo: {
+    match: {
+      titre: 'Ligne de match',
+      termine: 'Terminé',
+      direct: 'En direct',
+      aVenir: 'À venir',
+      sansHeure: 'Sans heure',
+      longs: 'Noms longs',
+    },
     carte: {
       photo: 'Avec photo',
       sansImage: 'Sans image',

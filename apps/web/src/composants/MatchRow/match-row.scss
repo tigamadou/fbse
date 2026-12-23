@@ -1,0 +1,60 @@
+@use 'abstracts' as *;
+
+.c-match-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: sp(18) minmax(0, 1fr) sp(14) minmax(0, 1fr);
+  align-items: center;
+  gap: sp(2);
+  min-height: sp(14);
+  padding-block: sp(2);
+  border-bottom: 1px solid $color-line-soft;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &__heure,
+  &__direct {
+    min-width: 0;
+
+    @include type(meta);
+  }
+
+  &__heure {
+    color: $color-ink-3;
+  }
+
+  &__direct {
+    color: $color-red-text;
+    font-weight: $weight-bold;
+    text-transform: uppercase;
+  }
+
+  &__camp {
+    min-width: 0;
+    font-weight: $weight-medium;
+
+    &--1 {
+      text-align: right;
+    }
+
+    &.is-winner {
+      font-weight: $weight-bold;
+    }
+
+    &.is-loser {
+      color: $color-ink-3;
+      font-weight: $weight-regular;
+    }
+  }
+
+  &__score {
+    min-width: 0;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    text-align: center;
+  }
+}

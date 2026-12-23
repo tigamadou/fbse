@@ -18,7 +18,18 @@ const cartes: Traduction<typeof fr> = {
   podiums: 'podiums',
   inscrit: 'registered',
   inscrits: 'registered',
+  direct: 'Live',
+  vainqueur: 'Winner:',
+  contre: 'versus',
   demo: {
+    match: {
+      titre: 'Match row',
+      termine: 'Finished',
+      direct: 'Live',
+      aVenir: 'Upcoming',
+      sansHeure: 'Without time',
+      longs: 'Long names',
+    },
     carte: {
       photo: 'With a photo',
       sansImage: 'Without image',

@@ -58,6 +58,9 @@ test.each([
 
 const date = `<time dateTime="${article.publie_le}">${formaterDate(new Date(article.publie_le), 'fr')}</time>`;
 
+// Élément à part : la feuille de style le retire quand la ligne prend l'aspect de la liste
+const separateur = '<span class="c-news-card__separateur">· </span>';
+
 test("l'accueil est la variante par défaut et ne montre ni date ni chapô", () => {
   const html = rendre(<NewsCard {...commun} />);
 
@@ -77,14 +80,14 @@ test('la liste montre date et chapô, sans point médian', () => {
 test('la ligne montre « catégorie · date » et le chapô', () => {
   const html = rendre(<NewsCard {...commun} variante="ligne" />);
 
-  expect(html).toContain(`Compétition</span> <span class="c-news-card__date">· ${date}</span>`);
+  expect(html).toContain(`Compétition</span> <span class="c-news-card__date">${separateur}${date}</span>`);
   expect(html).toContain('c-news-card__chapo');
 });
 
 test("l'article lié montre la date sans chapô", () => {
   const html = rendre(<NewsCard {...commun} variante="liee" />);
 
-  expect(html).toContain(`Compétition</span> <span class="c-news-card__date">· ${date}</span>`);
+  expect(html).toContain(`Compétition</span> <span class="c-news-card__date">${separateur}${date}</span>`);
   expect(html).not.toContain('c-news-card__chapo');
 });
 

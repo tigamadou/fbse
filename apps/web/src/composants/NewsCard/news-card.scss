@@ -1,5 +1,11 @@
 @use 'abstracts' as *;
 
+@mixin categorie-encadree {
+  padding: sp(1) sp(2);
+  border: 1px solid $color-line;
+  border-radius: $radius-chip;
+}
+
 .c-news-card {
   position: relative;
 
@@ -94,9 +100,7 @@
   }
 
   &--liste &__categorie {
-    padding: sp(1) sp(2);
-    border: 1px solid $color-line;
-    border-radius: $radius-chip;
+    @include categorie-encadree;
   }
 
   &:has(&__lien):hover &__media .c-photo {
@@ -154,7 +158,7 @@
   }
 }
 
-// En mobile : vignette carrée à gauche, sans chapô ; au-dessus, comme « liste »
+// En mobile : vignette carrée à gauche, sans chapô ; au-dessus, comme « liste », cadre compris et sans « · »
 .c-news-card--ligne {
   display: grid;
   grid-template:
@@ -195,6 +199,14 @@
 
     .c-news-card__chapo {
       display: block;
+    }
+
+    .c-news-card__categorie {
+      @include categorie-encadree;
+    }
+
+    .c-news-card__separateur {
+      display: none;
     }
   }
 }

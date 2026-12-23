@@ -23,7 +23,7 @@
     border-bottom: 1px solid $color-ink;
     font-family: $font-display;
     font-weight: $weight-bold;
-    letter-spacing: 0.08em;
+    letter-spacing: $tracking-kicker;
     text-transform: uppercase;
 
     @include type(meta);
@@ -255,7 +255,7 @@
   }
 
   &__pointilles {
-    max-width: rem(240px);
+    max-width: rem($qr-size-panel);
     color: $color-ink-2;
 
     @include type(meta);

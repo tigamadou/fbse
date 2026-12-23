@@ -1,7 +1,5 @@
 @use 'abstracts' as *;
 
-$qr-portrait: 320px;
-$qr-minimum: 120px; // en dessous, un téléphone peine à lire le code
 $qr-paysage: 60dvh; // part de la hauteur, en paysage et sur grand écran
 
 .p-qr {
@@ -59,14 +57,14 @@ $qr-paysage: 60dvh; // part de la hauteur, en paysage et sur grand écran
 
   // Sélecteur plus précis que « .c-qr », dont la largeur vient d'une variable posée en ligne
   &__code .c-qr {
-    width: min(100%, rem($qr-portrait));
+    width: min(100%, rem($qr-size-fullscreen));
 
     @media (orientation: landscape) {
-      width: min(100%, max(rem($qr-minimum), $qr-paysage));
+      width: min(100%, max(rem($qr-size-min), $qr-paysage));
     }
 
     @include mq(lg) {
-      width: min(100%, max(rem($qr-minimum), $qr-paysage));
+      width: min(100%, max(rem($qr-size-min), $qr-paysage));
     }
   }
 

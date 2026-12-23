@@ -96,7 +96,7 @@ $teintes: (
   &--sur-photo {
     font-family: $font-display;
     font-weight: $weight-bold;
-    letter-spacing: 0.06em;
+    letter-spacing: $tracking-status;
     text-transform: uppercase;
   }
 }

@@ -169,6 +169,9 @@ $control-md: 44px;
 $control-lg: 48px;
 $tap-target: 44px; // zone tactile minimale
 $tracking-button: 0.05em;
+$tracking-title: 0.01em; // titres display
+$tracking-status: 0.06em; // statut sur photo
+$tracking-kicker: 0.08em; // sur-titres et titres de section en capitales
 $avatar-xs: 28px;
 $avatar-sm: 36px;
 $avatar-md: 52px;
@@ -182,6 +185,15 @@ $header-height: 72px;
 $header-height-sm: 56px;
 $admin-sidebar: 260px;
 $dialog-width: 480px;
+
+// Largeur de la ligne de match elle-même (et non de l'écran) sous laquelle l'heure prend sa propre ligne
+$match-row-narrow: 320px;
+
+// ---- Côtés des QR
+$qr-size-min: 120px; // en dessous, un téléphone peine à lire le code
+$qr-size-mobile: 200px; // panneau Partager en feuille
+$qr-size-panel: 240px; // panneau Partager en modale
+$qr-size-fullscreen: 320px; // plein écran en portrait
 
 // ---- Points de rupture (mobile d'abord)
 $breakpoints: (

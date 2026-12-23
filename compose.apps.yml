@@ -1,0 +1,42 @@
+# Conteneurs applicatifs : une pile pour le dépôt principal, une par lot d'agent.
+# - Pas de depends_on vers l'infrastructure : un lot en lancerait une copie.
+# - web et proxy ne rejoignent jamais le réseau « infra » : tous les api y portent le même nom, un proxy pourrait donc
+#   appeler l'API d'un autre lot.
+x-api: &api
+  image: ${COMPOSE_PROJECT_NAME:-fbse}-api
+  build:
+    context: api
+    dockerfile: ../docker/api.Dockerfile
+  environment:
+    FBSE_ENV: local
+    AGENT_LOT: ${AGENT_LOT:-}
+    DB_HOST: postgres
+    DB_NAME: ${DB_NAME:-fbse}
+    DB_USER: fbse
+    DB_PASSWORD: fbse
+    REDIS_URL_CACHE: redis://redis:6379/${REDIS_DB_1:-0}
+    REDIS_URL_FILE: redis://redis:6379/${REDIS_DB_2:-1}
+  volumes:
+    - ./api:/app
+  networks: [default, infra]
+
+services:
+  api:
+    <<: *api
+    command: sh -c "python manage.py migrate --noinput && exec python manage.py runserver 0.0.0.0:8000"
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/sante', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  worker:
+    <<: *api
+    command: watchfiles --filter python "celery -A config worker --loglevel info --concurrency 2" apps config
+    healthcheck:
+      test: [CMD-SHELL, "celery -A config inspect ping -d celery@$$HOSTNAME -t 5"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+      start_period: 60s
+      start_interval: 5s

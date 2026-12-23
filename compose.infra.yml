@@ -1,0 +1,65 @@
+# Services partagés par la pile principale et par tous les environnements d'agent.
+# Aucun montage de fichier du dépôt : la pile reste identique vue de n'importe quel worktree.
+# Les identifiants ci-dessous ne servent qu'en local.
+services:
+  postgres:
+    image: postgres:18-trixie
+    environment:
+      POSTGRES_USER: fbse
+      POSTGRES_PASSWORD: fbse
+      POSTGRES_DB: fbse
+    volumes:
+      - postgres:/var/lib/postgresql
+    networks: [infra]
+    healthcheck:
+      # -h : le serveur temporaire de la première initialisation n'écoute pas en TCP
+      test: [CMD-SHELL, "pg_isready -h 127.0.0.1 -U fbse -d fbse"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:8-trixie
+    networks: [infra]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  s3:
+    image: rustfs/rustfs:1.1.0
+    environment:
+      RUSTFS_ACCESS_KEY: fbse
+      RUSTFS_SECRET_KEY: fbse-local
+    volumes:
+      - s3:/data
+    networks: [infra, fichiers]
+    ports:
+      - "127.0.0.1:3402:9000"
+    healthcheck:
+      test: [CMD, curl, -fsS, "http://127.0.0.1:9000/health"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    networks: [infra]
+    ports:
+      - "127.0.0.1:3401:8025"
+    healthcheck:
+      test: [CMD, /mailpit, readyz]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres:
+  s3:
+
+networks:
+  infra:
+    name: fbse_infra
+  fichiers:
+    name: fbse_fichiers

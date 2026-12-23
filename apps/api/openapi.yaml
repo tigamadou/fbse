@@ -3,6 +3,87 @@ info:
   title: API FBSE
   version: 1.0.0
 paths:
+  /api/v1/actualites:
+    get:
+      operationId: lister_actualites
+      description: 'Page de la liste : article en vedette, six articles et leur total.'
+      parameters:
+      - in: query
+        name: categorie
+        schema:
+          type: string
+        description: Ignorée si elle est inconnue
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: query
+        name: page
+        schema:
+          type: string
+        description: Ramenée à une page existante
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Recherche dans le titre et le chapô, 100 caractères au plus
+      tags:
+      - actualites
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListeActualites'
+          description: ''
+  /api/v1/actualites/{slug}:
+    get:
+      operationId: lire_article
+      description: Article visible, avec son tournoi, les articles liés et son lien
+        court.
+      parameters:
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - actualites
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Article'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurArticle'
+          description: ''
+        '410':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurArticle'
+          description: ''
   /api/v1/liens/{prefixe}/{code}:
     get:
       operationId: lire_lien
@@ -73,6 +154,295 @@ paths:
           description: ''
 components:
   schemas:
+    AlignementEnum:
+      enum:
+      - gauche
+      - droite
+      type: string
+      description: |-
+        * `gauche` - gauche
+        * `droite` - droite
+    Article:
+      type: object
+      properties:
+        slug:
+          type: string
+        categorie:
+          $ref: '#/components/schemas/CategorieEnum'
+        titre:
+          type: string
+        chapo:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+        publie_le:
+          type: string
+          format: date-time
+        minutes:
+          type: integer
+          description: Temps de lecture
+        image:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+        description_photo:
+          type: string
+        legende:
+          type: string
+        credit:
+          type: string
+        signature:
+          type: string
+        corps:
+          type: array
+          items:
+            $ref: '#/components/schemas/Bloc'
+        tournoi:
+          allOf:
+          - $ref: '#/components/schemas/TournoiLie'
+          nullable: true
+        lies:
+          type: array
+          items:
+            $ref: '#/components/schemas/ArticleResume'
+        lien:
+          $ref: '#/components/schemas/LienArticle'
+      required:
+      - categorie
+      - chapo
+      - corps
+      - credit
+      - description_photo
+      - image
+      - langue
+      - legende
+      - lien
+      - lies
+      - minutes
+      - publie_le
+      - signature
+      - slug
+      - titre
+      - tournoi
+    ArticleResume:
+      type: object
+      properties:
+        slug:
+          type: string
+        categorie:
+          $ref: '#/components/schemas/CategorieEnum'
+        titre:
+          type: string
+        chapo:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+        publie_le:
+          type: string
+          format: date-time
+        minutes:
+          type: integer
+          description: Temps de lecture
+        image:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+      required:
+      - categorie
+      - chapo
+      - image
+      - langue
+      - minutes
+      - publie_le
+      - slug
+      - titre
+    Bloc:
+      oneOf:
+      - $ref: '#/components/schemas/BlocParagraphe'
+      - $ref: '#/components/schemas/BlocIntertitre'
+      - $ref: '#/components/schemas/BlocCitation'
+      - $ref: '#/components/schemas/BlocListe'
+      - $ref: '#/components/schemas/BlocTableau'
+      - $ref: '#/components/schemas/BlocImage'
+      discriminator:
+        propertyName: type
+        mapping:
+          paragraphe: '#/components/schemas/BlocParagraphe'
+          intertitre: '#/components/schemas/BlocIntertitre'
+          citation: '#/components/schemas/BlocCitation'
+          liste: '#/components/schemas/BlocListe'
+          tableau: '#/components/schemas/BlocTableau'
+          image: '#/components/schemas/BlocImage'
+    BlocCitation:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/BlocCitationTypeEnum'
+        texte:
+          type: array
+          items:
+            $ref: '#/components/schemas/Segment'
+        auteur:
+          type: string
+      required:
+      - auteur
+      - texte
+      - type
+    BlocCitationTypeEnum:
+      type: string
+      enum:
+      - citation
+    BlocImage:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/BlocImageTypeEnum'
+        image:
+          $ref: '#/components/schemas/Image'
+        description:
+          type: string
+        legende:
+          type: string
+        credit:
+          type: string
+      required:
+      - credit
+      - description
+      - image
+      - legende
+      - type
+    BlocImageTypeEnum:
+      type: string
+      enum:
+      - image
+    BlocIntertitre:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/BlocIntertitreTypeEnum'
+        niveau:
+          $ref: '#/components/schemas/NiveauEnum'
+        texte:
+          type: string
+      required:
+      - niveau
+      - texte
+      - type
+    BlocIntertitreTypeEnum:
+      type: string
+      enum:
+      - intertitre
+    BlocListe:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/BlocListeTypeEnum'
+        numerotee:
+          type: boolean
+        elements:
+          type: array
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/Segment'
+      required:
+      - elements
+      - numerotee
+      - type
+    BlocListeTypeEnum:
+      type: string
+      enum:
+      - liste
+    BlocParagraphe:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/BlocParagrapheTypeEnum'
+        texte:
+          type: array
+          items:
+            $ref: '#/components/schemas/Segment'
+      required:
+      - texte
+      - type
+    BlocParagrapheTypeEnum:
+      type: string
+      enum:
+      - paragraphe
+    BlocTableau:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/BlocTableauTypeEnum'
+        colonnes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ColonneTableau'
+        lignes:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
+      required:
+      - colonnes
+      - lignes
+      - type
+    BlocTableauTypeEnum:
+      type: string
+      enum:
+      - tableau
+    CategorieEnum:
+      enum:
+      - competition
+      - institution
+      - selection
+      - communaute
+      type: string
+      description: |-
+        * `competition` - competition
+        * `institution` - institution
+        * `selection` - selection
+        * `communaute` - communaute
+    ColonneTableau:
+      type: object
+      properties:
+        titre:
+          type: string
+        alignement:
+          $ref: '#/components/schemas/AlignementEnum'
+      required:
+      - alignement
+      - titre
+    Declinaison:
+      type: object
+      properties:
+        largeur:
+          type: integer
+        adresse:
+          type: string
+      required:
+      - adresse
+      - largeur
+    ErreurArticle:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
     ErreurLien:
       type: object
       properties:
@@ -80,6 +450,27 @@ components:
           type: string
       required:
       - detail
+    Image:
+      type: object
+      properties:
+        adresse:
+          type: string
+        largeur:
+          type: integer
+        hauteur:
+          type: integer
+        partage:
+          type: string
+        declinaisons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Declinaison'
+      required:
+      - adresse
+      - declinaisons
+      - hauteur
+      - largeur
+      - partage
     LangueEnum:
       enum:
       - fr
@@ -88,6 +479,16 @@ components:
       description: |-
         * `fr` - fr
         * `en` - en
+    LienArticle:
+      type: object
+      properties:
+        prefixe:
+          type: string
+        code:
+          type: string
+      required:
+      - code
+      - prefixe
     LienCourt:
       type: object
       properties:
@@ -121,6 +522,35 @@ components:
       - prefixe
       - surtitre
       - titre
+    ListeActualites:
+      type: object
+      properties:
+        vedette:
+          allOf:
+          - $ref: '#/components/schemas/ArticleResume'
+          nullable: true
+        articles:
+          type: array
+          items:
+            $ref: '#/components/schemas/ArticleResume'
+        page:
+          type: integer
+        par_page:
+          type: integer
+        total:
+          type: integer
+          description: La vedette n'est pas comptée
+      required:
+      - articles
+      - page
+      - par_page
+      - total
+      - vedette
+    NiveauEnum:
+      type: integer
+      enum:
+      - 2
+      - 3
     Sante:
       type: object
       properties:
@@ -131,6 +561,19 @@ components:
       required:
       - services
       - statut
+    Segment:
+      type: object
+      properties:
+        texte:
+          type: string
+        gras:
+          type: boolean
+        italique:
+          type: boolean
+        lien:
+          type: string
+      required:
+      - texte
     Services:
       type: object
       properties:
@@ -152,3 +595,33 @@ components:
       description: |-
         * `ok` - ok
         * `degrade` - degrade
+    TournoiLie:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        code:
+          type: string
+          description: Code du premier jeu ; vide s'il n'y en a pas
+        debut:
+          type: string
+          format: date
+        lieu:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+      required:
+      - code
+      - debut
+      - langue
+      - lieu
+      - nom
+      - slug

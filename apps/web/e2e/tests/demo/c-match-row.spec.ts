@@ -130,3 +130,37 @@ test('conteneur étroit : un mot trop long est coupé sans déborder', async ({ 
   expect(await lignesDeTexte(ligne.locator('.c-match-row__camp--1'))).toBeGreaterThan(1);
   expect(await ligne.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
 });
+
+/** Place la première ligne dans un élément de rangée flex, dimensionné par son contenu, et rend les deux largeurs. */
+const dansUneRangee = (page: Page) =>
+  page
+    .locator('.c-match-row')
+    .first()
+    .evaluate((ligne) => {
+      const rangee = document.createElement('div');
+      const cellule = document.createElement('div');
+      rangee.style.display = 'flex';
+      ligne.before(rangee);
+      rangee.append(cellule);
+      cellule.append(ligne);
+      return { rangee: rangee.clientWidth, ligne: ligne.getBoundingClientRect().width };
+    });
+
+test('dans un parent dimensionné par son contenu, la ligne prend 320 px', async ({ page }) => {
+  await page.goto(ADRESSE);
+
+  expect((await dansUneRangee(page)).ligne).toBe(320);
+});
+
+test('sur un écran de 320 px, ce parent ne fait pas déborder la page', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto(ADRESSE);
+
+  const { rangee, ligne } = await dansUneRangee(page);
+
+  expect(ligne).toBeGreaterThan(0);
+  expect(ligne).toBeLessThanOrEqual(rangee);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
+    0,
+  );
+});

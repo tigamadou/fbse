@@ -1,8 +1,5 @@
 @use 'abstracts' as *;
 
-// Sous cette largeur de la ligne elle-même (et non de l'écran), l'heure prend sa propre ligne
-$largeur-etroite: rem(320px);
-
 .c-match-row {
   position: relative;
   display: grid;
@@ -10,6 +7,10 @@ $largeur-etroite: rem(320px);
   align-items: center;
   width: 100%;
   container-type: inline-size;
+
+  // Le confinement annule la largeur propre : sans elle, un parent dimensionné par son contenu tombe à 0.
+  // Le plafond évite qu'elle déborde d'un écran plus étroit
+  contain-intrinsic-inline-size: min(#{rem($match-row-narrow)}, 100vw - #{2 * $gutter-mobile});
   min-height: sp(14);
   padding-block: sp(2);
   border-bottom: 1px solid $color-line-soft;
@@ -76,7 +77,7 @@ $largeur-etroite: rem(320px);
 }
 
 // L'ordre du document ne change pas : heure, camp 1, score, camp 2
-@container (width < #{$largeur-etroite}) {
+@container (width < #{rem($match-row-narrow)}) {
   .c-match-row__grille {
     grid-template-columns: minmax(0, 1fr) sp(14) minmax(0, 1fr);
     row-gap: sp(1);

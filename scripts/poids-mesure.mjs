@@ -1,8 +1,8 @@
 // Mesure ce que chaque page transfère à son premier chargement en 375 px. Tourne dans le conteneur « e2e ».
 // Usage : node poids-mesure.mjs <adresse> <dossier des pages> · Sortie standard : le JSON lu par poids-verdict.py
 // Une page : { "chemin", "type", "images" (facultatif, budget en Ko) }.
-// Variable : POIDS_MESURE_DELAI (millisecondes) · Sorties : 0 mesuré, 1 ressource non chargée, 2 aucune page à mesurer
-// ou clé inconnue dans un fichier de page.
+// Variable : POIDS_MESURE_DELAI (millisecondes) · Sorties : 0 mesuré, 1 ressource non chargée, 2 aucune page à mesurer,
+// fichier de page en JSON invalide (ou qui n'est pas un objet) ou clé inconnue.
 import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -23,8 +23,21 @@ if (fichiers.length === 0) {
 
 // Toutes les pages sont lues avant d'ouvrir le navigateur : une faute de frappe ferait ignorer un budget en silence
 const CLES = new Set(['chemin', 'type', 'images']);
+/** Contenu d'un fichier de page ; « undefined » s'il n'est pas du JSON. */
+function lire(fichier) {
+  const texte = readFileSync(path.join(dossier, fichier), 'utf8');
+  try {
+    return JSON.parse(texte);
+  } catch {
+    return undefined;
+  }
+}
 const descriptions = fichiers.map((fichier) => {
-  const description = JSON.parse(readFileSync(path.join(dossier, fichier), 'utf8'));
+  const description = lire(fichier);
+  if (typeof description !== 'object' || description === null || Array.isArray(description)) {
+    console.error(`poids : ${fichier} : JSON invalide`);
+    process.exit(2);
+  }
   const inconnue = Object.keys(description).find((cle) => !CLES.has(cle));
   if (inconnue !== undefined) {
     console.error(`poids : ${fichier} : clé inconnue : ${inconnue}`);

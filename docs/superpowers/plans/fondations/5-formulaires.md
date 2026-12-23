@@ -28,9 +28,9 @@ Plan de la mission `fondations`, lot 5 sur 11.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Dictionnaire et état de formulaire · `feature/fondations-5-formulaires`
+- [x] **Tâche 1** Dictionnaire et état de formulaire · `feature/fondations-5-formulaires`
 - [ ] **Tâche 2** `Field` : saisies d'une ligne, aide, erreur
 - [ ] **Tâche 3** `Field` : liste, case, radios, interrupteur, fichier, zone de texte à compteur
 - [ ] **Tâche 4** `Form` : résumé, focus, saisie conservée, succès

@@ -15,7 +15,26 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Une PR qui ne change que la documentation ne lance pas les vérifications du code
+  portee:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      code: ${{ steps.portee.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: portee
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        shell: bash # avec pipefail : un échec du script reste visible
+        run: scripts/ci-portee.sh "$BASE" HEAD | tee -a "$GITHUB_OUTPUT"
+
   make:
+    needs: portee
+    if: needs.portee.outputs.code == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -36,6 +55,8 @@ jobs:
       - run: make ${{ matrix.cible }}
 
   e2e:
+    needs: portee
+    if: needs.portee.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -57,11 +78,16 @@ jobs:
 
   ci-ok:
     if: always()
-    needs: [make, e2e]
+    needs: [portee, make, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Tous les jobs ont réussi (un job sauté ou annulé compte comme un échec)
+      - name: Tous les jobs ont réussi, ou ont été sautés parce que seule la documentation change
         env:
           NEEDS: ${{ toJSON(needs) }}
-        run: echo "$NEEDS" | jq -e 'all(.[]; .result == "success")'
+        run: |
+          echo "$NEEDS" | jq -e '
+            .portee.result == "success" and
+            if .portee.outputs.code == "false"
+            then .make.result == "skipped" and .e2e.result == "skipped"
+            else all(.[]; .result == "success") end'

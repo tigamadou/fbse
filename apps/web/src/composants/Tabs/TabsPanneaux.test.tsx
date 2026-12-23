@@ -121,3 +121,12 @@ test('les autres touches gardent leur effet', () => {
 
   attendreSelection(0);
 });
+
+test.each(['altKey', 'ctrlKey', 'metaKey'])('avec %s, la touche reste au navigateur', (modificateur) => {
+  render(<TabsPanneaux libelle="Sections" onglets={ONGLETS} initial="b" />);
+
+  for (const key of ['ArrowLeft', 'ArrowRight', 'Home', 'End']) {
+    expect(fireEvent.keyDown(onglets()[1]!, { key, [modificateur]: true })).toBe(true);
+    attendreSelection(1);
+  }
+});

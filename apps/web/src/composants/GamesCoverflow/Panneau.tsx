@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { Accueil } from '@/api/contenus';
 import { Photo } from '@/composants/Photo/Photo';
 
@@ -12,16 +12,60 @@ export type JeuPret = Accueil['jeux'][number] & {
   position: string;
 };
 
-export function Panneau({ jeu }: { jeu: JeuPret }): ReactNode {
+type Proprietes = {
+  jeu: JeuPret;
+  /** Absente hors perspective */
+  perspective?: { place: number; saut: boolean; diapositive: string; onChoisir(): void };
+};
+
+export function Panneau({ jeu, perspective }: Proprietes): ReactNode {
+  const actif = perspective?.place === 0;
+  const lateral = perspective !== undefined && !actif;
+  const classes = [
+    'c-games-coverflow__panneau',
+    !jeu.image && 'is-sans-image',
+    actif && 'is-actif',
+    perspective?.saut && 'is-saut',
+  ];
+
   return (
-    <li className={jeu.image ? 'c-games-coverflow__panneau' : 'c-games-coverflow__panneau is-sans-image'}>
+    <li
+      className={classes.filter(Boolean).join(' ')}
+      style={
+        perspective && ({ '--place': perspective.place, '--sens': Math.sign(perspective.place) } as CSSProperties)
+      }
+      {...(actif && { role: 'group', 'aria-roledescription': perspective.diapositive, 'aria-label': jeu.position })}
+      aria-hidden={lateral || undefined}
+    >
       <span className="c-games-coverflow__visuel" aria-hidden="true">
         {jeu.image && <Photo image={jeu.image} sizes={TAILLES} />}
       </span>
       <span className="c-games-coverflow__voile" aria-hidden="true" />
+      {perspective && (
+        <span className="c-games-coverflow__marque" aria-hidden="true">
+          {jeu.code}
+        </span>
+      )}
       <span className="c-games-coverflow__code">{jeu.code}</span>
+      {perspective && (
+        <span className="c-games-coverflow__vertical" aria-hidden="true">
+          {jeu.nom}
+        </span>
+      )}
       <h3 className="c-games-coverflow__nom">{jeu.nom}</h3>
-      {jeu.adresse && <a className="c-games-coverflow__lien" href={jeu.adresse} aria-label={jeu.voirPage} />}
+      {jeu.adresse && !lateral && (
+        <a className="c-games-coverflow__lien" href={jeu.adresse} aria-label={jeu.voirPage} />
+      )}
+      {lateral && (
+        <button
+          type="button"
+          className="c-games-coverflow__choisir"
+          aria-hidden="true"
+          aria-label={jeu.afficher}
+          tabIndex={-1}
+          onClick={perspective.onChoisir}
+        />
+      )}
     </li>
   );
 }

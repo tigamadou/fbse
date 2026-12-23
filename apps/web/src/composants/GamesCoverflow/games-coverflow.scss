@@ -83,6 +83,7 @@
     @include type(jeu-code);
   }
 
+  // Margin auto : le nom se pose en bas du panneau
   &__nom {
     max-width: 100%;
     margin-top: auto;
@@ -132,6 +133,315 @@
   &.is-cote &__nom {
     @include mq(lg) {
       @include type(jeu);
+    }
+  }
+}
+
+// ---- Perspective : jeu actif au centre, voisins en biais
+.c-games-coverflow.is-perspective {
+  --actif: #{map.get($coverflow-active, 'base')};
+  --cote: #{map.get($coverflow-side, 'base')};
+  --ecart: #{sp(2)};
+
+  @include mq(md) {
+    --actif: #{map.get($coverflow-active, 'md')};
+    --cote: #{map.get($coverflow-side, 'md')};
+    --ecart: #{sp(3)};
+  }
+
+  @include mq(lg) {
+    --actif: #{map.get($coverflow-active, 'lg')};
+    --cote: #{map.get($coverflow-side, 'lg')};
+  }
+
+  @include mq(xl) {
+    --actif: #{map.get($coverflow-active, 'xl')};
+    --cote: #{map.get($coverflow-side, 'xl')};
+  }
+
+  .c-games-coverflow__scene {
+    overflow: hidden;
+  }
+
+  .c-games-coverflow__piste {
+    position: relative;
+    display: block;
+    perspective: $coverflow-perspective;
+  }
+
+  // translate place, transform incline : la 3D ne gêne pas le déplacement
+  .c-games-coverflow__panneau {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: var(--cote);
+    translate: calc(
+        -50% + var(--sens) *
+          (var(--actif) / 2 + var(--ecart) + var(--cote) / 2 + (var(--sens) * var(--place) - 1) * (var(--cote) + var(--ecart)))
+      )
+      0;
+    // --sens vaut -1 à gauche, 1 à droite : les deux côtés se tournent vers le centre
+    transform: rotateY(calc(var(--sens) * -#{$coverflow-angle})) scale($coverflow-scale);
+    transition:
+      width $dur-slow $ease-inout,
+      translate $dur-slow $ease-inout,
+      transform $dur-slow $ease-inout;
+
+    &.is-actif {
+      z-index: 1;
+      width: var(--actif);
+      transform: none;
+      box-shadow: $shadow-raised;
+    }
+
+    &.is-saut {
+      transition: none;
+    }
+  }
+
+  .c-games-coverflow__visuel {
+    transition: filter $dur-slow;
+  }
+
+  .c-games-coverflow__panneau:not(.is-actif) {
+    .c-games-coverflow__visuel {
+      filter: $filter-game-side;
+    }
+
+    .c-games-coverflow__code {
+      align-self: center;
+
+      @include mq(md) {
+        align-self: flex-start;
+      }
+    }
+  }
+
+  // Nom vertical d'un panneau latéral
+  .c-games-coverflow__vertical {
+    min-height: 0;
+    max-height: 100%;
+    margin-top: auto;
+    align-self: center;
+    overflow: hidden;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+
+    @include type(jeu-vertical);
+
+    @include mq(md) {
+      align-self: flex-start;
+    }
+  }
+
+  .c-games-coverflow__marque {
+    position: absolute;
+    z-index: -1;
+    right: calc(-1 * #{sp(3)});
+    bottom: calc(-1 * #{sp(10)});
+    color: color-mix(in srgb, #{$color-on-dark} 7%, transparent);
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity $dur-base $ease-out;
+
+    @include type(jeu-marque);
+  }
+
+  // Le nom du panneau latéral reste dans le DOM, masqué avec lui aux lecteurs d'écran
+  .c-games-coverflow__nom {
+    position: absolute;
+    bottom: sp(3);
+    left: sp(3);
+    width: calc(var(--actif) - #{sp(6)});
+    max-width: $coverflow-content;
+    margin: 0;
+    opacity: 0;
+    translate: 0 sp(6);
+    pointer-events: none;
+
+    @include type(jeu);
+
+    @include mq(md) {
+      bottom: sp(5);
+      left: sp(5);
+      width: calc(var(--actif) - #{sp(10)});
+    }
+  }
+
+  .c-games-coverflow__panneau.is-actif {
+    .c-games-coverflow__marque {
+      opacity: 1;
+    }
+
+    .c-games-coverflow__vertical {
+      visibility: hidden;
+    }
+
+    .c-games-coverflow__nom {
+      opacity: 1;
+      translate: 0 0;
+      transition:
+        opacity $dur-base $ease-out $dur-fast,
+        translate $dur-base $ease-out $dur-fast;
+    }
+  }
+
+  .c-games-coverflow__choisir {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    border-radius: $radius-card;
+    background: transparent;
+  }
+}
+
+// ---- Fond flouté du jeu actif
+.c-games-coverflow {
+  &__fond,
+  &__ombre {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  &__fond {
+    z-index: -2;
+    inset: calc(-1 * #{sp(14)});
+    opacity: 0;
+    filter: $filter-game-background;
+    transition: opacity $dur-slow;
+
+    &.is-actif {
+      opacity: 1;
+    }
+
+    .c-photo {
+      height: 100%;
+    }
+  }
+
+  &__ombre {
+    z-index: -1;
+    background: $gradient-game-section;
+  }
+}
+
+// ---- Commandes : sous la scène jusqu'à md, puis en tête de section
+.c-games-coverflow {
+  &__contenu {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .c-games-coverflow__entete {
+    display: contents;
+
+    @include mq(md) {
+      display: flex;
+    }
+  }
+
+  &__titres {
+    margin-bottom: sp(6);
+
+    @include mq(md) {
+      margin-bottom: 0;
+    }
+  }
+
+  &__commandes {
+    display: flex;
+    flex-wrap: wrap;
+    order: 1;
+    align-items: center;
+    justify-content: flex-end;
+    gap: sp(2);
+    margin-top: sp(4);
+
+    @include mq(md) {
+      order: 0;
+      margin-top: 0;
+    }
+  }
+
+  &__points {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+
+    @include mq(md) {
+      width: auto;
+      margin-right: sp(3);
+    }
+  }
+
+  &__point {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: $tap-target;
+    height: $tap-target;
+    padding: 0;
+    border: 0;
+    background: transparent;
+
+    &::before {
+      content: '';
+      width: sp(6);
+      height: 3px;
+      background: $color-ink-2;
+    }
+
+    &[aria-current]::before {
+      background: $color-on-dark;
+    }
+  }
+
+  &__fleche {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: $control-md;
+    height: $control-md;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, #{$color-on-dark} 55%, transparent);
+    border-radius: $radius-pill;
+    background: transparent;
+    color: $color-on-dark;
+
+    &:hover {
+      background: $color-on-dark;
+      color: $color-ink;
+    }
+  }
+
+  &__point,
+  &__fleche {
+    &:focus-visible {
+      outline: $focus-ring-on-dark;
+      outline-offset: 2px;
+    }
+  }
+}
+
+.c-games-coverflow {
+  @include reduced-motion {
+    &__panneau,
+    &__visuel,
+    &__nom,
+    &__marque,
+    &__fond {
+      // !important : passe devant les règles de la perspective
+      transition: none !important;
     }
   }
 }

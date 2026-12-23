@@ -63,3 +63,16 @@ test.describe('sans JavaScript', () => {
     await lireAffiche(page, '200', 200);
   });
 });
+
+test('le favicon est servi', async ({ page, request }) => {
+  await page.goto(ADRESSE);
+  const lien = page.locator('link[rel="icon"][type="image/svg+xml"]');
+  await expect(lien).toHaveCount(1);
+  const adresse = (await lien.getAttribute('href'))!;
+  expect(adresse).toMatch(/^\/icon\.svg/);
+
+  const reponse = await request.get(adresse, { maxRedirects: 0 });
+
+  expect(reponse.status()).toBe(200);
+  expect(reponse.headers()['content-type']).toContain('image/svg+xml');
+});

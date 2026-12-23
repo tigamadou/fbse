@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { verifierDemo } from '../../outils/demo';
+import { attendreHydratation } from '../../outils/hydratation';
 
 const ADRESSE = '/demo/composants/c-card';
 
@@ -29,6 +30,38 @@ test.describe('sans JavaScript', () => {
 
     await expect(page).toHaveURL(/#joueur$/);
   });
+});
+
+test('le lien étendu reste sous ce qui recouvre la carte', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const carte = page.locator('.c-card--joueur').first();
+  // Un élément ajouté avant l'hydratation la ferait échouer
+  await attendreHydratation(carte);
+  await carte.scrollIntoViewIfNeeded();
+  const auCentre = () =>
+    carte.evaluate((c) => {
+      const { left, top, width, height } = c.getBoundingClientRect();
+      return document.elementFromPoint(left + width / 2, top + height / 2)?.className;
+    });
+  // Témoin : sans rien par-dessus, le lien étendu prend le centre de la carte
+  expect(await auCentre()).toBe('c-card__lien');
+
+  await carte.evaluate((c) => {
+    const { left, top, width, height } = c.getBoundingClientRect();
+    const dessus = document.createElement('div');
+    dessus.className = 'recouvrement';
+    // Positionné, sans z-index
+    Object.assign(dessus.style, {
+      position: 'fixed',
+      left: `${left}px`,
+      top: `${top}px`,
+      width: `${width}px`,
+      height: `${height}px`,
+    });
+    c.after(dessus);
+  });
+
+  expect(await auCentre()).toBe('recouvrement');
 });
 
 test('au clavier, le focus entoure la carte', async ({ page }) => {

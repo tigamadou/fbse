@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { verifierAccessibilite } from '../outils/accessibilite';
+import { attendreHydratation } from '../outils/hydratation';
 
 const SUPPRIME = "Ce contenu n'existe plus";
 
@@ -69,7 +70,8 @@ test('un contenu supprimé répond 410 à son adresse courte', async ({ page }, 
   const erreurs = releverErreurs(page);
 
   const reponse = await page.goto('/d/retire');
-  await page.waitForLoadState('networkidle');
+  // Les erreurs d'hydratation ne sortent qu'une fois la page reprise par React
+  await attendreHydratation(page.getByRole('link', { name: "Retour à l'accueil" }));
 
   expect(reponse?.status()).toBe(410);
   await expect(page.getByRole('heading', { level: 1, name: SUPPRIME })).toBeVisible();

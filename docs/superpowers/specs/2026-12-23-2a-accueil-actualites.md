@@ -452,7 +452,9 @@ export function NewsCard(p: { article: ArticleResume; langue: Langue; href?: str
 export function CommunityCard(p: { communaute: Accueil['communautes'][number]; langue: Langue; href?: string }): ReactNode;
 export function StatTile(p: { valeur: number; libelle: string; langue: Langue }): ReactNode;
 export function JoinBenefits(p: { langue: Langue; rejoindre?: string; enSavoirPlus?: string }): ReactNode;
-export function LogoRow(p: { logos: { nom: string; repli: string; image: ImageServie | null; href?: string }[] }): ReactNode;
+export function LogoRow(p: { logos: { nom: string; repli: string; image: ImageServie | null; href?: string }[];
+  libelle?: string }): ReactNode;
+// libelle : aria-label de la liste ; elle défile en mobile, c'est un arrêt clavier, qui sans lui n'a pas de nom
 // NewsCard « ligne » : en ligne sous 768 px, comme « liste » au-dessus
 // Card : href devient facultatif ; langueTitre?: Langue marque le seul titre
 

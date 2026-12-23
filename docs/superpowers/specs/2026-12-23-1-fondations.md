@@ -343,15 +343,156 @@ Départ connu : une page presque vide envoie aujourd'hui 176 Ko de JavaScript, s
 **Avant les premières impressions, pas avant** : le domaine `fbse.bj` appartient-il à la fédération ? Tous les QR en
 dépendent. Cela ne bloque pas cette mission.
 
-## 13. Pour le découpage en lots
+## 13. Organisation du travail
 
-- D'abord, seul et petit : tokens et polices, structure des langues, registre de navigation, modèle de page de démonstration.
-- Ensuite, en parallèle : habillage ; groupes de composants sans dépendance entre eux ; app `liens`. Le panneau Partager
-  attend `c-dialog`, `c-qr` et `liens`.
-- `make poids` et la planche viennent en dernier.
-- Fichiers à attribuer à un seul lot : `_tokens.scss`, registre de navigation, `make/standard.mk`, `ci.yml`,
-  `docker/Caddyfile`, `compose.apps.yml`, `apps/api/config/settings.py`, `apps/web/src/app/layout.tsx`, fichiers de
-  dépendances et fichiers générés.
+Mission devteam `fondations`, branche `feature/fondations`, partie de `develop`. Plans :
+[docs/superpowers/plans/fondations/](../plans/fondations/README.md). Onze lots, au plus sept actifs ensemble.
+
+```
+1-socle ─┬─ 2-habillage ────────────────────────┬─ 11-poids
+         ├─ 3-cartes ───────────────┐           │
+         ├─ 4-listes ───────────────┼─ 10-planche
+         ├─ 5-formulaires ──────────┼───────────┤
+         ├─ 6-interactions ─┐       │           │
+         ├─ 7-liens ────────┼─ 9-partage ───────┘
+         └─ 8-qr ───────────┴───────┘ (8 aussi vers 10)
+```
+
+### Lots
+
+Chemins relatifs à `apps/web/` sauf mention. Tout lot possède aussi, pour chacun de ses composants `c-x` : son dossier
+`src/composants/<X>/`, sa démonstration `src/app/[langue]/(demo)/demo/composants/c-x/`, son test
+`e2e/tests/demo/c-x.spec.ts` et sa fiche `docs/composants/c-x.md` (racine du dépôt).
+
+| Lot | Attend | Profil | Contenu | Fichiers exclusifs, en plus de la règle commune |
+|---|---|---|---|---|
+| `1-socle` | | complet | Tokens et graisses, langues et adresses, formats, registre de navigation, configuration du site, modèle de démonstration, `c-button` | `src/styles/**`, `public/fonts/**`, `src/proxy.ts`, `src/i18n/*.ts`, `src/i18n/dictionnaires/{commun,demo}.*`, `src/config/**`, `src/app/**` existant et `[langue]/layout.tsx`, `src/composants/Demo/**`, `next.config.ts`, `e2e/outils/**`, `e2e/tests/{accueil,langues}.spec.ts`, `compose.apps.yml` |
+| `2-habillage` | 1 | web | `c-site-header`, menu mobile, `c-site-footer`, lien d'évitement, `c-lang-switch`, `c-breadcrumb`, `c-lang-notice`, page 404, page d'erreur | `src/app/[langue]/(site)/{layout,not-found,error}.tsx`, `src/app/[langue]/(site)/[...reste]/**`, `src/i18n/dictionnaires/{habillage,erreurs}.*`, `e2e/tests/{habillage,erreurs}.spec.ts` |
+| `3-cartes` | 1 | web | `c-status`, `c-label`, `c-card`, `c-match-row`, `c-podium` | `src/i18n/dictionnaires/cartes.*` |
+| `4-listes` | 1 | web | `c-filter-chips`, `c-table`, `c-pagination`, `c-skeleton`, `c-empty-state`, `c-error-state` | `src/i18n/dictionnaires/listes.*` |
+| `5-formulaires` | 1 | web | `c-field`, `c-form` | `src/i18n/dictionnaires/formulaires.*` |
+| `6-interactions` | 1 | web | `c-tabs`, `c-dialog` | `src/i18n/dictionnaires/interactions.*` |
+| `7-liens` | 1 | complet | App Django `liens`, API, redirections, page « Ce contenu n'existe plus », lien `/d/otk3` | `apps/api/apps/liens/**`, `apps/api/config/settings.py`, `apps/api/tests/**`, `docker/Caddyfile`, `apps/api/openapi.yaml`, `src/api/schema.d.ts`, `src/api/liens*.ts`, `src/app/[langue]/(site)/lien-supprime/**`, `src/i18n/dictionnaires/liens.*`, `e2e/tests/liens.spec.ts` |
+| `8-qr` | 1 | web | Générateur SVG et PNG, `c-qr`, sigle en tracé, favicon | `package.json`, `package-lock.json`, `e2e/package.json`, `e2e/package-lock.json`, `src/qr/**`, `src/app/icon.*`, `src/i18n/dictionnaires/qr.*` |
+| `9-partage` | 6, 7, 8 | complet | `c-share-panel`, téléchargements `/qr/….svg` et `.png`, page QR plein écran | `src/app/qr/**`, `src/app/[langue]/(nu)/**`, `src/i18n/dictionnaires/partage.*`, `e2e/tests/{partage,qr}.spec.ts` |
+| `10-planche` | 3, 4, 8 | web | `/demo/composants/planche`, comparée à la capture | `src/app/[langue]/(demo)/demo/composants/planche/**`, `src/i18n/dictionnaires/planche.*`, `e2e/tests/demo/planche.spec.ts` |
+| `11-poids` | 2, 5, 9 | complet | `make poids`, plafonds, passage en CI | `poids/**`, `src/app/[langue]/(demo)/demo/mesure/**`, `make/standard.mk`, `.github/workflows/ci.yml`, `CLAUDE.md`, `.claude/devteam.projet.md`, `scripts/poids*`, `scripts/tests/poids*` |
+
+Les lots en profil `web` lancent leurs propres tests navigateur (`make e2e ARGS="tests/…"`). La suite entière, API
+comprise, tourne dans la CI de chaque PR.
+
+### Contrats entre lots
+
+Noms et signatures fixés : un lot ne les change pas sans arbitrage. Chemins relatifs à `apps/web/src/`.
+
+**Produits par `1-socle`**
+
+```ts
+// i18n/langues.ts
+export const LANGUES = ['fr', 'en'] as const;
+export type Langue = (typeof LANGUES)[number];
+export const LANGUE_DEFAUT: Langue;                                  // 'fr'
+export function estLangue(valeur: string): valeur is Langue;
+export function localiser(langue: Langue, chemin: string): string;   // ('en', '/contact?a=1') → '/en/contact?a=1'
+export function decomposer(chemin: string): { langue: Langue; chemin: string };  // '/contact' et '/fr/contact' → fr, '/contact'
+
+// i18n/dictionnaire.ts ; un domaine = dictionnaires/<domaine>.fr.ts et <domaine>.en.ts, export default
+export type Traduction<T>;                                           // mêmes clés, clé absente = erreur de type
+export function choisir<T>(langue: Langue, textes: { fr: T; en: Traduction<T> }): Traduction<T>;
+
+// i18n/formats.ts ; fuseau Africa/Porto-Novo
+export function formaterDate(date: Date, langue: Langue): string;
+export function formaterHeure(date: Date, langue: Langue): string;
+export function formaterNombre(nombre: number, langue: Langue): string;
+
+// i18n/metadonnees.ts : titre, description, canonique, hreflang
+export function metadonnees(o: { langue: Langue; chemin: string; titre: string; description?: string; indexer?: boolean }): Metadata;
+
+// config/navigation.ts ; registre complet des pages du § 4, tout indisponible au départ
+export type ClePage; export type Rubrique;
+export type Page = { cle: ClePage; chemin: string; rubrique: Rubrique | null; disponible: boolean };
+export const PAGES: Record<ClePage, Page>;
+export const NAVIGATION: ClePage[]; export const PIED: { rubrique: Rubrique; pages: ClePage[] }[];
+
+// config/site.ts ; lit SITE_URL et FBSE_ENV, à chaque requête
+export function adresseSite(): string;                               // sans barre finale
+export function estProduction(): boolean;                            // vrai si FBSE_ENV est absente
+export const SITE: { reseaux: { cle: string; nom: string; sigle: string; adresse: string | null }[] };
+
+// composants/Button/Button.tsx ; un lien si href, un bouton sinon
+export function Button(p: { variante?: 'principal' | 'secondaire' | 'tertiaire'; taille?: 40 | 44 | 48;
+  pleineLargeur?: boolean; icone?: ReactNode; enCours?: boolean; href?: string; children: ReactNode } & …): ReactNode;
+
+// composants/Demo/ : PageDemo({ titre, langue, children }), Exemple({ titre, sombre?, children })
+// e2e/outils/demo.ts : verifierDemo(page, info, 'c-x') → FR et EN : 200, axe, aucun débordement, capture
+```
+
+- **Adresses** : `src/proxy.ts` réécrit `/x` vers `/fr/x` et redirige `/fr/x` vers `/x`. Un chemin qui finit par une
+  extension de fichier (`.svg`, `.png`, `.woff2`…) n'est jamais réécrit.
+- **Groupes de routes** sous `app/[langue]/` : `(site)` avec en-tête et pied de page, `(nu)` sans, `(demo)` sans.
+  `[langue]/layout.tsx` ne contient que `<html lang>` et `<body>`. Le socle déplace la page provisoire dans `(site)/`.
+- **Piège connu** : après réécriture, `usePathname` peut rendre `/fr/x` sur le serveur et `/x` dans le navigateur. Tout
+  composant client passe par `decomposer`, qui donne le même résultat pour les deux.
+- **Démonstrations** : la liste lit les dossiers de `demo/composants/` ; aucune liste à modifier. La porte de production
+  est au même endroit pour toutes les pages `/demo/…`.
+- **Composant `c-x-y`** : dossier `XY/`, fichiers `XY.tsx`, `XY.test.tsx` et `x-y.scss`.
+- **Compose** : `web` reçoit `FBSE_ENV: local` et `SITE_URL: http://localhost:${AGENT_PORT:-3400}` ; `api` et `worker`
+  reçoivent `SITE_URL`.
+- **Tokens** : tous ceux du § 5 sont ajoutés par le socle. Un lot à qui il en manque un s'arrête et le signale.
+
+**Produits par les autres lots**
+
+```ts
+// 6-interactions : composants/Dialog/Dialog.tsx, composant client, <dialog> natif
+export function Dialog(p: { ouvert: boolean; onFermer: () => void; titre: string; sousTitre?: string;
+  libelleFermer: string; children: ReactNode }): ReactNode;
+
+// 7-liens : api/liens.ts, côté serveur
+export type LienCourt = { prefixe: string; code: string; adresse_courte: string; page: string; titre: string; surtitre: string };
+export type LectureLien = { etat: 'ok'; lien: LienCourt } | { etat: 'introuvable' | 'supprime' | 'indisponible' };
+export function lireLien(prefixe: string, code: string, langue: Langue): Promise<LectureLien>;
+
+// 8-qr : qr/generer.ts et composants/Qr/Qr.tsx, côté serveur
+export function qrSvg(adresse: string): string;                      // SVG complet, zone de silence et sigle compris
+export function qrPng(adresse: string, taille: number): Promise<Buffer>;
+export function Qr(p: { adresse: string; taille: number; nom: string }): ReactNode;  // nom : texte de role="img"
+
+// 9-partage : composants/SharePanel/SharePanel.tsx, côté serveur, rend le bouton et le panneau
+export function SharePanel(p: { lien: LienCourt; langue: Langue }): ReactNode;
+```
+
+- **API** (`7-liens`) : `GET /api/v1/liens/{prefixe}/{code}?langue=fr|en` → 200, 404 ou 410 ;
+  `GET /api/v1/liens/{prefixe}/{code}/aller` → 302, 404 ou 410. `page` est un chemin interne sans langue.
+- **Python** (`7-liens`) : chaque app déclare son préfixe dans son `liens.py`, découvert par
+  `config.decouverte.modules_des_apps("liens")`. L'app `liens` déclare elle-même `d`.
+- **Proxy** (`7-liens`) : `/<lettre>/<code>` part vers l'API. Réponse 404 : la requête d'origine est passée à Next.js,
+  qui n'a pas cette route et rend la page 404 du site. Réponse 410 : page `/lien-supprime`, statut 410.
+- **Le lot 7 ne dépend pas du lot 2** : ses tests vérifient les statuts et le texte de sa page, pas l'habillage.
+
+### Table de contrôle
+
+| Producteur | Consommateur | Fichier ou interface | Verdict |
+|---|---|---|---|
+| 1 | tous | Contrats du socle | Fixés ci-dessus ; le socle est fusionné avant |
+| 1 | 2 | `src/app/[langue]/` | Le lot 2 n'ajoute que des fichiers ; `[langue]/layout.tsx` reste au socle |
+| 1 | 7 | `SITE_URL` | Le socle modifie compose, le lot 7 lit la variable dans `settings.py` |
+| 1 | 8 | `package.json` | Le socle ne le modifie pas ; seul le lot 8 ajoute des dépendances |
+| 2 | 7 | Page 404 | Sans fichier commun ; statut seul vérifié par le lot 7 |
+| 2 | 11 | En-tête et pied de page | Lecture seule |
+| 3, 4, 8 | 10 | Composants montrés | Lecture seule |
+| 5, 9 | 11 | Page de mesure | Lecture seule |
+| 6 | 9 | `Dialog` | Signature fixée |
+| 7 | 9 | `lireLien`, `LienCourt`, `/d/otk3` | Signature fixée |
+| 8 | 9 | `qrSvg`, `qrPng`, `Qr` | Signature fixée |
+| 1 | 11 | `make/standard.mk`, `ci.yml` | Le socle n'y touche pas |
+
+### Arbitrages
+
+- Des composants proches mais indépendants partagent un lot (3, 4, 6) : un lot chacun donnerait dix-huit PR minuscules
+  pour une mission voulue petite.
+- La page mesurée par `make poids` est une page à part, `/demo/mesure`, qui réunit formulaire et panneau Partager.
+- La liste fermée des pages ayant un QR sans code (`/qr/contact`) est livrée avec sa première page, en 2b : ici elle
+  serait vide et sans test possible.
 
 **Laissé au constructeur** : bibliothèques de QR et de conversion PNG, découpage interne des composants, technique du menu
-sans JavaScript, forme exacte des propriétés, outil de mesure du poids.
+sans JavaScript, propriétés non fixées ci-dessus, outil de mesure du poids.

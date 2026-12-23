@@ -5,6 +5,7 @@ const listes: Traduction<typeof fr> = {
   filtres: { titre: 'Active filters', retirer: 'Remove filter', toutEffacer: 'Clear all' },
   pagination: { nom: 'Pagination', precedente: 'Previous page', suivante: 'Next page', page: 'Page', sur: 'of' },
   tableau: { aideTri: 'Column headers are sort links.' },
+  squelette: { chargement: 'Loading…' },
 };
 
 export default listes;

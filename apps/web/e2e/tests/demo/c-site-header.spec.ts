@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { verifierAccessibilite } from '../../outils/accessibilite';
 import { verifierDemo } from '../../outils/demo';
+import { zonesTropPetites } from '../../outils/zone-tactile';
 
 const ADRESSE = '/demo/composants/c-site-header';
 
@@ -139,6 +140,58 @@ test.describe('menu', () => {
       }
     }
   });
+
+  test('le bouton et les liens du panneau offrent au moins 44 px sur 44 au doigt', async ({ page }) => {
+    await page.goto(ADRESSE);
+    await expect(bouton(page)).toHaveAttribute('aria-expanded', 'false');
+    expect(await zonesTropPetites([bouton(page)])).toEqual([]);
+
+    await bouton(page).click();
+    await expect(panneau(page)).toBeVisible();
+    const liens = await panneau(page).locator('a:visible').all();
+
+    // Sept rubriques, connexion, inscription, FR et EN
+    expect(liens).toHaveLength(11);
+    expect(await zonesTropPetites(liens)).toEqual([]);
+  });
+
+  for (const [mode, javaScriptEnabled] of [
+    ['avec JavaScript', true],
+    ['sans JavaScript', false],
+  ] as const) {
+    test.describe(`au clavier, ${mode}`, () => {
+      test.use({ javaScriptEnabled });
+
+      test('le menu s’ouvre, se ferme par Échap, et un de ses liens mène à son adresse', async ({ page }) => {
+        await page.goto(ADRESSE);
+        // « aria-expanded » n'est posé qu'après l'hydratation
+        if (javaScriptEnabled) await expect(bouton(page)).toHaveAttribute('aria-expanded', 'false');
+        // Le bouton suit le lien d'évitement et ceux de la barre : quelques arrêts au plus
+        const atteint = () => bouton(page).evaluate((b) => b === document.activeElement);
+        for (let arret = 0; arret < 8 && !(await atteint()); arret += 1) await page.keyboard.press('Tab');
+        await expect(bouton(page)).toBeFocused();
+
+        await page.keyboard.press('Enter');
+        await expect(panneau(page)).toBeVisible();
+        const lien = panneau(page).getByRole('navigation').getByRole('link').first();
+        await page.keyboard.press('Tab');
+        await expect(lien).toBeFocused();
+
+        await page.keyboard.press('Escape');
+        await expect(panneau(page)).toBeHidden();
+        await expect(bouton(page)).toBeFocused();
+
+        await page.keyboard.press('Enter');
+        await expect(panneau(page)).toBeVisible();
+        await page.keyboard.press('Tab');
+        await expect(lien).toBeFocused();
+        const adresse = (await lien.getAttribute('href'))!;
+        await page.keyboard.press('Enter');
+
+        await expect.poll(() => new URL(page.url()).pathname).toBe(adresse);
+      });
+    });
+  }
 
   test.describe('sans JavaScript', () => {
     test.use({ javaScriptEnabled: false });

@@ -1,10 +1,19 @@
 import { expect, test } from '@playwright/test';
 import { verifierDemo } from '../../outils/demo';
+import { zonesTropPetites } from '../../outils/zone-tactile';
 
 const ADRESSE = '/demo/composants/c-lang-switch';
 
 test('conforme en FR et EN', async ({ page }, info) => {
   await verifierDemo(page, info, 'c-lang-switch');
+});
+
+test('FR et EN offrent au moins 44 px sur 44 au doigt, sur fond clair et sombre', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const liens = await page.locator('.c-lang-switch__lien:visible').all();
+
+  expect(liens).toHaveLength(4);
+  expect(await zonesTropPetites(liens)).toEqual([]);
 });
 
 test('aucune erreur d’hydratation, paramètres gardés d’une langue à l’autre', async ({ page }) => {

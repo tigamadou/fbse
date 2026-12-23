@@ -16,7 +16,9 @@ test('la planche n’est pas indexée', async ({ page }) => {
 
 test('les libellés de la grille des boutons tiennent sur une ligne', async ({ page }) => {
   await page.goto(ADRESSE);
-  const hauteurs = await page.locator('[data-etat] button').evaluateAll((boutons) => boutons.map((b) => b.clientHeight));
+  const hauteurs = await page
+    .locator('[data-etat] button')
+    .evaluateAll((boutons) => boutons.map((b) => b.clientHeight));
 
   expect(hauteurs).toEqual(Array(12).fill(hauteurs[0]));
   expect(hauteurs[0]).toBeLessThanOrEqual(44);
@@ -103,7 +105,9 @@ test('capture la planche avec les états forcés', async ({ page }, info) => {
   for (const bouton of await page.locator('[data-etat="repos"] button').all()) {
     await expect(bouton).toHaveCSS('outline-style', 'none');
   }
-  await page.locator('[data-planche]').screenshot({ path: `resultats/captures/planche-etats-${info.project.name}.png` });
+  await page
+    .locator('[data-planche]')
+    .screenshot({ path: `resultats/captures/planche-etats-${info.project.name}.png` });
 });
 
 test('les noms d’un match ne se coupent pas', async ({ page }) => {

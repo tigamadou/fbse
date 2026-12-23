@@ -58,10 +58,16 @@ const planche: Traduction<typeof fr> = {
     titre: '09 · QR code drawing rules',
     pointilles: 'Dotted lines: 4-module quiet zone, included in the frame',
     regles: [
-      { titre: 'Monochrome', texte: '#141414 on pure white. Never coloured, inverted, or placed on a photo, gradient or tint.' },
+      {
+        titre: 'Monochrome',
+        texte: '#141414 on pure white. Never coloured, inverted, or placed on a photo, gradient or tint.',
+      },
       { titre: 'Quiet zone', texte: '4 modules all around, included in the white frame.' },
       { titre: 'Monogram in the centre', texte: 'On a white patch, ≤ 20% of the surface, error correction level H.' },
-      { titre: 'Always with the link', texte: 'The short link is printed with every QR code: it backs it up, never replaces it.' },
+      {
+        titre: 'Always with the link',
+        texte: 'The short link is printed with every QR code: it backs it up, never replaces it.',
+      },
       { titre: 'Short links', texte: 'fbse.bj/t/…, /j/…, /i/…: fewer modules, reliable reading in low light.' },
       { titre: 'Frame', texte: 'Slightly rounded corners, no shadow, no coloured outline.' },
       { titre: 'Dark mode', texte: 'The QR code stays black on white in a white frame.' },

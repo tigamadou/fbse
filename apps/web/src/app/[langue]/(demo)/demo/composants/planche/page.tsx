@@ -251,7 +251,15 @@ function colonnesDe(langue: Langue, titres: Textes['tableau']['colonnes']): Colo
   ];
 }
 
-function Tableau({ langue, textes, parametres }: { langue: Langue; textes: Textes['tableau']; parametres: Parametres }) {
+function Tableau({
+  langue,
+  textes,
+  parametres,
+}: {
+  langue: Langue;
+  textes: Textes['tableau'];
+  parametres: Parametres;
+}) {
   const tri = lireTri(parametres, Object.keys(COMPARAISONS), TRI_DEFAUT);
   const ordre = tri.sens === 'asc' ? 1 : -1;
   const lignes = [...JOUEURS].sort((a, b) => ordre * COMPARAISONS[tri.colonne]!(a, b));

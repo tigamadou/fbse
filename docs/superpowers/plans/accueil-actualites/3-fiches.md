@@ -30,9 +30,9 @@ travail » ; elle fait autorité). Plan de la mission `accueil-actualites`, lot 
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Preuve : réécriture avec statut rendue par le serveur · `feature/accueil-actualites-3-fiches`
+- [x] **Tâche 1** Preuve : réécriture avec statut rendue par le serveur · `feature/accueil-actualites-3-fiches`
 - [ ] **Tâche 2** État lu dans l'API et registre des fiches
 - [ ] **Tâche 3** Démonstration branchée sur les liens `d` et tests navigateur
 - [ ] **Tâche 4** Points tranchés dans le README des specs

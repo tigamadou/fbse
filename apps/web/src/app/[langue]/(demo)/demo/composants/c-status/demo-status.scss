@@ -1,5 +1,5 @@
 @use 'abstracts' as *;
 
 .p-demo-status__etroit {
-  width: sp(22);
+  width: calc(2 * #{sp(18)});
 }

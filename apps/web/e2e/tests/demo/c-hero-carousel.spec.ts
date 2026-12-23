@@ -217,24 +217,40 @@ test('les commandes tiennent à 320 px, et le compteur reste à 375 px', async (
   expect(await zonesTropPetites(cibles)).toEqual([]);
 });
 
-/** Hauteur en lignes et débordement de côté d'un texte. */
+test('la présentation montre un seul texte : le long à partir de 1024 px, le court en dessous', async ({ page }) => {
+  await page.goto(`${ADRESSE}?cas=aucun`);
+  const long = carrousel(page).locator('.c-hero-carousel__texte--long');
+  const court = carrousel(page).locator('.c-hero-carousel__texte--court');
+  const [montre, cache] = large(page) ? [long, court] : [court, long];
+
+  await expect(montre).toBeVisible();
+  // Présent mais masqué : « toBeHidden » seul accepterait un texte disparu
+  await expect(cache).toHaveCount(1);
+  await expect(cache).toBeHidden();
+});
+
+/** Hauteur en lignes, coupe et débordement de côté d'un texte. */
 const mesurer = (texte: Locator) =>
   texte.evaluate((e) => {
     const { lineHeight, paddingTop } = getComputedStyle(e);
     // Hors la marge intérieure qui laisse leur place aux accents
     return {
       lignes: (e.clientHeight - parseFloat(paddingTop)) / parseFloat(lineHeight),
+      coupe: e.scrollHeight > e.clientHeight,
       debordement: e.scrollWidth - e.clientWidth,
     };
   });
 
 test('un texte long est coupé à trois lignes sans déborder', async ({ page }) => {
   await ouvrir(page, 'longs');
+  await page.evaluate(() => document.fonts.ready);
 
   for (const texte of [titre(page), carrousel(page).locator('.is-active .c-hero-carousel__texte')]) {
-    const { lignes, debordement } = await mesurer(texte);
+    const { lignes, coupe, debordement } = await mesurer(texte);
     // « clientHeight » est arrondi au pixel
+    expect(lignes).toBeGreaterThanOrEqual(2.95);
     expect(lignes).toBeLessThanOrEqual(3.05);
+    expect(coupe).toBe(true);
     expect(debordement).toBe(0);
   }
 });

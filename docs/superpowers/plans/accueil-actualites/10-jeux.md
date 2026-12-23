@@ -40,6 +40,10 @@ Statut : ✅ terminé · Prochaine tâche : aucune
 >
 > Écart après revue : la scène porte `touch-action: pan-y pinch-zoom`, et non `pan-y` (tâche 3), qui bloquait le zoom à
 > deux doigts (WCAG 1.4.4).
+>
+> Écarts après la revue 6486242366 : points inactifs en `$color-on-dark-2` et non `$color-ink-2` (2,1:1, WCAG 1.4.11),
+> point actif plus épais ; `overflow: clip` sur la scène et la section ; `sizes` propre au mode côte à côte ; voile
+> assombri aussi en haut et liseré sombre autour de l'anneau de focus.
 
 Statuts : ⬜ à faire · 🟡 en cours · ✅ terminé. Cocher une case **seulement après tests verts**. Interruption en cours
 de tâche : cocher ce qui est fini et noter ici `> Reprise :` l'étape en cours, les fichiers touchés et la prochaine

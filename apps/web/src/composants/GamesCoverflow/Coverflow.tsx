@@ -6,7 +6,7 @@ import { BoutonPause } from '@/defilement/BoutonPause';
 import { useDefilement } from '@/defilement/useDefilement';
 import { decalage, saute } from './geometrie';
 import { balayage } from './gestes';
-import { type JeuPret, Panneau, TAILLES } from './Panneau';
+import { type JeuPret, Panneau, TAILLES, TAILLES_COTE } from './Panneau';
 import './games-coverflow.scss';
 
 export type Textes = {
@@ -141,6 +141,7 @@ export function Coverflow({ jeux, textes }: { jeux: JeuPret[]; textes: Textes })
               <Panneau
                 key={jeu.slug}
                 jeu={jeu}
+                tailles={cote ? TAILLES_COTE : TAILLES}
                 perspective={
                   perspective
                     ? {

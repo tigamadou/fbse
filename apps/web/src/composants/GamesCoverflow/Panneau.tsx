@@ -3,8 +3,14 @@ import type { Accueil } from '@/api/contenus';
 import { Photo } from '@/composants/Photo/Photo';
 import { inclinaison } from './gestes';
 
-/** Une seule valeur pour toutes les images du composant : une seule déclinaison est téléchargée. */
+/** En rangée et en perspective, une seule valeur pour les panneaux et les fonds : une seule déclinaison téléchargée. */
 export const TAILLES = '(min-width: 1440px) 760px, (min-width: 1024px) 600px, (min-width: 768px) 440px, 231px';
+
+/**
+ * Côte à côte, sans fond à partager. L'image 16:9 couvre un panneau plus haut que large : c'est la hauteur de la scène
+ * (380, 460 puis 540 px) qui fixe la largeur à demander.
+ */
+export const TAILLES_COTE = '(min-width: 1024px) 960px, (min-width: 768px) 818px, 675px';
 
 export type JeuPret = Accueil['jeux'][number] & {
   adresse?: string;
@@ -15,11 +21,12 @@ export type JeuPret = Accueil['jeux'][number] & {
 
 type Proprietes = {
   jeu: JeuPret;
+  tailles: string;
   /** Absente hors perspective */
   perspective?: { place: number; saut: boolean; diapositive: string; onChoisir(): void };
 };
 
-export function Panneau({ jeu, perspective }: Proprietes): ReactNode {
+export function Panneau({ jeu, tailles, perspective }: Proprietes): ReactNode {
   const actif = perspective?.place === 0;
   const lateral = perspective !== undefined && !actif;
   const [pente, setPente] = useState<ReturnType<typeof inclinaison>>();
@@ -52,7 +59,7 @@ export function Panneau({ jeu, perspective }: Proprietes): ReactNode {
       aria-hidden={lateral || undefined}
     >
       <span className="c-games-coverflow__visuel" aria-hidden="true">
-        {jeu.image && <Photo image={jeu.image} sizes={TAILLES} />}
+        {jeu.image && <Photo image={jeu.image} sizes={tailles} />}
       </span>
       <span className="c-games-coverflow__voile" aria-hidden="true" />
       {perspective && <span className="c-games-coverflow__reflet" aria-hidden="true" />}

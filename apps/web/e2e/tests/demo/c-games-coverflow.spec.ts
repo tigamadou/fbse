@@ -63,10 +63,49 @@ const stabiliser = (cible: Locator) =>
 async function capturer(section: Locator, nom: string): Promise<void> {
   await section.scrollIntoViewIfNeeded();
   for (const image of await section.locator('img').all()) {
+    // Hors champ dans la rangée, une image différée ne se chargerait jamais
+    await image.evaluate((i: HTMLImageElement) => (i.loading = 'eager'));
     await expect.poll(() => image.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
   }
   await stabiliser(section);
   await section.screenshot({ path: `resultats/captures/${nom}.png` });
+}
+
+/** Contraste WCAG entre deux couleurs données en « rvb » de 0 à 255. */
+function contraste(a: number[], b: number[]): number {
+  const clarte = (c: number[]) =>
+    c.slice(0, 3).reduce((somme, v, i) => {
+      const x = v / 255;
+      const lineaire = x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      return somme + lineaire * [0.2126, 0.7152, 0.0722][i]!;
+    }, 0);
+  const [sombre, clair] = [clarte(a), clarte(b)].sort((x, y) => x - y) as [number, number];
+  return (clair + 0.05) / (sombre + 0.05);
+}
+
+const BLANC = [255, 255, 255];
+
+/** Remplace les images de démonstration par un aplat blanc : le pire qu'on puisse mettre sous un texte clair. */
+const imagesBlanches = (page: Page) =>
+  page.route('**/demo/photo-*.svg', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675"><rect width="1200" height="675" fill="#fff"/></svg>',
+    }),
+  );
+
+/** Couleurs des pixels d'une capture, aux points demandés (relatifs à la zone capturée). */
+async function pixels(page: Page, zone: { x: number; y: number; width: number; height: number }, points: number[][]) {
+  const image = (await page.screenshot({ clip: zone })).toString('base64');
+  return page.evaluate(
+    async ({ image, points }) => {
+      const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${image}`)).blob());
+      const toile = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')!;
+      toile.drawImage(bitmap, 0, 0);
+      return points.map(([x, y]) => Array.from(toile.getImageData(x!, y!, 1, 1).data));
+    },
+    { image, points },
+  );
 }
 
 test('démonstration conforme', async ({ page }, info) => {
@@ -133,6 +172,109 @@ test('le repère suit le jeu actif, même défilement suspendu', async ({ page }
   await expect(point('Jeu Bravo')).toBeVisible();
   await expect(section.locator('[aria-current]')).toHaveCount(1);
   expect(await repere(point('Jeu Bravo'))).not.toBe(await repere(point('Jeu Alpha')));
+});
+
+test('une rangée déplacée avant le JavaScript ne décentre pas la perspective', async ({ page }) => {
+  let liberer = () => {};
+  const retenue = new Promise<void>((suite) => (liberer = suite));
+  await page.route(/\.js(\?|$)/, async (route) => {
+    await retenue;
+    await route.continue();
+  });
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
+  await page.goto(ADRESSE, { waitUntil: 'commit' });
+  const { section, scene, actif } = elements(exemple(page, 'Six jeux avec images'));
+
+  // La rangée du serveur défile : le visiteur la déplace avant que la page ne prenne la main
+  await expect(scene).toHaveCSS('overflow-x', 'auto');
+  await scene.evaluate((e) => (e.scrollLeft = 300));
+  expect(await scene.evaluate((e) => e.scrollLeft)).toBeGreaterThan(0);
+  liberer();
+  await enMarche(section, true);
+  await stabiliser(section);
+
+  const cadre = (await scene.boundingBox())!;
+  const centre = (await actif.boundingBox())!;
+  expect(Math.abs(centre.x + centre.width / 2 - (cadre.x + cadre.width / 2))).toBeLessThanOrEqual(1);
+  // Ni la scène ni la section, que les fonds débordent, ne se laissent plus déplacer
+  for (const cible of [scene, section]) {
+    expect(await cible.evaluate((e) => ((e.scrollLeft = 50), e.scrollLeft))).toBe(0);
+  }
+});
+
+test('les points inactifs gardent 3:1 sur le fond le plus clair possible', async ({ page }) => {
+  const { section, point } = await ouvrir(page);
+  const repere = (cible: Locator) =>
+    cible.evaluate((e) => {
+      const style = getComputedStyle(e, '::before');
+      return { couleur: style.backgroundColor.match(/[\d.]+/g)!.map(Number), hauteur: parseFloat(style.height) };
+    });
+  const aplat = await section.evaluate((e) =>
+    getComputedStyle(e)
+      .backgroundColor.match(/[\d.]+/g)!
+      .map(Number),
+  );
+  // Image blanche, assombrie à 45 % par le filtre du fond, sous la partie la plus claire du voile (20 % de #0e0e0e)
+  const pire = Array(3).fill(Math.round(255 * 0.45 * 0.8 + 14 * 0.2));
+  const inactif = await repere(point('Jeu Bravo'));
+
+  for (const fond of [aplat, pire]) expect(contraste(inactif.couleur, fond)).toBeGreaterThanOrEqual(3);
+  // Le point courant se distingue aussi par sa forme, pas seulement par sa couleur
+  expect((await repere(point('Jeu Alpha'))).hauteur).toBeGreaterThan(inactif.hauteur);
+});
+
+test("sur une image blanche, le code et l'anneau de focus restent lisibles", async ({ page }) => {
+  await imagesBlanches(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(ADRESSE);
+  const { section, panneaux } = elements(exemple(page, 'Six jeux avec images'));
+  await attendreHydratation(section);
+  const panneau = panneaux.first();
+  const lien = panneau.getByRole('link');
+  await panneau.scrollIntoViewIfNeeded();
+  await expect.poll(() => panneau.locator('img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+
+  // Le fond du code, texte effacé : son pixel le plus bas est le moins assombri
+  const code = panneau.locator('.c-games-coverflow__code');
+  const boite = (await code.boundingBox())!;
+  await code.evaluate((e) => (e.style.color = 'transparent'));
+  for (const fond of await pixels(page, boite, [
+    [1, 1],
+    [1, Math.floor(boite.height) - 1],
+  ])) {
+    expect(contraste(BLANC, fond)).toBeGreaterThanOrEqual(4.5);
+  }
+
+  // De part et d'autre de l'anneau blanc, un liseré sombre
+  await lien.focus();
+  const bord = (await lien.boundingBox())!;
+  const haut = { x: Math.round(bord.x + bord.width / 2), y: Math.round(bord.y), width: 4, height: 12 };
+  const [dehors, anneau, dedans] = await pixels(page, haut, [
+    [1, 0],
+    [1, 3],
+    [1, 5],
+  ]);
+  expect(contraste(anneau!, dehors!)).toBeGreaterThanOrEqual(3);
+  expect(contraste(anneau!, dedans!)).toBeGreaterThanOrEqual(3);
+});
+
+test('côte à côte, les images ne sont pas agrandies', async ({ page }) => {
+  await page.goto(ADRESSE);
+
+  for (const titre of ['Deux jeux', 'Un seul jeu']) {
+    const images = exemple(page, titre).locator('img');
+    for (const image of await images.all()) {
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(() => image.evaluate((i: HTMLImageElement) => i.complete && i.currentSrc !== '')).toBe(true);
+      const { demandee, affichee } = await image.evaluate((i: HTMLImageElement) => ({
+        demandee: Number(i.currentSrc.match(/-(\d+)\.svg$/)![1]),
+        // Recadrée pour couvrir le panneau, une image 16:9 est au moins aussi large que sa hauteur ne l'exige
+        affichee: Math.max(i.clientWidth, (i.clientHeight * 16) / 9),
+      }));
+      expect(demandee).toBeGreaterThanOrEqual(Math.min(affichee, 1200));
+    }
+  }
 });
 
 test('tout se fait au clavier', async ({ page }) => {

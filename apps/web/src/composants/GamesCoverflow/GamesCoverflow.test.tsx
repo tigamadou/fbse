@@ -67,4 +67,14 @@ describe('GamesCoverflow, rendu serveur', () => {
     expect(img).toContain('loading="lazy"');
     expect(img).toMatch(/srcset="\/a-480\.webp 480w"/i);
   });
+
+  test.each([1, 2])('côte à côte (%i), la taille demandée suit la hauteur à couvrir', (nombre) => {
+    const html = rendre({ jeux: jeux(nombre, IMAGE) });
+
+    expect(html).toContain('sizes="(min-width: 1024px) 960px, (min-width: 768px) 818px, 675px"');
+  });
+
+  test('en rangée, une seule taille pour les panneaux et les fonds', () => {
+    expect(rendre({ jeux: jeux(3, IMAGE) })).toContain('sizes="(min-width: 1440px) 760px,');
+  });
 });

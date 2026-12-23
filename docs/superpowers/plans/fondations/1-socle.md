@@ -24,7 +24,7 @@
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 7
+Statut : ✅ terminé
 
 - [x] **Tâche 1** Tokens et graisses · `feature/fondations-1-socle`
 - [x] **Tâche 2** Langues, dictionnaires, formats
@@ -32,7 +32,7 @@ Statut : 🟡 en cours · Prochaine tâche : 7
 - [x] **Tâche 4** Adresses : métadonnées, proxy, déplacement de la page provisoire
 - [x] **Tâche 5** `c-button`
 - [x] **Tâche 6** Modèle de démonstration, porte de production, démonstration de `c-button`
-- [ ] **Tâche 7** Vérification du lot
+- [x] **Tâche 7** Vérification du lot
 
 > Reprise : (vide)
 

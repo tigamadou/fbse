@@ -366,7 +366,7 @@ Chemins relatifs à `apps/web/` sauf mention. Tout lot possède aussi, pour chac
 
 | Lot | Attend | Profil | Contenu | Fichiers exclusifs, en plus de la règle commune |
 |---|---|---|---|---|
-| `1-socle` | | complet | Tokens et graisses, langues et adresses, formats, registre de navigation, configuration du site, modèle de démonstration, `c-button` | `src/styles/**`, `public/fonts/**`, `src/proxy.ts`, `src/i18n/*.ts`, `src/i18n/dictionnaires/{commun,demo}.*`, `src/config/**`, `src/app/**` existant et `[langue]/layout.tsx`, `src/composants/Demo/**`, `next.config.ts`, `e2e/outils/**`, `e2e/tests/{accueil,langues}.spec.ts`, `compose.apps.yml` |
+| `1-socle` | | complet | Tokens et graisses, langues et adresses, formats, registre de navigation, configuration du site, modèle de démonstration, `c-button` | `src/styles/**`, `public/fonts/**`, `src/proxy.ts`, `src/i18n/*.ts`, `src/i18n/dictionnaires/{commun,demo}.*`, `src/config/**`, `src/app/**` existant et `[langue]/layout.tsx`, `src/composants/Demo/**`, `next.config.ts`, `e2e/outils/**`, `e2e/tests/{accueil,langues}.spec.ts`, `compose.apps.yml`, `Makefile`, `make/standard.mk` (cible `e2e`) |
 | `2-habillage` | 1 | web | `c-site-header`, menu mobile, `c-site-footer`, lien d'évitement, `c-lang-switch`, `c-breadcrumb`, `c-lang-notice`, page 404, page d'erreur | `src/app/[langue]/(site)/{layout,not-found,error}.tsx`, `src/app/[langue]/(site)/[...reste]/**`, `src/i18n/dictionnaires/{habillage,erreurs}.*`, `e2e/tests/{habillage,erreurs}.spec.ts` |
 | `3-cartes` | 1 | web | `c-status`, `c-label`, `c-card`, `c-match-row`, `c-podium` | `src/i18n/dictionnaires/cartes.*` |
 | `4-listes` | 1 | web | `c-filter-chips`, `c-table`, `c-pagination`, `c-skeleton`, `c-empty-state`, `c-error-state` | `src/i18n/dictionnaires/listes.*` |
@@ -376,7 +376,7 @@ Chemins relatifs à `apps/web/` sauf mention. Tout lot possède aussi, pour chac
 | `8-qr` | 1 | web | Générateur SVG et PNG, `c-qr`, sigle en tracé, favicon | `package.json`, `package-lock.json`, `e2e/package.json`, `e2e/package-lock.json`, `src/qr/**`, `src/app/icon.*`, `src/i18n/dictionnaires/qr.*` |
 | `9-partage` | 6, 7, 8 | complet | `c-share-panel`, téléchargements `/qr/….svg` et `.png`, page QR plein écran | `src/app/qr/**`, `src/app/[langue]/(nu)/**`, `src/i18n/dictionnaires/partage.*`, `e2e/tests/{partage,qr}.spec.ts` |
 | `10-planche` | 3, 4, 8 | web | `/demo/composants/planche`, comparée à la capture | `src/app/[langue]/(demo)/demo/composants/planche/**`, `src/i18n/dictionnaires/planche.*`, `e2e/tests/demo/planche.spec.ts` |
-| `11-poids` | 2, 5, 9 | complet | `make poids`, plafonds, passage en CI | `poids/**`, `src/app/[langue]/(demo)/demo/mesure/**`, `make/standard.mk`, `.github/workflows/ci.yml`, `CLAUDE.md`, `.claude/devteam.projet.md`, `scripts/poids*`, `scripts/tests/poids*` |
+| `11-poids` | 2, 5, 9 | complet | `make poids`, plafonds, passage en CI | `poids/**`, `src/app/[langue]/(demo)/demo/mesure/**`, `e2e/tests/demo/mesure.spec.ts`, `make/standard.mk`, `.github/workflows/ci.yml`, `CLAUDE.md`, `.claude/devteam.projet.md`, `scripts/poids*`, `scripts/tests/poids*` |
 
 Les lots en profil `web` lancent leurs propres tests navigateur (`make e2e ARGS="tests/…"`). La suite entière, API
 comprise, tourne dans la CI de chaque PR.
@@ -435,6 +435,9 @@ export function Button(p: { variante?: 'principal' | 'secondaire' | 'tertiaire';
   composant client passe par `decomposer`, qui donne le même résultat pour les deux.
 - **Démonstrations** : la liste lit les dossiers de `demo/composants/` ; aucune liste à modifier. La porte de production
   est au même endroit pour toutes les pages `/demo/…`.
+- **`<main>`** : posé par chaque page (ou par `PageDemo`), jamais par une mise en page.
+- **`Button` avec `href`** : un `<a>` simple, jamais `next/link` ; il transmet les attributs natifs (`onClick`, `download`,
+  `disabled`, `aria-*`).
 - **Composant `c-x-y`** : dossier `XY/`, fichiers `XY.tsx`, `XY.test.tsx` et `x-y.scss`.
 - **Compose** : `web` reçoit `FBSE_ENV: local` et `SITE_URL: http://localhost:${AGENT_PORT:-3400}` ; `api` et `worker`
   reçoivent `SITE_URL`.
@@ -444,11 +447,13 @@ export function Button(p: { variante?: 'principal' | 'secondaire' | 'tertiaire';
 
 ```ts
 // 6-interactions : composants/Dialog/Dialog.tsx, composant client, <dialog> natif
-export function Dialog(p: { ouvert: boolean; onFermer: () => void; titre: string; sousTitre?: string;
+export function Dialog(p: { ouvert: boolean; onFermer: () => void; titre: string; sousTitre?: ReactNode;
   libelleFermer: string; children: ReactNode }): ReactNode;
 
 // 7-liens : api/liens.ts, côté serveur
-export type LienCourt = { prefixe: string; code: string; adresse_courte: string; page: string; titre: string; surtitre: string };
+// adresse_courte : complète, http(s):// compris ; langue : celle réellement servie
+export type LienCourt = { prefixe: string; code: string; adresse_courte: string; page: string; titre: string; surtitre: string;
+  langue: Langue };
 export type LectureLien = { etat: 'ok'; lien: LienCourt } | { etat: 'introuvable' | 'supprime' | 'indisponible' };
 export function lireLien(prefixe: string, code: string, langue: Langue): Promise<LectureLien>;
 
@@ -484,7 +489,10 @@ export function SharePanel(p: { lien: LienCourt; langue: Langue }): ReactNode;
 | 6 | 9 | `Dialog` | Signature fixée |
 | 7 | 9 | `lireLien`, `LienCourt`, `/d/otk3` | Signature fixée |
 | 8 | 9 | `qrSvg`, `qrPng`, `Qr` | Signature fixée |
-| 1 | 11 | `make/standard.mk`, `ci.yml` | Le socle n'y touche pas |
+| 1 | 11 | `make/standard.mk` | Jamais actifs ensemble : le socle est fusionné bien avant. `ci.yml` : lot 11 seul |
+| 2 | 7 | FR / EN sur un lien supprimé | L'adresse du navigateur diffère de celle rendue : traité et testé dans `c-lang-switch` |
+| 5 | 11 | `FormulaireDemo({ langue, textes })` | Signature fixée par le plan 5 |
+| 3, 4 | 10 | Signatures des composants | Fixées par les plans 3 et 4 ; le plan 10 est aligné |
 
 ### Arbitrages
 
@@ -493,6 +501,20 @@ export function SharePanel(p: { lien: LienCourt; langue: Langue }): ReactNode;
 - La page mesurée par `make poids` est une page à part, `/demo/mesure`, qui réunit formulaire et panneau Partager.
 - La liste fermée des pages ayant un QR sans code (`/qr/contact`) est livrée avec sa première page, en 2b : ici elle
   serait vide et sans test possible.
+
+Relecture croisée des onze plans, 23 décembre 2026 :
+
+- **Noms de joueurs et de teams** : en Rajdhani, mais sans capitales forcées, car la casse d'un pseudo en fait partie. Les
+  titres de tournoi, de section et les boutons restent en capitales.
+- **Rajdhani 600** reste permis (onglets) ; seul Geist 600 disparaît.
+- **Tri de la planche** : les lignes sont vraiment triées, la capture ne l'est pas.
+- **Zone tactile** : 44 px partout où la planche dessine 40 px (pagination, états vide et d'erreur).
+- **404 sans habillage** pour `/demo/…` en production : personne n'y mène, seul le statut compte.
+- **QR plein écran d'un code inconnu ou supprimé** : renvoi vers le lien court, qui donne le bon statut, en français (§ 7).
+- **API arrêtée** : un lien court répond 502 sans habillage, car le statut dépend de l'API. La page de secours est à prévoir
+  dans la spec 8, avec la mise en production.
+- **Entrée `i`** des textes de partage : posée dès le lot 9, car les captures la montrent ; la spec 5b la reprend.
+- **Page provisoire** : reste en français sous `/en` jusqu'à la spec 2a, qui la remplace.
 
 **Laissé au constructeur** : bibliothèques de QR et de conversion PNG, découpage interne des composants, technique du menu
 sans JavaScript, propriétés non fixées ci-dessus, outil de mesure du poids.

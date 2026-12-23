@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Button } from '@/composants/Button/Button';
 import { Card } from '@/composants/Card/Card';
 import { PageDemo } from '@/composants/Demo/Demo';
@@ -13,18 +13,23 @@ import { MatchRow } from '@/composants/MatchRow/MatchRow';
 import { lirePage } from '@/composants/Pagination/pages';
 import { Pagination } from '@/composants/Pagination/Pagination';
 import { type Place, Podium } from '@/composants/Podium/Podium';
+import { Qr } from '@/composants/Qr/Qr';
 import { Skeleton } from '@/composants/Skeleton/Skeleton';
 import { STATUTS, Status } from '@/composants/Status/Status';
 import { type Colonne, Table } from '@/composants/Table/Table';
 import { lireTri, type Tri } from '@/composants/Table/tri';
+import { adresseSite } from '@/config/site';
 import { choisir } from '@/i18n/dictionnaire';
 import listesEn from '@/i18n/dictionnaires/listes.en';
 import listesFr from '@/i18n/dictionnaires/listes.fr';
 import plancheEn from '@/i18n/dictionnaires/planche.en';
 import plancheFr from '@/i18n/dictionnaires/planche.fr';
+import qrEn from '@/i18n/dictionnaires/qr.en';
+import qrFr from '@/i18n/dictionnaires/qr.fr';
 import { formaterNombre } from '@/i18n/formats';
 import { estLangue, type Langue, localiser } from '@/i18n/langues';
 import { metadonnees } from '@/i18n/metadonnees';
+import { qrSvg } from '@/qr/generer';
 import './planche.scss';
 
 type Proprietes = { params: Promise<{ langue: string }>; searchParams: Promise<Parametres> };
@@ -304,6 +309,51 @@ function Etats({ langue, textes, parametres }: { langue: Langue; textes: Textes[
   );
 }
 
+/** La zone de silence du QR dessiné, en part de son côté : 4 modules de la largeur de son `viewBox`. */
+function silence(adresse: string): string {
+  const cote = Number(/viewBox="\S+ \S+ (\d+)/.exec(qrSvg(adresse))![1]);
+  return `${400 / cote}%`;
+}
+
+function ReglesQr({ langue, textes }: { langue: Langue; textes: Textes['qr'] }) {
+  // Préfixe réservé aux démonstrations
+  const adresse = `${adresseSite()}/d/otk3`;
+  const lien = adresse.replace(/^https?:\/\//, '');
+  const { nom } = choisir(langue, { fr: qrFr, en: qrEn });
+
+  return (
+    <>
+      <div className="p-planche__qr">
+        <div className="p-planche__panneau">
+          <div className="p-planche__code" style={{ '--p-planche-silence': silence(adresse) } as CSSProperties}>
+            <Qr adresse={adresse} taille={240} nom={nom.replace('{adresse}', lien)} />
+            <span className="p-planche__contour" aria-hidden="true" />
+            <span className="p-planche__contour p-planche__contour--silence" aria-hidden="true" />
+          </div>
+          <p className="p-planche__lien">{lien}</p>
+          <p className="p-planche__pointilles">{textes.pointilles}</p>
+        </div>
+        <ul role="list" className="p-planche__regles">
+          {textes.regles.map((regle) => (
+            <li key={regle.titre} className="p-planche__regle">
+              <strong>{regle.titre}</strong>
+              {regle.texte}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <ul role="list" className="p-planche__tailles">
+        {textes.tailles.map(({ taille, usage }) => (
+          <li key={taille} className="p-planche__taille">
+            <span className="p-planche__chiffre">{taille}</span>
+            <span>{usage}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 /** Les sections 05 à 09 de la planche « Design System », avec les vrais composants et des données fictives. */
 export default async function Planche({ params, searchParams }: Proprietes) {
   const { langue } = await params;
@@ -328,6 +378,9 @@ export default async function Planche({ params, searchParams }: Proprietes) {
         </Section>
         <Section id="etats" titre={textes.etats.titre}>
           <Etats langue={langue} textes={textes.etats} parametres={parametres} />
+        </Section>
+        <Section id="qr" titre={textes.qr.titre}>
+          <ReglesQr langue={langue} textes={textes.qr} />
         </Section>
       </div>
     </PageDemo>

@@ -65,3 +65,12 @@ test('aucune animation avec mouvement réduit', async ({ page }) => {
 
   expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)).toBe(0);
 });
+
+test('le QR mesure 240 px et reste entier', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const qr = page.getByRole('img', { name: /^QR code vers / });
+  const boite = await qr.boundingBox();
+
+  expect(boite?.width).toBe(240);
+  expect(boite?.height).toBe(240);
+});

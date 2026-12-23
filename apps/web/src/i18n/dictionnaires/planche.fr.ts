@@ -54,6 +54,26 @@ const planche = {
       explication: 'La connexion semble lente ou interrompue. Vos filtres sont conservés.',
     },
   },
+  qr: {
+    titre: '09 · Règles de dessin du QR code',
+    pointilles: 'Pointillés : zone de silence de 4 modules, comprise dans le cadre',
+    regles: [
+      { titre: 'Monochrome', texte: '#141414 sur blanc pur. Jamais coloré, inversé, ni posé sur photo, dégradé ou fond teinté.' },
+      { titre: 'Zone de silence', texte: '4 modules tout autour, comprise dans le cadre blanc.' },
+      { titre: 'Monogramme au centre', texte: 'Sur pastille blanche, ≤ 20 % de la surface, correction d’erreur niveau H.' },
+      { titre: 'Toujours doublé du lien', texte: 'Le lien court en clair accompagne chaque QR : il le double, il ne le remplace pas.' },
+      { titre: 'Liens courts', texte: 'fbse.bj/t/…, /j/…, /i/… : moins de modules, lecture fiable en lumière faible.' },
+      { titre: 'Cadre', texte: 'Coins légèrement arrondis, aucune ombre, aucun contour coloré.' },
+      { titre: 'Mode sombre', texte: 'Le QR reste noir sur blanc dans un cadre blanc.' },
+      { titre: 'Jamais sur', texte: 'Annuaires filtrés, résultats de recherche, pages légales, 404.' },
+    ],
+    tailles: [
+      { taille: '240 px', usage: 'Panneau Partager · desktop' },
+      { taille: '200 px', usage: 'Feuille Partager · mobile' },
+      { taille: '60 % h', usage: 'QR plein écran · projection' },
+      { taille: '≥ 120 px · 2 cm', usage: 'Minimum écran · impression' },
+    ],
+  },
 };
 
 export default planche;

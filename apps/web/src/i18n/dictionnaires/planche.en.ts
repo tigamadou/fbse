@@ -54,6 +54,26 @@ const planche: Traduction<typeof fr> = {
       explication: 'The connection seems slow or interrupted. Your filters are kept.',
     },
   },
+  qr: {
+    titre: '09 · QR code drawing rules',
+    pointilles: 'Dotted lines: 4-module quiet zone, included in the frame',
+    regles: [
+      { titre: 'Monochrome', texte: '#141414 on pure white. Never coloured, inverted, or placed on a photo, gradient or tint.' },
+      { titre: 'Quiet zone', texte: '4 modules all around, included in the white frame.' },
+      { titre: 'Monogram in the centre', texte: 'On a white patch, ≤ 20% of the surface, error correction level H.' },
+      { titre: 'Always with the link', texte: 'The short link is printed with every QR code: it backs it up, never replaces it.' },
+      { titre: 'Short links', texte: 'fbse.bj/t/…, /j/…, /i/…: fewer modules, reliable reading in low light.' },
+      { titre: 'Frame', texte: 'Slightly rounded corners, no shadow, no coloured outline.' },
+      { titre: 'Dark mode', texte: 'The QR code stays black on white in a white frame.' },
+      { titre: 'Never on', texte: 'Filtered directories, search results, legal pages, 404.' },
+    ],
+    tailles: [
+      { taille: '240 px', usage: 'Share panel · desktop' },
+      { taille: '200 px', usage: 'Share sheet · mobile' },
+      { taille: '60% h', usage: 'Full-screen QR · projection' },
+      { taille: '≥ 120 px · 2 cm', usage: 'Screen minimum · print' },
+    ],
+  },
 };
 
 export default planche;

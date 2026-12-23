@@ -127,3 +127,21 @@ describe('08 · états', () => {
     expect(html).toMatch(/href="\/demo\/composants\/planche" class="c-button[^"]*">Réessayer</);
   });
 });
+
+describe('09 · règles du QR', () => {
+  test('le QR porte l’adresse de démonstration du site', async () => {
+    const html = await rendre();
+
+    expect(html).toContain('role="img" aria-label="QR code vers fbse.bj/d/otk3"');
+    expect(html).toContain('>fbse.bj/d/otk3</p>');
+    expect(compter(html, /class="p-planche__regle"/g)).toBe(8);
+    expect(compter(html, /class="p-planche__taille"/g)).toBe(4);
+  });
+
+  test('les contours suivent la zone de silence du QR dessiné', async () => {
+    const html = await rendre();
+    const cote = Number(/viewBox="-4 -4 (\d+)/.exec(html)![1]);
+
+    expect(html).toContain(`--p-planche-silence:${400 / cote}%`);
+  });
+});

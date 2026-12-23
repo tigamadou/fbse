@@ -1,0 +1,8 @@
+@use 'abstracts' as *;
+
+.p-demo-champ {
+  display: flex;
+  flex-direction: column;
+  gap: sp(5);
+  max-width: 68ch;
+}

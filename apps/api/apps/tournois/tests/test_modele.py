@@ -77,6 +77,27 @@ def test_la_base_refuse_deux_jeux_au_meme_rang() -> None:
         TournoiJeu.objects.create(tournoi=tournoi, jeu=creer_jeu(), ordre=tournoi.liaisons.get().ordre)
 
 
+def test_la_base_refuse_deux_tournois_de_meme_slug() -> None:
+    creer_tournoi(slug="coupe")
+
+    with pytest.raises(IntegrityError, match=r"tournois_tournoi_slug.*\n.*\(slug\)=\(coupe\)"):
+        creer_tournoi(slug="coupe")
+
+
+@pytest.mark.parametrize("prechargement", [(), ("liaisons__jeu",)], ids=["sans", "avec"])
+def test_les_jeux_se_lisent_par_rang_et_non_par_creation(prechargement: tuple[str, ...]) -> None:
+    a, b = creer_jeu(), creer_jeu()
+    identifiant = creer_tournoi().pk
+    TournoiJeu.objects.all().delete()
+    TournoiJeu.objects.create(tournoi_id=identifiant, jeu=b, ordre=2)
+    TournoiJeu.objects.create(tournoi_id=identifiant, jeu=a, ordre=1)
+
+    tournoi = Tournoi.objects.prefetch_related(*prechargement).get(pk=identifiant)
+
+    assert [liaison.jeu for liaison in tournoi.liaisons.all()] == [a, b]
+    assert tournoi.premier_jeu == a
+
+
 def test_la_base_refuse_une_fin_avant_le_debut() -> None:
     with pytest.raises(IntegrityError, match="tournois_dates_ordonnees"):
         creer_tournoi(debut=date(2027, 1, 2), fin=date(2027, 1, 1))

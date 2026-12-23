@@ -129,6 +129,35 @@ test("un contenu plus haut que l'écran défile dans le cadre", async ({ page },
   expect(await defilement(page)).toBe(avant);
 });
 
+test('au clavier, un contenu long défile sans faire défiler la page', async ({ page }) => {
+  await page.goto(ADRESSE);
+  await ouvrir(page, LONG);
+  const avant = await defilement(page);
+  const contenu = dialogue(page).locator('.c-dialog__contenu');
+  const position = () => contenu.evaluate((e) => e.scrollTop);
+  await expect(fermer(page)).toBeFocused();
+
+  await page.keyboard.press('Tab');
+  await expect(contenu).toBeFocused();
+  expect(await position()).toBe(0);
+
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(position).toBeGreaterThan(0);
+  const apresFleche = await position();
+  await page.keyboard.press('PageDown');
+  await expect.poll(position).toBeGreaterThan(apresFleche);
+  expect(await defilement(page)).toBe(avant);
+});
+
+test('le bouton Fermer offre au moins 44 px sur 44 au doigt', async ({ page }) => {
+  await page.goto(ADRESSE);
+  await ouvrir(page);
+  const boite = (await fermer(page).boundingBox())!;
+
+  expect(boite.width).toBeGreaterThanOrEqual(44);
+  expect(boite.height).toBeGreaterThanOrEqual(44);
+});
+
 test('un titre long passe à la ligne sans déborder', async ({ page }, info) => {
   await page.goto(ADRESSE);
   await ouvrir(page, TITRE_LONG);

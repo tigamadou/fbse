@@ -1,0 +1,155 @@
+import { expect, type Locator, type Page, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { prepareZXingModule, readBarcodes } from 'zxing-wasm/reader';
+import { verifierAccessibilite } from '../outils/accessibilite';
+
+// Par défaut, la bibliothèque télécharge son wasm d'un CDN
+const wasm = createRequire(import.meta.url).resolve('zxing-wasm/reader/zxing_reader.wasm');
+prepareZXingModule({ overrides: { wasmBinary: new Uint8Array(readFileSync(wasm)).buffer } });
+
+// Le badge de développement de Next, fixe en bas de fenêtre, peut recouvrir un QR photographié
+const SANS_BADGE = 'nextjs-portal { display: none }';
+
+async function lireOctets(png: Uint8Array): Promise<string> {
+  const [resultat] = await readBarcodes(png, { formats: ['QRCode'], tryHarder: true });
+  return resultat?.text ?? '';
+}
+
+const lireImage = async (cible: Locator) => lireOctets(await cible.screenshot({ style: SANS_BADGE }));
+
+/** Pixels qui dépassent de la fenêtre, en largeur ou en hauteur. */
+const depassement = (page: Page, total: 'scrollWidth' | 'scrollHeight', visible: 'clientWidth' | 'clientHeight') =>
+  page.evaluate(([t, v]) => document.documentElement[t] - document.documentElement[v], [total, visible] as const);
+
+test.describe('téléchargements', () => {
+  for (const [extension, type] of [
+    ['svg', 'image/svg+xml; charset=utf-8'],
+    ['png', 'image/png'],
+  ] as const) {
+    test(`le fichier ${extension} d’un lien publié`, async ({ request }) => {
+      const reponse = await request.get(`/qr/d/otk3.${extension}`, { maxRedirects: 0 });
+
+      expect(reponse.status()).toBe(200);
+      expect(reponse.headers()['content-type']).toBe(type);
+      expect(reponse.headers()['content-disposition']).toBe(`attachment; filename="fbse-d-otk3.${extension}"`);
+    });
+  }
+
+  test('inconnu, non publié, mal formé ou supprimé : aucun fichier', async ({ request }) => {
+    for (const [adresse, statut] of [
+      ['/qr/d/inconnu.svg', 404],
+      ['/qr/d/prive.svg', 404],
+      ['/qr/d/prive.png', 404],
+      ['/qr/d/otk3.gif', 404],
+      ['/qr/d/retire.svg', 410],
+      ['/qr/d/retire.png', 410],
+    ] as const) {
+      const reponse = await request.get(adresse, { maxRedirects: 0 });
+
+      expect(reponse.status(), adresse).toBe(statut);
+      expect(reponse.headers()['content-disposition'], adresse).toBeUndefined();
+      expect(await reponse.text(), adresse).not.toContain('<svg');
+    }
+  });
+});
+
+test.describe('plein écran', () => {
+  const PAGE = '/qr/d/otk3';
+  const NOM = 'Open National Tekken 8 — Étape 3';
+
+  test('affiche le contenu en FR et EN, sans erreur ni débordement', async ({ page }, info) => {
+    for (const [prefixe, langue, nom] of [
+      ['', 'fr', NOM],
+      ['/en', 'en', 'Open National Tekken 8 — Stage 3'],
+    ] as const) {
+      const reponse = await page.goto(`${prefixe}${PAGE}`);
+
+      expect(reponse?.status()).toBe(200);
+      await expect(page.locator('html')).toHaveAttribute('lang', langue);
+      await expect(page.getByRole('heading', { level: 1, name: nom })).toBeVisible();
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+      await verifierAccessibilite(page);
+      expect(await depassement(page, 'scrollWidth', 'clientWidth')).toBe(0);
+      await page.screenshot({
+        path: `resultats/captures/qr-plein-ecran-${langue}-${info.project.name}.png`,
+        fullPage: true,
+        style: SANS_BADGE,
+      });
+    }
+  });
+
+  test('taille du QR : 320 px en portrait, 60 % de la hauteur en paysage et sur grand écran', async ({ page }) => {
+    await page.goto(PAGE);
+    const vue = page.viewportSize()!;
+    const qr = page.locator('.c-qr');
+
+    if (vue.width < 1024) {
+      expect((await qr.boundingBox())!.width).toBeCloseTo(320, 0);
+    } else {
+      expect(Math.abs((await qr.boundingBox())!.height - 0.6 * vue.height)).toBeLessThanOrEqual(2);
+      expect(await depassement(page, 'scrollHeight', 'clientHeight')).toBe(0);
+    }
+
+    if (vue.width === 375) {
+      await page.setViewportSize({ width: 812, height: 375 });
+      await expect.poll(async () => Math.abs((await qr.boundingBox())!.height - 225)).toBeLessThanOrEqual(2);
+    }
+  });
+
+  test('le QR affiché se lit et son chemin ouvre la bonne page', async ({ page, request }) => {
+    await page.goto(PAGE);
+
+    const texte = await lireImage(page.locator('.c-qr'));
+    expect(texte).toMatch(/^https?:\/\/.+\/d\/otk3$/);
+
+    // Le port local n'est pas joignable depuis le conteneur : seul le chemin lu est suivi, sur le même site
+    const reponse = await request.get(new URL(texte).pathname, { maxRedirects: 0 });
+    expect(reponse.status()).toBe(302);
+    const cible = new URL(reponse.headers()['location']!, page.url()).pathname;
+    const fermer = page.getByRole('link', { name: 'Fermer' });
+    await expect(fermer).toHaveAttribute('href', cible);
+    await fermer.click();
+    await expect(page).toHaveURL(/\/demo\/composants$/);
+  });
+
+  test('les fichiers téléchargés se lisent', async ({ page, request }) => {
+    await page.goto(PAGE);
+    const affiche = await lireImage(page.locator('.c-qr'));
+
+    const png = await request.get('/qr/d/otk3.png');
+    expect(await lireOctets(await png.body())).toBe(affiche);
+
+    const svg = await (await request.get('/qr/d/otk3.svg')).body();
+    await page.setContent(
+      `<img width="320" height="320" alt="" src="data:image/svg+xml;base64,${svg.toString('base64')}">`,
+    );
+    expect(await lireImage(page.locator('img'))).toBe(affiche);
+  });
+
+  test('inconnu et non publié finissent en 404, supprimé en 410', async ({ page }) => {
+    for (const code of ['inconnu', 'prive']) {
+      const reponse = await page.goto(`/qr/d/${code}`);
+
+      expect(reponse?.status()).toBe(404);
+      expect(new URL(page.url()).pathname).toBe(`/d/${code}`);
+      await expect(page.locator('body')).not.toContainText('Open National');
+    }
+
+    const reponse = await page.goto('/qr/d/retire');
+    expect(reponse?.status()).toBe(410);
+    await expect(page.getByRole('heading', { level: 1, name: "Ce contenu n'existe plus" })).toBeVisible();
+    await expect(page.locator('body')).not.toContainText('Open National');
+  });
+
+  test.describe('sans JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('le nom, le QR et le lien sont là', async ({ page }) => {
+      await page.goto(PAGE);
+
+      await expect(page.getByRole('heading', { level: 1, name: NOM })).toBeVisible();
+      expect(await lireImage(page.locator('.c-qr'))).toMatch(/\/d\/otk3$/);
+    });
+  });
+});

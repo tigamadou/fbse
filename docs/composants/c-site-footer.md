@@ -15,4 +15,5 @@ Composant serveur. Une colonne sans page disponible disparaît ; un réseau sans
 
 - **Mobile** : deux colonnes par ligne, sous la marque. **À partir de 1024 px** : tout sur une ligne.
 - **Liens** : 44 px de haut sous 1280 px, 24 px au-delà.
+- **Réseaux** : nom accessible « FB – Facebook » (le nom seul si le sigle lui est égal).
 - **Année** : celle de Porto-Novo au moment du rendu.

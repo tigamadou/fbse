@@ -12,6 +12,7 @@ Composant client. Deux liens FR et EN vers la page courante, paramètres compris
 | `libelle` | nom du groupe, lu par les lecteurs d'écran | obligatoire |
 | `sombre` | booléen : sur fond sombre | non |
 
+- **Noms accessibles** : « FR – Français » et « EN – English » : le nom commence par le texte visible (WCAG 2.5.3).
 - **États** : langue courante (`aria-current`), survol, focus clavier.
 - **Zone tactile** : 44 px pour chaque lien, au-delà du dessin de 32 px.
 - **Sans JavaScript** : de simples liens.

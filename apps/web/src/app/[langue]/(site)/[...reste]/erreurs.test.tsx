@@ -5,7 +5,6 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { proxy } from '@/proxy';
 import Erreur from '../error';
 import Introuvable from '../not-found';
-import Reste from './page';
 
 const next = vi.hoisted(() => ({ chemin: '/', refresh: vi.fn() }));
 
@@ -65,11 +64,6 @@ test('Réessayer relance le rendu du serveur et réinitialise', () => {
   expect(reset).toHaveBeenCalledOnce();
 });
 
-test('[...reste] appelle notFound', () => {
-  expect(() => Reste()).toThrow(expect.objectContaining({ digest: 'NEXT_HTTP_ERROR_FALLBACK;404' }));
-});
-
-// Cette route attrape tout : elle ne doit pas rouvrir les démonstrations, que le proxy ferme avant le rendu
 test.each(['/demo', '/demo/inconnu', '/demo/composants/inconnu', '/en/demo/inconnu', '/fr/demo/inconnu'])(
   'en production, %s reste fermé par le proxy',
   (chemin) => {

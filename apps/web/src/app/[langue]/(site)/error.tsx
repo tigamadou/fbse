@@ -23,6 +23,7 @@ export default function Erreur({ reset }: { error: Error & { digest?: string }; 
 
   return (
     <main className="l-section">
+      <title>{`${t.titre} — FBSE`}</title>
       <div className="l-container">
         <h1 className="p-erreur__titre">{t.titre}</h1>
         <p className="p-erreur__message">{t.message}</p>

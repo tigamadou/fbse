@@ -7,7 +7,7 @@ for (const { adresse, langue, titre, accueil, cible } of [
   { adresse: '/a/b/c', langue: 'fr', titre: 'Page introuvable', accueil: 'Retour à l’accueil', cible: '/' },
   // Lien court inconnu : l'API répond 404 et le proxy passe la requête au site
   { adresse: '/d/zzzz', langue: 'fr', titre: 'Page introuvable', accueil: 'Retour à l’accueil', cible: '/' },
-  { adresse: '/tournois', langue: 'fr', titre: 'Page introuvable', accueil: 'Retour à l’accueil', cible: '/' },
+  { adresse: '/adresse-sans-page', langue: 'fr', titre: 'Page introuvable', accueil: 'Retour à l’accueil', cible: '/' },
 ]) {
   test(`404 sur ${adresse}, habillée`, async ({ page, request }, info) => {
     const reponse = await page.goto(adresse);

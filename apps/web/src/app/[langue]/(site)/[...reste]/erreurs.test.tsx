@@ -51,6 +51,7 @@ test.each([
 
   expect(rendu.getByRole('heading', { level: 1 }).textContent).toBe(titre);
   expect(rendu.getByRole('button', { name: bouton })).toBeTruthy();
+  expect(document.title).toBe(`${titre} — FBSE`);
   expect(document.body.innerHTML).not.toContain('SECRET-123');
 });
 

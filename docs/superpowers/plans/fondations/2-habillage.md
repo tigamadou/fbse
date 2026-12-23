@@ -40,7 +40,7 @@ Statut : 🟡 en cours · Prochaine tâche : 7
 - [ ] **Tâche 8** `c-breadcrumb` et `c-lang-notice`
 - [ ] **Tâche 9** Vérification du lot
 
-> Reprise : (vide)
+> Reprise : tâche 7 codée et commitée, non cochée. Seul le test « sans JavaScript, le texte de la 404 est visible » (e2e/tests/erreurs.spec.ts) échoue : la correction touche le socle (voir l’issue 5). Tâches suivantes indépendantes.
 
 Statuts : ⬜ à faire · 🟡 en cours · ✅ terminé. Cocher une case **seulement après tests verts**. Interruption en cours de
 tâche : cocher ce qui est fini et noter ici `> Reprise :` l'étape en cours, les fichiers touchés et la prochaine étape.

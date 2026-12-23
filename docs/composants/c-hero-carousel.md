@@ -24,8 +24,11 @@ passe `articles={[]}`.
   caché ; le bouton pause tient jusqu'à la relance.
 - **Clavier** : liens de l'article affiché, un bouton par article (`aria-current`), pause, puis flèches à partir de
   1024 px. Les articles non affichés sont `inert`. Seul un changement voulu par le visiteur est annoncé.
-- **Doigt** : balayage horizontal d'au moins 50 px ; le défilement vertical de la page reste libre.
+- **Doigt** : balayage horizontal d’au moins 50 px (au moins deux articles) ; le défilement vertical et le zoom à deux
+  doigts restent libres.
 - **Langue** : un article non traduit porte `lang` sur son titre et son chapô.
 - **Sans JavaScript** : le premier article et ses liens ; aucun bouton.
 - **Mouvement réduit** : ni défilement, ni animation, ni bouton pause ; les commandes changent toujours l'image.
 - **Textes longs** : titre et chapô coupés à trois lignes.
+- **Très étroit** (320 px) : le compteur est masqué, les zones tactiles restent à 44 px. Le trait de l’article courant
+  reste marqué quand la barre est vide.

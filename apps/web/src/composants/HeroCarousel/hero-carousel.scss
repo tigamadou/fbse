@@ -1,5 +1,8 @@
 @use 'abstracts' as *;
 
+// Largeur de rangée pour cinq segments, le compteur (48 px réservés), la pause et deux écarts
+$largeur-commandes: 5 * $tap-target + sp(12) + $control-lg + 2 * sp(2);
+
 .c-hero-carousel {
   // Les diapositives sont empilées dans la même case : la hauteur ne change pas d'un article à l'autre
   position: relative;
@@ -11,8 +14,11 @@
   background: $color-dark-2;
   color: $color-on-dark;
 
-  // Le doigt fait défiler la page de haut en bas ; de côté, il change d'image
-  touch-action: pan-y;
+  // Avec un balayage (les commandes sont là) : de côté, le doigt change d'image ; le défilement de haut en bas et le
+  // zoom à deux doigts restent au navigateur
+  &:has(&__commandes) {
+    touch-action: pan-y pinch-zoom;
+  }
 
   @include mq(xl) {
     min-height: $hero-height;
@@ -180,6 +186,7 @@
     display: flex;
     align-items: center;
     gap: sp(2);
+    container-type: inline-size;
 
     @include mq(lg) {
       bottom: sp(8);
@@ -222,6 +229,11 @@
       color: $color-on-dark;
     }
 
+    // Le trait désigne l'article courant même quand la barre est vide (défilement suspendu)
+    &[aria-current='true']::before {
+      background: $color-on-dark-border;
+    }
+
     @include mq(lg) {
       display: flex;
       flex: 1 1 0;
@@ -236,6 +248,10 @@
 
       &::before {
         content: none;
+      }
+
+      &[aria-current='true'] {
+        border-top-color: $color-on-dark-border;
       }
     }
   }
@@ -291,6 +307,13 @@
 
     @include mq(lg) {
       align-self: center;
+    }
+  }
+
+  // Trop étroit (320 px) : le compteur, décoratif, cède la place aux zones de 44 px
+  @container (max-width: #{$largeur-commandes - 1px}) {
+    &__compteur {
+      display: none;
     }
   }
 

@@ -158,6 +158,65 @@ test('zones tactiles de 44 px', async ({ page }) => {
   expect(await zonesTropPetites(cibles)).toEqual([]);
 });
 
+test('le balayage laisse le zoom à deux doigts, et sans balayage rien n’est réservé', async ({ page }) => {
+  await ouvrir(page);
+  await expect(carrousel(page)).toHaveCSS('touch-action', 'pan-y pinch-zoom');
+
+  for (const cas of ['un', 'aucun']) {
+    await page.goto(`${ADRESSE}?cas=${cas}`);
+    await expect(carrousel(page)).toHaveCSS('touch-action', 'auto');
+  }
+});
+
+/** Couleur du trait de chaque segment (sous 1024 px) ou onglet. */
+const traits = (page: Page) =>
+  carrousel(page)
+    .locator('.c-hero-carousel__onglet')
+    .evaluateAll(
+      (onglets, bureau) =>
+        onglets.map((o) =>
+          bureau ? getComputedStyle(o).borderTopColor : getComputedStyle(o, '::before').backgroundColor,
+        ),
+      large(page),
+    );
+
+test('en pause, le trait désigne encore l’article courant', async ({ page }) => {
+  await ouvrir(page);
+  await bouton(page, 'Mettre en pause').click();
+
+  await onglet(page, 3).click();
+  await expect(titre(page)).toHaveText(TROISIEME);
+
+  // La barre, remontée et arrêtée, est vide : le trait seul désigne le segment
+  const couleurs = await traits(page);
+  const autres = couleurs.filter((_, rang) => rang !== 2);
+  expect(new Set(autres).size).toBe(1);
+  expect(couleurs[2]).not.toBe(autres[0]);
+});
+
+test('les commandes tiennent à 320 px, et le compteur reste à 375 px', async ({ page }, info) => {
+  test.skip(info.project.name !== '375', 'largeurs de téléphone');
+  await ouvrir(page);
+  const compteur = carrousel(page).locator('.c-hero-carousel__compteur');
+  await expect(compteur).toBeVisible();
+
+  await page.setViewportSize({ width: 320, height: 640 });
+
+  const cibles = await carrousel(page).locator('.c-hero-carousel__commandes button:visible').all();
+  expect(cibles).toHaveLength(6);
+  // De gauche à droite : chaque élément visible finit avant le suivant, et la rangée reste dans les marges
+  const boites = await Promise.all(
+    [...cibles, ...((await compteur.isVisible()) ? [compteur] : [])].map(async (c) => (await c.boundingBox())!),
+  );
+  boites.sort((a, b) => a.x - b.x);
+  boites.slice(1).forEach((boite, rang) => {
+    expect(boite.x).toBeGreaterThanOrEqual(boites[rang]!.x + boites[rang]!.width - 0.5);
+  });
+  expect(boites[0]!.x).toBeGreaterThanOrEqual(20);
+  expect(boites.at(-1)!.x + boites.at(-1)!.width).toBeLessThanOrEqual(300);
+  expect(await zonesTropPetites(cibles)).toEqual([]);
+});
+
 /** Hauteur en lignes et débordement de côté d'un texte. */
 const mesurer = (texte: Locator) =>
   texte.evaluate((e) => {

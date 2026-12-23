@@ -67,3 +67,9 @@ test('sans score, dit « contre »', () => {
 test('sans heure ni direct, garde la colonne vide', () => {
   expect(rendre(<MatchRow langue="fr" camps={camps} />)).toContain('<span class="c-match-row__heure"></span>');
 });
+
+test('la grille est dans la ligne, qui sert de conteneur pour s’adapter à sa largeur', () => {
+  expect(rendre(<MatchRow langue="fr" camps={camps} />)).toMatch(
+    /^<div class="c-match-row"><div class="c-match-row__grille">.*<\/div><\/div>$/,
+  );
+});

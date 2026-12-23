@@ -105,6 +105,33 @@ test('zones tactiles d’au moins 44 px', async ({ page }) => {
   }
 });
 
+test('à 375 px, l’adresse d’un code de 16 caractères se lit sans faire défiler le champ', async ({ page }, info) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(DEMO);
+  const panneau = await ouvrir(page, 'long');
+  const champ = panneau.getByRole('textbox', { name: 'Lien à partager' });
+
+  await expect(champ).toHaveValue(/\/d\/abcdefghij-12345$/);
+  expect(await debordement(champ)).toBe(0);
+  expect(await debordement(panneau)).toBe(0);
+  expect(await debordement(panneau.locator('.c-dialog__contenu'))).toBe(0);
+  await page.screenshot({
+    path: `resultats/captures/partage-long-375-${info.project.name}.png`,
+    style: 'nextjs-portal { display: none }',
+  });
+});
+
+test('à 375 px, « Copier » reste à côté d’une adresse courte', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(DEMO);
+  const panneau = await ouvrir(page);
+
+  const champ = (await panneau.getByRole('textbox', { name: 'Lien à partager' }).boundingBox())!;
+  const copier = (await panneau.getByRole('button', { name: 'Copier' }).boundingBox())!;
+
+  expect(copier.y).toBeCloseTo(champ.y, 0);
+});
+
 test('sur un écran bas, le contenu défile jusqu’au plein écran', async ({ page }, info) => {
   await page.setViewportSize({ width: 375, height: 600 });
   await page.goto(DEMO);

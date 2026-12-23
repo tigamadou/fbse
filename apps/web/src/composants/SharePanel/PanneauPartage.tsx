@@ -1,6 +1,15 @@
 'use client';
 
-import { type MouseEvent, type ReactNode, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { Button } from '@/composants/Button/Button';
 import { Dialog } from '@/composants/Dialog/Dialog';
 import type { Canal } from './canaux';
@@ -145,6 +154,8 @@ export function PanneauPartage({
               aria-label={libelles.lien}
               defaultValue={affichage}
               readOnly
+              // Sa base de largeur : sans la place voulue, « Copier » passe dessous
+              style={{ '--c-share-panel-longueur': affichage.length } as CSSProperties}
             />
             <Button className="c-share-panel__copier" onClick={copier}>
               {copie ? libelles.copie : libelles.copier}

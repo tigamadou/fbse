@@ -34,12 +34,13 @@ Sur l'hôte : `docker`, `make`, `git`, `gh` seulement. Après un changement de d
 ## cibles
 
 Toutes lancées depuis le worktree : `make test-cible T=<chemins>`, `make coverage-diff BASE=<branche>`, `make lint`,
-`make typecheck`, `make generate`, `make check-generated`, `make migrations-check`, `make e2e-fixtures`, `make e2e`.
+`make typecheck`, `make generate`, `make check-generated`, `make migrations-check`, `make e2e-fixtures`, `make e2e`, `make poids`.
 
 - `test-cible` : chemins depuis la racine, `apps/api/…` ou `apps/web/…`, plusieurs permis ; `.` lance tout. Un chemin inconnu ou
   sans test échoue.
 - `test-cible` et `coverage-diff` emploient la même base de test : ne pas les lancer en même temps dans un même lot.
 - `e2e` : pile du lot lancée et `make e2e-fixtures` passé ; tests dans `apps/web/e2e/tests/` ; un seul fichier avec `ARGS="tests/<fichier>"`.
+- `poids` : compile le site pour la production dans un conteneur jetable et le mesure ; ne touche pas à la pile en cours.
 - `format` corrige la mise en forme avant `lint`.
 
 ## branches

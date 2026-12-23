@@ -45,6 +45,7 @@ jobs:
           - check-generated
           - migrations-check
           - scripts-test
+          - poids
     name: ${{ matrix.cible }}
     runs-on: ubuntu-latest
     timeout-minutes: 15

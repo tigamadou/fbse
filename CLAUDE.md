@@ -49,7 +49,10 @@ Sur la machine : seulement `docker`, `make`, `git`, `gh`. `make help` liste tout
 
 `make up` · `make test-cible T="apps/api/apps/courriel apps/web/src/api"` · `make coverage-diff BASE=develop` · `make lint` ·
 `make format` · `make typecheck` · `make generate` · `make check-generated` · `make migrations-check` ·
-`make e2e-fixtures` · `make e2e`
+`make e2e-fixtures` · `make e2e` · `make poids`
+
+Chaque page livrée ajoute son fichier dans `apps/web/poids/`. Un dépassement se corrige ; relever un plafond
+(`scripts/poids-plafonds.json`) demande l’accord du porteur.
 
 ## Tests
 

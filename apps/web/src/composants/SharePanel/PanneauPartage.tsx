@@ -157,7 +157,11 @@ export function PanneauPartage({
               // Sa base de largeur : sans la place voulue, « Copier » passe dessous
               style={{ '--c-share-panel-longueur': affichage.length } as CSSProperties}
             />
-            <Button className="c-share-panel__copier" onClick={copier}>
+            <Button
+              className="c-share-panel__copier"
+              data-autre={copie ? libelles.copier : libelles.copie}
+              onClick={copier}
+            >
               {copie ? libelles.copie : libelles.copier}
             </Button>
           </div>

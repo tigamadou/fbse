@@ -164,6 +164,36 @@ test('copie l’adresse complète et l’annonce pendant 2 secondes', async ({ p
   await expect(panneau.getByRole('button', { name: 'Copier' })).toBeVisible();
 });
 
+test('en anglais, « Copied » ne change ni la largeur ni la place du bouton', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await simulerPressePapiers(page, true);
+  await page.clock.install();
+  await page.goto(`/en${DEMO}`);
+  const panneau = await ouvrir(page);
+  const bouton = panneau.locator('.c-share-panel__copier');
+  const champ = panneau.getByRole('textbox', { name: 'Link to share' });
+
+  // La plus longue adresse à côté de laquelle le bouton tient encore : c’est là qu’il sautait
+  await champ.evaluate((saisie) => {
+    const copier = saisie.nextElementSibling as HTMLElement;
+    for (let longueur = 40; longueur > 0; longueur -= 1) {
+      saisie.style.setProperty('--c-share-panel-longueur', String(longueur));
+      if (copier.offsetTop === (saisie as HTMLElement).offsetTop) break;
+    }
+  });
+  const avant = (await bouton.boundingBox())!;
+  expect(avant.y).toBeCloseTo((await champ.boundingBox())!.y, 0);
+
+  await panneau.getByRole('button', { name: 'Copy', exact: true }).click();
+
+  await expect(panneau.getByRole('button', { name: 'Copied', exact: true })).toBeVisible();
+  await expect(panneau.getByRole('status')).toHaveText('Link copied');
+  expect(await bouton.boundingBox()).toEqual(avant);
+  await page.clock.runFor(2000);
+  await expect(panneau.getByRole('button', { name: 'Copy', exact: true })).toBeVisible();
+  expect(await bouton.boundingBox()).toEqual(avant);
+});
+
 for (const [nom, preparer] of [
   ['refusée', (page: Page) => simulerPressePapiers(page, false)],
   // Hors contexte sûr, « http://proxy » n'a pas de presse-papiers : aucun script

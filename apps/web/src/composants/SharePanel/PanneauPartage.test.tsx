@@ -245,3 +245,13 @@ test('le champ annonce la longueur de l’adresse affichée, pour que la mise en
 
   expect(champ().style.getPropertyValue('--c-share-panel-longueur')).toBe(String('fbse.bj/d/otk3'.length));
 });
+
+test('le bouton de copie réserve la largeur de son autre libellé', async () => {
+  pressePapiers(vi.fn().mockResolvedValue(undefined));
+  ouvrir();
+  expect(bouton('Copier').getAttribute('data-autre')).toBe('Copié');
+
+  await copier();
+
+  expect(bouton('Copié').getAttribute('data-autre')).toBe('Copier');
+});

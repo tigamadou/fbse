@@ -106,13 +106,6 @@ def test_aller_accepte_head(client: Client) -> None:
     assert client.head(f"{ADRESSE}/aller").status_code == 302
 
 
-def test_aller_refuse_un_post() -> None:
-    reponse = Client(enforce_csrf_checks=True).post(f"{ADRESSE}/aller")
-
-    assert reponse.status_code == 405
-    assert reponse.headers["Cache-Control"] == "no-store"
-
-
 @pytest.mark.parametrize("chemin", ["k/tkc/wa", "d/otk3/wa"])
 def test_la_troisieme_partie_repond_404(client: Client, chemin: str) -> None:
     reponse = client.get(f"/api/v1/liens/{chemin}/aller")
@@ -126,3 +119,11 @@ def test_d_en_production_404(client: Client, settings: Settings, suite: str) -> 
     settings.FBSE_ENV = "production"
 
     assert client.get(f"{ADRESSE}{suite}").status_code == 404
+
+
+@pytest.mark.parametrize("chemin", ["d/otk3/aller", "d/otk3/wa/aller"])
+def test_les_routes_du_proxy_refusent_un_post(chemin: str) -> None:
+    reponse = Client(enforce_csrf_checks=True).post(f"/api/v1/liens/{chemin}")
+
+    assert reponse.status_code == 405
+    assert reponse.headers["Cache-Control"] == "no-store"

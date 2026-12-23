@@ -59,6 +59,7 @@ def aller(request: HttpRequest, prefixe: str, code: str) -> HttpResponse:
 
 
 @csrf_exempt
+@require_safe
 def service_externe(request: HttpRequest, prefixe: str, code: str, service: str) -> HttpResponse:
     """Troisième partie d'un lien, réservée aux services externes (spec 3c)."""
     return HttpResponse(status=404)

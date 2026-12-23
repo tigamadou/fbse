@@ -35,6 +35,7 @@ test.describe('sans JavaScript', () => {
 test('le survol agrandit la couverture, avec lien seulement', async ({ page }) => {
   await page.goto(ADRESSE);
   const avecLien = cartes(page, 'liens').first();
+  await expect(avecLien.locator('.c-photo')).toHaveCSS('transform', 'none');
   await avecLien.hover();
   await expect(avecLien.locator('.c-photo')).not.toHaveCSS('transform', 'none');
 

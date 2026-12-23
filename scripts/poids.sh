@@ -127,13 +127,19 @@ docker run --rm --name "$base-mesure" --network "$base" --init --ipc host \
   -v "$PWD/scripts:/poids:ro" -v "$PWD/apps/web/poids:/pages:ro" "$image_e2e" \
   node /poids/poids-mesure.mjs http://proxy /pages > "$mesures"
 
-# Les deux jugements ont toujours lieu : une exécution montre tout ce qui ne va pas
+# Tous les jugements ont toujours lieu : une exécution montre tout ce qui ne va pas
 verdict=0
 docker run --rm -i -v "$PWD:/depot:ro" -w /depot fbse-outils \
   python3 scripts/poids-verdict.py "$plafonds" < "$mesures" || verdict=$?
+controler_production() { # [--api-arretee]
+  docker run --rm --network "container:$base" -v "$PWD:/depot:ro" -w /depot fbse-outils \
+    python3 scripts/poids-production.py http://127.0.0.1:3001 "$@"
+}
 production=0
-docker run --rm --network "container:$base" -v "$PWD:/depot:ro" -w /depot fbse-outils \
-  python3 scripts/poids-production.py http://127.0.0.1:3001 || production=$?
+controler_production || production=$?
+# En dernier : les 503 demandent une API arrêtée
+docker stop "$base-api" >/dev/null
+controler_production --api-arretee || production=$?
 
 [ "$verdict" -eq 0 ] || exit "$verdict"
 exit "$production"

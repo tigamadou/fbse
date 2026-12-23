@@ -130,6 +130,25 @@ def test_un_article_deja_visible_ne_se_reprogramme_pas(client: Client, deja_reti
         assert client.get(f"/api/v1/{adresse}").status_code == 410
 
 
+def test_retire_avant_sa_date_le_slug_suit_de_nouveau_le_titre(client: Client) -> None:
+    article = publier(brouillon(), le=timezone.now() + timedelta(days=3), code="sel-tk")
+    retirer(article)
+    ancien = article.slug
+    donnees = DonneesArticle(
+        categorie=article.categorie, titre_fr="Autre titre", chapo_fr="Chapô", corps_fr=[paragraphe("x")]
+    )
+
+    enregistrer_article(donnees, article)
+
+    article.refresh_from_db()
+    assert (ancien != "autre-titre", article.slug) == (True, "autre-titre")
+    # Jamais vu : ni son ancienne adresse, ni la nouvelle, ni ses liens courts ne le disent supprimé
+    adresses = [f"actualites/{slug}" for slug in (ancien, article.slug)]
+    adresses += [f"liens/a/{code}/aller" for code in codes(article)]
+    assert len(adresses) == 4
+    assert [client.get(f"/api/v1/{adresse}").status_code for adresse in adresses] == [404] * 4
+
+
 def test_un_article_programme_se_reprogramme() -> None:
     article = publier(brouillon(), le=timezone.now() + timedelta(days=2))
     le = timezone.now() + timedelta(days=5)

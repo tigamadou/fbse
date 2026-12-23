@@ -155,7 +155,7 @@
   display: grid;
   grid-template:
     'media meta' auto
-    'media titre' 1fr / $news-thumb minmax(0, 1fr);
+    'media titre' 1fr / #{$news-thumb} minmax(0, 1fr);
   gap: sp(1) sp(3);
   padding-block: sp(3);
   border-bottom: 1px solid $color-line;

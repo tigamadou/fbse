@@ -67,7 +67,7 @@
     display: grid;
     grid-template:
       'icone nom' auto
-      'icone texte' 1fr / sp(10) minmax(0, 1fr);
+      'icone texte' 1fr / #{sp(10)} minmax(0, 1fr);
     align-content: start;
     gap: sp(1) sp(3);
     min-width: 0;

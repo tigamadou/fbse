@@ -34,3 +34,13 @@ test('les boutons font au moins 44 px', async ({ page }) => {
   await expect(boutons.first()).toBeVisible();
   expect(await zonesTropPetites(await boutons.all())).toEqual([]);
 });
+
+test('l’icône d’un avantage est à gauche du titre en mobile, au-dessus dès 768 px', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const avantage = bloc(page).locator('.c-join-benefits__avantage').first();
+  const icone = (await avantage.locator('.c-join-benefits__icone').boundingBox())!;
+  const titre = (await avantage.locator('.c-join-benefits__nom').boundingBox())!;
+
+  if (page.viewportSize()!.width < 768) expect(icone.x + icone.width).toBeLessThanOrEqual(titre.x);
+  else expect(icone.y + icone.height).toBeLessThanOrEqual(titre.y);
+});

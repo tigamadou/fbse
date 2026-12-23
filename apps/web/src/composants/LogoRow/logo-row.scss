@@ -32,8 +32,9 @@
     position: relative;
     display: flex;
     flex: 1;
-    align-items: center;
-    justify-content: center;
+    // « safe » : un nom trop long pour la case se lit depuis son début
+    align-items: safe center;
+    justify-content: safe center;
     min-width: 0;
     height: $logo-tile-height-sm;
     padding: sp(2);

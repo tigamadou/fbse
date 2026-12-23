@@ -29,9 +29,9 @@ travail » ; elle fait autorité). Plan de la mission `accueil-actualites`, lot 
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Route, langue, carrousel et actualités · `feature/accueil-actualites-7-accueil-api`
+- [x] **Tâche 1** Route, langue, carrousel et actualités · `feature/accueil-actualites-7-accueil-api`
 - [ ] **Tâche 2** Sections des domaines
 - [ ] **Tâche 3** Requêtes bornées et données de démonstration
 - [ ] **Tâche 4** Contrat OpenAPI et types générés

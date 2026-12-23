@@ -12,6 +12,7 @@ from apps.images.tests.fabriques import (
     octets,
     octets_image,
     png_forge,
+    profil_rouge_bleu_echanges,
 )
 
 
@@ -162,6 +163,21 @@ def test_le_profil_de_couleur_est_converti_puis_retire(mode: str, couleur: tuple
     assert image.mode == mode
     assert "icc_profile" not in image.info
     assert proche(image.getpixel((0, 0)), couleur)
+
+
+@pytest.mark.parametrize(
+    ("mode", "couleur", "attendu"),
+    [("RGB", (255, 0, 0), (0, 0, 255)), ("RGBA", (255, 0, 0, 128), (0, 0, 255, 128))],
+)
+def test_un_profil_different_de_srgb_est_converti(
+    mode: str, couleur: tuple[int, ...], attendu: tuple[int, ...]
+) -> None:
+    contenu = octets(ImagePIL.new(mode, (64, 48), couleur), "PNG", icc_profile=profil_rouge_bleu_echanges())
+
+    image = preparer(contenu)
+
+    assert image.mode == mode
+    assert proche(image.getpixel((0, 0)), attendu)
 
 
 def test_un_profil_illisible_est_ignore() -> None:

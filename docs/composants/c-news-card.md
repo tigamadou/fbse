@@ -18,10 +18,11 @@ un `ArticleResume`, `href` est reçu déjà localisé.
 | Variante | Contenu | Forme |
 | --- | --- | --- |
 | `accueil` | catégorie posée sur la photo, titre | carte encadrée |
-| `liste` | catégorie encadrée, date, titre, chapô | sans cadre |
+| `liste` | catégorie encadrée, en texte courant, date, titre, chapô | sans cadre |
 | `ligne` | « catégorie · date », titre, chapô | sous 768 px : vignette carrée à gauche, sans chapô ; au-dessus : comme `liste` |
 | `liee` | « catégorie · date », titre | comme `liste`, sans chapô |
 
+- **Catégorie** en capitales sur la carte `accueil` seulement.
 - **Photo** en 16/10, décorative et différée ; sans image, un fond neutre.
 - **Un seul lien**, sur le titre, étendu à toute la carte : elle est cliquable sans JavaScript.
 - **États** : repos, survol (la photo s'agrandit, avec lien seulement, pas en mouvement réduit), focus clavier (anneau

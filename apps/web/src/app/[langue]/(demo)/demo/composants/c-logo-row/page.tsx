@@ -41,18 +41,22 @@ export default async function DemoLogos({ params }: Proprietes) {
         <LogoRow logos={associations(6)} />
       </Exemple>
       <Exemple titre={textes.partenaires}>
-        <LogoRow logos={partenaires.map((logo) => ({ ...logo, href: '#partenaire' }))} />
+        <div data-cas="partenaires">
+          <LogoRow logos={partenaires.map((logo) => ({ ...logo, href: '#partenaire' }))} />
+        </div>
       </Exemple>
       <Exemple titre={textes.sansLien}>
         <LogoRow logos={partenaires} />
       </Exemple>
       <Exemple titre={textes.long}>
-        <LogoRow
-          logos={[
-            { nom: textes.nomLong, repli: textes.nomLong, image: null, href: '#long' },
-            { nom: MOT_LONG, repli: MOT_LONG, image: null },
-          ]}
-        />
+        <div data-cas="long">
+          <LogoRow
+            logos={[
+              { nom: textes.nomLong, repli: textes.nomLong, image: null, href: '#long' },
+              { nom: MOT_LONG, repli: MOT_LONG, image: null },
+            ]}
+          />
+        </div>
       </Exemple>
       <Exemple titre={textes.douze}>
         <div data-cas="douze">

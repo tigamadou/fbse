@@ -84,10 +84,7 @@
 
   &__categorie {
     color: $color-ink;
-    font-family: $font-display;
-    font-weight: $weight-bold;
-    letter-spacing: $tracking-status;
-    text-transform: uppercase;
+    font-weight: $weight-medium;
   }
 
   &__chapo {
@@ -119,13 +116,13 @@
 
 .c-news-card--accueil {
   gap: 0;
-  overflow: hidden;
   border: 1px solid $color-line;
   border-radius: $radius-card;
   background: $color-surface;
 
+  // Pas de rognage sur la carte, il effacerait l'anneau de focus : le média arrondit ses coins
   .c-news-card__media {
-    border-radius: 0;
+    border-radius: $radius-card $radius-card 0 0;
   }
 
   .c-news-card__titre {
@@ -147,6 +144,13 @@
     padding: sp(1) sp(2);
     border-radius: $radius-chip;
     background: $color-surface;
+  }
+
+  .c-news-card__categorie {
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    letter-spacing: $tracking-status;
+    text-transform: uppercase;
   }
 }
 

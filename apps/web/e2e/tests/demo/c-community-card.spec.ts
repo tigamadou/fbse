@@ -38,3 +38,19 @@ test('un nom et cinq plateformes ne débordent pas', async ({ page }) => {
 
   expect(debordements).toBe(0);
 });
+
+test('au clavier, l’anneau de focus est peint autour de la carte', async ({ page }) => {
+  await page.goto(ADRESSE);
+  // Après une touche, le focus posé par le test reste « visible »
+  await page.keyboard.press('Tab');
+  const carte = cartes(page, 'liens').first();
+  const lien = carte.locator('.c-community-card__lien');
+  await lien.focus();
+  const { x, y, height } = (await carte.boundingBox())!;
+  // Une bande hors de la carte, à sa gauche : un anneau rogné n'y laisse rien
+  const bande = { x: x - 3, y: y + height / 2 - 10, width: 2, height: 20 };
+  const avec = await page.screenshot({ clip: bande });
+  await lien.blur();
+
+  expect(avec.equals(await page.screenshot({ clip: bande }))).toBe(false);
+});

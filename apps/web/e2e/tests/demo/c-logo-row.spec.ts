@@ -36,3 +36,45 @@ test('la page ne déborde pas', async ({ page }) => {
     0,
   );
 });
+
+test('au clavier, l’anneau de focus d’un logo n’est pas rogné par la rangée', async ({ page }) => {
+  await page.goto(ADRESSE);
+  // Après une touche, le focus posé par le test reste « visible »
+  await page.keyboard.press('Tab');
+  const lien = rangee(page, 'partenaires').locator('a').first();
+  await lien.focus();
+  const { x, y, width, height } = (await lien.boundingBox())!;
+
+  // Deux bandes hors de la case, à gauche et au-dessus
+  const bandes = [
+    { x: x - 3, y: y + height / 2 - 10, width: 2, height: 20 },
+    { x: x + width / 2 - 10, y: y - 3, width: 20, height: 2 },
+  ];
+  const avec = [];
+  for (const clip of bandes) avec.push(await page.screenshot({ clip }));
+  await lien.blur();
+
+  for (const [rang, clip] of bandes.entries()) {
+    expect(avec[rang]!.equals(await page.screenshot({ clip }))).toBe(false);
+  }
+});
+
+test('un nom long sans logo se lit en entier', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const cases = rangee(page, 'long').locator('.c-logo-row__case');
+  await expect(cases).toHaveCount(2);
+
+  const tailles = await cases.evaluateAll((tout) =>
+    tout.map((c) => ({ coupe: c.scrollHeight > c.clientHeight, hauteur: c.getBoundingClientRect().height })),
+  );
+  expect(tailles.map(({ coupe }) => coupe)).toEqual([false, false]);
+  // Les cases d'une rangée restent alignées
+  expect(tailles[0]!.hauteur).toBe(tailles[1]!.hauteur);
+});
+
+test('une case avec logo garde sa hauteur', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const hauteur = page.viewportSize()!.width < 768 ? 88 : 104;
+
+  expect((await rangee(page, 'partenaires').locator('a').first().boundingBox())!.height).toBe(hauteur);
+});

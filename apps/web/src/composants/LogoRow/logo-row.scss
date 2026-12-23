@@ -32,14 +32,11 @@
     position: relative;
     display: flex;
     flex: 1;
-
-    // « safe » : un nom trop long pour la case se lit depuis son début
-    align-items: safe center;
-    justify-content: safe center;
+    align-items: center;
+    justify-content: center;
     min-width: 0;
-    height: $logo-tile-height-sm;
+    min-height: $logo-tile-height-sm;
     padding: sp(2);
-    overflow: hidden;
     border: 1px solid $color-line;
     border-radius: $radius-card;
     background: $color-surface;
@@ -52,8 +49,9 @@
 
     @include type(h3);
 
+    // Hauteur de la case, moins ses marges et sa bordure
     .c-photo {
-      height: 100%;
+      height: calc(#{$logo-tile-height-sm} - #{sp(4)} - 2px);
       object-fit: contain;
     }
   }
@@ -80,7 +78,11 @@
     }
 
     &__case {
-      height: $logo-tile-height;
+      min-height: $logo-tile-height;
+
+      .c-photo {
+        height: calc(#{$logo-tile-height} - #{sp(4)} - 2px);
+      }
     }
   }
 }

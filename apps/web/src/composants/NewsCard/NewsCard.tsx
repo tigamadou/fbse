@@ -48,8 +48,12 @@ export function NewsCard({ article, langue, href, variante = 'accueil', niveau =
         <span className="c-news-card__categorie">{categorie}</span>
         {variante !== 'accueil' && (
           <>
-            {variante === 'liste' ? null : ' · '}
-            <time dateTime={article.publie_le}>{formaterDate(new Date(article.publie_le), langue)}</time>
+            {' '}
+            {/* Le séparateur et la date passent ensemble à la ligne */}
+            <span className="c-news-card__date">
+              {variante !== 'liste' && '· '}
+              <time dateTime={article.publie_le}>{formaterDate(new Date(article.publie_le), langue)}</time>
+            </span>
           </>
         )}
       </p>

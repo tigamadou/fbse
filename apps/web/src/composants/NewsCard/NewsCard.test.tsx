@@ -77,14 +77,14 @@ test('la liste montre date et chapô, sans point médian', () => {
 test('la ligne montre « catégorie · date » et le chapô', () => {
   const html = rendre(<NewsCard {...commun} variante="ligne" />);
 
-  expect(html).toContain(`Compétition</span> · ${date}`);
+  expect(html).toContain(`Compétition</span> <span class="c-news-card__date">· ${date}</span>`);
   expect(html).toContain('c-news-card__chapo');
 });
 
 test("l'article lié montre la date sans chapô", () => {
   const html = rendre(<NewsCard {...commun} variante="liee" />);
 
-  expect(html).toContain(`Compétition</span> · ${date}`);
+  expect(html).toContain(`Compétition</span> <span class="c-news-card__date">· ${date}</span>`);
   expect(html).not.toContain('c-news-card__chapo');
 });
 

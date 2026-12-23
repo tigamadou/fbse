@@ -17,6 +17,19 @@ const partage = {
   nomQr: (adresse: string) => `QR code vers ${adresse}`,
   indisponible: 'Le lien est momentanément indisponible.',
   reessayer: 'Réessayer',
+  demo: {
+    titre: 'Panneau Partager',
+    cas: {
+      defaut: 'Lien d’un tournoi',
+      inscription: 'Lien d’inscription',
+      long: 'Nom et code longs',
+      sansSurtitre: 'Sans sur-titre',
+    },
+    inscriptionSansPage: 'Ce lien est fictif : son plein écran et ses téléchargements répondent 404.',
+    surtitre: 'Tournoi · Tekken 8',
+    nom: 'Open National Tekken 8 — Étape 3',
+    nomLong: 'Championnat national interclubs de Tekken 8 et de football virtuel d’Abomey-Calavi — Grande finale',
+  },
 };
 
 export default partage;

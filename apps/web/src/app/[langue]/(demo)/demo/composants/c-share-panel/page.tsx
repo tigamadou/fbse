@@ -1,0 +1,56 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { Exemple, PageDemo } from '@/composants/Demo/Demo';
+import { SharePanel } from '@/composants/SharePanel/SharePanel';
+import { textesPartage } from '@/composants/SharePanel/textes';
+import { adresseSite } from '@/config/site';
+import { estLangue } from '@/i18n/langues';
+import { metadonnees } from '@/i18n/metadonnees';
+
+type Proprietes = { params: Promise<{ langue: string }> };
+
+export async function generateMetadata({ params }: Proprietes): Promise<Metadata> {
+  const { langue } = await params;
+  if (!estLangue(langue)) notFound();
+  const { titre } = textesPartage(langue).demo;
+
+  return metadonnees({ langue, chemin: '/demo/composants/c-share-panel', titre, indexer: false });
+}
+
+export default async function DemoPartage({ params }: Proprietes) {
+  const { langue } = await params;
+  if (!estLangue(langue)) notFound();
+  const { titre, cas, inscriptionSansPage, surtitre, nom, nomLong } = textesPartage(langue).demo;
+
+  // Liens fictifs, sans appel à l'API ; « d/otk3 » existe dans les données de démonstration
+  const exemples = [
+    { repere: 'defaut', titre: cas.defaut, prefixe: 'd', code: 'otk3', nom, surtitre },
+    { repere: 'inscription', titre: cas.inscription, prefixe: 'i', code: 'otk3', nom, surtitre },
+    { repere: 'long', titre: cas.long, prefixe: 'd', code: 'abcdefghij-12345', nom: nomLong, surtitre },
+    { repere: 'sans-surtitre', titre: cas.sansSurtitre, prefixe: 'd', code: 'otk3', nom, surtitre: '' },
+  ];
+
+  return (
+    <PageDemo titre={titre} langue={langue}>
+      {exemples.map((exemple) => (
+        <Exemple key={exemple.repere} titre={exemple.titre}>
+          <div data-cas={exemple.repere}>
+            {exemple.repere === 'inscription' && <p>{inscriptionSansPage}</p>}
+            <SharePanel
+              langue={langue}
+              lien={{
+                prefixe: exemple.prefixe,
+                code: exemple.code,
+                adresse_courte: `${adresseSite()}/${exemple.prefixe}/${exemple.code}`,
+                page: '/demo/composants',
+                titre: exemple.nom,
+                surtitre: exemple.surtitre,
+                langue,
+              }}
+            />
+          </div>
+        </Exemple>
+      ))}
+    </PageDemo>
+  );
+}

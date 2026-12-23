@@ -19,6 +19,19 @@ const partage: Traduction<typeof fr> = {
   nomQr: (adresse) => `QR code to ${adresse}`,
   indisponible: 'This link is temporarily unavailable.',
   reessayer: 'Try again',
+  demo: {
+    titre: 'Share panel',
+    cas: {
+      defaut: 'Tournament link',
+      inscription: 'Registration link',
+      long: 'Long name and code',
+      sansSurtitre: 'No kicker',
+    },
+    inscriptionSansPage: 'This link is fictitious: its full screen page and downloads answer 404.',
+    surtitre: 'Tournament · Tekken 8',
+    nom: 'Open National Tekken 8 — Stage 3',
+    nomLong: 'Abomey-Calavi National Inter-Club Championship of Tekken 8 and Virtual Football — Grand Final',
+  },
 };
 
 export default partage;

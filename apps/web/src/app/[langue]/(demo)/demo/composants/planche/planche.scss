@@ -1,0 +1,327 @@
+@use 'abstracts' as *;
+
+// Mise en page de la planche seule : les composants gardent leur propre style
+.p-planche {
+  display: flex;
+  flex-direction: column;
+  gap: sp(10) * 2;
+  padding-block: sp(6);
+
+  @include mq(xl) {
+    margin-inline: sp(6);
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: sp(6);
+    min-width: 0;
+  }
+
+  &__titre {
+    padding-bottom: sp(3);
+    border-bottom: 1px solid $color-ink;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+
+    @include type(meta);
+  }
+
+  // 05 · Boutons et badges
+  &__duo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: sp(6) * 2;
+
+    // Plus tôt, les libellés des boutons se coupent
+    @include mq(xl) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  &__boutons,
+  &__badges {
+    display: flex;
+    flex-direction: column;
+    gap: sp(4);
+    min-width: 0;
+  }
+
+  // Sous md : deux états par rangée, sous le nom de la variante
+  &__ligne {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: sp(3);
+
+    @include mq(md) {
+      grid-template-columns: sp(22) repeat(4, minmax(0, 1fr));
+    }
+
+    &--entete {
+      display: none;
+      color: $color-ink-3;
+
+      @include type(meta);
+
+      @include mq(md) {
+        display: grid;
+      }
+    }
+  }
+
+  &__variante {
+    grid-column: 1 / -1;
+    color: $color-ink-2;
+
+    @include type(meta);
+
+    @include mq(md) {
+      grid-column: auto;
+    }
+  }
+
+  &__cellule {
+    display: flex;
+    flex-direction: column;
+    gap: sp(1);
+    min-width: 0;
+  }
+
+  // Dès md, la ligne d'en-têtes nomme les colonnes : le nom reste lu, sans être montré
+  &__etat {
+    color: $color-ink-3;
+
+    @include type(meta);
+
+    @include mq(md) {
+      @include visually-hidden;
+    }
+  }
+
+  &__rangee {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp(2);
+    min-width: 0;
+  }
+
+  &__note {
+    color: $color-ink-3;
+
+    @include type(meta);
+  }
+
+  &__aide {
+    color: $color-ink-2;
+
+    @include type(meta);
+  }
+
+  // 06 · Cartes et lignes
+  &__trio,
+  &__paire {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: sp(4);
+  }
+
+  &__trio {
+    // Plus tôt, les noms d’un match se coupent
+    @include mq(xl) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  &__paire {
+    @include mq(lg) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  &__bloc {
+    display: flex;
+    flex-direction: column;
+    gap: sp(2);
+    min-width: 0;
+  }
+
+  &__legende {
+    color: $color-ink-3;
+
+    @include type(meta);
+  }
+
+  &__cadre {
+    min-width: 0;
+    border: 1px solid $color-line;
+    border-radius: $radius-card;
+  }
+
+  &__matchs {
+    padding-inline: sp(4);
+  }
+
+  &__podium {
+    padding: sp(4);
+  }
+
+  // 07 · Tableau : le rond tient la place de l'avatar
+  &__joueur {
+    display: inline-flex;
+    align-items: center;
+    gap: sp(3);
+  }
+
+  &__avatar {
+    flex: none;
+    width: $avatar-xs;
+    height: $avatar-xs;
+    border-radius: $radius-pill;
+    background: $color-line;
+  }
+
+  // 08 · États
+  &__etats {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: sp(4);
+
+    @include mq(md) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  &__chargement {
+    display: flex;
+    flex-direction: column;
+    gap: sp(4);
+    padding: sp(5);
+  }
+
+  // 09 · Règles du QR
+  &__qr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: sp(6) * 2;
+
+    @include mq(lg) {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+  }
+
+  &__panneau {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: sp(3);
+    min-width: 0;
+    padding: sp(6);
+    border-radius: $radius-card;
+    background: $color-surface-alt;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  &__code {
+    position: relative;
+    max-width: 100%;
+  }
+
+  // Bord du QR, puis limite intérieure de la zone de silence : aucun module n'est masqué
+  &__contour {
+    position: absolute;
+    inset: 0;
+    border: 1px dashed $color-ink-4;
+    border-radius: $radius-button;
+    pointer-events: none;
+
+    &--silence {
+      // 1 px en retrait : le trait reste hors des modules
+      inset: calc(var(--p-planche-silence) - 1px);
+      border-radius: 0;
+    }
+  }
+
+  &__lien {
+    font-family: $font-mono;
+
+    @include type(label);
+  }
+
+  &__pointilles {
+    max-width: rem(240px);
+    color: $color-ink-2;
+
+    @include type(meta);
+  }
+
+  &__regles {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: sp(6) sp(8);
+
+    @include mq(md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  &__regle {
+    display: flex;
+    flex-direction: column;
+    gap: sp(1);
+    min-width: 0;
+    padding-top: sp(3);
+    border-top: 1px solid $color-line;
+    color: $color-ink-2;
+
+    @include type(label);
+
+    strong {
+      color: $color-ink;
+    }
+
+    // « Jamais sur », la dernière
+    &:last-child strong {
+      color: $color-red-text;
+    }
+  }
+
+  &__tailles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: sp(4);
+
+    @include mq(lg) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  &__taille {
+    display: flex;
+    flex-direction: column;
+    gap: sp(2);
+    min-width: 0;
+    padding: sp(4);
+    border: 1px solid $color-line;
+    border-radius: $radius-card;
+    color: $color-ink-2;
+    overflow-wrap: anywhere;
+
+    @include type(meta);
+  }
+
+  &__chiffre {
+    color: $color-ink;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    font-variant-numeric: tabular-nums;
+
+    @include type(h3);
+  }
+}

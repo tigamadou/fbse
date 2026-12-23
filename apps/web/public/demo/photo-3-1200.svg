@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1600 900">
+  <rect width="1600" height="900" fill="#6a6a6a"/>
+  <rect x="120" y="140" width="520" height="520" transform="rotate(24 380 400)" fill="#4a4a4a"/><circle cx="1050" cy="620" r="360" fill="#8a8a8a"/><path d="M880 120h560l-280 460Z" fill="#2e2e2e"/>
+  <text x="48" y="852" font-family="sans-serif" font-size="72" fill="#fff">1200 px</text>
+</svg>

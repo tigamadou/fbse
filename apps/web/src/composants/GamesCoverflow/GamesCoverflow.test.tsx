@@ -38,7 +38,9 @@ describe('GamesCoverflow, rendu serveur', () => {
 
     expect(html).toContain('c-games-coverflow is-rangee');
     expect(compter(html, /<h3 [^>]*>Jeu /g)).toBe(6);
-    expect(html).toMatch(/<div class="c-games-coverflow__scene" role="region" aria-label="Jeux officiels" tabindex="0"/);
+    expect(html).toMatch(
+      /<div class="c-games-coverflow__scene" role="region" aria-label="Jeux officiels" tabindex="0"/,
+    );
     expect(html).not.toContain('<button');
     expect(html).toContain('<p class="u-sr-only" aria-live="polite"></p>');
   });

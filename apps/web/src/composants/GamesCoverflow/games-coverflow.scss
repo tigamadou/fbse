@@ -177,11 +177,13 @@
     bottom: 0;
     left: 50%;
     width: var(--cote);
-    translate: calc(
-        -50% + var(--sens) *
-          (var(--actif) / 2 + var(--ecart) + var(--cote) / 2 + (var(--sens) * var(--place) - 1) * (var(--cote) + var(--ecart)))
-      )
-      0;
+
+    // Depuis le centre : un demi-actif, puis un panneau latéral et son écart par rang
+    --rang: calc(var(--sens) * var(--place) - 1);
+    --depart: calc(var(--actif) / 2 + var(--ecart) + var(--cote) / 2);
+
+    translate: calc(-50% + var(--sens) * (var(--depart) + var(--rang) * (var(--cote) + var(--ecart)))) 0;
+
     // --sens vaut -1 à gauche, 1 à droite : les deux côtés se tournent vers le centre
     transform: rotateY(calc(var(--sens) * -#{$coverflow-angle})) scale($coverflow-scale);
     transition:
@@ -275,6 +277,10 @@
     transition: opacity $dur-base $ease-out;
 
     @include type(jeu-marque);
+
+    &::before {
+      content: attr(data-code);
+    }
   }
 
   // Le nom du panneau latéral reste dans le DOM, masqué avec lui aux lecteurs d'écran

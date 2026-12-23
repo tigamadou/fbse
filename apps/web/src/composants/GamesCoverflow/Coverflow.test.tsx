@@ -40,8 +40,8 @@ describe('Coverflow', () => {
     expect(screen.queryByRole('region', { name: 'Jeux officiels' })).toBeNull();
     const groupe = screen.getByRole('group', { name: 'Jeu Alpha, 1 sur 6' });
     expect(groupe.getAttribute('aria-roledescription')).toBe('diapositive');
-    expect(panneaux()[5].style.getPropertyValue('--place')).toBe('-1');
-    expect(panneaux()[5].style.getPropertyValue('--sens')).toBe('-1');
+    expect(panneaux()[5]!.style.getPropertyValue('--place')).toBe('-1');
+    expect(panneaux()[5]!.style.getPropertyValue('--sens')).toBe('-1');
   });
 
   test('en mouvement réduit, reste une rangée sans commandes', () => {
@@ -52,7 +52,7 @@ describe('Coverflow', () => {
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.getByRole('region', { name: 'Jeux officiels' })).toBeTruthy();
     attendre(10000);
-    expect(panneaux()[0].classList).not.toContain('is-actif');
+    expect(panneaux()[0]!.classList).not.toContain('is-actif');
   });
 
   test('avance toutes les 3,8 s et boucle', () => {
@@ -72,6 +72,15 @@ describe('Coverflow', () => {
     cliquer('Jeu suivant');
 
     expect(panneaux().map((p) => p.classList.contains('is-saut'))).toEqual([false, false, false, false, true, false]);
+  });
+
+  test('la section dit si le défilement court', () => {
+    rendre();
+
+    expect(section().dataset.anime).toBe('true');
+    expect(panneaux()[0]!.querySelector('.c-games-coverflow__marque')?.getAttribute('data-code')).toBe('ALP');
+    cliquer('Mettre le défilement en pause');
+    expect(section().dataset.anime).toBe('false');
   });
 
   test('la pause garde la perspective et tient jusqu’à la relance', () => {
@@ -118,13 +127,13 @@ describe('Coverflow', () => {
     expect([actif(), point.getAttribute('aria-current')]).toEqual(['Jeu Delta', 'true']);
     expect(screen.getByRole('group', { name: 'Choisir un jeu' }).querySelectorAll('[aria-current]')).toHaveLength(1);
 
-    fireEvent.click(panneaux()[4].querySelector('button')!);
+    fireEvent.click(panneaux()[4]!.querySelector('button')!);
     expect(actif()).toBe('Jeu Echo');
   });
 
   test("un panneau latéral est masqué aux lecteurs d'écran et hors de l'ordre de tabulation", () => {
     rendre();
-    const [central, ...lateraux] = panneaux();
+    const [central, ...lateraux] = panneaux() as [HTMLElement, ...HTMLElement[]];
 
     expect(central.getAttribute('aria-hidden')).toBeNull();
     expect(central.querySelector('a')?.getAttribute('href')).toBe('/jeu-alpha');
@@ -150,14 +159,14 @@ describe('Coverflow', () => {
 
   test('le fond flouté suit le jeu actif et manque sans image', () => {
     const avec = jeux(6, IMAGE);
-    avec[1].image = null;
+    avec[1]!.image = null;
     rendre({ jeux: avec });
     const fonds = () => [...document.querySelectorAll('.c-games-coverflow__fond')];
     const allumes = () => fonds().map((f) => f.classList.contains('is-actif'));
 
     expect(fonds()).toHaveLength(5);
     expect(allumes()).toEqual([true, false, false, false, false]);
-    expect(fonds()[0].getAttribute('aria-hidden')).toBe('true');
+    expect(fonds()[0]!.getAttribute('aria-hidden')).toBe('true');
     cliquer('Jeu suivant');
     expect(allumes()).toEqual([false, false, false, false, false]);
     cliquer('Jeu suivant');
@@ -192,7 +201,7 @@ describe('au doigt et à la souris', () => {
     rendre();
 
     glisser('touch', -80);
-    const lateral = () => panneaux()[2].querySelector('button')!;
+    const lateral = () => panneaux()[2]!.querySelector('button')!;
     expect(fireEvent.click(lateral(), { detail: 1 })).toBe(false);
     expect(actif()).toBe('Jeu Bravo');
     fireEvent.pointerDown(scene(), { pointerType: 'touch', clientX: 0, clientY: 0 });
@@ -200,7 +209,7 @@ describe('au doigt et à la souris', () => {
     expect(actif()).toBe('Jeu Charlie');
     // Au clavier (detail 0), jamais ignoré
     glisser('touch', -80);
-    fireEvent.click(panneaux()[0].querySelector('button')!);
+    fireEvent.click(panneaux()[0]!.querySelector('button')!);
     expect(actif()).toBe('Jeu Alpha');
   });
 
@@ -209,20 +218,20 @@ describe('au doigt et à la souris', () => {
 
     glisser('touch', -80);
 
-    expect(panneaux()[0].classList).not.toContain('is-actif');
+    expect(panneaux()[0]!.classList).not.toContain('is-actif');
   });
 
   test('le panneau actif s’incline à la souris et se redresse à la sortie, jamais au doigt', () => {
     rendre();
-    const panneau = panneaux()[0];
+    const panneau = panneaux()[0]!;
     vi.spyOn(panneau, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 200, height: 100 } as DOMRect);
     const bouger = (cible: HTMLElement, pointerType: string) =>
       fireEvent.pointerMove(cible, { pointerType, clientX: 200, clientY: 0 });
 
     bouger(panneau, 'touch');
     expect(panneau.classList).not.toContain('is-incline');
-    bouger(panneaux()[1], 'mouse');
-    expect(panneaux()[1].classList).not.toContain('is-incline');
+    bouger(panneaux()[1]!, 'mouse');
+    expect(panneaux()[1]!.classList).not.toContain('is-incline');
     bouger(panneau, 'mouse');
     expect(panneau.classList).toContain('is-incline');
     expect([panneau.style.getPropertyValue('--rx'), panneau.style.getPropertyValue('--ry')]).toEqual(['4deg', '5deg']);
@@ -240,8 +249,8 @@ describe('au doigt et à la souris', () => {
   test('aucune inclinaison hors perspective', () => {
     rendre({ jeux: jeux(2) });
 
-    fireEvent.pointerMove(panneaux()[0], { pointerType: 'mouse', clientX: 1, clientY: 1 });
+    fireEvent.pointerMove(panneaux()[0]!, { pointerType: 'mouse', clientX: 1, clientY: 1 });
 
-    expect(panneaux()[0].classList).not.toContain('is-incline');
+    expect(panneaux()[0]!.classList).not.toContain('is-incline');
   });
 });

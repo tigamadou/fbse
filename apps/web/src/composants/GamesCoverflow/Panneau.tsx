@@ -57,9 +57,8 @@ export function Panneau({ jeu, perspective }: Proprietes): ReactNode {
       <span className="c-games-coverflow__voile" aria-hidden="true" />
       {perspective && <span className="c-games-coverflow__reflet" aria-hidden="true" />}
       {perspective && (
-        <span className="c-games-coverflow__marque" aria-hidden="true">
-          {jeu.code}
-        </span>
+        // Code en filigrane, dessiné par la feuille de style : un décor, pas un texte à lire
+        <span className="c-games-coverflow__marque" aria-hidden="true" data-code={jeu.code} />
       )}
       <span className="c-games-coverflow__code">{jeu.code}</span>
       {perspective && (

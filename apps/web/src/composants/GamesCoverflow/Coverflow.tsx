@@ -28,7 +28,7 @@ export function Coverflow({ jeux, textes }: { jeux: JeuPret[]; textes: Textes })
   // Moins de trois jeux : côte à côte, sans boucle ni défilement
   const cote = jeux.length < 3;
   const defilement = useDefilement({ nombre: cote ? 1 : jeux.length, duree: 3800 });
-  const { courant, parVisiteur, automatique, enPause, aller } = defilement;
+  const { courant, parVisiteur, automatique, anime, enPause, aller } = defilement;
   const mode = cote ? 'cote' : automatique ? 'perspective' : 'rangee';
   const perspective = mode === 'perspective';
 
@@ -69,6 +69,7 @@ export function Coverflow({ jeux, textes }: { jeux: JeuPret[]; textes: Textes })
       className={`l-section c-games-coverflow is-${mode}`}
       aria-labelledby={id}
       aria-roledescription={perspective ? textes.carrousel : undefined}
+      data-anime={anime}
       {...defilement.zone}
     >
       {perspective && (
@@ -156,7 +157,7 @@ export function Coverflow({ jeux, textes }: { jeux: JeuPret[]; textes: Textes })
         </div>
         {!cote && (
           <p className="u-sr-only" aria-live="polite">
-            {parVisiteur ? jeux[courant].position : ''}
+            {parVisiteur ? jeux[courant]!.position : ''}
           </p>
         )}
       </div>

@@ -1,8 +1,14 @@
 import type { Accueil } from '@/api/contenus';
 import type { ImageServie } from '@/api/images';
 
-const NOMS = ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot'];
-const CODES = ['ALP', 'BRV', 'CHR', 'DLT', 'ECH', 'FXT'];
+const EXEMPLES = [
+  ['Alpha', 'ALP'],
+  ['Bravo', 'BRV'],
+  ['Charlie', 'CHR'],
+  ['Delta', 'DLT'],
+  ['Echo', 'ECH'],
+  ['Foxtrot', 'FXT'],
+] as const;
 
 export const IMAGE: ImageServie = {
   adresse: '/a-1200.webp',
@@ -14,10 +20,10 @@ export const IMAGE: ImageServie = {
 
 /** Jeux d'exemple des tests. */
 export function jeux(nombre: number, image: ImageServie | null = null): Accueil['jeux'] {
-  return NOMS.slice(0, nombre).map((nom, i) => ({
+  return EXEMPLES.slice(0, nombre).map(([nom, code]) => ({
     slug: `jeu-${nom.toLowerCase()}`,
     nom: `Jeu ${nom}`,
-    code: CODES[i],
+    code,
     image,
   }));
 }

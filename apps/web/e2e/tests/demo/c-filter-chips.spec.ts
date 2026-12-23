@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { verifierAccessibilite } from '../../outils/accessibilite';
 import { verifierDemo } from '../../outils/demo';
 
 const ADRESSE = '/demo/composants/c-filter-chips';
@@ -8,17 +9,26 @@ test('conforme en FR et EN', async ({ page }, info) => {
   await verifierDemo(page, info, 'c-filter-chips');
 });
 
-test('conforme avec des filtres actifs', async ({ page }, info) => {
-  await page.goto(`${ADRESSE}${FILTRES}`);
+for (const { prefixe, langue } of [
+  { prefixe: '', langue: 'fr' },
+  { prefixe: '/en', langue: 'en' },
+]) {
+  test(`conforme avec des filtres actifs, en ${langue}`, async ({ page }, info) => {
+    await page.goto(`${prefixe}${ADRESSE}${FILTRES}`);
 
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
-    0,
-  );
-  await page.screenshot({
-    path: `resultats/captures/c-filter-chips-actifs-${info.project.name}.png`,
-    fullPage: true,
+    await expect(page.locator('html')).toHaveAttribute('lang', langue);
+    // Sans puces, le contrôle d'accessibilité ne porterait pas sur l'état voulu
+    expect(await page.locator('.c-filter-chips__lien').count()).toBeGreaterThan(3);
+    await verifierAccessibilite(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
+      0,
+    );
+    await page.screenshot({
+      path: `resultats/captures/c-filter-chips-actifs-${langue}-${info.project.name}.png`,
+      fullPage: true,
+    });
   });
-});
+}
 
 test('chaque puce offre au moins 44 px de haut et 44 px de large', async ({ page }) => {
   await page.goto(`${ADRESSE}${FILTRES}`);

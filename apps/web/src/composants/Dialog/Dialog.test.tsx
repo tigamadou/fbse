@@ -124,3 +124,17 @@ test('un appui sur le voile relâché dans le cadre ne ferme pas', () => {
 
   expect(onFermer).not.toHaveBeenCalled();
 });
+
+test('un sous-titre fait de blocs reste dans un conteneur qui les admet', () => {
+  render(
+    dialogue(
+      true,
+      <ul>
+        <li>Étape 3</li>
+      </ul>,
+    ),
+  );
+
+  expect(element().querySelector('.c-dialog__sous-titre')?.tagName).toBe('DIV');
+  expect(texteDe('aria-describedby')).toBe('Étape 3');
+});

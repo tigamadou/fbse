@@ -57,10 +57,11 @@ export function Dialog({ ouvert, onFermer, titre, sousTitre, libelleFermer, chil
           <h2 className="c-dialog__titre" id={idTitre}>
             {titre}
           </h2>
+          {/* Un « div » : un sous-titre fait de blocs serait invalide dans un paragraphe */}
           {sousTitre && (
-            <p className="c-dialog__sous-titre" id={idSousTitre}>
+            <div className="c-dialog__sous-titre" id={idSousTitre}>
               {sousTitre}
-            </p>
+            </div>
           )}
           <button type="button" className="c-dialog__fermer" aria-label={libelleFermer} onClick={onFermer}>
             <span aria-hidden="true">×</span>

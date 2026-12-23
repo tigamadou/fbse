@@ -88,9 +88,7 @@
       flex: 1;
       align-self: stretch;
       display: flex;
-      flex-wrap: wrap;
-      align-content: center;
-      column-gap: sp(1);
+      align-items: center;
       min-width: 0;
       padding-block: sp(2);
       padding-inline-start: sp(3);

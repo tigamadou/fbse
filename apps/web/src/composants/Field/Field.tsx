@@ -99,7 +99,8 @@ export function Field(p: FieldProps) {
             defaultChecked={p.valeur === 'on'}
           />
           <label className="c-field__libelle" htmlFor={id}>
-            {libelle}
+            {/* Un seul élément flex : la mention suit le texte au lieu de passer à la ligne à part */}
+            <span>{libelle}</span>
           </label>
         </div>
         {aide}

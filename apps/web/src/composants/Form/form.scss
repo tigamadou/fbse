@@ -52,10 +52,13 @@
   &__succes {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     gap: sp(4);
-    padding: sp(10);
-    text-align: center;
+    padding: sp(6);
+
+    @include mq(md) {
+      padding: sp(10);
+    }
   }
 
   &__pastille {
@@ -65,7 +68,7 @@
     justify-content: center;
     width: $control-lg;
     height: $control-lg;
-    border: 1px solid $color-green;
+    border: 2px solid $color-green;
     border-radius: $radius-pill;
     color: $color-green;
   }
@@ -77,7 +80,7 @@
   &__texte {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     gap: sp(3);
   }
 }

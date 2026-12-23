@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><meta name="design_doc_mode" content="canvas"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet"><style>body{margin:0;background:#ECECEC;font-family:Geist,system-ui,sans-serif;color:#141414}a{color:#141414}a:hover{color:#4A4A4A}button,select,input{font-family:inherit;color:#141414}.dv-turn{padding:40px 44px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 Geist,system-ui,sans-serif;color:#1a1a1a}.dv-opts{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 Geist,system-ui,sans-serif;color:rgba(0,0,0,.55)}.dv-card{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}.dv-note{max-width:900px;margin:0 0 28px;font:13px/1.55 Geist,system-ui,sans-serif;color:#4A4A4A}</style></helmet>
+
+<section class="dv-turn" id="t26">
+<div class="dv-thd"><a class="dv-tid" href="#t26">26</a><span class="dv-tname">5.25 — Fiche sélection nationale · Tekken 8 Open</span></div>
+<p class="dv-note">Bloc « Méthode de sélection » mis en avant pour couper court aux contestations. Bouton Partager (QR fbse.bj/s/tk8) pour dossiers de presse.</p>
+<div class="dv-opts">
+<div class="dv-opt" id="26a"><div class="dv-olabel"><a class="dv-oid" href="#26a">26a</a>Desktop · 1440 px</div>
+<div class="dv-card" style="width:1440px">
+<dc-import name="SiteHeader" active="La Fédération" live="{{ false }}" hint-size="1440px,72px"></dc-import>
+<div style="height:280px;background:repeating-linear-gradient(135deg,#F4F4F4 0 12px,#ECECEC 12px 24px);display:flex;align-items:flex-end;padding:14px 40px;font:500 12px ui-monospace,Menlo,monospace;color:#8A8A8A">photo officielle de la sélection</div>
+<div style="padding:20px 40px 0;display:flex;gap:8px;font-size:13px;color:#8A8A8A"><a href="#" style="color:#4A4A4A;text-decoration:none">La Fédération</a><span>/</span><a href="#25a" style="color:#4A4A4A;text-decoration:none">Équipes nationales</a><span>/</span><span style="color:#141414">Tekken 8 · Open</span></div>
+<div style="padding:16px 40px 28px;display:flex;align-items:flex-end;gap:24px;border-bottom:1px solid #E4E4E4">
+<div style="flex:1;display:flex;flex-direction:column;gap:10px"><span style="font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#4A4A4A">Sélection nationale du Bénin</span><h1 style="margin:0;font-size:46px;line-height:1.05;font-weight:700;letter-spacing:-.025em">Tekken 8 — Open</h1><div style="display:flex;gap:24px;font-size:15px;color:#4A4A4A"><span>Saison 2026–2027</span><span>4 joueurs · 1 remplaçant</span><span>Prochaine échéance : Championnats d'Afrique, févr. 2027</span></div></div>
+<a href="#" style="height:44px;padding:0 18px;display:flex;align-items:center;border:1px solid #141414;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Partager</a>
+</div>
+<div style="padding:36px 40px 0;display:flex;flex-direction:column;gap:14px"><h2 style="margin:0;font-size:22px;font-weight:700">Effectif</h2><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px"><sc-for list="{{ squad }}" as="p" hint-placeholder-count="5"><a href="Profil Joueur.dc.html" style="display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid #E4E4E4;border-radius:8px;text-decoration:none"><span style="aspect-ratio:1;border-radius:6px;background:repeating-linear-gradient(135deg,#F4F4F4 0 8px,#ECECEC 8px 16px)"></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:17px;font-weight:700">{{ p.n }}</span><span style="font-size:13px;color:#4A4A4A">{{ p.role }}</span><span style="font-size:12.5px;color:#8A8A8A;font-variant-numeric:tabular-nums">{{ p.caps }} sélections · {{ p.rank }}</span></span></a></sc-for></div></div>
+<div style="padding:40px 40px 0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px">
+<div style="display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:22px;font-weight:700">Staff</h2><sc-for list="{{ staff }}" as="s" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid #E4E4E4"><span style="width:40px;height:40px;border-radius:20px;background:#E4E4E4;flex:none"></span><span style="display:flex;flex-direction:column"><span style="font-size:15px;font-weight:700">{{ s.n }}</span><span style="font-size:13px;color:#4A4A4A">{{ s.r }}</span></span></div></sc-for></div>
+<div style="display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:22px;font-weight:700">Calendrier international</h2><sc-for list="{{ cal }}" as="c" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:2px;padding:10px 0;border-bottom:1px solid #E4E4E4"><span style="font-size:13px;font-weight:700;font-variant-numeric:tabular-nums">{{ c.d }}</span><span style="font-size:15px;font-weight:500">{{ c.t }}</span><span style="font-size:13px;color:#4A4A4A">{{ c.p }}</span></div></sc-for></div>
+<div style="display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:22px;font-weight:700">Palmarès</h2><sc-for list="{{ honours }}" as="h" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid #E4E4E4"><span style="width:28px;height:28px;border-radius:14px;background:{{ h.m }};color:#FFFFFF;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">{{ h.r }}</span><span style="display:flex;flex-direction:column"><span style="font-size:14.5px;font-weight:500">{{ h.t }}</span><span style="font-size:12.5px;color:#4A4A4A">{{ h.d }}</span></span></div></sc-for></div>
+</div>
+<div style="margin:48px 40px 64px;padding:32px;border:1px solid #141414;border-radius:10px;display:grid;grid-template-columns:300px 1fr;gap:40px">
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Méthode de sélection</span><span style="font-size:22px;font-weight:700;line-height:1.3">Une sélection fondée sur le classement national.</span></div>
+<ol style="margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:24px"><sc-for list="{{ method }}" as="m" hint-placeholder-count="3"><li style="display:flex;flex-direction:column;gap:8px"><span style="width:32px;height:32px;border-radius:16px;border:1px solid #141414;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700">{{ m.n }}</span><span style="font-size:15px;font-weight:700">{{ m.t }}</span><span style="font-size:14px;line-height:1.55;color:#4A4A4A">{{ m.d }}</span></li></sc-for></ol>
+</div>
+<dc-import name="SiteFooter" hint-size="1440px,380px"></dc-import>
+</div></div>
+<div class="dv-opt" id="26b"><div class="dv-olabel"><a class="dv-oid" href="#26b">26b</a>Mobile · 375 px</div>
+<div class="dv-card" style="width:375px">
+<dc-import name="SiteHeader" mobile="{{ true }}" live="{{ false }}" hint-size="375px,56px"></dc-import>
+<div style="height:180px;background:repeating-linear-gradient(135deg,#F4F4F4 0 8px,#ECECEC 8px 16px)"></div>
+<div style="padding:16px 20px 20px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid #E4E4E4"><span style="font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#4A4A4A">Sélection nationale</span><h1 style="margin:0;font-size:28px;font-weight:700;letter-spacing:-.02em">Tekken 8 — Open</h1><span style="font-size:14px;color:#4A4A4A">Saison 2026–2027 · Championnats d'Afrique, févr. 2027</span><a href="#" style="margin-top:6px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #141414;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Partager</a></div>
+<div style="padding:20px 20px 0"><h2 style="margin:0 0 6px;font-size:19px;font-weight:700">Effectif</h2><sc-for list="{{ squad }}" as="p" hint-placeholder-count="5"><a href="Profil Joueur.dc.html" style="display:flex;align-items:center;gap:12px;min-height:60px;border-bottom:1px solid #E4E4E4;text-decoration:none"><span style="width:44px;height:44px;border-radius:22px;background:#E4E4E4;flex:none"></span><span style="display:flex;flex-direction:column;flex:1"><span style="font-size:15px;font-weight:700">{{ p.n }}</span><span style="font-size:12.5px;color:#4A4A4A">{{ p.role }} · {{ p.caps }} sélections</span></span></a></sc-for></div>
+<div style="margin:24px 20px 32px;padding:18px;border:1px solid #141414;border-radius:8px;display:flex;flex-direction:column;gap:12px"><span style="font-size:16px;font-weight:700">Méthode de sélection</span><sc-for list="{{ method }}" as="m" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:28px 1fr;gap:10px"><span style="width:26px;height:26px;border-radius:13px;border:1px solid #141414;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">{{ m.n }}</span><span style="font-size:13.5px;line-height:1.5;color:#4A4A4A"><strong style="color:#141414;font-weight:700">{{ m.t }}.</strong> {{ m.d }}</span></div></sc-for></div>
+<dc-import name="SiteFooter" mobile="{{ true }}" hint-size="375px,640px"></dc-import>
+</div></div>
+</div>
+</section>
+
+<section class="dv-turn" id="t25">
+<div class="dv-thd"><a class="dv-tid" href="#t25">25</a><span class="dv-tname">5.24 — Équipes nationales</span></div>
+<p class="dv-note">La page la plus patriotique : le sigle FBSE y revient en élément graphique (une seule fois), posé seul sur un bandeau anthracite uni. Sélecteurs de jeu et de catégorie fonctionnels.</p>
+<div class="dv-opts">
+<div class="dv-opt" id="25a"><div class="dv-olabel"><a class="dv-oid" href="#25a">25a</a>Desktop · 1440 px</div>
+<div class="dv-card" style="width:1440px">
+<dc-import name="SiteHeader" active="La Fédération" live="{{ false }}" hint-size="1440px,72px"></dc-import>
+<div style="background:#141414;color:#FFFFFF;padding:56px 40px;display:grid;grid-template-columns:1fr auto;gap:48px;align-items:center;position:relative">
+<div style="display:flex;flex-direction:column;gap:14px"><span style="font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#C8C8C8">République du Bénin</span><h1 style="margin:0;font-size:56px;line-height:1.02;font-weight:700;letter-spacing:-.03em">Équipes nationales</h1><p style="margin:0;font-size:18px;line-height:1.5;color:#C8C8C8;max-width:620px">Les sélections qui portent les couleurs du Bénin dans les compétitions continentales et mondiales.</p></div>
+<span style="font:700 84px/1 Rajdhani,Geist,sans-serif;letter-spacing:.06em;color:currentColor">FBSE</span>
+
+</div>
+<div style="padding:24px 40px;display:flex;gap:16px;align-items:center;border-bottom:1px solid #E4E4E4">
+<div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ gsel }}" as="g" hint-placeholder-count="7"><button onClick="{{ g.go }}" style="flex:none;white-space:nowrap;height:40px;padding:0 14px;border:1px solid {{ g.bd }};border-radius:20px;background:{{ g.bg }};color:{{ g.c }};font-size:14px;font-weight:500;cursor:pointer">{{ g.l }}</button></sc-for></div>
+<div style="margin-left:auto;display:flex;height:40px;border:1px solid #E4E4E4;border-radius:6px;overflow:hidden"><sc-for list="{{ csel }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.go }}" style="border:0;padding:0 14px;font-size:14px;font-weight:500;background:{{ c.bg }};color:{{ c.c }};cursor:pointer">{{ c.l }}</button></sc-for></div>
+</div>
+<div style="padding:28px 40px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px"><sc-for list="{{ teams }}" as="t" hint-placeholder-count="6"><a href="#26a" style="display:flex;flex-direction:column;border:1px solid #E4E4E4;border-radius:8px;overflow:hidden;text-decoration:none" style-hover="border-color:#8A8A8A"><span style="aspect-ratio:16/9;background:repeating-linear-gradient(135deg,#F4F4F4 0 10px,#ECECEC 10px 20px);display:flex;align-items:flex-end;padding:10px;font:500 11px ui-monospace,Menlo,monospace;color:#8A8A8A">photo d'équipe</span><span style="padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px"><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:19px;font-weight:700">{{ t.n }}</span><span style="font-size:13.5px;color:#4A4A4A">{{ t.cat }} · {{ t.size }} joueurs</span></span><span style="display:flex;flex-direction:column;gap:2px;padding-top:12px;border-top:1px solid #F0F0F0"><span style="font-size:12px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:#8A8A8A">Prochaine échéance</span><span style="font-size:14.5px;font-weight:500">{{ t.next }}</span></span></span></a></sc-for></div>
+<sc-if value="{{ noTeams }}" hint-placeholder-val="{{ false }}"><div style="padding:40px;text-align:center;font-size:15px;color:#4A4A4A">Aucune sélection constituée pour cette combinaison. Les sélections sont formées à l'approche de chaque échéance internationale.</div></sc-if>
+<div style="padding:56px 40px 64px;display:grid;grid-template-columns:1fr 1fr;gap:48px">
+<div style="display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:22px;font-weight:700">Palmarès international</h2><sc-for list="{{ intl }}" as="h" hint-placeholder-count="4"><div style="display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;min-height:56px;border-bottom:1px solid #E4E4E4"><span style="width:28px;height:28px;border-radius:14px;background:{{ h.m }};color:{{ h.fc }};border:{{ h.bd }};font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ h.r }}</span><span style="display:flex;flex-direction:column"><span style="font-size:15px;font-weight:500">{{ h.t }}</span><span style="font-size:13px;color:#4A4A4A">{{ h.who }}</span></span><span style="font-size:13px;color:#4A4A4A;font-variant-numeric:tabular-nums">{{ h.d }}</span></div></sc-for></div>
+<div style="display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:22px;font-weight:700">Prochaines compétitions</h2><sc-for list="{{ nextComp }}" as="c" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:110px 1fr;gap:16px;min-height:64px;align-items:center;border-bottom:1px solid #E4E4E4"><span style="font-size:14px;font-weight:700;font-variant-numeric:tabular-nums">{{ c.d }}</span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:500">{{ c.t }}</span><span style="font-size:13px;color:#4A4A4A">{{ c.p }}</span></span></div></sc-for></div>
+</div>
+<dc-import name="SiteFooter" hint-size="1440px,380px"></dc-import>
+</div></div>
+<div class="dv-opt" id="25b"><div class="dv-olabel"><a class="dv-oid" href="#25b">25b</a>Mobile · 375 px</div>
+<div class="dv-card" style="width:375px">
+<dc-import name="SiteHeader" mobile="{{ true }}" live="{{ false }}" hint-size="375px,56px"></dc-import>
+<div style="background:#141414;color:#FFFFFF;padding:32px 20px 36px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;position:relative"><span style="font:700 44px/1 Rajdhani,Geist,sans-serif;letter-spacing:.06em;color:currentColor">FBSE</span><h1 style="margin:4px 0 0;font-size:30px;font-weight:700;letter-spacing:-.02em">Équipes nationales</h1><span style="font-size:14px;color:#C8C8C8">Les sélections du Bénin</span></div>
+<div style="display:flex;gap:6px;overflow-x:auto;padding:14px 20px"><sc-for list="{{ gsel }}" as="g" hint-placeholder-count="7"><button onClick="{{ g.go }}" style="flex:none;white-space:nowrap;height:40px;padding:0 12px;border:1px solid {{ g.bd }};border-radius:20px;background:{{ g.bg }};color:{{ g.c }};font-size:13.5px;font-weight:500">{{ g.l }}</button></sc-for></div>
+<div style="padding:0 20px 28px;display:flex;flex-direction:column;gap:12px"><sc-for list="{{ teams }}" as="t" hint-placeholder-count="6"><a href="#26b" style="display:grid;grid-template-columns:96px 1fr;gap:12px;border:1px solid #E4E4E4;border-radius:8px;overflow:hidden;text-decoration:none"><span style="background:repeating-linear-gradient(135deg,#F4F4F4 0 8px,#ECECEC 8px 16px)"></span><span style="padding:12px 12px 12px 0;display:flex;flex-direction:column;gap:3px"><span style="font-size:15px;font-weight:700">{{ t.n }}</span><span style="font-size:12.5px;color:#4A4A4A">{{ t.cat }} · {{ t.size }} joueurs</span><span style="font-size:12.5px;font-weight:500;margin-top:4px">{{ t.next }}</span></span></a></sc-for></div>
+<dc-import name="SiteFooter" mobile="{{ true }}" hint-size="375px,640px"></dc-import>
+</div></div>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { game: 'all', cat: 'all' };
+  renderVals() {
+    const s = this.state;
+    const M = { 1: '#B8962E', 2: '#A3A8AD', 3: '#A86B3C' };
+    const T = [['Tekken 8', 'Open', 5, 'Championnats d\'Afrique · févr. 2027'], ['EA FC 27', 'Open', 4, 'Coupe d\'Afrique des nations eFootball · mars 2027'], ['EA FC 27', 'Jeunes', 3, 'Mondial jeunes IESF · juin 2027'], ['MLBB', 'Open', 6, 'Qualifications africaines · janv. 2027'], ['Street Fighter 6', 'Open', 3, 'Championnats d\'Afrique · févr. 2027'], ['Clash Royale', 'Féminin', 3, 'Tournoi féminin continental · avr. 2027']];
+    const teams = T.filter(([g, c]) => (s.game === 'all' || g === s.game) && (s.cat === 'all' || c === s.cat)).map(([g, cat, size, next]) => ({ n: g + ' — ' + cat, cat, size, next }));
+    const games = ['all', 'Tekken 8', 'Street Fighter 6', 'EA FC 27', 'eFootball', 'Clash Royale', 'MLBB'];
+    return {
+      teams, noTeams: teams.length === 0,
+      gsel: games.map(g => ({ l: g === 'all' ? 'Tous les jeux' : g, bg: s.game === g ? '#141414' : '#FFFFFF', c: s.game === g ? '#FFFFFF' : '#141414', bd: s.game === g ? '#141414' : '#E4E4E4', go: () => this.setState({ game: g }) })),
+      csel: [['all', 'Toutes'], ['Open', 'Open'], ['Féminin', 'Féminin'], ['Jeunes', 'Jeunes']].map(([k, l]) => ({ l, bg: s.cat === k ? '#141414' : '#FFFFFF', c: s.cat === k ? '#FFFFFF' : '#4A4A4A', go: () => this.setState({ cat: k }) })),
+      intl: [[2, 'Championnats d\'Afrique — Tekken', 'Zangbéto', 'févr. 2026'], [3, 'Coupe d\'Afrique eFootball — par équipes', 'Sélection EA FC Open', 'mars 2026'], [5, 'Mondial IESF — EA FC', 'Dossou_FC', 'nov. 2025'], [9, 'Mondial IESF — Tekken', 'Kpakpato', 'nov. 2025']].map(([r, t, who, d]) => ({ r: r <= 3 ? r : r + 'e', t, who, d, m: M[r] || '#FFFFFF', fc: r <= 3 ? '#FFFFFF' : '#141414', bd: r <= 3 ? '0' : '1px solid #C8C8C8' })),
+      nextComp: [['Janv. 2027', 'Qualifications africaines MLBB', 'En ligne · sélection MLBB Open'], ['Févr. 2027', 'Championnats d\'Afrique de l\'esport', 'Lieu à confirmer · Tekken 8, SF6'], ['Mars 2027', 'Coupe d\'Afrique des nations eFootball', 'Lieu à confirmer · EA FC 27']].map(([d, t, p]) => ({ d, t, p })),
+      squad: [['Zangbéto', 'Titulaire · 1er national', 4, '1er'], ['Kpakpato', 'Titulaire · capitaine', 3, '2e'], ['Ayaba', 'Titulaire', 2, '3e'], ['Mawuena', 'Titulaire', 1, '4e'], ['Sèna', 'Remplaçant', 1, '5e']].map(([n, role, caps, rank]) => ({ n, role, caps, rank: rank + ' national' })),
+      staff: [['Prénom Nom', 'Sélectionneur'], ['Prénom Nom', 'Coach'], ['Prénom Nom', 'Manager de la délégation']].map(([n, r]) => ({ n, r })),
+      cal: [['15 nov. 2026', 'Stage de préparation', 'Cotonou · Palais des Sports'], ['Janv. 2027', 'Match amical en ligne vs Côte d\'Ivoire', 'En ligne'], ['Févr. 2027', 'Championnats d\'Afrique de l\'esport', 'Lieu à confirmer']].map(([d, t, p]) => ({ d, t, p })),
+      honours: [[2, 'Championnats d\'Afrique 2026 — individuel', 'Zangbéto · févr. 2026'], [3, 'Championnats d\'Afrique 2026 — par équipes', 'févr. 2026']].map(([r, t, d]) => ({ r, t, d, m: M[r] })),
+      method: [['1', 'Classement national', 'Les quatre premiers du classement Tekken 8 Open à la date de clôture sont retenus d\'office.'], ['2', 'Choix du sélectionneur', 'Le remplaçant est désigné parmi les rangs 5 à 8, sur critères sportifs publiés.'], ['3', 'Validation', 'Liste validée par la commission sportive et publiée 30 jours avant l\'échéance. Recours possible sous 7 jours.']].map(([n, t, d]) => ({ n, t, d })),
+    };
+  }
+}
+</script>
+</body>
+</html>

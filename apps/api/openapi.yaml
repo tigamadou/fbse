@@ -1,0 +1,59 @@
+openapi: 3.0.3
+info:
+  title: API FBSE
+  version: 1.0.0
+paths:
+  /api/v1/sante:
+    get:
+      operationId: sante
+      description: État de l'API et de ses services.
+      tags:
+      - api
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sante'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sante'
+          description: ''
+components:
+  schemas:
+    Sante:
+      type: object
+      properties:
+        statut:
+          $ref: '#/components/schemas/StatutEnum'
+        services:
+          $ref: '#/components/schemas/Services'
+      required:
+      - services
+      - statut
+    Services:
+      type: object
+      properties:
+        base:
+          type: boolean
+        cache:
+          type: boolean
+        stockage:
+          type: boolean
+      required:
+      - base
+      - cache
+      - stockage
+    StatutEnum:
+      enum:
+      - ok
+      - degrade
+      type: string
+      description: |-
+        * `ok` - ok
+        * `degrade` - degrade

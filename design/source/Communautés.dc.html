@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><meta name="design_doc_mode" content="canvas"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet"><style>body{margin:0;background:#ECECEC;font-family:Geist,system-ui,sans-serif;color:#141414}a{color:#141414}a:hover{color:#4A4A4A}button,select,input{font-family:inherit;color:#141414}.dv-turn{padding:40px 44px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 Geist,system-ui,sans-serif;color:#1a1a1a}.dv-opts{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 Geist,system-ui,sans-serif;color:rgba(0,0,0,.55)}.dv-card{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}.dv-note{max-width:900px;margin:0 0 28px;font:13px/1.55 Geist,system-ui,sans-serif;color:#4A4A4A}</style></helmet>
+
+<section class="dv-turn" id="t21">
+<div class="dv-thd"><a class="dv-tid" href="#t21">21</a><span class="dv-tname">5.20 — Fiche communauté · Tekken Cotonou + partage multi-QR</span></div>
+<p class="dv-note">Le panneau de partage (<a class="dv-oid" href="#21c">21c</a>) propose un QR par plateforme de jonction en plus du QR vers la fiche : sélecteur fonctionnel, le QR et le lien changent. L'affiche A5 « Rejoignez-nous » est le format par défaut.</p>
+<div class="dv-opts">
+
+<div class="dv-opt" id="21a"><div class="dv-olabel"><a class="dv-oid" href="#21a">21a</a>Desktop · 1440 px</div>
+<div class="dv-card" style="width:1440px">
+<dc-import name="SiteHeader" active="Communautés" live="{{ false }}" hint-size="1440px,72px"></dc-import>
+<div style="padding:20px 40px 0;display:flex;gap:8px;font-size:13px;color:#8A8A8A"><a href="#" style="color:#4A4A4A;text-decoration:none">Base</a><span>/</span><a href="#20a" style="color:#4A4A4A;text-decoration:none">Communautés</a><span>/</span><span style="color:#141414">Tekken Cotonou</span></div>
+<div style="padding:24px 40px 0;display:grid;grid-template-columns:1fr 440px;gap:56px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;align-items:center;gap:24px"><span style="width:112px;height:112px;border-radius:56px;background:#F7F7F7;border:1px solid #E4E4E4;display:flex;align-items:center;justify-content:center;font:500 11px ui-monospace,Menlo,monospace;color:#8A8A8A;flex:none">logo</span><div style="display:flex;flex-direction:column;gap:8px"><h1 style="margin:0;font-size:44px;line-height:1.05;font-weight:700;letter-spacing:-.025em">Tekken Cotonou</h1><span style="font-size:15px;color:#4A4A4A">Tekken 8 · Cotonou, Littoral · Communauté de joueurs</span></div></div>
+<p style="margin:0;font-size:16.5px;line-height:1.65;color:#4A4A4A;max-width:720px;text-wrap:pretty">Le rendez-vous des joueurs de Tekken à Cotonou depuis 2023. Sessions d'entraînement ouvertes chaque mercredi au Cyber Akpakpa, tournoi mensuel, entraide pour les débutants et organisation des déplacements vers les étapes du circuit national.</p>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #E4E4E4;border-bottom:1px solid #E4E4E4"><sc-for list="{{ cmeta }}" as="m" hint-placeholder-count="4"><div style="padding:16px 0;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:#8A8A8A">{{ m.k }}</span><span style="font-size:15px;font-weight:500;font-variant-numeric:tabular-nums">{{ m.v }}</span></div></sc-for></div>
+</div>
+<div style="border:1px solid #141414;border-radius:10px;padding:24px;display:flex;flex-direction:column;gap:12px">
+<span style="font-size:18px;font-weight:700">Rejoindre la communauté</span>
+<sc-for list="{{ joins }}" as="j" hint-placeholder-count="3"><a href="#" style="height:52px;display:flex;align-items:center;gap:14px;padding:0 16px;border:1px solid #E4E4E4;border-radius:6px;text-decoration:none" style-hover="border-color:#141414"><span style="width:28px;height:28px;border-radius:6px;background:#141414;color:#FFFFFF;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ j.a }}</span><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:15px;font-weight:500">{{ j.l }}</span><span style="font-size:12px;color:#8A8A8A">{{ j.sub }}</span></span><span style="color:#4A4A4A">→</span></a></sc-for>
+<span style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#4A4A4A;padding-top:6px"><span style="width:6px;height:6px;border-radius:3px;background:#008751"></span>Liens vérifiés par la FBSE · dernier contrôle le 1er oct. 2026</span>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:12px;border-top:1px solid #E4E4E4"><a href="#21c" style="height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #141414;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Partager · QR</a><a href="#" style="height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Signaler un lien</a></div>
+</div>
+</div>
+<div style="padding:48px 40px 0;display:grid;grid-template-columns:1fr 1fr;gap:48px">
+<div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:22px;font-weight:700">Tournois liés</h2><a href="#" style="font-size:14px;font-weight:500;text-decoration:none">Voir tout →</a></div><sc-for list="{{ ctours }}" as="t" hint-placeholder-count="3"><a href="Tournoi.dc.html" style="display:grid;grid-template-columns:72px 1fr auto;gap:16px;align-items:center;min-height:56px;border-bottom:1px solid #E4E4E4;text-decoration:none"><span style="font-size:13px;font-weight:700;font-variant-numeric:tabular-nums">{{ t.d }}</span><span style="font-size:14.5px;font-weight:500">{{ t.n }}</span><span style="font-size:12.5px;color:#4A4A4A">{{ t.s }}</span></a></sc-for></div>
+<div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:22px;font-weight:700">Membres référencés <span style="font-size:16px;font-weight:500;color:#8A8A8A">64</span></h2><a href="#" style="font-size:14px;font-weight:500;text-decoration:none">Voir tout →</a></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><sc-for list="{{ members }}" as="m" hint-placeholder-count="6"><a href="Profil Joueur.dc.html" style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #E4E4E4;border-radius:8px;text-decoration:none"><span style="width:32px;height:32px;border-radius:16px;background:#E4E4E4;flex:none"></span><span style="font-size:14px;font-weight:500">{{ m }}</span></a></sc-for></div></div>
+</div>
+<div style="padding:48px 40px 64px;display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:22px;font-weight:700">Communautés similaires</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px"><sc-for list="{{ similar }}" as="c" hint-placeholder-count="3"><a href="#21a" style="display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #E4E4E4;border-radius:8px;text-decoration:none"><span style="width:44px;height:44px;border-radius:22px;background:#F7F7F7;border:1px solid #E4E4E4;flex:none"></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:700">{{ c.n }}</span><span style="font-size:12.5px;color:#4A4A4A">{{ c.m }}</span></span></a></sc-for></div></div>
+<dc-import name="SiteFooter" hint-size="1440px,380px"></dc-import>
+</div></div>
+
+<div class="dv-opt" id="21b"><div class="dv-olabel"><a class="dv-oid" href="#21b">21b</a>Mobile · 375 px · jonction pleine largeur</div>
+<div class="dv-card" style="width:375px">
+<dc-import name="SiteHeader" mobile="{{ true }}" live="{{ false }}" hint-size="375px,56px"></dc-import>
+<div style="padding:20px 20px 0;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:center;gap:14px"><span style="width:64px;height:64px;border-radius:32px;background:#F7F7F7;border:1px solid #E4E4E4;flex:none"></span><div style="display:flex;flex-direction:column;gap:2px"><h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em">Tekken Cotonou</h1><span style="font-size:13.5px;color:#4A4A4A">Tekken 8 · Cotonou · 312 membres</span></div></div>
+<span style="font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4A4A4A;margin-top:4px">Rejoindre</span>
+<sc-for list="{{ joins }}" as="j" hint-placeholder-count="3"><a href="#" style="height:56px;display:flex;align-items:center;gap:14px;padding:0 16px;background:{{ j.bg }};color:{{ j.fg }};border:1px solid #141414;border-radius:6px;text-decoration:none;font-size:16px;font-weight:500"><span style="width:28px;height:28px;border-radius:6px;background:{{ j.ib }};color:{{ j.ic }};font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ j.a }}</span>{{ j.l }}</a></sc-for>
+<span style="font-size:12.5px;color:#4A4A4A;display:flex;align-items:center;gap:8px"><span style="width:6px;height:6px;border-radius:3px;background:#008751"></span>Liens vérifiés le 1er oct. 2026</span>
+<a href="#21d" style="height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Partager · QR</a>
+</div>
+<p style="margin:24px 20px 0;font-size:15px;line-height:1.6;color:#4A4A4A">Sessions ouvertes chaque mercredi au Cyber Akpakpa, tournoi mensuel, entraide débutants.</p>
+<div style="margin:16px 20px 0;border-top:1px solid #E4E4E4"><sc-for list="{{ cmeta }}" as="m" hint-placeholder-count="4"><div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #E4E4E4;font-size:14px"><span style="color:#8A8A8A">{{ m.k }}</span><span style="font-weight:500">{{ m.v }}</span></div></sc-for></div>
+<div style="padding:24px 20px 32px"><h2 style="margin:0 0 6px;font-size:19px;font-weight:700">Tournois liés</h2><sc-for list="{{ ctours }}" as="t" hint-placeholder-count="3"><a href="Tournoi.dc.html" style="display:flex;flex-direction:column;gap:2px;padding:10px 0;border-bottom:1px solid #E4E4E4;text-decoration:none"><span style="font-size:14.5px;font-weight:500">{{ t.n }}</span><span style="font-size:12.5px;color:#4A4A4A">{{ t.d }} · {{ t.s }}</span></a></sc-for></div>
+<dc-import name="SiteFooter" mobile="{{ true }}" hint-size="375px,640px"></dc-import>
+</div></div>
+
+<div class="dv-opt" id="21c"><div class="dv-olabel"><a class="dv-oid" href="#21c">21c</a>Panneau Partager · multi-QR (desktop)</div>
+<div class="dv-card" style="width:760px;height:900px;background:#6E6E6E;display:flex;align-items:center;justify-content:center">
+<div role="dialog" style="width:500px;background:#FFFFFF;border-radius:10px;padding:28px;display:flex;flex-direction:column;gap:20px;box-shadow:0 8px 32px rgba(0,0,0,.12)">
+<div style="display:flex;align-items:flex-start;gap:12px"><div style="display:flex;flex-direction:column;gap:4px;flex:1"><span style="font-size:20px;font-weight:700">Partager Tekken Cotonou</span><span style="font-size:14px;color:#4A4A4A">Choisissez vers où pointe le QR</span></div><button aria-label="Fermer" style="width:40px;height:40px;border:0;background:#F7F7F7;border-radius:6px;font-size:18px">×</button></div>
+<div role="radiogroup" style="display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #E4E4E4;border-radius:6px;overflow:hidden;height:44px"><sc-for list="{{ targets }}" as="t" hint-placeholder-count="4"><button role="radio" aria-checked="{{ t.on }}" onClick="{{ t.go }}" style="border:0;border-left:{{ t.bl }};background:{{ t.bg }};color:{{ t.c }};font-size:13.5px;font-weight:500;cursor:pointer">{{ t.l }}</button></sc-for></div>
+<div style="display:flex;justify-content:center"><dc-import name="QR" size="240" data="{{ qrLink }}" hint-size="240px,240px"></dc-import></div>
+<span style="text-align:center;font-size:14px;color:#4A4A4A;margin-top:-8px">{{ qrCaption }}</span>
+<div style="display:flex;align-items:center;gap:8px"><span style="flex:1;height:44px;display:flex;align-items:center;padding:0 14px;background:#F7F7F7;border-radius:6px;font:500 15px ui-monospace,Menlo,monospace">{{ qrLink }}</span><button style="height:44px;padding:0 18px;border:0;background:#141414;color:#FFFFFF;border-radius:6px;font-size:14px;font-weight:500">Copier</button></div>
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px"><sc-for list="{{ channels }}" as="c" hint-placeholder-count="5"><a href="#" style="display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;font-size:12px;color:#4A4A4A"><span style="width:48px;height:48px;border-radius:24px;border:1px solid #E4E4E4;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#141414">{{ c.a }}</span>{{ c.l }}</a></sc-for></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:16px;border-top:1px solid #E4E4E4"><a href="#" style="height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Télécharger ce QR</a><a href="#" style="height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #141414;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Affiche A5 « Rejoignez-nous »</a></div>
+</div>
+</div></div>
+
+</div>
+</section>
+
+<section class="dv-turn" id="t20">
+<div class="dv-thd"><a class="dv-tid" href="#t20">20</a><span class="dv-tname">5.19 — Annuaire des communautés</span></div>
+<p class="dv-note">Sur chaque carte : bouton « Rejoindre » et petite icône QR qui ouvre directement le code en modale, sans passer par la fiche (cliquez-la pour essayer).</p>
+<div class="dv-opts">
+
+<div class="dv-opt" id="20a"><div class="dv-olabel"><a class="dv-oid" href="#20a">20a</a>Desktop · 1440 px</div>
+<div class="dv-card" style="width:1440px;position:relative">
+<dc-import name="SiteHeader" active="Communautés" live="{{ false }}" hint-size="1440px,72px"></dc-import>
+<div style="padding:20px 40px 0;display:flex;gap:8px;font-size:13px;color:#8A8A8A"><a href="#" style="color:#4A4A4A;text-decoration:none">Base</a><span>/</span><span style="color:#141414">Communautés</span></div>
+<div style="padding:16px 40px 8px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;align-items:baseline;gap:16px"><h1 style="margin:0;font-size:40px;font-weight:700;letter-spacing:-.025em">Communautés</h1><span style="font-size:16px;color:#4A4A4A">94 communautés · 12 départements</span></div><p style="margin:0;font-size:16px;color:#4A4A4A;max-width:700px;line-height:1.5">Trouvez un groupe près de chez vous pour jouer, progresser et suivre les tournois.</p></div>
+<div style="padding:16px 40px;display:flex;gap:8px;align-items:center;border-bottom:1px solid #E4E4E4">
+<select style="height:44px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;background:#FFFFFF"><option>Tous les jeux</option></select><select style="height:44px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;background:#FFFFFF"><option>Toutes les villes</option></select><select style="height:44px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;background:#FFFFFF"><option>Tous les départements</option></select><select style="height:44px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;background:#FFFFFF"><option>Tous les types</option><option>Joueurs</option><option>Féminine</option><option>Scolaire</option></select>
+<a href="#" style="margin-left:auto;font-size:14px;font-weight:500">Référencer ma communauté →</a>
+</div>
+<div style="padding:20px 40px 64px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+<sc-for list="{{ comms }}" as="c" hint-placeholder-count="9"><div style="display:flex;flex-direction:column;gap:14px;padding:18px;border:1px solid #E4E4E4;border-radius:8px">
+<a href="#21a" style="display:flex;align-items:center;gap:12px;text-decoration:none"><span style="width:48px;height:48px;border-radius:24px;background:#F7F7F7;border:1px solid #E4E4E4;display:flex;align-items:center;justify-content:center;font:700 10px ui-monospace,Menlo,monospace;color:#4A4A4A;flex:none">{{ c.ini }}</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:16px;font-weight:700">{{ c.n }}</span><span style="font-size:13px;color:#4A4A4A">{{ c.g }} · {{ c.city }}</span></span></a>
+<span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><sc-for list="{{ c.pf }}" as="p" hint-placeholder-count="2"><span style="height:24px;padding:0 8px;border:1px solid #E4E4E4;border-radius:4px;display:inline-flex;align-items:center;font-size:12px;font-weight:500">{{ p }}</span></sc-for><span style="margin-left:auto;font-size:12.5px;color:#4A4A4A;font-variant-numeric:tabular-nums">{{ c.m }} membres</span></span>
+<span style="display:flex;gap:8px"><a href="#" style="flex:1;height:44px;display:flex;align-items:center;justify-content:center;background:#141414;color:#FFFFFF;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Rejoindre</a><button onClick="{{ c.qr }}" aria-label="Afficher le QR de {{ c.n }}" style="width:44px;height:44px;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#141414" style="stroke-width:2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"></path></svg></button></span>
+</div></sc-for>
+</div>
+<dc-import name="SiteFooter" hint-size="1440px,380px"></dc-import>
+<sc-if value="{{ modalOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeModal }}" style="position:absolute;inset:0;background:rgba(20,20,20,.55);display:flex;align-items:flex-start;justify-content:center;padding-top:260px">
+<div role="dialog" onClick="{{ stop }}" style="width:400px;background:#FFFFFF;border-radius:10px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:16px;box-shadow:0 8px 32px rgba(0,0,0,.12)">
+<div style="align-self:stretch;display:flex;align-items:center;justify-content:space-between"><span style="font-size:18px;font-weight:700">{{ modal.n }}</span><button onClick="{{ closeModal }}" aria-label="Fermer" style="width:40px;height:40px;border:0;background:#F7F7F7;border-radius:6px;font-size:18px;cursor:pointer">×</button></div>
+<dc-import name="QR" size="240" data="{{ modal.link }}" hint-size="240px,240px"></dc-import>
+<span style="font:500 15px ui-monospace,Menlo,monospace">{{ modal.link }}</span>
+<span style="font-size:13.5px;color:#4A4A4A;text-align:center">Scannez pour rejoindre le groupe {{ modal.pf }}</span>
+<a href="#21a" style="font-size:14px;font-weight:500">Voir la fiche complète</a>
+</div>
+</div>
+</sc-if>
+</div></div>
+
+<div class="dv-opt" id="20b"><div class="dv-olabel"><a class="dv-oid" href="#20b">20b</a>Mobile · 375 px</div>
+<div class="dv-card" style="width:375px">
+<dc-import name="SiteHeader" mobile="{{ true }}" live="{{ false }}" hint-size="375px,56px"></dc-import>
+<div style="padding:16px 20px 12px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #E4E4E4"><h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em">Communautés</h1><span style="font-size:14px;color:#4A4A4A">Trouvez un groupe près de chez vous.</span><div style="display:flex;gap:8px"><button style="height:40px;flex:1;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500">Jeu ▾</button><button style="height:40px;flex:1;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500">Ville ▾</button></div></div>
+<div style="padding:12px 20px 28px;display:flex;flex-direction:column;gap:10px"><sc-for list="{{ comms }}" as="c" hint-placeholder-count="9"><div style="display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid #E4E4E4;border-radius:8px"><a href="#21b" style="display:flex;align-items:center;gap:12px;text-decoration:none"><span style="width:40px;height:40px;border-radius:20px;background:#F7F7F7;border:1px solid #E4E4E4;flex:none"></span><span style="display:flex;flex-direction:column;gap:2px;flex:1"><span style="font-size:15px;font-weight:700">{{ c.n }}</span><span style="font-size:12.5px;color:#4A4A4A">{{ c.g }} · {{ c.city }} · {{ c.m }}</span></span></a><span style="display:flex;gap:8px"><a href="#" style="flex:1;height:44px;display:flex;align-items:center;justify-content:center;background:#141414;color:#FFFFFF;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Rejoindre · {{ c.first }}</a><button aria-label="QR" style="width:44px;height:44px;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#141414" style="stroke-width:2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"></path></svg></button></span></div></sc-for></div>
+<dc-import name="SiteFooter" mobile="{{ true }}" hint-size="375px,640px"></dc-import>
+</div></div>
+
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { target: 'page', modal: null };
+  renderVals() {
+    const s = this.state;
+    const T = { page: ['Fiche', 'fbse.bj/k/tkc', 'Vers la fiche de la communauté sur fbse.bj'], wa: ['WhatsApp', 'fbse.bj/k/tkc/wa', 'Ouvre directement le groupe WhatsApp'], dc: ['Discord', 'fbse.bj/k/tkc/dc', 'Ouvre l\'invitation au serveur Discord'], fb: ['Facebook', 'fbse.bj/k/tkc/fb', 'Ouvre le groupe Facebook'] };
+    const C = [['TKC', 'Tekken Cotonou', 'Tekken 8', 'Cotonou', '312', ['WhatsApp', 'Discord', 'Facebook']], ['FGC', 'FGC Bénin', 'Jeux de combat', 'National', '540', ['Discord', 'WhatsApp']], ['MLP', 'MLBB Parakou', 'MLBB', 'Parakou', '148', ['Telegram', 'TikTok']], ['FCA', 'FC Abomey Gamers', 'EA FC 27', 'Abomey', '96', ['WhatsApp']], ['GLU', 'Girls Level Up', 'Multi-jeux · féminine', 'Cotonou', '210', ['Discord', 'TikTok']], ['CRB', 'Clash Royale Bénin', 'Clash Royale', 'National', '820', ['Telegram', 'WhatsApp']], ['EFP', 'eFoot Porto-Novo', 'eFootball', 'Porto-Novo', '175', ['WhatsApp', 'Facebook']], ['UAC', 'UAC Esport', 'Multi-jeux · universitaire', 'Abomey-Calavi', '260', ['Discord', 'Instagram']], ['NTG', 'Natitingou Gaming', 'Multi-jeux', 'Natitingou', '58', ['WhatsApp']]];
+    const comms = C.map(([ini, n, g, city, m, pf]) => ({ ini, n, g, city, m, pf, first: pf[0], qr: () => this.setState({ modal: { n, link: 'fbse.bj/k/' + ini.toLowerCase() + '/' + pf[0].slice(0, 2).toLowerCase(), pf: pf[0] } }) }));
+    const t = T[s.target];
+    return {
+      comms, modalOpen: !!s.modal, modal: s.modal || { n: '', link: 'fbse.bj', pf: '' }, closeModal: () => this.setState({ modal: null }), stop: e => e.stopPropagation(),
+      targets: Object.keys(T).map((k, i) => ({ l: T[k][0], on: s.target === k, bg: s.target === k ? '#141414' : '#FFFFFF', c: s.target === k ? '#FFFFFF' : '#4A4A4A', bl: i ? '1px solid #E4E4E4' : '0', go: () => this.setState({ target: k }) })),
+      qrLink: t[1], qrCaption: t[2],
+      cmeta: [['Responsable', 'Gildas Dossa'], ['Création', 'Mars 2023'], ['Membres déclarés', '312'], ['Lieu habituel', 'Cyber Akpakpa']].map(([k, v]) => ({ k, v })),
+      joins: [['WA', 'Groupe WhatsApp', '312 membres · validation par un admin'], ['DC', 'Serveur Discord', 'Salons d\'entraînement, annonces'], ['FB', 'Groupe Facebook', 'Photos et comptes-rendus']].map(([a, l, sub], i) => ({ a, l, sub, bg: i ? '#FFFFFF' : '#141414', fg: i ? '#141414' : '#FFFFFF', ib: i ? '#141414' : '#FFFFFF', ic: i ? '#FFFFFF' : '#141414' })),
+      ctours: [['31 oct.', 'Tekken Cotonou Monthly #10', 'Inscriptions ouvertes'], ['10 oct.', 'Open National Tekken 8 — Étape 3', 'En direct'], ['23 août', 'Tekken Cotonou Monthly #8', 'Terminé']].map(([d, n, st]) => ({ d, n, s: st })),
+      members: ['Kpakpato', 'Hadoken229', 'Kéké', 'Yémalin', 'Ayaba', 'Agossou'],
+      similar: [['FGC Bénin', 'Jeux de combat · 540 membres'], ['Tekken Parakou', 'Tekken 8 · 86 membres'], ['Porto-Novo Fighters', 'SF6 · Tekken · 120 membres']].map(([n, m]) => ({ n, m })),
+      channels: [{ a: 'WA', l: 'WhatsApp' }, { a: 'FB', l: 'Facebook' }, { a: 'X', l: 'X' }, { a: 'TG', l: 'Telegram' }, { a: '@', l: 'Email' }],
+    };
+  }
+}
+</script>
+</body>
+</html>

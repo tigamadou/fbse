@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><meta name="design_doc_mode" content="canvas"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet"><style>body{margin:0;background:#ECECEC;font-family:Geist,system-ui,sans-serif;color:#141414}a{color:#141414}a:hover{color:#4A4A4A}button{font-family:inherit;color:#141414}.dv-turn{padding:40px 44px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 Geist,system-ui,sans-serif;color:#1a1a1a}.dv-opts{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 Geist,system-ui,sans-serif;color:rgba(0,0,0,.55)}.dv-card{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}.dv-note{max-width:900px;margin:0 0 28px;font:13px/1.55 Geist,system-ui,sans-serif;color:#4A4A4A}</style></helmet>
+<section class="dv-turn" id="t5">
+<div class="dv-thd"><a class="dv-tid" href="#t5">5</a><span class="dv-tname">5.4 — Bracket plein écran · élimination double, byes</span></div>
+<p class="dv-note">Interactif : glissez pour déplacer, molette ou boutons pour zoomer, cliquez un match pour ouvrir le panneau de détail. Le vainqueur se lit par la graisse (perdant en gris), jamais par la couleur ; seul le rouge signale le match en direct. Les byes apparaissent en gris clair. En mobile, navigation tour par tour avec flèches.</p>
+<div class="dv-opts">
+
+<div class="dv-opt" id="5a"><div class="dv-olabel"><a class="dv-oid" href="#5a">5a</a>Desktop · 1440 × 900</div>
+<div class="dv-card" style="width:1440px;height:900px;display:flex;flex-direction:column">
+<div style="height:52px;flex:none;border-bottom:1px solid #E4E4E4;display:flex;align-items:center;gap:16px;padding:0 12px 0 8px">
+<a href="#" aria-label="Fermer" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:20px;color:#4A4A4A">×</a>
+<div style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:14px;font-weight:700;white-space:nowrap">Open National Tekken 8 — Étape 3</span><span style="font-size:12px;color:#4A4A4A">Tekken 8 · 13 joueurs · Palais des Sports, Cotonou</span></div>
+<div style="display:flex;height:34px;border:1px solid #E4E4E4;border-radius:6px;overflow:hidden;font-size:13px;font-weight:500;margin-left:24px"><span style="padding:0 12px;display:flex;align-items:center;color:#4A4A4A">Poules</span><span style="padding:0 12px;display:flex;align-items:center;background:#141414;color:#FFFFFF;white-space:nowrap">Élimination double</span></div>
+<div style="margin-left:auto;display:flex;align-items:center;gap:6px">
+<div style="display:flex;align-items:center;height:34px;border:1px solid #E4E4E4;border-radius:6px"><button onClick="{{ zoomOut }}" aria-label="Dézoomer" style="width:34px;height:32px;border:0;background:transparent;font-size:16px;cursor:pointer">−</button><span style="width:48px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums">{{ zoomPct }}</span><button onClick="{{ zoomIn }}" aria-label="Zoomer" style="width:34px;height:32px;border:0;background:transparent;font-size:16px;cursor:pointer">+</button></div>
+<button onClick="{{ fit }}" style="height:34px;padding:0 12px;border:1px solid #E4E4E4;background:#FFFFFF;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer">Ajuster</button>
+<button style="height:34px;padding:0 12px;border:1px solid #E4E4E4;background:#FFFFFF;border-radius:6px;font-size:13px;font-weight:500">Plein écran</button>
+<a href="#5c" style="height:34px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:13px;font-weight:500;display:flex;align-items:center;text-decoration:none">Mode affichage</a>
+<button style="height:34px;padding:0 14px;border:0;background:#141414;color:#FFFFFF;border-radius:6px;font-size:13px;font-weight:500">Partager</button>
+</div>
+</div>
+<div style="flex:1;display:flex;min-height:0">
+<div onPointerDown="{{ down }}" onPointerMove="{{ move }}" onPointerUp="{{ up }}" onWheel="{{ wheel }}" style="flex:1;position:relative;overflow:hidden;background:#FAFAFA;cursor:grab;touch-action:none;user-select:none">
+<div style="position:absolute;left:0;top:0;width:1700px;height:1200px;transform-origin:0 0;transform:translate({{ x }}px,{{ y }}px) scale({{ z }})">
+<svg width="1700" height="1200" style="position:absolute;left:0;top:0"><path d="{{ paths }}" fill="none" stroke="#C8C8C8" style="stroke-width:1.25"></path></svg>
+<sc-for list="{{ heads }}" as="h" hint-placeholder-count="12"><span style="position:absolute;left:{{ h.x }}px;top:{{ h.y }}px;font-size:{{ h.fs }}px;font-weight:{{ h.fw }};color:{{ h.c }};letter-spacing:{{ h.ls }};text-transform:uppercase;white-space:nowrap">{{ h.t }}</span></sc-for>
+<sc-for list="{{ nodes }}" as="n" hint-placeholder-count="20">
+<div onClick="{{ n.pick }}" style="position:absolute;left:{{ n.x }}px;top:{{ n.y }}px;width:196px;cursor:pointer">
+<span style="position:absolute;top:-18px;left:0;font-size:11px;color:#8A8A8A;display:flex;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums">{{ n.label }}<span style="color:#B80D23;font-weight:700;display:{{ n.liveD }}">EN DIRECT</span></span>
+<div style="background:#FFFFFF;border:{{ n.border }};border-radius:6px;overflow:hidden">
+<div style="height:28px;display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:1px solid #EFEFEF"><span style="width:14px;font-size:11px;color:#8A8A8A;font-variant-numeric:tabular-nums">{{ n.a.seed }}</span><span style="flex:1;font-size:13px;font-weight:{{ n.a.w }};color:{{ n.a.c }};font-style:{{ n.a.fs }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ n.a.name }}</span><span style="font-size:13px;font-weight:{{ n.a.w }};color:{{ n.a.c }};font-variant-numeric:tabular-nums">{{ n.a.score }}</span></div>
+<div style="height:28px;display:flex;align-items:center;gap:8px;padding:0 10px"><span style="width:14px;font-size:11px;color:#8A8A8A;font-variant-numeric:tabular-nums">{{ n.b.seed }}</span><span style="flex:1;font-size:13px;font-weight:{{ n.b.w }};color:{{ n.b.c }};font-style:{{ n.b.fs }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ n.b.name }}</span><span style="font-size:13px;font-weight:{{ n.b.w }};color:{{ n.b.c }};font-variant-numeric:tabular-nums">{{ n.b.score }}</span></div>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="position:absolute;left:16px;bottom:16px;width:172px;height:124px;background:#FFFFFF;border:1px solid #E4E4E4;border-radius:6px;overflow:hidden" aria-label="Mini-carte">
+<div style="position:absolute;left:2px;top:2px">
+<sc-for list="{{ nodes }}" as="n" hint-placeholder-count="20"><span style="position:absolute;left:{{ n.mx }}px;top:{{ n.my }}px;width:20px;height:6px;background:{{ n.mc }};border-radius:1px"></span></sc-for>
+<span style="position:absolute;left:{{ vp.l }}px;top:{{ vp.t }}px;width:{{ vp.w }}px;height:{{ vp.h }}px;border:1.5px solid #141414;border-radius:2px"></span>
+</div>
+</div>
+<span style="position:absolute;right:16px;bottom:16px;font-size:12px;color:#8A8A8A;background:#FFFFFF;padding:6px 10px;border:1px solid #E4E4E4;border-radius:6px">Glisser pour déplacer · molette pour zoomer</span>
+</div>
+<sc-if value="{{ panel }}" hint-placeholder-val="{{ true }}">
+<aside style="width:360px;flex:none;border-left:1px solid #E4E4E4;display:flex;flex-direction:column;overflow:auto">
+<div style="padding:16px 16px 16px 20px;display:flex;align-items:flex-start;gap:8px;border-bottom:1px solid #E4E4E4"><div style="display:flex;flex-direction:column;gap:6px;flex:1"><span style="font-size:12px;color:#4A4A4A;font-variant-numeric:tabular-nums">{{ sel.label }}</span><span style="font-size:18px;font-weight:700">{{ sel.round }}</span><span style="display:inline-flex;align-self:flex-start;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:500;background:{{ sel.st.bg }};color:{{ sel.st.fg }}"><span style="width:6px;height:6px;border-radius:3px;background:{{ sel.st.dot }}"></span>{{ sel.st.label }}</span></div><button onClick="{{ closePanel }}" aria-label="Fermer le panneau" style="width:36px;height:36px;border:0;background:#F7F7F7;border-radius:6px;font-size:16px;cursor:pointer">×</button></div>
+<div style="padding:20px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #E4E4E4">
+<sc-for list="{{ sel.rows }}" as="r" hint-placeholder-count="2"><div style="display:flex;align-items:center;gap:12px"><span style="width:40px;height:40px;border-radius:20px;background:#F0F0F0;flex:none"></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:{{ r.w }};color:{{ r.c }}">{{ r.name }}</span><span style="font-size:12px;color:#8A8A8A">{{ r.sub }}</span></span><span style="font-size:28px;font-weight:{{ r.w }};color:{{ r.c }};font-variant-numeric:tabular-nums">{{ r.score }}</span></div></sc-for>
+</div>
+<sc-if value="{{ sel.hasGames }}" hint-placeholder-val="{{ true }}">
+<div style="padding:16px 20px;display:flex;flex-direction:column;gap:4px;border-bottom:1px solid #E4E4E4">
+<span style="font-size:12px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:#8A8A8A;margin-bottom:6px">Manches</span>
+<sc-for list="{{ sel.games }}" as="g" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:76px 1fr 40px 40px;gap:8px;align-items:center;height:34px;font-size:13.5px;font-variant-numeric:tabular-nums;border-top:1px solid #F0F0F0"><span style="color:#4A4A4A">{{ g.n }}</span><span style="color:#4A4A4A;font-size:12.5px">{{ g.chars }}</span><span style="text-align:right;font-weight:{{ g.wa }}">{{ g.a }}</span><span style="text-align:right;font-weight:{{ g.wb }}">{{ g.b }}</span></div></sc-for>
+</div>
+</sc-if>
+<div style="padding:16px 20px;display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{ sel.meta }}" as="m" hint-placeholder-count="4"><div style="display:flex;justify-content:space-between;font-size:14px"><span style="color:#4A4A4A">{{ m.k }}</span><span style="font-weight:500;font-variant-numeric:tabular-nums">{{ m.v }}</span></div></sc-for>
+<a href="Match.dc.html" style="margin-top:12px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #141414;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Fiche match complète</a>
+</div>
+</aside>
+</sc-if>
+</div>
+</div></div>
+
+<div class="dv-opt" id="5b"><div class="dv-olabel"><a class="dv-oid" href="#5b">5b</a>Mobile · 375 px · tour par tour</div>
+<div class="dv-card" style="width:375px;height:812px;display:flex;flex-direction:column">
+<div style="height:56px;flex:none;display:flex;align-items:center;gap:4px;padding:0 4px;border-bottom:1px solid #E4E4E4"><a href="#" aria-label="Retour" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:20px">←</a><div style="display:flex;flex-direction:column;flex:1;min-width:0"><span style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Open National Tekken 8 — Étape 3</span><span style="font-size:12px;color:#4A4A4A">Élimination double</span></div><button aria-label="Partager" style="width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width:2"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"></path></svg></button></div>
+<div style="padding:12px 16px 0;flex:none"><div style="display:grid;grid-template-columns:repeat(3,1fr);height:40px;border:1px solid #E4E4E4;border-radius:6px;overflow:hidden">
+<sc-for list="{{ mSecs }}" as="s" hint-placeholder-count="3"><button onClick="{{ s.go }}" style="border:0;background:{{ s.bg }};color:{{ s.c }};font-size:13px;font-weight:500;cursor:pointer">{{ s.l }}</button></sc-for>
+</div></div>
+<div style="display:flex;align-items:center;gap:8px;padding:12px 8px;flex:none;border-bottom:1px solid #E4E4E4">
+<button onClick="{{ mPrev }}" aria-label="Tour précédent" style="width:44px;height:44px;border:1px solid #E4E4E4;background:#FFFFFF;border-radius:6px;font-size:16px;color:{{ mPrevC }};cursor:pointer">←</button>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><span style="font-size:17px;font-weight:700">{{ mRoundName }}</span><span style="display:flex;gap:5px"><sc-for list="{{ mDots }}" as="d" hint-placeholder-count="4"><span style="width:6px;height:6px;border-radius:3px;background:{{ d }}"></span></sc-for></span></div>
+<button onClick="{{ mNext }}" aria-label="Tour suivant" style="width:44px;height:44px;border:1px solid #E4E4E4;background:#FFFFFF;border-radius:6px;font-size:16px;color:{{ mNextC }};cursor:pointer">→</button>
+</div>
+<div style="flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px;background:#FAFAFA">
+<sc-for list="{{ mMatches }}" as="n" hint-placeholder-count="4">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font-size:12px;color:#8A8A8A;display:flex;gap:8px;font-variant-numeric:tabular-nums">{{ n.label }}<span style="color:#B80D23;font-weight:700;display:{{ n.liveD }}">EN DIRECT</span></span>
+<div style="background:#FFFFFF;border:{{ n.border }};border-radius:6px;overflow:hidden">
+<div style="min-height:44px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid #EFEFEF"><span style="width:16px;font-size:12px;color:#8A8A8A;font-variant-numeric:tabular-nums">{{ n.a.seed }}</span><span style="flex:1;font-size:15px;font-weight:{{ n.a.w }};color:{{ n.a.c }};font-style:{{ n.a.fs }}">{{ n.a.name }}</span><span style="font-size:16px;font-weight:{{ n.a.w }};color:{{ n.a.c }};font-variant-numeric:tabular-nums">{{ n.a.score }}</span></div>
+<div style="min-height:44px;display:flex;align-items:center;gap:10px;padding:0 14px"><span style="width:16px;font-size:12px;color:#8A8A8A;font-variant-numeric:tabular-nums">{{ n.b.seed }}</span><span style="flex:1;font-size:15px;font-weight:{{ n.b.w }};color:{{ n.b.c }};font-style:{{ n.b.fs }}">{{ n.b.name }}</span><span style="font-size:16px;font-weight:{{ n.b.w }};color:{{ n.b.c }};font-variant-numeric:tabular-nums">{{ n.b.score }}</span></div>
+</div>
+</div>
+</sc-for>
+</div>
+</div></div>
+
+<div class="dv-opt" id="5c"><div class="dv-olabel"><a class="dv-oid" href="#5c">5c</a>Mode affichage · vidéoprojecteur 16:9 (sans barre d'outils)</div>
+<div class="dv-card" style="width:1440px;height:810px;position:relative">
+<div style="position:absolute;left:40px;top:28px;right:40px;display:flex;align-items:center;gap:16px"><span style="font-size:26px;font-weight:700;letter-spacing:-.015em">Open National Tekken 8 — Étape 3</span><span style="font-size:18px;color:#4A4A4A">Élimination double</span><span style="margin-left:auto;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:4px;font-size:15px;font-weight:700;background:#FDECEE;color:#B80D23"><span style="width:8px;height:8px;border-radius:4px;background:#E8112D"></span>EN DIRECT · Finale perdants</span></div>
+<div style="position:absolute;left:40px;top:96px;width:1700px;height:1200px;transform-origin:0 0;transform:scale(.6)">
+<svg width="1700" height="1200" style="position:absolute;left:0;top:0"><path d="{{ paths }}" fill="none" stroke="#B5B5B5" style="stroke-width:2"></path></svg>
+<sc-for list="{{ heads }}" as="h" hint-placeholder-count="12"><span style="position:absolute;left:{{ h.x }}px;top:{{ h.y }}px;font-size:{{ h.fs }}px;font-weight:{{ h.fw }};color:{{ h.c }};letter-spacing:{{ h.ls }};text-transform:uppercase;white-space:nowrap">{{ h.t }}</span></sc-for>
+<sc-for list="{{ nodes }}" as="n" hint-placeholder-count="20">
+<div style="position:absolute;left:{{ n.x }}px;top:{{ n.y }}px;width:196px;background:#FFFFFF;border:{{ n.border }};border-radius:6px;overflow:hidden">
+<div style="height:28px;display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:1px solid #EFEFEF"><span style="flex:1;font-size:14px;font-weight:{{ n.a.w }};color:{{ n.a.c }};font-style:{{ n.a.fs }};white-space:nowrap;overflow:hidden">{{ n.a.name }}</span><span style="font-size:14px;font-weight:{{ n.a.w }};color:{{ n.a.c }}">{{ n.a.score }}</span></div>
+<div style="height:28px;display:flex;align-items:center;gap:8px;padding:0 10px"><span style="flex:1;font-size:14px;font-weight:{{ n.b.w }};color:{{ n.b.c }};font-style:{{ n.b.fs }};white-space:nowrap;overflow:hidden">{{ n.b.name }}</span><span style="font-size:14px;font-weight:{{ n.b.w }};color:{{ n.b.c }}">{{ n.b.score }}</span></div>
+</div>
+</sc-for>
+</div>
+<div style="position:absolute;right:32px;bottom:32px;display:flex;align-items:center;gap:18px;padding:16px 22px 16px 16px;background:#FFFFFF;border:1px solid #E4E4E4;border-radius:10px">
+<dc-import name="QR" size="176" data="fbse.bj/b/otk3" hint-size="176px,176px"></dc-import>
+<div style="display:flex;flex-direction:column;gap:8px;max-width:180px"><span style="font-size:19px;font-weight:700;line-height:1.25">Suivez le bracket sur votre téléphone</span><span style="font:500 16px ui-monospace,Menlo,monospace">fbse.bj/b/otk3</span></div>
+</div>
+</div></div>
+
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { x: 28, y: 24, z: 0.85, sel: 'L6', panel: true, mSec: 'W', mRound: 1 };
+  build() {
+    if (this._b) return this._b;
+    const names = ['Kpakpato', 'Zangbéto', 'Ayaba', 'Mawuena', 'Sèna', 'Hadoken229', 'Agossou', 'Tchokpon', 'Kéké', 'Dah_Fist', 'Gbèto', 'Lokossa_K', 'Vignon'];
+    const BYE = { bye: true };
+    const get = s => s <= 13 ? { seed: s, name: names[s - 1] } : BYE;
+    const ms = {}, edges = [];
+    const upsets = ['W1-1', 'W1-5', 'W3-1', 'L2-0'];
+    let num = 0;
+    const RN = { W1: 'Huitièmes', W2: 'Quarts de finale', W3: 'Demi-finales', W4: 'Finale gagnants', L1: 'Perdants · tour 1', L2: 'Perdants · tour 2', L3: 'Perdants · tour 3', L4: 'Perdants · tour 4', L5: 'Perdants · tour 5', L6: 'Finale perdants', GF: 'Grande finale' };
+    const TM = { W1: '14:00', W2: '15:00', W3: '16:00', W4: '17:00', L1: '14:40', L2: '15:30', L3: '16:15', L4: '16:45', L5: '17:15', L6: '17:45', GF: '18:30' };
+    const play = (id, a, b, bo, ph) => {
+      num++;
+      const r = id.split('-')[0];
+      const m = { id, r, num, a, b, bo, ph: ph || [], round: RN[r], time: TM[r], poste: (num * 5) % 12 + 1 };
+      if (!a || !b) m.pending = true;
+      else if (a.bye || b.bye) { m.isBye = true; m.w = a.bye ? b : a; m.l = BYE; }
+      else {
+        let aw = a.seed < b.seed; if (upsets.includes(id)) aw = !aw;
+        const need = bo === 5 ? 3 : 2, h = (a.seed * 7 + b.seed * 3) % need;
+        m.sa = aw ? need : h; m.sb = aw ? h : need; m.w = aw ? a : b; m.l = aw ? b : a;
+      }
+      ms[id] = m; return m;
+    };
+    const lose = m => m.l || BYE;
+    const W1 = [[1, 16], [8, 9], [5, 12], [4, 13], [3, 14], [6, 11], [7, 10], [2, 15]].map(([a, b], j) => play('W1-' + j, get(a), get(b), 3));
+    const W2 = [0, 1, 2, 3].map(j => { edges.push(['W1-' + 2 * j, 'W2-' + j], ['W1-' + (2 * j + 1), 'W2-' + j]); return play('W2-' + j, W1[2 * j].w, W1[2 * j + 1].w, 3); });
+    const W3 = [0, 1].map(j => { edges.push(['W2-' + 2 * j, 'W3-' + j], ['W2-' + (2 * j + 1), 'W3-' + j]); return play('W3-' + j, W2[2 * j].w, W2[2 * j + 1].w, 3); });
+    edges.push(['W3-0', 'W4-0'], ['W3-1', 'W4-0']);
+    const W4 = play('W4-0', W3[0].w, W3[1].w, 5);
+    const L1 = [0, 1, 2, 3].map(j => play('L1-' + j, lose(W1[2 * j]), lose(W1[2 * j + 1]), 3));
+    const L2 = [0, 1, 2, 3].map(j => { edges.push(['L1-' + j, 'L2-' + j]); return play('L2-' + j, L1[j].w, W2[3 - j].l, 3); });
+    const L3 = [0, 1].map(j => { edges.push(['L2-' + 2 * j, 'L3-' + j], ['L2-' + (2 * j + 1), 'L3-' + j]); return play('L3-' + j, L2[2 * j].w, L2[2 * j + 1].w, 3); });
+    const L4 = [0, 1].map(j => { edges.push(['L3-' + j, 'L4-' + j]); return play('L4-' + j, L3[j].w, W3[1 - j].l, 3); });
+    edges.push(['L4-0', 'L5-0'], ['L4-1', 'L5-0'], ['L5-0', 'L6-0'], ['W4-0', 'GF-0'], ['L6-0', 'GF-0']);
+    const L5 = play('L5-0', L4[0].w, L4[1].w, 3);
+    const L6 = play('L6-0', L5.w, W4.l, 5);
+    L6.live = true; L6.sa = 2; L6.sb = 1; delete L6.w; delete L6.l;
+    play('GF-0', W4.w, null, 5, ['', 'Vainqueur M' + L6.num]);
+    const WT = 64, LT = 800;
+    const geo = { W1: [0, 80, WT], W2: [1, 160, WT], W3: [3, 320, WT], W4: [5, 640, WT], L1: [0, 88, LT], L2: [1, 88, LT], L3: [2, 176, LT], L4: [3, 176, LT], L5: [4, 352, LT], L6: [5, 352, LT] };
+    const PX = 248, H = 56;
+    Object.values(ms).forEach(m => {
+      const j = +m.id.split('-')[1];
+      if (m.r === 'GF') return;
+      const [c, p, t] = geo[m.r]; m.x = c * PX; m.y = t + (j + 0.5) * p - H / 2;
+    });
+    const gf = ms['GF-0']; gf.x = 6 * PX; gf.y = (ms['W4-0'].y + ms['L6-0'].y) / 2;
+    let d = '';
+    edges.forEach(([f, t]) => { const a = ms[f], b = ms[t]; const x1 = a.x + 196, y1 = a.y + H / 2, x2 = b.x, y2 = b.y + H / 2, mid = x2 - 26; d += 'M' + x1 + ' ' + y1 + 'H' + mid + 'V' + y2 + 'H' + x2; });
+    const heads = [['Tableau des gagnants', 0, 0, 1], ['Tableau des perdants', 0, LT - 80, 1]];
+    [['Huitièmes', 0], ['Quarts', 1], ['Demies', 3], ['Finale', 5]].forEach(([t, c]) => heads.push([t, c * PX, 30, 0]));
+    ['Tour 1', 'Tour 2', 'Tour 3', 'Tour 4', 'Tour 5', 'Finale'].forEach((t, c) => heads.push([t, c * PX, LT - 44, 0]));
+    heads.push(['Grande finale', 6 * PX, gf.y - 44, 0]);
+    this._b = { ms, d, heads: heads.map(([t, x, y, big]) => ({ t, x, y, fs: big ? 13 : 11, fw: big ? 700 : 500, c: big ? '#141414' : '#8A8A8A', ls: big ? '.06em' : '.05em' })) };
+    return this._b;
+  }
+  side(m, k) {
+    const p = m[k], ph = m.ph[k === 'a' ? 0 : 1];
+    if (!p) return { seed: '', name: ph || 'À déterminer', score: '', w: 400, c: '#8A8A8A', fs: 'italic' };
+    if (p.bye) return { seed: '', name: 'bye', score: '', w: 400, c: '#B5B5B5', fs: 'italic' };
+    const sc = k === 'a' ? m.sa : m.sb;
+    const win = m.w === p;
+    if (m.live || m.pending) return { seed: p.seed, name: p.name, score: sc ?? '', w: 500, c: '#141414', fs: 'normal', sub: 'Tête de série ' + p.seed };
+    return { seed: p.seed, name: p.name, score: m.isBye ? '' : sc, w: win ? 700 : 400, c: win ? '#141414' : '#8A8A8A', fs: 'normal', sub: 'Tête de série ' + p.seed };
+  }
+  node(m, sel) {
+    return {
+      id: m.id, x: m.x, y: m.y, a: this.side(m, 'a'), b: this.side(m, 'b'),
+      label: 'M' + m.num + ' · ' + m.time + (m.isBye ? ' · bye' : ' · Poste ' + m.poste),
+      liveD: m.live ? 'inline' : 'none',
+      border: m.id === sel ? '2px solid #141414' : (m.live ? '1px solid #E8112D' : '1px solid #E4E4E4'),
+      mx: m.x * 0.098, my: m.y * 0.098, mc: m.live ? '#E8112D' : (m.id === sel ? '#141414' : '#C8C8C8'),
+      pick: () => { if (!this.moved) this.setState({ sel: m.id, panel: true }); },
+    };
+  }
+  renderVals() {
+    const B = this.build(), s = this.state;
+    const sel = B.ms[s.sel] || B.ms['L6-0'];
+    const list = Object.values(B.ms);
+    const nodes = list.map(m => this.node(m, sel.id));
+    const ST = m => m.live ? { label: 'En direct', bg: '#FDECEE', fg: '#B80D23', dot: '#E8112D' } : m.pending ? { label: 'À venir', bg: '#F0F0F0', fg: '#4A4A4A', dot: '#8A8A8A' } : { label: m.isBye ? 'Bye — qualifié d\'office' : 'Terminé', bg: '#4A4A4A', fg: '#FFFFFF', dot: '#FFFFFF' };
+    const chars = ['Jin / Kazuya', 'Jin / Reina', 'Bryan / Kazuya', 'Jin / Kazuya', 'Lars / Kazuya'];
+    const games = [];
+    if (!sel.pending && !sel.isBye) {
+      let a = 0, b = 0, i = 0;
+      while (a < sel.sa || b < sel.sb) { const aw = (a < sel.sa) && (b >= sel.sb || i % 2 === 0); if (aw) a++; else b++; games.push({ n: 'Manche ' + (i + 1), chars: chars[i % 5], a: aw ? 3 : 1 + (i % 2), b: aw ? 1 + (i % 3 === 0 ? 1 : 0) : 3, wa: aw ? 700 : 400, wb: aw ? 400 : 700 }); i++; }
+      if (sel.live) games.push({ n: 'Manche ' + (i + 1), chars: 'en cours', a: 1, b: 2, wa: 500, wb: 500 });
+    }
+    const cw = s.panel ? 1080 : 1440, ch = 848, k = 0.098;
+    const z = s.z;
+    const setZ = nz => { nz = Math.max(0.4, Math.min(1.6, nz)); this.setState({ z: nz }); };
+    const W = ['W1', 'W2', 'W3', 'W4'], L = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'];
+    const rounds = s.mSec === 'W' ? W : s.mSec === 'L' ? L : ['GF'];
+    const ri = Math.min(s.mRound, rounds.length - 1);
+    const rnames = { W1: 'Huitièmes', W2: 'Quarts', W3: 'Demies', W4: 'Finale gagnants', L1: 'Tour 1', L2: 'Tour 2', L3: 'Tour 3', L4: 'Tour 4', L5: 'Tour 5', L6: 'Finale perdants', GF: 'Grande finale' };
+    return {
+      x: s.x, y: s.y, z, zoomPct: Math.round(z * 100) + ' %',
+      zoomIn: () => setZ(z + 0.1), zoomOut: () => setZ(z - 0.1), fit: () => this.setState({ z: s.panel ? 0.6 : 0.72, x: 24, y: 24 }),
+      down: e => { this.drag = { sx: e.clientX, sy: e.clientY, x0: s.x, y0: s.y }; this.moved = false; },
+      move: e => { if (!this.drag) return; const dx = e.clientX - this.drag.sx, dy = e.clientY - this.drag.sy; if (Math.abs(dx) + Math.abs(dy) > 4) this.moved = true; if (this.moved) this.setState({ x: this.drag.x0 + dx, y: this.drag.y0 + dy }); },
+      up: () => { this.drag = null; setTimeout(() => { this.moved = false; }, 0); },
+      wheel: e => setZ(z - Math.sign(e.deltaY) * 0.05),
+      paths: B.d, heads: B.heads, nodes,
+      vp: { l: -s.x / z * k, t: -s.y / z * k, w: cw / z * k, h: ch / z * k },
+      panel: s.panel, closePanel: () => this.setState({ panel: false }),
+      sel: {
+        label: 'M' + sel.num + ' · BO' + sel.bo, round: sel.round, st: ST(sel),
+        rows: [this.side(sel, 'a'), this.side(sel, 'b')].map(r => ({ ...r, sub: r.sub || '' })),
+        hasGames: games.length > 0, games,
+        meta: [{ k: 'Heure', v: 'Sam. 10 oct. · ' + sel.time }, { k: 'Poste', v: sel.isBye ? '—' : 'Poste ' + sel.poste }, { k: 'Arbitre', v: 'C. Houngbo' }, { k: 'Format', v: 'BO' + sel.bo + ' · 3 rounds par manche' }],
+      },
+      mSecs: [['W', 'Gagnants'], ['L', 'Perdants'], ['GF', 'Grande finale']].map(([k2, l]) => ({ l, bg: s.mSec === k2 ? '#141414' : '#FFFFFF', c: s.mSec === k2 ? '#FFFFFF' : '#4A4A4A', go: () => this.setState({ mSec: k2, mRound: 0 }) })),
+      mRoundName: rnames[rounds[ri]],
+      mDots: rounds.map((_, i) => i === ri ? '#141414' : '#D6D6D6'),
+      mPrev: () => this.setState({ mRound: Math.max(0, ri - 1) }), mNext: () => this.setState({ mRound: Math.min(rounds.length - 1, ri + 1) }),
+      mPrevC: ri === 0 ? '#C8C8C8' : '#141414', mNextC: ri === rounds.length - 1 ? '#C8C8C8' : '#141414',
+      mMatches: list.filter(m => m.r === rounds[ri]).map(m => this.node(m, '')),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+# Conteneurs applicatifs : une pile pour le dépôt principal, une par lot d'agent.
+# - Pas de depends_on vers l'infrastructure : un lot en lancerait une copie.
+# - web et proxy ne rejoignent jamais le réseau « infra » : tous les api y portent le même nom, un proxy pourrait donc
+#   appeler l'API d'un autre lot.
+x-api: &api
+  image: ${COMPOSE_PROJECT_NAME:-fbse}-api
+  build:
+    context: apps/api
+    dockerfile: ../../docker/api.Dockerfile
+  environment:
+    FBSE_ENV: local
+    AGENT_LOT: ${AGENT_LOT:-}
+    DB_HOST: postgres
+    DB_NAME: ${DB_NAME:-fbse}
+    DB_USER: fbse
+    DB_PASSWORD: fbse
+    REDIS_URL_CACHE: redis://redis:6379/${REDIS_DB_1:-0}
+    S3_ENDPOINT: http://s3:9000
+    S3_ENDPOINT_NAVIGATEUR: http://localhost:3402
+    S3_BUCKET: ${S3_BUCKET:-fbse}
+    S3_ACCESS_KEY: fbse
+    S3_SECRET_KEY: fbse-local
+    EMAIL_HOST: mailpit
+    EMAIL_PORT: 1025
+    REDIS_URL_FILE: redis://redis:6379/${REDIS_DB_2:-1}
+  volumes:
+    - ./apps/api:/app
+  networks: [default, infra]
+
+services:
+  api:
+    <<: *api
+    command: sh -c "python manage.py migrate --noinput && python manage.py preparer_stockage && exec python manage.py runserver 0.0.0.0:8000"
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/sante', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  worker:
+    <<: *api
+    command: watchfiles --filter python "celery -A config worker --loglevel info --concurrency 2" apps config
+    healthcheck:
+      test: [CMD-SHELL, "celery -A config inspect ping -d celery@$$HOSTNAME -t 5"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+      start_period: 60s
+      start_interval: 5s
+
+  web:
+    build:
+      context: apps/web
+      dockerfile: ../../docker/web.Dockerfile
+    environment:
+      API_URL: http://api:8000
+    volumes:
+      - ./apps/web:/app
+      - /app/node_modules
+      - /app/.next
+    networks: [default]
+    healthcheck:
+      # Ouvre l'accueil : la page est déjà compilée quand la pile est déclarée prête
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 30s
+      retries: 3
+      start_period: 120s
+      start_interval: 2s
+
+  proxy:
+    image: caddy:2.11.9-alpine
+    environment:
+      S3_BUCKET: ${S3_BUCKET:-fbse}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+    networks: [default, fichiers]
+    ports:
+      - "127.0.0.1:${AGENT_PORT:-3400}:80"
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:80/_proxy"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  e2e:
+    profiles: [e2e]
+    build:
+      context: apps/web/e2e
+      # La version de l'image et celle de @playwright/test (apps/web/e2e/package.json) doivent rester identiques
+      dockerfile_inline: |
+        FROM mcr.microsoft.com/playwright:v1.66.1-noble
+        WORKDIR /e2e
+        COPY package.json package-lock.json ./
+        RUN npm ci --no-audit --no-fund
+    environment:
+      BASE_URL: http://proxy
+    volumes:
+      - ./apps/web/e2e:/e2e
+      - /e2e/node_modules
+    networks: [default]
+    init: true
+    ipc: host

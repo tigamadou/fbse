@@ -1,0 +1,27 @@
+@use '../abstracts' as *;
+
+body {
+  font-family: $font-text;
+  font-weight: $weight-regular;
+  color: $color-ink;
+  background: $color-surface;
+  font-variant-numeric: tabular-nums;
+
+  @include type(body);
+}
+
+a {
+  color: inherit;
+}
+
+a:hover {
+  color: $color-ink-2;
+}
+
+:focus-visible {
+  @include focus-ring;
+}
+
+.u-sr-only {
+  @include visually-hidden;
+}

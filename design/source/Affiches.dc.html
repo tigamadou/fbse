@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><meta name="design_doc_mode" content="canvas"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet"><style>body{margin:0;background:#ECECEC;font-family:Geist,system-ui,sans-serif;color:#141414}.dv-turn{padding:40px 44px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 Geist,system-ui,sans-serif;color:#1a1a1a}.dv-opts{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 Geist,system-ui,sans-serif;color:rgba(0,0,0,.55)}.dv-card{background:#fff;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.12)}.dv-note{max-width:900px;margin:0 0 28px;font:13px/1.55 Geist,system-ui,sans-serif;color:#4A4A4A}</style></helmet>
+<section class="dv-turn" id="t37">
+<div class="dv-thd"><a class="dv-tid" href="#t37">37</a><span class="dv-tname">Affiches imprimables — générateur (A4 · A5)</span></div>
+<p class="dv-note">Entièrement en noir et blanc (sigle FBSE en noir) pour toute imprimante. QR ≥ ¼ de la surface de la page, zone de silence incluse, toujours doublé du lien en clair. Échelle : 1 px = 1 pt (A4 595 × 842, A5 420 × 595) ; QR imprimé ≈ 12,7 cm sur A4 et 9,2 cm sur A5.</p>
+<div class="dv-opts">
+
+<div class="dv-opt" id="37a"><div class="dv-olabel"><a class="dv-oid" href="#37a">37a</a>Tournoi · A4 portrait</div>
+<div class="dv-card" style="width:595px;height:842px;box-sizing:border-box;padding:40px 44px 32px;display:flex;flex-direction:column;align-items:center;text-align:center">
+<div style="display:flex;align-items:center;gap:12px"><span style="font:700 27px/1 Rajdhani,Geist,sans-serif;letter-spacing:.06em;color:#141414">FBSE</span><span style="display:flex;flex-direction:column;text-align:left;font-size:11px;line-height:1.3;font-weight:700"><span>Fédération Béninoise</span><span>des Sports Électroniques</span><span style="font-weight:500;color:#4A4A4A">Tournoi officiel</span></span></div>
+<span style="margin-top:22px;font-size:40px;line-height:1.02;font-weight:700;letter-spacing:-.025em">Open National Tekken 8</span>
+<span style="font-size:22px;font-weight:500;margin-top:2px">Étape 3</span>
+<div style="margin-top:16px;display:flex;border-top:2px solid #141414;border-bottom:2px solid #141414;width:100%"><sc-for list="{{ tInfo }}" as="i" hint-placeholder-count="3"><div style="flex:1;padding:10px 6px;display:flex;flex-direction:column;gap:2px;border-left:{{ i.bl }}"><span style="font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#4A4A4A">{{ i.k }}</span><span style="font-size:14px;font-weight:700;line-height:1.25">{{ i.v }}</span></div></sc-for></div>
+<div style="margin-top:22px"><dc-import name="QR" size="340" data="fbse.bj/i/otk3" hint-size="340px,340px"></dc-import></div>
+<span style="margin-top:14px;font-size:24px;font-weight:700">Scannez pour vous inscrire</span>
+<span style="margin-top:4px;font-size:13px;color:#4A4A4A">Gratuit · ouvert à tous dès 13 ans · 128 places</span>
+<span style="margin-top:auto;padding-top:12px;font:700 20px ui-monospace,Menlo,monospace">fbse.bj/i/otk3</span>
+</div></div>
+
+<div class="dv-opt" id="37b"><div class="dv-olabel"><a class="dv-oid" href="#37b">37b</a>Communauté · A5 « Rejoignez-nous » (format par défaut)</div>
+<div style="display:flex;gap:4px;margin-bottom:2px"><sc-for list="{{ pfSel }}" as="p" hint-placeholder-count="3"><button onClick="{{ p.go }}" style="height:28px;padding:0 10px;border:0;border-radius:5px;background:{{ p.bg }};color:{{ p.c }};font:500 12px Geist,sans-serif;cursor:pointer">QR {{ p.l }}</button></sc-for></div>
+<div class="dv-card" style="width:420px;height:595px;box-sizing:border-box;padding:28px 30px 22px;display:flex;flex-direction:column;align-items:center;text-align:center">
+<span style="font:700 20px/1 Rajdhani,Geist,sans-serif;letter-spacing:.06em;color:#141414">FBSE</span>
+<span style="margin-top:12px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase">Rejoignez-nous</span>
+<span style="margin-top:4px;font-size:32px;line-height:1.02;font-weight:700;letter-spacing:-.025em">Tekken Cotonou</span>
+<span style="margin-top:6px;font-size:12.5px;color:#4A4A4A">Tekken 8 · entraînement chaque mercredi au Cyber Akpakpa</span>
+<div style="margin-top:14px"><dc-import name="QR" size="250" data="{{ pfLink }}" hint-size="250px,250px"></dc-import></div>
+<span style="margin-top:10px;font-size:18px;font-weight:700">{{ pfCta }}</span>
+<span style="margin-top:auto;font:700 15px ui-monospace,Menlo,monospace">{{ pfLink }}</span>
+<span style="margin-top:4px;font-size:9.5px;color:#4A4A4A">Communauté référencée par la FBSE · lien vérifié le 1er oct. 2026</span>
+</div></div>
+
+<div class="dv-opt" id="37c"><div class="dv-olabel"><a class="dv-oid" href="#37c">37c</a>Lieu · A5 à coller dans le cybercafé</div>
+<div class="dv-card" style="width:420px;height:595px;box-sizing:border-box;padding:28px 30px 22px;display:flex;flex-direction:column;align-items:center;text-align:center">
+<span style="font:700 27px/1 Rajdhani,Geist,sans-serif;letter-spacing:.06em;color:#141414">FBSE</span>
+<span style="margin-top:14px;font-size:30px;line-height:1.05;font-weight:700;letter-spacing:-.025em">Cyber Akpakpa</span>
+<span style="margin-top:10px;padding:8px 12px;border:2px solid #141414;border-radius:4px;font-size:13px;font-weight:700;line-height:1.3;display:flex;flex-direction:column"><span>Ce lieu accueille des tournois</span><span>officiels FBSE</span></span>
+<div style="margin-top:16px"><dc-import name="QR" size="240" data="fbse.bj/l/akp" hint-size="240px,240px"></dc-import></div>
+<span style="margin-top:10px;font-size:16px;font-weight:700">Scannez pour voir les prochains tournois</span>
+<span style="margin-top:auto;font:700 15px ui-monospace,Menlo,monospace">fbse.bj/l/akp</span>
+</div></div>
+
+<div class="dv-opt" id="37d"><div class="dv-olabel"><a class="dv-oid" href="#37d">37d</a>Team · affiche de recrutement A4</div>
+<div class="dv-card" style="width:595px;height:842px;box-sizing:border-box;padding:40px 44px 32px;display:flex;flex-direction:column;align-items:center;text-align:center">
+<div style="align-self:stretch;display:flex;justify-content:space-between;align-items:center"><span style="width:96px;height:96px;border:2px solid #141414;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;letter-spacing:.04em">CTN</span><div style="display:flex;align-items:center;gap:8px"><span style="font-size:10px;font-weight:500;color:#4A4A4A;text-align:right;line-height:1.3;display:flex;flex-direction:column"><span>Team référencée</span><span>FBSE</span></span><span style="font:700 18px/1 Rajdhani,Geist,sans-serif;letter-spacing:.06em;color:#141414">FBSE</span></div></div>
+<span style="margin-top:28px;font-size:64px;line-height:.95;font-weight:700;letter-spacing:-.035em;display:flex;flex-direction:column"><span>Nous</span><span>recrutons</span></span>
+<span style="margin-top:14px;font-size:22px;font-weight:700">Cotonou Titans [CTN]</span>
+<span style="margin-top:4px;font-size:15px;color:#4A4A4A">Joueurs EA FC 27 et Tekken 8 · Cotonou</span>
+<div style="margin-top:22px"><dc-import name="QR" size="320" data="fbse.bj/e/ctn" hint-size="320px,320px"></dc-import></div>
+<span style="margin-top:14px;font-size:20px;font-weight:700">Scannez pour découvrir la team</span>
+<span style="margin-top:auto;font:700 19px ui-monospace,Menlo,monospace">fbse.bj/e/ctn</span>
+</div></div>
+
+<div class="dv-opt" id="37e"><div class="dv-olabel"><a class="dv-oid" href="#37e">37e</a>Tournoi · A5 (table d'accueil)</div>
+<div class="dv-card" style="width:420px;height:595px;box-sizing:border-box;padding:26px 30px 22px;display:flex;flex-direction:column;align-items:center;text-align:center">
+<span style="font:700 20px/1 Rajdhani,Geist,sans-serif;letter-spacing:.06em;color:#141414">FBSE</span>
+<span style="margin-top:12px;font-size:28px;line-height:1.05;font-weight:700;letter-spacing:-.02em">Open National Tekken 8 — Étape 3</span>
+<span style="margin-top:8px;font-size:12.5px;font-weight:500">Sam. 10 oct. · 10 h · Palais des Sports, Cotonou</span>
+<div style="margin-top:14px"><dc-import name="QR" size="250" data="fbse.bj/i/otk3" hint-size="250px,250px"></dc-import></div>
+<span style="margin-top:10px;font-size:18px;font-weight:700">Scannez pour vous inscrire</span>
+<span style="margin-top:auto;font:700 15px ui-monospace,Menlo,monospace">fbse.bj/i/otk3</span>
+</div></div>
+
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { pf: 'wa' };
+  renderVals() {
+    const P = { wa: ['WhatsApp', 'fbse.bj/k/tkc/wa'], dc: ['Discord', 'fbse.bj/k/tkc/dc'], page: ['de la fiche', 'fbse.bj/k/tkc'] };
+    const p = P[this.state.pf];
+    return {
+      tInfo: [['Jeu', 'Tekken 8 · 1v1'], ['Date', 'Sam. 10 oct. 2026 · 10 h'], ['Lieu', 'Palais des Sports, Cotonou']].map(([k, v], i) => ({ k, v, bl: i ? '1px solid #141414' : '0' })),
+      pfCta: this.state.pf === 'page' ? 'Scannez pour découvrir la communauté' : 'Scannez pour rejoindre le groupe ' + p[0], pfLink: p[1],
+      pfSel: Object.keys(P).map(k => ({ l: k === 'page' ? 'Fiche' : P[k][0], bg: this.state.pf === k ? '#141414' : 'rgba(0,0,0,.08)', c: this.state.pf === k ? '#FFFFFF' : '#1a1a1a', go: () => this.setState({ pf: k }) })),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+# Chaque job appelle une cible make, la même que sur la machine d'un développeur.
+# La protection de branche n'exige qu'un check : ci-ok, qui dépend de tous les autres.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  make:
+    strategy:
+      fail-fast: false
+      matrix:
+        cible:
+          - lint
+          - typecheck
+          - test-cible T=.
+          - check-generated
+          - migrations-check
+          - scripts-test
+    name: ${{ matrix.cible }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: make ${{ matrix.cible }}
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: make up
+      - run: make e2e-fixtures
+      - run: make e2e
+      - if: failure()
+        run: make ps && docker compose -p fbse -f compose.infra.yml -f compose.apps.yml logs --tail 200
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e
+          path: apps/web/e2e/resultats/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  ci-ok:
+    if: always()
+    needs: [make, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Tous les jobs ont réussi (un job sauté ou annulé compte comme un échec)
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: echo "$NEEDS" | jq -e 'all(.[]; .result == "success")'

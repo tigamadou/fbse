@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><meta name="design_doc_mode" content="canvas"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Rajdhani:wght@700&display=swap" rel="stylesheet"><style>body{margin:0;background:#ECECEC;font-family:Geist,system-ui,sans-serif;color:#141414}a{color:#141414}a:hover{color:#4A4A4A}button,select{font-family:inherit;color:#141414}.dv-turn{padding:40px 44px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 Geist,system-ui,sans-serif;color:#1a1a1a}.dv-opts{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 Geist,system-ui,sans-serif;color:rgba(0,0,0,.55)}.dv-card{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}.dv-note{max-width:900px;margin:0 0 28px;font:13px/1.55 Geist,system-ui,sans-serif;color:#4A4A4A}</style></helmet>
+
+<section class="dv-turn" id="t14">
+<div class="dv-thd"><a class="dv-tid" href="#t14">14</a><span class="dv-tname">5.12 — Page jeu · Tekken 8</span></div>
+<p class="dv-note">Chaque bloc a son lien « Voir tout ». Le règlement fédéral du jeu est téléchargeable dès l'en-tête. Bouton Partager → QR vers fbse.bj/g/tk8.</p>
+<div class="dv-opts">
+
+<div class="dv-opt" id="14a"><div class="dv-olabel"><a class="dv-oid" href="#14a">14a</a>Desktop · 1440 px</div>
+<div class="dv-card" style="width:1440px">
+<dc-import name="SiteHeader" active="Jeux" live="{{ false }}" hint-size="1440px,72px"></dc-import>
+<div style="height:120px;background:repeating-linear-gradient(135deg,#F4F4F4 0 10px,#ECECEC 10px 20px);display:flex;align-items:flex-end;justify-content:flex-end;padding:10px 40px;font:500 11px ui-monospace,Menlo,monospace;color:#8A8A8A">bannière officielle du jeu</div>
+<div style="padding:0 40px;display:flex;align-items:flex-end;gap:28px;margin-top:-48px">
+<span style="width:128px;height:128px;border-radius:10px;background:#FFFFFF;border:1px solid #E4E4E4;display:flex;align-items:center;justify-content:center;font:500 11px ui-monospace,Menlo,monospace;color:#8A8A8A;flex:none">logo TK8</span>
+<div style="flex:1;display:flex;flex-direction:column;gap:10px;padding-bottom:4px">
+<div style="display:flex;gap:8px;align-items:center"><span style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px 0 6px;border:1px solid #E4E4E4;border-radius:4px;font-size:12.5px;font-weight:500">Titre officiel FBSE</span><span style="height:26px;padding:0 8px;border:1px solid #141414;border-radius:4px;display:inline-flex;align-items:center;font-size:12.5px;font-weight:700">PEGI 12</span></div>
+<h1 style="margin:0;font-size:48px;line-height:1;font-weight:700;letter-spacing:-.03em">Tekken 8</h1>
+<div style="display:flex;gap:24px;font-size:15px;color:#4A4A4A"><span>Bandai Namco</span><span>Combat</span><span>1v1</span><span>PS5 · PC</span></div>
+</div>
+<div style="display:flex;gap:8px;padding-bottom:6px"><a href="#" style="height:44px;padding:0 16px;display:flex;align-items:center;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Règlement fédéral · PDF</a><a href="#" style="height:44px;padding:0 16px;display:flex;align-items:center;border:1px solid #141414;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Partager</a></div>
+</div>
+<div style="margin:32px 40px 0;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #E4E4E4;border-bottom:1px solid #E4E4E4"><sc-for list="{{ gstats }}" as="s" hint-placeholder-count="4"><div style="padding:18px 24px;display:flex;flex-direction:column;gap:4px;border-left:{{ s.bl }}"><span style="font-size:30px;font-weight:700;font-variant-numeric:tabular-nums">{{ s.n }}</span><span style="font-size:13.5px;color:#4A4A4A">{{ s.l }}</span></div></sc-for></div>
+<div style="padding:40px 40px 0;display:grid;grid-template-columns:1fr 1fr;gap:48px">
+<div style="display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:22px;font-weight:700">À propos</h2><p style="margin:0;font-size:15.5px;line-height:1.65;color:#4A4A4A">Jeu de combat en trois dimensions, discipline historique de la scène béninoise. Compétitions jouées sur PS5, paramètres de tournoi FBSE, manches en 3 rounds gagnants.</p></div>
+<div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:22px;font-weight:700">Tournois à venir</h2><a href="Tournois.dc.html" style="font-size:14px;font-weight:500;text-decoration:none">Voir tout →</a></div>
+<sc-for list="{{ upcoming }}" as="t" hint-placeholder-count="3"><a href="Tournoi.dc.html" style="display:grid;grid-template-columns:64px 1fr auto;gap:16px;align-items:center;min-height:56px;border-bottom:1px solid #E4E4E4;text-decoration:none;color:#141414"><span style="font-size:13px;font-weight:700;font-variant-numeric:tabular-nums">{{ t.d }}</span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14.5px;font-weight:500">{{ t.n }}</span><span style="font-size:12.5px;color:#4A4A4A">{{ t.p }}</span></span><span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:500;background:{{ t.st.bg }};color:{{ t.st.fg }}"><span style="width:6px;height:6px;border-radius:3px;background:{{ t.st.dot }}"></span>{{ t.st.l }}</span></a></sc-for></div>
+</div>
+<div style="padding:44px 40px 0;display:grid;grid-template-columns:1.2fr 1fr;gap:48px">
+<div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:22px;font-weight:700">Top 10 national</h2><a href="Résultats et Classements.dc.html" style="font-size:14px;font-weight:500;text-decoration:none">Classement complet →</a></div>
+<div><sc-for list="{{ top }}" as="r" hint-placeholder-count="10"><a href="Profil Joueur.dc.html" style="display:grid;grid-template-columns:36px 1fr 120px 80px;gap:12px;align-items:center;height:44px;padding:0 10px;font-size:14px;text-decoration:none;color:#141414;background:{{ r.bg }};box-shadow:inset 3px 0 0 {{ r.m }};font-variant-numeric:tabular-nums"><span style="font-weight:700">{{ r.rk }}</span><span style="font-weight:500">{{ r.n }}</span><span style="color:#4A4A4A">{{ r.dep }}</span><span style="text-align:right;font-weight:700">{{ r.pts }}</span></a></sc-for></div></div>
+<div style="display:flex;flex-direction:column;gap:32px">
+<div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:22px;font-weight:700">Teams actives</h2><a href="#" style="font-size:14px;font-weight:500;text-decoration:none">Voir tout →</a></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><sc-for list="{{ teams }}" as="t" hint-placeholder-count="4"><a href="Teams.dc.html" style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #E4E4E4;border-radius:8px;text-decoration:none"><span style="width:36px;height:36px;border-radius:6px;background:#141414;color:#FFFFFF;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">{{ t.tag }}</span><span style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.n }}</span><span style="font-size:12px;color:#4A4A4A">{{ t.c }}</span></span></a></sc-for></div></div>
+<div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:22px;font-weight:700">Communautés</h2><a href="Communautés.dc.html" style="font-size:14px;font-weight:500;text-decoration:none">Voir tout →</a></div><sc-for list="{{ comms }}" as="c" hint-placeholder-count="3"><a href="Communautés.dc.html" style="display:flex;justify-content:space-between;align-items:center;min-height:48px;border-bottom:1px solid #E4E4E4;text-decoration:none;font-size:14.5px"><span style="font-weight:500">{{ c.n }}</span><span style="font-size:13px;color:#4A4A4A;font-variant-numeric:tabular-nums">{{ c.m }}</span></a></sc-for></div>
+<div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:22px;font-weight:700">Circuits associés</h2><a href="Circuits.dc.html" style="font-size:14px;font-weight:500;text-decoration:none">Voir tout →</a></div><a href="Circuits.dc.html" style="display:flex;justify-content:space-between;align-items:center;min-height:48px;border-bottom:1px solid #E4E4E4;text-decoration:none;font-size:14.5px"><span style="font-weight:500">Circuit national Tekken 8 — 2026</span><span style="font-size:13px;color:#4A4A4A">2 / 6 étapes</span></a></div>
+</div>
+</div>
+<div style="padding:44px 40px 64px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:22px;font-weight:700">Tournois passés</h2><a href="#" style="font-size:14px;font-weight:500;text-decoration:none">Voir les 38 →</a></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px"><sc-for list="{{ past }}" as="p" hint-placeholder-count="4"><a href="Tournoi.dc.html" style="display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid #E4E4E4;border-radius:8px;text-decoration:none"><span style="font-size:12.5px;color:#4A4A4A;font-variant-numeric:tabular-nums">{{ p.d }}</span><span style="font-size:15px;font-weight:700;line-height:1.3">{{ p.n }}</span><span style="display:flex;align-items:center;gap:8px;font-size:13.5px"><span style="width:8px;height:8px;border-radius:4px;background:#B8962E"></span><strong style="font-weight:700">{{ p.w }}</strong></span></a></sc-for></div></div>
+<dc-import name="SiteFooter" hint-size="1440px,380px"></dc-import>
+</div></div>
+
+<div class="dv-opt" id="14b"><div class="dv-olabel"><a class="dv-oid" href="#14b">14b</a>Mobile · 375 px</div>
+<div class="dv-card" style="width:375px">
+<dc-import name="SiteHeader" mobile="{{ true }}" live="{{ false }}" hint-size="375px,56px"></dc-import>
+<div style="height:72px;background:repeating-linear-gradient(135deg,#F4F4F4 0 8px,#ECECEC 8px 16px)"></div>
+<div style="padding:0 20px 20px;display:flex;flex-direction:column;gap:10px;margin-top:-32px;border-bottom:1px solid #E4E4E4">
+<span style="width:80px;height:80px;border-radius:8px;background:#FFFFFF;border:1px solid #E4E4E4;display:flex;align-items:center;justify-content:center;font:500 10px ui-monospace,Menlo,monospace;color:#8A8A8A">logo</span>
+<h1 style="margin:4px 0 0;font-size:32px;line-height:1;font-weight:700;letter-spacing:-.025em">Tekken 8</h1>
+<span style="font-size:14px;color:#4A4A4A">Bandai Namco · Combat · 1v1 · PEGI 12</span>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px"><a href="#" style="height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Règlement</a><a href="#" style="height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #141414;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Partager</a></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #E4E4E4"><sc-for list="{{ gstats }}" as="s" hint-placeholder-count="4"><div style="padding:14px 20px;display:flex;flex-direction:column;gap:2px;border-bottom:1px solid #F0F0F0"><span style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums">{{ s.n }}</span><span style="font-size:12.5px;color:#4A4A4A">{{ s.l }}</span></div></sc-for></div>
+<div style="padding:24px 20px 0;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:19px;font-weight:700">Tournois à venir</h2><a href="Tournois.dc.html" style="font-size:14px;font-weight:500;text-decoration:none;min-height:44px;display:flex;align-items:center">Tout →</a></div>
+<sc-for list="{{ upcoming }}" as="t" hint-placeholder-count="3"><a href="Tournoi.dc.html" style="display:flex;flex-direction:column;gap:2px;padding:10px 0;border-bottom:1px solid #E4E4E4;text-decoration:none"><span style="font-size:14.5px;font-weight:500">{{ t.n }}</span><span style="font-size:12.5px;color:#4A4A4A">{{ t.d }} · {{ t.p }}</span></a></sc-for></div>
+<div style="padding:24px 20px 32px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:19px;font-weight:700">Top 10</h2><a href="Résultats et Classements.dc.html" style="font-size:14px;font-weight:500;text-decoration:none;min-height:44px;display:flex;align-items:center">Tout →</a></div>
+<sc-for list="{{ top }}" as="r" hint-placeholder-count="10"><a href="Profil Joueur.dc.html" style="display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;min-height:44px;border-bottom:1px solid #E4E4E4;text-decoration:none;font-size:14px;font-variant-numeric:tabular-nums;box-shadow:inset 3px 0 0 {{ r.m }};padding-left:8px"><span style="font-weight:700">{{ r.rk }}</span><span style="font-weight:500">{{ r.n }}</span><span style="font-weight:700">{{ r.pts }}</span></a></sc-for></div>
+<dc-import name="SiteFooter" mobile="{{ true }}" hint-size="375px,640px"></dc-import>
+</div></div>
+
+</div>
+</section>
+
+<section class="dv-turn" id="t13">
+<div class="dv-thd"><a class="dv-tid" href="#t13">13</a><span class="dv-tname">5.11 — Liste des jeux</span></div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="13a"><div class="dv-olabel"><a class="dv-oid" href="#13a">13a</a>Desktop · 1440 px</div>
+<div class="dv-card" style="width:1440px">
+<dc-import name="SiteHeader" active="Jeux" live="{{ false }}" hint-size="1440px,72px"></dc-import>
+<div style="padding:20px 40px 0;display:flex;gap:8px;font-size:13px;color:#8A8A8A"><a href="#" style="color:#4A4A4A;text-decoration:none">Accueil</a><span>/</span><span style="color:#141414">Jeux</span></div>
+<div style="padding:16px 40px 28px;display:flex;flex-direction:column;gap:8px"><h1 style="margin:0;font-size:40px;font-weight:700;letter-spacing:-.025em">Les six jeux officiels</h1><p style="margin:0;font-size:16px;color:#4A4A4A;max-width:720px;line-height:1.5">Titres reconnus par la fédération pour les compétitions officielles, les classements nationaux et la sélection.</p></div>
+<div style="padding:0 40px 64px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+<sc-for list="{{ games }}" as="g" hint-placeholder-count="6"><a href="#14a" style="display:flex;flex-direction:column;border:1px solid #E4E4E4;border-radius:8px;overflow:hidden;text-decoration:none;color:#141414" style-hover="border-color:#8A8A8A">
+<span style="aspect-ratio:16/8;background:#F7F7F7;display:flex;align-items:center;justify-content:center;font:500 12px ui-monospace,Menlo,monospace;color:#8A8A8A;position:relative">logo {{ g.code }}<span style="position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;background:#FFFFFF;border:1px solid #E4E4E4;border-radius:4px;font:500 12px Geist,sans-serif;color:#141414"><span style="width:6px;height:6px;border-radius:3px;background:#008751"></span>Officiel</span></span>
+<span style="padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px">
+<span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:20px;font-weight:700">{{ g.name }}</span><span style="font-size:13.5px;color:#4A4A4A">{{ g.pub }} · {{ g.genre }}</span></span>
+<span style="display:flex;gap:6px;flex-wrap:wrap"><span style="height:24px;padding:0 8px;border:1px solid #141414;border-radius:4px;display:inline-flex;align-items:center;font-size:12px;font-weight:700">{{ g.fmt }}</span><span style="height:24px;padding:0 8px;border:1px solid #E4E4E4;border-radius:4px;display:inline-flex;align-items:center;font-size:12px;font-weight:500">{{ g.pf }}</span></span>
+<span style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:12px;border-top:1px solid #F0F0F0;font-variant-numeric:tabular-nums"><span style="display:flex;flex-direction:column"><span style="font-size:20px;font-weight:700">{{ g.t }}</span><span style="font-size:12.5px;color:#4A4A4A">tournois</span></span><span style="display:flex;flex-direction:column"><span style="font-size:20px;font-weight:700">{{ g.p }}</span><span style="font-size:12.5px;color:#4A4A4A">joueurs actifs</span></span></span>
+</span>
+</a></sc-for>
+</div>
+<dc-import name="SiteFooter" hint-size="1440px,380px"></dc-import>
+</div></div>
+
+<div class="dv-opt" id="13b"><div class="dv-olabel"><a class="dv-oid" href="#13b">13b</a>Mobile · 375 px · 2 colonnes</div>
+<div class="dv-card" style="width:375px">
+<dc-import name="SiteHeader" mobile="{{ true }}" live="{{ false }}" hint-size="375px,56px"></dc-import>
+<div style="padding:16px 20px"><h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em">Les six jeux officiels</h1></div>
+<div style="padding:0 20px 32px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<sc-for list="{{ games }}" as="g" hint-placeholder-count="6"><a href="#14b" style="display:flex;flex-direction:column;border:1px solid #E4E4E4;border-radius:8px;overflow:hidden;text-decoration:none"><span style="aspect-ratio:1;background:#F7F7F7;display:flex;align-items:center;justify-content:center;font:500 10px ui-monospace,Menlo,monospace;color:#8A8A8A">{{ g.code }}</span><span style="padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px"><span style="font-size:14.5px;font-weight:700;line-height:1.2">{{ g.name }}</span><span style="font-size:12px;color:#4A4A4A">{{ g.fmt }} · {{ g.pfShort }}</span><span style="font-size:12px;color:#4A4A4A;font-variant-numeric:tabular-nums">{{ g.t }} tournois</span></span></a></sc-for>
+</div>
+<dc-import name="SiteFooter" mobile="{{ true }}" hint-size="375px,640px"></dc-import>
+</div></div>
+
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const M = ['#B8962E', '#A3A8AD', '#A86B3C'];
+    const ST = { open: { l: 'Inscriptions ouvertes', bg: '#E7F3EE', fg: '#00653D', dot: '#008751' }, live: { l: 'En direct', bg: '#FDECEE', fg: '#B80D23', dot: '#E8112D' }, soon: { l: 'À venir', bg: '#F0F0F0', fg: '#4A4A4A', dot: '#8A8A8A' } };
+    return {
+      gstats: [['38', 'tournois organisés'], ['612', 'joueurs actifs'], ['24', 'teams'], ['9', 'communautés']].map(([n, l], i) => ({ n, l, bl: i ? '1px solid #E4E4E4' : '0' })),
+      upcoming: [['10 oct.', 'Open National Tekken 8 — Étape 3', 'Palais des Sports, Cotonou', 'live'], ['31 oct.', 'Tekken Cotonou Monthly #10', 'Cyber Akpakpa, Cotonou', 'open'], ['28 nov.', 'Open National Tekken 8 — Étape 4', 'Palais des Congrès, Parakou', 'soon']].map(([d, n, p, s]) => ({ d, n, p, st: ST[s] })),
+      top: ['Zangbéto', 'Kpakpato', 'Ayaba', 'Mawuena', 'Sèna', 'Hadoken229', 'Agossou', 'Tchokpon', 'Kéké', 'Gbèto'].map((n, i) => ({ rk: i + 1, n, dep: ['Ouémé', 'Littoral', 'Atlantique', 'Mono', 'Ouémé', 'Littoral', 'Zou', 'Atlantique', 'Littoral', 'Borgou'][i], pts: (1284 - i * 74 - i * i * 3).toLocaleString('fr-FR'), m: i < 3 ? M[i] : 'transparent', bg: i % 2 ? '#F7F7F7' : '#FFFFFF' })),
+      teams: [['CTN', 'Cotonou Titans', 'Cotonou · 6 joueurs'], ['AKP', 'Akpakpa Fight Club', 'Cotonou · 5 joueurs'], ['PNV', 'Porto-Novo Vaillants', 'Porto-Novo · 4 joueurs'], ['PKU', 'Parakou Hawks', 'Parakou · 4 joueurs']].map(([tag, n, c]) => ({ tag, n, c })),
+      comms: [['Tekken Cotonou', '312 membres'], ['FGC Bénin', '540 membres'], ['Tekken Parakou', '86 membres']].map(([n, m]) => ({ n, m })),
+      past: [['04.10.2026', 'Open National Tekken 8 — Étape 2', 'Kpakpato'], ['13.09.2026', 'Open National Tekken 8 — Étape 1', 'Zangbéto'], ['23.08.2026', 'Tekken Cotonou Monthly #8', 'Kpakpato'], ['09.08.2026', 'Coupe de l\'Ouémé Tekken', 'Sèna']].map(([d, n, w]) => ({ d, n, w })),
+      games: [['TK8', 'Tekken 8', 'Bandai Namco', 'Combat', '1v1', 'PS5 · PC', 'Console', 38, 612], ['SF6', 'Street Fighter 6', 'Capcom', 'Combat', '1v1', 'PS5 · PC', 'Console', 21, 287], ['FC27', 'EA FC 27', 'EA Sports', 'Football', '1v1', 'PS5', 'Console', 44, 1104], ['eFB', 'eFootball', 'Konami', 'Football', '1v1', 'Mobile', 'Mobile', 29, 1392], ['CR', 'Clash Royale', 'Supercell', 'Stratégie', '1v1', 'Mobile', 'Mobile', 17, 846], ['MLBB', 'Mobile Legends: Bang Bang', 'Moonton', 'MOBA', '5v5', 'Mobile', 'Mobile', 12, 571]].map(([code, name, pub, genre, fmt, pf, pfShort, t, p]) => ({ code, name, pub, genre, fmt, pf, pfShort, t, p: p.toLocaleString('fr-FR') })),
+    };
+  }
+}
+</script>
+</body>
+</html>

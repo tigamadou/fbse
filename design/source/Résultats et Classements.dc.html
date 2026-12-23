@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><meta name="design_doc_mode" content="canvas"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet"><style>body{margin:0;background:#ECECEC;font-family:Geist,system-ui,sans-serif;color:#141414}a{color:#141414}a:hover{color:#4A4A4A}button,select{font-family:inherit;color:#141414}.dv-turn{padding:40px 44px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 Geist,system-ui,sans-serif;color:#1a1a1a}.dv-opts{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 Geist,system-ui,sans-serif;color:rgba(0,0,0,.55)}.dv-card{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}.dv-note{max-width:900px;margin:0 0 28px;font:13px/1.55 Geist,system-ui,sans-serif;color:#4A4A4A}</style></helmet>
+
+<section class="dv-turn" id="t12">
+<div class="dv-thd"><a class="dv-tid" href="#t12">12</a><span class="dv-tname">5.10 — Classements nationaux</span></div>
+<p class="dv-note">Onglets de jeu fonctionnels. Podium au-dessus du tableau, évolution en flèches (▲ vert, ▼ rouge, = gris). Note de méthode en pied pour couper court aux contestations.</p>
+<div class="dv-opts">
+
+<div class="dv-opt" id="12a"><div class="dv-olabel"><a class="dv-oid" href="#12a">12a</a>Desktop · 1440 px</div>
+<div class="dv-card" style="width:1440px">
+<dc-import name="SiteHeader" active="Compétitions" live="{{ false }}" hint-size="1440px,72px"></dc-import>
+<div style="padding:20px 40px 0;display:flex;gap:8px;font-size:13px;color:#8A8A8A"><a href="#" style="color:#4A4A4A;text-decoration:none">Compétitions</a><span>/</span><span style="color:#141414">Classements nationaux</span></div>
+<div style="padding:16px 40px 0;display:flex;align-items:baseline;gap:16px"><h1 style="margin:0;font-size:40px;font-weight:700;letter-spacing:-.025em">Classements nationaux</h1><span style="font-size:15px;color:#4A4A4A">Mis à jour le 5 oct. 2026</span></div>
+<div role="tablist" style="padding:20px 40px 0;display:flex;gap:4px;border-bottom:1px solid #E4E4E4">
+<sc-for list="{{ gtabs }}" as="g" hint-placeholder-count="6"><button role="tab" onClick="{{ g.go }}" style="height:56px;padding:0 16px 0 10px;border:0;background:transparent;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500;color:{{ g.c }};box-shadow:inset 0 {{ g.b }}px 0 #141414;cursor:pointer"><span style="width:32px;height:32px;border-radius:6px;background:#F7F7F7;border:1px solid #E4E4E4;display:flex;align-items:center;justify-content:center;font:700 8px ui-monospace,Menlo,monospace;color:#4A4A4A">{{ g.code }}</span>{{ g.name }}</button></sc-for>
+</div>
+<div style="padding:16px 40px;display:flex;gap:8px;align-items:center">
+<div style="display:flex;height:40px;border:1px solid #E4E4E4;border-radius:6px;overflow:hidden;font-size:14px;font-weight:500"><span style="padding:0 14px;display:flex;align-items:center;background:#141414;color:#FFFFFF">Open</span><span style="padding:0 14px;display:flex;align-items:center;color:#4A4A4A">Féminin</span><span style="padding:0 14px;display:flex;align-items:center;color:#4A4A4A">Jeunes −18</span></div>
+<select style="height:40px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;background:#FFFFFF"><option>Tous les départements</option></select>
+<select style="height:40px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;background:#FFFFFF"><option>12 derniers mois</option><option>Saison 2026</option></select>
+<a href="#" style="margin-left:auto;height:40px;padding:0 14px;display:flex;align-items:center;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Exporter CSV</a>
+</div>
+<div style="padding:16px 40px 0;display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:16px;align-items:end;max-width:880px;margin:0 auto">
+<sc-for list="{{ podium }}" as="p" hint-placeholder-count="3"><a href="Profil Joueur.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:#141414"><span style="width:{{ p.av }}px;height:{{ p.av }}px;border-radius:50%;background:#F0F0F0;border:3px solid {{ p.m }}"></span><span style="font-size:18px;font-weight:700">{{ p.n }}</span><span style="font-size:13px;color:#4A4A4A;margin-top:-4px">{{ p.dep }} · <span style="font-variant-numeric:tabular-nums;font-weight:500;color:#141414">{{ p.pts }} pts</span></span><span style="width:100%;height:{{ p.h }}px;background:#F7F7F7;border-top:3px solid {{ p.m }};display:flex;justify-content:center;padding-top:10px;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums">{{ p.rk }}</span></a></sc-for>
+</div>
+<div style="padding:32px 40px 0">
+<div style="display:grid;grid-template-columns:64px 56px minmax(0,1.4fr) 140px minmax(0,1.2fr) 100px 90px minmax(0,1.4fr);gap:16px;padding:10px 12px;font-size:12px;font-weight:500;color:#8A8A8A;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #E4E4E4"><span style="color:#141414">Rang ↑</span><span>Évol.</span><span>Joueur</span><span>Département</span><span>Team</span><span style="text-align:right">Points</span><span style="text-align:right">Tournois</span><span>Dernier résultat</span></div>
+<sc-for list="{{ table }}" as="r" hint-placeholder-count="12"><a href="Profil Joueur.dc.html" style="display:grid;grid-template-columns:64px 56px minmax(0,1.4fr) 140px minmax(0,1.2fr) 100px 90px minmax(0,1.4fr);gap:16px;align-items:center;height:52px;padding:0 12px;font-size:14px;text-decoration:none;color:#141414;background:{{ r.bg }};font-variant-numeric:tabular-nums" style-hover="background:#F0F0F0"><span style="font-size:16px;font-weight:700">{{ r.rk }}</span><span style="font-size:12.5px;font-weight:500;color:{{ r.ec }}">{{ r.ev }}</span><span style="display:flex;align-items:center;gap:10px"><span style="width:28px;height:28px;border-radius:14px;background:#E4E4E4;flex:none"></span><span style="font-weight:500">{{ r.n }}</span></span><span style="color:#4A4A4A">{{ r.dep }}</span><span style="color:#4A4A4A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.team }}</span><span style="text-align:right;font-weight:700">{{ r.pts }}</span><span style="text-align:right">{{ r.tn }}</span><span style="color:#4A4A4A;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.last }}</span></a></sc-for>
+</div>
+<div style="padding:20px 40px 0;display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;color:#4A4A4A;font-variant-numeric:tabular-nums">4–15 sur {{ total }} joueurs classés</span><div style="display:flex;gap:4px"><span style="min-width:40px;height:40px;border:1px solid #E4E4E4;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px">←</span><span style="min-width:40px;height:40px;background:#141414;color:#FFFFFF;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500">1</span><span style="min-width:40px;height:40px;border:1px solid #E4E4E4;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px">2</span><span style="min-width:40px;height:40px;border:1px solid #E4E4E4;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px">3</span><span style="min-width:40px;height:40px;border:1px solid #E4E4E4;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px">→</span></div></div>
+<div style="margin:40px 40px 64px;padding:24px 28px;background:#F7F7F7;border-radius:8px;display:grid;grid-template-columns:240px 1fr;gap:32px"><span style="font-size:17px;font-weight:700">Méthode de calcul</span><div style="display:flex;flex-direction:column;gap:8px;font-size:14.5px;line-height:1.6;color:#4A4A4A;max-width:820px"><span>Points attribués selon la place finale et le coefficient du tournoi : officiel FBSE ×1, communautaire homologué ×0,5. Seuls les 6 meilleurs résultats des 12 derniers mois comptent.</span><span>Le classement est recalculé chaque lundi. Il sert de base à la sélection nationale. <a href="#" style="font-weight:500;color:#141414">Règlement sportif, annexe 3</a></span></div></div>
+<dc-import name="SiteFooter" hint-size="1440px,380px"></dc-import>
+</div></div>
+
+<div class="dv-opt" id="12b"><div class="dv-olabel"><a class="dv-oid" href="#12b">12b</a>Mobile · 375 px</div>
+<div class="dv-card" style="width:375px">
+<dc-import name="SiteHeader" mobile="{{ true }}" live="{{ false }}" hint-size="375px,56px"></dc-import>
+<div style="padding:16px 20px 0"><h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em">Classements</h1></div>
+<div role="tablist" style="display:flex;overflow-x:auto;border-bottom:1px solid #E4E4E4;padding:8px 12px 0">
+<sc-for list="{{ gtabs }}" as="g" hint-placeholder-count="6"><button role="tab" onClick="{{ g.go }}" style="flex:none;height:48px;padding:0 10px;border:0;background:transparent;font-size:14px;font-weight:500;color:{{ g.c }};box-shadow:inset 0 {{ g.b }}px 0 #141414;white-space:nowrap">{{ g.name }}</button></sc-for>
+</div>
+<div style="padding:12px 20px;display:flex;gap:8px;border-bottom:1px solid #E4E4E4"><button style="height:40px;flex:1;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500">Open ▾</button><button style="height:40px;flex:1;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500">Départements ▾</button></div>
+<div style="padding:20px 16px 4px;display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end">
+<sc-for list="{{ podium }}" as="p" hint-placeholder-count="3"><a href="Profil Joueur.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:#141414"><span style="width:{{ p.avm }}px;height:{{ p.avm }}px;border-radius:50%;background:#F0F0F0;border:3px solid {{ p.m }}"></span><span style="font-size:14px;font-weight:700">{{ p.n }}</span><span style="font-size:12px;color:#4A4A4A;font-variant-numeric:tabular-nums;margin-top:-4px">{{ p.pts }} pts</span><span style="width:100%;height:{{ p.hm }}px;background:#F7F7F7;border-top:3px solid {{ p.m }};display:flex;justify-content:center;padding-top:6px;font-size:18px;font-weight:700">{{ p.rk }}</span></a></sc-for>
+</div>
+<div style="padding:8px 20px 28px">
+<sc-for list="{{ table }}" as="r" hint-placeholder-count="12"><a href="Profil Joueur.dc.html" style="display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;min-height:56px;border-bottom:1px solid #E4E4E4;text-decoration:none;color:#141414;font-variant-numeric:tabular-nums"><span style="font-size:15px;font-weight:700">{{ r.rk }}</span><span style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:14.5px;font-weight:500">{{ r.n }}</span><span style="font-size:12px;color:#4A4A4A">{{ r.dep }} · <span style="color:{{ r.ec }}">{{ r.ev }}</span></span></span><span style="font-size:15px;font-weight:700">{{ r.pts }}</span></a></sc-for>
+<a href="#" style="margin-top:16px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Voir la suite</a>
+<a href="#" style="margin-top:8px;min-height:44px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500">Méthode de calcul</a>
+</div>
+<dc-import name="SiteFooter" mobile="{{ true }}" hint-size="375px,640px"></dc-import>
+</div></div>
+
+</div>
+</section>
+
+<section class="dv-turn" id="t11">
+<div class="dv-thd"><a class="dv-tid" href="#t11">11</a><span class="dv-tname">5.9 — Fil des résultats</span></div>
+<p class="dv-note">Flux antéchronologique groupé par jour, intitulés collants. Podium en trois lignes compactes par tournoi.</p>
+<div class="dv-opts">
+
+<div class="dv-opt" id="11a"><div class="dv-olabel"><a class="dv-oid" href="#11a">11a</a>Desktop · 1440 px</div>
+<div class="dv-card" style="width:1440px">
+<dc-import name="SiteHeader" active="Compétitions" live="{{ false }}" hint-size="1440px,72px"></dc-import>
+<div style="padding:20px 40px 0;display:flex;gap:8px;font-size:13px;color:#8A8A8A"><a href="#" style="color:#4A4A4A;text-decoration:none">Compétitions</a><span>/</span><span style="color:#141414">Résultats</span></div>
+<div style="padding:16px 40px 20px;display:flex;align-items:center;gap:16px;border-bottom:1px solid #E4E4E4"><h1 style="margin:0;font-size:40px;font-weight:700;letter-spacing:-.025em">Résultats</h1><span style="font-size:16px;color:#4A4A4A">Toutes compétitions</span><div style="margin-left:auto;display:flex;gap:8px"><select style="height:44px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;background:#FFFFFF"><option>Tous les jeux</option></select><select style="height:44px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;background:#FFFFFF"><option>30 derniers jours</option></select><select style="height:44px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;background:#FFFFFF"><option>Tous les départements</option></select></div></div>
+<div style="padding:0 40px 64px;max-width:1100px">
+<sc-for list="{{ feed }}" as="d" hint-placeholder-count="4">
+<div>
+<div style="position:sticky;top:0;background:#FFFFFF;padding:20px 0 10px;border-bottom:1px solid #141414;display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:15px;font-weight:700">{{ d.t }}</span><span style="font-size:13px;color:#4A4A4A">{{ d.n }}</span></div>
+<sc-for list="{{ d.items }}" as="r" hint-placeholder-count="2"><a href="Tournoi.dc.html" style="display:grid;grid-template-columns:44px minmax(0,1fr) 420px 20px;gap:24px;align-items:center;padding:16px 0;border-bottom:1px solid #E4E4E4;text-decoration:none;color:#141414" style-hover="background:#FAFAFA">
+<span style="width:44px;height:44px;border-radius:6px;background:#F7F7F7;border:1px solid #E4E4E4;display:flex;align-items:center;justify-content:center;font:700 9.5px ui-monospace,Menlo,monospace;color:#4A4A4A">{{ r.code }}</span>
+<span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:16px;font-weight:700">{{ r.name }}</span><span style="font-size:13px;color:#4A4A4A">{{ r.meta }}</span></span>
+<span style="display:flex;flex-direction:column;gap:4px"><sc-for list="{{ r.pod }}" as="p" hint-placeholder-count="3"><span style="display:flex;align-items:center;gap:10px;font-size:14px"><span style="width:10px;height:10px;border-radius:5px;background:{{ p.m }};flex:none"></span><span style="width:22px;color:#8A8A8A;font-size:12.5px">{{ p.r }}</span><span style="font-weight:{{ p.w }};color:{{ p.c }}">{{ p.n }}</span></span></sc-for></span>
+<span style="color:#8A8A8A">→</span>
+</a></sc-for>
+</div>
+</sc-for>
+<button style="margin-top:24px;height:44px;padding:0 18px;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500">Charger les résultats précédents</button>
+</div>
+<dc-import name="SiteFooter" hint-size="1440px,380px"></dc-import>
+</div></div>
+
+<div class="dv-opt" id="11b"><div class="dv-olabel"><a class="dv-oid" href="#11b">11b</a>Mobile · 375 px</div>
+<div class="dv-card" style="width:375px;height:812px;display:flex;flex-direction:column">
+<dc-import name="SiteHeader" mobile="{{ true }}" live="{{ false }}" hint-size="375px,56px"></dc-import>
+<div style="padding:16px 20px 12px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid #E4E4E4"><h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em">Résultats</h1><div style="display:flex;gap:8px"><button style="height:40px;flex:1;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500">Jeu ▾</button><button style="height:40px;flex:1;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500">30 jours ▾</button></div></div>
+<div style="flex:1;overflow:auto">
+<sc-for list="{{ feed }}" as="d" hint-placeholder-count="4"><div>
+<div style="position:sticky;top:0;z-index:1;background:#F7F7F7;border-bottom:1px solid #E4E4E4;padding:8px 20px;font-size:13px;font-weight:700">{{ d.t }}</div>
+<sc-for list="{{ d.items }}" as="r" hint-placeholder-count="2"><a href="Tournoi.dc.html" style="display:flex;flex-direction:column;gap:8px;padding:14px 20px;border-bottom:1px solid #E4E4E4;text-decoration:none;color:#141414"><span style="display:flex;align-items:center;gap:10px"><span style="width:32px;height:32px;border-radius:5px;background:#F7F7F7;border:1px solid #E4E4E4;display:flex;align-items:center;justify-content:center;font:700 8px ui-monospace,Menlo,monospace;color:#4A4A4A;flex:none">{{ r.code }}</span><span style="font-size:14.5px;font-weight:700;line-height:1.25">{{ r.name }}</span></span><span style="display:flex;flex-direction:column;gap:3px;padding-left:42px"><sc-for list="{{ r.pod }}" as="p" hint-placeholder-count="3"><span style="display:flex;align-items:center;gap:8px;font-size:13.5px"><span style="width:8px;height:8px;border-radius:4px;background:{{ p.m }}"></span><span style="font-weight:{{ p.w }};color:{{ p.c }}">{{ p.n }}</span></span></sc-for></span></a></sc-for>
+</div></sc-for>
+</div>
+</div></div>
+
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { game: 'TK8' };
+  renderVals() {
+    const G = [['TK8', 'Tekken 8'], ['SF6', 'Street Fighter 6'], ['FC27', 'EA FC 27'], ['eFB', 'eFootball'], ['CR', 'Clash Royale'], ['MLBB', 'MLBB']];
+    const NAMES = {
+      TK8: ['Zangbéto', 'Kpakpato', 'Ayaba', 'Mawuena', 'Sèna', 'Hadoken229', 'Agossou', 'Tchokpon', 'Kéké', 'Gbèto', 'Dah_Fist', 'Lokossa_K', 'Vignon', 'Houéfa', 'Azonhiho'],
+      SF6: ['Sèna', 'Hadoken229', 'Kpakpato', 'Ryu_Bj', 'Ayaba', 'Kéké', 'Gbèto', 'Mawuli', 'Dossa', 'Amoussou', 'Fifamè', 'Lokossa_K', 'Vignon', 'Houéfa', 'Tossou'],
+      FC27: ['Dossou_FC', 'Maxi10', 'Kéké', 'Tchokpon', 'Bossou', 'Sossa10', 'Gandaho', 'Ahouandjinou', 'Sagbo', 'Codjo', 'Assogba', 'Zinsou', 'Adjovi', 'Kounou', 'Hessou'],
+    };
+    const g = this.state.game;
+    const names = NAMES[g] || NAMES.FC27;
+    const DEP = ['Ouémé', 'Littoral', 'Atlantique', 'Mono', 'Ouémé', 'Littoral', 'Zou', 'Atlantique', 'Littoral', 'Borgou', 'Collines', 'Couffo', 'Plateau', 'Alibori', 'Donga'];
+    const TEAMS = ['—', '[CTN] Cotonou Titans', '[AKP] Akpakpa FC', '—', '[PNV] Porto-Novo Vaillants', '[CTN] Cotonou Titans', '—', '[OUI] Ouidah Legacy', '—', '[PKU] Parakou Hawks', '—', '—', '[PNV] Porto-Novo Vaillants', '—', '—'];
+    const EV = [0, 0, 1, -1, 2, 0, 1, -3, 0, 4, -1, 0, -2, 1, 0];
+    const LAST = ['1er · Étape 2', '2e · Étape 2', '3e · Étape 2', '4e · Étape 2', '1er · Porto-Novo Showdown', '5e · Étape 2', '7e · Étape 2', '2e · Monthly #8', '9e · Étape 2', '1er · Parakou Fight Night', '5e · Monthly #8', '3e · Coupe Ouémé', '13e · Étape 2', '4e · Monthly #8', '9e · Étape 1'];
+    const rows = names.map((n, i) => ({ rk: i + 1, n, dep: DEP[i], team: TEAMS[i], pts: (1284 - i * 74 - (i * i * 3)).toLocaleString('fr-FR'), tn: 11 - (i % 5), last: LAST[i],
+      ev: EV[i] > 0 ? '▲ ' + EV[i] : EV[i] < 0 ? '▼ ' + -EV[i] : '=', ec: EV[i] > 0 ? '#00653D' : EV[i] < 0 ? '#B80D23' : '#8A8A8A' }));
+    const M = ['#B8962E', '#A3A8AD', '#A86B3C'];
+    const pod = [1, 0, 2].map(i => ({ rk: i + 1, n: rows[i].n, dep: rows[i].dep, pts: rows[i].pts, m: M[i], av: i === 0 ? 88 : 68, avm: i === 0 ? 60 : 48, h: [96, 68, 48][i], hm: [64, 44, 32][i] }));
+    const pd = (a, b, c) => [[a, '1er', M[0], 700, '#141414'], [b, '2e', M[1], 400, '#4A4A4A'], [c, '3e', M[2], 400, '#4A4A4A']].map(([n, r, m, w, cc]) => ({ n, r, m, w, c: cc }));
+    return {
+      gtabs: G.map(([code, name]) => ({ code, name, c: g === code ? '#141414' : '#4A4A4A', b: g === code ? -2 : 0, go: () => this.setState({ game: code }) })),
+      podium: pod, table: rows.slice(3).map((r, i) => ({ ...r, bg: i % 2 ? '#F7F7F7' : '#FFFFFF' })), total: '148',
+      feed: [
+        { t: 'Samedi 4 octobre 2026', n: '2 tournois', items: [{ code: 'TK8', name: 'Open National Tekken 8 — Étape 2', meta: 'Palais des Sports, Cotonou · 64 joueurs · Officiel FBSE', pod: pd('Kpakpato', 'Zangbéto', 'Ayaba') }, { code: 'MLBB', name: 'MLBB Scrims du samedi #12', meta: 'En ligne · 16 teams · Communautaire', pod: pd('[ATL] Atlantique Lions', '[CTN] Cotonou Titans', '[BRG] Borgou Eagles') }] },
+        { t: 'Vendredi 3 octobre 2026', n: '1 tournoi', items: [{ code: 'FC27', name: 'Ligue du Littoral EA FC — Journée 6', meta: 'Cyber Akpakpa, Cotonou · 16 joueurs · Communautaire', pod: pd('Dossou_FC', 'Maxi10', 'Kéké') }] },
+        { t: 'Samedi 27 septembre 2026', n: '2 tournois', items: [{ code: 'CR', name: 'Clash Royale Cotonou Open', meta: 'Institut Français, Cotonou · 96 joueurs · Officiel FBSE', pod: pd('RoiDuDahomey', 'Agbo', 'LuluCR') }, { code: 'MLBB', name: 'MLBB Clash des Départements', meta: 'En ligne · 12 teams · Officiel FBSE', pod: pd('[ATL] Atlantique Lions', '[BRG] Borgou Eagles', '[OUE] Ouémé Kings') }] },
+        { t: 'Samedi 20 septembre 2026', n: '1 tournoi', items: [{ code: 'SF6', name: 'Street Fighter 6 — Porto-Novo Showdown', meta: 'Centre Songhaï, Porto-Novo · 48 joueurs · Communautaire', pod: pd('Sèna', 'Kpakpato', 'Hadoken229') }] },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

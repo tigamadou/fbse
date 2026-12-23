@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Faux docker : journalise chaque appel. FAUX_ECHEC=<motif> fait échouer les appels qui le contiennent.
+echo "docker $*" >> "$APPELS"
+case "$*" in *"${FAUX_ECHEC:-aucun-echec-demande}"*) exit 1 ;; esac
+case "$1" in
+  ps) echo "conteneur-essai" ;;
+  info) echo "${FAUX_MEMOIRE:-20000000000}" ;;
+esac

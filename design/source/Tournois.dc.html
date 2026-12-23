@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><meta name="design_doc_mode" content="canvas"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet"><style>body{margin:0;background:#ECECEC;font-family:Geist,system-ui,sans-serif;color:#141414}a{color:#141414}a:hover{color:#4A4A4A}button,input,select{font-family:inherit;color:#141414}.dv-turn{padding:40px 44px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 Geist,system-ui,sans-serif;color:#1a1a1a}.dv-opts{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 Geist,system-ui,sans-serif;color:rgba(0,0,0,.55)}.dv-card{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}.dv-note{max-width:900px;margin:0 0 28px;font:13px/1.55 Geist,system-ui,sans-serif;color:#4A4A4A}</style></helmet>
+
+<section class="dv-turn" id="t7">
+<div class="dv-thd"><a class="dv-tid" href="#t7">7</a><span class="dv-tname">5.2 — Annuaire des tournois</span></div>
+<p class="dv-note">Filtres fonctionnels : puces de jeu, statut, label, recherche, tri. Les filtres actifs s'effacent un par un. Combinez des filtres sans résultat (ex. Clash Royale + En direct) pour voir l'état vide. Aucun QR ici : un annuaire filtré n'a pas vocation à être partagé hors ligne.</p>
+<div class="dv-opts">
+
+<div class="dv-opt" id="7a"><div class="dv-olabel"><a class="dv-oid" href="#7a">7a</a>Desktop · 1440 px · vue liste</div>
+<div class="dv-card" style="width:1440px">
+<dc-import name="SiteHeader" active="Compétitions" hint-size="1440px,116px"></dc-import>
+<div style="padding:20px 40px 0;display:flex;gap:8px;font-size:13px;color:#8A8A8A"><a href="#" style="color:#4A4A4A;text-decoration:none">Accueil</a><span>/</span><a href="#" style="color:#4A4A4A;text-decoration:none">Compétitions</a><span>/</span><span style="color:#141414">Tournois</span></div>
+<div style="padding:16px 40px 24px;display:flex;align-items:baseline;gap:16px"><h1 style="margin:0;font-size:40px;font-weight:700;letter-spacing:-.025em">Tournois</h1><span style="font-size:16px;color:#4A4A4A;font-variant-numeric:tabular-nums">{{ countLabel }}</span></div>
+<div style="padding:0 40px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;gap:8px;align-items:center">
+<label style="flex:1;height:44px;border:1px solid #C8C8C8;border-radius:6px;display:flex;align-items:center;gap:10px;padding:0 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A4A4A" style="stroke-width:2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input value="{{ q }}" onChange="{{ onQ }}" placeholder="Rechercher un tournoi, un lieu…" style="flex:1;border:0;outline:none;font-size:15px;background:transparent"></input></label>
+<select value="{{ status }}" onChange="{{ onStatus }}" style="height:44px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;background:#FFFFFF"><option value="all">Tous les statuts</option><option value="open">Inscriptions ouvertes</option><option value="live">En direct</option><option value="soon">À venir</option><option value="done">Terminé</option></select>
+<select style="height:44px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;background:#FFFFFF"><option>Tous les départements</option></select>
+<select style="height:44px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;background:#FFFFFF"><option>Oct. – nov. 2026</option></select>
+<div style="display:flex;height:44px;border:1px solid #E4E4E4;border-radius:6px;overflow:hidden"><sc-for list="{{ labels }}" as="l" hint-placeholder-count="3"><button onClick="{{ l.go }}" style="border:0;padding:0 14px;font-size:14px;font-weight:500;background:{{ l.bg }};color:{{ l.c }};cursor:pointer">{{ l.t }}</button></sc-for></div>
+</div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<sc-for list="{{ gameChips }}" as="g" hint-placeholder-count="6"><button onClick="{{ g.go }}" aria-pressed="{{ g.on }}" style="flex:none;white-space:nowrap;height:40px;padding:0 14px 0 6px;border:1px solid {{ g.bd }};border-radius:20px;background:{{ g.bg }};color:{{ g.c }};display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;cursor:pointer"><span style="width:28px;height:28px;border-radius:14px;background:{{ g.ib }};display:flex;align-items:center;justify-content:center;font:700 8px ui-monospace,Menlo,monospace;color:{{ g.ic }}">{{ g.code }}</span>{{ g.name }}</button></sc-for>
+</div>
+<sc-if value="{{ hasActive }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-size:13px;color:#4A4A4A">Filtres actifs :</span><sc-for list="{{ active }}" as="a" hint-placeholder-count="2"><button onClick="{{ a.go }}" style="height:32px;padding:0 6px 0 12px;border:0;border-radius:16px;background:#141414;color:#FFFFFF;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;cursor:pointer">{{ a.t }}<span style="width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:14px">×</span></button></sc-for><button onClick="{{ clear }}" style="height:32px;padding:0 12px;border:1px solid #E4E4E4;border-radius:16px;background:#FFFFFF;font-size:13px;font-weight:500;cursor:pointer">Tout effacer</button></div></sc-if>
+</div>
+<div style="padding:24px 40px 12px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #E4E4E4">
+<span style="font-size:14px;color:#4A4A4A">Trier par</span>
+<div style="display:flex;gap:4px"><sc-for list="{{ sorts }}" as="s" hint-placeholder-count="3"><button onClick="{{ s.go }}" style="height:32px;padding:0 10px;border:0;border-radius:6px;background:{{ s.bg }};font-size:14px;font-weight:500;color:{{ s.c }};cursor:pointer">{{ s.t }}</button></sc-for></div>
+<div style="margin-left:auto;display:flex;height:36px;border:1px solid #E4E4E4;border-radius:6px;overflow:hidden;font-size:13px;font-weight:500"><span style="padding:0 12px;display:flex;align-items:center;background:#141414;color:#FFFFFF">Liste</span><a href="#8a" style="padding:0 12px;display:flex;align-items:center;text-decoration:none;color:#4A4A4A">Calendrier</a></div>
+</div>
+<div style="padding:0 40px">
+<sc-for list="{{ rows }}" as="t" hint-placeholder-count="8">
+<a href="Tournoi.dc.html" style="display:grid;grid-template-columns:72px 44px minmax(0,2fr) minmax(0,1.3fr) 150px 140px 190px 20px;gap:20px;align-items:center;min-height:76px;padding:0 4px;border-bottom:1px solid #E4E4E4;text-decoration:none;color:#141414" style-hover="background:#FAFAFA">
+<span style="display:flex;flex-direction:column;line-height:1.1"><span style="font-size:26px;font-weight:700;font-variant-numeric:tabular-nums">{{ t.dd }}</span><span style="font-size:12px;color:#4A4A4A;text-transform:uppercase;letter-spacing:.04em">{{ t.wd }} · {{ t.mo }}</span></span>
+<span style="width:44px;height:44px;border-radius:6px;background:#F7F7F7;border:1px solid #E4E4E4;display:flex;align-items:center;justify-content:center;font:700 9.5px ui-monospace,Menlo,monospace;color:#4A4A4A">{{ t.code }}</span>
+<span style="display:flex;flex-direction:column;gap:3px;min-width:0"><span style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.name }}</span><span style="font-size:12.5px;color:#4A4A4A;display:flex;align-items:center;gap:6px"><span style="width:6px;height:6px;border-radius:3px;background:{{ t.offDot }}"></span>{{ t.label }} · {{ t.game }}</span></span>
+<span style="display:flex;flex-direction:column;gap:3px;font-size:14px;min-width:0"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.place }}</span><span style="font-size:12.5px;color:#8A8A8A">{{ t.dep }}</span></span>
+<span style="font-size:13.5px;color:#4A4A4A">{{ t.fmt }}</span>
+<span style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-variant-numeric:tabular-nums">{{ t.reg }}</span><span style="height:4px;background:#EDEDED;border-radius:2px;display:block"><span style="display:block;height:4px;width:{{ t.pct }};background:#141414;border-radius:2px"></span></span></span>
+<span style="display:flex"><span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:500;white-space:nowrap;background:{{ t.st.bg }};color:{{ t.st.fg }}"><span style="width:6px;height:6px;border-radius:3px;background:{{ t.st.dot }}"></span>{{ t.st.label }}</span></span>
+<span style="color:#8A8A8A">→</span>
+</a>
+</sc-for>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+<div style="padding:64px 0 72px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px"><span style="width:48px;height:48px;border-radius:24px;border:1.5px dashed #C8C8C8"></span><span style="font-size:18px;font-weight:700">Aucun tournoi ne correspond à ces filtres</span><span style="font-size:15px;color:#4A4A4A;max-width:440px;line-height:1.5">Essayez d'élargir la période, de retirer un jeu ou de passer à « Tous les statuts ».</span><button onClick="{{ clear }}" style="margin-top:8px;height:44px;padding:0 18px;border:1px solid #141414;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500;cursor:pointer">Effacer les filtres</button></div>
+</sc-if>
+</div>
+<sc-if value="{{ notEmpty }}" hint-placeholder-val="{{ true }}"><div style="padding:20px 40px 64px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:14px;color:#4A4A4A;font-variant-numeric:tabular-nums">{{ pageLabel }}</span><button style="height:44px;padding:0 18px;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500">Charger 20 tournois de plus</button></div></sc-if>
+<dc-import name="SiteFooter" hint-size="1440px,380px"></dc-import>
+</div></div>
+
+<div class="dv-opt" id="7b"><div class="dv-olabel"><a class="dv-oid" href="#7b">7b</a>Mobile · 375 px · cartes sur deux niveaux</div>
+<div class="dv-card" style="width:375px">
+<dc-import name="SiteHeader" mobile="{{ true }}" liveName="Open National Tekken 8" hint-size="375px,100px"></dc-import>
+<div style="padding:16px 20px 0;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:baseline;gap:10px"><h1 style="margin:0;font-size:28px;font-weight:700;letter-spacing:-.02em">Tournois</h1><span style="font-size:14px;color:#4A4A4A;font-variant-numeric:tabular-nums">{{ countLabel }}</span></div>
+<label style="height:44px;border:1px solid #C8C8C8;border-radius:6px;display:flex;align-items:center;gap:10px;padding:0 12px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A4A4A" style="stroke-width:2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input value="{{ q }}" onChange="{{ onQ }}" placeholder="Rechercher" style="flex:1;border:0;outline:none;font-size:16px;background:transparent;min-width:0"></input></label>
+</div>
+<div style="display:flex;gap:6px;overflow-x:auto;padding:12px 20px">
+<sc-for list="{{ gameChips }}" as="g" hint-placeholder-count="6"><button onClick="{{ g.go }}" style="flex:none;white-space:nowrap;height:40px;padding:0 12px;border:1px solid {{ g.bd }};border-radius:20px;background:{{ g.bg }};color:{{ g.c }};font-size:13.5px;font-weight:500">{{ g.name }}</button></sc-for>
+</div>
+<div style="padding:0 20px 12px;display:flex;gap:8px;border-bottom:1px solid #E4E4E4"><button style="height:40px;padding:0 14px;border:1px solid #141414;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500">Filtres{{ filterCount }}</button><button style="height:40px;padding:0 14px;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500">Trier : date</button><a href="#8b" style="margin-left:auto;height:40px;padding:0 12px;display:flex;align-items:center;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Agenda</a></div>
+<div style="padding:4px 20px 24px">
+<sc-for list="{{ rows }}" as="t" hint-placeholder-count="6">
+<a href="Tournoi.dc.html" style="display:flex;flex-direction:column;gap:8px;padding:14px 0;border-bottom:1px solid #E4E4E4;text-decoration:none;color:#141414">
+<span style="display:flex;align-items:center;gap:12px"><span style="width:40px;height:40px;border-radius:6px;background:#F7F7F7;border:1px solid #E4E4E4;display:flex;align-items:center;justify-content:center;font:700 8.5px ui-monospace,Menlo,monospace;color:#4A4A4A;flex:none">{{ t.code }}</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1"><span style="font-size:15px;font-weight:700;line-height:1.25">{{ t.name }}</span><span style="font-size:13px;color:#4A4A4A;font-variant-numeric:tabular-nums">{{ t.wd }} {{ t.dd }} {{ t.mo }} · {{ t.city }}</span></span></span>
+<span style="display:flex;align-items:center;gap:10px;padding-left:52px"><span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:500;background:{{ t.st.bg }};color:{{ t.st.fg }}"><span style="width:6px;height:6px;border-radius:3px;background:{{ t.st.dot }}"></span>{{ t.st.label }}</span><span style="font-size:12.5px;color:#4A4A4A;font-variant-numeric:tabular-nums">{{ t.reg }}</span></span>
+</a>
+</sc-for>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><div style="padding:40px 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px"><span style="font-size:16px;font-weight:700">Aucun tournoi ne correspond</span><span style="font-size:14px;color:#4A4A4A;line-height:1.5">Élargissez la période ou retirez un filtre.</span><button onClick="{{ clear }}" style="height:44px;padding:0 16px;border:1px solid #141414;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500">Effacer les filtres</button></div></sc-if>
+</div>
+<dc-import name="SiteFooter" mobile="{{ true }}" hint-size="375px,640px"></dc-import>
+</div></div>
+
+</div>
+</section>
+
+<section class="dv-turn" id="t8">
+<div class="dv-thd"><a class="dv-tid" href="#t8">8</a><span class="dv-tname">5.8 — Calendrier des compétitions</span></div>
+<p class="dv-note">Les pastilles par jeu portent le code du jeu en monochrome plutôt que six couleurs, pour respecter le principe chromatique. Cliquez un jour pour ouvrir le panneau latéral. Mobile : agenda chronologique, intitulés de jour collants.</p>
+<div class="dv-opts">
+
+<div class="dv-opt" id="8a"><div class="dv-olabel"><a class="dv-oid" href="#8a">8a</a>Desktop · 1440 px · vue mois</div>
+<div class="dv-card" style="width:1440px">
+<dc-import name="SiteHeader" active="Compétitions" live="{{ false }}" hint-size="1440px,72px"></dc-import>
+<div style="padding:20px 40px 0;display:flex;gap:8px;font-size:13px;color:#8A8A8A"><a href="#" style="color:#4A4A4A;text-decoration:none">Compétitions</a><span>/</span><span style="color:#141414">Calendrier</span></div>
+<div style="padding:16px 40px 20px;display:flex;align-items:center;gap:16px">
+<h1 style="margin:0;font-size:40px;font-weight:700;letter-spacing:-.025em">Calendrier</h1>
+<div style="display:flex;align-items:center;gap:4px;margin-left:24px"><button aria-label="Mois précédent" style="width:40px;height:40px;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;font-size:15px">←</button><span style="min-width:150px;text-align:center;font-size:18px;font-weight:700">Octobre 2026</span><button aria-label="Mois suivant" style="width:40px;height:40px;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;font-size:15px">→</button><button style="height:40px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500;margin-left:6px">Aujourd'hui</button></div>
+<div style="margin-left:auto;display:flex;gap:8px"><select style="height:40px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;background:#FFFFFF"><option>Tous les jeux</option></select><select style="height:40px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;background:#FFFFFF"><option>Tous les départements</option></select><div style="display:flex;height:40px;border:1px solid #E4E4E4;border-radius:6px;overflow:hidden;font-size:13px;font-weight:500"><span style="padding:0 12px;display:flex;align-items:center;background:#141414;color:#FFFFFF">Mois</span><span style="padding:0 12px;display:flex;align-items:center;color:#4A4A4A">Semaine</span><a href="#7a" style="padding:0 12px;display:flex;align-items:center;color:#4A4A4A;text-decoration:none">Liste</a></div></div>
+</div>
+<div style="padding:0 40px 64px;display:grid;grid-template-columns:1fr 340px;gap:24px;align-items:start">
+<div style="border:1px solid #E4E4E4;border-radius:8px;overflow:hidden">
+<div style="display:grid;grid-template-columns:repeat(7,1fr);background:#F7F7F7;border-bottom:1px solid #E4E4E4"><sc-for list="{{ wdays }}" as="w" hint-placeholder-count="7"><span style="padding:10px 12px;font-size:12px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:#4A4A4A">{{ w }}</span></sc-for></div>
+<div style="display:grid;grid-template-columns:repeat(7,1fr)">
+<sc-for list="{{ cells }}" as="c" hint-placeholder-count="35"><button onClick="{{ c.go }}" style="height:118px;border:0;border-right:1px solid #EFEFEF;border-bottom:1px solid #EFEFEF;background:{{ c.bg }};padding:8px 10px;display:flex;flex-direction:column;align-items:stretch;gap:5px;text-align:left;cursor:pointer;box-shadow:{{ c.sh }}">
+<span style="font-size:14px;font-weight:{{ c.fw }};color:{{ c.c }};font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px">{{ c.d }}<span style="font-size:10.5px;font-weight:700;color:#FFFFFF;background:#141414;border-radius:3px;padding:1px 4px;display:{{ c.todayD }}">AUJ.</span></span>
+<sc-for list="{{ c.ev }}" as="e" hint-placeholder-count="1"><span style="display:flex;align-items:center;gap:6px;height:22px;padding:0 6px;border-radius:4px;background:{{ e.bg }};border:1px solid {{ e.bd }};font-size:11.5px;font-weight:500;overflow:hidden;white-space:nowrap"><span style="font:700 9px ui-monospace,Menlo,monospace;color:{{ e.cc }}">{{ e.code }}</span><span style="overflow:hidden;text-overflow:ellipsis;color:{{ e.tc }}">{{ e.short }}</span></span></sc-for>
+</button></sc-for>
+</div>
+</div>
+<aside style="border:1px solid #E4E4E4;border-radius:8px;display:flex;flex-direction:column">
+<div style="padding:16px 20px;border-bottom:1px solid #E4E4E4;display:flex;flex-direction:column;gap:2px"><span style="font-size:18px;font-weight:700">{{ dayTitle }}</span><span style="font-size:13px;color:#4A4A4A;font-variant-numeric:tabular-nums">{{ dayCount }}</span></div>
+<sc-for list="{{ dayList }}" as="t" hint-placeholder-count="2"><a href="Tournoi.dc.html" style="display:flex;flex-direction:column;gap:8px;padding:16px 20px;border-bottom:1px solid #E4E4E4;text-decoration:none;color:#141414"><span style="display:flex;align-items:center;gap:10px"><span style="width:36px;height:36px;border-radius:6px;background:#F7F7F7;border:1px solid #E4E4E4;display:flex;align-items:center;justify-content:center;font:700 8.5px ui-monospace,Menlo,monospace;color:#4A4A4A">{{ t.code }}</span><span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:500;background:{{ t.st.bg }};color:{{ t.st.fg }}"><span style="width:6px;height:6px;border-radius:3px;background:{{ t.st.dot }}"></span>{{ t.st.label }}</span></span><span style="font-size:15px;font-weight:700;line-height:1.3">{{ t.name }}</span><span style="font-size:13px;color:#4A4A4A">{{ t.place }} · {{ t.fmt }}</span></a></sc-for>
+<sc-if value="{{ dayEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:28px 20px;font-size:14px;color:#4A4A4A;line-height:1.5">Aucune compétition ce jour. <a href="#" style="font-weight:500">Organiser un tournoi</a></div></sc-if>
+</aside>
+</div>
+<dc-import name="SiteFooter" hint-size="1440px,380px"></dc-import>
+</div></div>
+
+<div class="dv-opt" id="8b"><div class="dv-olabel"><a class="dv-oid" href="#8b">8b</a>Mobile · 375 px · agenda</div>
+<div class="dv-card" style="width:375px;height:812px;display:flex;flex-direction:column">
+<dc-import name="SiteHeader" mobile="{{ true }}" live="{{ false }}" hint-size="375px,56px"></dc-import>
+<div style="padding:16px 20px 12px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid #E4E4E4">
+<div style="display:flex;align-items:center;justify-content:space-between"><h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em">Calendrier</h1><div style="display:flex;height:36px;border:1px solid #E4E4E4;border-radius:6px;overflow:hidden;font-size:13px;font-weight:500"><span style="padding:0 10px;display:flex;align-items:center;background:#141414;color:#FFFFFF">Agenda</span><span style="padding:0 10px;display:flex;align-items:center;color:#4A4A4A">Mois</span></div></div>
+<div style="display:flex;gap:8px"><button style="height:40px;flex:1;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500">Tous les jeux ▾</button><button style="height:40px;flex:1;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500">Départements ▾</button></div>
+</div>
+<div style="flex:1;overflow:auto;position:relative">
+<sc-for list="{{ agenda }}" as="g" hint-placeholder-count="5">
+<div>
+<div style="position:sticky;top:0;z-index:1;background:#F7F7F7;border-bottom:1px solid #E4E4E4;padding:8px 20px;font-size:13px;font-weight:700;display:flex;justify-content:space-between"><span>{{ g.t }}</span><span style="font-weight:500;color:#4A4A4A">{{ g.n }}</span></div>
+<sc-for list="{{ g.items }}" as="t" hint-placeholder-count="1"><a href="Tournoi.dc.html" style="display:flex;align-items:center;gap:12px;padding:12px 20px;min-height:56px;border-bottom:1px solid #E4E4E4;text-decoration:none;color:#141414"><span style="width:36px;height:36px;border-radius:6px;background:#FFFFFF;border:1px solid #E4E4E4;display:flex;align-items:center;justify-content:center;font:700 8.5px ui-monospace,Menlo,monospace;color:#4A4A4A;flex:none">{{ t.code }}</span><span style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0"><span style="font-size:14.5px;font-weight:700;line-height:1.25">{{ t.name }}</span><span style="font-size:12.5px;color:#4A4A4A">{{ t.city }} · <span style="color:{{ t.st.fg2 }};font-weight:500">{{ t.st.label }}</span></span></span></a></sc-for>
+</div>
+</sc-for>
+</div>
+</div></div>
+
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { games: [], status: 'all', label: 'all', q: '', sort: 'date', day: 10 };
+  data() {
+    if (this._d) return this._d;
+    const ST = {
+      soon: { label: 'À venir', bg: '#F0F0F0', fg: '#4A4A4A', dot: '#8A8A8A', fg2: '#4A4A4A' },
+      open: { label: 'Inscriptions ouvertes', bg: '#E7F3EE', fg: '#00653D', dot: '#008751', fg2: '#00653D' },
+      live: { label: 'En direct', bg: '#FDECEE', fg: '#B80D23', dot: '#E8112D', fg2: '#B80D23' },
+      done: { label: 'Terminé', bg: '#4A4A4A', fg: '#FFFFFF', dot: '#FFFFFF', fg2: '#4A4A4A' },
+    };
+    const G = { TK8: 'Tekken 8', SF6: 'Street Fighter 6', FC27: 'EA FC 27', eFB: 'eFootball', CR: 'Clash Royale', MLBB: 'MLBB' };
+    const WD = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+    const raw = [
+      [4, 10, 'TK8', 'Open National Tekken 8 — Étape 2', 'Palais des Sports', 'Cotonou', 'Littoral', 'Double élim.', 64, 64, 'done', 1],
+      [3, 10, 'FC27', 'Ligue du Littoral EA FC — J6', 'Cyber Akpakpa', 'Cotonou', 'Littoral', 'Ligue · BO2', 16, 16, 'done', 0],
+      [10, 10, 'TK8', 'Open National Tekken 8 — Étape 3', 'Palais des Sports', 'Cotonou', 'Littoral', 'Poules → Double élim.', 112, 128, 'live', 1],
+      [10, 10, 'MLBB', 'MLBB Scrims du samedi', 'En ligne', 'En ligne', 'National', 'Suisse · 5v5', 12, 16, 'live', 0],
+      [16, 10, 'SF6', 'Street Fighter 6 — Nuit des Combattants', 'Cyber Akpakpa', 'Cotonou', 'Littoral', 'Double élim.', 41, 64, 'open', 0],
+      [17, 10, 'eFB', 'eFootball Coupe des Collines — J2', 'Maison des Jeunes', 'Dassa-Zoumè', 'Collines', 'Élim. directe', 22, 32, 'open', 0],
+      [24, 10, 'FC27', 'Coupe du Bénin EA FC 27', 'Stade de l\'Amitié', 'Cotonou', 'Littoral', 'Poules → Élim. directe', 96, 128, 'open', 1],
+      [24, 10, 'CR', 'Clash Royale Abomey Open', 'Espace Culturel', 'Abomey', 'Zou', 'Suisse · BO3', 38, 64, 'open', 0],
+      [31, 10, 'TK8', 'Tekken Cotonou Monthly #10', 'Cyber Akpakpa', 'Cotonou', 'Littoral', 'Double élim.', 18, 48, 'open', 0],
+      [1, 11, 'MLBB', 'Championnat national MLBB — Saison 1', 'En ligne', 'En ligne', 'National', 'Ligue · 5v5', 22, 32, 'open', 1],
+      [7, 11, 'CR', 'Clash Royale Parakou Cup', 'Espace Jeunes', 'Parakou', 'Borgou', 'Élim. directe', 0, 128, 'soon', 0],
+      [14, 11, 'eFB', 'eFootball Ligue Atlantique', 'Salle Pahou', 'Ouidah', 'Atlantique', 'Ligue · BO2', 0, 64, 'soon', 1],
+      [21, 11, 'SF6', 'Street Fighter 6 — Porto-Novo Showdown II', 'Centre Songhaï', 'Porto-Novo', 'Ouémé', 'Double élim.', 0, 64, 'soon', 0],
+      [28, 11, 'TK8', 'Open National Tekken 8 — Étape 4', 'Palais des Congrès', 'Parakou', 'Borgou', 'Poules → Double élim.', 0, 128, 'soon', 1],
+    ];
+    this._d = { G, ST, list: raw.map(([dd, m, code, name, venue, city, dep, fmt, n, max, s, off], i) => {
+      const dt = new Date(2026, m - 1, dd);
+      return { i, dd, m, code, game: G[code], name, place: venue + ', ' + city, venue, city, dep, fmt, n, max, s, st: ST[s], off,
+        wd: WD[dt.getDay()], mo: m === 10 ? 'oct.' : 'nov.', key: m * 100 + dd,
+        reg: s === 'soon' ? max + ' places · ouverture 20 oct.' : n + ' / ' + max + ' inscrits', pct: Math.round(n / max * 100) + '%',
+        label: off ? 'Officiel FBSE' : 'Communautaire', offDot: off ? '#008751' : '#C8C8C8',
+        short: name.replace(/ — .*/, '').replace('Street Fighter 6', 'SF6').replace('Open National', 'Open Nat.') };
+    }) };
+    return this._d;
+  }
+  renderVals() {
+    const D = this.data(), s = this.state;
+    const toggle = c => this.setState(p => ({ games: p.games.includes(c) ? p.games.filter(x => x !== c) : [...p.games, c] }));
+    const ql = s.q.trim().toLowerCase();
+    let rows = D.list.filter(t => (!s.games.length || s.games.includes(t.code)) && (s.status === 'all' || t.s === s.status) && (s.label === 'all' || (s.label === 'off') === !!t.off) && (!ql || (t.name + t.place + t.dep).toLowerCase().includes(ql)));
+    if (s.sort === 'part') rows = [...rows].sort((a, b) => b.n - a.n);
+    else if (s.sort === 'name') rows = [...rows].sort((a, b) => a.name.localeCompare(b.name));
+    else rows = [...rows].sort((a, b) => a.key - b.key);
+    const STL = { open: 'Inscriptions ouvertes', live: 'En direct', soon: 'À venir', done: 'Terminé' };
+    const active = [
+      ...s.games.map(c => ({ t: D.G[c], go: () => toggle(c) })),
+      ...(s.status !== 'all' ? [{ t: STL[s.status], go: () => this.setState({ status: 'all' }) }] : []),
+      ...(s.label !== 'all' ? [{ t: s.label === 'off' ? 'Officiel' : 'Communautaire', go: () => this.setState({ label: 'all' }) }] : []),
+      ...(ql ? [{ t: '« ' + s.q + ' »', go: () => this.setState({ q: '' }) }] : []),
+    ];
+    const first = new Date(2026, 9, 1).getDay();
+    const offset = (first + 6) % 7;
+    const cells = [];
+    for (let i = 0; i < 35; i++) {
+      const d = i - offset + 1, inMonth = d >= 1 && d <= 31;
+      const dd = inMonth ? d : (d < 1 ? 30 + d : d - 31);
+      const ev = inMonth ? D.list.filter(t => t.m === 10 && t.dd === d) : (d > 31 ? D.list.filter(t => t.m === 11 && t.dd === dd) : []);
+      const sel = inMonth && d === s.day, today = inMonth && d === 6;
+      cells.push({ d: dd, c: inMonth ? '#141414' : '#C8C8C8', fw: sel || today ? 700 : 500, bg: sel ? '#F7F7F7' : '#FFFFFF', sh: sel ? 'inset 0 0 0 2px #141414' : 'none', todayD: today ? 'inline' : 'none',
+        ev: ev.slice(0, 3).map(t => ({ code: t.code, short: t.short, bg: inMonth ? (t.s === 'live' ? '#FDECEE' : '#F7F7F7') : '#FFFFFF', bd: inMonth ? (t.s === 'live' ? '#F6C3CA' : '#E4E4E4') : '#F0F0F0', cc: inMonth ? '#4A4A4A' : '#C8C8C8', tc: inMonth ? '#141414' : '#C8C8C8' })),
+        go: () => inMonth && this.setState({ day: d }) });
+    }
+    const dayList = D.list.filter(t => t.m === 10 && t.dd === s.day);
+    const WDL = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+    const groups = {};
+    D.list.filter(t => t.key >= 1006).forEach(t => { (groups[t.key] = groups[t.key] || []).push(t); });
+    return {
+      q: s.q, status: s.status, onQ: e => this.setState({ q: e.target.value }), onStatus: e => this.setState({ status: e.target.value }),
+      labels: [['all', 'Tous'], ['off', 'Officiel'], ['com', 'Communautaire']].map(([k, t]) => ({ t, bg: s.label === k ? '#141414' : '#FFFFFF', c: s.label === k ? '#FFFFFF' : '#4A4A4A', go: () => this.setState({ label: k }) })),
+      gameChips: Object.keys(D.G).map(code => { const on = s.games.includes(code); return { code, name: D.G[code], on, bg: on ? '#141414' : '#FFFFFF', c: on ? '#FFFFFF' : '#141414', bd: on ? '#141414' : '#E4E4E4', ib: on ? '#FFFFFF' : '#F7F7F7', ic: '#4A4A4A', go: () => toggle(code) }; }),
+      active, hasActive: active.length > 0, clear: () => this.setState({ games: [], status: 'all', label: 'all', q: '' }),
+      filterCount: active.length ? ' (' + active.length + ')' : '',
+      sorts: [['date', 'Date'], ['part', 'Participants'], ['name', 'Nom']].map(([k, t]) => ({ t, bg: s.sort === k ? '#F0F0F0' : 'transparent', c: s.sort === k ? '#141414' : '#4A4A4A', go: () => this.setState({ sort: k }) })),
+      rows, empty: rows.length === 0, notEmpty: rows.length > 0,
+      countLabel: rows.length + (rows.length > 1 ? ' tournois' : ' tournoi'),
+      pageLabel: '1–' + rows.length + ' sur ' + rows.length + ' · octobre – novembre 2026',
+      wdays: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'], cells,
+      dayTitle: WDL[new Date(2026, 9, s.day).getDay()] + ' ' + s.day + ' octobre', dayCount: dayList.length ? dayList.length + (dayList.length > 1 ? ' compétitions' : ' compétition') : 'Aucune compétition',
+      dayList, dayEmpty: dayList.length === 0,
+      agenda: Object.keys(groups).sort((a, b) => a - b).map(k => { const it = groups[k]; const t0 = it[0]; return { t: WDL[new Date(2026, t0.m - 1, t0.dd).getDay()] + ' ' + t0.dd + ' ' + (t0.m === 10 ? 'octobre' : 'novembre'), n: it.length > 1 ? it.length + ' tournois' : '', items: it }; }),
+    };
+  }
+}
+</script>
+</body>
+</html>

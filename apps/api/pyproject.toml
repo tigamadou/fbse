@@ -1,0 +1,84 @@
+[project]
+name = "fbse-api"
+version = "0.1.0"
+description = "API de la plateforme FBSE"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+  "boto3>=1.40",
+  "celery>=5.7,<6",
+  "django>=6.1,<6.2",
+  "django-storages>=1.14.6,<2",
+  "djangorestframework>=3.18,<4",
+  "drf-spectacular>=0.30,<1",
+  "psycopg[binary]>=3.3,<4",
+  "redis>=6",
+]
+
+[dependency-groups]
+dev = [
+  "celery-types>=0.24",
+  "django-stubs>=6.1",
+  "djangorestframework-stubs>=3.18",
+  "factory-boy>=3.3",
+  "mypy>=2.5",
+  "pytest>=9.2",
+  "pytest-cov>=7.1",
+  "pytest-django>=4.14",
+  "ruff>=0.17",
+  "watchfiles>=1.1",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings_test"
+pythonpath = ["."]
+python_files = ["test_*.py"]
+addopts = "--strict-markers --strict-config -ra"
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["."]
+omit = ["*/tests/*", "*/migrations/*", "conftest.py", "manage.py"]
+data_file = "/tmp/.coverage"
+
+[tool.coverage.report]
+# Un module que rien n'importe compte aussi, même dans un dossier sans __init__.py
+include_namespace_packages = true
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "DJ", "S", "SIM", "PT", "RET", "RUF"]
+ignore = [
+  # Apostrophes et tirets du texte français, jugés ambigus
+  "RUF001", "RUF002", "RUF003",
+  # Django et DRF déclarent leurs réglages par des listes en attribut de classe
+  "RUF012",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests : assertions, mots de passe factices, appels aux services locaux
+"**/tests/*" = ["S"]
+# Clé et hôtes propres à l'environnement local
+"config/settings.py" = ["S105"]
+"config/settings_test.py" = ["F403"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["apps", "config", "garde_fou"]
+
+[tool.mypy]
+strict = true
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+exclude = ["migrations/"]
+cache_dir = "/tmp/mypy"
+
+[tool.django-stubs]
+django_settings_module = "config.settings"
+
+[[tool.mypy.overrides]]
+module = ["boto3.*", "botocore.*", "storages.*"]
+ignore_missing_imports = true

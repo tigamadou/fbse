@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><meta name="design_doc_mode" content="canvas"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet"><style>body{margin:0;background:#ECECEC;font-family:Geist,system-ui,sans-serif;color:#141414}a{color:#141414}a:hover{color:#4A4A4A}button,select,input{font-family:inherit;color:#141414}.dv-turn{padding:40px 44px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 Geist,system-ui,sans-serif;color:#1a1a1a}.dv-opts{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 Geist,system-ui,sans-serif;color:rgba(0,0,0,.55)}.dv-card{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}.dv-note{max-width:900px;margin:0 0 28px;font:13px/1.55 Geist,system-ui,sans-serif;color:#4A4A4A}</style></helmet>
+
+<section class="dv-turn" id="t24">
+<div class="dv-thd"><a class="dv-tid" href="#t24">24</a><span class="dv-tname">5.23 — Textes officiels</span></div>
+<p class="dv-note">Recherche et filtre par famille fonctionnels. Pas de QR : page de téléchargement, pas d'entité à partager hors ligne.</p>
+<div class="dv-opts">
+<div class="dv-opt" id="24a"><div class="dv-olabel"><a class="dv-oid" href="#24a">24a</a>Desktop · 1440 px</div>
+<div class="dv-card" style="width:1440px">
+<dc-import name="SiteHeader" active="La Fédération" live="{{ false }}" hint-size="1440px,72px"></dc-import>
+<div style="padding:20px 40px 0;display:flex;gap:8px;font-size:13px;color:#8A8A8A"><a href="#" style="color:#4A4A4A;text-decoration:none">La Fédération</a><span>/</span><span style="color:#141414">Textes officiels</span></div>
+<div style="padding:16px 40px 24px;display:flex;align-items:baseline;gap:16px"><h1 style="margin:0;font-size:40px;font-weight:700;letter-spacing:-.025em">Textes officiels</h1><span style="font-size:16px;color:#4A4A4A">{{ docCount }}</span></div>
+<div style="padding:0 40px 64px;display:grid;grid-template-columns:260px 1fr;gap:48px;align-items:start">
+<nav style="display:flex;flex-direction:column;gap:2px;position:sticky;top:16px"><sc-for list="{{ fams }}" as="f" hint-placeholder-count="7"><button onClick="{{ f.go }}" style="height:40px;padding:0 12px;border:0;border-radius:6px;background:{{ f.bg }};color:{{ f.c }};font-size:14.5px;font-weight:500;text-align:left;display:flex;justify-content:space-between;align-items:center;cursor:pointer">{{ f.l }}<span style="font-size:12.5px;color:{{ f.nc }};font-variant-numeric:tabular-nums">{{ f.n }}</span></button></sc-for></nav>
+<div style="display:flex;flex-direction:column;gap:28px">
+<label style="height:44px;border:1px solid #C8C8C8;border-radius:6px;display:flex;align-items:center;gap:10px;padding:0 14px;max-width:560px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A4A4A" style="stroke-width:2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input value="{{ q }}" onChange="{{ onQ }}" placeholder="Rechercher un texte…" style="flex:1;border:0;outline:none;font-size:15px;background:transparent"></input></label>
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="4"><div style="display:flex;flex-direction:column">
+<h2 style="margin:0 0 4px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding-bottom:10px;border-bottom:1px solid #141414">{{ g.t }}</h2>
+<sc-for list="{{ g.docs }}" as="d" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:44px minmax(0,1fr) 90px 150px 80px 140px;gap:16px;align-items:center;min-height:60px;border-bottom:1px solid #E4E4E4;font-variant-numeric:tabular-nums">
+<span style="width:36px;height:44px;border:1px solid #C8C8C8;border-radius:3px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;font:700 8.5px ui-monospace,Menlo,monospace;color:#4A4A4A">{{ d.ext }}</span>
+<span style="font-size:15px;font-weight:500">{{ d.t }}</span><span style="font-size:13.5px;color:#4A4A4A">v{{ d.v }}</span><span style="font-size:13.5px;color:#4A4A4A">Adopté le {{ d.date }}</span><span style="font-size:13.5px;color:#8A8A8A;text-align:right">{{ d.size }}</span>
+<a href="#" style="height:40px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width:2"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"></path></svg>Télécharger</a>
+</div></sc-for>
+</div></sc-for>
+<sc-if value="{{ noDocs }}" hint-placeholder-val="{{ false }}"><div style="padding:48px 0;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center"><span style="font-size:17px;font-weight:700">Aucun texte ne correspond à « {{ q }} »</span><span style="font-size:14.5px;color:#4A4A4A">Essayez « règlement », « statuts » ou « mineurs ».</span></div></sc-if>
+</div>
+</div>
+<dc-import name="SiteFooter" hint-size="1440px,380px"></dc-import>
+</div></div>
+<div class="dv-opt" id="24b"><div class="dv-olabel"><a class="dv-oid" href="#24b">24b</a>Mobile · 375 px</div>
+<div class="dv-card" style="width:375px">
+<dc-import name="SiteHeader" mobile="{{ true }}" live="{{ false }}" hint-size="375px,56px"></dc-import>
+<div style="padding:16px 20px 12px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid #E4E4E4"><h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em">Textes officiels</h1><label style="height:44px;border:1px solid #C8C8C8;border-radius:6px;display:flex;align-items:center;padding:0 12px"><input value="{{ q }}" onChange="{{ onQ }}" placeholder="Rechercher un texte" style="flex:1;border:0;outline:none;font-size:16px;background:transparent;min-width:0"></input></label></div>
+<div style="display:flex;gap:6px;overflow-x:auto;padding:12px 20px"><sc-for list="{{ fams }}" as="f" hint-placeholder-count="7"><button onClick="{{ f.go }}" style="flex:none;white-space:nowrap;height:36px;padding:0 12px;border:1px solid {{ f.bd }};border-radius:18px;background:{{ f.bg }};color:{{ f.c }};font-size:13px;font-weight:500">{{ f.l }}</button></sc-for></div>
+<div style="padding:0 20px 28px"><sc-for list="{{ groups }}" as="g" hint-placeholder-count="4"><div><h2 style="margin:16px 0 0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding-bottom:8px;border-bottom:1px solid #141414">{{ g.t }}</h2><sc-for list="{{ g.docs }}" as="d" hint-placeholder-count="3"><a href="#" style="display:flex;align-items:center;gap:12px;min-height:60px;border-bottom:1px solid #E4E4E4;text-decoration:none"><span style="width:30px;height:38px;border:1px solid #C8C8C8;border-radius:3px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;font:700 7.5px ui-monospace,Menlo,monospace;color:#4A4A4A;flex:none">{{ d.ext }}</span><span style="display:flex;flex-direction:column;gap:2px;flex:1"><span style="font-size:14.5px;font-weight:500">{{ d.t }}</span><span style="font-size:12px;color:#4A4A4A">v{{ d.v }} · {{ d.date }} · {{ d.size }}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#141414" style="stroke-width:2;flex:none"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"></path></svg></a></sc-for></div></sc-for></div>
+<dc-import name="SiteFooter" mobile="{{ true }}" hint-size="375px,640px"></dc-import>
+</div></div>
+</div>
+</section>
+
+<section class="dv-turn" id="t23">
+<div class="dv-thd"><a class="dv-tid" href="#t23">23</a><span class="dv-tname">5.22 — Bureau et organisation</span></div>
+<div class="dv-opts">
+<div class="dv-opt" id="23a"><div class="dv-olabel"><a class="dv-oid" href="#23a">23a</a>Desktop · 1440 px</div>
+<div class="dv-card" style="width:1440px">
+<dc-import name="SiteHeader" active="La Fédération" live="{{ false }}" hint-size="1440px,72px"></dc-import>
+<div style="padding:20px 40px 0;display:flex;gap:8px;font-size:13px;color:#8A8A8A"><a href="#" style="color:#4A4A4A;text-decoration:none">La Fédération</a><span>/</span><span style="color:#141414">Bureau et organisation</span></div>
+<div style="padding:16px 40px 8px"><h1 style="margin:0;font-size:40px;font-weight:700;letter-spacing:-.025em">Bureau et organisation</h1></div>
+<div style="padding:32px 40px 0;display:flex;flex-direction:column;align-items:center;gap:0">
+<div style="padding:14px 28px;border:2px solid #141414;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:#4A4A4A">Organe souverain</span><span style="font-size:17px;font-weight:700">Assemblée générale</span></div>
+<span style="width:1px;height:28px;background:#C8C8C8"></span>
+<div style="padding:14px 28px;background:#141414;color:#FFFFFF;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:#C8C8C8">9 membres élus · mandat 2025–2029</span><span style="font-size:17px;font-weight:700">Bureau exécutif</span></div>
+<span style="width:1px;height:28px;background:#C8C8C8"></span>
+<div style="width:1000px;height:1px;background:#C8C8C8"></div>
+<div style="width:1000px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
+<sc-for list="{{ org }}" as="o" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;align-items:center"><span style="width:1px;height:24px;background:#C8C8C8"></span><div style="width:100%;padding:14px;border:1px solid #E4E4E4;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span style="font-size:15px;font-weight:700">{{ o.t }}</span><span style="font-size:13px;color:#4A4A4A">{{ o.d }}</span></div></div></sc-for>
+</div>
+</div>
+<div style="padding:56px 40px 0;display:flex;flex-direction:column;gap:16px"><h2 style="margin:0;font-size:24px;font-weight:700">Bureau exécutif</h2>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px 20px"><sc-for list="{{ bureau }}" as="p" hint-placeholder-count="6"><div style="display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:start"><span style="aspect-ratio:4/5;border-radius:6px;background:repeating-linear-gradient(135deg,#F4F4F4 0 8px,#ECECEC 8px 16px);display:flex;align-items:flex-end;padding:6px;font:500 9.5px ui-monospace,Menlo,monospace;color:#8A8A8A">portrait</span><div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:#4A4A4A">{{ p.r }}</span><span style="font-size:18px;font-weight:700">{{ p.n }}</span><span style="font-size:14px;line-height:1.5;color:#4A4A4A;text-wrap:pretty">{{ p.b }}</span></div></div></sc-for></div></div>
+<div style="padding:56px 40px 0;display:flex;flex-direction:column;gap:16px"><h2 style="margin:0;font-size:24px;font-weight:700">Commissions</h2>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px"><sc-for list="{{ comms }}" as="c" hint-placeholder-count="3"><div style="padding:22px;border:1px solid #E4E4E4;border-radius:8px;display:flex;flex-direction:column;gap:10px"><span style="font-size:18px;font-weight:700">{{ c.t }}</span><span style="font-size:14.5px;line-height:1.55;color:#4A4A4A">{{ c.d }}</span><span style="font-size:13.5px;padding-top:10px;border-top:1px solid #F0F0F0"><span style="color:#4A4A4A">Président·e : </span><strong style="font-weight:500">{{ c.p }}</strong> · {{ c.n }} membres</span></div></sc-for></div></div>
+<div style="padding:56px 40px 64px;display:flex;flex-direction:column;gap:16px"><h2 style="margin:0;font-size:24px;font-weight:700">Ligues départementales</h2>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #E4E4E4"><sc-for list="{{ leagues }}" as="l" hint-placeholder-count="12"><div style="padding:14px 16px 14px 0;border-bottom:1px solid #E4E4E4;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:700">{{ l.d }}</span><span style="font-size:13.5px;color:{{ l.c }}">{{ l.p }}</span></div></sc-for></div></div>
+<dc-import name="SiteFooter" hint-size="1440px,380px"></dc-import>
+</div></div>
+<div class="dv-opt" id="23b"><div class="dv-olabel"><a class="dv-oid" href="#23b">23b</a>Mobile · 375 px</div>
+<div class="dv-card" style="width:375px">
+<dc-import name="SiteHeader" mobile="{{ true }}" live="{{ false }}" hint-size="375px,56px"></dc-import>
+<div style="padding:16px 20px 0"><h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em">Bureau et organisation</h1></div>
+<div style="padding:20px;display:flex;flex-direction:column;gap:8px"><div style="padding:12px;border:2px solid #141414;border-radius:8px;font-size:15px;font-weight:700;text-align:center">Assemblée générale</div><span style="width:1px;height:12px;background:#C8C8C8;align-self:center"></span><div style="padding:12px;background:#141414;color:#FFFFFF;border-radius:8px;font-size:15px;font-weight:700;text-align:center">Bureau exécutif</div><span style="width:1px;height:12px;background:#C8C8C8;align-self:center"></span><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><sc-for list="{{ org }}" as="o" hint-placeholder-count="4"><div style="padding:10px;border:1px solid #E4E4E4;border-radius:8px;font-size:13.5px;font-weight:700;text-align:center">{{ o.t }}</div></sc-for></div></div>
+<div style="padding:8px 20px 0"><h2 style="margin:0 0 8px;font-size:19px;font-weight:700">Bureau exécutif</h2><sc-for list="{{ bureau }}" as="p" hint-placeholder-count="6"><div style="display:grid;grid-template-columns:64px 1fr;gap:14px;padding:12px 0;border-bottom:1px solid #E4E4E4"><span style="width:64px;height:80px;border-radius:6px;background:repeating-linear-gradient(135deg,#F4F4F4 0 6px,#ECECEC 6px 12px)"></span><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:11.5px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:#4A4A4A">{{ p.r }}</span><span style="font-size:16px;font-weight:700">{{ p.n }}</span><span style="font-size:13px;line-height:1.45;color:#4A4A4A">{{ p.b }}</span></div></div></sc-for></div>
+<div style="padding:24px 20px 32px"><h2 style="margin:0 0 8px;font-size:19px;font-weight:700">Ligues départementales</h2><sc-for list="{{ leagues }}" as="l" hint-placeholder-count="12"><div style="display:flex;justify-content:space-between;gap:12px;min-height:44px;align-items:center;border-bottom:1px solid #E4E4E4;font-size:14px"><span style="font-weight:700">{{ l.d }}</span><span style="color:{{ l.c }};text-align:right">{{ l.p }}</span></div></sc-for></div>
+<dc-import name="SiteFooter" mobile="{{ true }}" hint-size="375px,640px"></dc-import>
+</div></div>
+</div>
+</section>
+
+<section class="dv-turn" id="t22">
+<div class="dv-thd"><a class="dv-tid" href="#t22">22</a><span class="dv-tname">5.21 — Présentation de la fédération</span></div>
+<p class="dv-note">Page éditoriale aérée : sigle FBSE une seule fois, citation mise en valeur, frise verticale, implantation sur les 12 départements (carte à remplacer par la vraie géographie).</p>
+<div class="dv-opts">
+<div class="dv-opt" id="22a"><div class="dv-olabel"><a class="dv-oid" href="#22a">22a</a>Desktop · 1440 px</div>
+<div class="dv-card" style="width:1440px">
+<dc-import name="SiteHeader" active="La Fédération" live="{{ false }}" hint-size="1440px,72px"></dc-import>
+<div style="padding:20px 40px 0;display:flex;gap:8px;font-size:13px;color:#8A8A8A"><a href="#" style="color:#4A4A4A;text-decoration:none">Accueil</a><span>/</span><span style="color:#141414">La Fédération</span></div>
+<div style="padding:56px 40px 64px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:20px;border-bottom:1px solid #E4E4E4">
+<span style="font:700 67px/1 Rajdhani,Geist,sans-serif;letter-spacing:.06em;color:currentColor">FBSE</span>
+<h1 style="margin:8px 0 0;font-size:52px;line-height:1.05;font-weight:700;letter-spacing:-.025em;max-width:900px">Fédération Béninoise des Sports Électroniques</h1>
+<p style="margin:0;font-size:19px;color:#4A4A4A">Instance nationale de l'esport · fondée en 2024 · Cotonou</p>
+</div>
+<div style="padding:72px 40px 0;display:grid;grid-template-columns:320px 1fr;gap:64px;max-width:1200px">
+<h2 style="margin:0;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Mission et objet</h2>
+<div style="display:flex;flex-direction:column;gap:24px;max-width:720px">
+<p style="margin:0;font-size:30px;line-height:1.35;font-weight:500;letter-spacing:-.01em;text-wrap:pretty">Organiser, réglementer et développer la pratique compétitive des jeux vidéo au Bénin, dans un cadre sûr, gratuit et ouvert à tous.</p>
+<p style="margin:0;font-size:17px;line-height:1.7;color:#4A4A4A">La FBSE délivre le label officiel des compétitions, tient la base nationale des joueurs, teams et lieux, établit les classements nationaux et compose les sélections qui représentent le pays à l'étranger. Elle veille à la protection des joueurs mineurs et à l'intégrité des compétitions.</p>
+<blockquote style="margin:16px 0 0;padding:4px 0 4px 28px;border-left:2px solid #141414;display:flex;flex-direction:column;gap:12px"><span style="font-size:24px;line-height:1.45;font-weight:500;text-wrap:pretty">« L'esport béninois existait déjà dans chaque cybercafé. Notre rôle est de lui donner une mémoire, des règles et un horizon international. »</span><span style="font-size:14px;color:#4A4A4A">— Président de la FBSE, Assemblée générale constitutive</span></blockquote>
+</div>
+</div>
+<div style="padding:72px 40px 0;display:grid;grid-template-columns:320px 1fr;gap:64px;max-width:1200px">
+<h2 style="margin:0;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Histoire et dates clés</h2>
+<div style="display:flex;flex-direction:column"><sc-for list="{{ timeline }}" as="t" hint-placeholder-count="6"><div style="display:grid;grid-template-columns:120px 20px 1fr;gap:20px"><span style="font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;padding-top:1px">{{ t.d }}</span><span style="display:flex;flex-direction:column;align-items:center"><span style="width:11px;height:11px;border-radius:6px;border:2px solid #141414;background:{{ t.dot }};margin-top:4px;flex:none"></span><span style="flex:1;width:1px;background:{{ t.line }}"></span></span><div style="display:flex;flex-direction:column;gap:4px;padding-bottom:28px"><span style="font-size:17px;font-weight:700">{{ t.t }}</span><span style="font-size:15px;line-height:1.55;color:#4A4A4A">{{ t.x }}</span></div></div></sc-for></div>
+</div>
+<div style="margin-top:72px;background:#F7F7F7;padding:48px 40px;display:grid;grid-template-columns:repeat(5,1fr);gap:24px"><sc-for list="{{ fstats }}" as="s" hint-placeholder-count="5"><div style="display:flex;flex-direction:column;gap:6px;padding-left:20px;border-left:1px solid #E4E4E4"><span style="font-size:40px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums">{{ s.n }}</span><span style="font-size:14px;color:#4A4A4A">{{ s.l }}</span></div></sc-for></div>
+<div style="padding:72px 40px 0;display:grid;grid-template-columns:1fr 1fr;gap:24px">
+<div style="padding:28px;border:1px solid #E4E4E4;border-radius:8px;display:flex;flex-direction:column;gap:14px"><span style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Affiliation internationale</span><div style="display:flex;gap:16px;align-items:center"><span style="width:72px;height:72px;border:1px solid #E4E4E4;border-radius:8px;display:flex;align-items:center;justify-content:center;font:500 10px ui-monospace,Menlo,monospace;color:#8A8A8A">IESF</span><span style="width:72px;height:72px;border:1px solid #E4E4E4;border-radius:8px;display:flex;align-items:center;justify-content:center;font:500 10px ui-monospace,Menlo,monospace;color:#8A8A8A;text-align:center">conféd. africaine</span></div><span style="font-size:15px;line-height:1.6;color:#4A4A4A">Membre de l'International Esports Federation et de la confédération africaine, la FBSE inscrit les sélections béninoises aux compétitions continentales et mondiales.</span></div>
+<div style="padding:28px;border:1px solid #E4E4E4;border-radius:8px;display:flex;flex-direction:column;gap:14px"><span style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Tutelle ministérielle</span><span style="width:72px;height:72px;border:1px solid #E4E4E4;border-radius:8px;display:flex;align-items:center;justify-content:center;font:500 10px ui-monospace,Menlo,monospace;color:#8A8A8A;text-align:center">armoiries</span><span style="font-size:15px;line-height:1.6;color:#4A4A4A">Fédération sportive nationale placée sous la tutelle du Ministère des Sports et de l'Engagement citoyen, qui agrée ses statuts et soutient ses compétitions officielles.</span></div>
+</div>
+<div style="padding:72px 40px 72px;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:14px"><span style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Implantation</span><span style="font-size:28px;font-weight:500;line-height:1.35;letter-spacing:-.01em">Présente dans les 12 départements, dont 9 dotés d'une ligue départementale active.</span><div style="display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #E4E4E4;margin-top:8px"><sc-for list="{{ leagues }}" as="l" hint-placeholder-count="12"><div style="display:flex;justify-content:space-between;padding:10px 16px 10px 0;border-bottom:1px solid #E4E4E4;font-size:14.5px"><span style="font-weight:500">{{ l.d }}</span><span style="display:flex;align-items:center;gap:6px;color:#4A4A4A;font-size:13px"><span style="width:6px;height:6px;border-radius:3px;background:{{ l.dot }}"></span>{{ l.s }}</span></div></sc-for></div></div>
+<div style="aspect-ratio:3/4;max-height:640px;border-radius:8px;background:repeating-linear-gradient(135deg,#F7F7F7 0 12px,#F0F0F0 12px 24px);display:flex;align-items:flex-end;padding:14px;font:500 12px ui-monospace,Menlo,monospace;color:#8A8A8A">carte des 12 départements · ligues actives en anthracite</div>
+</div>
+<dc-import name="SiteFooter" hint-size="1440px,380px"></dc-import>
+</div></div>
+<div class="dv-opt" id="22b"><div class="dv-olabel"><a class="dv-oid" href="#22b">22b</a>Mobile · 375 px</div>
+<div class="dv-card" style="width:375px">
+<dc-import name="SiteHeader" mobile="{{ true }}" live="{{ false }}" hint-size="375px,56px"></dc-import>
+<div style="padding:36px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;border-bottom:1px solid #E4E4E4"><span style="font:700 47px/1 Rajdhani,Geist,sans-serif;letter-spacing:.06em;color:currentColor">FBSE</span><h1 style="margin:0;font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.02em">Fédération Béninoise des Sports Électroniques</h1><span style="font-size:14px;color:#4A4A4A">Fondée en 2024 · Cotonou</span></div>
+<div style="padding:32px 20px 0;display:flex;flex-direction:column;gap:16px"><span style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Mission</span><p style="margin:0;font-size:21px;line-height:1.4;font-weight:500">Organiser, réglementer et développer la pratique compétitive des jeux vidéo au Bénin, dans un cadre sûr, gratuit et ouvert à tous.</p><blockquote style="margin:8px 0 0;padding-left:16px;border-left:2px solid #141414;font-size:17px;line-height:1.5;font-weight:500">« Donner à l'esport béninois une mémoire, des règles et un horizon international. »</blockquote></div>
+<div style="padding:32px 20px 0;display:flex;flex-direction:column"><span style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:16px">Dates clés</span><sc-for list="{{ timeline }}" as="t" hint-placeholder-count="6"><div style="display:grid;grid-template-columns:16px 1fr;gap:14px"><span style="display:flex;flex-direction:column;align-items:center"><span style="width:11px;height:11px;border-radius:6px;border:2px solid #141414;background:{{ t.dot }};margin-top:4px;flex:none"></span><span style="flex:1;width:1px;background:{{ t.line }}"></span></span><div style="display:flex;flex-direction:column;gap:2px;padding-bottom:20px"><span style="font-size:13px;font-weight:700;color:#4A4A4A">{{ t.d }}</span><span style="font-size:15.5px;font-weight:700">{{ t.t }}</span><span style="font-size:14px;line-height:1.5;color:#4A4A4A">{{ t.x }}</span></div></div></sc-for></div>
+<div style="margin-top:16px;background:#F7F7F7;padding:24px 20px;display:grid;grid-template-columns:1fr 1fr;gap:16px"><sc-for list="{{ fstats }}" as="s" hint-placeholder-count="5"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:24px;font-weight:700;font-variant-numeric:tabular-nums">{{ s.n }}</span><span style="font-size:12.5px;color:#4A4A4A">{{ s.l }}</span></div></sc-for></div>
+<div style="padding:28px 20px 32px;display:flex;flex-direction:column;gap:10px"><a href="#23b" style="min-height:52px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #E4E4E4;text-decoration:none;font-size:15px;font-weight:500">Bureau et organisation<span>→</span></a><a href="#24b" style="min-height:52px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #E4E4E4;text-decoration:none;font-size:15px;font-weight:500">Textes officiels<span>→</span></a><a href="#" style="min-height:52px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #E4E4E4;text-decoration:none;font-size:15px;font-weight:500">Affiliation et tutelle<span>→</span></a></div>
+<dc-import name="SiteFooter" mobile="{{ true }}" hint-size="375px,640px"></dc-import>
+</div></div>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { fam: 'all', q: '' };
+  renderVals() {
+    const s = this.state;
+    const DOCS = [['statuts', 'Statuts de la FBSE', '2.0', '14.03.2025', '412 Ko', 'PDF'], ['statuts', 'Récépissé de déclaration et agrément ministériel', '1.0', '02.05.2024', '1,1 Mo', 'PDF'], ['ri', 'Règlement intérieur', '1.2', '28.09.2026', '286 Ko', 'PDF'], ['sport', 'Règlement sportif 2027', '3.0', '28.09.2026', '640 Ko', 'PDF'], ['sport', 'Annexe 1 — Tekken 8', '3.0', '28.09.2026', '180 Ko', 'PDF'], ['sport', 'Annexe 2 — EA FC 27', '3.0', '28.09.2026', '172 Ko', 'PDF'], ['sport', 'Annexe 3 — Méthode de classement national', '2.1', '28.09.2026', '210 Ko', 'PDF'], ['disc', 'Règlement disciplinaire', '1.1', '14.03.2025', '230 Ko', 'PDF'], ['pol', 'Politique de confidentialité', '1.3', '01.06.2026', '150 Ko', 'PDF'], ['pol', 'Politique de protection des mineurs', '1.1', '01.06.2026', '168 Ko', 'PDF'], ['pol', 'Charte de modération', '1.0', '01.06.2026', '96 Ko', 'PDF'], ['ag', 'Compte-rendu AG ordinaire — sept. 2026', '—', '28.09.2026', '520 Ko', 'PDF'], ['ag', 'Compte-rendu AG élective — mars 2025', '—', '14.03.2025', '480 Ko', 'PDF'], ['ag', 'Rapport financier 2025', '—', '28.09.2026', '74 Ko', 'XLS']];
+    const FAM = { statuts: 'Statuts', ri: 'Règlement intérieur', sport: 'Règlement sportif et annexes', disc: 'Règlement disciplinaire', pol: 'Politiques', ag: 'Assemblées générales' };
+    const ql = s.q.trim().toLowerCase();
+    const docs = DOCS.filter(d => (s.fam === 'all' || d[0] === s.fam) && (!ql || d[1].toLowerCase().includes(ql)));
+    const groups = Object.keys(FAM).map(k => ({ t: FAM[k], docs: docs.filter(d => d[0] === k).map(([, t, v, date, size, ext]) => ({ t, v, date, size, ext })) })).filter(g => g.docs.length);
+    const fams = [['all', 'Tous les textes', DOCS.length], ...Object.keys(FAM).map(k => [k, FAM[k], DOCS.filter(d => d[0] === k).length])].map(([k, l, n]) => ({ l, n, bg: s.fam === k ? '#141414' : 'transparent', c: s.fam === k ? '#FFFFFF' : '#4A4A4A', nc: s.fam === k ? '#C8C8C8' : '#8A8A8A', bd: s.fam === k ? '#141414' : '#E4E4E4', go: () => this.setState({ fam: k }) }));
+    const L = [['Alibori', 'I. Bio Sika', 1], ['Atacora', 'Ligue en création', 0], ['Atlantique', 'M. Houénou', 1], ['Borgou', 'A. Yarou', 1], ['Collines', 'R. Dossou', 1], ['Couffo', 'Ligue en création', 0], ['Donga', 'Correspondant : K. Issifou', 0], ['Littoral', 'P. Agbo', 1], ['Mono', 'S. Kpodo', 1], ['Ouémé', 'E. Gbaguidi', 1], ['Plateau', 'F. Adéchian', 1], ['Zou', 'C. Hounkpè', 1]];
+    return {
+      q: s.q, onQ: e => this.setState({ q: e.target.value }), fams, groups, noDocs: groups.length === 0,
+      docCount: docs.length + ' document' + (docs.length > 1 ? 's' : ''),
+      org: [['Commission sportive', 'Calendrier, homologation'], ['Commission d\'arbitrage', 'Formation des arbitres'], ['Commission de discipline', 'Sanctions, recours'], ['Ligues départementales', '12 départements']].map(([t, d]) => ({ t, d })),
+      bureau: [['Président', 'Prénom Nom', 'Ancien organisateur de tournois à Cotonou, à l\'initiative de la fédération.'], ['Vice-présidente', 'Prénom Nom', 'Chargée du développement territorial et des ligues.'], ['Secrétaire général', 'Prénom Nom', 'Juriste, responsable des textes et de la conformité.'], ['Trésorière', 'Prénom Nom', 'Expert-comptable, gestion des subventions et partenariats.'], ['Directeur technique', 'Prénom Nom', 'Responsable des sélections nationales et du classement.'], ['Chargée des mineurs', 'Prénom Nom', 'Référente protection de l\'enfance et prévention.']].map(([r, n, b]) => ({ r, n, b })),
+      comms: [['Commission sportive', 'Établit le calendrier, homologue les tournois communautaires et valide les résultats.', 'Prénom Nom', 7], ['Commission d\'arbitrage', 'Forme et certifie les arbitres, désigne les officiels des compétitions nationales.', 'Prénom Nom', 5], ['Commission de discipline', 'Instruit les signalements, prononce les sanctions, examine les recours en première instance.', 'Prénom Nom', 5]].map(([t, d, p, n]) => ({ t, d, p, n })),
+      leagues: L.map(([d, p, a]) => ({ d, p, c: a ? '#141414' : '#8A8A8A', s: a ? 'Ligue active' : 'En création', dot: a ? '#141414' : '#C8C8C8' })),
+      timeline: [['Mai 2024', 'Fondation', 'Assemblée constitutive à Cotonou, dépôt des statuts.'], ['Nov. 2024', 'Agrément ministériel', 'Reconnaissance comme fédération sportive nationale.'], ['Mars 2025', 'Première AG élective', 'Élection du bureau exécutif pour 2025–2029.'], ['Juin 2025', 'Affiliation internationale', 'Admission à l\'IESF et à la confédération africaine.'], ['Déc. 2025', 'Premier championnat national', 'Finales Tekken et EA FC au Palais des Sports.'], ['Sept. 2026', 'Règlement sportif 2027', 'Harmonisation des formats sur les six titres officiels.']].map(([d, t, x], i, a) => ({ d, t, x, dot: i === a.length - 1 ? '#141414' : '#FFFFFF', line: i === a.length - 1 ? 'transparent' : '#C8C8C8' })),
+      fstats: [['4 812', 'joueurs référencés'], ['386', 'teams'], ['142', 'tournois organisés'], ['12 / 12', 'départements'], ['57', 'lieux homologués']].map(([n, l]) => ({ n, l })),
+    };
+  }
+}
+</script>
+</body>
+</html>

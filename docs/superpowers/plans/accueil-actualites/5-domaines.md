@@ -29,11 +29,11 @@ elle fait autorité). Plan de la mission `accueil-actualites`, lot 5 sur 14.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Jeux · `feature/accueil-actualites-5-domaines`
-  - [ ] Modèle, migration, fabrique, tests
-  - [ ] Démonstration
+- [x] **Tâche 1** Jeux · `feature/accueil-actualites-5-domaines`
+  - [x] Modèle, migration, fabrique, tests
+  - [x] Démonstration
 - [ ] **Tâche 2** Tournois
   - [ ] Modèles, migration, fabrique, tests
   - [ ] Démonstration

@@ -21,6 +21,7 @@ export const CONSERVABLES = [
   'consentement',
 ] as const;
 
+export const LONGUEUR_EMAIL = 254;
 const TAILLE_PIECE = 512_000;
 const TYPES_PIECE = ['image/png', 'image/jpeg', 'application/pdf'];
 
@@ -46,7 +47,9 @@ export function valider(donnees: FormData, textes: TextesErreurs): ErreurChamp[]
   const nom = texte('nom').trim();
   exiger('nom', nom !== '', textes.nom);
   exiger('nom', nom.length <= 80, textes.nomLong);
-  exiger('email', /^\S+@\S+\.\S+$/.test(texte('email')), textes.email);
+  const email = texte('email');
+  // La longueur d'abord : une expression ne s'évalue jamais sur une saisie sans borne
+  exiger('email', email.length <= LONGUEUR_EMAIL && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), textes.email);
   exiger('telephone', /^(\+?[0-9 ]{8,20})?$/.test(texte('telephone')), textes.telephone);
   const participants = texte('participants');
   exiger(

@@ -28,12 +28,16 @@
 
 ## Limite d'envoi
 
-Next.js refuse un envoi d'action serveur de plus de 1 Mo, avant la validation : la personne voit une erreur, pas le
-message du champ. Pour accepter des fichiers plus lourds, régler `experimental.serverActions.bodySizeLimit` dans
-`next.config.ts`.
+Next.js refuse un envoi d'action serveur de plus de 1 Mo, avant la validation : ni message de champ, ni saisie
+conservée. Sans JavaScript la réponse est un 500 ; avec JavaScript la page d'erreur remplace le formulaire. Avant le
+premier vrai formulaire à fichier, régler `experimental.serverActions.bodySizeLimit` dans `next.config.ts` ou contrôler
+aussi la taille côté client.
 
 ## Démonstration
 
 `FormulaireDemo({ langue, textes })` valide dans une action serveur, sans API, et n'enregistre rien. L'action répond 404
-hors `FBSE_ENV=local`, car la porte du proxy ne juge que l'adresse. `textes` est le dictionnaire `formulaires` d'une
-seule langue.
+hors `FBSE_ENV=local`, car la porte du proxy ne juge que l'adresse. `textes` (`TextesDemo`) se prépare côté serveur avec
+`textesDemo(dictionnaire)` (`textes.ts`), qui ne garde que les textes affichés.
+
+L'adresse e-mail est bornée à 254 caractères avant d'être vérifiée : toute validation serveur borne une saisie libre
+avant de lui appliquer une expression régulière.

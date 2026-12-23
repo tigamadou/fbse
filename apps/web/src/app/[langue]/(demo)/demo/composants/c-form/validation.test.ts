@@ -63,6 +63,11 @@ describe('cas limites', () => {
     ['nom', fichier(1), erreurs.nom],
     ['email', 'afi@example', erreurs.email],
     ['email', 'afi example@example.org', erreurs.email],
+    ['email', 'afi@@example.org', erreurs.email],
+    ['email', 'afi@mail@example.org', erreurs.email],
+    // 254 caractères au plus : la borne passe avant l'expression, qu'une saisie sans limite bloquerait
+    ['email', `${'a'.repeat(242)}@example.org`, null],
+    ['email', `${'a'.repeat(243)}@example.org`, erreurs.email],
     ['telephone', '1234567', erreurs.telephone],
     ['telephone', '12345678', null],
     ['telephone', '1'.repeat(21), erreurs.telephone],

@@ -2,14 +2,10 @@
 
 import { Field } from '@/composants/Field/Field';
 import { Form } from '@/composants/Form/Form';
-import type { Traduction } from '@/i18n/dictionnaire';
-import type formulaires from '@/i18n/dictionnaires/formulaires.fr';
 import { type Langue, localiser } from '@/i18n/langues';
 import { envoyerDemo } from './actions';
-import { MODES, SUJETS } from './validation';
-
-/** Le dictionnaire `formulaires` d'une seule langue. */
-export type TextesDemo = Traduction<typeof formulaires>;
+import type { TextesDemo } from './textes';
+import { LONGUEUR_EMAIL, MODES, SUJETS } from './validation';
 
 export function FormulaireDemo({ langue, textes }: { langue: Langue; textes: TextesDemo }) {
   const { champ, formulaire } = textes;
@@ -56,7 +52,14 @@ export function FormulaireDemo({ langue, textes }: { langue: Langue; textes: Tex
               maxLength={80}
               valeur={valeur('nom')}
             />
-            <Field type="email" {...commun('email')} obligatoire autoComplete="email" valeur={valeur('email')} />
+            <Field
+              type="email"
+              {...commun('email')}
+              obligatoire
+              autoComplete="email"
+              maxLength={LONGUEUR_EMAIL}
+              valeur={valeur('email')}
+            />
             <Field type="telephone" {...commun('telephone')} autoComplete="tel" valeur={valeur('telephone')} />
             <Field type="nombre" {...commun('participants')} min={2} max={256} valeur={valeur('participants')} />
             <Field type="date" {...commun('date')} obligatoire valeur={valeur('date')} />

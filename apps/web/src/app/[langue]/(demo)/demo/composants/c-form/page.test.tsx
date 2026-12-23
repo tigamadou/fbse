@@ -1,8 +1,17 @@
+import { isValidElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { FormulaireDemo } from './FormulaireDemo';
 import DemoFormulaire, { generateMetadata } from './page';
 
 const params = (langue: string) => Promise.resolve({ langue });
+
+/** Propriétés passées au composant client : ce sont elles qui partent vers le navigateur. */
+function proprietesEnvoyees(noeud: ReactNode): object | undefined {
+  if (Array.isArray(noeud)) return noeud.map(proprietesEnvoyees).find(Boolean);
+  if (!isValidElement<{ children?: ReactNode }>(noeud)) return undefined;
+  return noeud.type === FormulaireDemo ? noeud.props : proprietesEnvoyees(noeud.props.children);
+}
 
 beforeEach(() => {
   vi.stubEnv('SITE_URL', 'https://fbse.bj');
@@ -46,6 +55,22 @@ test.each([
   expect(identifiants).toEqual([...new Set(identifiants)]);
   // L'interrupteur est allumé par défaut
   expect(html).toMatch(/<input [^>]*id="champ-alertes"[^>]*checked=""/);
+});
+
+test('seuls les textes que le formulaire affiche partent vers le navigateur', async () => {
+  const { textes } = proprietesEnvoyees(await DemoFormulaire({ params: params('fr') })) as {
+    textes: { demo: { form: object } };
+  };
+
+  expect(Object.keys(textes).sort()).toEqual(['champ', 'demo', 'formulaire']);
+  expect(Object.keys(textes.demo)).toEqual(['form']);
+  expect(Object.keys(textes.demo.form).sort()).toEqual(['aides', 'invite', 'libelles', 'options']);
+});
+
+test('l’adresse e-mail est limitée à 254 caractères dès la saisie', async () => {
+  const html = renderToStaticMarkup(await DemoFormulaire({ params: params('fr') }));
+
+  expect(html).toMatch(/<input [^>]*id="champ-email"[^>]*maxLength="254"/);
 });
 
 test('ses métadonnées sont non indexées, canoniques sur /demo/composants/c-form', async () => {

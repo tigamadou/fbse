@@ -9,6 +9,7 @@ import formulairesFr from '@/i18n/dictionnaires/formulaires.fr';
 import { estLangue } from '@/i18n/langues';
 import { metadonnees } from '@/i18n/metadonnees';
 import { FormulaireDemo } from './FormulaireDemo';
+import { textesDemo } from './textes';
 
 type Proprietes = { params: Promise<{ langue: string }> };
 
@@ -30,7 +31,7 @@ export default async function DemoFormulaire({ params }: Proprietes) {
   return (
     <PageDemo titre={titre} langue={langue}>
       <Exemple titre={exemples.formulaire}>
-        <FormulaireDemo langue={langue} textes={textes} />
+        <FormulaireDemo langue={langue} textes={textesDemo(textes)} />
       </Exemple>
       <Exemple titre={exemples.resume}>
         <ResumeErreurs

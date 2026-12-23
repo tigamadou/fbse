@@ -45,9 +45,7 @@ test('registre complet : sept liens dans l’ordre, recherche et compte, préfix
 });
 
 test('la rubrique courante porte aria-current', () => {
-  expect(renderToStaticMarkup(<SiteHeader langue="fr" pages={toutes} />)).toContain(
-    'href="/jeux" aria-current="page"',
-  );
+  expect(renderToStaticMarkup(<SiteHeader langue="fr" pages={toutes} />)).toContain('href="/jeux" aria-current="page"');
 });
 
 test('une rubrique indisponible disparaît, les autres restent', () => {

@@ -14,7 +14,10 @@ test('nomme la navigation et liste les étapes, séparateurs hors du texte lu', 
 });
 
 test('la page courante n’est pas un lien, même avec un href', () => {
-  const html = rendre([{ libelle: 'Accueil', href: '/' }, { libelle: 'Jeux', href: '/jeux' }]);
+  const html = rendre([
+    { libelle: 'Accueil', href: '/' },
+    { libelle: 'Jeux', href: '/jeux' },
+  ]);
 
   expect(html).not.toContain('href="/jeux"');
   expect(html).toContain('aria-current="page">Jeux</span>');

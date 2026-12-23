@@ -25,7 +25,7 @@ function monter() {
   const rendu = render(
     <>
       <header>
-        <a href="/" data-testid="sigle">
+        <a href="#accueil" data-testid="sigle">
           FBSE
         </a>
         <MenuMobile libelle="Menu">

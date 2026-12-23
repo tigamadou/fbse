@@ -46,7 +46,9 @@ test('quatre colonnes avec leurs liens préfixés /en, chacune nommée par son t
 test('un réseau sans adresse est masqué, les autres sont nommés', () => {
   const html = renderToStaticMarkup(<SiteFooter langue="fr" reseaux={reseaux} />);
 
-  expect(html).toContain('href="https://example.com/facebook" rel="noopener noreferrer" aria-label="FB – Facebook">FB</a>');
+  expect(html).toContain(
+    'href="https://example.com/facebook" rel="noopener noreferrer" aria-label="FB – Facebook">FB</a>',
+  );
   // Sigle et nom identiques : inutile de le dire deux fois
   expect(html).toContain('rel="noopener noreferrer" aria-label="X">X</a>');
   expect(html).not.toContain('TikTok');

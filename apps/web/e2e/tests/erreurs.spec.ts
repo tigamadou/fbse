@@ -20,9 +20,9 @@ for (const { adresse, langue, titre, accueil, cible } of [
     await expect(lien).toHaveAttribute('href', cible);
     expect((await request.get(cible, { maxRedirects: 0 })).status()).toBe(200);
     await verifierAccessibilite(page);
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
-    ).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
+      0,
+    );
     await page.screenshot({
       path: `resultats/captures/404${adresse.replaceAll('/', '-')}-${info.project.name}.png`,
       fullPage: true,

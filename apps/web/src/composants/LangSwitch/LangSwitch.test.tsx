@@ -56,7 +56,7 @@ test('depuis /en, le lien français mène à /', () => {
 test('marque la langue courante et nomme le groupe et les liens', () => {
   adresse.chemin = '/en/contact';
   const racine = rendre();
-  const [francais, anglais] = liens(racine);
+  const [francais, anglais] = liens(racine) as [HTMLAnchorElement, HTMLAnchorElement];
 
   expect(racine.querySelector('[role="group"]')?.getAttribute('aria-label')).toBe('Langue');
   expect(francais.hasAttribute('aria-current')).toBe(false);

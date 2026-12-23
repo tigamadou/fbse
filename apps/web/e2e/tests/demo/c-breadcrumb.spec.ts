@@ -11,5 +11,7 @@ test('un libellé très long passe à la ligne sans débordement à 375 px', asy
 
   const long = page.getByRole('navigation', { name: 'Fil d’Ariane' }).nth(1);
   expect((await long.boundingBox())!.height).toBeGreaterThan(44);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
+    0,
+  );
 });

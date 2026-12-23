@@ -1,0 +1,36 @@
+@use 'abstracts' as *;
+
+.c-error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: sp(3);
+  padding: sp(8) sp(5);
+  border: 1px solid $color-line;
+  border-radius: $radius-card;
+  text-align: center;
+  overflow-wrap: anywhere;
+
+  &__signe {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: rem(44px);
+    height: rem(44px);
+    border: 1.5px solid $color-red;
+    border-radius: $radius-pill;
+    color: $color-red;
+    font-weight: $weight-bold;
+  }
+
+  &__titre {
+    @include display-title(h3);
+  }
+
+  &__explication {
+    max-width: rem(280px);
+    color: $color-ink-2;
+
+    @include type(label);
+  }
+}

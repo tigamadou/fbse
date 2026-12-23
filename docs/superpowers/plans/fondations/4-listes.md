@@ -26,15 +26,15 @@ fait autorité). Plan de la mission `fondations`, lot 4-listes, sur 11 lots.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ fait · Prochaine tâche : aucune
 
-- [ ] **Tâche 1** Adresses et `c-filter-chips` · `feature/fondations-4-listes`
-- [ ] **Tâche 2** `c-pagination`
-- [ ] **Tâche 3** `c-table`
-- [ ] **Tâche 4** `c-skeleton`
-- [ ] **Tâche 5** `c-empty-state`
-- [ ] **Tâche 6** `c-error-state`
-- [ ] **Tâche 7** Vérification du lot
+- [x] **Tâche 1** Adresses et `c-filter-chips` · `feature/fondations-4-listes`
+- [x] **Tâche 2** `c-pagination`
+- [x] **Tâche 3** `c-table`
+- [x] **Tâche 4** `c-skeleton`
+- [x] **Tâche 5** `c-empty-state`
+- [x] **Tâche 6** `c-error-state`
+- [x] **Tâche 7** Vérification du lot
 
 > Reprise : (vide)
 

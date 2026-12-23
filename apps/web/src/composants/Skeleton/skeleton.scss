@@ -1,0 +1,76 @@
+@use 'abstracts' as *;
+
+.c-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: sp(4);
+
+  &__element {
+    display: flex;
+    align-items: center;
+    gap: sp(3);
+  }
+
+  &--carte &__element {
+    padding: sp(4);
+    border: 1px solid $color-line;
+    border-radius: $radius-card;
+  }
+
+  &__texte {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: sp(2);
+  }
+
+  &__bloc {
+    display: block;
+    flex: none;
+    border-radius: $radius-chip;
+    background: $color-line-soft;
+
+    // La règle globale du mouvement réduit ne suffit pas : l'animation n'est déclarée que s'il est permis
+    @media (prefers-reduced-motion: no-preference) {
+      animation: c-skeleton-pulsation 1.4s ease-in-out infinite;
+    }
+
+    &--ligne {
+      width: 100%;
+      height: rem(12px);
+    }
+
+    &--avatar {
+      width: $avatar-sm;
+      height: $avatar-sm;
+      border-radius: $radius-pill;
+    }
+
+    &--portrait {
+      width: $avatar-md;
+      height: $avatar-md;
+      border-radius: $radius-pill;
+    }
+
+    &--titre {
+      width: 70%;
+      height: rem(12px);
+    }
+
+    &--detail {
+      width: 45%;
+      height: rem(10px);
+    }
+
+    &--valeur {
+      width: rem(32px);
+      height: rem(12px);
+    }
+  }
+}
+
+@keyframes c-skeleton-pulsation {
+  50% {
+    opacity: 0.55;
+  }
+}

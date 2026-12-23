@@ -23,8 +23,10 @@
     height: $control-lg;
     padding-inline: sp(3);
 
-    // Le filet actif est une bordure : le lint refuse une ombre en pixels
+    // Sert aussi au bouton des panneaux. Le filet actif est une bordure : le lint refuse une ombre en pixels
+    border: 0;
     border-bottom: 2px solid transparent;
+    background: transparent;
     color: $color-ink-2;
     font-family: $font-display;
     font-weight: $weight-semibold;
@@ -66,5 +68,15 @@
       overflow: visible;
       clip-path: none;
     }
+  }
+
+  &__panneau {
+    margin-top: sp(6);
+  }
+
+  &__titre {
+    margin-bottom: sp(3);
+
+    @include display-title(h3);
   }
 }

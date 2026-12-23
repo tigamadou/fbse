@@ -1,0 +1,150 @@
+@use 'abstracts' as *;
+
+.c-site-footer {
+  padding: sp(10) sp(5) sp(6);
+  background: $color-dark-2;
+  color: $color-on-dark-2;
+  font-family: $font-text;
+
+  @include mq(md) {
+    padding: calc(sp(8) * 2) sp(10) sp(6);
+  }
+
+  :focus-visible {
+    outline: $focus-ring-on-dark;
+  }
+
+  &__contenu {
+    max-width: calc(#{$container-max} - #{sp(10)} * 2);
+    margin-inline: auto;
+  }
+
+  &__colonnes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: sp(8);
+
+    // Le nombre de colonnes varie avec les pages livrées
+    @include mq(lg) {
+      display: flex;
+      gap: sp(10);
+    }
+  }
+
+  &__marque {
+    grid-column: 1 / -1;
+
+    @include mq(lg) {
+      flex: 1.4;
+    }
+  }
+
+  &__colonne {
+    @include mq(lg) {
+      flex: 1;
+    }
+  }
+
+  &__sigle {
+    margin-bottom: sp(4);
+    color: $color-on-dark;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    letter-spacing: 0.06em;
+
+    @include type(logo-pied);
+  }
+
+  &__presentation {
+    max-width: 280px;
+    text-wrap: pretty;
+
+    @include type(meta);
+
+    line-height: 1.55;
+  }
+
+  &__titre {
+    margin: 0 0 sp(2);
+    color: $color-on-dark;
+    font-weight: $weight-bold;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+
+    @include type(meta);
+  }
+
+  &__liste {
+    @include mq(nav) {
+      display: flex;
+      flex-direction: column;
+      gap: calc(sp(5) / 2);
+    }
+  }
+
+  &__lien {
+    display: flex;
+    align-items: center;
+    min-height: $tap-target;
+    text-decoration: none;
+
+    @include type(label);
+
+    @include mq(nav) {
+      min-height: sp(6);
+    }
+
+    // Redit au survol : « a:hover » du socle l'emporterait sur la seule classe
+    &:hover {
+      color: $color-on-dark;
+    }
+  }
+
+  &__bas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp(4) sp(6);
+    margin-top: sp(10);
+    padding-top: sp(5);
+    border-top: 1px solid $color-dark-line;
+
+    @include type(meta);
+  }
+
+  &__droite {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp(4) sp(6);
+
+    @include mq(md) {
+      margin-left: auto;
+    }
+  }
+
+  &__reseaux {
+    display: flex;
+    gap: sp(2);
+  }
+
+  &__reseau {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: $tap-target;
+    height: $tap-target;
+    border: 1px solid $color-dark-line-strong;
+    border-radius: $radius-button;
+    color: $color-on-dark;
+    font-weight: $weight-bold;
+    text-decoration: none;
+
+    @include type(meta);
+
+    &:hover {
+      border-color: $color-on-dark-2;
+      color: $color-on-dark;
+    }
+  }
+}

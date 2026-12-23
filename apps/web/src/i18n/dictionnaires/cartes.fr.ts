@@ -48,6 +48,7 @@ const cartes = {
     },
     carte: {
       photo: 'Avec photo',
+      sansLien: 'Sans lien',
       sansImage: 'Sans image',
       titre: 'Carte',
       joueurs: 'Joueurs',

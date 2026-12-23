@@ -9,7 +9,14 @@ import { initiales } from './initiales';
 import './card.scss';
 
 type Image = { src: string; srcSet?: string; sizes?: string };
-type Commun = { langue: Langue; href: string; niveau?: 2 | 3 | 4 };
+type Commun = {
+  langue: Langue;
+  /** Absent : la carte n'a aucun lien */
+  href?: string;
+  niveau?: 2 | 3 | 4;
+  /** Langue du titre, s'il n'est pas traduit dans celle de la page */
+  langueTitre?: Langue;
+};
 
 export type CarteJoueur = Commun & {
   type: 'joueur';
@@ -43,7 +50,7 @@ export type CarteTournoi = Commun & {
   avecPhoto?: boolean;
 };
 
-/** Carte d'un joueur, d'une team ou d'un tournoi : un seul lien, étendu à toute la carte. */
+/** Carte d'un joueur, d'une team ou d'un tournoi : un seul lien au plus, étendu à toute la carte. */
 export function Card(p: CarteJoueur | CarteTeam | CarteTournoi) {
   if (p.type === 'joueur') return <Joueur {...p} />;
   if (p.type === 'team') return <Team {...p} />;
@@ -59,13 +66,17 @@ function Ligne({ texte, discrete }: { texte: string; discrete?: boolean }) {
 }
 
 // Le titre vient en premier dans le document ; la feuille de style place vignette et en-tête
-function Titre({ niveau = 3, href, texte, tag }: Commun & { texte: string; tag?: string }) {
+function Titre({ niveau = 3, href, langue, langueTitre, texte, tag }: Commun & { texte: string; tag?: string }) {
   const Balise = `h${niveau}` as const;
   return (
-    <Balise className="c-card__titre">
-      <a className="c-card__lien" href={href}>
-        {texte}
-      </a>
+    <Balise className="c-card__titre" lang={langueTitre === langue ? undefined : langueTitre}>
+      {href ? (
+        <a className="c-card__lien" href={href}>
+          {texte}
+        </a>
+      ) : (
+        texte
+      )}
       {tag && (
         <>
           {' '}

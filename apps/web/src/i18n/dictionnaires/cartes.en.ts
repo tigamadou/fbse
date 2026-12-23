@@ -51,6 +51,7 @@ const cartes: Traduction<typeof fr> = {
     },
     carte: {
       photo: 'With a photo',
+      sansLien: 'Without a link',
       sansImage: 'Without image',
       titre: 'Card',
       joueurs: 'Players',

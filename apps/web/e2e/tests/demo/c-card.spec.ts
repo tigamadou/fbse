@@ -139,3 +139,23 @@ test('le titre passe sous la photo, le statut dessus', async ({ page }) => {
   expect(statut.y + statut.height).toBeLessThan(media.y + media.height);
   expect(statut.x).toBeGreaterThan(media.x);
 });
+
+test('sans lien, le survol ne change ni bordure ni photo', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const [joueur, tournoi] = ['joueur', 'tournoi'].map((type) =>
+    page.locator(`[data-cas="sans-lien"] .c-card--${type}`),
+  );
+  await joueur.hover();
+  await expect(joueur).toHaveCSS('border-top-color', 'rgb(228, 228, 228)');
+
+  await tournoi.hover();
+  await expect(tournoi.locator('img')).toHaveCSS('transform', 'none');
+});
+
+test('sans lien, la carte n’a aucun arrêt clavier', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const cartes = page.locator('[data-cas="sans-lien"] .c-card');
+
+  await expect(cartes).toHaveCount(2);
+  await expect(cartes.locator('a, button, [tabindex]')).toHaveCount(0);
+});

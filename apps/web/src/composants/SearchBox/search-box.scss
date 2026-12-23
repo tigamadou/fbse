@@ -1,0 +1,48 @@
+@use 'abstracts' as *;
+
+.c-search-box {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+
+  // Cadre tracé à l'intérieur : il ne prend pas de place, le champ et le bouton gardent leurs 44 px au doigt
+  outline: 1px solid $color-field-border;
+  outline-offset: -1px;
+  border-radius: $radius-button;
+  background: $color-surface;
+
+  @include mq(lg) {
+    width: $search-width;
+  }
+
+  &__champ,
+  &__bouton {
+    min-height: $control-md;
+    border: 0;
+    border-radius: $radius-button;
+    background: transparent;
+  }
+
+  &__champ {
+    appearance: none;
+    flex: 1;
+    min-width: 0;
+    padding-inline: sp(3) 0;
+
+    @include type(field);
+
+    &::placeholder {
+      color: $color-ink-3;
+    }
+  }
+
+  &__bouton {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: $control-md;
+    padding: 0;
+    color: $color-ink-2;
+  }
+}

@@ -1,0 +1,60 @@
+@use 'abstracts' as *;
+
+.c-category-filter {
+  min-width: 0;
+
+  // L'attribut ajoute le poids qu'il faut : la remise à zéro des « ul[role='list'] » effacerait les marges
+  &__liste[role='list'] {
+    display: flex;
+    gap: sp(2);
+    overflow-x: auto;
+
+    // Le défilement rogne ce qui dépasse : la marge intérieure laisse la place de l'anneau de focus, sur les côtés aussi
+    margin-inline: -#{sp(1)};
+    padding: sp(3) sp(1);
+    scroll-padding-inline: sp(1);
+
+    @include mq(md) {
+      flex-wrap: wrap;
+      overflow-x: visible;
+    }
+  }
+
+  // La zone de 44 px entoure une pastille de 40 px
+  &__lien {
+    display: flex;
+    align-items: center;
+    min-width: $tap-target;
+    min-height: $tap-target;
+    border-radius: $radius-pill;
+    text-decoration: none;
+  }
+
+  &__pastille {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: $control-sm;
+    padding-inline: sp(3);
+    border: 1px solid $color-line;
+    border-radius: $radius-pill;
+    font-weight: $weight-medium;
+    white-space: nowrap;
+
+    @include type(label);
+  }
+
+  &__lien:hover &__pastille {
+    background: $color-surface-alt;
+    color: $color-ink;
+  }
+
+  // Redit au survol : la règle précédente l'emporterait
+  &__lien[aria-current] &__pastille,
+  &__lien[aria-current]:hover &__pastille {
+    border-color: $color-ink;
+    background: $color-ink;
+    color: $color-surface;
+  }
+}

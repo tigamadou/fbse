@@ -62,6 +62,10 @@ test.each([
 });
 
 describe('pages disponibles', () => {
+  test('seules les actualités sont livrées', () => {
+    expect(Object.values(PAGES).flatMap(({ cle, disponible }) => (disponible ? [cle] : []))).toEqual(['actualites']);
+  });
+
   test('la recherche d’une page distingue présence et absence', () => {
     const racine = mkdtempSync(path.join(tmpdir(), 'pages-'));
     mkdirSync(path.join(racine, 'presente'));

@@ -32,9 +32,10 @@ test('retire une colonne du pied sans page disponible', () => {
 });
 
 test('ne modifie pas le registre réel', () => {
+  const avant = structuredClone(PAGES);
   toutesDisponibles(PAGES);
 
-  expect(Object.values(PAGES).every((page) => !page.disponible)).toBe(true);
+  expect(PAGES).toEqual(avant);
   expect(Object.values(toutes).every((page) => page.disponible)).toBe(true);
 });
 

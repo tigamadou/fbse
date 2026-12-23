@@ -23,6 +23,14 @@ $color-dark-line-strong: #3a3a3a; // réseaux et FR / EN du pied de page
 $color-on-dark: #fff;
 $color-on-dark-2: #b5b5b5;
 $color-overlay: rgb(20 20 20 / 55%); // voile de modale
+$color-ink-prose: #2a2a2a; // texte d'un article
+$color-on-dark-soft: #d6d6d6; // sur-titre et chapô du carrousel
+$color-on-dark-hover: #ececec; // survol du bouton blanc sur fond sombre
+$color-on-dark-border: rgb(255 255 255 / 70%); // bouton secondaire et flèches sur fond sombre
+$color-on-dark-border-soft: rgb(255 255 255 / 40%); // flèches rondes du carrousel
+$color-on-dark-track: rgb(255 255 255 / 30%); // piste des onglets, bordure des chiffres clés
+$color-on-dark-fill: rgb(255 255 255 / 10%); // fond des flèches, survols sur fond sombre
+$color-kpi-cell: rgb(0 0 0 / 18%); // fond d'une tuile de chiffre
 
 // ---- Couleurs : accents fonctionnels (jamais décoratifs)
 $color-green: #008751; // inscriptions ouvertes, succès, « en cours »
@@ -133,6 +141,84 @@ $type-scale: (
     desktop: 34px,
     lh: 1,
   ),
+  // valeur d'un chiffre clé
+  'stat': (
+    mobile: 38px,
+    desktop: 64px,
+    lh: 1,
+  ),
+  // nom du jeu actif
+  'jeu': (
+    mobile: 42px,
+    desktop: 88px,
+    lh: 0.9,
+  ),
+  // titre de la grande image
+  'titre-vedette': (
+    mobile: 22px,
+    desktop: 38px,
+    lh: 1.1,
+  ),
+  // code d'un jeu
+  'jeu-code': (
+    mobile: 15px,
+    desktop: 24px,
+    lh: 1,
+  ),
+  // nom vertical d'un panneau latéral
+  'jeu-vertical': (
+    mobile: 16px,
+    desktop: 22px,
+    lh: 1,
+  ),
+  // code en filigrane
+  'jeu-marque': (
+    mobile: 150px,
+    desktop: 260px,
+    lh: 1,
+  ),
+  // cellules d'un tableau d'article
+  'tableau': (
+    mobile: 15px,
+    desktop: 15px,
+    lh: 1.4,
+  ),
+  // petites cartes, tournoi lié
+  'titre-carte-sm': (
+    mobile: 15px,
+    desktop: 19px,
+    lh: 1.2,
+  ),
+  // chapô de l'article
+  'chapo': (
+    mobile: 18px,
+    desktop: 21px,
+    lh: 1.5,
+  ),
+  // paragraphes et listes d'un article
+  'article': (
+    mobile: 17px,
+    desktop: 18px,
+    lh: 1.7,
+  ),
+  // intertitre 2
+  'article-h2': (
+    mobile: 21px,
+    desktop: 26px,
+    lh: 1.2,
+  ),
+  // intertitre 3
+  'article-h3': (
+    mobile: 18px,
+    desktop: 20px,
+    lh: 1.3,
+  ),
+  // citation
+  'citation': (
+    mobile: 19px,
+    desktop: 24px,
+    lh: 1.45,
+  ),
 );
 
 // ---- Espacements (multiples de 4)
@@ -144,16 +230,24 @@ $space: (
   4: 16px,
   5: 20px,
   6: 24px,
+  7: 28px,
   8: 32px,
+  9: 36px,
   10: 40px,
+  11: 44px,
+  12: 48px,
   14: 56px,
+  16: 64px,
   18: 72px,
+  20: 80px,
   22: 88px,
 );
 
 // ---- Rayons, bordures, ombres
 $radius-chip: 4px;
 $radius-button: 6px;
+$radius-media: 6px; // images d'article et de liste
+$radius-box: 8px; // tuile d'icône, tournoi lié
 $radius-card: 10px;
 $radius-sheet: 14px; // coins hauts de la feuille mobile
 $radius-pill: 999px;
@@ -162,6 +256,25 @@ $shadow-raised: 0 34px 70px rgb(0 0 0 / 60%); // panneau de jeu actif
 $shadow-dialog: 0 8px 32px rgb(0 0 0 / 12%); // modales seules
 $focus-ring: 2px solid $color-ink;
 $focus-ring-on-dark: 2px solid $color-on-dark;
+
+// ---- Dégradés, ombre et filtres de l'accueil et des actualités
+$gradient-hero: (
+  linear-gradient(90deg, rgb(20 20 20 / 94%) 0%, rgb(20 20 20 / 62%) 48%, rgb(20 20 20 / 18%) 100%),
+  linear-gradient(0deg, rgb(20 20 20 / 96%) 0%, rgb(20 20 20 / 30%) 38%, transparent 62%)
+);
+$gradient-hero-mobile: linear-gradient(0deg, rgb(20 20 20 / 97%) 0%, rgb(20 20 20 / 55%) 50%, rgb(20 20 20 / 15%) 100%);
+$gradient-game-panel: linear-gradient(0deg, rgb(14 14 14 / 95%) 0%, rgb(14 14 14 / 45%) 45%, rgb(14 14 14 / 5%) 100%);
+$gradient-game-section: linear-gradient(
+  180deg,
+  rgb(14 14 14 / 55%) 0%,
+  rgb(14 14 14 / 20%) 45%,
+  rgb(14 14 14 / 70%) 100%
+);
+$gradient-kpi: radial-gradient(ellipse at 85% 0%, rgb(255 255 255 / 14%) 0%, transparent 55%);
+$gradient-glare: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 22%), transparent 45%);
+$shadow-panel-edge: inset 0 0 0 1px rgb(255 255 255 / 8%);
+$filter-game-background: blur(30px) brightness(0.45) saturate(1.15);
+$filter-game-side: brightness(0.55);
 
 // ---- Contrôles
 $control-sm: 40px;
@@ -186,6 +299,54 @@ $header-height-sm: 56px;
 $admin-sidebar: 260px;
 $dialog-width: 480px;
 
+// ---- Accueil et actualités
+$reading-width: 680px;
+$article-header-width: 880px;
+$article-figure-width: 1200px;
+$hero-height-mobile: 640px;
+$hero-height: 860px;
+$hero-content-max: 900px;
+$hero-text-max: 680px;
+$intro-max: 640px; // chapô d'une section de l'accueil
+$hero-nav-reserve-mobile: 84px;
+$hero-nav-reserve: 170px;
+$coverflow-height: (
+  'base': 380px,
+  'md': 460px,
+  'lg': 540px,
+);
+$coverflow-active: (
+  'base': 231px,
+  'md': 440px,
+  'lg': 600px,
+  'xl': 760px,
+);
+$coverflow-side: (
+  'base': 52px,
+  'md': 96px,
+  'lg': 120px,
+  'xl': 150px,
+);
+$coverflow-perspective: 1800px;
+$coverflow-content: 640px;
+$coverflow-angle: 24deg;
+$coverflow-scale: 0.9;
+$icon-box-sm: 42px;
+$icon-box: 48px;
+$icon-size: 24px;
+$stat-corner: 14px;
+$join-intro-width: 380px;
+$community-cover-height: 120px;
+$avatar-community: 56px;
+$logo-tile-height-sm: 88px;
+$logo-tile-height: 104px;
+$logo-tile-width-sm: 120px;
+$rail-card-community: 260px;
+$rail-card-tournament: 296px;
+$news-thumb: 96px;
+$search-width: 320px;
+$glitch-offset: 5px;
+
 // Largeur de la ligne de match elle-même (et non de l'écran) sous laquelle l'heure prend sa propre ligne
 $match-row-narrow: 320px;
 
@@ -208,6 +369,15 @@ $breakpoints: (
 // ---- Mouvement
 $ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 $ease-inout: cubic-bezier(0.7, 0, 0.2, 1);
+$ease-wipe: cubic-bezier(0.76, 0, 0.24, 1);
+$ease-zoom: cubic-bezier(0.2, 0.6, 0.2, 1);
 $dur-fast: 0.2s;
 $dur-base: 0.45s;
 $dur-slow: 0.75s;
+$dur-glitch: 0.5s;
+$dur-rise: 0.7s;
+$dur-wipe: 0.85s;
+$dur-fade: 1s;
+$dur-game: 3.8s;
+$dur-slide: 6.5s;
+$dur-zoom: 7.5s;

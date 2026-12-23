@@ -29,13 +29,13 @@ travail » ; elle fait autorité). Plan de la mission `accueil-actualites`, lot 
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé · Prochaine tâche : aucune
 
-- [ ] **Tâche 1** Route, langue, carrousel et actualités · `feature/accueil-actualites-7-accueil-api`
-- [ ] **Tâche 2** Sections des domaines
-- [ ] **Tâche 3** Requêtes bornées et données de démonstration
-- [ ] **Tâche 4** Contrat OpenAPI et types générés
-- [ ] **Tâche 5** Vérification du lot
+- [x] **Tâche 1** Route, langue, carrousel et actualités · `feature/accueil-actualites-7-accueil-api`
+- [x] **Tâche 2** Sections des domaines
+- [x] **Tâche 3** Requêtes bornées et données de démonstration
+- [x] **Tâche 4** Contrat OpenAPI et types générés
+- [x] **Tâche 5** Vérification du lot
 
 > Reprise : (vide)
 

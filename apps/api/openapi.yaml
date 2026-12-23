@@ -3,6 +3,30 @@ info:
   title: API FBSE
   version: 1.0.0
 paths:
+  /api/v1/accueil:
+    get:
+      operationId: accueil
+      description: Toute la page d'accueil en un appel.
+      parameters:
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      tags:
+      - accueil
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accueil'
+          description: ''
   /api/v1/actualites:
     get:
       operationId: lister_actualites
@@ -154,6 +178,183 @@ paths:
           description: ''
 components:
   schemas:
+    Accueil:
+      type: object
+      properties:
+        carrousel:
+          type: array
+          items:
+            $ref: '#/components/schemas/ArticleResume'
+        actualites:
+          type: array
+          items:
+            $ref: '#/components/schemas/ArticleResume'
+        chiffres:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccueilChiffre'
+        tournois:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccueilTournoi'
+        jeux:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccueilJeu'
+        communautes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccueilCommunaute'
+        associations:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccueilAssociation'
+        partenaires:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccueilPartenaire'
+      required:
+      - actualites
+      - associations
+      - carrousel
+      - chiffres
+      - communautes
+      - jeux
+      - partenaires
+      - tournois
+    AccueilAssociation:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        sigle:
+          type: string
+        image:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+      required:
+      - image
+      - nom
+      - sigle
+      - slug
+    AccueilChiffre:
+      type: object
+      properties:
+        cle:
+          type: string
+        valeur:
+          type: integer
+      required:
+      - cle
+      - valeur
+    AccueilCommunaute:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        sigle:
+          type: string
+        jeu:
+          type: string
+          description: Nom du jeu
+        ville:
+          type: string
+        membres:
+          type: integer
+        plateformes:
+          type: array
+          items:
+            type: string
+        image:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+      required:
+      - image
+      - jeu
+      - membres
+      - nom
+      - plateformes
+      - sigle
+      - slug
+      - ville
+    AccueilJeu:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        code:
+          type: string
+        image:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+      required:
+      - code
+      - image
+      - nom
+      - slug
+    AccueilPartenaire:
+      type: object
+      properties:
+        nom:
+          type: string
+        lien:
+          type: string
+          description: 'Vide : pas de lien'
+        image:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+      required:
+      - image
+      - lien
+      - nom
+    AccueilTournoi:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        code:
+          type: string
+          description: Code du premier jeu ; vide s'il n'y en a pas
+        statut:
+          oneOf:
+          - type: string
+            enum:
+            - en-cours
+          - type: string
+            enum:
+            - a-venir
+          readOnly: true
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+        image:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+      required:
+      - code
+      - image
+      - langue
+      - nom
+      - slug
+      - statut
     AlignementEnum:
       enum:
       - gauche

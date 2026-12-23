@@ -1,0 +1,91 @@
+from datetime import timedelta
+
+import pytest
+from django.db import connection
+from django.test import Client
+from django.test.utils import CaptureQueriesContext
+from pytest_django import DjangoAssertNumQueries
+
+from apps.accueil.tests.fabriques import article, chiffre
+from apps.associations.tests.fabriques import creer_association
+from apps.chiffres.models import ChiffreCle
+from apps.communautes.tests.fabriques import creer_communaute
+from apps.images.demo import photo_demo
+from apps.images.models import Image
+from apps.jeux.tests.fabriques import creer_jeu
+from apps.partenaires.tests.fabriques import creer_partenaire
+from apps.tournois.tests.fabriques import creer_tournoi
+
+pytestmark = pytest.mark.django_db
+
+PLAFOND = 20
+
+
+def photos() -> list[Image]:
+    return [photo_demo(numero) for numero in range(1, 6)]
+
+
+def remplir_un_de_chaque(images: list[Image]) -> None:
+    article("Vedette", vedette=True, il_y_a=timedelta(hours=1), image=images[0])
+    article("Actualité", il_y_a=timedelta(hours=2), image=images[1])
+    jeu = creer_jeu(image=images[0])
+    chiffre(ChiffreCle.Cle.JOUEURS, 1)
+    creer_tournoi(jeux=[jeu], image=images[0])
+    creer_communaute(jeu=jeu, image=images[0])
+    creer_association(image=images[0])
+    creer_partenaire(image=images[0])
+
+
+def completer(images: list[Image]) -> None:
+    """Porte chaque section à sa limite, avec des images différentes pour ne pas masquer une requête par élément."""
+    for rang in range(2, 6):
+        article(f"Vedette {rang}", vedette=True, il_y_a=timedelta(days=rang), image=images[rang - 1])
+    for rang in range(2, 7):
+        article(f"Actualité {rang}", il_y_a=timedelta(days=10 + rang), image=images[rang % 5])
+    jeux = [creer_jeu(image=images[rang % 5]) for rang in range(1, 6)]
+    for cle in ChiffreCle.Cle.values[1:]:
+        chiffre(ChiffreCle.Cle(cle), 1)
+    for rang in range(5):
+        creer_tournoi(jeux=[jeux[rang], jeux[(rang + 1) % 5]], image=images[rang])
+        creer_association(image=images[rang])
+        creer_partenaire(image=images[rang])
+    for rang in range(3):
+        creer_communaute(jeu=jeux[rang], image=images[rang + 1])
+
+
+def nombre_de_requetes(client: Client) -> int:
+    with CaptureQueriesContext(connection) as requetes:
+        assert client.get("/api/v1/accueil?langue=en").status_code == 200
+    return len(requetes)
+
+
+def test_le_nombre_de_requetes_ne_depend_pas_du_volume(client: Client) -> None:
+    images = photos()
+    remplir_un_de_chaque(images)
+    avec_un = nombre_de_requetes(client)
+
+    completer(images)
+
+    assert nombre_de_requetes(client) == avec_un
+
+
+def test_l_accueil_plein_reste_sous_le_plafond(
+    client: Client, django_assert_max_num_queries: DjangoAssertNumQueries
+) -> None:
+    images = photos()
+    remplir_un_de_chaque(images)
+    completer(images)
+
+    with django_assert_max_num_queries(PLAFOND):
+        accueil = client.get("/api/v1/accueil?langue=en").json()
+
+    assert {section: len(elements) for section, elements in accueil.items()} == {
+        "carrousel": 5,
+        "actualites": 6,
+        "chiffres": 5,
+        "tournois": 6,
+        "jeux": 6,
+        "communautes": 4,
+        "associations": 6,
+        "partenaires": 6,
+    }

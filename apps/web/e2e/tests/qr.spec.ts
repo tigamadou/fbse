@@ -121,7 +121,9 @@ test.describe('plein écran', () => {
     expect(await lireOctets(await png.body())).toBe(affiche);
 
     const svg = await (await request.get('/qr/d/otk3.svg')).body();
-    await page.setContent(`<img width="320" height="320" alt="" src="data:image/svg+xml;base64,${svg.toString('base64')}">`);
+    await page.setContent(
+      `<img width="320" height="320" alt="" src="data:image/svg+xml;base64,${svg.toString('base64')}">`,
+    );
     expect(await lireImage(page.locator('img'))).toBe(affiche);
   });
 

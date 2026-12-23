@@ -16,8 +16,7 @@ const LIEN: LienCourt = {
 };
 
 const params = (langue: string, prefixe = 'd', code = 'otk3') => Promise.resolve({ langue, prefixe, code });
-const rendre = async (...p: Parameters<typeof params>) =>
-  renderToStaticMarkup(await PageQr({ params: params(...p) }));
+const rendre = async (...p: Parameters<typeof params>) => renderToStaticMarkup(await PageQr({ params: params(...p) }));
 const publie = (lien: Partial<LienCourt> = {}) =>
   vi.mocked(lireLien).mockResolvedValue({ etat: 'ok', lien: { ...LIEN, ...lien } });
 

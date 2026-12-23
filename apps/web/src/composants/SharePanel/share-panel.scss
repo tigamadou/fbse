@@ -28,11 +28,13 @@ $qr-large: 240px;
 
   &__copie {
     display: flex;
+    flex-wrap: wrap;
     gap: sp(2);
   }
 
+  // La base suit la longueur de l’adresse (chasse fixe : un « ch » par caractère) ; le champ prend presque tout le reste
   &__champ {
-    flex: 1;
+    flex: 999 1 calc(var(--c-share-panel-longueur) * 1ch + #{2 * sp(3)});
     min-width: 0;
     height: $control-md;
     padding-inline: sp(3);
@@ -45,7 +47,7 @@ $qr-large: 240px;
   }
 
   &__copier {
-    flex: none;
+    flex: 1 0 auto;
   }
 
   &__canaux {

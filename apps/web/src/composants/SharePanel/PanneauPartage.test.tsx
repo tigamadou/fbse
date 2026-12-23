@@ -239,3 +239,9 @@ test('au démontage, la minuterie est annulée', async () => {
 
   expect(vi.getTimerCount()).toBe(0);
 });
+
+test('le champ annonce la longueur de l’adresse affichée, pour que la mise en page lui fasse place', () => {
+  ouvrir();
+
+  expect(champ().style.getPropertyValue('--c-share-panel-longueur')).toBe(String('fbse.bj/d/otk3'.length));
+});

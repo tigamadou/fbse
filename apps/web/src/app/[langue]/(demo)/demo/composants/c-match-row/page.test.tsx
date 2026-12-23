@@ -26,6 +26,14 @@ test.each([
   }
 });
 
+test('montre les lignes en liste après le premier exemple', async () => {
+  const html = renderToStaticMarkup(await DemoLigneDeMatch({ params: params('fr') }));
+  const exemples = html.split('<section').slice(1);
+
+  expect(exemples[1]).toContain('<ul role="list">');
+  expect(exemples[1]?.match(/<li><div class="c-match-row">/g)).toHaveLength(3);
+});
+
 test('ses métadonnées sont non indexées et canoniques', async () => {
   expect(await generateMetadata({ params: params('fr') })).toMatchObject({
     title: 'Ligne de match',

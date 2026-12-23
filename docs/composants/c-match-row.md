@@ -17,5 +17,6 @@
 | `vainqueur` | `0` ou `1`, donné par l'appelant, jamais déduit du score | aucun |
 
 - **Vainqueur** : en gras, le perdant en gris, et « Vainqueur : … » pour les lecteurs d'écran ; jamais par la couleur.
-- **Liste** : le filet bas disparaît sur la dernière ligne ; réunir les lignes dans un même parent.
+- **Liste** : le filet bas disparaît sur la dernière ligne, que les lignes partagent un parent ou soient chacune dans
+  un `<li>` d'une même liste (`<ul role="list">`).
 - **Texte long** : les noms passent à la ligne, mot sans espace compris.

@@ -7,7 +7,7 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
 | Spec | Périmètre | Fiche du kit | Dépend de | État |
 |---|---|---|---|---|
 | [1. Fondations](2026-12-23-1-fondations.md) | En-tête, pied de page, composants communs, langues, liens courts, QR, partage | L0 | plan 0 | Validée |
-| [2a. Accueil et actualités](2026-12-23-2a-accueil-actualites.md) | Accueil, liste d'actualités, article | L1 | 1 | À valider |
+| [2a. Accueil et actualités](2026-12-23-2a-accueil-actualites.md) | Accueil, liste d'actualités, article | L1 | 1 | Validée |
 | 2b. Fédération | Présentation, bureau, textes officiels, sélections, partenaires, contact | L4 | 1 | À écrire |
 | 2c. Pages légales et 404 | Quatre documents légaux, page 404 complète | L6 | 1 | À écrire |
 | 3a. Jeux | Liste et page jeu | L3 | 2a | À écrire |

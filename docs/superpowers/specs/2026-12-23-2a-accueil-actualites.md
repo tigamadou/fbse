@@ -1,6 +1,6 @@
 # Spec 2a : Accueil et actualités
 
-Statut : à valider par le porteur.
+Statut : validée par le porteur le 23 décembre 2026.
 
 Complète la [conception d'ensemble](2026-12-23-plateforme-fbse-v1-design.md), qui fait foi pour l'architecture, et
 s'appuie sur les [Fondations](2026-12-23-1-fondations.md). Fiche du kit : [L1](../../kit/lots/L1-accueil-actualites.md).
@@ -304,4 +304,189 @@ Découpage interne des composants et des apps, forme exacte du JSON des blocs (d
 technique du carrousel et du coverflow sans bibliothèque d'interface, bibliothèque de traitement d'images, moment où les
 déclinaisons sont produites. L'éditeur visuel est choisi dans la spec 6a.
 
-L'organisation en lots est ajoutée ici par devteam après validation.
+## 14. Organisation du travail
+
+Mission devteam `accueil-actualites`, branche `feature/accueil-actualites`, partie de `develop`. Plans :
+[docs/superpowers/plans/accueil-actualites/](../plans/accueil-actualites/README.md). Quatorze lots.
+
+```
+1-socle-api ── 5-domaines ── 6-actualites ─┬─ 7-accueil-api ──┐
+2-socle-web ─┬─ 8-cartes ──────────────────┼──────────────────┤
+             ├─ 9-carrousel ───────────────┼──────────────────┼─ 14-accueil
+             ├─ 10-jeux ───────────────────┼──────────────────┤
+             └─ 11-corps ───────┐          │                  │
+3-fiches ───────────────────────┼─ 12-liste, 13-article       │
+4-poids ────────────────────────┴─────────────────────────────┘
+```
+
+### Lots
+
+Chemins relatifs à `apps/web/` sauf mention. Tout lot possède aussi, pour chacun de ses composants `c-x` : son dossier
+`src/composants/<X>/`, sa démonstration `src/app/[langue]/(demo)/demo/composants/c-x/`, son test
+`e2e/tests/demo/c-x.spec.ts` et sa fiche `docs/composants/c-x.md` (racine du dépôt).
+
+| Lot | Attend | Profil | Contenu | Fichiers exclusifs, en plus de la règle commune |
+|---|---|---|---|---|
+| `1-socle-api` | | api | Contenus traduits, app `images`, recherche sans accents activée, photos de démonstration | `apps/api/apps/images/**`, `apps/api/apps/noyau/**`, `apps/api/config/settings.py`, `apps/api/pyproject.toml`, `apps/api/uv.lock` |
+| `2-socle-web` | | web | Tokens de la mission, `c-photo`, défilement automatique commun, adresses selon le registre | `src/styles/**`, `src/api/images.ts`, `src/config/disponibilite*.ts`, `src/defilement/**`, `src/i18n/dictionnaires/defilement.*` |
+| `3-fiches` | | complet | 404, 410 et 503 d'une fiche rendus par le serveur, prouvés sur `/demo/fiche/<code>` | `src/proxy.ts`, `src/proxy.test.ts`, `src/fiches/**`, `src/app/global-not-found*`, `next.config.ts`, `src/app/[langue]/(site)/lien-supprime/**`, `src/app/[langue]/(site)/indisponible/**`, `src/app/[langue]/(demo)/demo/fiche/**`, `src/i18n/dictionnaires/{erreurs,liens}.*`, `e2e/tests/{fiches,erreurs}.spec.ts`, `docs/superpowers/specs/README.md` |
+| `4-poids` | | complet | `make poids` avec API et données de démonstration, budget d'images | `scripts/poids*`, `scripts/tests/poids*`, `make/standard.mk`, `.github/workflows/ci.yml`, `CLAUDE.md`, `.claude/devteam.projet.md` |
+| `5-domaines` | 1 | api | Modèles minimaux et données de démonstration des jeux, tournois, communautés, associations, partenaires et chiffres clés | `apps/api/apps/{jeux,tournois,communautes,associations,partenaires,chiffres}/**` |
+| `6-actualites` | 5 | api | App `actualites` : modèle, blocs, services, liste, article, état, lien court, démonstration | `apps/api/apps/actualites/**`, `apps/api/openapi.yaml`, `src/api/schema.d.ts` |
+| `7-accueil-api` | 6 | api | Route `accueil` | `apps/api/apps/accueil/**`, `apps/api/openapi.yaml`, `src/api/schema.d.ts` |
+| `8-cartes` | 2 | web | `c-news-card`, `c-community-card`, `c-stat-tile`, `c-join-benefits`, `c-logo-row`, `c-card` sans lien | `src/i18n/dictionnaires/{accueil-cartes,cartes}.*` |
+| `9-carrousel` | 2 | web | `c-hero-carousel` | `src/i18n/dictionnaires/carrousel.*` |
+| `10-jeux` | 2 | web | `c-games-coverflow` | `src/i18n/dictionnaires/coverflow.*` |
+| `11-corps` | 2 | web | `c-article-body` : affichage des blocs | `src/i18n/dictionnaires/corps.*` |
+| `12-liste` | 3, 4, 6, 8 | complet | Page `/actualites`, `c-category-filter`, `c-search-box`, « Actualités » déclarée disponible | `src/app/[langue]/(site)/actualites/*`, `src/api/actualites*.ts`, `src/config/navigation*.ts`, `src/i18n/dictionnaires/actualites.*`, `e2e/outils/adresses.json`, `e2e/tests/{actualites,navigation}.spec.ts`, `poids/actualites.json` |
+| `13-article` | 11, 12 | complet | Page article, partage collant et barre mobile, aperçu de partage | `src/app/[langue]/(site)/actualites/[slug]/**`, `src/composants/SharePanel/**`, `src/i18n/metadonnees*.ts`, `src/i18n/dictionnaires/{article,partage}.*`, `public/partage/**`, `docs/composants/c-share-panel.md`, `e2e/tests/{article,partage}.spec.ts`, `poids/article.json` |
+| `14-accueil` | 4, 7, 8, 9, 10 | complet | Page d'accueil ; retrait de la page provisoire et de `c-etat-api` | `src/app/[langue]/(site)/page*`, `src/api/accueil*.ts`, `src/api/client*.ts`, `src/composants/EtatApi/**`, `docs/composants/c-etat-api.md`, `src/i18n/dictionnaires/accueil.*`, `e2e/tests/{accueil,langues}.spec.ts`, `poids/accueil.json` |
+
+Le lot 13 attend le 12 : il réutilise sa lecture de l'API (`src/api/actualites.ts`).
+
+### Contrats entre lots
+
+Noms et signatures fixés : un lot ne les change pas sans arbitrage.
+
+**API** (`apps/api/`)
+
+```python
+# 1 : apps/noyau/traduction.py ; champs suffixés _fr et _en
+Langue = Literal["fr", "en"]
+def lire_langue(request: Request) -> Langue: ...                     # ?langue=, français à défaut ; valeur inconnue : 400
+def langue_servie(objet: object, champs: Sequence[str], langue: Langue) -> Langue: ...
+    # « en » seulement si chaque champ rempli en français l'est aussi en anglais
+def traduit(objet: object, champ: str, servie: Langue) -> str: ...
+
+# 1 : apps/images ; modèle Image (original privé, déclinaisons publiques), sans description : elle appartient à l'usage
+def enregistrer_image(contenu: bytes) -> Image: ...                  # services.py ; ImageRefusee si le contenu ne convient pas
+class ImageSerializer: ...                                           # serializers.py ; composant OpenAPI « Image »
+def photo_demo(numero: int) -> Image: ...                            # demo.py ; 1 à 5, une seule image par numéro
+
+# 5 : modèles, chacun dans son app
+Jeu(nom, code, slug, actif, ordre, image?)
+Tournoi(nom_fr, nom_en, slug, jeux ordonnés, debut, fin, lieu_fr, lieu_en, statut, officiel, image?)
+    # statut : brouillon, a-venir, inscriptions-ouvertes, en-cours, termine, annule ; Tournoi.premier_jeu -> Jeu | None
+Communaute(nom, sigle, slug, jeu, ville, membres, plateformes, image?)
+Association(nom, sigle, slug, ville, image?)
+Partenaire(nom, lien, ordre, image?)
+ChiffreCle(cle, valeur)                                              # joueurs, teams, tournois, matchs, lieux
+
+# 6 : apps/actualites
+Article.objects.visibles() -> QuerySet[Article]                      # publiés, date atteinte, récents d'abord
+def enregistrer_article(donnees: DonneesArticle, article: Article | None = None) -> Article: ...
+def publier(article: Article, le: datetime | None = None, code: str | None = None) -> Article: ...
+def retirer(article: Article) -> Article: ...
+class ArticleResumeSerializer: ...                                   # réutilisé par le lot 7
+```
+
+**Réponses JSON.** Toutes acceptent `?langue=fr|en`.
+
+```ts
+type Image = { adresse: string; largeur: number; hauteur: number; partage: string;       // partage : JPEG 1200 × 630
+  declinaisons: { largeur: number; adresse: string }[] };
+type Categorie = 'competition' | 'institution' | 'selection' | 'communaute';
+type ArticleResume = { slug: string; categorie: Categorie; titre: string; chapo: string; langue: 'fr' | 'en';
+  publie_le: string; minutes: number; image: Image | null };
+
+// GET /api/v1/actualites?categorie=&q=&page=   ; valeurs inconnues ramenées à une valeur valable
+type Liste = { vedette: ArticleResume | null; articles: ArticleResume[]; page: number; par_page: number; total: number };
+// total et page ne comptent pas la vedette
+
+// GET /api/v1/actualites/{slug}   ; 404 ou 410 sinon
+type Article = ArticleResume & { description_photo: string; legende: string; credit: string; signature: string; corps: Bloc[];
+  tournoi: { slug: string; nom: string; code: string; debut: string; lieu: string; langue: 'fr' | 'en' } | null;
+  lies: ArticleResume[]; lien: { prefixe: string; code: string } };
+
+type Segment = { texte: string; gras?: boolean; italique?: boolean; lien?: string };
+type Bloc =
+  | { type: 'paragraphe'; texte: Segment[] }
+  | { type: 'intertitre'; niveau: 2 | 3; texte: string }
+  | { type: 'citation'; texte: Segment[]; auteur: string }
+  | { type: 'liste'; numerotee: boolean; elements: Segment[][] }
+  | { type: 'tableau'; colonnes: { titre: string; alignement: 'gauche' | 'droite' }[]; lignes: string[][] }
+  | { type: 'image'; image: Image; description: string; legende: string; credit: string };
+
+// GET /api/v1/etats/actualites → 204 ; GET /api/v1/etats/actualites/{slug} → 204, 404 ou 410, sans corps
+
+// GET /api/v1/accueil
+type Accueil = { carrousel: ArticleResume[]; actualites: ArticleResume[]; chiffres: { cle: string; valeur: number }[];
+  tournois: { slug: string; nom: string; code: string; statut: 'en-cours' | 'a-venir'; langue: 'fr' | 'en'; image: Image | null }[];
+  jeux: { slug: string; nom: string; code: string; image: Image | null }[];
+  communautes: { slug: string; nom: string; sigle: string; jeu: string; ville: string; membres: number;
+    plateformes: string[]; image: Image | null }[];
+  associations: { slug: string; nom: string; sigle: string; image: Image | null }[];
+  partenaires: { nom: string; lien: string; image: Image | null }[] };
+```
+
+**Site** (`apps/web/src/`). Les lots 8 à 11 définissent leurs propriétés avec ces formes, sans attendre l'API.
+
+```ts
+// 2 : api/images.ts
+export type ImageServie = Image;                                     // forme ci-dessus
+// 2 : composants/Photo/Photo.tsx ; srcset, dimensions réservées, différée sauf si prioritaire
+export function Photo(p: { image: ImageServie; description?: string; sizes: string; prioritaire?: boolean }): ReactNode;
+// 2 : config/disponibilite.ts ; undefined tant que la page n'est pas disponible
+export function adresseDisponible(cle: ClePage, langue: Langue, slug?: string): string | undefined;
+// 2 : defilement/useDefilement.ts, client ; pause au survol, au focus, onglet caché, mouvement réduit, bouton
+export function useDefilement(o: { nombre: number; duree: number }): { courant: number; aller(n: number): void;
+  suivant(): void; precedent(): void; enPause: boolean; basculerPause(): void; parVisiteur: boolean; anime: boolean;
+  zone: { onMouseEnter(): void; onMouseLeave(): void; onFocus(e: FocusEvent): void; onBlur(e: FocusEvent): void } };
+// 2 : defilement/BoutonPause.tsx
+export function BoutonPause(p: { enPause: boolean; onBascule(): void; libelles: { pause: string; reprendre: string } }): ReactNode;
+
+// 3 : fiches/registre.ts ; déclare déjà /actualites et /actualites/<slug>. Le proxy lit l'état avant tout rendu :
+// 404 → page introuvable, 410 → « Ce contenu n'existe plus », API injoignable → page indisponible, statut 503.
+// Les pages n'ont donc à traiter que le contenu présent.
+
+// 8 ; les composants reçoivent href absent quand la page n'existe pas : ils s'affichent alors sans lien
+export function NewsCard(p: { article: ArticleResume; langue: Langue; href?: string; variante?: 'accueil' | 'liste' | 'ligne' | 'liee';
+  niveau?: 2 | 3; sizes: string }): ReactNode;
+export function CommunityCard(p: { communaute: Accueil['communautes'][number]; langue: Langue; href?: string }): ReactNode;
+export function StatTile(p: { valeur: number; libelle: string; langue: Langue }): ReactNode;
+export function JoinBenefits(p: { langue: Langue; rejoindre?: string; enSavoirPlus?: string }): ReactNode;
+export function LogoRow(p: { logos: { nom: string; repli: string; image: ImageServie | null; href?: string }[] }): ReactNode;
+// Card (type tournoi) : href devient facultatif
+
+// 9 et 10
+export function HeroCarousel(p: { articles: ArticleResume[]; langue: Langue; adresses: { articles: string[]; toutes?: string };
+  presentation: { voirCompetitions?: string; explorerBase?: string } }): ReactNode;
+export function GamesCoverflow(p: { jeux: Accueil['jeux']; langue: Langue; adresses: (string | undefined)[] }): ReactNode;
+// 11
+export function ArticleBody(p: { blocs: Bloc[]; langue: Langue }): ReactNode;
+```
+
+- **Types** : `ArticleResume`, `Categorie`, `Bloc`, `Segment` et `Accueil` sont écrits par le lot 2 dans `src/api/images.ts` et
+  `src/api/contenus.ts`, à la main, à partir des formes ci-dessus. Les lots 12 à 14 vérifient par un test de type que le schéma généré
+  leur correspond.
+- **Présentation de la fédération** : textes dans le dictionnaire `carrousel` ; sa photo est un fichier du site,
+  `public/accueil/presentation-*.webp`, produit par le lot 9.
+- **`c-photo` et démonstrations web** : les démonstrations sans API emploient des images de `public/demo/`, posées par le lot 2.
+- **Poids** : chaque page ajoute son fichier dans `poids/`, avec un budget facultatif `"images": <Ko>`, lu par le lot 4. L'accueil :
+  120 Ko.
+
+### Table de contrôle
+
+| Producteur | Consommateur | Fichier ou interface | Verdict |
+|---|---|---|---|
+| 1 | 5, 6, 7 | `traduction`, `images` | Signatures fixées ; fusionné avant |
+| 1 | 6 | Recherche sans accents | L'extension et le réglage sont livrés par le lot 1 |
+| 2 | 8 à 14 | Tokens, `Photo`, types, `adresseDisponible` | Fixés ; un token manquant se signale |
+| 2 | 9, 10 | `useDefilement`, `BoutonPause` | Signatures fixées |
+| 2 | 9 | `public/` | Dossiers distincts : `demo/` et `accueil/` |
+| 3 | 6 | `/api/v1/etats/actualites` | Forme fixée ; le lot 3 se prouve avec les liens de démonstration `d` |
+| 3 | 12, 13 | Statuts 404, 410 et 503 | Lecture seule |
+| 4 | 12, 13, 14 | Fichiers `poids/*.json` | Forme fixée ; le lot 4 ne modifie aucun de ces fichiers |
+| 5 | 6, 7 | Modèles | Fusionné avant |
+| 6 | 7 | `openapi.yaml`, `schema.d.ts` | Jamais actifs ensemble |
+| 6 | 12, 13 | Formes JSON | Fixées |
+| 8 | 12, 13, 14 | `NewsCard`, cartes | Signatures fixées |
+| 12 | 13 | `src/api/actualites.ts`, dossier `actualites/` | Successifs ; le lot 12 n'a que les fichiers à la racine du dossier |
+| 12 | 14 | Registre de navigation | L'accueil le lit ; ses tests passent, lot 12 fusionné ou non |
+
+### Arbitrages
+
+- Les photos de démonstration sont **copiées** dans l'app `images` : monter `design/` dans le conteneur demanderait de modifier
+  Compose.
+- `/api/v1/etats/…` est une route à part, sans corps : un appel léger avant chaque page, et aucun slug ne peut entrer en
+  conflit avec elle.

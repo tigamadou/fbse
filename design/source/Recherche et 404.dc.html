@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><meta name="design_doc_mode" content="canvas"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet"><style>body{margin:0;background:#ECECEC;font-family:Geist,system-ui,sans-serif;color:#141414}a{color:#141414}a:hover{color:#4A4A4A}button,select,input{font-family:inherit;color:#141414}.dv-turn{padding:40px 44px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 Geist,system-ui,sans-serif;color:#1a1a1a}.dv-opts{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 Geist,system-ui,sans-serif;color:rgba(0,0,0,.55)}.dv-card{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}.dv-note{max-width:900px;margin:0 0 28px;font:13px/1.55 Geist,system-ui,sans-serif;color:#4A4A4A}</style></helmet>
+
+<section class="dv-turn" id="t35">
+<div class="dv-thd"><a class="dv-tid" href="#t35">35</a><span class="dv-tname">5.35 — Page 404</span></div>
+<p class="dv-note">Sigle FBSE en gris clair, message court, recherche, quatre raccourcis. Pas de QR, pas d'humour appuyé.</p>
+<div class="dv-opts">
+<div class="dv-opt" id="35a"><div class="dv-olabel"><a class="dv-oid" href="#35a">35a</a>Desktop · 1440 px</div>
+<div class="dv-card" style="width:1440px">
+<dc-import name="SiteHeader" live="{{ false }}" hint-size="1440px,72px"></dc-import>
+<div style="padding:96px 40px 112px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:20px">
+<span style="font:700 59px/1 Rajdhani,Geist,sans-serif;letter-spacing:.06em;color:#C8C8C8">FBSE</span>
+<span style="font-size:14px;font-weight:500;letter-spacing:.08em;color:#8A8A8A;margin-top:12px">ERREUR 404</span>
+<h1 style="margin:0;font-size:40px;font-weight:700;letter-spacing:-.02em">Cette page n'existe pas ou a été déplacée</h1>
+<p style="margin:0;font-size:17px;color:#4A4A4A;max-width:560px;line-height:1.5">Vérifiez l'adresse, ou recherchez un joueur, une team ou un tournoi.</p>
+<label style="margin-top:8px;width:560px;height:52px;border:1px solid #C8C8C8;border-radius:6px;display:flex;align-items:center;gap:12px;padding:0 6px 0 16px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4A4A4A" style="stroke-width:2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input placeholder="Rechercher dans la base" style="flex:1;border:0;outline:none;font-size:16px;background:transparent"></input><a href="#34a" style="height:40px;padding:0 16px;display:flex;align-items:center;background:#141414;color:#FFFFFF;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Rechercher</a></label>
+<div style="margin-top:24px;display:grid;grid-template-columns:repeat(4,200px);gap:12px"><sc-for list="{{ shortcuts }}" as="s" hint-placeholder-count="4"><a href="{{ s.h }}" style="height:64px;border:1px solid #E4E4E4;border-radius:8px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:15px;font-weight:500;text-decoration:none" style-hover="border-color:#141414">{{ s.l }}<span style="color:#8A8A8A">→</span></a></sc-for></div>
+</div>
+<dc-import name="SiteFooter" hint-size="1440px,380px"></dc-import>
+</div></div>
+<div class="dv-opt" id="35b"><div class="dv-olabel"><a class="dv-oid" href="#35b">35b</a>Mobile · 375 px</div>
+<div class="dv-card" style="width:375px">
+<dc-import name="SiteHeader" mobile="{{ true }}" live="{{ false }}" hint-size="375px,56px"></dc-import>
+<div style="padding:56px 20px 48px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px">
+<span style="font:700 40px/1 Rajdhani,Geist,sans-serif;letter-spacing:.06em;color:#C8C8C8">FBSE</span>
+<span style="font-size:13px;font-weight:500;letter-spacing:.08em;color:#8A8A8A;margin-top:8px">ERREUR 404</span>
+<h1 style="margin:0;font-size:24px;line-height:1.2;font-weight:700">Cette page n'existe pas ou a été déplacée</h1>
+<label style="margin-top:8px;align-self:stretch;height:48px;border:1px solid #C8C8C8;border-radius:6px;display:flex;align-items:center;padding:0 14px"><input placeholder="Rechercher" style="flex:1;border:0;outline:none;font-size:16px;background:transparent;min-width:0"></input></label>
+<div style="align-self:stretch;display:flex;flex-direction:column;margin-top:8px"><sc-for list="{{ shortcuts }}" as="s" hint-placeholder-count="4"><a href="{{ s.h }}" style="min-height:52px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #E4E4E4;font-size:15px;font-weight:500;text-decoration:none">{{ s.l }}<span style="color:#8A8A8A">→</span></a></sc-for></div>
+</div>
+<dc-import name="SiteFooter" mobile="{{ true }}" hint-size="375px,640px"></dc-import>
+</div></div>
+</div>
+</section>
+
+<section class="dv-turn" id="t34">
+<div class="dv-thd"><a class="dv-tid" href="#t34">34</a><span class="dv-tname">5.30 — Recherche globale</span></div>
+<p class="dv-note">Interactif : tapez dans la barre (« kpa », « cotonou », « tekken »…), les groupes et compteurs se recalculent ; onglets par type. Un terme sans résultat (ex. « tekan ») montre l'état « aucun résultat » avec correction orthographique.</p>
+<div class="dv-opts">
+<div class="dv-opt" id="34a"><div class="dv-olabel"><a class="dv-oid" href="#34a">34a</a>Desktop · 1440 px</div>
+<div class="dv-card" style="width:1440px">
+<dc-import name="SiteHeader" live="{{ false }}" hint-size="1440px,72px"></dc-import>
+<div style="padding:32px 40px 0;display:flex;flex-direction:column;gap:20px;border-bottom:1px solid #E4E4E4">
+<label style="height:60px;border:2px solid #141414;border-radius:8px;display:flex;align-items:center;gap:14px;padding:0 18px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141414" style="stroke-width:2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input value="{{ q }}" onChange="{{ onQ }}" aria-label="Rechercher" style="flex:1;border:0;outline:none;font-size:22px;font-weight:500;background:transparent"></input><button onClick="{{ clearQ }}" aria-label="Effacer" style="width:40px;height:40px;border:0;background:#F7F7F7;border-radius:20px;font-size:16px;cursor:pointer">×</button></label>
+<div role="tablist" style="display:flex;gap:4px"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="8"><button role="tab" onClick="{{ t.go }}" style="height:48px;padding:0 14px;border:0;background:transparent;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:{{ t.c }};box-shadow:inset 0 {{ t.b }}px 0 #141414;cursor:pointer">{{ t.l }}<span style="min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:{{ t.nb }};color:{{ t.nc }};font-size:12px;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums">{{ t.n }}</span></button></sc-for></div>
+</div>
+<div style="padding:32px 40px 64px;max-width:960px;display:flex;flex-direction:column;gap:36px">
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="4"><div style="display:flex;flex-direction:column">
+<div style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:8px;border-bottom:1px solid #141414"><h2 style="margin:0;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">{{ g.t }} <span style="color:#8A8A8A;font-weight:500">· {{ g.n }}</span></h2><a href="#" style="font-size:14px;font-weight:500;text-decoration:none">Voir tous les {{ g.t }} →</a></div>
+<sc-for list="{{ g.items }}" as="r" hint-placeholder-count="3"><a href="{{ r.h }}" style="display:grid;grid-template-columns:40px 1fr auto;gap:16px;align-items:center;min-height:64px;border-bottom:1px solid #E4E4E4;text-decoration:none" style-hover="background:#FAFAFA"><span style="width:40px;height:40px;border-radius:{{ r.rad }};background:#F7F7F7;border:1px solid #E4E4E4;display:flex;align-items:center;justify-content:center;font:700 9px ui-monospace,Menlo,monospace;color:#4A4A4A">{{ r.ic }}</span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:700">{{ r.t }}</span><span style="font-size:13.5px;color:#4A4A4A">{{ r.ctx }}</span></span><span style="font-size:12px;font-weight:500;color:#8A8A8A;text-transform:uppercase;letter-spacing:.05em">{{ r.type }}</span></a></sc-for>
+</div></sc-for>
+<sc-if value="{{ none }}" hint-placeholder-val="{{ false }}"><div style="padding:32px 0;display:flex;flex-direction:column;gap:14px"><h2 style="margin:0;font-size:24px;font-weight:700">Aucun résultat pour « {{ q }} »</h2><span style="font-size:16px;color:#4A4A4A">Vouliez-vous dire <button onClick="{{ fix }}" style="border:0;background:transparent;padding:0;font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer">{{ suggestion }}</button> ?</span><ul style="margin:8px 0 0;padding-left:20px;font-size:15px;line-height:1.8;color:#4A4A4A"><li>Vérifiez l'orthographe du pseudo ou du nom</li><li>Essayez un terme plus général : un jeu, une ville</li><li>Un joueur sans compte peut être référencé sous un autre pseudo</li></ul><div style="display:flex;gap:8px;margin-top:8px"><a href="Joueurs.dc.html" style="height:44px;padding:0 16px;display:flex;align-items:center;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Annuaire des joueurs</a><a href="Tournois.dc.html" style="height:44px;padding:0 16px;display:flex;align-items:center;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Tous les tournois</a></div></div></sc-if>
+</div>
+<dc-import name="SiteFooter" hint-size="1440px,380px"></dc-import>
+</div></div>
+<div class="dv-opt" id="34b"><div class="dv-olabel"><a class="dv-oid" href="#34b">34b</a>Mobile · 375 px</div>
+<div class="dv-card" style="width:375px">
+<div style="height:56px;display:flex;align-items:center;gap:4px;padding:0 8px;border-bottom:1px solid #E4E4E4"><a href="#" aria-label="Retour" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:20px">←</a><input value="{{ q }}" onChange="{{ onQ }}" aria-label="Rechercher" style="flex:1;height:40px;border:0;outline:none;font-size:17px;font-weight:500;background:transparent;min-width:0"></input><button onClick="{{ clearQ }}" aria-label="Effacer" style="width:44px;height:44px;border:0;background:transparent;font-size:18px">×</button></div>
+<div style="display:flex;overflow-x:auto;border-bottom:1px solid #E4E4E4;padding:0 8px"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="8"><button onClick="{{ t.go }}" style="flex:none;white-space:nowrap;height:48px;padding:0 10px;border:0;background:transparent;font-size:14px;font-weight:500;color:{{ t.c }};box-shadow:inset 0 {{ t.b }}px 0 #141414">{{ t.l }} {{ t.n }}</button></sc-for></div>
+<div style="padding:8px 20px 28px">
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="4"><div><h2 style="margin:16px 0 0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding-bottom:8px;border-bottom:1px solid #141414">{{ g.t }} · {{ g.n }}</h2><sc-for list="{{ g.items }}" as="r" hint-placeholder-count="3"><a href="{{ r.h }}" style="display:flex;align-items:center;gap:12px;min-height:60px;border-bottom:1px solid #E4E4E4;text-decoration:none"><span style="width:36px;height:36px;border-radius:{{ r.rad }};background:#F7F7F7;border:1px solid #E4E4E4;display:flex;align-items:center;justify-content:center;font:700 8px ui-monospace,Menlo,monospace;color:#4A4A4A;flex:none">{{ r.ic }}</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:15px;font-weight:700">{{ r.t }}</span><span style="font-size:12.5px;color:#4A4A4A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.ctx }}</span></span></a></sc-for></div></sc-for>
+<sc-if value="{{ none }}" hint-placeholder-val="{{ false }}"><div style="padding:24px 0;display:flex;flex-direction:column;gap:10px"><span style="font-size:18px;font-weight:700">Aucun résultat</span><span style="font-size:15px;color:#4A4A4A">Vouliez-vous dire <button onClick="{{ fix }}" style="border:0;background:transparent;padding:0;font-size:15px;font-weight:700;text-decoration:underline">{{ suggestion }}</button> ?</span></div></sc-if>
+</div>
+</div></div>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { q: 'kpa', tab: 'all' };
+  renderVals() {
+    const s = this.state;
+    const DB = [
+      ['j', 'Kpakpato', 'Littoral · [CTN] Cotonou Titans · 2e classement Tekken 8', 'Profil Joueur.dc.html'], ['j', 'Zangbéto', 'Ouémé · 1er classement Tekken 8', 'Profil Joueur.dc.html'], ['j', 'Kpakpa_Junior', 'Mono · eFootball · profil non réclamé', 'Profil Joueur.dc.html'], ['j', 'Dossou_FC', 'Littoral · [CTN] Cotonou Titans · EA FC 27', 'Profil Joueur.dc.html'],
+      ['t', 'Cotonou Titans', '[CTN] · EA FC 27, Tekken 8 · Cotonou', 'Teams.dc.html'], ['t', 'Akpakpa Fight Club', '[AKP] · Tekken 8 · Cotonou', 'Teams.dc.html'],
+      ['to', 'Open National Tekken 8 — Étape 3', 'Sam. 10 oct. · Palais des Sports, Cotonou · en direct', 'Tournoi.dc.html'], ['to', 'Tekken Cotonou Monthly #10', 'Ven. 31 oct. · Cyber Akpakpa, Cotonou', 'Tournoi.dc.html'], ['to', 'Coupe du Bénin EA FC 27', 'Sam. 24 oct. · Stade de l\'Amitié, Cotonou', 'Tournoi.dc.html'],
+      ['g', 'Tekken 8', 'Bandai Namco · Combat · 1v1 · 38 tournois', 'Jeux.dc.html'],
+      ['l', 'Cyber Akpakpa', 'Akpakpa, Cotonou · 24 postes · 23 tournois', 'Lieux.dc.html'], ['l', 'Palais des Sports', 'Cotonou · 2 000 places', 'Lieux.dc.html'],
+      ['c', 'Tekken Cotonou', 'Tekken 8 · Cotonou · 312 membres', 'Communautés.dc.html'],
+      ['a', 'Kpakpato remporte l\'étape 2 du circuit Tekken', 'Compétition · 5 oct. 2026', 'Actualites.dc.html'], ['a', 'La sélection Tekken dévoilée', 'Sélection nationale · 2 oct. 2026', 'Actualites.dc.html'],
+    ];
+    const TY = { j: ['Joueurs', 'Joueur', 'J', '50%'], t: ['Teams', 'Team', 'T', '6px'], to: ['Tournois', 'Tournoi', 'TRN', '6px'], g: ['Jeux', 'Jeu', 'JEU', '6px'], l: ['Lieux', 'Lieu', 'LIEU', '6px'], c: ['Communautés', 'Communauté', 'COM', '50%'], a: ['Actualités', 'Article', 'ACT', '6px'] };
+    const norm = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const q = norm(s.q.trim());
+    const hits = q.length ? DB.filter(r => norm(r[1] + ' ' + r[2]).includes(q)) : [];
+    const types = Object.keys(TY);
+    const groups = types.filter(k => s.tab === 'all' || s.tab === k).map(k => { const it = hits.filter(r => r[0] === k); return { t: TY[k][0], n: it.length, items: it.slice(0, s.tab === 'all' ? 3 : 20).map(([, t, ctx, h]) => ({ t, ctx, h, type: TY[k][1], ic: TY[k][2], rad: TY[k][3] })) }; }).filter(g => g.n);
+    const tab = (k, l, n) => ({ l, n, c: s.tab === k ? '#141414' : '#4A4A4A', b: s.tab === k ? -2 : 0, nb: s.tab === k ? '#141414' : '#F0F0F0', nc: s.tab === k ? '#FFFFFF' : '#4A4A4A', go: () => this.setState({ tab: k }) });
+    return {
+      q: s.q, onQ: e => this.setState({ q: e.target.value }), clearQ: () => this.setState({ q: '' }),
+      tabs: [tab('all', 'Tout', hits.length), ...types.map(k => tab(k, TY[k][0], hits.filter(r => r[0] === k).length))],
+      groups, none: q.length > 0 && hits.length === 0, suggestion: 'tekken', fix: () => this.setState({ q: 'tekken', tab: 'all' }),
+      shortcuts: [['Compétitions', 'Tournois.dc.html'], ['Joueurs', 'Joueurs.dc.html'], ['Communautés', 'Communautés.dc.html'], ['La Fédération', 'Federation.dc.html']].map(([l, h]) => ({ l, h })),
+    };
+  }
+}
+</script>
+</body>
+</html>

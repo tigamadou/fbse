@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><meta name="design_doc_mode" content="canvas"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Rajdhani:wght@700&display=swap" rel="stylesheet"><style>body{margin:0;background:#ECECEC;font-family:Geist,system-ui,sans-serif;color:#141414}a{color:#141414}a:hover{color:#4A4A4A}button,select{font-family:inherit;color:#141414}.dv-turn{padding:40px 44px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 Geist,system-ui,sans-serif;color:#1a1a1a}.dv-opts{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 Geist,system-ui,sans-serif;color:rgba(0,0,0,.55)}.dv-card{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}.dv-note{max-width:900px;margin:0 0 28px;font:13px/1.55 Geist,system-ui,sans-serif;color:#4A4A4A}</style></helmet>
+
+<section class="dv-turn" id="t10">
+<div class="dv-thd"><a class="dv-tid" href="#t10">10</a><span class="dv-tname">5.7 — Page circuit</span></div>
+<p class="dv-note">Le QR du bouton Partager pointe vers le classement cumulé (fbse.bj/c/tk26), à projeter entre deux étapes. Les trois premiers sont distingués par un liseré métal et la graisse, sans aplat de couleur.</p>
+<div class="dv-opts">
+
+<div class="dv-opt" id="10a"><div class="dv-olabel"><a class="dv-oid" href="#10a">10a</a>Desktop · 1440 px</div>
+<div class="dv-card" style="width:1440px">
+<dc-import name="SiteHeader" active="Compétitions" hint-size="1440px,116px"></dc-import>
+<div style="padding:20px 40px 0;display:flex;gap:8px;font-size:13px;color:#8A8A8A"><a href="#" style="color:#4A4A4A;text-decoration:none">Compétitions</a><span>/</span><a href="#10c" style="color:#4A4A4A;text-decoration:none">Circuits</a><span>/</span><span style="color:#141414">Circuit national Tekken 8 — 2026</span></div>
+<div style="padding:20px 40px 32px;display:grid;grid-template-columns:1fr auto;gap:40px;align-items:end;border-bottom:1px solid #E4E4E4">
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;gap:8px;align-items:center"><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:4px;font-size:13px;font-weight:500;background:#FDECEE;color:#B80D23"><span style="width:7px;height:7px;border-radius:4px;background:#E8112D"></span>Étape 3 en direct</span><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 6px;border:1px solid #E4E4E4;border-radius:4px;font-size:13px;font-weight:500">Officiel FBSE</span></div>
+<h1 style="margin:0;font-size:46px;line-height:1.08;font-weight:700;letter-spacing:-.025em">Circuit national Tekken 8 — 2026</h1>
+<div style="display:flex;gap:28px;font-size:15px;color:#4A4A4A;font-variant-numeric:tabular-nums"><span>Tekken 8 · 1v1</span><span>Saison 2026 · sept. – déc.</span><span>6 étapes</span><span>148 joueurs classés</span><a href="#" style="font-weight:500;color:#141414">Règlement du circuit · PDF</a></div>
+</div>
+<div style="display:flex;gap:8px"><a href="#" style="height:44px;padding:0 18px;display:flex;align-items:center;border:1px solid #141414;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Partager le classement</a></div>
+</div>
+<div style="padding:32px 40px 0;display:flex;flex-direction:column;gap:18px">
+<h2 style="margin:0;font-size:22px;font-weight:700">Étapes</h2>
+<div style="display:grid;grid-template-columns:repeat(6,1fr)">
+<sc-for list="{{ stages }}" as="e" hint-placeholder-count="6"><a href="Tournoi.dc.html" style="display:flex;flex-direction:column;gap:10px;padding-right:16px;text-decoration:none;color:#141414">
+<span style="display:flex;align-items:center;gap:8px"><span style="width:32px;height:32px;border-radius:16px;background:{{ e.bg }};color:{{ e.fg }};border:{{ e.bd }};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none">{{ e.n }}</span><span style="flex:1;height:2px;background:{{ e.line }}"></span></span>
+<span style="font-size:15px;font-weight:700">{{ e.city }}</span>
+<span style="font-size:13px;color:#4A4A4A;font-variant-numeric:tabular-nums">{{ e.date }}</span>
+<span style="font-size:12.5px;font-weight:500;color:{{ e.sc }}">{{ e.sl }}</span>
+</a></sc-for>
+</div>
+</div>
+<div style="padding:44px 40px 0;display:grid;grid-template-columns:1fr 320px;gap:48px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:baseline;justify-content:space-between"><h2 style="margin:0;font-size:22px;font-weight:700">Classement cumulé</h2><span style="font-size:13px;color:#4A4A4A">Après l'étape 2 · <a href="#" style="font-weight:500;color:#141414">Exporter</a></span></div>
+<div>
+<div style="display:grid;grid-template-columns:56px 48px minmax(0,1fr) repeat(6,64px) 80px;gap:12px;padding:10px 12px;font-size:12px;font-weight:500;color:#8A8A8A;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #E4E4E4"><span>Rang</span><span>Évol.</span><span>Joueur</span><sc-for list="{{ stageCols }}" as="c" hint-placeholder-count="6"><span style="text-align:right">{{ c }}</span></sc-for><span style="text-align:right;color:#141414">Total</span></div>
+<sc-for list="{{ ranking }}" as="r" hint-placeholder-count="10"><a href="Profil Joueur.dc.html" style="display:grid;grid-template-columns:56px 48px minmax(0,1fr) repeat(6,64px) 80px;gap:12px;align-items:center;height:52px;padding:0 12px;font-size:14px;text-decoration:none;color:#141414;background:{{ r.bg }};box-shadow:inset 3px 0 0 {{ r.medal }};font-variant-numeric:tabular-nums">
+<span style="font-size:16px;font-weight:700">{{ r.rk }}</span>
+<span style="font-size:12.5px;font-weight:500;color:{{ r.ec }}">{{ r.ev }}</span>
+<span style="display:flex;align-items:center;gap:10px;min-width:0"><span style="width:28px;height:28px;border-radius:14px;background:#E4E4E4;flex:none"></span><span style="font-weight:{{ r.w }}">{{ r.n }}</span><span style="font-size:12.5px;color:#8A8A8A;white-space:nowrap">{{ r.dep }}</span></span>
+<sc-for list="{{ r.pts }}" as="p" hint-placeholder-count="6"><span style="text-align:right;color:{{ p.c }}">{{ p.v }}</span></sc-for>
+<span style="text-align:right;font-weight:700;font-size:15px">{{ r.total }}</span>
+</a></sc-for>
+</div>
+<a href="#" style="font-size:14px;font-weight:500;text-decoration:none;padding-top:6px">Voir les 148 joueurs classés →</a>
+</div>
+<aside style="display:flex;flex-direction:column;gap:16px">
+<div style="border:1px solid #E4E4E4;border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:12px">
+<span style="font-size:15px;font-weight:700">Barème de points</span>
+<sc-for list="{{ scale }}" as="b" hint-placeholder-count="7"><div style="display:flex;justify-content:space-between;font-size:14px;font-variant-numeric:tabular-nums;padding-bottom:8px;border-bottom:1px solid #F0F0F0"><span style="color:#4A4A4A">{{ b.p }}</span><span style="font-weight:700">{{ b.v }}</span></div></sc-for>
+<span style="font-size:13px;line-height:1.5;color:#4A4A4A">Les 4 meilleures étapes sur 6 comptent. La finale (étape 6) vaut double. Égalité départagée par le nombre de victoires d'étape.</span>
+</div>
+<div style="border:1px solid #E4E4E4;border-radius:8px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:12px"><span style="font-size:15px;font-weight:700;align-self:flex-start">Classement à afficher en salle</span><dc-import name="QR" size="168" data="fbse.bj/c/tk26" hint-size="168px,168px"></dc-import><span style="font:500 14px ui-monospace,Menlo,monospace">fbse.bj/c/tk26</span></div>
+</aside>
+</div>
+<div style="height:64px"></div>
+<dc-import name="SiteFooter" hint-size="1440px,380px"></dc-import>
+</div></div>
+
+<div class="dv-opt" id="10b"><div class="dv-olabel"><a class="dv-oid" href="#10b">10b</a>Mobile · 375 px</div>
+<div class="dv-card" style="width:375px">
+<dc-import name="SiteHeader" mobile="{{ true }}" live="{{ false }}" hint-size="375px,56px"></dc-import>
+<div style="padding:12px 20px 0;font-size:13px;min-height:32px;display:flex;align-items:center"><a href="#10d" style="color:#4A4A4A;text-decoration:none">← Circuits</a></div>
+<div style="padding:8px 20px 20px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid #E4E4E4">
+<span style="display:inline-flex;align-self:flex-start;align-items:center;gap:6px;height:26px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:500;background:#FDECEE;color:#B80D23"><span style="width:6px;height:6px;border-radius:3px;background:#E8112D"></span>Étape 3 en direct</span>
+<h1 style="margin:0;font-size:27px;line-height:1.12;font-weight:700;letter-spacing:-.02em">Circuit national Tekken 8 — 2026</h1>
+<span style="font-size:14px;color:#4A4A4A">6 étapes · 148 joueurs classés</span>
+<a href="#" style="height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #141414;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Partager le classement</a>
+</div>
+<div style="display:flex;gap:10px;overflow-x:auto;padding:16px 20px;border-bottom:1px solid #E4E4E4">
+<sc-for list="{{ stages }}" as="e" hint-placeholder-count="6"><a href="Tournoi.dc.html" style="flex:none;width:112px;display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid {{ e.cardBd }};border-radius:8px;text-decoration:none"><span style="font-size:12px;font-weight:700;color:#8A8A8A">ÉTAPE {{ e.n }}</span><span style="font-size:14px;font-weight:700">{{ e.city }}</span><span style="font-size:12px;color:#4A4A4A">{{ e.date }}</span><span style="font-size:12px;font-weight:500;color:{{ e.sc }}">{{ e.sl }}</span></a></sc-for>
+</div>
+<div style="padding:20px 20px 8px;display:flex;align-items:baseline;justify-content:space-between"><h2 style="margin:0;font-size:19px;font-weight:700">Classement cumulé</h2><span style="font-size:12.5px;color:#4A4A4A">après ét. 2</span></div>
+<div style="padding:0 20px 28px">
+<sc-for list="{{ ranking }}" as="r" hint-placeholder-count="10"><a href="Profil Joueur.dc.html" style="display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;min-height:52px;border-bottom:1px solid #E4E4E4;text-decoration:none;color:#141414;box-shadow:inset 3px 0 0 {{ r.medal }};padding-left:8px;font-variant-numeric:tabular-nums"><span style="font-size:15px;font-weight:700">{{ r.rk }}</span><span style="display:flex;flex-direction:column;gap:1px"><span style="font-size:14.5px;font-weight:{{ r.w }}">{{ r.n }}</span><span style="font-size:12px;color:{{ r.ec }}">{{ r.evLong }}</span></span><span style="font-size:15px;font-weight:700">{{ r.total }}</span></a></sc-for>
+<details style="margin-top:16px;border:1px solid #E4E4E4;border-radius:8px;padding:0 14px"><summary style="min-height:48px;display:flex;align-items:center;font-size:14px;font-weight:500;cursor:pointer">Barème de points</summary><div style="padding-bottom:12px;font-size:13.5px;line-height:1.5;color:#4A4A4A">1er 120 · 2e 90 · 3e 70 · 4e 55 · 5e–6e 40 · 7e–8e 30 · 9e–16e 15. Les 4 meilleures étapes comptent ; la finale vaut double.</div></details>
+</div>
+<dc-import name="SiteFooter" mobile="{{ true }}" hint-size="375px,640px"></dc-import>
+</div></div>
+
+</div>
+</section>
+
+<section class="dv-turn" id="t9">
+<div class="dv-thd"><a class="dv-tid" href="#t9">9</a><span class="dv-tname">5.6 — Annuaire des circuits, ligues et championnats</span></div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="10c"><div class="dv-olabel"><a class="dv-oid" href="#10c">9a</a>Desktop · 1440 px</div>
+<div class="dv-card" style="width:1440px">
+<dc-import name="SiteHeader" active="Compétitions" live="{{ false }}" hint-size="1440px,72px"></dc-import>
+<div style="padding:20px 40px 0;display:flex;gap:8px;font-size:13px;color:#8A8A8A"><a href="#" style="color:#4A4A4A;text-decoration:none">Compétitions</a><span>/</span><span style="color:#141414">Circuits et ligues</span></div>
+<div style="padding:16px 40px 20px;display:flex;align-items:center;gap:16px"><h1 style="margin:0;font-size:40px;font-weight:700;letter-spacing:-.025em">Circuits et ligues</h1><span style="font-size:16px;color:#4A4A4A">{{ circuits.length }} compétitions au long cours</span>
+<div style="margin-left:auto;display:flex;gap:8px"><select style="height:44px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;background:#FFFFFF"><option>Tous les jeux</option></select><select style="height:44px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;background:#FFFFFF"><option>Saison 2026</option><option>Saison 2025</option></select></div></div>
+<div style="padding:0 40px 64px">
+<div style="display:grid;grid-template-columns:44px minmax(0,2fr) 120px 100px minmax(0,1.4fr) 120px 170px 20px;gap:20px;padding:10px 4px;font-size:12px;font-weight:500;color:#8A8A8A;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #E4E4E4"><span></span><span>Compétition</span><span>Saison</span><span>Étapes</span><span>Progression</span><span style="text-align:right">Participants</span><span>Statut</span><span></span></div>
+<sc-for list="{{ circuits }}" as="c" hint-placeholder-count="7"><a href="#10a" style="display:grid;grid-template-columns:44px minmax(0,2fr) 120px 100px minmax(0,1.4fr) 120px 170px 20px;gap:20px;align-items:center;min-height:72px;padding:0 4px;border-bottom:1px solid #E4E4E4;text-decoration:none;color:#141414;font-variant-numeric:tabular-nums" style-hover="background:#FAFAFA">
+<span style="width:44px;height:44px;border-radius:6px;background:#F7F7F7;border:1px solid #E4E4E4;display:flex;align-items:center;justify-content:center;font:700 9.5px ui-monospace,Menlo,monospace;color:#4A4A4A">{{ c.code }}</span>
+<span style="display:flex;flex-direction:column;gap:3px;min-width:0"><span style="font-size:16px;font-weight:700">{{ c.name }}</span><span style="font-size:12.5px;color:#4A4A4A">{{ c.type }} · {{ c.game }}</span></span>
+<span style="font-size:14px;color:#4A4A4A">{{ c.season }}</span>
+<span style="font-size:14px">{{ c.stages }}</span>
+<span style="display:flex;align-items:center;gap:6px">{{ c.seg }}<span style="font-size:12.5px;color:#4A4A4A;white-space:nowrap;margin-left:6px">{{ c.prog }}</span></span>
+<span style="font-size:14px;text-align:right">{{ c.part }}</span>
+<span style="display:flex"><span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:500;background:{{ c.st.bg }};color:{{ c.st.fg }}"><span style="width:6px;height:6px;border-radius:3px;background:{{ c.st.dot }}"></span>{{ c.st.label }}</span></span>
+<span style="color:#8A8A8A">→</span>
+</a></sc-for>
+</div>
+<dc-import name="SiteFooter" hint-size="1440px,380px"></dc-import>
+</div></div>
+
+<div class="dv-opt" id="10d"><div class="dv-olabel"><a class="dv-oid" href="#10d">9b</a>Mobile · 375 px</div>
+<div class="dv-card" style="width:375px">
+<dc-import name="SiteHeader" mobile="{{ true }}" live="{{ false }}" hint-size="375px,56px"></dc-import>
+<div style="padding:16px 20px 12px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid #E4E4E4"><h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em">Circuits et ligues</h1><div style="display:flex;gap:8px"><button style="height:40px;flex:1;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500">Tous les jeux ▾</button><button style="height:40px;flex:1;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500">Saison 2026 ▾</button></div></div>
+<div style="padding:0 20px 28px">
+<sc-for list="{{ circuits }}" as="c" hint-placeholder-count="7"><a href="#10b" style="display:flex;flex-direction:column;gap:8px;padding:14px 0;border-bottom:1px solid #E4E4E4;text-decoration:none;color:#141414;font-variant-numeric:tabular-nums"><span style="display:flex;align-items:center;gap:12px"><span style="width:40px;height:40px;border-radius:6px;background:#F7F7F7;border:1px solid #E4E4E4;display:flex;align-items:center;justify-content:center;font:700 8.5px ui-monospace,Menlo,monospace;color:#4A4A4A;flex:none">{{ c.code }}</span><span style="display:flex;flex-direction:column;gap:2px;flex:1"><span style="font-size:15px;font-weight:700;line-height:1.25">{{ c.name }}</span><span style="font-size:12.5px;color:#4A4A4A">{{ c.prog }} · {{ c.part }} participants</span></span></span><span style="display:flex;align-items:center;gap:6px;padding-left:52px">{{ c.seg }}</span></a></sc-for>
+</div>
+<dc-import name="SiteFooter" mobile="{{ true }}" hint-size="375px,640px"></dc-import>
+</div></div>
+
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const stagesRaw = [['Cotonou', '13 sept.', 'done'], ['Cotonou', '4 oct.', 'done'], ['Cotonou', '10 oct.', 'live'], ['Parakou', '28 nov.', 'soon'], ['Porto-Novo', '12 déc.', 'soon'], ['Cotonou · finale', '27 déc.', 'soon']];
+    const stages = stagesRaw.map(([city, date, s], i) => ({ n: i + 1, city, date,
+      bg: s === 'done' ? '#141414' : '#FFFFFF', fg: s === 'done' ? '#FFFFFF' : (s === 'live' ? '#B80D23' : '#141414'), bd: s === 'live' ? '2px solid #E8112D' : '1px solid #141414',
+      line: i === 5 ? 'transparent' : (s === 'done' ? '#141414' : '#E4E4E4'),
+      sl: s === 'done' ? 'Terminée · résultats' : s === 'live' ? 'En direct' : 'À venir', sc: s === 'live' ? '#B80D23' : (s === 'done' ? '#4A4A4A' : '#8A8A8A'),
+      cardBd: s === 'live' ? '#E8112D' : '#E4E4E4' }));
+    const R = [['Kpakpato', 'Littoral', [90, 120], 0], ['Zangbéto', 'Ouémé', [120, 90], 0], ['Ayaba', 'Atlantique', [55, 70], 1], ['Mawuena', 'Mono', [70, 40], -1], ['Sèna', 'Ouémé', [40, 55], 2], ['Hadoken229', 'Littoral', [40, 40], 0], ['Agossou', 'Zou', [30, 40], 1], ['Tchokpon', 'Atlantique', [55, 15], -4], ['Kéké', 'Littoral', [30, 30], 0], ['Gbèto', 'Borgou', [15, 30], 3]];
+    const MED = ['#B8962E', '#A3A8AD', '#A86B3C'];
+    const ranking = R.map(([n, dep, p, ev], i) => ({ rk: i + 1, n, dep, w: i < 3 ? 700 : 500,
+      pts: [0, 1, 2, 3, 4, 5].map(k => ({ v: p[k] != null ? p[k] : '—', c: p[k] != null ? '#141414' : '#C8C8C8' })),
+      total: p.reduce((a, b) => a + b, 0), ev: ev > 0 ? '▲ ' + ev : ev < 0 ? '▼ ' + -ev : '=', evLong: ev > 0 ? '▲ ' + ev + ' place' + (ev > 1 ? 's' : '') : ev < 0 ? '▼ ' + -ev + ' place' + (ev < -1 ? 's' : '') : 'stable',
+      ec: ev > 0 ? '#00653D' : ev < 0 ? '#B80D23' : '#8A8A8A', medal: i < 3 ? MED[i] : 'transparent', bg: i % 2 ? '#F7F7F7' : '#FFFFFF' }));
+    ranking.sort((a, b) => b.total - a.total).forEach((r, i) => { r.rk = i + 1; r.medal = i < 3 ? MED[i] : 'transparent'; r.w = i < 3 ? 700 : 500; r.bg = i % 2 ? '#F7F7F7' : '#FFFFFF'; });
+    const ST = { live: { label: 'En cours', bg: '#FDECEE', fg: '#B80D23', dot: '#E8112D' }, open: { label: 'En cours', bg: '#E7F3EE', fg: '#00653D', dot: '#008751' }, soon: { label: 'À venir', bg: '#F0F0F0', fg: '#4A4A4A', dot: '#8A8A8A' }, done: { label: 'Terminé', bg: '#4A4A4A', fg: '#FFFFFF', dot: '#FFFFFF' } };
+    const seg = (done, total) => React.createElement('span', { style: { display: 'flex', gap: 3, flex: 1, maxWidth: 200 } }, ...Array.from({ length: total }, (_, i) => React.createElement('span', { key: i, style: { flex: 1, height: 6, borderRadius: 1, background: i < done ? '#141414' : '#E4E4E4' } })));
+    const C = [['TK8', 'Circuit national Tekken 8', 'Circuit', 'Tekken 8', '2026', 6, 2, 148, 'live'], ['FC27', 'Ligue du Littoral EA FC', 'Ligue', 'EA FC 27', '2026', 10, 6, 16, 'open'], ['MLBB', 'Championnat national MLBB', 'Championnat', 'MLBB · 5v5', '2026–27', 9, 0, 32, 'soon'], ['SF6', 'Circuit FGC Bénin — SF6', 'Circuit', 'Street Fighter 6', '2026', 5, 3, 74, 'open'], ['eFB', 'Coupe des Collines eFootball', 'Coupe', 'eFootball', '2026', 4, 1, 32, 'open'], ['CR', 'Clash Royale Tour Bénin', 'Circuit', 'Clash Royale', '2026', 4, 0, 0, 'soon'], ['TK8', 'Circuit national Tekken 7', 'Circuit', 'Tekken', '2025', 5, 5, 121, 'done']];
+    return {
+      stages, ranking, stageCols: ['Ét. 1', 'Ét. 2', 'Ét. 3', 'Ét. 4', 'Ét. 5', 'Finale'],
+      scale: [['1er', '120'], ['2e', '90'], ['3e', '70'], ['4e', '55'], ['5e – 6e', '40'], ['7e – 8e', '30'], ['9e – 16e', '15']].map(([p, v]) => ({ p, v })),
+      circuits: C.map(([code, name, type, game, season, stages2, done, part, s]) => ({ code, name, type, game, season, stages: stages2, part: part || '—', st: ST[s], prog: done + ' / ' + stages2 + ' étapes', seg: seg(done, stages2) })),
+    };
+  }
+}
+</script>
+</body>
+</html>

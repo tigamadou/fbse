@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><meta name="design_doc_mode" content="canvas"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet"><style>body{margin:0;background:#ECECEC;font-family:Geist,system-ui,sans-serif;color:#141414}a{color:#141414}a:hover{color:#4A4A4A}button,select,input{font-family:inherit;color:#141414}.dv-turn{padding:40px 44px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 Geist,system-ui,sans-serif;color:#1a1a1a}.dv-opts{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 Geist,system-ui,sans-serif;color:rgba(0,0,0,.55)}.dv-card{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}.dv-note{max-width:900px;margin:0 0 28px;font:13px/1.55 Geist,system-ui,sans-serif;color:#4A4A4A}</style></helmet>
+
+<section class="dv-turn" id="t17">
+<div class="dv-thd"><a class="dv-tid" href="#t17">17</a><span class="dv-tname">5.16 — Page team · Cotonou Titans [CTN]</span></div>
+<p class="dv-note">L'historique des passages est la valeur encyclopédique de la page : tableau complet avec entrées et sorties. Le panneau Partager propose en plus l'« Affiche de recrutement » (voir lot affiches).</p>
+<div class="dv-opts">
+
+<div class="dv-opt" id="17a"><div class="dv-olabel"><a class="dv-oid" href="#17a">17a</a>Desktop · 1440 px</div>
+<div class="dv-card" style="width:1440px">
+<dc-import name="SiteHeader" active="Teams" live="{{ false }}" hint-size="1440px,72px"></dc-import>
+<div style="padding:20px 40px 0;display:flex;gap:8px;font-size:13px;color:#8A8A8A"><a href="#" style="color:#4A4A4A;text-decoration:none">Base</a><span>/</span><a href="#16a" style="color:#4A4A4A;text-decoration:none">Teams</a><span>/</span><span style="color:#141414">Cotonou Titans</span></div>
+<div style="padding:24px 40px 32px;display:flex;align-items:center;gap:32px">
+<span style="width:136px;height:136px;border-radius:12px;background:#141414;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;letter-spacing:.04em;flex:none">CTN</span>
+<div style="flex:1;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:baseline;gap:14px"><h1 style="margin:0;font-size:46px;line-height:1;font-weight:700;letter-spacing:-.025em">Cotonou Titans</h1><span style="font-size:24px;font-weight:500;color:#8A8A8A">[CTN]</span></div>
+<div style="display:flex;gap:24px;font-size:15px;color:#4A4A4A;flex-wrap:wrap"><span>EA FC 27 · Tekken 8 · SF6</span><span>Cotonou, Littoral</span><span>Club affilié : <a href="#" style="color:#141414;font-weight:500">AS Dragons de l'Ouémé</a></span><span>Créée en janvier 2025</span></div>
+</div>
+<div style="display:flex;gap:8px"><a href="#" style="height:44px;padding:0 16px;display:flex;align-items:center;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Affiche de recrutement</a><a href="#" style="height:44px;padding:0 16px;display:flex;align-items:center;border:1px solid #141414;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Partager</a></div>
+</div>
+<div style="margin:0 40px;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #E4E4E4;border-bottom:1px solid #E4E4E4"><sc-for list="{{ tstats }}" as="s" hint-placeholder-count="4"><div style="padding:18px 24px;display:flex;flex-direction:column;gap:4px;border-left:{{ s.bl }}"><span style="font-size:30px;font-weight:700;font-variant-numeric:tabular-nums">{{ s.n }}</span><span style="font-size:13.5px;color:#4A4A4A">{{ s.l }}</span></div></sc-for></div>
+<div style="padding:40px 40px 0;display:flex;flex-direction:column;gap:14px"><h2 style="margin:0;font-size:22px;font-weight:700">Effectif actuel <span style="font-weight:500;color:#8A8A8A;font-size:16px">8 joueurs</span></h2>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px"><sc-for list="{{ roster }}" as="p" hint-placeholder-count="8"><a href="Profil Joueur.dc.html" style="display:flex;gap:12px;align-items:center;padding:14px;border:1px solid #E4E4E4;border-radius:8px;text-decoration:none"><span style="width:48px;height:48px;border-radius:24px;background:#E4E4E4;flex:none"></span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:15px;font-weight:700">{{ p.n }}</span><span style="font-size:12.5px;color:#4A4A4A">{{ p.role }}</span><span style="font-size:12px;color:#8A8A8A;font-variant-numeric:tabular-nums">Depuis {{ p.since }}</span></span></a></sc-for></div></div>
+<div style="padding:44px 40px 0;display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:22px;font-weight:700">Historique des passages</h2><a href="#" style="font-size:14px;font-weight:500;text-decoration:none">Exporter</a></div>
+<div><div style="display:grid;grid-template-columns:1fr 150px 110px 110px;gap:16px;padding:10px 12px;font-size:12px;font-weight:500;color:#8A8A8A;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #E4E4E4"><span>Joueur</span><span>Rôle</span><span>Entrée</span><span>Sortie</span></div>
+<sc-for list="{{ history }}" as="h" hint-placeholder-count="10"><div style="display:grid;grid-template-columns:1fr 150px 110px 110px;gap:16px;align-items:center;height:44px;padding:0 12px;font-size:14px;background:{{ h.bg }};font-variant-numeric:tabular-nums"><a href="Profil Joueur.dc.html" style="font-weight:500;text-decoration:none">{{ h.n }}</a><span style="color:#4A4A4A">{{ h.role }}</span><span>{{ h.in }}</span><span style="color:{{ h.oc }};font-weight:{{ h.ow }}">{{ h.out }}</span></div></sc-for></div></div>
+<div style="display:flex;flex-direction:column;gap:32px">
+<div style="display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:22px;font-weight:700">Palmarès</h2><sc-for list="{{ palmares }}" as="p" hint-placeholder-count="4"><a href="Tournoi.dc.html" style="display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid #E4E4E4;text-decoration:none"><span style="width:28px;height:28px;border-radius:14px;background:{{ p.m }};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none">{{ p.r }}</span><span style="display:flex;flex-direction:column;gap:1px;flex:1"><span style="font-size:14.5px;font-weight:500">{{ p.t }}</span><span style="font-size:12.5px;color:#4A4A4A">{{ p.g }} · {{ p.d }}</span></span></a></sc-for></div>
+<div style="display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:22px;font-weight:700">Prochains matchs</h2><sc-for list="{{ next }}" as="m" hint-placeholder-count="2"><div style="display:flex;flex-direction:column;gap:4px;padding:12px 0;border-bottom:1px solid #E4E4E4"><span style="font-size:12.5px;color:#4A4A4A;font-variant-numeric:tabular-nums">{{ m.d }}</span><span style="font-size:14.5px"><strong style="font-weight:700">{{ m.a }}</strong> vs {{ m.b }}</span><span style="font-size:12.5px;color:#8A8A8A">{{ m.t }}</span></div></sc-for></div>
+<div style="display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:22px;font-weight:700">Résultats récents</h2><sc-for list="{{ recent }}" as="m" hint-placeholder-count="3"><a href="Match.dc.html" style="display:grid;grid-template-columns:1fr 60px 20px;gap:10px;align-items:center;min-height:48px;border-bottom:1px solid #E4E4E4;text-decoration:none;font-size:14px;font-variant-numeric:tabular-nums"><span><span style="font-weight:{{ m.wa }}">{{ m.a }}</span> <span style="color:#8A8A8A">vs</span> <span style="font-weight:{{ m.wb }}">{{ m.b }}</span></span><span style="font-weight:700;text-align:right">{{ m.s }}</span><span style="font-size:12px;font-weight:700;color:{{ m.rc }}">{{ m.r }}</span></a></sc-for></div>
+</div>
+</div>
+<div style="height:64px"></div>
+<dc-import name="SiteFooter" hint-size="1440px,380px"></dc-import>
+</div></div>
+
+<div class="dv-opt" id="17b"><div class="dv-olabel"><a class="dv-oid" href="#17b">17b</a>Mobile · 375 px</div>
+<div class="dv-card" style="width:375px">
+<dc-import name="SiteHeader" mobile="{{ true }}" live="{{ false }}" hint-size="375px,56px"></dc-import>
+<div style="padding:12px 20px 0;font-size:13px;min-height:32px;display:flex;align-items:center"><a href="#16b" style="color:#4A4A4A;text-decoration:none">← Teams</a></div>
+<div style="padding:8px 20px 20px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid #E4E4E4">
+<div style="display:flex;align-items:center;gap:14px"><span style="width:72px;height:72px;border-radius:10px;background:#141414;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex:none">CTN</span><div style="display:flex;flex-direction:column;gap:2px"><h1 style="margin:0;font-size:26px;line-height:1.05;font-weight:700;letter-spacing:-.02em">Cotonou Titans</h1><span style="font-size:14px;color:#8A8A8A;font-weight:500">[CTN] · Cotonou</span></div></div>
+<span style="font-size:14px;color:#4A4A4A;line-height:1.5">EA FC 27 · Tekken 8 · SF6 · Créée en janv. 2025 · Club affilié : AS Dragons de l'Ouémé</span>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><a href="#" style="height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Recrutement</a><a href="#" style="height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #141414;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Partager</a></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #E4E4E4"><sc-for list="{{ tstats }}" as="s" hint-placeholder-count="4"><div style="padding:12px 20px;display:flex;flex-direction:column;gap:2px;border-bottom:1px solid #F0F0F0"><span style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums">{{ s.n }}</span><span style="font-size:12.5px;color:#4A4A4A">{{ s.l }}</span></div></sc-for></div>
+<div style="padding:24px 20px 0;display:flex;flex-direction:column;gap:4px"><h2 style="margin:0 0 6px;font-size:19px;font-weight:700">Effectif actuel</h2><sc-for list="{{ roster }}" as="p" hint-placeholder-count="8"><a href="Profil Joueur.dc.html" style="display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid #E4E4E4;text-decoration:none"><span style="width:36px;height:36px;border-radius:18px;background:#E4E4E4;flex:none"></span><span style="display:flex;flex-direction:column;flex:1"><span style="font-size:14.5px;font-weight:700">{{ p.n }}</span><span style="font-size:12.5px;color:#4A4A4A">{{ p.role }} · depuis {{ p.since }}</span></span></a></sc-for></div>
+<div style="padding:24px 20px 32px;display:flex;flex-direction:column;gap:4px"><h2 style="margin:0 0 6px;font-size:19px;font-weight:700">Historique des passages</h2><sc-for list="{{ history }}" as="h" hint-placeholder-count="10"><div style="display:flex;justify-content:space-between;gap:10px;min-height:48px;align-items:center;border-bottom:1px solid #E4E4E4;font-size:14px;font-variant-numeric:tabular-nums"><span style="display:flex;flex-direction:column"><span style="font-weight:500">{{ h.n }}</span><span style="font-size:12px;color:#8A8A8A">{{ h.role }}</span></span><span style="font-size:12.5px;color:#4A4A4A;text-align:right">{{ h.in }} → <span style="color:{{ h.oc }};font-weight:{{ h.ow }}">{{ h.out }}</span></span></div></sc-for></div>
+<dc-import name="SiteFooter" mobile="{{ true }}" hint-size="375px,640px"></dc-import>
+</div></div>
+
+</div>
+</section>
+
+<section class="dv-turn" id="t16">
+<div class="dv-thd"><a class="dv-tid" href="#t16">16</a><span class="dv-tname">5.15 — Annuaire des teams</span></div>
+<p class="dv-note">Grille de cartes par défaut, bascule vers le tableau (fonctionnelle), tri par nom, palmarès ou ancienneté.</p>
+<div class="dv-opts">
+
+<div class="dv-opt" id="16a"><div class="dv-olabel"><a class="dv-oid" href="#16a">16a</a>Desktop · 1440 px</div>
+<div class="dv-card" style="width:1440px">
+<dc-import name="SiteHeader" active="Teams" live="{{ false }}" hint-size="1440px,72px"></dc-import>
+<div style="padding:20px 40px 0;display:flex;gap:8px;font-size:13px;color:#8A8A8A"><a href="#" style="color:#4A4A4A;text-decoration:none">Base</a><span>/</span><span style="color:#141414">Teams</span></div>
+<div style="padding:16px 40px 20px;display:flex;align-items:baseline;gap:16px"><h1 style="margin:0;font-size:40px;font-weight:700;letter-spacing:-.025em">Teams</h1><span style="font-size:16px;color:#4A4A4A">386 teams référencées</span></div>
+<div style="padding:0 40px 16px;display:flex;gap:8px;align-items:center;border-bottom:1px solid #E4E4E4">
+<label style="flex:1;height:44px;border:1px solid #C8C8C8;border-radius:6px;display:flex;align-items:center;gap:10px;padding:0 14px;color:#8A8A8A;font-size:15px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A4A4A" style="stroke-width:2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Nom ou tag…</label>
+<select style="height:44px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;background:#FFFFFF"><option>Tous les jeux</option></select><select style="height:44px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;background:#FFFFFF"><option>Toutes les villes</option></select><select style="height:44px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;background:#FFFFFF"><option>Tous les départements</option></select><select style="height:44px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;background:#FFFFFF"><option>Club affilié : tous</option></select>
+<div style="display:flex;height:44px;border:1px solid #E4E4E4;border-radius:6px;overflow:hidden"><sc-for list="{{ views }}" as="v" hint-placeholder-count="2"><button onClick="{{ v.go }}" style="border:0;padding:0 14px;font-size:14px;font-weight:500;background:{{ v.bg }};color:{{ v.c }};cursor:pointer">{{ v.t }}</button></sc-for></div>
+</div>
+<div style="padding:14px 40px 0;display:flex;align-items:center;gap:8px;font-size:14px;color:#4A4A4A">Trier par <sc-for list="{{ sorts }}" as="s" hint-placeholder-count="3"><button onClick="{{ s.go }}" style="height:32px;padding:0 10px;border:0;border-radius:6px;background:{{ s.bg }};font-size:14px;font-weight:500;color:{{ s.c }};cursor:pointer">{{ s.t }}</button></sc-for></div>
+<sc-if value="{{ gridView }}" hint-placeholder-val="{{ true }}">
+<div style="padding:16px 40px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px"><sc-for list="{{ teams }}" as="t" hint-placeholder-count="12"><a href="#17a" style="display:flex;flex-direction:column;gap:14px;padding:18px;border:1px solid #E4E4E4;border-radius:8px;text-decoration:none" style-hover="border-color:#8A8A8A">
+<span style="display:flex;align-items:center;gap:12px"><span style="width:52px;height:52px;border-radius:8px;background:#141414;color:#FFFFFF;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">{{ t.tag }}</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:16px;font-weight:700;line-height:1.2">{{ t.n }}</span><span style="font-size:13px;color:#8A8A8A;font-weight:500">[{{ t.tag }}]</span></span></span>
+<span style="font-size:13.5px;color:#4A4A4A">{{ t.game }} · {{ t.city }}</span>
+<span style="display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid #F0F0F0;font-size:13px;font-variant-numeric:tabular-nums"><span>{{ t.size }} joueurs</span><span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:4px;background:#B8962E"></span>{{ t.titles }} titres · {{ t.pod }} podiums</span></span>
+</a></sc-for></div>
+</sc-if>
+<sc-if value="{{ tableView }}" hint-placeholder-val="{{ false }}">
+<div style="padding:16px 40px 0"><div style="display:grid;grid-template-columns:52px minmax(0,1.5fr) minmax(0,1fr) 140px 90px 90px 90px 110px;gap:16px;padding:10px 12px;font-size:12px;font-weight:500;color:#8A8A8A;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #E4E4E4"><span>Tag</span><span>Team</span><span>Jeu</span><span>Ville</span><span style="text-align:right">Effectif</span><span style="text-align:right">Titres</span><span style="text-align:right">Podiums</span><span style="text-align:right">Création</span></div>
+<sc-for list="{{ teams }}" as="t" hint-placeholder-count="12"><a href="#17a" style="display:grid;grid-template-columns:52px minmax(0,1.5fr) minmax(0,1fr) 140px 90px 90px 90px 110px;gap:16px;align-items:center;height:48px;padding:0 12px;font-size:14px;text-decoration:none;background:{{ t.bg }};font-variant-numeric:tabular-nums"><span style="font-weight:700;font-size:12.5px">{{ t.tag }}</span><span style="font-weight:700">{{ t.n }}</span><span style="color:#4A4A4A">{{ t.game }}</span><span style="color:#4A4A4A">{{ t.city }}</span><span style="text-align:right">{{ t.size }}</span><span style="text-align:right">{{ t.titles }}</span><span style="text-align:right">{{ t.pod }}</span><span style="text-align:right;color:#4A4A4A">{{ t.since }}</span></a></sc-for></div>
+</sc-if>
+<div style="padding:24px 40px 64px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;color:#4A4A4A">1–12 sur 386</span><button style="height:44px;padding:0 18px;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500">Charger 24 teams de plus</button></div>
+<dc-import name="SiteFooter" hint-size="1440px,380px"></dc-import>
+</div></div>
+
+<div class="dv-opt" id="16b"><div class="dv-olabel"><a class="dv-oid" href="#16b">16b</a>Mobile · 375 px</div>
+<div class="dv-card" style="width:375px">
+<dc-import name="SiteHeader" mobile="{{ true }}" live="{{ false }}" hint-size="375px,56px"></dc-import>
+<div style="padding:16px 20px 12px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid #E4E4E4"><div style="display:flex;align-items:baseline;gap:10px"><h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em">Teams</h1><span style="font-size:14px;color:#4A4A4A">386</span></div><label style="height:44px;border:1px solid #C8C8C8;border-radius:6px;display:flex;align-items:center;gap:10px;padding:0 12px;color:#8A8A8A;font-size:16px">Nom ou tag…</label><div style="display:flex;gap:8px"><button style="height:40px;padding:0 14px;border:1px solid #141414;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500">Filtres</button><button style="height:40px;padding:0 14px;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500">Trier : {{ sortName }}</button></div></div>
+<div style="padding:0 20px 28px"><sc-for list="{{ teams }}" as="t" hint-placeholder-count="12"><a href="#17b" style="display:flex;align-items:center;gap:12px;min-height:68px;border-bottom:1px solid #E4E4E4;text-decoration:none"><span style="width:44px;height:44px;border-radius:8px;background:#141414;color:#FFFFFF;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">{{ t.tag }}</span><span style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0"><span style="font-size:15px;font-weight:700">{{ t.n }}</span><span style="font-size:12.5px;color:#4A4A4A">{{ t.game }} · {{ t.city }} · {{ t.size }} joueurs</span></span></a></sc-for></div>
+<dc-import name="SiteFooter" mobile="{{ true }}" hint-size="375px,640px"></dc-import>
+</div></div>
+
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { view: 'grid', sort: 'pal' };
+  renderVals() {
+    const s = this.state;
+    const M = { 1: '#B8962E', 2: '#A3A8AD', 3: '#A86B3C' };
+    let teams = [['CTN', 'Cotonou Titans', 'EA FC 27 · Tekken 8', 'Cotonou', 8, 3, 5, 2025], ['ATL', 'Atlantique Lions', 'MLBB', 'Abomey-Calavi', 6, 4, 6, 2024], ['PNV', 'Porto-Novo Vaillants', 'SF6 · Tekken 8', 'Porto-Novo', 5, 2, 4, 2025], ['BRG', 'Borgou Eagles', 'MLBB', 'Parakou', 7, 1, 5, 2024], ['AKP', 'Akpakpa Fight Club', 'Tekken 8', 'Cotonou', 5, 1, 3, 2024], ['OUE', 'Ouémé Kings', 'MLBB', 'Porto-Novo', 6, 0, 3, 2025], ['OUI', 'Ouidah Legacy', 'EA FC 27', 'Ouidah', 4, 1, 2, 2025], ['PKU', 'Parakou Hawks', 'Tekken 8 · CR', 'Parakou', 4, 0, 2, 2026], ['GRL', 'Girls Level Up', 'SF6 · Clash Royale', 'Cotonou', 6, 1, 2, 2025], ['DSZ', 'Dassa Zone', 'eFootball', 'Dassa-Zoumè', 5, 1, 1, 2026], ['ABM', 'Abomey Royals', 'EA FC 27', 'Abomey', 4, 0, 1, 2026], ['NAT', 'Natitingou Peaks', 'Clash Royale', 'Natitingou', 3, 0, 0, 2026]].map(([tag, n, game, city, size, titles, pod, since]) => ({ tag, n, game, city, size, titles, pod, since }));
+    if (s.sort === 'name') teams.sort((a, b) => a.n.localeCompare(b.n));
+    else if (s.sort === 'age') teams.sort((a, b) => a.since - b.since);
+    else teams.sort((a, b) => b.titles * 10 + b.pod - (a.titles * 10 + a.pod));
+    teams = teams.map((t, i) => ({ ...t, bg: i % 2 ? '#F7F7F7' : '#FFFFFF' }));
+    return {
+      teams, gridView: s.view === 'grid', tableView: s.view === 'table',
+      views: [['grid', 'Cartes'], ['table', 'Tableau']].map(([k, t]) => ({ t, bg: s.view === k ? '#141414' : '#FFFFFF', c: s.view === k ? '#FFFFFF' : '#4A4A4A', go: () => this.setState({ view: k }) })),
+      sorts: [['pal', 'Palmarès'], ['name', 'Nom'], ['age', 'Ancienneté']].map(([k, t]) => ({ t, bg: s.sort === k ? '#F0F0F0' : 'transparent', c: s.sort === k ? '#141414' : '#4A4A4A', go: () => this.setState({ sort: k }) })),
+      sortName: { pal: 'palmarès', name: 'nom', age: 'ancienneté' }[s.sort],
+      tstats: [['31', 'tournois'], ['5', 'podiums'], ['214', 'matchs'], ['61 %', 'de victoires']].map(([n, l], i) => ({ n, l, bl: i ? '1px solid #E4E4E4' : '0' })),
+      roster: [['Kpakpato', 'Tekken 8 · capitaine', 'janv. 2026'], ['Dossou_FC', 'EA FC 27', 'janv. 2025'], ['Maxi10', 'EA FC 27', 'janv. 2025'], ['Hadoken229', 'SF6', 'mars 2025'], ['Akpovi', 'EA FC 27', 'juin 2025'], ['Yémalin', 'Tekken 8', 'sept. 2025'], ['Sika', 'SF6', 'févr. 2026'], ['Nonvidé', 'Manager', 'janv. 2025']].map(([n, role, since]) => ({ n, role, since })),
+      history: [['Kpakpato', 'Tekken 8', '01.2026', 'Actuel'], ['Sika', 'SF6', '02.2026', 'Actuel'], ['Yémalin', 'Tekken 8', '09.2025', 'Actuel'], ['Agbo', 'Clash Royale', '04.2025', '12.2025'], ['Akpovi', 'EA FC 27', '06.2025', 'Actuel'], ['Hadoken229', 'SF6', '03.2025', 'Actuel'], ['Tchokpon', 'EA FC 27', '01.2025', '08.2025'], ['Dossou_FC', 'EA FC 27', '01.2025', 'Actuel'], ['Maxi10', 'EA FC 27', '01.2025', 'Actuel'], ['Nonvidé', 'Manager', '01.2025', 'Actuel']].map(([n, role, i, out], k) => ({ n, role, in: i, out, oc: out === 'Actuel' ? '#00653D' : '#4A4A4A', ow: out === 'Actuel' ? 500 : 400, bg: k % 2 ? '#F7F7F7' : '#FFFFFF' })),
+      palmares: [[1, 'Ligue du Littoral EA FC — Saison 2025', 'EA FC 27', 'déc. 2025'], [1, 'Coupe de Cotonou EA FC', 'EA FC 27', 'juil. 2025'], [2, 'Open National Tekken 8 — Étape 2', 'Tekken 8', 'oct. 2026'], [3, 'MLBB Scrims du samedi #12', 'MLBB', 'oct. 2026']].map(([r, t, g, d]) => ({ r, t, g, d, m: M[r] })),
+      next: [['Ven. 17 oct. · 19:00', 'Cotonou Titans', 'Ouidah Legacy', 'Ligue du Littoral EA FC — J7'], ['Sam. 24 oct. · 14:00', 'Cotonou Titans', 'à déterminer', 'Coupe du Bénin EA FC 27 — poules']].map(([d, a, b, t]) => ({ d, a, b, t })),
+      recent: [['CTN', 'OUI', '3 – 1', 1], ['CTN', 'ABM', '2 – 2', 2], ['CTN', 'AKP', '1 – 2', 0]].map(([a, b, sc, w]) => ({ a, b, s: sc, wa: w === 1 ? 700 : 400, wb: w === 0 ? 700 : 400, r: w === 1 ? 'V' : w === 0 ? 'D' : 'N', rc: w === 1 ? '#00653D' : '#8A8A8A' })),
+    };
+  }
+}
+</script>
+</body>
+</html>

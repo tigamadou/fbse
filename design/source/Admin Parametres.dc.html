@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · Paramètres</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><meta name="design_doc_mode" content="canvas"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet"><style>
+body{margin:0;background:#ECECEC;font-family:Geist,system-ui,sans-serif;color:#141414}a{color:#141414}
+.dv-turn{padding:40px 44px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 Geist,system-ui,sans-serif;color:#1a1a1a}.dv-note{max-width:900px;margin:0 0 28px;font:13px/1.55 Geist,system-ui,sans-serif;color:#4A4A4A}.dv-card{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.adm{display:grid;grid-template-columns:260px minmax(0,1fr);background:#F4F4F4;min-height:1180px}
+.adm>.sc-host{display:flex}
+.am{padding:28px 32px 40px;display:flex;flex-direction:column;gap:24px;min-width:0}
+.h1{margin:0;font:700 40px/1 Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.kick{font-size:12.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#6A6A6A}
+.btn{height:42px;padding:0 18px;display:inline-flex;align-items:center;border-radius:8px;font:700 14px Rajdhani,Geist,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border:1px solid #141414;background:#141414;color:#FFFFFF}
+.btn:hover{background:#3A3A3A}
+.btn.sec{background:#FFFFFF;color:#141414}.btn.sec:hover{background:#F2F2F2}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.tab:focus-visible,.sw:focus-visible,.in:focus-visible{outline:2px solid #141414;outline-offset:2px}
+.lay{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:start}
+.tabs{display:flex;flex-direction:column;gap:2px;background:#FFFFFF;border:1px solid #E4E4E4;border-radius:10px;padding:8px}
+.tab{appearance:none;border:0;background:none;text-align:left;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:6px;cursor:pointer;font-family:inherit;color:#141414}
+.tab b{font-size:14.5px;font-weight:600}.tab span{font-size:12px;color:#6A6A6A}
+.tab:hover{background:#F4F4F4}
+.tab.on{background:#141414;color:#FFFFFF}.tab.on span{color:#C8C8C8}
+.pane{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:#FFFFFF;border:1px solid #E4E4E4;border-radius:10px;padding:24px;display:flex;flex-direction:column;gap:18px}
+.ch{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.ct{margin:0;font:700 21px/1.1 Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.cd{margin:4px 0 0;font-size:13.5px;color:#4A4A4A;line-height:1.5}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fl{font-size:13px;font-weight:600}
+.fh{font-size:12px;color:#6A6A6A}
+.in{height:42px;box-sizing:border-box;width:100%;padding:0 12px;border:1px solid #D6D6D6;border-radius:8px;background:#FFFFFF;font:14.5px Geist,system-ui,sans-serif;color:#141414}
+textarea.in{height:auto;min-height:96px;padding:10px 12px;line-height:1.5;resize:vertical}
+select.in{appearance:auto}
+.swr{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 0;border-top:1px solid #EDEDED}
+.swr:first-child{border-top:0;padding-top:0}
+.swt{display:flex;flex-direction:column;gap:3px}
+.swl{font-size:14.5px;font-weight:600}.swd{font-size:13px;color:#4A4A4A}
+.sw{appearance:none;flex:none;width:46px;height:26px;border-radius:13px;border:0;background:#C8C8C8;position:relative;cursor:pointer;transition:background .2s}
+.sw span{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:10px;background:#FFFFFF;transition:transform .2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sw.on{background:#00653D}.sw.on span{transform:translateX(20px)}
+.sw:disabled{opacity:.55;cursor:default}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6A6A6A;padding:0 10px 10px;border-bottom:1px solid #E4E4E4}
+.tbl td,.tbl tbody th{padding:11px 10px;border-bottom:1px solid #EDEDED;vertical-align:middle;text-align:left}
+.tbl tbody th{font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:#141414}
+.tbl td.c,.tbl th.c{text-align:center}
+.tbl input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:#141414}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill i{width:7px;height:7px;border-radius:4px;background:currentColor}
+.lnk{appearance:none;border:0;background:none;padding:0;font:700 13px Rajdhani,Geist,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#141414;cursor:pointer;text-decoration:none}
+.lnk:hover{text-decoration:underline}
+.lnk.dng{color:#B80D23}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{height:32px;padding:0 12px;display:inline-flex;align-items:center;border:1px solid #D6D6D6;border-radius:16px;font-size:13.5px;font-weight:500}
+.logo{display:flex;align-items:center;gap:20px;padding:16px;border:1px dashed #C8C8C8;border-radius:10px}
+.logo b{width:120px;height:72px;border-radius:8px;background:#0E0E0E;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font:700 32px Rajdhani,Geist,sans-serif;letter-spacing:.06em;flex:none}
+.save{display:flex;align-items:center;gap:12px}
+.dirty{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#7A5300}
+.dirty i{width:8px;height:8px;border-radius:4px;background:#C98A00}
+.ok{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#00653D}
+.danger{border-color:#F3C6CC}
+</style></helmet>
+<section class="dv-turn" id="a2">
+<div class="dv-thd"><a class="dv-tid" href="#a2">A2</a><span class="dv-tname">Administration — Paramètres de la plateforme</span></div>
+<p class="dv-note">Six onglets : général et identité, utilisateurs et rôles, compétitions et jeux, inscriptions et mineurs, notifications, maintenance. Les champs, interrupteurs et cases sont fonctionnels ; toute modification active « Enregistrer ». Desktop 1440 px. Données fictives.</p>
+<div class="dv-card" style="width:1440px">
+<div class="adm">
+<dc-import name="AdminSidebar" active="Paramètres" hint-size="260px,1180px"></dc-import>
+<main class="am">
+
+<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:20px">
+<div style="display:flex;flex-direction:column;gap:6px"><span class="kick">Système</span><h1 class="h1">Paramètres de la plateforme</h1></div>
+<div class="save">
+<sc-if value="{{ dirty }}" hint-placeholder-val="{{ false }}"><span class="dirty" role="status"><i></i>Modifications non enregistrées</span></sc-if>
+<sc-if value="{{ saved }}" hint-placeholder-val="{{ false }}"><span class="ok" role="status">✓ Paramètres enregistrés</span></sc-if>
+<button type="button" class="btn sec" onClick="{{ cancel }}" disabled="{{ clean }}">Annuler</button>
+<button type="button" class="btn" onClick="{{ save }}" disabled="{{ clean }}">Enregistrer</button>
+</div>
+</div>
+
+<div class="lay">
+<nav class="tabs" aria-label="Sections des paramètres">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6"><button type="button" class="{{ t.cls }}" aria-current="{{ t.cur }}" onClick="{{ t.pick }}"><b>{{ t.l }}</b><span>{{ t.d }}</span></button></sc-for>
+</nav>
+
+<div class="pane">
+
+<sc-if value="{{ isGen }}" hint-placeholder-val="{{ true }}">
+<div class="card">
+<div><h2 class="ct">Identité</h2><p class="cd">Nom et sigle affichés dans le menu, le footer, les affiches et les emails.</p></div>
+<div class="logo"><b>{{ sigle }}</b><span style="display:flex;flex-direction:column;gap:6px"><span style="font-size:14.5px;font-weight:600">Logo et sigle</span><span style="font-size:13px;color:#4A4A4A">SVG ou PNG transparent, 512 px minimum. Le sigle texte est utilisé tant qu'aucun logo n'est importé.</span><span style="display:flex;gap:16px;margin-top:4px"><button type="button" class="lnk">Importer un logo</button><button type="button" class="lnk dng">Retirer</button></span></span></div>
+<div class="g2"><sc-for list="{{ fIdent }}" as="f" hint-placeholder-count="4"><label class="fld"><span class="fl">{{ f.l }}</span><input class="in" type="{{ f.type }}" value="{{ f.v }}" onChange="{{ f.on }}"><span class="fh">{{ f.hint }}</span></label></sc-for></div>
+</div>
+<div class="card">
+<div><h2 class="ct">Coordonnées</h2><p class="cd">Affichées sur la page Contact et dans le footer.</p></div>
+<div class="g2"><sc-for list="{{ fContact }}" as="f" hint-placeholder-count="4"><label class="fld"><span class="fl">{{ f.l }}</span><input class="in" type="{{ f.type }}" value="{{ f.v }}" onChange="{{ f.on }}"><span class="fh">{{ f.hint }}</span></label></sc-for></div>
+</div>
+<div class="card">
+<div><h2 class="ct">Réseaux sociaux</h2><p class="cd">Laissez vide pour masquer un réseau dans le footer.</p></div>
+<div class="g2"><sc-for list="{{ fSocial }}" as="f" hint-placeholder-count="5"><label class="fld"><span class="fl">{{ f.l }}</span><input class="in" type="url" value="{{ f.v }}" onChange="{{ f.on }}"></label></sc-for></div>
+</div>
+<div class="card">
+<div><h2 class="ct">Langues</h2><p class="cd">Le français est la langue par défaut et ne peut pas être désactivé.</p></div>
+<div><sc-for list="{{ sLang }}" as="s" hint-placeholder-count="2"><div class="swr"><span class="swt"><span class="swl" id="{{ s.id }}">{{ s.l }}</span><span class="swd">{{ s.d }}</span></span><button type="button" role="switch" aria-checked="{{ s.aria }}" aria-labelledby="{{ s.id }}" class="{{ s.cls }}" onClick="{{ s.tog }}" disabled="{{ s.dis }}"><span></span></button></div></sc-for></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isUsers }}" hint-placeholder-val="{{ false }}">
+<div class="card">
+<div class="ch"><div><h2 class="ct">Administrateurs</h2><p class="cd">Personnes ayant accès à ce panel. Chaque action est enregistrée dans le journal d'activité.</p></div><button type="button" class="btn">+ Inviter un administrateur</button></div>
+<table class="tbl">
+<thead><tr><th scope="col">Nom</th><th scope="col">Rôle</th><th scope="col">Statut</th><th scope="col">Dernier accès</th><th scope="col"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Actions</span></th></tr></thead>
+<tbody>
+<sc-for list="{{ admins }}" as="a" hint-placeholder-count="5">
+<tr><td><div style="font-weight:600">{{ a.n }}</div><div style="font-size:12.5px;color:#6A6A6A">{{ a.e }}</div></td>
+<td><select class="in" style="height:36px;width:180px" value="{{ a.role }}" onChange="{{ a.setRole }}" aria-label="{{ a.roleAria }}" disabled="{{ a.lock }}"><option value="super">Super administrateur</option><option value="mod">Modérateur</option><option value="org">Organisateur</option><option value="red">Rédacteur</option></select></td>
+<td><span class="pill" style="background:{{ a.st.bg }};color:{{ a.st.fg }}"><i></i>{{ a.st.l }}</span></td>
+<td style="font-size:13.5px;color:#4A4A4A;white-space:nowrap">{{ a.last }}</td>
+<td style="text-align:right"><sc-if value="{{ a.canRemove }}" hint-placeholder-val="{{ true }}"><button type="button" class="lnk dng">Retirer</button></sc-if></td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<div class="card">
+<div><h2 class="ct">Rôles et permissions</h2><p class="cd">Ce que chaque rôle peut faire. Le super administrateur a toujours tous les droits.</p></div>
+<table class="tbl">
+<thead><tr><th scope="col">Permission</th><sc-for list="{{ roles }}" as="r" hint-placeholder-count="4"><th scope="col" class="c">{{ r }}</th></sc-for></tr></thead>
+<tbody>
+<sc-for list="{{ perms }}" as="p" hint-placeholder-count="8">
+<tr><th scope="row">{{ p.l }}</th><sc-for list="{{ p.cells }}" as="c" hint-placeholder-count="4"><td class="c"><input type="checkbox" checked="{{ c.on }}" onChange="{{ c.set }}" disabled="{{ c.dis }}" aria-label="{{ c.aria }}"></td></sc-for></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</sc-if>
+
+<sc-if value="{{ isComp }}" hint-placeholder-val="{{ false }}">
+<div class="card">
+<div><h2 class="ct">Jeux officiels</h2><p class="cd">Un jeu désactivé n'apparaît plus sur le site ni dans la création de tournoi ; son historique est conservé.</p></div>
+<div><sc-for list="{{ sGames }}" as="s" hint-placeholder-count="6"><div class="swr"><span class="swt"><span class="swl" id="{{ s.id }}">{{ s.l }}</span><span class="swd">{{ s.d }}</span></span><button type="button" role="switch" aria-checked="{{ s.aria }}" aria-labelledby="{{ s.id }}" class="{{ s.cls }}" onClick="{{ s.tog }}" disabled="{{ s.dis }}"><span></span></button></div></sc-for></div>
+<div><button type="button" class="btn sec">+ Ajouter un jeu</button></div>
+</div>
+<div class="card">
+<div><h2 class="ct">Barème du classement national</h2><p class="cd">Points attribués selon la place finale dans un tournoi officiel. Les tournois communautaires comptent pour {{ commPct }} %.</p></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 20px"><sc-for list="{{ fPoints }}" as="f" hint-placeholder-count="6"><label class="fld"><span class="fl">{{ f.l }}</span><input class="in" type="number" min="0" value="{{ f.v }}" onChange="{{ f.on }}"></label></sc-for></div>
+</div>
+<div class="card">
+<div><h2 class="ct">Catégories de compétition</h2></div>
+<div><sc-for list="{{ sCats }}" as="s" hint-placeholder-count="4"><div class="swr"><span class="swt"><span class="swl" id="{{ s.id }}">{{ s.l }}</span><span class="swd">{{ s.d }}</span></span><button type="button" role="switch" aria-checked="{{ s.aria }}" aria-labelledby="{{ s.id }}" class="{{ s.cls }}" onClick="{{ s.tog }}" disabled="{{ s.dis }}"><span></span></button></div></sc-for></div>
+</div>
+<div class="card">
+<div class="ch"><div><h2 class="ct">Départements</h2><p class="cd">Utilisés pour les filtres, les lieux et les ligues départementales.</p></div><button type="button" class="lnk">Modifier la liste</button></div>
+<div class="chips"><sc-for list="{{ depts }}" as="d" hint-placeholder-count="12"><span>{{ d }}</span></sc-for></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isReg }}" hint-placeholder-val="{{ false }}">
+<div class="card">
+<div><h2 class="ct">Inscriptions</h2></div>
+<div><sc-for list="{{ sReg }}" as="s" hint-placeholder-count="4"><div class="swr"><span class="swt"><span class="swl" id="{{ s.id }}">{{ s.l }}</span><span class="swd">{{ s.d }}</span></span><button type="button" role="switch" aria-checked="{{ s.aria }}" aria-labelledby="{{ s.id }}" class="{{ s.cls }}" onClick="{{ s.tog }}" disabled="{{ s.dis }}"><span></span></button></div></sc-for></div>
+</div>
+<div class="card">
+<div><h2 class="ct">Protection des mineurs</h2><p class="cd">S'applique à l'inscription en ligne et à l'inscription sur place par QR code.</p></div>
+<div class="g2">
+<sc-for list="{{ fMinor }}" as="f" hint-placeholder-count="2"><label class="fld"><span class="fl">{{ f.l }}</span><input class="in" type="number" min="0" max="99" value="{{ f.v }}" onChange="{{ f.on }}"><span class="fh">{{ f.hint }}</span></label></sc-for>
+<label class="fld"><span class="fl">Données publiques des mineurs</span><select class="in" value="{{ minorData.v }}" onChange="{{ minorData.on }}"><option value="pseudo">Pseudo uniquement</option><option value="ville">Pseudo et ville</option><option value="full">Profil complet</option></select><span class="fh">Ce qui reste visible sur le profil public d'un joueur mineur.</span></label>
+</div>
+<div><sc-for list="{{ sMinor }}" as="s" hint-placeholder-count="1"><div class="swr" style="border-top:1px solid #EDEDED;padding-top:14px"><span class="swt"><span class="swl" id="{{ s.id }}">{{ s.l }}</span><span class="swd">{{ s.d }}</span></span><button type="button" role="switch" aria-checked="{{ s.aria }}" aria-labelledby="{{ s.id }}" class="{{ s.cls }}" onClick="{{ s.tog }}" disabled="{{ s.dis }}"><span></span></button></div></sc-for></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isNotif }}" hint-placeholder-val="{{ false }}">
+<div class="card">
+<div><h2 class="ct">Canaux</h2></div>
+<div><sc-for list="{{ sChan }}" as="s" hint-placeholder-count="3"><div class="swr"><span class="swt"><span class="swl" id="{{ s.id }}">{{ s.l }}</span><span class="swd">{{ s.d }}</span></span><button type="button" role="switch" aria-checked="{{ s.aria }}" aria-labelledby="{{ s.id }}" class="{{ s.cls }}" onClick="{{ s.tog }}" disabled="{{ s.dis }}"><span></span></button></div></sc-for></div>
+</div>
+<div class="card">
+<div><h2 class="ct">Messages envoyés</h2><p class="cd">Choisissez par quel canal chaque message part. Un canal désactivé ci-dessus est grisé.</p></div>
+<table class="tbl">
+<thead><tr><th scope="col">Message</th><sc-for list="{{ chans }}" as="c" hint-placeholder-count="3"><th scope="col" class="c">{{ c }}</th></sc-for></tr></thead>
+<tbody>
+<sc-for list="{{ events }}" as="e" hint-placeholder-count="6">
+<tr><th scope="row">{{ e.l }}</th><sc-for list="{{ e.cells }}" as="c" hint-placeholder-count="3"><td class="c"><input type="checkbox" checked="{{ c.on }}" onChange="{{ c.set }}" disabled="{{ c.dis }}" aria-label="{{ c.aria }}"></td></sc-for></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<div class="card">
+<div><h2 class="ct">Expéditeur</h2></div>
+<div class="g2"><sc-for list="{{ fSender }}" as="f" hint-placeholder-count="3"><label class="fld"><span class="fl">{{ f.l }}</span><input class="in" type="{{ f.type }}" value="{{ f.v }}" onChange="{{ f.on }}"><span class="fh">{{ f.hint }}</span></label></sc-for></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isMaint }}" hint-placeholder-val="{{ false }}">
+<div class="card">
+<div><h2 class="ct">Mode maintenance</h2><p class="cd">Le site public affiche le message ci-dessous ; le panel d'administration reste accessible.</p></div>
+<div><sc-for list="{{ sMaint }}" as="s" hint-placeholder-count="1"><div class="swr"><span class="swt"><span class="swl" id="{{ s.id }}">{{ s.l }}</span><span class="swd">{{ s.d }}</span></span><button type="button" role="switch" aria-checked="{{ s.aria }}" aria-labelledby="{{ s.id }}" class="{{ s.cls }}" onClick="{{ s.tog }}" disabled="{{ s.dis }}"><span></span></button></div></sc-for></div>
+<label class="fld"><span class="fl">Message affiché aux visiteurs</span><textarea class="in" value="{{ maintMsg.v }}" onChange="{{ maintMsg.on }}"></textarea></label>
+</div>
+<div class="card">
+<div class="ch"><div><h2 class="ct">Sauvegardes</h2><p class="cd">Sauvegarde automatique chaque nuit à 3 h, conservée 30 jours.</p></div><button type="button" class="btn sec">Lancer une sauvegarde</button></div>
+<table class="tbl"><thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Taille</th><th scope="col"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Actions</span></th></tr></thead>
+<tbody><sc-for list="{{ backups }}" as="b" hint-placeholder-count="3"><tr><td>{{ b.d }}</td><td>{{ b.t }}</td><td style="font-variant-numeric:tabular-nums">{{ b.s }}</td><td style="text-align:right"><button type="button" class="lnk">Télécharger</button></td></tr></sc-for></tbody></table>
+</div>
+<div class="card danger">
+<div class="ch"><div><h2 class="ct" style="color:#B80D23">Zone sensible</h2><p class="cd">Actions sans effet sur les données, mais visibles immédiatement par les visiteurs.</p></div></div>
+<div class="swr" style="padding-top:0;border-top:0"><span class="swt"><span class="swl">Vider le cache du site</span><span class="swd">Force le rechargement des pages, images et classements.</span></span><button type="button" class="btn sec" style="border-color:#B80D23;color:#B80D23">Vider le cache</button></div>
+</div>
+</sc-if>
+
+</div>
+</div>
+
+</main>
+</div>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const tab = st.tab || 'gen';
+    const DEF = {
+      name: 'Fédération Béninoise des Sports Électroniques', sigle: 'FBSE', slogan: 'L\'instance officielle de l\'esport au Bénin', founded: '2024',
+      email: 'contact@fbse.bj', phone: '+229 01 00 00 00 00', addr: 'Cotonou, Bénin', domain: 'fbse.bj',
+      fb: 'https://facebook.com/fbse.bj', x: 'https://x.com/fbse_bj', ig: 'https://instagram.com/fbse.bj', tt: 'https://tiktok.com/@fbse.bj', wa: '',
+      langFr: true, langEn: true,
+      g_tk8: true, g_sf6: true, g_fc27: true, g_efb: true, g_cr: true, g_mlbb: true,
+      p1: 100, p2: 70, p3: 50, p4: 30, p5: 15, p6: 5, comm: 50,
+      c_open: true, c_fem: true, c_jun: true, c_vet: false,
+      r_open: true, r_qr: true, r_pseudo: true, r_claim: true,
+      ageMin: 13, ageParent: 18, minorData: 'pseudo', parentSig: true,
+      ch_mail: true, ch_sms: false, ch_wa: true, senderName: 'FBSE', senderMail: 'noreply@fbse.bj', waNum: '+229 01 00 00 00 00',
+      maint: false, maintMsg: 'Le site est en maintenance. Retour prévu dans quelques minutes. Merci de votre patience.',
+    };
+    const V = { ...DEF, ...(st.v || {}) };
+    const dirty = !!st.dirty;
+    const set = (k, val) => this.setState({ v: { ...(this.state && this.state.v || {}), [k]: val }, dirty: true, saved: false });
+    const F = (k, l, type, hint) => ({ l, type: type || 'text', hint: hint || '', v: V[k], on: (e) => set(k, type === 'number' ? Number(e.target.value) : e.target.value) });
+    const S = (k, l, d, dis) => ({ id: 'sw-' + k, l, d: d || '', aria: V[k] ? 'true' : 'false', cls: V[k] ? 'sw on' : 'sw', dis: !!dis, tog: () => set(k, !V[k]) });
+    const TABS = [['gen', 'Général et identité', 'Nom, logo, coordonnées, langues'], ['users', 'Utilisateurs et rôles', 'Administrateurs, permissions'], ['comp', 'Compétitions et jeux', 'Jeux, barème, catégories'], ['reg', 'Inscriptions et mineurs', 'Règles d\'inscription, âge'], ['notif', 'Notifications', 'Email, SMS, WhatsApp'], ['maint', 'Maintenance', 'Mode maintenance, sauvegardes']];
+
+    const ROLES = ['Super admin', 'Modérateur', 'Organisateur', 'Rédacteur'];
+    const PERM_DEF = [
+      ['Créer et gérer les tournois', [1, 0, 1, 0]], ['Saisir et publier les résultats', [1, 1, 1, 0]], ['Modifier le classement national', [1, 0, 0, 0]],
+      ['Valider les affiliations d\'associations', [1, 1, 0, 0]], ['Traiter signalements et réclamations', [1, 1, 0, 0]], ['Publier des actualités', [1, 0, 0, 1]],
+      ['Gérer les administrateurs', [1, 0, 0, 0]], ['Modifier les paramètres', [1, 0, 0, 0]],
+    ];
+    const perms = PERM_DEF.map(([l, d], i) => ({ l, cells: ROLES.map((r, j) => { const k = 'perm' + i + '_' + j; const on = j === 0 ? true : (k in V ? V[k] : !!d[j]); return { on, dis: j === 0, aria: l + ' — ' + r, set: (e) => set(k, e.target.checked) }; }) }));
+
+    const STA = { act: { l: 'Actif', bg: '#E7F3EE', fg: '#00653D' }, inv: { l: 'Invitation envoyée', bg: '#F0F0F0', fg: '#4A4A4A' }, sus: { l: 'Suspendu', bg: '#FDECEE', fg: '#B80D23' } };
+    const admins = [
+      ['Admin FBSE', 'admin@fbse.bj', 'super', 'act', 'En ligne', true],
+      ['K. Adjovi', 'k.adjovi@fbse.bj', 'mod', 'act', 'il y a 4 min'],
+      ['S. Mensah', 's.mensah@fbse.bj', 'mod', 'act', 'il y a 22 min'],
+      ['R. Tossou', 'r.tossou@fbse.bj', 'org', 'act', 'il y a 2 h'],
+      ['L. Dossou', 'l.dossou@fbse.bj', 'red', 'act', 'hier'],
+      ['M. Houngbo', 'm.houngbo@fbse.bj', 'org', 'inv', '—'],
+    ].map(([n, e, role, s, last, lock], i) => ({ n, e, role: V['role' + i] || role, st: STA[s], last, lock: !!lock, canRemove: !lock, roleAria: 'Rôle de ' + n, setRole: (ev) => set('role' + i, ev.target.value) }));
+
+    const CH = [['ch_mail', 'Email'], ['ch_sms', 'SMS'], ['ch_wa', 'WhatsApp']];
+    const EV = [['Inscription à un tournoi confirmée', [1, 0, 1]], ['Rappel la veille du tournoi', [1, 1, 1]], ['Horaire de match / appel au poste', [0, 1, 1]], ['Résultats publiés', [1, 0, 1]], ['Réclamation de profil traitée', [1, 0, 0]], ['Accord parental à signer', [1, 1, 0]]];
+    const events = EV.map(([l, d], i) => ({ l, cells: CH.map(([ck, cl], j) => { const k = 'ev' + i + '_' + j; const chOn = !!V[ck]; return { on: chOn && (k in V ? V[k] : !!d[j]), dis: !chOn, aria: l + ' — ' + cl, set: (e) => set(k, e.target.checked) }; }) }));
+
+    return {
+      dirty, clean: !dirty, saved: !!st.saved && !dirty,
+      save: () => this.setState({ dirty: false, saved: true }),
+      cancel: () => this.setState({ v: {}, dirty: false, saved: false }),
+      tabs: TABS.map(([k, l, d]) => ({ l, d, cls: k === tab ? 'tab on' : 'tab', cur: k === tab ? 'page' : 'false', pick: () => this.setState({ tab: k }) })),
+      isGen: tab === 'gen', isUsers: tab === 'users', isComp: tab === 'comp', isReg: tab === 'reg', isNotif: tab === 'notif', isMaint: tab === 'maint',
+      sigle: V.sigle || 'FBSE',
+      fIdent: [F('name', 'Nom officiel'), F('sigle', 'Sigle', 'text', 'Affiché dans le menu à la place du logo.'), F('slogan', 'Phrase de présentation'), F('founded', 'Année de fondation', 'number')],
+      fContact: [F('email', 'Email de contact', 'email'), F('phone', 'Téléphone', 'tel'), F('addr', 'Adresse du siège'), F('domain', 'Nom de domaine', 'text', 'Utilisé pour les liens courts et les QR codes.')],
+      fSocial: [F('fb', 'Facebook', 'url'), F('x', 'X', 'url'), F('ig', 'Instagram', 'url'), F('tt', 'TikTok', 'url'), F('wa', 'Chaîne WhatsApp', 'url')],
+      sLang: [S('langFr', 'Français', 'Langue par défaut', true), S('langEn', 'Anglais', 'Sélecteur FR / EN dans le menu et le footer')],
+      admins, roles: ROLES, perms,
+      sGames: [['tk8', 'Tekken 8', 'Combat · 1v1'], ['sf6', 'Street Fighter 6', 'Combat · 1v1'], ['fc27', 'EA FC 27', 'Football · 1v1'], ['efb', 'eFootball', 'Football · 1v1 · mobile'], ['cr', 'Clash Royale', 'Stratégie · 1v1 · mobile'], ['mlbb', 'MLBB', 'MOBA · 5v5 · mobile']].map(([k, l, d]) => S('g_' + k, l, d)),
+      fPoints: [F('p1', '1re place', 'number'), F('p2', '2e place', 'number'), F('p3', '3e place', 'number'), F('p4', '4e à 8e place', 'number'), F('p5', '9e à 16e place', 'number'), F('p6', 'Participation', 'number')],
+      commPct: V.comm,
+      sCats: [S('c_open', 'Open', 'Ouverte à tous'), S('c_fem', 'Féminin', 'Compétitions réservées aux joueuses'), S('c_jun', 'Junior', 'Moins de 18 ans, accord parental requis'), S('c_vet', 'Vétérans', '35 ans et plus')],
+      depts: ['Alibori', 'Atacora', 'Atlantique', 'Borgou', 'Collines', 'Couffo', 'Donga', 'Littoral', 'Mono', 'Ouémé', 'Plateau', 'Zou'],
+      sReg: [S('r_open', 'Inscriptions ouvertes sur la plateforme', 'Création de compte joueur depuis le site'), S('r_qr', 'Inscription sur place par QR code', 'Formulaire pré-rempli depuis l\'affiche du tournoi'), S('r_pseudo', 'Vérification du pseudo en direct', 'Refuse les doublons et les pseudos interdits'), S('r_claim', 'Réclamation de profil', 'Un joueur peut récupérer un profil créé par un organisateur')],
+      fMinor: [F('ageMin', 'Âge minimum pour s\'inscrire', 'number', 'En dessous, l\'inscription est refusée.'), F('ageParent', 'Accord parental requis en dessous de', 'number', 'Âge en années.')],
+      minorData: { v: V.minorData, on: (e) => set('minorData', e.target.value) },
+      sMinor: [S('parentSig', 'Signature parentale électronique', 'Le parent reçoit un lien pour valider l\'inscription')],
+      sChan: CH.map(([k, l]) => S(k, l, k === 'ch_sms' ? 'Payant à l\'envoi, à réserver aux rappels urgents' : k === 'ch_wa' ? 'Via le numéro WhatsApp Business de la fédération' : 'Canal par défaut')),
+      chans: CH.map((c) => c[1]), events,
+      fSender: [F('senderName', 'Nom de l\'expéditeur'), F('senderMail', 'Adresse d\'envoi', 'email'), F('waNum', 'Numéro WhatsApp Business', 'tel')],
+      sMaint: [S('maint', 'Activer le mode maintenance', V.maint ? 'Le site public est actuellement inaccessible' : 'Le site public est en ligne')],
+      maintMsg: { v: V.maintMsg, on: (e) => set('maintMsg', e.target.value) },
+      backups: [['7 nov. 2026, 03:00', 'Automatique', '412 Mo'], ['6 nov. 2026, 03:00', 'Automatique', '409 Mo'], ['5 nov. 2026, 14:12', 'Manuelle', '408 Mo']].map(([d, t, s]) => ({ d, t, s })),
+    };
+  }
+}
+</script>
+</body>
+</html>

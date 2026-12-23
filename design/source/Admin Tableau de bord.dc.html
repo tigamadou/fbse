@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · Tableau de bord</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><meta name="design_doc_mode" content="canvas"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet"><style>
+body{margin:0;background:#ECECEC;font-family:Geist,system-ui,sans-serif;color:#141414}a{color:#141414}
+.dv-turn{padding:40px 44px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 Geist,system-ui,sans-serif;color:#1a1a1a}.dv-note{max-width:900px;margin:0 0 28px;font:13px/1.55 Geist,system-ui,sans-serif;color:#4A4A4A}.dv-card{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.adm{display:grid;grid-template-columns:260px minmax(0,1fr);background:#F4F4F4;min-height:1180px}
+.adm>.sc-host{display:flex}
+.am{padding:28px 32px 40px;display:flex;flex-direction:column;gap:24px;min-width:0}
+.h1{margin:0;font:700 40px/1 Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.kick{font-size:12.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#6A6A6A}
+.seg{display:flex;padding:3px;background:#FFFFFF;border:1px solid #E0E0E0;border-radius:8px}
+.seg button{appearance:none;border:0;background:none;height:32px;padding:0 12px;border-radius:6px;font:600 13px Geist,system-ui,sans-serif;color:#4A4A4A;cursor:pointer}
+.seg button.on{background:#141414;color:#FFFFFF}
+.seg button:focus-visible,.btn:focus-visible,.srch input:focus-visible{outline:2px solid #141414;outline-offset:2px}
+.srch{position:relative}
+.srch input{height:40px;width:260px;box-sizing:border-box;padding:0 12px 0 36px;border:1px solid #E0E0E0;border-radius:8px;background:#FFFFFF;font:14px Geist,system-ui,sans-serif;color:#141414}
+.srch svg{position:absolute;left:12px;top:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.btn{height:40px;padding:0 16px;display:inline-flex;align-items:center;gap:8px;border-radius:8px;background:#141414;color:#FFFFFF;text-decoration:none;font:700 14px Rajdhani,Geist,sans-serif;letter-spacing:.06em;text-transform:uppercase;border:0;cursor:pointer}
+.btn:hover{background:#3A3A3A;color:#FFFFFF}
+.card{background:#FFFFFF;border:1px solid #E4E4E4;border-radius:10px;padding:22px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.ct{margin:0;font:700 20px/1.1 Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.cl{font:700 13px Rajdhani,Geist,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:#141414;white-space:nowrap}
+.cl:hover{text-decoration:underline;color:#141414}
+.kpi{display:flex;flex-direction:column;gap:8px;padding:18px 20px}
+.kpi .n{font:700 40px/1 Rajdhani,Geist,sans-serif;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:13.5px;color:#4A4A4A}
+.kpi .d{font-size:12.5px;font-weight:600;color:#4A4A4A;display:flex;align-items:center;gap:6px}
+.kpi .d i{font-style:normal;display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:4px;background:#E7F3EE;color:#00653D}
+.kpi .d i.dn{background:#FDECEE;color:#B80D23}
+.chart{position:relative;height:260px;margin-left:44px}
+.chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ylab{position:absolute;left:-44px;width:36px;text-align:right;font-size:11.5px;color:#6A6A6A;font-variant-numeric:tabular-nums;transform:translateY(-50%)}
+.grid{position:absolute;left:0;right:0;border-top:1px solid #EDEDED}
+.xlabs{display:flex;justify-content:space-between;margin:8px 0 0 44px;font-size:11.5px;color:#6A6A6A}
+.hits{position:absolute;inset:0;display:flex}
+.hits span{flex:1;cursor:crosshair}
+.xh{position:absolute;top:0;bottom:0;width:1px;background:#8A8A8A;pointer-events:none}
+.pt{position:absolute;width:10px;height:10px;border-radius:5px;background:#141414;box-shadow:0 0 0 2px #FFFFFF;transform:translate(-50%,-50%);pointer-events:none}
+.tip{position:absolute;top:-6px;transform:translate(-50%,-100%);background:#141414;color:#FFFFFF;border-radius:6px;padding:7px 10px;font-size:12px;white-space:nowrap;pointer-events:none;display:flex;flex-direction:column;gap:2px}
+.tip b{font:700 18px/1 Rajdhani,Geist,sans-serif}
+.q{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #EDEDED;text-decoration:none;color:#141414}
+.q:hover{color:#141414}.q:hover .cl{text-decoration:underline}
+.q .n{width:40px;height:40px;border-radius:8px;background:#F2F2F2;display:flex;align-items:center;justify-content:center;font:700 20px Rajdhani,Geist,sans-serif}
+.q .n.urg{background:#FDECEE;color:#B80D23}
+.q .t{font-size:14.5px;font-weight:600}
+.q .s{font-size:12.5px;color:#6A6A6A;display:flex;align-items:center;gap:6px}
+.urgtag{display:inline-flex;align-items:center;gap:4px;height:18px;padding:0 6px;border-radius:4px;background:#FDECEE;color:#B80D23;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6A6A6A;padding:0 10px 10px;border-bottom:1px solid #E4E4E4}
+.tbl td{padding:12px 10px;border-bottom:1px solid #EDEDED;vertical-align:middle}
+.tbl tr:hover td{background:#FAFAFA}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill i{width:7px;height:7px;border-radius:4px;background:currentColor}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 52px;gap:12px;align-items:center;font-size:13.5px}
+.bar .tr{height:14px;background:#F2F2F2;border-radius:4px;overflow:hidden}
+.bar .tr span{display:block;height:100%;background:#141414;border-radius:0 4px 4px 0}
+.bars:hover .bar{opacity:.45}.bars .bar:hover{opacity:1}
+.bar .v{text-align:right;font:700 16px Rajdhani,Geist,sans-serif;font-variant-numeric:tabular-nums}
+.act{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid #EDEDED;font-size:14px}
+.act .av{width:34px;height:34px;border-radius:17px;background:#141414;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font:700 12.5px Rajdhani,Geist,sans-serif}
+.act .tm{font-size:12.5px;color:#6A6A6A;white-space:nowrap}
+</style></helmet>
+<section class="dv-turn" id="a1">
+<div class="dv-thd"><a class="dv-tid" href="#a1">A1</a><span class="dv-tname">Administration — Tableau de bord</span></div>
+<p class="dv-note">Vue d'ensemble pour les administrateurs : chiffres clés et tendances sur la période choisie (7 j, 30 j, 90 j, 12 mois), file des éléments à traiter, compétitions en cours et à venir, joueurs par jeu, activité récente. Desktop 1440 px. Données fictives.</p>
+<div class="dv-card" style="width:1440px">
+<div class="adm">
+<dc-import name="AdminSidebar" active="Tableau de bord" hint-size="260px,1180px"></dc-import>
+<main class="am">
+
+<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:20px">
+<div style="display:flex;flex-direction:column;gap:6px"><span class="kick">Samedi 7 novembre 2026</span><h1 class="h1">Tableau de bord</h1></div>
+<div style="display:flex;align-items:center;gap:12px">
+<div class="seg" role="group" aria-label="Période"><sc-for list="{{ ranges }}" as="r" hint-placeholder-count="4"><button type="button" class="{{ r.cls }}" aria-pressed="{{ r.on }}" onClick="{{ r.pick }}">{{ r.l }}</button></sc-for></div>
+<label class="srch"><span class="sr">Rechercher dans l'administration</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6A6A6A" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input type="search" placeholder="Joueur, tournoi, team…"></label>
+<a href="#" class="btn">+ Créer un tournoi</a>
+</div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px">
+<sc-for list="{{ kpis }}" as="k" hint-placeholder-count="5">
+<div class="card kpi"><span class="l">{{ k.l }}</span><span class="n">{{ k.n }}</span><span class="d"><i class="{{ k.dCls }}">{{ k.d }}</i>{{ k.per }}</span></div>
+</sc-for>
+</div>
+
+<div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px">
+<div class="card">
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px"><div style="display:flex;flex-direction:column;gap:4px"><h2 class="ct">Inscriptions aux tournois</h2><span style="font-size:13px;color:#4A4A4A">{{ lineSub }}</span></div><span style="font:700 28px Rajdhani,Geist,sans-serif;font-variant-numeric:tabular-nums">{{ lineTotal }}</span></div>
+<div>
+<div class="chart">
+<sc-for list="{{ yTicks }}" as="y" hint-placeholder-count="3"><span class="grid" style="top:{{ y.top }}"></span><span class="ylab" style="top:{{ y.top }}">{{ y.l }}</span></sc-for>
+<svg viewBox="0 0 1000 260" preserveAspectRatio="none" aria-hidden="true"><path d="{{ areaD }}" fill="#141414" fill-opacity=".06"></path><path d="{{ lineD }}" fill="none" stroke="#141414" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"></path></svg>
+<sc-if value="{{ hasHi }}" hint-placeholder-val="{{ false }}"><span class="xh" style="left:{{ hi.x }}"></span><span class="pt" style="left:{{ hi.x }};top:{{ hi.y }}"></span><span class="tip" style="left:{{ hi.x }};top:{{ hi.y }}"><span>{{ hi.l }}</span><b>{{ hi.v }}</b></span></sc-if>
+<div class="hits" onMouseLeave="{{ clearHi }}"><sc-for list="{{ pts }}" as="p" hint-placeholder-count="12"><span onMouseEnter="{{ p.hover }}" title="{{ p.l }} : {{ p.v }} inscriptions"></span></sc-for></div>
+</div>
+<div class="xlabs"><sc-for list="{{ xLabs }}" as="x" hint-placeholder-count="6"><span>{{ x }}</span></sc-for></div>
+</div>
+</div>
+
+<div class="card" style="gap:4px">
+<div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px"><h2 class="ct">À traiter</h2><span style="font:700 14px Rajdhani,Geist,sans-serif;color:#4A4A4A">14 éléments</span></div>
+<sc-for list="{{ queue }}" as="q" hint-placeholder-count="4">
+<a href="#" class="q"><span class="{{ q.nCls }}">{{ q.n }}</span><span style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="t">{{ q.t }}</span><span class="s"><sc-if value="{{ q.urg }}" hint-placeholder-val="{{ false }}"><span class="urgtag">! Urgent</span></sc-if>{{ q.s }}</span></span><span class="cl">Traiter →</span></a>
+</sc-for>
+</div>
+</div>
+
+<div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px">
+<div class="card">
+<div style="display:flex;align-items:baseline;justify-content:space-between"><h2 class="ct">Compétitions en cours et à venir</h2><a href="#" class="cl">Tous les tournois →</a></div>
+<table class="tbl">
+<thead><tr><th scope="col">Tournoi</th><th scope="col">Dates</th><th scope="col">Statut</th><th scope="col" style="text-align:right">Inscrits</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
+<tbody>
+<sc-for list="{{ comps }}" as="c" hint-placeholder-count="6">
+<tr><td><a href="#" style="font-weight:600;text-decoration:none">{{ c.name }}</a><div style="font-size:12.5px;color:#6A6A6A;margin-top:2px">{{ c.place }}</div></td><td style="white-space:nowrap;font-variant-numeric:tabular-nums">{{ c.dates }}</td><td><span class="pill" style="background:{{ c.st.bg }};color:{{ c.st.fg }}"><i></i>{{ c.st.l }}</span></td><td style="text-align:right;font-variant-numeric:tabular-nums;font-weight:600">{{ c.reg }}</td><td style="text-align:right;white-space:nowrap"><a href="#" class="cl">{{ c.act }}</a></td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:16px">
+<div class="card">
+<div style="display:flex;flex-direction:column;gap:4px"><h2 class="ct">Joueurs classés par jeu</h2><span style="font-size:13px;color:#4A4A4A">Total 4 812 · un joueur peut pratiquer plusieurs jeux</span></div>
+<div class="bars" style="display:flex;flex-direction:column;gap:12px">
+<sc-for list="{{ bars }}" as="b" hint-placeholder-count="6"><div class="bar" title="{{ b.l }} : {{ b.v }} joueurs"><span>{{ b.l }}</span><span class="tr"><span style="width:{{ b.w }}"></span></span><span class="v">{{ b.v }}</span></div></sc-for>
+</div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<div style="display:flex;align-items:baseline;justify-content:space-between"><h2 class="ct">Activité récente</h2><a href="#" class="cl">Journal complet →</a></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:40px">
+<sc-for list="{{ acts }}" as="a" hint-placeholder-count="8"><div class="act"><span class="av">{{ a.ini }}</span><span style="min-width:0"><strong style="font-weight:600">{{ a.who }}</strong> {{ a.what }} <strong style="font-weight:600">{{ a.obj }}</strong></span><span class="tm">{{ a.t }}</span></div></sc-for>
+</div>
+</div>
+
+</main>
+</div>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const rng = (this.state && this.state.rng) || '30j';
+    const hi = this.state && typeof this.state.hi === 'number' ? this.state.hi : -1;
+    const fmt = (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    const D = {
+      '7j': { per: 'sur 7 jours', labs: ['31 oct.', '1 nov.', '2 nov.', '3 nov.', '4 nov.', '5 nov.', '6 nov.'], vals: [38, 52, 41, 66, 120, 148, 61], kp: [['+31', 1], ['+2', 1], ['7', 0], ['+12 %', 1], ['+9 %', 1]], k: [4812, 386, 7, 526, 168] },
+      '30j': { per: 'sur 30 jours', labs: ['8 oct.', '15 oct.', '22 oct.', '29 oct.', '5 nov.'], vals: [212, 268, 301, 244, 259], kp: [['+124', 1], ['+9', 1], ['7', 0], ['+18 %', 1], ['−4 %', -1]], k: [4812, 386, 7, 1284, 642] },
+      '90j': { per: 'sur 90 jours', labs: ['10 août', '24 août', '7 sept.', '21 sept.', '5 oct.', '19 oct.', '2 nov.'], vals: [96, 140, 188, 230, 262, 301, 259], kp: [['+402', 1], ['+31', 1], ['7', 0], ['+46 %', 1], ['+22 %', 1]], k: [4812, 386, 7, 3480, 1910] },
+      '12m': { per: 'sur 12 mois', labs: ['déc.', 'janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.'], vals: [180, 240, 310, 290, 420, 510, 480, 620, 700, 880, 1010, 1284], kp: [['+1 940', 1], ['+148', 1], ['7', 0], ['+213 %', 1], ['+160 %', 1]], k: [4812, 386, 7, 6934, 4120] },
+    };
+    const d = D[rng];
+    const KL = ['Joueurs référencés', 'Teams', 'Tournois actifs', 'Inscriptions aux tournois', 'Matchs joués'];
+    const kpis = KL.map((l, i) => ({ l, n: fmt(d.k[i]), d: d.kp[i][0], dCls: d.kp[i][1] < 0 ? 'dn' : '', per: i === 2 ? 'en cours ou ouverts' : d.per }));
+    const n = d.vals.length, max = Math.ceil(Math.max(...d.vals) * 1.15 / 50) * 50;
+    const X = (i) => n === 1 ? 500 : (i / (n - 1)) * 1000, Y = (v) => 260 - (v / max) * 260;
+    const lineD = d.vals.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join(' ');
+    const areaD = lineD + ` L1000 260 L0 260 Z`;
+    const pts = d.vals.map((v, i) => ({ v: fmt(v), l: d.labs[i], hover: () => { if (hi !== i) this.setState({ hi: i }); } }));
+    const yTicks = [max, max / 2, 0].map((v) => ({ l: fmt(v), top: (Y(v) / 260 * 100).toFixed(2) + '%' }));
+    const hp = hi >= 0 && hi < n ? { x: (X(hi) / 10).toFixed(2) + '%', y: (Y(d.vals[hi]) / 260 * 100).toFixed(2) + '%', l: d.labs[hi], v: fmt(d.vals[hi]) + ' inscriptions' } : { x: '0%', y: '0%', l: '', v: '' };
+    const step = n > 7 ? 2 : 1;
+    const ST = {
+      live: { l: 'En cours', bg: '#E7F3EE', fg: '#00653D' },
+      open: { l: 'Inscriptions ouvertes', bg: '#141414', fg: '#FFFFFF' },
+      soon: { l: 'À venir', bg: '#F0F0F0', fg: '#4A4A4A' },
+      draft: { l: 'Brouillon', bg: '#FFF4D6', fg: '#7A5300' },
+    };
+    const comps = [
+      ['Open National Tekken 8 — Étape 3', 'Palais des Sports, Cotonou', '10 – 11 oct.', 'live', '128 / 128', 'Bracket'],
+      ['Coupe du Bénin EA FC 27', 'Stade de l\'Amitié, Cotonou', '24 – 25 oct.', 'open', '96 / 128', 'Gérer'],
+      ['Championnat national MLBB — Saison 1', 'En ligne', '1 nov. – 13 déc.', 'live', '32 / 32', 'Bracket'],
+      ['Street Fighter 6 — Nuit des Combattants', 'Cyber Akpakpa, Cotonou', '16 oct.', 'open', '41 / 64', 'Gérer'],
+      ['Clash Royale Parakou Cup', 'Espace Jeunes, Parakou', '7 – 8 nov.', 'soon', '0 / 128', 'Gérer'],
+      ['eFootball Ligue Atlantique', 'Salle Pahou, Ouidah', '14 nov.', 'draft', '—', 'Publier'],
+    ].map(([name, place, dates, s, reg, act]) => ({ name, place, dates, st: ST[s], reg, act }));
+    const bv = [['eFootball', 1486], ['EA FC 27', 1140], ['Clash Royale', 702], ['Tekken 8', 612], ['MLBB', 588], ['Street Fighter 6', 284]];
+    return {
+      ranges: [['7j', '7 j'], ['30j', '30 j'], ['90j', '90 j'], ['12m', '12 mois']].map(([k, l]) => ({ l, on: k === rng, cls: k === rng ? 'on' : '', pick: () => this.setState({ rng: k, hi: -1 }) })),
+      kpis,
+      lineSub: 'Nombre d\'inscriptions ' + d.per + (rng === '7j' ? ', par jour' : rng === '12m' ? ', par mois' : ', par semaine'),
+      lineTotal: fmt(d.vals.reduce((a, b) => a + b, 0)),
+      lineD, areaD, pts, yTicks, hasHi: hi >= 0 && hi < n, hi: hp, clearHi: () => this.setState({ hi: -1 }),
+      xLabs: d.labs.filter((_, i) => i % step === 0 || i === n - 1),
+      queue: [
+        [2, 'Signalements', 'Comportement en match · triche présumée', true],
+        [5, 'Réclamations de profil', 'Joueurs inscrits par un organisateur', false],
+        [3, 'Affiliations d\'associations', 'Dossiers complets à valider', false],
+        [4, 'Communautés à vérifier', 'Liens WhatsApp et Discord à contrôler', false],
+      ].map(([n, t, s, urg]) => ({ n, t, s, urg, nCls: urg ? 'n urg' : 'n' })),
+      comps,
+      bars: bv.map(([l, v]) => ({ l, v: fmt(v), w: (v / bv[0][1] * 100).toFixed(1) + '%' })),
+      acts: [
+        ['KA', 'K. Adjovi', 'a publié le résultat de', 'Open National Tekken 8 — Demi-finales', 'il y a 4 min'],
+        ['SM', 'S. Mensah', 'a validé l\'affiliation de', 'Cotonou Esports Club', 'il y a 22 min'],
+        ['AF', 'Admin FBSE', 'a modifié le barème de points', 'Classement national 2027', 'il y a 1 h'],
+        ['RT', 'R. Tossou', 'a créé le tournoi', 'eFootball Ligue Atlantique', 'il y a 2 h'],
+        ['KA', 'K. Adjovi', 'a accepté la réclamation de', 'Kpakpato', 'il y a 3 h'],
+        ['LD', 'L. Dossou', 'a publié l\'actualité', 'Le Borgou ouvre sa ligue départementale', 'hier, 18 h 40'],
+        ['SM', 'S. Mensah', 'a vérifié la communauté', 'Clash Porto-Novo', 'hier, 16 h 05'],
+        ['AF', 'Admin FBSE', 'a invité l\'administrateur', 'm.houngbo@fbse.bj', 'hier, 11 h 20'],
+      ].map(([ini, who, what, obj, t]) => ({ ini, who, what, obj, t })),
+    };
+  }
+}
+</script>
+</body>
+</html>

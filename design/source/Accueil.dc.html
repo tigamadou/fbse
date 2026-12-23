@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accueil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><meta name="design_doc_mode" content="canvas"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet"><style>body{margin:0;background:#ECECEC;font-family:Geist,system-ui,sans-serif;color:#141414}a{color:#141414}a:hover{color:#4A4A4A}.dv-turn{padding:40px 44px 40px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 Geist,system-ui,sans-serif;color:#1a1a1a}.dv-opts{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 Geist,system-ui,sans-serif;color:rgba(0,0,0,.55)}.dv-card{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}.dv-note{max-width:900px;margin:0 0 28px;font:13px/1.55 Geist,system-ui,sans-serif;color:#4A4A4A}
+
+/* ---- Page 1920, contenu 1440 ---- */
+.pg>div:not(.hero):not(.sc-host){padding-left:max(40px, calc((100% - 1360px) / 2))!important;padding-right:max(40px, calc((100% - 1360px) / 2))!important}
+.pg .hero .hin,.pg .hero .hnav{left:max(40px, calc((100% - 1360px) / 2))!important;right:max(40px, calc((100% - 1360px) / 2))!important}
+/* ---- Hero carrousel ---- */
+.hero{position:relative;overflow:hidden;background:#141414;color:#FFFFFF;isolation:isolate;font-family:Rajdhani,Geist,system-ui,sans-serif}
+.hero p{font-family:Geist,system-ui,sans-serif}
+.hcta,.hbadge,.htab .l{font-family:Rajdhani,Geist,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.hcta{font-weight:700!important;font-size:16px!important}
+.hs{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:0}
+.hs.was{opacity:1;z-index:1}
+.hs.on{opacity:1;pointer-events:auto;z-index:2;animation:hsWipe .85s cubic-bezier(.76,0,.24,1) both}
+@keyframes hsWipe{from{clip-path:polygon(0 0,0 0,-22% 100%,0 100%)}to{clip-path:polygon(0 0,122% 0,100% 100%,0 100%)}}
+.hs .img{position:absolute;inset:0;transform:scale(1)}
+.hs.on .img{animation:hsZoom 7.5s cubic-bezier(.2,.6,.2,1) both}
+@keyframes hsZoom{from{transform:scale(1.14) translateX(2%)}to{transform:scale(1) translateX(0)}}
+.hs .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,20,20,.94) 0%,rgba(20,20,20,.62) 48%,rgba(20,20,20,.18) 100%),linear-gradient(0deg,rgba(20,20,20,.96) 0%,rgba(20,20,20,.3) 38%,transparent 62%)}
+.hs .ph{position:absolute;top:22px;right:24px;font:500 11px ui-monospace,Menlo,monospace;color:#B5B5B5;letter-spacing:.02em}
+.rv{opacity:0}
+.hs.on .rv{animation:hsRise .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes hsRise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+.hs.on .ttl{animation:hsRise .7s cubic-bezier(.2,.8,.2,1) .28s both,hsGlitch .5s steps(1) .62s}
+@keyframes hsGlitch{0%,100%{text-shadow:none;clip-path:none}14%{text-shadow:-5px 0 #E8112D,5px 0 #008751;clip-path:inset(8% 0 52% 0)}28%{text-shadow:5px 0 #E8112D,-5px 0 #008751;clip-path:inset(46% 0 18% 0)}42%{text-shadow:-3px 0 #E8112D,3px 0 #008751;clip-path:none}58%{text-shadow:2px 0 #E8112D,-2px 0 #008751}72%{text-shadow:none}}
+.hbadge{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 11px;border-radius:4px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;width:max-content}
+.hbadge .dot{width:7px;height:7px;border-radius:4px;background:currentColor}
+.hbadge.live .dot{animation:hsPulse 1.2s ease-in-out infinite}
+@keyframes hsPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+.hcta{height:50px;padding:0 24px;display:inline-flex;align-items:center;border-radius:6px;font-weight:500;font-size:15px;text-decoration:none;transition:transform .2s,background .2s}
+.hcta:hover{transform:translateY(-2px)}
+.hcta.pri{background:#FFFFFF;color:#141414}.hcta.pri:hover{background:#ECECEC;color:#141414}
+.hcta.sec{border:1px solid rgba(255,255,255,.7);color:#FFFFFF}.hcta.sec:hover{border-color:#FFFFFF;background:rgba(255,255,255,.1);color:#FFFFFF}
+.hnav{position:absolute;left:40px;right:40px;bottom:32px;z-index:5;display:flex;align-items:flex-end;gap:28px}
+.htabs{display:flex;flex:1;gap:18px}
+.htab{appearance:none;background:none;border:0;border-top:2px solid rgba(255,255,255,.28);margin:0;padding:14px 0 0;flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;align-items:flex-start;position:relative;cursor:pointer;color:#B5B5B5;font-family:inherit;text-align:left;transition:color .2s}
+.htab:hover,.htab.on{color:#FFFFFF}
+.htab:focus-visible{outline:2px solid #FFFFFF;outline-offset:6px;border-radius:2px}
+.htab .fill{position:absolute;top:-2px;left:0;height:2px;width:0;background:#FFFFFF}
+.htab.on .fill{animation:hsFill 6.5s linear both}
+@keyframes hsFill{from{width:0}to{width:100%}}
+.htab .n{font:700 14px Rajdhani,sans-serif;letter-spacing:.04em}
+.htab .l{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.hcount{font:700 18px Rajdhani,sans-serif;color:#FFFFFF;letter-spacing:.06em;padding-bottom:4px;white-space:nowrap}
+.harr{appearance:none;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.4);color:#FFFFFF;width:48px;height:48px;border-radius:24px;cursor:pointer;font-size:18px;display:inline-flex;align-items:center;justify-content:center;transition:background .2s,transform .2s;font-family:inherit}
+.harr:hover{background:#FFFFFF;color:#141414;transform:scale(1.06)}
+.harr:focus-visible{outline:2px solid #FFFFFF;outline-offset:3px}
+.hseg{appearance:none;background:none;border:0;margin:0;padding:10px 0;flex:1;position:relative;cursor:pointer}
+.hseg::before{content:"";display:block;height:2px;background:rgba(255,255,255,.3)}
+.hseg .fill{position:absolute;top:10px;left:0;height:2px;width:0;background:#FFFFFF}
+.hseg.on .fill{animation:hsFill 6.5s linear both}
+/* ---- Flash + Actualités ---- */
+.tk{background:#141414;color:#FFFFFF;display:flex;align-items:center;height:52px;overflow:hidden;border-top:1px solid #2A2A2A}
+.tk-lab{flex:none;height:100%;display:flex;align-items:center;gap:8px;padding:0 20px;background:#E8112D;color:#FFFFFF;font:700 15px Rajdhani,Geist,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.tk-lab .dot{width:7px;height:7px;border-radius:4px;background:#FFFFFF;animation:hsPulse 1.2s ease-in-out infinite}
+.tk-win{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
+.tk-track{display:flex;width:max-content;animation:tkMove 48s linear infinite}
+.tk-win:hover .tk-track,.tk-win:focus-within .tk-track{animation-play-state:paused}
+@keyframes tkMove{to{transform:translateX(-50%)}}
+.tk-it{display:inline-flex;align-items:center;gap:12px;padding:0 0 0 28px;font:600 16px Rajdhani,Geist,sans-serif;letter-spacing:.02em;white-space:nowrap;color:#FFFFFF;text-decoration:none}
+.tk-it:hover{color:#FFFFFF;text-decoration:underline}
+.tk-it i{font-style:normal;color:#A3A3A3;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.tk-it::after{content:"";width:6px;height:6px;background:#5A5A5A;transform:rotate(45deg);margin-left:16px}
+.nw-kick{font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#4A4A4A}
+.nw-h2{margin:0;font:700 48px/1 Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.nw-tag{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:4px;background:#FFFFFF;color:#141414;font:700 13px Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.06em;width:max-content}
+.nw-more{font:700 15px Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.06em;display:inline-flex;gap:8px;transition:gap .25s}
+/* Actualités : menu + aperçu */
+.nl-list{display:flex;flex-direction:column;border-top:2px solid #141414}
+.nl-row{position:relative;display:grid;grid-template-columns:52px 1fr 28px;gap:16px;align-items:center;padding:18px 18px 18px 14px;border-bottom:1px solid #E4E4E4;text-decoration:none;color:#141414;overflow:hidden;transition:color .3s}
+.nl-row::before{content:"";position:absolute;inset:0;background:#141414;transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.7,0,.2,1)}
+.nl-row>*{position:relative}
+.nl-row:hover{color:#141414}
+.nl-row.on,.nl-row.on:hover{color:#FFFFFF}
+.nl-row.on::before{transform:scaleX(1)}
+.nl-row:focus-visible{outline:3px solid #141414;outline-offset:2px}
+.nl-num{font:700 30px/1 Rajdhani,Geist,sans-serif;color:#8A8A8A;transition:color .3s}
+.nl-row.on .nl-num{color:#FFFFFF}
+.nl-tx{display:flex;flex-direction:column;gap:6px;min-width:0}
+.nl-meta{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#4A4A4A;transition:color .3s}
+.nl-row.on .nl-meta{color:#C8C8C8}
+.nl-tt{font:700 24px/1.08 Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}
+.nl-ar{font-size:20px;opacity:0;transform:translateX(-12px);transition:opacity .3s,transform .3s}
+.nl-row.on .nl-ar{opacity:1;transform:none}
+.nl-prev{position:relative;display:block;border-radius:10px;overflow:hidden;background:#141414;color:#FFFFFF;text-decoration:none}
+.nl-prev:hover{color:#FFFFFF}
+.nl-prev .im{position:absolute;inset:0;opacity:0;transform:scale(1.08);transition:opacity .55s,transform 1.4s cubic-bezier(.2,.8,.2,1)}
+.nl-prev .im.on{opacity:1;transform:scale(1)}
+.nl-prev .sh{position:absolute;inset:0;background:linear-gradient(0deg,rgba(20,20,20,.95) 0%,rgba(20,20,20,.4) 45%,rgba(20,20,20,0) 75%)}
+.nl-prev .ct{position:absolute;left:0;right:0;bottom:0;padding:32px;display:flex;flex-direction:column;gap:14px}
+.nl-prev:hover .nw-more{gap:14px}
+/* Actualités : tuiles */
+.nc{display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:#FFFFFF;border:1px solid #E4E4E4;text-decoration:none;color:#141414}
+.nc:hover{color:#141414}
+.nc:focus-visible{outline:3px solid #141414;outline-offset:3px}
+.nc .pic{position:relative;aspect-ratio:16/10;overflow:hidden;background:#E4E4E4}
+.nc .pic span.im{position:absolute;inset:0;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.nc:hover .pic span.im{transform:scale(1.06)}
+.nc .pic .nw-tag{position:absolute;top:14px;left:14px}
+.nc .bd{display:flex;flex-direction:column;gap:10px;padding:18px 20px 20px;flex:1}
+.nc .dt{font-size:12.5px;font-weight:500;color:#4A4A4A;font-variant-numeric:tabular-nums}
+.nc .tt{font:700 23px/1.08 Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}
+.nc .ld{font-size:14.5px;line-height:1.55;color:#4A4A4A;text-wrap:pretty}
+@media (prefers-reduced-motion:reduce){.nc,.nc *{transition:none!important}}
+/* KPI gamifiés */
+.kpi{background:#0E0E0E;color:#FFFFFF;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 85% 0%,rgba(255,255,255,.14) 0%,transparent 55%);pointer-events:none}
+.kpi>*{position:relative}
+.kpi-kick{font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#B5B5B5}
+.kc{position:relative;display:flex;flex-direction:column;gap:8px;padding:22px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.22);border-radius:4px}
+.kc::before,.kc::after{content:"";position:absolute;width:14px;height:14px;border:2px solid #FFFFFF}
+.kc::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
+.kc::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.kc.wide{grid-column:span 2}
+.kc-n{font:700 64px/1 Rajdhani,Geist,sans-serif;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.kc-l{font-size:14px;font-weight:500;color:#FFFFFF}
+
+/* Compétitions à venir */
+.tc{display:flex;flex-direction:column;border:1px solid #E0E0E0;box-shadow:0 1px 2px rgba(20,20,20,.05);border-radius:10px;overflow:hidden;background:#FFFFFF}
+.tc .pic{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:#141414;color:#FFFFFF;text-decoration:none}
+.tc .pic:hover{color:#FFFFFF}
+.tc .pic .im{position:absolute;inset:0;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.tc:hover .pic .im{transform:scale(1.06)}
+.tc .pic .sh{position:absolute;inset:0;background:linear-gradient(0deg,rgba(20,20,20,.85) 0%,rgba(20,20,20,.1) 55%,rgba(20,20,20,.35) 100%)}
+.tc-st{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:4px;font:700 12.5px Rajdhani,Geist,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.tc-st .dot{width:7px;height:7px;border-radius:4px}
+.tc-off{position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:4px;background:rgba(20,20,20,.7);color:#FFFFFF;font:700 12px Rajdhani,Geist,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.tc-bot{position:absolute;left:14px;right:14px;bottom:14px;display:flex;align-items:flex-end;gap:12px}
+.tc-date{flex:none;min-width:58px;height:62px;box-sizing:border-box;padding:0 12px;border-radius:6px;background:#FFFFFF;color:#141414;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:Rajdhani,Geist,sans-serif;line-height:1;white-space:nowrap}
+.tc-date.rng b{font-size:24px}
+.tc-date b{font-size:30px;font-weight:700}
+.tc-date span{font-size:12px;font-weight:700;letter-spacing:.1em}
+.tc-game{padding-bottom:4px;font:700 15px Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#FFFFFF;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc .bd{display:flex;flex-direction:column;gap:14px;padding:20px;flex:1}
+.tc .tt{font:700 24px/1.05 Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.01em;text-decoration:none;color:#141414;text-wrap:balance}
+.tc .tt:hover{text-decoration:underline;color:#141414}
+.tc-info{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;padding:14px 0;border-top:1px solid #E4E4E4;border-bottom:1px solid #E4E4E4}
+.tc-info div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.tc-info dt{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#6A6A6A}
+.tc-info dd{margin:0;font-size:14px;font-weight:500;color:#141414;font-variant-numeric:tabular-nums}
+.tc-ft{display:flex;align-items:center;gap:12px;margin-top:auto;padding-top:4px}
+.tc-meta{font-size:14.5px;color:#4A4A4A;line-height:1.45}
+.tc-when{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid #E4E4E4}
+.tc-when .dd{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:44px;font-family:Rajdhani,Geist,sans-serif;line-height:1}
+.tc-when .dd i{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6A6A6A}
+.tc-when .dd b{font-size:38px;font-weight:700;color:#141414;font-variant-numeric:tabular-nums}
+.tc-when .arr{font-size:20px;color:#8A8A8A}
+.tc-when .dur{margin-left:auto;display:inline-flex;align-items:center;height:26px;padding:0 10px;border:1px solid #D6D6D6;border-radius:13px;font:700 12.5px Rajdhani,Geist,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#4A4A4A;white-space:nowrap}
+.tc-btn{height:44px;padding:0 18px;display:inline-flex;align-items:center;border-radius:6px;font:700 15px Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.05em;text-decoration:none}
+.tc-btn.pri{background:#141414;color:#FFFFFF}.tc-btn.pri:hover{background:#3A3A3A;color:#FFFFFF}
+.tc-btn.live{background:#B80D23;color:#FFFFFF}.tc-btn.live:hover{background:#930A1C;color:#FFFFFF}
+.tc-btn.sec{border:1px solid #141414;color:#141414}.tc-btn.sec:hover{background:#F0F0F0;color:#141414}
+.tc-more{font:700 14px Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.06em;text-decoration:none;color:#141414}
+@media (prefers-reduced-motion:reduce){.tc .pic .im{transition:none}}
+/* Pourquoi nous rejoindre */
+.wj{display:flex;flex-direction:column;gap:14px;padding:26px;border:1px solid #E4E4E4;border-radius:10px;background:#FFFFFF;transition:border-color .25s}
+.wj:hover{border-color:#141414}
+.wj-ic{width:48px;height:48px;border-radius:8px;background:#141414;display:flex;align-items:center;justify-content:center}
+.wj-ic>span{width:24px;height:24px;background:#FFFFFF}
+.wj-n{font:700 15px Rajdhani,Geist,sans-serif;letter-spacing:.08em;color:#8A8A8A}
+.wj-t{font:700 24px/1.05 Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.wj-d{font-size:15px;line-height:1.55;color:#4A4A4A;text-wrap:pretty}
+.ic-trophy{-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3'/></svg>") center/contain no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3'/></svg>") center/contain no-repeat}
+.ic-rank{-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20V10M10 20V4M16 20v-7M2 20h20'/></svg>") center/contain no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20V10M10 20V4M16 20v-7M2 20h20'/></svg>") center/contain no-repeat}
+.ic-flag{-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 21V4M5 4h12l-2.5 4L17 12H5'/></svg>") center/contain no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 21V4M5 4h12l-2.5 4L17 12H5'/></svg>") center/contain no-repeat}
+.ic-learn{-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M2 9l10-5 10 5-10 5L2 9zM6 11v5c3 2 9 2 12 0v-5'/></svg>") center/contain no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M2 9l10-5 10 5-10 5L2 9zM6 11v5c3 2 9 2 12 0v-5'/></svg>") center/contain no-repeat}
+.ic-users{-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-2a4 4 0 0 0-3-3.9M16 2.1a4 4 0 0 1 0 7.8'/></svg>") center/contain no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-2a4 4 0 0 0-3-3.9M16 2.1a4 4 0 0 1 0 7.8'/></svg>") center/contain no-repeat}
+.ic-shield{-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4'/></svg>") center/contain no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4'/></svg>") center/contain no-repeat}
+/* Communautés */
+.cm{position:relative;display:flex;flex-direction:column;background:#FFFFFF;border:1px solid #E0E0E0;border-radius:10px;overflow:hidden;text-decoration:none;color:#141414}
+.cm:hover{color:#141414}
+.cm-top{position:relative;display:block;height:120px;overflow:hidden;background:#141414}
+.cm-cv{position:absolute;inset:0;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.cm:hover .cm-cv{transform:scale(1.06)}
+.cm-av{position:absolute;left:18px;top:90px;width:56px;height:56px;box-sizing:border-box;border-radius:50%;border:3px solid #FFFFFF;background:#141414;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font:700 16px Rajdhani,Geist,sans-serif;letter-spacing:.04em}
+.cm-bd{display:flex;flex-direction:column;gap:6px;padding:40px 18px 18px;flex:1}
+.cm-t{font:700 22px/1.05 Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.cm-l{font-size:13.5px;color:#4A4A4A}
+.cm-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:12px;border-top:1px solid #E4E4E4}
+.cm-bd .cm-l{margin-bottom:8px}
+.cm-m{font-size:13px;color:#4A4A4A}
+.cm-m b{font:700 20px Rajdhani,Geist,sans-serif;color:#141414;font-variant-numeric:tabular-nums}
+.cm-pf{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.cm-pf span{height:22px;padding:0 7px;border:1px solid #E0E0E0;border-radius:11px;display:inline-flex;align-items:center;font-size:11.5px;font-weight:500;color:#141414}
+/* Associations */
+.as{display:grid;grid-template-columns:64px minmax(0,1fr) 20px;gap:16px;align-items:center;padding:18px;border:1px solid #E4E4E4;border-radius:10px;text-decoration:none;color:#141414;background:#FFFFFF;transition:border-color .25s}
+.as:hover{border-color:#141414;color:#141414}
+.as-lg{width:64px;height:64px;border-radius:10px;background:#F2F2F2;border:1px solid #E4E4E4;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:700 17px Rajdhani,Geist,sans-serif;letter-spacing:.04em;color:#4A4A4A}
+.as-tx{display:flex;flex-direction:column;gap:4px;min-width:0}
+.as-t{font:700 20px/1.1 Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.as-l{font-size:13px;color:#4A4A4A}
+.as-g{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.as-g span{height:22px;padding:0 7px;background:#F2F2F2;border-radius:4px;display:inline-flex;align-items:center;font-size:11.5px;font-weight:500}
+.as-ar{color:#8A8A8A;transition:transform .25s,color .25s}
+.as:hover .as-ar{transform:translateX(4px);color:#141414}
+/* Lignes de logos */
+.lgrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px}
+.lgrow.m{grid-auto-columns:120px;overflow-x:auto;margin:0 -20px;padding:0 20px 4px}
+.lg{height:104px;border-radius:10px;background:#FFFFFF;border:1px solid #E4E4E4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#4A4A4A;transition:border-color .25s}
+a.lg:hover{border-color:#141414;color:#141414}
+.lg b{font:700 22px Rajdhani,Geist,sans-serif;letter-spacing:.06em}
+.lg span{font:500 10px ui-monospace,Menlo,monospace;color:#8A8A8A}
+.lg.pl{font:500 11px ui-monospace,Menlo,monospace;color:#6A6A6A;text-align:center;padding:0 10px}
+.lgrow.m .lg{height:88px}
+/* Partenaires */
+.pt{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:center;padding:24px 0;border-top:1px solid #E0E0E0}
+.pt-l{font:700 15px Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#4A4A4A}
+.pt-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.pt-lg{height:88px;border-radius:8px;background:#FFFFFF;border:1px solid #E4E4E4;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 10px;font:500 11px ui-monospace,Menlo,monospace;color:#6A6A6A}
+/* Jeux : panneaux centrés */
+.gdark{background:#141414;color:#FFFFFF;position:relative;overflow:hidden;isolation:isolate}
+.gsec-bg{position:absolute;inset:-60px;z-index:-2;opacity:0;filter:blur(30px) brightness(.45) saturate(1.15);transition:opacity 1s ease}
+.gsec-bg.on{opacity:1}
+.gsec-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,14,14,.55) 0%,rgba(14,14,14,.2) 45%,rgba(14,14,14,.7) 100%)}
+.gdark .nw-kick{color:#B5B5B5}
+.gdark .nw-h2{color:#FFFFFF}
+.gdark .garr{background:transparent;border-color:rgba(255,255,255,.55);color:#FFFFFF}
+.gdark .garr:hover{background:#FFFFFF;color:#141414}
+.gdark .garr:focus-visible,.gdark .gp .hit:focus-visible{outline-color:#FFFFFF}
+.gdark .gdot::before{background:#4A4A4A}
+.gdark .gdot.on::before{background:#FFFFFF}
+.gdark .gp{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.gwin{position:relative;overflow:hidden}
+.gtrack{display:flex;gap:12px;height:100%;width:max-content;transition:transform .75s cubic-bezier(.7,0,.2,1)}
+.gp{position:relative;flex:none;width:150px;height:100%;border-radius:10px;overflow:hidden;color:#FFFFFF;transition:width .75s cubic-bezier(.7,0,.2,1)}
+.gp.on{width:760px}
+.gwin{perspective:1800px}
+.gtrack{transform-style:preserve-3d}
+.gp{transition:width .75s cubic-bezier(.7,0,.2,1),transform .75s cubic-bezier(.7,0,.2,1),box-shadow .75s}
+.gp.l{transform:rotateY(24deg) scale(.9)}
+.gp.r{transform:rotateY(-24deg) scale(.9)}
+.gp.on{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));box-shadow:0 34px 70px rgba(0,0,0,.6)}
+.gp.on.tilt{transition:width .75s cubic-bezier(.7,0,.2,1),transform .12s linear,box-shadow .75s}
+.gp .glare{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.22),transparent 45%)}
+.gp.on.tilt .glare{opacity:1}
+.gtrack.no,.gtrack.no .gp,.gtrack.no .gp *{transition:none!important}
+.gp .bgx{position:absolute;inset:0;filter:brightness(.55);transition:filter .75s}
+.gp.on .bgx{filter:none}
+.gp .wm{display:none;position:absolute;right:-10px;bottom:-40px;font:700 260px/1 Rajdhani,Geist,sans-serif;color:rgba(255,255,255,.07);letter-spacing:-.02em;white-space:nowrap;opacity:0;transform:translateX(40px);transition:opacity .6s .2s,transform .9s cubic-bezier(.2,.8,.2,1) .2s}
+.gp.on .wm{opacity:1;transform:none}
+.gp .code{position:absolute;top:20px;left:20px;font:700 24px/1 Rajdhani,Geist,sans-serif;letter-spacing:.04em}
+.gp .vt{position:absolute;left:20px;bottom:24px;writing-mode:vertical-rl;transform:rotate(180deg);font:700 22px/1 Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;transition:opacity .25s}
+.gp.on .vt{opacity:0}
+.gp .ph{position:absolute;top:22px;right:22px;font:500 11px ui-monospace,Menlo,monospace;color:#B5B5B5;opacity:0;transition:opacity .3s}
+.gp.on .ph{opacity:1;transition-delay:.4s}
+.gp .ct{position:absolute;left:0;bottom:0;width:640px;box-sizing:border-box;padding:36px;display:flex;flex-direction:column;gap:16px;opacity:0;transform:translateY(24px);transition:opacity .2s,transform .2s}
+.gp.on .ct{opacity:1;transform:none;transition:opacity .45s .35s,transform .6s cubic-bezier(.2,.8,.2,1) .35s}
+.gp .hit{position:absolute;inset:0;appearance:none;background:none;border:0;padding:0;margin:0;cursor:pointer;border-radius:10px}
+.gp .hit:focus-visible{outline:3px solid #141414;outline-offset:-3px}
+.gp.on .hit{display:none}
+.gp .golink{display:none;position:absolute;inset:0;border-radius:10px}
+.gp.on .golink{display:block}
+.gp .golink:focus-visible{outline:3px solid #FFFFFF;outline-offset:-3px}
+.gstat{display:flex;gap:28px}
+.gstat span{display:flex;flex-direction:column;gap:2px;font-size:13px;color:#C8C8C8}
+.gstat b{font:700 30px/1 Rajdhani,Geist,sans-serif;color:#FFFFFF;font-variant-numeric:tabular-nums}
+.gbtn{height:46px;padding:0 20px;display:inline-flex;align-items:center;border-radius:6px;font:700 15px Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.05em;text-decoration:none}
+.gbtn.pri{background:#FFFFFF;color:#141414}.gbtn.pri:hover{background:#E4E4E4;color:#141414}
+.gbtn.sec{border:1px solid rgba(255,255,255,.7);color:#FFFFFF}.gbtn.sec:hover{background:rgba(255,255,255,.12);color:#FFFFFF}
+.garr{appearance:none;background:#FFFFFF;border:1px solid #141414;color:#141414;width:46px;height:46px;border-radius:23px;cursor:pointer;font-size:18px;display:inline-flex;align-items:center;justify-content:center;font-family:inherit;transition:background .2s,color .2s}
+.garr:hover{background:#141414;color:#FFFFFF}
+.garr:focus-visible{outline:2px solid #141414;outline-offset:3px}
+.gdots{display:flex;gap:6px}
+.gdot{appearance:none;border:0;margin:0;padding:10px 0;width:28px;background:none;cursor:pointer;position:relative}
+.gdot::before{content:"";display:block;height:3px;border-radius:2px;background:#D6D6D6;transition:background .3s}
+.gdot.on::before{background:#141414}
+.gwin.m .gp{width:52px}.gwin.m .gp.on{width:231px}.gwin.m .gtrack{gap:8px}
+.gwin.m .gp .code{top:14px;left:0;right:0;text-align:center;font-size:15px}
+.gwin.m .gp .vt{left:50%;bottom:16px;font-size:16px;margin-left:-8px}
+.gwin.m .gp .ct{width:231px;padding:18px;gap:10px}
+.gwin.m .gp .wm{font-size:150px;bottom:-24px}
+.gwin.m .gp.on .code{left:18px;right:auto;text-align:left}
+@media (prefers-reduced-motion:reduce){.nl-row,.nl-row *,.nl-row::before,.nl-prev .im,.gtrack,.gp,.gp *{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.hs.on,.hs.on *,.htab.on .fill,.hseg.on .fill,.hbadge .dot{animation:none!important}.rv{opacity:1}.htab.on .fill,.hseg.on .fill{width:100%}}
+</style></helmet>
+<section class="dv-turn" id="t1">
+<div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Écran de référence 1 / 4 — Accueil</span></div>
+<p class="dv-note">Hero plein écran : carrousel de 5 slides (fédération, direct, inscriptions, sélection, institution) avec transition en balayage diagonal, zoom lent sur l'image, titre à effet glitch léger, onglets de navigation avec barre de progression et compteur. Défilement automatique toutes les 6,5 s, cliquable. Interface monochrome ; vert et rouge uniquement comme accents de statut. Photos du carrousel : Unsplash (licence libre). Logos de jeux, photos et logos partenaires sont des emplacements provisoires remplaçables sans toucher la mise en page.</p>
+<div class="dv-opts">
+
+<div class="dv-opt" id="1a"><div class="dv-olabel"><a class="dv-oid" href="#1a">1a</a>Desktop · 1920 px (contenu max 1440 px)</div>
+<div class="dv-card pg" style="width:1920px">
+<dc-import name="SiteHeader" live="{{ live }}" hint-size="1920px,72px"></dc-import>
+
+<div class="hero" style="height:860px" aria-roledescription="carrousel" aria-label="Temps forts de la fédération">
+<sc-for list="{{ slides }}" as="s" hint-placeholder-count="5">
+<div class="{{ s.cls }}" aria-hidden="{{ s.hidden }}">
+<div class="img" style="background:{{ s.bg }}"></div>
+<div class="shade"></div>
+<div class="hin" style="position:absolute;left:40px;right:40px;top:0;bottom:170px;display:flex;flex-direction:column;justify-content:flex-end;gap:18px;max-width:900px">
+<sc-if value="{{ s.hasTag }}" hint-placeholder-val="{{ false }}"><span class="{{ s.tagCls }}" style="animation-delay:.08s;background:{{ s.tag.bg }};color:{{ s.tag.fg }}"><span class="dot"></span>{{ s.tag.label }}</span></sc-if>
+<span class="rv" style="animation-delay:.16s;font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#D6D6D6">{{ s.kicker }}</span>
+<h1 class="rv ttl" style="margin:0;font-size:84px;line-height:.95;font-weight:700;letter-spacing:0;text-transform:uppercase;text-wrap:balance">{{ s.title }}</h1>
+<p class="rv" style="animation-delay:.42s;margin:0;font-size:20px;line-height:1.5;color:#D6D6D6;max-width:680px;text-wrap:pretty">{{ s.text }}</p>
+<div class="rv" style="animation-delay:.56s;display:flex;gap:12px;margin-top:10px"><a href="#" class="hcta pri">{{ s.cta1 }}</a><a href="#" class="hcta sec">{{ s.cta2 }}</a></div>
+</div>
+</div>
+</sc-for>
+<div class="hnav">
+<div class="htabs">
+<sc-for list="{{ slides }}" as="s" hint-placeholder-count="5">
+<button type="button" class="{{ s.tabCls }}" onClick="{{ s.go }}"><span class="fill"></span><span class="n">{{ s.num }}</span><span class="l">{{ s.short }}</span></button>
+</sc-for>
+</div>
+<span class="hcount">{{ cur }} / {{ total }}</span>
+<div style="display:flex;gap:8px"><button type="button" class="harr" aria-label="Slide précédente" onClick="{{ prev }}">←</button><button type="button" class="harr" aria-label="Slide suivante" onClick="{{ next }}">→</button></div>
+</div>
+</div>
+
+
+<div style="padding:72px 40px 72px;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px">
+<div style="display:flex;flex-direction:column;gap:6px"><span class="nw-kick">Le fil de la fédération</span><h2 class="nw-h2">Actualités</h2></div>
+<a href="#" style="font:700 15px Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.06em;text-decoration:none">Toutes les actualités →</a>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">
+<sc-for list="{{ nwItems }}" as="n" hint-placeholder-count="6">
+<a href="#" class="nc">
+<span class="pic"><span class="im" style="background:{{ n.bg }}"></span><span class="nw-tag">{{ n.cat }}</span></span>
+<span class="bd">
+<span class="tt">{{ n.title }}</span>
+</span>
+</a>
+</sc-for>
+</div>
+</div>
+
+<div class="kpi" ref="{{ kRef }}" style="padding:56px 40px 60px">
+<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:28px">
+<div style="display:flex;flex-direction:column;gap:6px"><span class="kpi-kick">La fédération en chiffres</span><h2 class="nw-h2" style="color:#FFFFFF">Les chiffres clés</h2></div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px">
+<sc-for list="{{ kpis }}" as="k" hint-placeholder-count="5">
+<div class="kc">
+<span class="kc-n">{{ k.val }}</span>
+<span class="kc-l">{{ k.l }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="padding:72px 40px;background:#EFEFEF;margin-top:0;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px">
+<div style="display:flex;flex-direction:column;gap:6px"><span class="nw-kick">Calendrier officiel</span><h2 class="nw-h2">Compétitions à venir</h2></div>
+<a href="#" style="font:700 15px Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.06em;text-decoration:none">Tous les tournois →</a>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">
+<sc-for list="{{ tournaments }}" as="t" hint-placeholder-count="6">
+<div class="tc">
+<a href="#" class="pic" aria-label="{{ t.name }}">
+<span class="im" style="background:{{ t.bg }}"></span><span class="sh"></span>
+<span class="tc-st" style="background:{{ t.st.bg }};color:{{ t.st.fg }}"><span class="dot" style="background:{{ t.st.fg }}"></span>{{ t.st.label }}</span>
+</a>
+<div class="bd">
+<a href="#" class="tt">{{ t.name }}</a>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div class="gdark" style="padding:72px 40px;display:flex;flex-direction:column;gap:28px" onMouseEnter="{{ gHold }}" onMouseLeave="{{ gFree }}">
+<sc-for list="{{ gBgs }}" as="b" hint-placeholder-count="6"><span class="{{ b.cls }}" style="background:{{ b.bg }}" aria-hidden="true"></span></sc-for><span class="gsec-shade" aria-hidden="true"></span>
+<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px">
+<div style="display:flex;flex-direction:column;gap:6px"><span class="nw-kick">Jeux officiels FBSE</span><h2 class="nw-h2">Les jeux officiels</h2></div>
+<div style="display:flex;align-items:center;gap:20px"><div class="gdots"><sc-for list="{{ gDots }}" as="d" hint-placeholder-count="6"><button type="button" class="{{ d.cls }}" aria-label="{{ d.label }}" onClick="{{ d.go }}"></button></sc-for></div><button type="button" class="garr" aria-label="Jeu précédent" onClick="{{ gPrev }}">←</button><button type="button" class="garr" aria-label="Jeu suivant" onClick="{{ gNext }}">→</button></div>
+</div>
+<div class="gwin" style="height:540px">
+<div class="{{ gTrackCls }}" style="transform:{{ gTx }}">
+<sc-for list="{{ gItems }}" as="g" hint-placeholder-count="8">
+<div class="{{ g.cls }}" aria-hidden="{{ g.hidden }}" onMouseMove="{{ g.tilt }}" onMouseLeave="{{ g.untilt }}">
+<span class="bgx" style="background:{{ g.bg }}"></span><span class="glare" aria-hidden="true"></span>
+<span class="wm" aria-hidden="true">{{ g.code }}</span>
+<span class="code">{{ g.code }}</span>
+<span class="vt">{{ g.name }}</span>
+<div class="ct">
+<span style="font:700 88px/.9 Rajdhani,Geist,sans-serif;text-transform:uppercase;text-wrap:balance">{{ g.name }}</span>
+</div>
+<button type="button" class="hit" aria-label="{{ g.label }}" onClick="{{ g.go }}"></button><a href="Jeux.dc.html" class="golink" aria-label="Voir la page {{ g.name }}"></a>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+
+<div style="padding:88px 40px;display:grid;grid-template-columns:380px minmax(0,1fr);gap:64px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:20px">
+<span class="nw-kick">Rejoindre la FBSE</span>
+<h2 class="nw-h2" style="font-size:56px;line-height:.95">Pourquoi nous rejoindre</h2>
+<p style="margin:0;font-size:17px;line-height:1.6;color:#4A4A4A">Joueur, team, association ou lieu : rejoindre la FBSE vous ouvre les compétitions officielles, le classement national et la route vers la sélection.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><a href="#" class="tc-btn pri" style="height:50px;padding:0 22px">Nous rejoindre</a><a href="#" class="tc-btn sec" style="height:50px;padding:0 22px">En savoir plus</a></div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+<sc-for list="{{ why }}" as="w" hint-placeholder-count="6">
+<div class="wj">
+<span style="display:flex;align-items:center;justify-content:space-between"><span class="wj-ic"><span class="{{ w.ic }}"></span></span><span class="wj-n">{{ w.n }}</span></span>
+<span class="wj-t">{{ w.t }}</span>
+<span class="wj-d">{{ w.d }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="background:#EFEFEF;padding:80px 40px;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px">
+<div style="display:flex;flex-direction:column;gap:8px;max-width:640px"><span class="nw-kick">Près de chez vous</span><h2 class="nw-h2">Trouver une communauté</h2><p style="margin:4px 0 0;font-size:16px;line-height:1.55;color:#4A4A4A">Rejoignez un groupe local pour vous entraîner, suivre les tournois et trouver une team.</p></div>
+<a href="#" style="font:700 15px Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.06em;text-decoration:none;white-space:nowrap">Annuaire des communautés →</a>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px">
+<sc-for list="{{ communities }}" as="c" hint-placeholder-count="4">
+<a href="#" class="cm">
+<span class="cm-top"><span class="cm-cv" style="background:{{ c.bg }}"></span></span>
+<span class="cm-av">{{ c.ini }}</span>
+<span class="cm-bd">
+<span class="cm-t">{{ c.name }}</span>
+<span class="cm-l">{{ c.game }} · {{ c.city }}</span>
+<span class="cm-ft"><span class="cm-m"><b>{{ c.members }}</b> membres</span><span class="cm-pf"><sc-for list="{{ c.pf }}" as="p" hint-placeholder-count="2"><span>{{ p }}</span></sc-for></span></span>
+</span>
+</a>
+</sc-for>
+</div>
+</div>
+
+<div style="padding:80px 40px;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px">
+<div style="display:flex;flex-direction:column;gap:8px;max-width:640px"><span class="nw-kick">Réseau fédéral</span><h2 class="nw-h2">Associations affiliées</h2><p style="margin:4px 0 0;font-size:16px;line-height:1.55;color:#4A4A4A">Clubs, associations étudiantes et structures locales qui font vivre l'esport au Bénin avec la fédération.</p></div>
+<div style="display:flex;gap:10px;flex:none"><a href="#" class="tc-btn sec" style="height:48px">Voir toutes</a><a href="#" class="tc-btn pri" style="height:48px">Affilier mon association</a></div>
+</div>
+<div class="lgrow"><sc-for list="{{ assos }}" as="a" hint-placeholder-count="6"><a href="#" class="lg" aria-label="{{ a.name }}"><b>{{ a.ini }}</b><span>logo</span></a></sc-for></div>
+</div>
+
+<div style="padding:80px 40px;background:#F7F7F7;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px">
+<div style="display:flex;flex-direction:column;gap:8px"><span class="nw-kick">Ils nous soutiennent</span><h2 class="nw-h2">Nos partenaires</h2></div>
+<a href="#" class="tc-btn sec" style="height:48px">Devenir partenaire</a>
+</div>
+<div class="lgrow"><sc-for list="{{ plogos }}" as="p" hint-placeholder-count="6"><span class="lg pl">{{ p }}</span></sc-for></div>
+</div>
+<dc-import name="SiteFooter" hint-size="1920px,380px"></dc-import>
+</div></div>
+
+<div class="dv-opt" id="1b"><div class="dv-olabel"><a class="dv-oid" href="#1b">1b</a>Mobile · 375 px</div>
+<div class="dv-card" style="width:375px">
+<dc-import name="SiteHeader" mobile="{{ true }}" live="{{ live }}" liveName="Open National Tekken 8" hint-size="375px,100px"></dc-import>
+
+<div class="hero" style="height:640px" aria-roledescription="carrousel" aria-label="Temps forts de la fédération">
+<sc-for list="{{ slides }}" as="s" hint-placeholder-count="5">
+<div class="{{ s.cls }}" aria-hidden="{{ s.hidden }}">
+<div class="img" style="background:{{ s.bg }}"></div>
+<div class="shade" style="background:linear-gradient(0deg,rgba(20,20,20,.97) 0%,rgba(20,20,20,.55) 50%,rgba(20,20,20,.15) 100%)"></div>
+<div style="position:absolute;left:20px;right:20px;top:0;bottom:84px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px">
+<sc-if value="{{ s.hasTag }}" hint-placeholder-val="{{ false }}"><span class="{{ s.tagCls }}" style="animation-delay:.08s;height:26px;font-size:11.5px;background:{{ s.tag.bg }};color:{{ s.tag.fg }}"><span class="dot"></span>{{ s.tag.label }}</span></sc-if>
+<span class="rv" style="animation-delay:.16s;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#D6D6D6">{{ s.kicker }}</span>
+<h1 class="rv ttl" style="margin:0;font-size:38px;line-height:.98;font-weight:700;letter-spacing:0;text-transform:uppercase;text-wrap:balance">{{ s.title }}</h1>
+<p class="rv" style="animation-delay:.42s;margin:0;font-size:15px;line-height:1.5;color:#D6D6D6;text-wrap:pretty">{{ s.textShort }}</p>
+<div class="rv" style="animation-delay:.56s;display:flex;flex-direction:column;gap:10px;margin-top:6px"><a href="#" class="hcta pri" style="height:48px;justify-content:center">{{ s.cta1 }}</a><a href="#" class="hcta sec" style="height:48px;justify-content:center">{{ s.cta2 }}</a></div>
+</div>
+</div>
+</sc-for>
+<div class="hnav" style="left:20px;right:20px;bottom:24px;gap:16px;align-items:center">
+<div style="display:flex;flex:1;gap:6px">
+<sc-for list="{{ slides }}" as="s" hint-placeholder-count="5">
+<button type="button" class="{{ s.segCls }}" aria-label="{{ s.aria }}" onClick="{{ s.go }}"><span class="fill"></span></button>
+</sc-for>
+</div>
+<span class="hcount" style="padding-bottom:0">{{ cur }} / {{ total }}</span>
+</div>
+</div>
+
+<div style="padding:36px 20px 40px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;gap:4px"><span class="nw-kick" style="font-size:12px">Le fil de la fédération</span><h2 class="nw-h2" style="font-size:34px">Actualités</h2></div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<sc-for list="{{ nwItems }}" as="n" hint-placeholder-count="6">
+<a href="#" class="nc">
+<span class="pic"><span class="im" style="background:{{ n.bg }}"></span><span class="nw-tag" style="top:12px;left:12px;height:24px;font-size:12px">{{ n.cat }}</span></span>
+<span class="bd" style="padding:14px 16px 16px;gap:8px">
+<span class="tt" style="font-size:20px">{{ n.title }}</span>
+</span>
+</a>
+</sc-for>
+</div>
+<a href="#" style="min-height:44px;display:flex;align-items:center;font:700 15px Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.06em;text-decoration:none">Toutes les actualités →</a>
+</div>
+<div class="kpi" ref="{{ kRef }}" style="padding:36px 20px 40px">
+<div style="display:flex;flex-direction:column;gap:4px;margin-bottom:18px"><span class="kpi-kick" style="font-size:12px">La fédération en chiffres</span><h2 class="nw-h2" style="color:#FFFFFF;font-size:32px">Les chiffres clés</h2></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<sc-for list="{{ kpis }}" as="k" hint-placeholder-count="5">
+<div class="{{ k.mCls }}" style="padding:16px">
+<span class="kc-n" style="font-size:38px">{{ k.val }}</span>
+<span class="kc-l" style="font-size:13px">{{ k.l }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="padding:36px 0;background:#EFEFEF;display:flex;flex-direction:column;gap:16px">
+<div style="padding:0 20px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px"><div style="display:flex;flex-direction:column;gap:4px"><span class="nw-kick" style="font-size:12px">Calendrier officiel</span><h2 class="nw-h2" style="font-size:30px">Compétitions à venir</h2></div><a href="#" style="font:700 14px Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.06em;text-decoration:none;min-height:44px;display:flex;align-items:center;white-space:nowrap">Tout →</a></div>
+<div style="display:flex;gap:12px;overflow-x:auto;padding:0 20px 4px;scroll-snap-type:x mandatory;scroll-padding:0 20px">
+<sc-for list="{{ tournaments }}" as="t" hint-placeholder-count="3">
+<div class="tc" style="flex:0 0 296px;scroll-snap-align:start">
+<a href="#" class="pic" aria-label="{{ t.name }}">
+<span class="im" style="background:{{ t.bg }}"></span><span class="sh"></span>
+<span class="tc-st" style="background:{{ t.st.bg }};color:{{ t.st.fg }}"><span class="dot" style="background:{{ t.st.fg }}"></span>{{ t.st.label }}</span>
+</a>
+<div class="bd" style="padding:16px">
+<a href="#" class="tt" style="font-size:21px">{{ t.name }}</a>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+<div class="gdark" style="padding:36px 20px;display:flex;flex-direction:column;gap:16px">
+<sc-for list="{{ gBgs }}" as="b" hint-placeholder-count="6"><span class="{{ b.cls }}" style="background:{{ b.bg }}" aria-hidden="true"></span></sc-for><span class="gsec-shade" aria-hidden="true"></span>
+<div style="display:flex;flex-direction:column;gap:4px"><span class="nw-kick" style="font-size:12px">Jeux officiels FBSE</span><h2 class="nw-h2" style="font-size:30px">Les jeux officiels</h2></div>
+<div class="gwin m" style="height:380px">
+<div class="{{ gTrackCls }}" style="transform:{{ gTxM }}">
+<sc-for list="{{ gItems }}" as="g" hint-placeholder-count="8">
+<div class="{{ g.cls }}" aria-hidden="{{ g.hidden }}" onMouseMove="{{ g.tilt }}" onMouseLeave="{{ g.untilt }}">
+<span class="bgx" style="background:{{ g.bg }}"></span><span class="glare" aria-hidden="true"></span>
+<span class="wm" aria-hidden="true">{{ g.code }}</span>
+<span class="code">{{ g.code }}</span>
+<span class="vt">{{ g.name }}</span>
+<div class="ct">
+<span style="font:700 42px/.92 Rajdhani,Geist,sans-serif;text-transform:uppercase;text-wrap:balance">{{ g.name }}</span>
+</div>
+<button type="button" class="hit" aria-label="{{ g.label }}" onClick="{{ g.go }}"></button><a href="Jeux.dc.html" class="golink" aria-label="Voir la page {{ g.name }}"></a>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="display:flex;align-items:center;justify-content:space-between"><div class="gdots"><sc-for list="{{ gDots }}" as="d" hint-placeholder-count="6"><button type="button" class="{{ d.cls }}" aria-label="{{ d.label }}" onClick="{{ d.go }}" style="width:24px;padding:20px 0"></button></sc-for></div><div style="display:flex;gap:8px"><button type="button" class="garr" aria-label="Jeu précédent" onClick="{{ gPrev }}">←</button><button type="button" class="garr" aria-label="Jeu suivant" onClick="{{ gNext }}">→</button></div></div>
+</div>
+<div style="padding:44px 20px;display:flex;flex-direction:column;gap:16px">
+<span class="nw-kick" style="font-size:12px">Rejoindre la FBSE</span>
+<h2 class="nw-h2" style="font-size:34px">Pourquoi nous rejoindre</h2>
+<p style="margin:0;font-size:15px;line-height:1.55;color:#4A4A4A">Rejoindre la FBSE vous ouvre les compétitions officielles, le classement national et la route vers la sélection.</p>
+<div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+<sc-for list="{{ why }}" as="w" hint-placeholder-count="6">
+<div class="wj" style="padding:16px;flex-direction:row;align-items:flex-start;gap:14px">
+<span class="wj-ic" style="flex:none;width:42px;height:42px"><span class="{{ w.ic }}"></span></span>
+<span style="display:flex;flex-direction:column;gap:4px"><span class="wj-t" style="font-size:19px">{{ w.t }}</span><span class="wj-d" style="font-size:14px">{{ w.d }}</span></span>
+</div>
+</sc-for>
+</div>
+<a href="#" class="tc-btn pri" style="height:50px;justify-content:center;margin-top:6px">Nous rejoindre</a>
+</div>
+<div style="background:#EFEFEF;padding:40px 0;display:flex;flex-direction:column;gap:16px">
+<div style="padding:0 20px;display:flex;flex-direction:column;gap:6px"><span class="nw-kick" style="font-size:12px">Près de chez vous</span><h2 class="nw-h2" style="font-size:32px">Trouver une communauté</h2><p style="margin:2px 0 0;font-size:15px;line-height:1.5;color:#4A4A4A">Rejoignez un groupe local pour jouer, progresser et suivre les tournois.</p></div>
+<div style="display:flex;gap:12px;overflow-x:auto;padding:0 20px 4px;scroll-snap-type:x mandatory;scroll-padding:0 20px">
+<sc-for list="{{ communities }}" as="c" hint-placeholder-count="2">
+<a href="#" class="cm" style="flex:0 0 260px;scroll-snap-align:start">
+<span class="cm-top"><span class="cm-cv" style="background:{{ c.bg }}"></span></span>
+<span class="cm-av">{{ c.ini }}</span>
+<span class="cm-bd">
+<span class="cm-t">{{ c.name }}</span>
+<span class="cm-l">{{ c.game }} · {{ c.city }}</span>
+<span class="cm-ft"><span class="cm-m"><b>{{ c.members }}</b> membres</span><span class="cm-pf"><sc-for list="{{ c.pf }}" as="p" hint-placeholder-count="2"><span>{{ p }}</span></sc-for></span></span>
+</span>
+</a>
+</sc-for>
+</div>
+<a href="#" style="margin:0 20px;min-height:44px;display:flex;align-items:center;font:700 15px Rajdhani,Geist,sans-serif;text-transform:uppercase;letter-spacing:.06em;text-decoration:none">Annuaire des communautés →</a>
+</div>
+<div style="padding:40px 20px;display:flex;flex-direction:column;gap:14px">
+<span class="nw-kick" style="font-size:12px">Réseau fédéral</span>
+<h2 class="nw-h2" style="font-size:32px">Associations affiliées</h2>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#4A4A4A">Clubs, associations étudiantes et structures locales affiliés à la fédération.</p>
+<div class="lgrow m"><sc-for list="{{ assos }}" as="a" hint-placeholder-count="6"><a href="#" class="lg" aria-label="{{ a.name }}"><b>{{ a.ini }}</b><span>logo</span></a></sc-for></div>
+<a href="#" class="tc-btn pri" style="height:50px;justify-content:center;margin-top:4px">Affilier mon association</a>
+</div>
+<div style="padding:40px 20px;background:#F7F7F7;display:flex;flex-direction:column;gap:16px">
+<span class="nw-kick" style="font-size:12px">Ils nous soutiennent</span>
+<h2 class="nw-h2" style="font-size:32px">Nos partenaires</h2>
+<div class="lgrow m"><sc-for list="{{ plogos }}" as="p" hint-placeholder-count="6"><span class="lg pl">{{ p }}</span></sc-for></div>
+<a href="#" class="tc-btn sec" style="height:50px;justify-content:center;margin-top:4px">Devenir partenaire</a>
+</div>
+<dc-import name="SiteFooter" mobile="{{ true }}" hint-size="375px,640px"></dc-import>
+</div></div>
+
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"live":{"editor":"boolean","default":true,"tsType":"boolean","section":"Accueil"},"autoplay":{"editor":"boolean","default":true,"tsType":"boolean","section":"Accueil"}}'>
+class Component extends DCLogic {
+  componentDidMount() { this.arm(); this.gt = setInterval(() => { if (!this.gHeld) this.gStep(1); }, 3800); this.kFall = setTimeout(() => this.kStart(), 4000); }
+  kStart() {
+    if (this.kGo) return; this.kGo = true;
+    if (this.kObs) this.kObs.disconnect();
+    const t0 = performance.now();
+    const step = (t) => { const p = Math.min(1, (t - t0) / 1800); this.setState({ kp: p }); if (p < 1) this.kraf = requestAnimationFrame(step); };
+    this.kraf = requestAnimationFrame(step);
+  }
+  componentWillUnmount() { clearInterval(this.t); clearInterval(this.gt); clearTimeout(this.gfix); cancelAnimationFrame(this.kraf); clearTimeout(this.kFall); if (this.kObs) this.kObs.disconnect(); }
+  gGo(abs) {
+    const N = 6, MID = N * 2;
+    this.setState({ gp: abs, gNo: false });
+    clearTimeout(this.gfix);
+    this.gfix = setTimeout(() => {
+      const g = this.state.gp;
+      if (g < MID || g >= MID + N) {
+        this.setState({ gp: MID + (((g % N) + N) % N), gNo: true });
+        requestAnimationFrame(() => requestAnimationFrame(() => this.setState({ gNo: false })));
+      }
+    }, 800);
+  }
+  gStep(d) { const g = this.state && typeof this.state.gp === 'number' ? this.state.gp : 12; this.gGo(g + d); }
+  arm() {
+    clearInterval(this.t);
+    if (this.props.autoplay === false) return;
+    this.t = setInterval(() => this.go(((this.state && this.state.i) || 0) + 1), 6500);
+  }
+  go(n) {
+    const total = 5;
+    const i = (this.state && this.state.i) || 0;
+    const next = ((n % total) + total) % total;
+    if (next === i) return;
+    this.setState({ i: next, prev: i });
+  }
+  jump(n) { this.go(n); this.arm(); }
+  renderVals() {
+    const i = (this.state && this.state.i) || 0;
+    const prev = this.state && typeof this.state.prev === 'number' ? this.state.prev : -1;
+    const TAG = {
+      live: { label: 'En direct', bg: '#E8112D', fg: '#FFFFFF', live: true },
+      open: { label: 'Inscriptions ouvertes', bg: '#00653D', fg: '#FFFFFF', live: false },
+      sel: { label: 'Sélection nationale', bg: 'rgba(255,255,255,.16)', fg: '#FFFFFF', live: false },
+      inst: { label: 'Institution', bg: 'rgba(255,255,255,.16)', fg: '#FFFFFF', live: false },
+    };
+    const TEX = '';
+    const S = [
+      { tag: null, kicker: 'Fédération sportive nationale · République du Bénin', title: 'Fédération Béninoise des Sports Électroniques', text: "L'instance officielle de l'esport au Bénin : compétitions, classements et archives de chaque joueur, sur les 12 départements.", textShort: "L'instance officielle de l'esport au Bénin, sur les 12 départements.", cta1: 'Voir les compétitions', cta2: 'Explorer la base', short: 'La fédération', ph: 'arène · finale nationale', bg: TEX + 'radial-gradient(ellipse at 72% 38%,#4A4A4A 0%,#262626 38%,#141414 72%)' },
+      { tag: TAG.live, kicker: 'Tekken 8 · Étape 3 du circuit national', title: 'Open National Tekken 8', text: 'Palais des Sports, Cotonou · 112 joueurs · Finale à 19 h. Suivez les matchs en direct et le bracket en temps réel.', textShort: 'Palais des Sports, Cotonou · 112 joueurs · Finale à 19 h.', cta1: 'Suivre le direct', cta2: 'Voir le bracket', short: 'En direct', ph: 'scène · Palais des Sports', bg: TEX + 'linear-gradient(115deg,#3A3A3A 0%,#1A1A1A 48%,#2E2E2E 100%)' },
+      { tag: TAG.open, kicker: 'EA FC 27 · Samedi 24 octobre', title: 'Coupe du Bénin EA FC 27', text: "96 / 128 places prises. Stade de l'Amitié, Cotonou. Inscription gratuite et ouverte à tous.", textShort: "96 / 128 places · Stade de l'Amitié, Cotonou. Inscription gratuite.", cta1: "S'inscrire", cta2: 'Lire le règlement', short: 'Inscriptions', ph: 'joueurs · EA FC', bg: TEX + 'radial-gradient(ellipse at 30% 80%,#3F3F3F 0%,#1C1C1C 45%,#141414 80%)' },
+      { tag: TAG.sel, kicker: "Championnats d'Afrique 2027", title: 'Quatre joueurs porteront les couleurs du Bénin', text: 'La sélection Tekken est dévoilée, retenue à partir du classement national selon la méthode publiée en juin.', textShort: 'La sélection Tekken est dévoilée, retenue à partir du classement national.', cta1: 'Découvrir la sélection', cta2: 'Classement national', short: 'Sélection', ph: 'équipe nationale', bg: TEX + 'linear-gradient(160deg,#2C2C2C 0%,#171717 55%,#333333 100%)' },
+      { tag: TAG.inst, kicker: 'Assemblée générale · 28 septembre', title: 'Le règlement sportif 2027 est adopté', text: 'Il entre en vigueur au 1er janvier et harmonise les formats de compétition sur les six titres officiels.', textShort: 'En vigueur au 1er janvier, il harmonise les formats sur les six titres.', cta1: "Lire l'actualité", cta2: 'Toutes les actualités', short: 'Institution', ph: 'assemblée générale', bg: TEX + 'radial-gradient(ellipse at 60% 20%,#444444 0%,#222222 40%,#141414 78%)' },
+    ];
+    const slides = S.map((s, k) => ({
+      ...s,
+      bg: `#141414 url(img/hero-${k + 1}.jpg) center/cover no-repeat`,
+      hasTag: !!s.tag,
+      tagCls: 'rv hbadge' + (s.tag && s.tag.live ? ' live' : ''),
+      cls: k === i ? 'hs on' : k === prev ? 'hs was' : 'hs',
+      hidden: k !== i,
+      tabCls: k === i ? 'htab on' : 'htab',
+      segCls: k === i ? 'hseg on' : 'hseg',
+      num: String(k + 1).padStart(2, '0'),
+      aria: `Slide ${k + 1} : ${s.short}`,
+      go: () => this.jump(k),
+    }));
+    const ST = {
+      soon: { label: 'À venir', bg: '#F0F0F0', fg: '#4A4A4A', dot: '#8A8A8A', td: 'none' },
+      open: { label: 'Inscriptions ouvertes', bg: '#E7F3EE', fg: '#00653D', dot: '#008751', td: 'none' },
+      live: { label: 'En direct', bg: '#FDECEE', fg: '#B80D23', dot: '#E8112D', td: 'none' },
+      done: { label: 'Terminé', bg: '#4A4A4A', fg: '#FFFFFF', dot: '#FFFFFF', td: 'none' },
+    };
+    const TST = {
+      live: { label: 'En cours', bg: '#FFFFFF', fg: '#00653D' },
+      open: { label: 'À venir', bg: '#FFFFFF', fg: '#4A4A4A' },
+      soon: { label: 'À venir', bg: '#FFFFFF', fg: '#4A4A4A' },
+    };
+    const T = [
+      ['Open National Tekken 8 — Étape 3', 'Tekken 8', '10 – 11', 'OCT', 'Sam. 10 – dim. 11 oct.', 'Dès 10 h', 'Palais des Sports, Cotonou', 'Double élimination · BO3', '128 joueurs', '1 000 000 FCFA', 'Complet', 'live', 2, 1],
+      ['Coupe du Bénin EA FC 27', 'EA FC 27', '24 – 25', 'OCT', 'Sam. 24 – dim. 25 oct.', 'Dès 9 h', 'Stade de l\'Amitié, Cotonou', 'Poules + élimination directe', '96 / 128 joueurs', '750 000 FCFA', 'Jusqu\'au 20 oct.', 'open', 3, 1],
+      ['Championnat national MLBB — Saison 1', 'MLBB · 5v5', '01 – 13', 'NOV – DÉC', '1 nov. – 13 déc.', 'Chaque dimanche, 14 h', 'En ligne', 'Ligue · BO3', '22 / 32 équipes', '1 500 000 FCFA', 'Jusqu\'au 28 oct.', 'open', 1, 1],
+      ['Street Fighter 6 — Nuit des Combattants', 'Street Fighter 6', '16', 'OCT', 'Ven. 16 oct.', '19 h', 'Cyber Akpakpa, Cotonou', 'Double élimination · BO3', '41 / 64 joueurs', '300 000 FCFA', 'Jusqu\'au 14 oct.', 'open', 5, 0],
+      ['Clash Royale Parakou Cup', 'Clash Royale', '07 – 08', 'NOV', 'Sam. 7 – dim. 8 nov.', 'Dès 10 h', 'Espace Jeunes, Parakou', 'Suisse · BO5', '128 joueurs', '250 000 FCFA', 'Ouverture le 20 oct.', 'soon', 4, 0],
+      ['eFootball Ligue Atlantique', 'eFootball', '14', 'NOV', 'Sam. 14 nov.', '9 h', 'Salle Pahou, Ouidah', 'Poules + élimination directe', '64 joueurs', '400 000 FCFA', 'Ouverture le 25 oct.', 'soon', 2, 1],
+    ].map(([name, game, day, mon, date, time, place, fmt, places, prize, reg, s, img, off]) => ({
+      name, game, day, mon, date, time, place, fmt, places, prize, reg, off: !!off, st: TST[s], dCls: day.includes('–') ? 'tc-date rng' : 'tc-date',
+      bg: `#141414 url(img/hero-${img}.jpg) center/cover no-repeat`,
+      cta: s === 'live' ? 'Suivre le direct' : s === 'open' ? 'S\'inscrire' : 'Me prévenir',
+      ctaCls: s === 'live' ? 'tc-btn live' : s === 'open' ? 'tc-btn pri' : 'tc-btn sec',
+    }));
+    const WHEN = [
+      [['Sam', '10', 'Oct'], ['Dim', '11', 'Oct'], '2 jours'],
+      [['Sam', '24', 'Oct'], ['Dim', '25', 'Oct'], '2 jours'],
+      [['Dim', '01', 'Nov'], ['Dim', '13', 'Déc'], '7 journées'],
+      [['Ven', '16', 'Oct'], null, '1 soirée'],
+      [['Sam', '07', 'Nov'], ['Dim', '08', 'Nov'], '2 jours'],
+      [['Sam', '14', 'Nov'], null, '1 jour'],
+    ];
+    T.forEach((t, i) => { const [a, b, dur] = WHEN[i]; t.s = { dow: a[0], d: a[1], m: a[2] }; t.multi = !!b; t.e = b ? { dow: b[0], d: b[1], m: b[2] } : t.s; t.dur = dur; });
+    const R = [
+      ['04.10.2026', '4 oct.', 'TK8', 'Open National Tekken 8 — Étape 2', 'Kpakpato', 'Zangbéto', 'Ayaba'],
+      ['03.10.2026', '3 oct.', 'FC27', 'Ligue du Littoral EA FC — J6', 'Dossou_FC', 'Maxi10', 'Kéké'],
+      ['27.09.2026', '27 sept.', 'CR', 'Clash Royale Cotonou Open', 'RoiDuDahomey', 'Agbo', 'LuluCR'],
+      ['26.09.2026', '26 sept.', 'MLBB', 'MLBB Clash des Départements', '[ATL] Atlantique Lions', '[BRG] Borgou Eagles', '[OUE] Ouémé Kings'],
+      ['20.09.2026', '20 sept.', 'SF6', 'Street Fighter 6 — Porto-Novo Showdown', 'Sèna', 'Kpakpato', 'Hadoken229'],
+      ['19.09.2026', '19 sept.', 'eFB', 'eFootball Coupe des Collines', 'Bossou', 'Sossa10', 'Gandaho'],
+      ['13.09.2026', '13 sept.', 'TK8', 'Open National Tekken 8 — Étape 1', 'Zangbéto', 'Kpakpato', 'Mawuena'],
+      ['12.09.2026', '12 sept.', 'FC27', 'Ligue du Littoral EA FC — J5', 'Maxi10', 'Dossou_FC', 'Tchokpon'],
+    ].map(([date, short, code, name, p1, p2, p3], i) => ({ date, short, code, name, p1, p2, p3, bg: i % 2 ? '#F7F7F7' : '#FFFFFF' }));
+    const NWC = { comp: 'Compétitions', sel: 'Sélection nationale', inst: 'Institution', comm: 'Communauté' };
+    const IMG = (n) => n ? `#141414 url(img/hero-${n}.jpg) center/cover no-repeat` : '#E4E4E4';
+    const NWL = [
+      ['sel', '02', 'OCT', '2 oct. 2026', 'La sélection Tekken dévoilée pour les Championnats d\'Afrique', 'Quatre joueurs retenus à partir du classement national, selon la méthode publiée en juin.', 4, 3],
+      ['comp', '05', 'OCT', '5 oct. 2026', 'Open National Tekken 8 : Kpakpato remporte l\'étape 2', 'Victoire 3–2 en finale face à Zangbéto, devant une salle comble.', 2, 2],
+      ['inst', '28', 'SEPT', '28 sept. 2026', 'Assemblée générale : le règlement sportif 2027 adopté', 'Le texte entre en vigueur au 1er janvier et harmonise les formats sur les six titres.', 5, 4],
+      ['comm', '21', 'SEPT', '21 sept. 2026', 'Le Borgou ouvre sa ligue départementale', 'Parakou accueillera trois étapes officielles d\'ici la fin de la saison.', 1, 2],
+      ['comp', '18', 'SEPT', '18 sept. 2026', 'Coupe du Bénin EA FC 27 : les inscriptions sont ouvertes', '128 places, inscription gratuite et ouverte à tous.', 3, 1],
+      ['inst', '12', 'SEPT', '12 sept. 2026', 'Rejoindre la FBSE : l\'adhésion passe en ligne', 'Plus besoin de se déplacer : tout se fait depuis l\'espace membre.', 0, 2],
+    ].map(([key, day, mon, date, title, lead, img, r]) => ({ key, cat: NWC[key], day, mon, date, title, lead, bg: IMG(img), read: `${r} min de lecture` }));
+    const na = this.state && typeof this.state.na === 'number' ? this.state.na : 0;
+    const NWV = {
+      nwItems: NWL.map((n, k) => ({ ...n, num: String(k + 1).padStart(2, '0'), short: n.day + ' ' + n.mon.toLowerCase() + '.', cls: k === na ? 'nl-row on' : 'nl-row', imCls: k === na ? 'im on' : 'im', act: () => { if (na !== k) this.setState({ na: k }); } })),
+      nwA: NWL[na],
+    };
+    const kp = this.state && typeof this.state.kp === 'number' ? this.state.kp : 0;
+    const kE = 1 - Math.pow(1 - kp, 3);
+    const fmt = (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    const kpis = [[4812, 'joueurs référencés', ''], [386, 'teams', ''], [142, 'tournois organisés', ''], [3274, 'matchs disputés', ''], [57, 'lieux partenaires', '']]
+      .map(([v, l, suf], i) => ({ val: fmt(Math.round(v * kE)) + suf, l, mCls: i === 4 ? 'kc wide' : 'kc' }));
+    const why = [
+      ['trophy', 'Compétitions officielles', 'Accès à tous les tournois FBSE, en salle et en ligne, sur les six jeux officiels.'],
+      ['rank', 'Classement national', 'Chaque match officiel compte : votre palmarès est suivi et reconnu dans tout le pays.'],
+      ['flag', 'Sélection nationale', 'Les meilleurs du classement représentent le Bénin dans les compétitions internationales.'],
+      ['learn', 'Formation et encadrement', 'Ateliers, arbitres et coachs certifiés pour progresser dans un cadre structuré.'],
+      ['users', 'Communauté', 'Rejoignez des joueurs, teams et communautés partout au Bénin.'],
+      ['shield', 'Cadre équitable', 'Règlement clair, arbitrage officiel et lutte contre la triche sur chaque compétition.'],
+    ].map(([ic, t, d], i) => ({ ic: 'ic-' + ic, t, d, n: String(i + 1).padStart(2, '0') }));
+    const GN = 6, GC = 5;
+    const GIMG = ['tk8', 'sf6', 'fc27', 'efb', 'cr', 'mlbb'];
+    const gTilt = (e) => {
+      const el = e.currentTarget; if (!el || !el.classList.contains('on')) return;
+      const r = el.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      el.style.setProperty('--ry', ((x - 0.5) * 10).toFixed(2) + 'deg'); el.style.setProperty('--rx', ((0.5 - y) * 8).toFixed(2) + 'deg');
+      el.style.setProperty('--gx', (x * 100).toFixed(1) + '%'); el.style.setProperty('--gy', (y * 100).toFixed(1) + '%');
+      el.classList.add('tilt');
+    };
+    const gUntilt = (e) => { const el = e.currentTarget; if (!el) return; ['--rx', '--ry', '--gx', '--gy'].forEach((k) => el.style.removeProperty(k)); el.classList.remove('tilt'); };
+    const gp = this.state && typeof this.state.gp === 'number' ? this.state.gp : GN * 2;
+    const GBG = ['linear-gradient(160deg,#3A3A3A 0%,#141414 70%)', 'linear-gradient(200deg,#2F2F2F 0%,#121212 70%)', 'radial-gradient(ellipse at 70% 30%,#454545 0%,#181818 65%)', 'linear-gradient(135deg,#262626 0%,#3C3C3C 50%,#141414 100%)', 'radial-gradient(ellipse at 30% 20%,#3E3E3E 0%,#161616 70%)', 'linear-gradient(180deg,#343434 0%,#101010 80%)'];
+    const GD = [
+      ['TK8', 'Tekken 8', 38, '1v1', 'Combat', '612', 'Sam. 10 oct.'],
+      ['SF6', 'Street Fighter 6', 21, '1v1', 'Combat', '284', 'Ven. 16 oct.'],
+      ['FC27', 'EA FC 27', 44, '1v1', 'Football', '1 140', 'Sam. 24 oct.'],
+      ['eFB', 'eFootball', 29, '1v1 · mobile', 'Football', '1 486', 'Sam. 14 nov.'],
+      ['CR', 'Clash Royale', 17, '1v1 · mobile', 'Stratégie', '702', 'Sam. 7 nov.'],
+      ['MLBB', 'MLBB', 12, '5v5 · mobile', 'MOBA', '588', 'Dim. 1 nov.'],
+    ];
+    const gItems = Array.from({ length: GN * GC }, (_, a) => { const k = a % GN; const [code, name, n, fmt, genre, players, next] = GD[k]; return { code, name, n, fmt, genre, players, next, bg: `linear-gradient(0deg,rgba(14,14,14,.95) 0%,rgba(14,14,14,.45) 45%,rgba(14,14,14,.05) 100%), url(img/jeu-${GIMG[k]}.jpg) center/cover no-repeat #141414`, cls: a === gp ? 'gp on' : a < gp ? 'gp l' : 'gp r', tilt: gTilt, untilt: gUntilt, hidden: a !== gp, label: 'Afficher ' + name, go: () => this.gGo(a) }; });
+    const gCur = ((gp % GN) + GN) % GN;
+    const gTxFor = (W, A, gap, C) => `translateX(${Math.round(C / 2 - (gp * (W + gap) + A / 2))}px)`;
+    const GV = {
+      why,
+      gBgs: GIMG.map((f, k) => ({ cls: k === gCur ? 'gsec-bg on' : 'gsec-bg', bg: `url(img/jeu-${f}.jpg) center/cover no-repeat` })),
+      gItems, gTx: gTxFor(150, 760, 12, 1360), gTxM: gTxFor(52, 231, 8, 335),
+      gTrackCls: this.state && this.state.gNo ? 'gtrack no' : 'gtrack',
+      gDots: GD.map((d, k) => ({ cls: k === gCur ? 'gdot on' : 'gdot', label: 'Afficher ' + d[1], go: () => this.gGo(gp - gCur + k) })),
+      gPrev: () => this.gStep(-1), gNext: () => this.gStep(1),
+      gHold: () => { this.gHeld = true; }, gFree: () => { this.gHeld = false; },
+    };
+    return {
+      ...NWV, ...GV,
+      live: this.props.live ?? true,
+      slides, cur: String(i + 1).padStart(2, '0'), total: '05',
+      prev: () => this.jump(i - 1), next: () => this.jump(i + 1),
+      kpis,
+      kRef: (el) => {
+        if (!el || this.kGo) return;
+        if (typeof IntersectionObserver === 'undefined') { this.kStart(); return; }
+        if (!this.kObs) this.kObs = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) this.kStart(); }, { threshold: 0.3 });
+        this.kObs.observe(el);
+      },
+      tournaments: T, results: R,
+      games: [['TK8', 'Tekken 8', 38, '1v1'], ['SF6', 'Street Fighter 6', 21, '1v1'], ['FC27', 'EA FC 27', 44, '1v1'], ['eFB', 'eFootball', 29, '1v1 · mobile'], ['CR', 'Clash Royale', 17, '1v1 · mobile'], ['MLBB', 'MLBB', 12, '5v5 · mobile']].map(([code, name, n, fmt]) => ({ code, name, n, fmt })),
+      news: [
+        { cat: 'Sélection nationale', date: '2 oct. 2026', title: 'La sélection Tekken dévoilée pour les Championnats d\'Afrique', lead: 'Quatre joueurs retenus à partir du classement national, selon la méthode publiée en juin.', ph: 'sélection' },
+        { cat: 'Institution', date: '28 sept. 2026', title: 'Assemblée générale : le règlement sportif 2027 adopté', lead: 'Le texte entre en vigueur au 1er janvier et harmonise les formats sur les six titres.', ph: 'assemblée' },
+        { cat: 'Communauté', date: '21 sept. 2026', title: 'Le Borgou ouvre sa ligue départementale', lead: 'Parakou accueillera trois étapes officielles d\'ici la fin de la saison.', ph: 'Parakou' },
+      ],
+      communities: [
+        { ini: 'TKC', name: 'Tekken Cotonou', game: 'Tekken 8', city: 'Cotonou', members: '312', pf: ['WhatsApp', 'Discord'], img: 'tk8' },
+        { ini: 'MLP', name: 'MLBB Parakou', game: 'MLBB', city: 'Parakou', members: '148', pf: ['Telegram', 'TikTok'], img: 'mlbb' },
+        { ini: 'FCA', name: 'FC Abomey Gamers', game: 'EA FC 27', city: 'Abomey', members: '96', pf: ['WhatsApp'], img: 'fc27' },
+        { ini: 'CRP', name: 'Clash Porto-Novo', game: 'Clash Royale', city: 'Porto-Novo', members: '204', pf: ['Discord', 'WhatsApp'], img: 'cr' },
+      ].map((c) => ({ ...c, bg: `url(img/jeu-${c.img}.jpg) center/cover no-repeat #141414` })),
+      assos: [
+        ['AGU', 'Gaming Universitaire d\'Abomey-Calavi', 'Association étudiante', 'Abomey-Calavi', ['MLBB', 'EA FC 27']],
+        ['CEC', 'Cotonou Esports Club', 'Club', 'Cotonou', ['Tekken 8', 'SF6']],
+        ['PGA', 'Parakou Gamers Association', 'Association', 'Parakou', ['MLBB', 'Clash Royale']],
+        ['OES', 'Ouidah E-Sport', 'Association', 'Ouidah', ['eFootball']],
+        ['PFC', 'Porto-Novo Fighting Club', 'Club', 'Porto-Novo', ['Tekken 8', 'SF6']],
+        ['NML', 'Natitingou Mobile League', 'Association', 'Natitingou', ['eFootball', 'Clash Royale']],
+      ].map(([ini, name, type, city, games]) => ({ ini, name, type, city, games })),
+      plogos: ['logo · tutelle', 'logo · comité olympique', 'logo · IESF', 'logo · confédération', 'logo · partenaire', 'logo · partenaire'],
+      ptiers: [
+        { label: 'Tutelle et institutions', items: ['logo · tutelle ministérielle', 'logo · comité olympique', 'logo · institution'] },
+        { label: 'Instances internationales', items: ['logo · IESF', 'logo · confédération africaine'] },
+        { label: 'Partenaires officiels', items: ['logo · partenaire', 'logo · partenaire', 'logo · partenaire', 'logo · partenaire'] },
+      ],
+
+    };
+  }
+}
+</script>
+</body>
+</html>

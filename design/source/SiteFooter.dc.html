@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Rajdhani:wght@700&display=swap" rel="stylesheet"></helmet>
+<footer style="display:block;width:100%;box-sizing:border-box;font-family:Geist,system-ui,sans-serif;background:#141414;color:#F2F2F2;padding:{{ fpad }}">
+<div style="max-width:{{ fmax }};margin:0 auto">
+<div style="display:grid;grid-template-columns:{{ cols }};gap:{{ gap }}px">
+<div style="display:flex;flex-direction:column;gap:16px;grid-column:{{ brandSpan }}">
+<span style="font:700 34px/1 Rajdhani,Geist,sans-serif;letter-spacing:.06em;color:#FFFFFF">FBSE</span>
+<p style="margin:0;font-size:13px;line-height:1.55;color:#B5B5B5;max-width:280px;text-wrap:pretty">Instance nationale de l'esport au Bénin. Siège : Cotonou. Service entièrement gratuit.</p>
+</div>
+<sc-for list="{{ columns }}" as="col" hint-placeholder-count="4">
+<div style="display:flex;flex-direction:column;gap:10px">
+<span style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#FFFFFF">{{ col.title }}</span>
+<sc-for list="{{ col.links }}" as="l" hint-placeholder-count="4"><a href="#" style="font-size:14px;color:#B5B5B5;text-decoration:none;min-height:24px;display:flex;align-items:center" style-hover="color:#FFFFFF">{{ l }}</a></sc-for>
+</div>
+</sc-for>
+</div>
+<div style="margin-top:40px;padding-top:20px;border-top:1px solid #2E2E2E;display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;font-size:12.5px;color:#B5B5B5">
+<span>Sous la tutelle du Ministère des Sports et de l'Engagement citoyen</span>
+<span>© 2026 FBSE</span>
+<div style="display:flex;gap:8px;margin-left:{{ ml }}">
+<sc-for list="{{ socials }}" as="s" hint-placeholder-count="4"><a href="#" aria-label="{{ s }}" style="width:36px;height:36px;border:1px solid #3A3A3A;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#FFFFFF;font-size:11px;font-weight:700;text-decoration:none">{{ s }}</a></sc-for>
+</div>
+<div style="display:flex;height:32px;border:1px solid #3A3A3A;border-radius:6px;overflow:hidden;font-size:12px;font-weight:500"><span style="padding:0 10px;display:flex;align-items:center;background:#FFFFFF;color:#141414">FR</span><span style="padding:0 10px;display:flex;align-items:center;color:#FFFFFF">EN</span></div>
+</div>
+</div>
+</footer>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1920,&quot;height&quot;:360},&quot;mobile&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const m = !!this.props.mobile;
+    return {
+      fpad: m ? '40px 20px 24px' : '64px 40px 24px', fmax: m ? 'none' : '1360px', gap: m ? 28 : 40,
+      cols: m ? '1fr 1fr' : '1.4fr repeat(4, 1fr)', brandSpan: m ? '1 / -1' : 'auto', ml: m ? '0' : 'auto',
+      columns: [
+        { title: 'Fédération', links: ['Présentation', 'Bureau', 'Textes officiels', 'Contact'] },
+        { title: 'Compétitions', links: ['Tournois', 'Circuits', 'Calendrier', 'Classements'] },
+        { title: 'Base', links: ['Joueurs', 'Teams', 'Lieux', 'Communautés', 'Jeux'] },
+        { title: 'Légal', links: ['Mentions légales', 'CGU', 'Confidentialité', 'Protection des mineurs'] },
+      ],
+      socials: ['FB', 'X', 'IG', 'TT'],
+    };
+  }
+}
+</script>
+</body>
+</html>

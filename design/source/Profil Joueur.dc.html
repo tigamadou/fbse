@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><meta name="design_doc_mode" content="canvas"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet"><style>body{margin:0;background:#ECECEC;font-family:Geist,system-ui,sans-serif;color:#141414}a{color:#141414}a:hover{color:#4A4A4A}button{font-family:inherit}.dv-turn{padding:40px 44px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 Geist,system-ui,sans-serif;color:#1a1a1a}.dv-opts{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 Geist,system-ui,sans-serif;color:rgba(0,0,0,.55)}.dv-card{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}.dv-note{max-width:900px;margin:0 0 28px;font:13px/1.55 Geist,system-ui,sans-serif;color:#4A4A4A}</style></helmet>
+<section class="dv-turn" id="t3">
+<div class="dv-thd"><a class="dv-tid" href="#t3">3</a><span class="dv-tname">Écran de référence 3 / 4 — Profil joueur</span></div>
+<p class="dv-note">Page encyclopédique permanente. Les onglets sont cliquables (Palmarès, Tournois, Matchs, Teams). Réglage « Profil réclamé » dans Tweaks pour voir le bandeau des profils créés par un organisateur. Le vainqueur d'un match se lit par la graisse, pas par la couleur.</p>
+<div class="dv-opts">
+
+<div class="dv-opt" id="3a"><div class="dv-olabel"><a class="dv-oid" href="#3a">3a</a>Desktop · 1440 px</div>
+<div class="dv-card" style="width:1440px">
+<dc-import name="SiteHeader" active="Joueurs" live="{{ false }}" hint-size="1440px,72px"></dc-import>
+<sc-if value="{{ unclaimed }}" hint-placeholder-val="{{ false }}"><div style="padding:12px 40px;background:#F7F7F7;border-bottom:1px solid #E4E4E4;display:flex;align-items:center;gap:12px;font-size:14px;color:#4A4A4A"><span style="width:20px;height:20px;border-radius:10px;border:1.5px solid #4A4A4A;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none">i</span>Ce profil a été créé par un organisateur lors d'un tournoi et n'a pas encore été réclamé.<a href="#" style="font-weight:500;color:#141414">C'est vous ? Réclamer ce profil</a></div></sc-if>
+<div style="padding:20px 40px 0;display:flex;gap:8px;font-size:13px;color:#8A8A8A"><a href="#" style="color:#4A4A4A;text-decoration:none">Accueil</a><span>/</span><a href="#" style="color:#4A4A4A;text-decoration:none">Joueurs</a><span>/</span><span style="color:#141414">Kpakpato</span></div>
+<div style="margin:16px 40px 0;height:140px;background:#F7F7F7;border-radius:8px"></div>
+<div style="padding:0 40px 0 64px;display:flex;align-items:flex-end;gap:28px;margin-top:-56px">
+<span style="width:136px;height:136px;border-radius:68px;border:4px solid #FFFFFF;background:#E4E4E4;display:flex;align-items:center;justify-content:center;font:500 11px ui-monospace,Menlo,monospace;color:#8A8A8A;flex:none">avatar</span>
+<div style="display:flex;flex-direction:column;gap:10px;padding-bottom:4px;flex:1">
+<div style="display:flex;align-items:baseline;gap:14px"><h1 style="margin:0;font-size:48px;line-height:1;font-weight:700;letter-spacing:-.03em">Kpakpato</h1><span style="font-size:17px;color:#4A4A4A">Rodrigue Ahouansou</span></div>
+<div style="display:flex;align-items:center;gap:20px;font-size:14px;color:#4A4A4A;flex-wrap:wrap">
+<span style="display:flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width:2"><path d="M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>Littoral</span>
+<a href="#" style="display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:500;color:#141414"><span style="width:22px;height:22px;border-radius:4px;background:#141414;color:#FFFFFF;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center">CTN</span>Cotonou Titans</a>
+<span>Dans la base depuis mars 2025</span>
+</div>
+<div style="display:flex;gap:6px"><sc-for list="{{ games }}" as="g" hint-placeholder-count="2"><span style="height:26px;padding:0 10px;border:1px solid #E4E4E4;border-radius:4px;display:inline-flex;align-items:center;font-size:13px;font-weight:500">{{ g }}</span></sc-for></div>
+</div>
+<a href="#3c" style="height:44px;padding:0 18px;display:flex;align-items:center;gap:8px;border:1px solid #141414;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none;margin-bottom:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width:2"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"></path></svg>Partager</a>
+</div>
+<div style="margin:36px 40px 0;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #E4E4E4;border-bottom:1px solid #E4E4E4">
+<sc-for list="{{ stats }}" as="s" hint-placeholder-count="5"><div style="padding:20px 24px;display:flex;flex-direction:column;gap:4px;border-left:{{ s.bl }}"><span style="font-size:32px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums">{{ s.n }}</span><span style="font-size:13.5px;color:#4A4A4A">{{ s.l }}</span></div></sc-for>
+</div>
+<div style="padding:32px 40px 72px;display:grid;grid-template-columns:1fr 320px;gap:56px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:24px">
+<div role="tablist" style="display:flex;gap:4px;border-bottom:1px solid #E4E4E4">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><button role="tab" onClick="{{ t.go }}" style="height:48px;padding:0 14px;border:0;background:transparent;font-size:15px;font-weight:500;cursor:pointer;color:{{ t.c }};box-shadow:inset 0 {{ t.b }}px 0 #141414;display:flex;align-items:center;gap:8px">{{ t.l }}<span style="font-size:12px;color:#8A8A8A;font-variant-numeric:tabular-nums">{{ t.n }}</span></button></sc-for>
+</div>
+<sc-if value="{{ tabPal }}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+<sc-for list="{{ podiums }}" as="p" hint-placeholder-count="6"><a href="#" style="display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid #E4E4E4;border-radius:8px;text-decoration:none;color:#141414">
+<span style="display:flex;align-items:center;gap:10px"><span style="width:32px;height:32px;border-radius:16px;background:{{ p.medal }};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">{{ p.place }}</span><span style="font-size:14px;font-weight:700">{{ p.label }}</span><span style="margin-left:auto;font-size:13px;color:#8A8A8A;font-variant-numeric:tabular-nums">{{ p.date }}</span></span>
+<span style="font-size:15.5px;font-weight:500;line-height:1.35;text-wrap:pretty">{{ p.t }}</span>
+<span style="font-size:13px;color:#4A4A4A">{{ p.g }}</span>
+</a></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ tabTour }}" hint-placeholder-val="{{ false }}">
+<div>
+<div style="display:grid;grid-template-columns:110px 1fr 140px 80px 70px;gap:16px;padding:10px 12px;font-size:12px;font-weight:500;color:#8A8A8A;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #E4E4E4"><span>Date ↓</span><span>Tournoi</span><span>Jeu</span><span style="text-align:right">Place</span><span style="text-align:right">Points</span></div>
+<sc-for list="{{ tours }}" as="r" hint-placeholder-count="8"><a href="#" style="display:grid;grid-template-columns:110px 1fr 140px 80px 70px;gap:16px;align-items:center;height:48px;padding:0 12px;font-size:14px;text-decoration:none;color:#141414;background:{{ r.bg }};font-variant-numeric:tabular-nums"><span style="color:#4A4A4A">{{ r.d }}</span><span style="font-weight:500">{{ r.t }}</span><span style="color:#4A4A4A">{{ r.g }}</span><span style="text-align:right;font-weight:{{ r.w }}">{{ r.p }}</span><span style="text-align:right">{{ r.pts }}</span></a></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ tabMatch }}" hint-placeholder-val="{{ false }}">
+<div>
+<sc-for list="{{ matches }}" as="m" hint-placeholder-count="8"><a href="#" style="display:grid;grid-template-columns:100px 1fr 90px 40px 1fr;gap:16px;align-items:center;height:52px;padding:0 12px;font-size:14px;text-decoration:none;color:#141414;border-bottom:1px solid #E4E4E4;font-variant-numeric:tabular-nums"><span style="color:#4A4A4A">{{ m.d }}</span><span style="display:flex;gap:8px"><span style="font-weight:{{ m.wa }}">Kpakpato</span><span style="color:#8A8A8A">vs</span><span style="font-weight:{{ m.wb }}">{{ m.opp }}</span></span><span style="font-weight:700;font-size:15px">{{ m.s }}</span><span style="font-size:12px;font-weight:700;color:{{ m.rc }}">{{ m.r }}</span><span style="color:#4A4A4A;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ m.t }}</span></a></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ tabTeam }}" hint-placeholder-val="{{ false }}">
+<div>
+<div style="display:grid;grid-template-columns:1fr 160px 140px 140px;gap:16px;padding:10px 12px;font-size:12px;font-weight:500;color:#8A8A8A;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #E4E4E4"><span>Team</span><span>Rôle</span><span>Entrée</span><span>Sortie</span></div>
+<sc-for list="{{ teams }}" as="t" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:1fr 160px 140px 140px;gap:16px;align-items:center;height:52px;padding:0 12px;font-size:14px;background:{{ t.bg }};font-variant-numeric:tabular-nums"><a href="#" style="font-weight:500;text-decoration:none">{{ t.n }}</a><span style="color:#4A4A4A">{{ t.r }}</span><span>{{ t.in }}</span><span style="color:#4A4A4A">{{ t.out }}</span></div></sc-for>
+</div>
+</sc-if>
+</div>
+<aside style="display:flex;flex-direction:column;gap:16px">
+<div style="border:1px solid #E4E4E4;border-radius:8px;padding:18px 20px;display:flex;flex-direction:column;gap:10px"><span style="font-size:12px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:#8A8A8A">Gamertags</span>
+<sc-for list="{{ tags }}" as="g" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;font-size:14px;gap:12px"><span style="color:#4A4A4A">{{ g.p }}</span><span style="font:500 13.5px ui-monospace,Menlo,monospace">{{ g.v }}</span></div></sc-for></div>
+<div style="border:1px solid #E4E4E4;border-radius:8px;padding:18px 20px;display:flex;flex-direction:column;gap:10px"><span style="font-size:12px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:#8A8A8A">Communautés</span>
+<a href="#" style="font-size:14px;font-weight:500;text-decoration:none">Tekken Cotonou</a><a href="#" style="font-size:14px;font-weight:500;text-decoration:none">FGC Bénin</a></div>
+<div style="border:1px solid #E4E4E4;border-radius:8px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px">
+<span style="font-size:15px;font-weight:700;align-self:flex-start">Partager mon profil</span>
+<dc-import name="QR" size="168" data="fbse.bj/j/kpakpato" hint-size="168px,168px"></dc-import>
+<span style="font:500 14px ui-monospace,Menlo,monospace">fbse.bj/j/kpakpato</span>
+<a href="#3c" style="width:100%;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Afficher en plein écran</a>
+</div>
+</aside>
+</div>
+<dc-import name="SiteFooter" hint-size="1440px,380px"></dc-import>
+</div></div>
+
+<div class="dv-opt" id="3b"><div class="dv-olabel"><a class="dv-oid" href="#3b">3b</a>Mobile · 375 px</div>
+<div class="dv-card" style="width:375px">
+<dc-import name="SiteHeader" mobile="{{ true }}" live="{{ false }}" hint-size="375px,56px"></dc-import>
+<sc-if value="{{ unclaimed }}" hint-placeholder-val="{{ false }}"><div style="padding:12px 20px;background:#F7F7F7;border-bottom:1px solid #E4E4E4;font-size:13.5px;line-height:1.45;color:#4A4A4A">Ce profil n'a pas encore été réclamé. <a href="#" style="font-weight:500;color:#141414">C'est vous ?</a></div></sc-if>
+<div style="height:96px;background:#F7F7F7"></div>
+<div style="padding:0 20px;display:flex;flex-direction:column;gap:10px;margin-top:-44px">
+<div style="display:flex;align-items:flex-end;justify-content:space-between"><span style="width:88px;height:88px;border-radius:44px;border:3px solid #FFFFFF;background:#E4E4E4;display:flex;align-items:center;justify-content:center;font:500 10px ui-monospace,Menlo,monospace;color:#8A8A8A">avatar</span><a href="#3c" style="height:44px;padding:0 16px;display:flex;align-items:center;border:1px solid #141414;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">Partager</a></div>
+<h1 style="margin:4px 0 0;font-size:32px;line-height:1;font-weight:700;letter-spacing:-.025em">Kpakpato</h1>
+<span style="font-size:14px;color:#4A4A4A">Rodrigue Ahouansou · Littoral</span>
+<a href="#" style="display:flex;align-items:center;gap:8px;text-decoration:none;font-size:14px;font-weight:500;min-height:32px"><span style="width:22px;height:22px;border-radius:4px;background:#141414;color:#FFFFFF;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center">CTN</span>Cotonou Titans</a>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ games }}" as="g" hint-placeholder-count="2"><span style="height:26px;padding:0 10px;border:1px solid #E4E4E4;border-radius:4px;display:inline-flex;align-items:center;font-size:13px;font-weight:500">{{ g }}</span></sc-for></div>
+</div>
+<div style="margin:20px 0 0;display:flex;overflow-x:auto;border-top:1px solid #E4E4E4;border-bottom:1px solid #E4E4E4">
+<sc-for list="{{ stats }}" as="s" hint-placeholder-count="5"><div style="flex:none;padding:14px 20px;display:flex;flex-direction:column;gap:2px;border-left:{{ s.bl }}"><span style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums">{{ s.n }}</span><span style="font-size:12px;color:#4A4A4A;white-space:nowrap">{{ s.l }}</span></div></sc-for>
+</div>
+<div role="tablist" style="display:flex;overflow-x:auto;border-bottom:1px solid #E4E4E4;padding:0 8px">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><button role="tab" onClick="{{ t.go }}" style="flex:none;height:48px;padding:0 12px;border:0;background:transparent;font-size:14px;font-weight:500;color:{{ t.c }};box-shadow:inset 0 {{ t.b }}px 0 #141414">{{ t.l }}</button></sc-for>
+</div>
+<div style="padding:16px 20px 36px">
+<sc-if value="{{ tabPal }}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{ podiums }}" as="p" hint-placeholder-count="6"><a href="#" style="display:flex;align-items:center;gap:12px;min-height:60px;border-bottom:1px solid #E4E4E4;text-decoration:none;color:#141414"><span style="width:30px;height:30px;border-radius:15px;background:{{ p.medal }};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none">{{ p.place }}</span><span style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0"><span style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.t }}</span><span style="font-size:12.5px;color:#4A4A4A">{{ p.g }} · {{ p.date }}</span></span></a></sc-for>
+</sc-if>
+<sc-if value="{{ tabTour }}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{ tours }}" as="r" hint-placeholder-count="8"><a href="#" style="display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid #E4E4E4;text-decoration:none;color:#141414;font-variant-numeric:tabular-nums"><span style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0"><span style="font-size:14px;font-weight:500">{{ r.t }}</span><span style="font-size:12.5px;color:#4A4A4A">{{ r.d }} · {{ r.g }}</span></span><span style="font-size:14px;font-weight:{{ r.w }}">{{ r.p }}</span></a></sc-for>
+</sc-if>
+<sc-if value="{{ tabMatch }}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{ matches }}" as="m" hint-placeholder-count="8"><a href="#" style="display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid #E4E4E4;text-decoration:none;color:#141414;font-variant-numeric:tabular-nums"><span style="display:flex;flex-direction:column;gap:2px;flex:1"><span style="font-size:14px">vs <strong style="font-weight:{{ m.wb }}">{{ m.opp }}</strong></span><span style="font-size:12.5px;color:#4A4A4A">{{ m.d }}</span></span><span style="font-size:15px;font-weight:700">{{ m.s }}</span><span style="width:20px;font-size:12px;font-weight:700;color:{{ m.rc }}">{{ m.r }}</span></a></sc-for>
+</sc-if>
+<sc-if value="{{ tabTeam }}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{ teams }}" as="t" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:2px;padding:12px 0;border-bottom:1px solid #E4E4E4;font-variant-numeric:tabular-nums"><span style="font-size:14px;font-weight:500">{{ t.n }}</span><span style="font-size:12.5px;color:#4A4A4A">{{ t.r }} · {{ t.in }} → {{ t.out }}</span></div></sc-for>
+</sc-if>
+</div>
+<dc-import name="SiteFooter" mobile="{{ true }}" hint-size="375px,640px"></dc-import>
+</div></div>
+
+<div class="dv-opt" id="3c"><div class="dv-olabel"><a class="dv-oid" href="#3c">3c</a>QR plein écran · « me trouver »</div>
+<div class="dv-card" style="width:375px;height:812px;display:flex;flex-direction:column;align-items:center;padding:24px 24px 28px;box-sizing:border-box;position:relative">
+<button aria-label="Fermer" style="position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;background:transparent;font-size:22px;color:#8A8A8A">×</button>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center">
+<span style="font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#4A4A4A">Profil joueur · Littoral</span>
+<span style="font-size:52px;font-weight:700;line-height:1;letter-spacing:-.03em">Kpakpato</span>
+<dc-import name="QR" size="300" data="fbse.bj/j/kpakpato" hint-size="300px,300px"></dc-import>
+<span style="font-size:18px;font-weight:700">Scannez pour voir mon profil</span>
+<span style="font:500 17px ui-monospace,Menlo,monospace;margin-top:-8px">fbse.bj/j/kpakpato</span>
+</div>
+<span style="font:700 18px/1 Rajdhani,Geist,sans-serif;letter-spacing:.06em;color:currentColor">FBSE</span>
+</div></div>
+
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;claimed&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Profil&quot;}}">
+class Component extends DCLogic {
+  state = { tab: 'pal' };
+  renderVals() {
+    const tab = this.state.tab;
+    const T = [['pal', 'Palmarès', '7'], ['tour', 'Tournois', '23'], ['match', 'Matchs', '141'], ['team', 'Teams', '2']];
+    const M = { 1: ['#B8962E', '1er', 'Vainqueur'], 2: ['#8A8F94', '2e', 'Finaliste'], 3: ['#A86B3C', '3e', 'Troisième'] };
+    const pod = [[1, 'Open National Tekken 8 — Étape 2', 'Tekken 8', '04.10.26'], [2, 'Street Fighter 6 — Porto-Novo Showdown', 'Street Fighter 6', '20.09.26'], [2, 'Open National Tekken 8 — Étape 1', 'Tekken 8', '13.09.26'], [1, 'Tekken Cotonou Monthly #8', 'Tekken 8', '23.08.26'], [3, 'Championnat national Tekken 2025 — Finale', 'Tekken 8', '14.12.25'], [1, 'Nuit des Combattants #4', 'Street Fighter 6', '08.11.25']];
+    return {
+      unclaimed: this.props.claimed === false,
+      games: ['Tekken 8', 'Street Fighter 6'],
+      stats: [['23', 'tournois joués'], ['7', 'podiums'], ['141', 'matchs joués'], ['64 %', 'de victoires'], ['2e', 'classement Tekken 8']].map(([n, l], i) => ({ n, l, bl: i ? '1px solid #E4E4E4' : '0' })),
+      tabs: T.map(([k, l, n]) => ({ l, n, c: tab === k ? '#141414' : '#4A4A4A', b: tab === k ? -2 : 0, go: () => this.setState({ tab: k }) })),
+      tabPal: tab === 'pal', tabTour: tab === 'tour', tabMatch: tab === 'match', tabTeam: tab === 'team',
+      podiums: pod.map(([p, t, g, date]) => ({ medal: M[p][0], place: p, label: M[p][2], t, g, date })),
+      tours: [['04.10.2026', 'Open National Tekken 8 — Étape 2', 'Tekken 8', '1er', 120], ['20.09.2026', 'SF6 — Porto-Novo Showdown', 'Street Fighter 6', '2e', 80], ['13.09.2026', 'Open National Tekken 8 — Étape 1', 'Tekken 8', '2e', 90], ['30.08.2026', 'Nuit des Combattants #7', 'Street Fighter 6', '5e', 30], ['23.08.2026', 'Tekken Cotonou Monthly #8', 'Tekken 8', '1er', 40], ['09.08.2026', 'Coupe de l\'Ouémé Tekken', 'Tekken 8', '4e', 45], ['26.07.2026', 'Tekken Cotonou Monthly #7', 'Tekken 8', '9e', 10], ['14.12.2025', 'Championnat national Tekken 2025', 'Tekken 8', '3e', 150]].map(([d, t, g, p, pts], i) => ({ d, t, g, p, pts, w: p.length === 3 && p !== '1er' ? 400 : (['1er', '2e', '3e'].includes(p) ? 700 : 400), bg: i % 2 ? '#F7F7F7' : '#FFFFFF' })),
+      matches: [['04.10', 'Zangbéto', '3 – 2', 1, 'Grande finale · Étape 2'], ['04.10', 'Ayaba', '3 – 1', 1, 'Finale gagnants · Étape 2'], ['04.10', 'Mawuena', '2 – 0', 1, 'Demi-finale · Étape 2'], ['20.09', 'Sèna', '1 – 3', 0, 'Grande finale · Porto-Novo'], ['20.09', 'Hadoken229', '2 – 1', 1, 'Finale perdants · Porto-Novo'], ['13.09', 'Zangbéto', '2 – 3', 0, 'Grande finale · Étape 1'], ['13.09', 'Agossou', '2 – 0', 1, 'Quart de finale · Étape 1']].map(([d, opp, s, win, t]) => ({ d, opp, s, t, wa: win ? 700 : 400, wb: win ? 400 : 700, r: win ? 'V' : 'D', rc: win ? '#00653D' : '#8A8A8A' })),
+      teams: [['[CTN] Cotonou Titans', 'Joueur Tekken', 'Janv. 2026', 'Actuelle'], ['[AKP] Akpakpa Fight Club', 'Joueur, capitaine', 'Mars 2025', 'Déc. 2025']].map(([n, r, i, out], k) => ({ n, r, in: i, out, bg: k % 2 ? '#F7F7F7' : '#FFFFFF' })),
+      tags: [{ p: 'PlayStation', v: 'Kpakpato_229' }, { p: 'Steam', v: 'kpakpato' }, { p: 'Tekken ID', v: '4fQ2-Xk9m' }],
+    };
+  }
+}
+</script>
+</body>
+</html>

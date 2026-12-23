@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><meta name="design_doc_mode" content="canvas"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet"><style>body{margin:0;background:#ECECEC;font-family:Geist,system-ui,sans-serif;color:#141414}a{color:#141414}a:hover{color:#4A4A4A}button,select,input{font-family:inherit;color:#141414}.dv-turn{padding:40px 44px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 Geist,system-ui,sans-serif;color:#1a1a1a}.dv-opts{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 Geist,system-ui,sans-serif;color:rgba(0,0,0,.55)}.dv-card{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}.dv-note{max-width:900px;margin:0 0 28px;font:13px/1.55 Geist,system-ui,sans-serif;color:#4A4A4A}</style></helmet>
+<section class="dv-turn" id="t15">
+<div class="dv-thd"><a class="dv-tid" href="#t15">15</a><span class="dv-tname">5.13 — Annuaire des joueurs</span></div>
+<p class="dv-note">Interactif : recherche par pseudo, tri par colonne (clic sur l'en-tête), bascule Tableau / Cartes, index alphabétique latéral. Réglage « État » dans Tweaks pour voir le chargement (squelettes) et l'erreur.</p>
+<div class="dv-opts">
+
+<div class="dv-opt" id="15a"><div class="dv-olabel"><a class="dv-oid" href="#15a">15a</a>Desktop · 1440 px</div>
+<div class="dv-card" style="width:1440px">
+<dc-import name="SiteHeader" active="Joueurs" live="{{ false }}" hint-size="1440px,72px"></dc-import>
+<div style="padding:20px 40px 0;display:flex;gap:8px;font-size:13px;color:#8A8A8A"><a href="#" style="color:#4A4A4A;text-decoration:none">Accueil</a><span>/</span><a href="#" style="color:#4A4A4A;text-decoration:none">Base</a><span>/</span><span style="color:#141414">Joueurs</span></div>
+<div style="padding:16px 40px 20px;display:flex;align-items:baseline;gap:16px"><h1 style="margin:0;font-size:40px;font-weight:700;letter-spacing:-.025em">Joueurs</h1><span style="font-size:16px;color:#4A4A4A;font-variant-numeric:tabular-nums">{{ countLabel }}</span></div>
+<div style="padding:0 40px 16px;display:flex;gap:8px;align-items:center;border-bottom:1px solid #E4E4E4">
+<label style="flex:1;height:44px;border:1px solid #C8C8C8;border-radius:6px;display:flex;align-items:center;gap:10px;padding:0 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A4A4A" style="stroke-width:2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input value="{{ q }}" onChange="{{ onQ }}" placeholder="Rechercher un pseudo, un nom…" style="flex:1;border:0;outline:none;font-size:15px;background:transparent"></input></label>
+<select value="{{ game }}" onChange="{{ onGame }}" style="height:44px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;background:#FFFFFF"><option value="">Tous les jeux</option><option>Tekken 8</option><option>Street Fighter 6</option><option>EA FC 27</option><option>eFootball</option><option>Clash Royale</option><option>MLBB</option></select>
+<select value="{{ dep }}" onChange="{{ onDep }}" style="height:44px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;background:#FFFFFF"><option value="">Tous les départements</option><sc-for list="{{ deps }}" as="d" hint-placeholder-count="12"><option>{{ d }}</option></sc-for></select>
+<select style="height:44px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;background:#FFFFFF"><option>Toutes les teams</option></select>
+<select style="height:44px;padding:0 12px;border:1px solid #E4E4E4;border-radius:6px;font-size:14px;font-weight:500;background:#FFFFFF"><option>Tous les statuts</option><option>Profil réclamé</option><option>Non réclamé</option></select>
+<div style="display:flex;height:44px;border:1px solid #E4E4E4;border-radius:6px;overflow:hidden"><sc-for list="{{ views }}" as="v" hint-placeholder-count="2"><button onClick="{{ v.go }}" style="border:0;padding:0 14px;font-size:14px;font-weight:500;background:{{ v.bg }};color:{{ v.c }};cursor:pointer">{{ v.t }}</button></sc-for></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 40px;padding:0 0 0 40px">
+<div>
+<sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}"><div aria-busy="true" style="padding:16px 0">{{ skeleton }}</div></sc-if>
+<sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}"><div style="padding:72px 0;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center"><span style="width:48px;height:48px;border-radius:24px;border:1.5px solid #E8112D;color:#E8112D;display:flex;align-items:center;justify-content:center;font-weight:700">!</span><span style="font-size:18px;font-weight:700">L'annuaire n'a pas pu être chargé</span><span style="font-size:15px;color:#4A4A4A">La connexion semble interrompue. Vos filtres sont conservés.</span><button style="margin-top:8px;height:44px;padding:0 18px;border:0;background:#141414;color:#FFFFFF;border-radius:6px;font-size:14px;font-weight:500">Réessayer</button></div></sc-if>
+<sc-if value="{{ showTable }}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:minmax(0,1.3fr) 130px minmax(0,1.2fr) minmax(0,1.3fr) 100px 140px;gap:16px;padding:10px 12px;font-size:12px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid #E4E4E4">
+<sc-for list="{{ cols }}" as="c" hint-placeholder-count="6"><button onClick="{{ c.go }}" style="border:0;background:transparent;padding:0;text-align:{{ c.al }};font:inherit;letter-spacing:inherit;text-transform:inherit;color:{{ c.c }};cursor:{{ c.cur }}">{{ c.t }}</button></sc-for>
+</div>
+<sc-for list="{{ rows }}" as="p" hint-placeholder-count="12"><a href="Profil Joueur.dc.html" style="display:grid;grid-template-columns:minmax(0,1.3fr) 130px minmax(0,1.2fr) minmax(0,1.3fr) 100px 140px;gap:16px;align-items:center;height:52px;padding:0 12px;font-size:14px;text-decoration:none;color:#141414;background:{{ p.bg }};font-variant-numeric:tabular-nums" style-hover="background:#F0F0F0">
+<span style="display:flex;align-items:center;gap:10px;min-width:0"><span style="width:32px;height:32px;border-radius:16px;background:#E4E4E4;flex:none"></span><span style="display:flex;flex-direction:column;min-width:0"><span style="font-weight:700">{{ p.n }}</span><span style="font-size:12px;color:#8A8A8A">{{ p.claim }}</span></span></span>
+<span style="color:#4A4A4A">{{ p.dep }}</span><span style="color:#4A4A4A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.team }}</span><span style="color:#4A4A4A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.games }}</span><span style="text-align:right">{{ p.t }}</span><span style="text-align:right;font-weight:500">{{ p.best }}</span></a></sc-for>
+</sc-if>
+<sc-if value="{{ showGrid }}" hint-placeholder-val="{{ false }}">
+<div style="padding:16px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px"><sc-for list="{{ rows }}" as="p" hint-placeholder-count="12"><a href="Profil Joueur.dc.html" style="display:flex;gap:12px;align-items:center;padding:14px;border:1px solid #E4E4E4;border-radius:8px;text-decoration:none"><span style="width:48px;height:48px;border-radius:24px;background:#E4E4E4;flex:none"></span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:15px;font-weight:700">{{ p.n }}</span><span style="font-size:12.5px;color:#4A4A4A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.dep }} · {{ p.team }}</span><span style="font-size:12px;color:#8A8A8A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.games }}</span></span></a></sc-for></div>
+</sc-if>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><div style="padding:64px 0;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center"><span style="font-size:18px;font-weight:700">Aucun joueur trouvé pour « {{ q }} »</span><span style="font-size:15px;color:#4A4A4A">Vérifiez l'orthographe du pseudo, ou retirez un filtre.</span><button onClick="{{ clear }}" style="margin-top:6px;height:44px;padding:0 18px;border:1px solid #141414;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500">Effacer la recherche</button></div></sc-if>
+<div style="padding:20px 12px 64px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;color:#4A4A4A;font-variant-numeric:tabular-nums">1–{{ shown }} sur 4 812 · <a href="#" style="font-weight:500;color:#141414">Exporter CSV</a></span><div style="display:flex;gap:4px"><span style="min-width:40px;height:40px;border:1px solid #E4E4E4;border-radius:6px;display:flex;align-items:center;justify-content:center">←</span><span style="min-width:40px;height:40px;background:#141414;color:#FFFFFF;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:500">1</span><span style="min-width:40px;height:40px;border:1px solid #E4E4E4;border-radius:6px;display:flex;align-items:center;justify-content:center">2</span><span style="min-width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#8A8A8A">…</span><span style="min-width:48px;height:40px;border:1px solid #E4E4E4;border-radius:6px;display:flex;align-items:center;justify-content:center">401</span><span style="min-width:40px;height:40px;border:1px solid #E4E4E4;border-radius:6px;display:flex;align-items:center;justify-content:center">→</span></div></div>
+</div>
+<nav aria-label="Index alphabétique" style="display:flex;flex-direction:column;align-items:center;padding-top:8px;font-size:11px;font-weight:500"><sc-for list="{{ alpha }}" as="a" hint-placeholder-count="26"><button onClick="{{ a.go }}" style="width:28px;height:21px;border:0;background:transparent;font-size:11px;font-weight:{{ a.w }};color:{{ a.c }};cursor:pointer;padding:0">{{ a.l }}</button></sc-for></nav>
+</div>
+<dc-import name="SiteFooter" hint-size="1440px,380px"></dc-import>
+</div></div>
+
+<div class="dv-opt" id="15b"><div class="dv-olabel"><a class="dv-oid" href="#15b">15b</a>Mobile · 375 px</div>
+<div class="dv-card" style="width:375px">
+<dc-import name="SiteHeader" mobile="{{ true }}" live="{{ false }}" hint-size="375px,56px"></dc-import>
+<div style="padding:16px 20px 12px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid #E4E4E4">
+<div style="display:flex;align-items:baseline;gap:10px"><h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em">Joueurs</h1><span style="font-size:14px;color:#4A4A4A;font-variant-numeric:tabular-nums">{{ countLabel }}</span></div>
+<label style="height:44px;border:1px solid #C8C8C8;border-radius:6px;display:flex;align-items:center;gap:10px;padding:0 12px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A4A4A" style="stroke-width:2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input value="{{ q }}" onChange="{{ onQ }}" placeholder="Pseudo" style="flex:1;border:0;outline:none;font-size:16px;background:transparent;min-width:0"></input></label>
+<div style="display:flex;gap:8px"><button style="height:40px;padding:0 14px;border:1px solid #141414;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500">Filtres</button><button style="height:40px;padding:0 14px;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500">Trier : {{ sortName }}</button></div>
+</div>
+<div style="padding:0 20px 28px">
+<sc-for list="{{ rows }}" as="p" hint-placeholder-count="12"><a href="Profil Joueur.dc.html" style="display:flex;align-items:center;gap:12px;min-height:64px;border-bottom:1px solid #E4E4E4;text-decoration:none"><span style="width:40px;height:40px;border-radius:20px;background:#E4E4E4;flex:none"></span><span style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0"><span style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:15px;font-weight:700">{{ p.n }}</span><span style="font-size:12.5px;font-weight:500;font-variant-numeric:tabular-nums">{{ p.best }}</span></span><span style="font-size:12.5px;color:#4A4A4A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.dep }} · {{ p.team }} · {{ p.t }} tournois</span></span></a></sc-for>
+<button style="margin-top:16px;width:100%;height:44px;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500">Charger plus</button>
+</div>
+<dc-import name="SiteFooter" mobile="{{ true }}" hint-size="375px,640px"></dc-import>
+</div></div>
+
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ok&quot;,&quot;loading&quot;,&quot;error&quot;],&quot;default&quot;:&quot;ok&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Annuaire&quot;}}">
+class Component extends DCLogic {
+  state = { q: '', game: '', dep: '', sort: 'n', dir: 1, view: 'table', letter: '' };
+  data() {
+    if (this._p) return this._p;
+    const raw = [['Agossou', 'Zou', '—', 'Tekken 8', 9, 7, 1], ['Ayaba', 'Atlantique', '[AKP] Akpakpa FC', 'Tekken 8 · SF6', 14, 3, 1], ['Azonhiho', 'Donga', '—', 'Tekken 8', 4, 15, 0], ['Bossou', 'Collines', '—', 'eFootball', 12, 1, 1], ['Codjo', 'Atlantique', '[OUI] Ouidah Legacy', 'EA FC 27', 6, 10, 1], ['Dah_Fist', 'Collines', '—', 'Tekken 8', 5, 11, 0], ['Dossou_FC', 'Littoral', '[CTN] Cotonou Titans', 'EA FC 27', 18, 1, 1], ['Fifamè', 'Couffo', '[GRL] Girls Level Up', 'SF6 · Clash Royale', 7, 2, 1], ['Gandaho', 'Collines', '—', 'eFootball', 9, 7, 1], ['Gbèto', 'Borgou', '[PKU] Parakou Hawks', 'Tekken 8', 10, 10, 1], ['Hadoken229', 'Littoral', '[CTN] Cotonou Titans', 'SF6 · Tekken 8', 16, 2, 1], ['Kéké', 'Littoral', '—', 'EA FC 27 · Tekken 8', 13, 3, 1], ['Kpakpato', 'Littoral', '[CTN] Cotonou Titans', 'Tekken 8 · SF6', 23, 2, 1], ['LuluCR', 'Atlantique', '—', 'Clash Royale', 8, 3, 0], ['Mawuena', 'Mono', '—', 'Tekken 8', 11, 4, 1], ['Maxi10', 'Littoral', '[CTN] Cotonou Titans', 'EA FC 27', 17, 2, 1], ['RoiDuDahomey', 'Zou', '—', 'Clash Royale', 10, 1, 1], ['Sèna', 'Ouémé', '[PNV] Porto-Novo Vaillants', 'SF6 · Tekken 8', 15, 1, 1], ['Tchokpon', 'Atlantique', '[OUI] Ouidah Legacy', 'Tekken 8 · EA FC 27', 12, 8, 1], ['Zangbéto', 'Ouémé', '—', 'Tekken 8', 19, 1, 1]];
+    this._p = raw.map(([n, dep, team, games, t, best, claimed]) => ({ n, dep, team, games, t, bestN: best, best: best + (best === 1 ? 'er' : 'e') + ' national', claim: claimed ? 'Profil réclamé' : 'Non réclamé' }));
+    return this._p;
+  }
+  renderVals() {
+    const s = this.state, st = this.props.state ?? 'ok';
+    const ql = s.q.trim().toLowerCase();
+    let rows = this.data().filter(p => (!ql || p.n.toLowerCase().includes(ql)) && (!s.game || p.games.includes(s.game.replace('Street Fighter 6', 'SF6'))) && (!s.dep || p.dep === s.dep) && (!s.letter || p.n[0].toUpperCase() === s.letter));
+    const key = { n: 'n', t: 't', best: 'bestN' }[s.sort];
+    rows = [...rows].sort((a, b) => (typeof a[key] === 'string' ? a[key].localeCompare(b[key]) : a[key] - b[key]) * s.dir);
+    rows = rows.map((p, i) => ({ ...p, bg: i % 2 ? '#F7F7F7' : '#FFFFFF' }));
+    const sortBy = k => this.setState(p => ({ sort: k, dir: p.sort === k ? -p.dir : (k === 't' ? -1 : 1) }));
+    const arrow = k => s.sort === k ? (s.dir > 0 ? ' ↑' : ' ↓') : '';
+    const col = (t, k, al) => ({ t: t + (k ? arrow(k) : ''), al: al || 'left', c: k && s.sort === k ? '#141414' : '#8A8A8A', cur: k ? 'pointer' : 'default', go: () => k && sortBy(k) });
+    const letters = new Set(this.data().map(p => p.n[0].toUpperCase()));
+    const sk = (w, h, r) => React.createElement('span', { style: { display: 'block', width: w, height: h, borderRadius: r || 4, background: '#EDEDED' } });
+    const loading = st === 'loading', err = st === 'error';
+    return {
+      q: s.q, game: s.game, dep: s.dep,
+      onQ: e => this.setState({ q: e.target.value }), onGame: e => this.setState({ game: e.target.value }), onDep: e => this.setState({ dep: e.target.value }),
+      clear: () => this.setState({ q: '', game: '', dep: '', letter: '' }),
+      deps: ['Alibori', 'Atacora', 'Atlantique', 'Borgou', 'Collines', 'Couffo', 'Donga', 'Littoral', 'Mono', 'Ouémé', 'Plateau', 'Zou'],
+      views: [['table', 'Tableau'], ['grid', 'Cartes']].map(([k, t]) => ({ t, bg: s.view === k ? '#141414' : '#FFFFFF', c: s.view === k ? '#FFFFFF' : '#4A4A4A', go: () => this.setState({ view: k }) })),
+      cols: [col('Pseudo', 'n'), col('Département'), col('Team'), col('Jeux'), col('Tournois', 't', 'right'), col('Meilleur class.', 'best', 'right')],
+      rows, shown: rows.length, empty: !loading && !err && rows.length === 0,
+      isLoading: loading, isError: err, showTable: !loading && !err && s.view === 'table' && rows.length > 0, showGrid: !loading && !err && s.view === 'grid' && rows.length > 0,
+      countLabel: loading ? 'Chargement…' : (s.q || s.game || s.dep || s.letter ? rows.length + ' résultat' + (rows.length > 1 ? 's' : '') : '4 812 joueurs référencés'),
+      sortName: { n: 'pseudo', t: 'tournois', best: 'classement' }[s.sort],
+      alpha: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l => ({ l, w: s.letter === l ? 700 : 500, c: s.letter === l ? '#141414' : (letters.has(l) ? '#4A4A4A' : '#C8C8C8'), go: () => this.setState(p => ({ letter: p.letter === l ? '' : l })) })),
+      skeleton: React.createElement('div', { style: { display: 'flex', flexDirection: 'column' } }, ...Array.from({ length: 8 }, (_, i) => React.createElement('div', { key: i, style: { display: 'grid', gridTemplateColumns: '32px 1fr 1fr 1fr 80px', gap: 16, alignItems: 'center', height: 52, padding: '0 12px', background: i % 2 ? '#FAFAFA' : '#FFFFFF' } }, sk(32, 32, 16), sk('60%', 12), sk('50%', 12), sk('70%', 12), sk('100%', 12)))),
+    };
+  }
+}
+</script>
+</body>
+</html>

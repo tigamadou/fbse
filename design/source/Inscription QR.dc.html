@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><meta name="design_doc_mode" content="canvas"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet"><style>body{margin:0;background:#ECECEC;font-family:Geist,system-ui,sans-serif;color:#141414}a{color:#141414}a:hover{color:#4A4A4A}input,select,button{font-family:inherit}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #141414;outline-offset:2px}.dv-turn{padding:40px 44px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 Geist,system-ui,sans-serif;color:#1a1a1a}.dv-opts{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 Geist,system-ui,sans-serif;color:rgba(0,0,0,.55)}.dv-card{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}.dv-note{max-width:900px;margin:0 0 28px;font:13px/1.55 Geist,system-ui,sans-serif;color:#4A4A4A}</style></helmet>
+<section class="dv-turn" id="t4">
+<div class="dv-thd"><a class="dv-tid" href="#t4">4</a><span class="dv-tname">Écran de référence 4 / 4 — Inscription via QR (parcours terrain)</span></div>
+<p class="dv-note">Parcours : l'organisateur montre le QR (<a class="dv-oid" href="Tournoi.dc.html#2e">2e</a>) → le joueur scanne → formulaire pré-rempli → confirmation. Aucune image, aucune police décorative : la page doit charger en 3G. Les formulaires sont fonctionnels : tapez un pseudo (« kpakpato » est déjà pris), un mot de passe, ou changez la date de naissance pour faire apparaître le bloc mineur.</p>
+<div class="dv-opts">
+<sc-for list="{{ forms }}" as="f" hint-placeholder-count="3">
+<div class="dv-opt" id="{{ f.id }}"><div class="dv-olabel"><a class="dv-oid" href="#{{ f.id }}">{{ f.id }}</a>{{ f.label }}</div>
+<div class="dv-card" style="width:{{ f.w }}px;min-height:{{ f.h }}px;background:{{ f.bg }}">
+<div style="background:#F7F7F7;border-bottom:1px solid #E4E4E4">
+<div style="max-width:{{ f.col }}px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px;box-sizing:border-box">
+<span style="font:700 18px/1 Rajdhani,Geist,sans-serif;letter-spacing:.06em;color:currentColor">FBSE</span>
+<div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:12.5px;color:#4A4A4A">Vous vous inscrivez depuis</span><span style="font-size:15px;font-weight:700;line-height:1.25">Open National Tekken 8 — Étape 3</span><span style="font-size:12.5px;color:#4A4A4A">Sam. 10 oct. · Palais des Sports, Cotonou</span></div>
+</div>
+</div>
+<div style="max-width:{{ f.col }}px;margin:0 auto;padding:{{ f.padTop }}px 20px 28px;box-sizing:border-box;background:#FFFFFF">
+<form style="display:flex;flex-direction:column;gap:14px" onSubmit="{{ f.submit }}">
+<div style="display:flex;flex-direction:column;gap:2px"><h1 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.015em">Créez votre compte</h1><span style="font-size:14px;color:#4A4A4A">Gratuit · moins d'une minute</span></div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:500">Pseudo
+<input value="{{ f.pseudo }}" onChange="{{ f.onPseudo }}" autocomplete="nickname" style="height:48px;padding:0 14px;border:1px solid {{ f.pBorder }};border-radius:6px;font-size:16px;color:#141414;background:#FFFFFF"></input>
+<span style="font-size:12.5px;font-weight:500;color:{{ f.pColor }};min-height:16px">{{ f.pMsg }}</span>
+</label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:500">Email
+<input type="email" value="{{ f.email }}" onChange="{{ f.onEmail }}" placeholder="vous@exemple.com" style="height:48px;padding:0 14px;border:1px solid #C8C8C8;border-radius:6px;font-size:16px;color:#141414"></input>
+</label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:500">Mot de passe
+<input type="password" value="{{ f.pw }}" onChange="{{ f.onPw }}" style="height:48px;padding:0 14px;border:1px solid #C8C8C8;border-radius:6px;font-size:16px;color:#141414"></input>
+<span style="display:grid;grid-template-columns:repeat(4,1fr) auto;gap:4px;align-items:center"><sc-for list="{{ f.bars }}" as="b" hint-placeholder-count="4"><span style="height:4px;border-radius:2px;background:{{ b }}"></span></sc-for><span style="font-size:12.5px;color:#4A4A4A;margin-left:6px;min-width:64px;text-align:right">{{ f.pwLabel }}</span></span>
+</label>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:500"><span style="display:flex;justify-content:space-between">Département<span style="font-size:11.5px;font-weight:500;color:#4A4A4A">pré-rempli</span></span>
+<select value="{{ f.dep }}" onChange="{{ f.onDep }}" style="height:48px;padding:0 10px;border:1px solid #C8C8C8;border-radius:6px;font-size:16px;color:#141414;background:#F7F7F7"><sc-for list="{{ deps }}" as="d" hint-placeholder-count="12"><option value="{{ d }}">{{ d }}</option></sc-for></select>
+</label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:500">Date de naissance
+<input type="date" value="{{ f.dob }}" onChange="{{ f.onDob }}" style="height:48px;padding:0 10px;border:1px solid #C8C8C8;border-radius:6px;font-size:15px;color:#141414;background:#FFFFFF;min-width:0"></input>
+</label>
+</div>
+<sc-if value="{{ f.minor }}" hint-placeholder-val="{{ false }}">
+<div style="padding:14px;border:1px solid #E4E4E4;border-radius:8px;background:#F7F7F7;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:14.5px;font-weight:700">Vous avez moins de 18 ans</span>
+<span style="font-size:13.5px;line-height:1.5;color:#4A4A4A">Votre responsable légal recevra un email pour autoriser votre compte. Vous pourrez jouer dès son accord ; vos données restent privées jusque-là.</span>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:500">Email du responsable légal
+<input type="email" placeholder="parent@exemple.com" style="height:48px;padding:0 14px;border:1px solid #C8C8C8;border-radius:6px;font-size:16px;background:#FFFFFF"></input>
+</label>
+</div>
+</sc-if>
+<div style="display:flex;flex-direction:column;gap:4px;padding-top:2px">
+<label style="display:flex;gap:12px;align-items:flex-start;min-height:44px;font-size:14px;line-height:1.4;cursor:pointer"><input type="checkbox" checked="{{ f.join }}" onChange="{{ f.onJoin }}" style="width:20px;height:20px;margin:0;accent-color:#141414;flex:none"></input><span><strong style="font-weight:500">M'inscrire à Open National Tekken 8 — Étape 3</strong><span style="display:block;color:#4A4A4A;font-size:13px">112 / 128 places · check-in 9 h 00</span></span></label>
+<label style="display:flex;gap:12px;align-items:flex-start;min-height:44px;font-size:14px;line-height:1.4;cursor:pointer"><input type="checkbox" checked="{{ f.cgu }}" onChange="{{ f.onCgu }}" style="width:20px;height:20px;margin:0;accent-color:#141414;flex:none"></input><span>J'accepte les <a href="#">CGU</a> et la <a href="#">politique de confidentialité</a></span></label>
+</div>
+<button type="submit" style="height:52px;border:0;border-radius:6px;background:{{ f.btnBg }};color:#FFFFFF;font-size:16px;font-weight:500;cursor:pointer">{{ f.btn }}</button>
+<span style="font-size:14px;color:#4A4A4A;text-align:center">Déjà un compte ? <a href="#" style="font-weight:500">Se connecter</a></span>
+</form>
+</div>
+</div></div>
+</sc-for>
+
+<div class="dv-opt" id="4d"><div class="dv-olabel"><a class="dv-oid" href="#4d">4d</a>Confirmation · après envoi</div>
+<div class="dv-card" style="width:375px;min-height:812px">
+<div style="background:#F7F7F7;border-bottom:1px solid #E4E4E4;padding:14px 20px;display:flex;align-items:center;gap:14px">
+<span style="font:700 18px/1 Rajdhani,Geist,sans-serif;letter-spacing:.06em;color:currentColor">FBSE</span>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12.5px;color:#4A4A4A">Inscription depuis</span><span style="font-size:15px;font-weight:700;line-height:1.25">Open National Tekken 8 — Étape 3</span></div>
+</div>
+<div style="padding:40px 20px;display:flex;flex-direction:column;gap:18px">
+<span style="width:48px;height:48px;border-radius:24px;border:2px solid #008751;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#008751" style="stroke-width:2.5"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+<h1 style="margin:0;font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.02em">Vérifiez votre boîte mail</h1>
+<p style="margin:0;font-size:15.5px;line-height:1.55;color:#4A4A4A">Nous avons envoyé un lien de confirmation à <strong style="color:#141414;font-weight:500">{{ email }}</strong>. Ouvrez-le pour activer votre compte et valider votre place.</p>
+<div style="border-top:1px solid #E4E4E4;border-bottom:1px solid #E4E4E4;padding:14px 0;display:flex;flex-direction:column;gap:8px;font-size:14px">
+<div style="display:flex;justify-content:space-between"><span style="color:#4A4A4A">Pseudo</span><span style="font-weight:500">{{ pseudoShown }}</span></div>
+<div style="display:flex;justify-content:space-between"><span style="color:#4A4A4A">Tournoi</span><span style="font-weight:500">Réservé · en attente</span></div>
+<div style="display:flex;justify-content:space-between"><span style="color:#4A4A4A">Check-in</span><span style="font-weight:500;font-variant-numeric:tabular-nums">Sam. 10 oct. · 9 h 00</span></div>
+</div>
+<span style="font-size:13.5px;line-height:1.5;color:#4A4A4A">Pas de réseau ? Votre place est gardée 24 h. Présentez votre pseudo à l'accueil : l'organisateur peut valider sur place.</span>
+<button style="height:48px;border:1px solid #141414;background:#FFFFFF;border-radius:6px;font-size:15px;font-weight:500;color:#141414">Renvoyer l'email</button>
+<a href="#" style="font-size:14px;font-weight:500;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center">Modifier l'adresse email</a>
+</div>
+</div></div>
+
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    '4a': { pseudo: 'Ayaba229', email: '', pw: '', dep: 'Littoral', dob: '2003-05-14', join: true, cgu: false },
+    '4b': { pseudo: 'kpakpato', email: 'sena.h@gmail.com', pw: 'Tekken#2026', dep: 'Littoral', dob: '2011-02-03', join: true, cgu: true },
+    '4c': { pseudo: 'Ayaba229', email: 'ayaba229@gmail.com', pw: 'abc12', dep: 'Littoral', dob: '2003-05-14', join: true, cgu: true },
+  };
+  set(id, k, v) { this.setState(s => ({ [id]: { ...s[id], [k]: v } })); }
+  form(id, label, w, h, col, padTop, bg) {
+    const f = this.state[id];
+    const taken = ['kpakpato', 'zangbeto', 'zangbéto', 'ayaba'];
+    const p = f.pseudo.trim();
+    let pMsg = '', pColor = '#4A4A4A', pBorder = '#C8C8C8';
+    if (p.length && p.length < 3) pMsg = '3 caractères minimum';
+    else if (taken.includes(p.toLowerCase())) { pMsg = 'Déjà pris — essayez ' + p + '229 ou ' + p + '_bj'; pColor = '#B80D23'; pBorder = '#E8112D'; }
+    else if (p.length) { pMsg = '✓ Disponible'; pColor = '#00653D'; pBorder = '#008751'; }
+    const pw = f.pw; let sc = 0;
+    if (pw.length >= 8) sc++; if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) sc++; if (/\d/.test(pw)) sc++; if (/[^A-Za-z0-9]/.test(pw)) sc++;
+    if (pw.length && !sc) sc = 1;
+    const barCol = ['#E4E4E4', '#E8112D', '#8A8A8A', '#4A4A4A', '#008751'][sc];
+    const age = f.dob ? (new Date('2026-10-06') - new Date(f.dob)) / 31557600000 : 99;
+    const ok = !pBorder.startsWith('#E8') && p.length >= 3 && f.cgu;
+    const on = k => e => this.set(id, k, e.target.type === 'checkbox' ? e.target.checked : e.target.value);
+    return {
+      id, label, w, h, col, padTop, bg, ...f,
+      pMsg, pColor, pBorder,
+      bars: [1, 2, 3, 4].map(i => i <= sc ? barCol : '#E4E4E4'),
+      pwLabel: pw.length ? ['', 'Faible', 'Moyen', 'Bon', 'Robuste'][sc] : '8 car. min.',
+      minor: age < 18,
+      btn: f.join ? "Créer mon compte et m'inscrire" : 'Créer mon compte',
+      btnBg: ok ? '#141414' : '#8A8A8A',
+      onPseudo: on('pseudo'), onEmail: on('email'), onPw: on('pw'), onDep: on('dep'), onDob: on('dob'), onJoin: on('join'), onCgu: on('cgu'),
+      submit: e => e.preventDefault(),
+    };
+  }
+  renderVals() {
+    return {
+      forms: [
+        this.form('4a', 'Mobile · 375 px · formulaire pré-rempli', 375, 812, 375, 22, '#FFFFFF'),
+        this.form('4b', 'Mobile · cas mineur + pseudo déjà pris', 375, 812, 375, 22, '#FFFFFF'),
+        this.form('4c', 'Desktop · 1440 px', 1440, 900, 480, 40, '#FFFFFF'),
+      ],
+      deps: ['Alibori', 'Atacora', 'Atlantique', 'Borgou', 'Collines', 'Couffo', 'Donga', 'Littoral', 'Mono', 'Ouémé', 'Plateau', 'Zou'],
+      email: this.state['4a'].email || 'ayaba229@gmail.com',
+      pseudoShown: this.state['4a'].pseudo || 'Ayaba229',
+    };
+  }
+}
+</script>
+</body>
+</html>

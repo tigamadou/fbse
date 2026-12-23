@@ -1,1 +1,20 @@
+# Kit d'origine, gardé en local seulement (visuels d'éditeurs, voir design/img/CREDITS.md)
 /fbse-handoff
+jeu-*.jpg
+
+.DS_Store
+.agent.env
+.superpowers/
+
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+__pycache__/
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+couverture/
+e2e/resultats/

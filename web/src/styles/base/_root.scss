@@ -1,0 +1,22 @@
+@use '../abstracts' as *;
+
+// Tokens exposés en propriétés personnalisées (usage JS / thèmes)
+:root {
+  --c-ink: #{$color-ink};
+  --c-ink-2: #{$color-ink-2};
+  --c-ink-3: #{$color-ink-3};
+  --c-line: #{$color-line};
+  --c-surface: #{$color-surface};
+  --c-surface-alt: #{$color-surface-alt};
+  --c-dark: #{$color-dark};
+  --c-green: #{$color-green};
+  --c-red: #{$color-red};
+  --font-text: #{$font-text};
+  --font-display: #{$font-display};
+  --container: #{$container-max};
+  --gutter: #{$gutter-mobile};
+  --header-h: #{$header-height-sm};
+
+  @include mq(md) { --gutter: #{$gutter-desktop}; }
+  @include mq(lg) { --header-h: #{$header-height}; }
+}

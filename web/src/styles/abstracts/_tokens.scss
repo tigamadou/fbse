@@ -1,0 +1,93 @@
+// ==========================================================================
+// Design tokens FBSE — source unique. Toute valeur de style en découle.
+// ==========================================================================
+
+// ---- Couleurs : neutres (interface anthracite sur blanc)
+$color-ink:          #141414; // texte principal, titres, QR
+$color-ink-2:        #4A4A4A; // texte courant, libellés
+$color-ink-3:        #6A6A6A; // métadonnées (≥ 13 px)
+$color-ink-4:        #8A8A8A; // métadonnées ≥ 14 px, icônes inactives
+$color-line:         #E4E4E4; // séparateurs, bordures de cartes
+$color-line-soft:    #EDEDED;
+$color-surface:      #FFFFFF;
+$color-surface-alt:  #F7F7F7; // sections alternées, lignes paires
+$color-surface-grey: #EFEFEF; // sections « grises » (compétitions, communautés)
+$color-dark:         #0E0E0E; // sections noires (chiffres clés), sidebar admin
+$color-dark-2:       #141414; // section jeux, footer
+$color-dark-line:    #2E2E2E;
+$color-on-dark:      #FFFFFF;
+$color-on-dark-2:    #B5B5B5;
+
+// ---- Couleurs : accents fonctionnels (jamais décoratifs)
+$color-green:        #008751; // inscriptions ouvertes, succès, « en cours »
+$color-green-text:   #00653D; // texte vert sur teinte
+$color-green-tint:   #E7F3EE;
+$color-red:          #E8112D; // en direct, alerte, erreur
+$color-red-text:     #B80D23;
+$color-red-tint:     #FDECEE;
+$color-yellow:       #FCD116; // fond uniquement, jamais en texte
+$color-warn-text:    #7A5300; // brouillon, modifications non enregistrées
+$color-warn-tint:    #FFF4D6;
+
+// ---- Podium (liseré métal, jamais en aplat)
+$color-gold:   #B8962E;
+$color-silver: #A3A8AD;
+$color-bronze: #A86B3C;
+
+// ---- Typographie
+$font-text:    'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+$font-display: 'Rajdhani', 'Geist', system-ui, sans-serif; // titres, sigle, chiffres, boutons
+$font-mono:    ui-monospace, Menlo, Consolas, monospace;   // liens courts (fbse.bj/…)
+
+$weight-regular: 400;
+$weight-medium:  500;
+$weight-semibold:600;
+$weight-bold:    700;
+
+// Échelle (px → rem dans les composants via rem()) — titres en Rajdhani capitales
+$type-scale: (
+  'display':  (mobile: 38px, desktop: 84px, lh: .95),  // titre de hero
+  'h1':       (mobile: 34px, desktop: 56px, lh: .95),
+  'h2':       (mobile: 32px, desktop: 48px, lh: 1),    // titres de section
+  'h3':       (mobile: 20px, desktop: 24px, lh: 1.08), // titres de carte
+  'lead':     (mobile: 15px, desktop: 20px, lh: 1.5),
+  'body':     (mobile: 15px, desktop: 16px, lh: 1.55),
+  'label':    (mobile: 14px, desktop: 14px, lh: 1.4),
+  'meta':     (mobile: 12px, desktop: 13px, lh: 1.3),  // capitales, espacées .08em
+);
+
+// ---- Espacements (multiples de 4)
+$space: (0: 0, 1: 4px, 2: 8px, 3: 12px, 4: 16px, 5: 20px, 6: 24px, 8: 32px, 10: 40px, 14: 56px, 18: 72px, 22: 88px);
+
+// ---- Rayons, bordures, ombres
+$radius-chip:   4px;
+$radius-button: 6px;
+$radius-card:   10px;
+$radius-pill:   999px;
+$shadow-card:   0 1px 2px rgba(20, 20, 20, .05);
+$shadow-raised: 0 34px 70px rgba(0, 0, 0, .6); // panneau de jeu actif
+$focus-ring:    2px solid $color-ink;
+
+// ---- Mise en page
+$container-max:     1440px;  // conteneur, marges comprises
+$gutter-mobile:     20px;
+$gutter-desktop:    40px;
+$header-height:     72px;
+$header-height-sm:  56px;
+$admin-sidebar:     260px;
+
+// ---- Points de rupture (mobile d'abord)
+$breakpoints: (
+  'sm':  480px,
+  'md':  768px,
+  'lg':  1024px,
+  'xl':  1440px,
+  'xxl': 1920px,
+);
+
+// ---- Mouvement
+$ease-out:    cubic-bezier(.2, .8, .2, 1);
+$ease-inout:  cubic-bezier(.7, 0, .2, 1);
+$dur-fast:    .2s;
+$dur-base:    .45s;
+$dur-slow:    .75s;

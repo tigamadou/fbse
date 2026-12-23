@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><meta name="design_doc_mode" content="canvas"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet"><style>body{margin:0;background:#ECECEC;font-family:Geist,system-ui,sans-serif;color:#141414}a{color:#141414}a:hover{color:#4A4A4A}button,select,input,textarea{font-family:inherit;color:#141414}input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #141414;outline-offset:2px}.dv-turn{padding:40px 44px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 Geist,system-ui,sans-serif;color:#1a1a1a}.dv-opts{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 Geist,system-ui,sans-serif;color:rgba(0,0,0,.55)}.dv-card{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}.dv-note{max-width:900px;margin:0 0 28px;font:13px/1.55 Geist,system-ui,sans-serif;color:#4A4A4A}</style></helmet>
+
+<section class="dv-turn" id="t33">
+<div class="dv-thd"><a class="dv-tid" href="#t33">33</a><span class="dv-tname">5.33 — Réclamation de profil + QR de réclamation</span></div>
+<p class="dv-note">Les quatre états de la demande se parcourent avec le sélecteur au-dessus de l'écran desktop. L'écran <a class="dv-oid" href="#33c">33c</a> est montré par l'organisateur sur place : pseudo en très grand au-dessus du QR pour éviter toute confusion entre deux joueurs.</p>
+<div class="dv-opts">
+<div class="dv-opt" id="33a"><div class="dv-olabel"><a class="dv-oid" href="#33a">33a</a>Desktop · 1440 px</div>
+<div style="display:flex;gap:4px;margin-bottom:4px"><sc-for list="{{ claimStates }}" as="c" hint-placeholder-count="5"><button onClick="{{ c.go }}" style="height:30px;padding:0 10px;border:0;border-radius:5px;background:{{ c.bg }};color:{{ c.c }};font-size:12px;font-weight:500;cursor:pointer">{{ c.l }}</button></sc-for></div>
+<div class="dv-card" style="width:1440px">
+<dc-import name="SiteHeader" live="{{ false }}" hint-size="1440px,72px"></dc-import>
+<div style="padding:20px 40px 0;display:flex;gap:8px;font-size:13px;color:#8A8A8A"><a href="#" style="color:#4A4A4A;text-decoration:none">Joueurs</a><span>/</span><a href="Profil Joueur.dc.html" style="color:#4A4A4A;text-decoration:none">Kpakpa_Junior</a><span>/</span><span style="color:#141414">Réclamer ce profil</span></div>
+<div style="padding:16px 40px 32px;display:flex;flex-direction:column;gap:10px;max-width:840px"><h1 style="margin:0;font-size:36px;font-weight:700;letter-spacing:-.02em">Réclamer ce profil</h1><p style="margin:0;font-size:17px;line-height:1.55;color:#4A4A4A">Ce profil a été créé par un organisateur lors d'un tournoi. S'il s'agit de vous, rattachez-le à votre compte : votre historique et vos résultats seront conservés.</p></div>
+<div style="padding:0 40px 72px;display:grid;grid-template-columns:400px 1fr;gap:48px;align-items:start">
+<div style="border:1px solid #E4E4E4;border-radius:8px;overflow:hidden"><div style="height:72px;background:#F7F7F7"></div><div style="padding:0 20px 20px;margin-top:-36px;display:flex;flex-direction:column;gap:10px"><span style="width:72px;height:72px;border-radius:36px;border:3px solid #FFFFFF;background:#E4E4E4"></span><span style="font-size:24px;font-weight:700">Kpakpa_Junior</span><span style="font-size:14px;color:#4A4A4A">Mono · eFootball</span><div style="display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid #F0F0F0;font-size:13.5px"><div style="display:flex;justify-content:space-between"><span style="color:#4A4A4A">Créé par</span><span style="font-weight:500">Organisateur · Lokossa Gaming</span></div><div style="display:flex;justify-content:space-between"><span style="color:#4A4A4A">Lors de</span><span style="font-weight:500">eFootball Mono Cup #3</span></div><div style="display:flex;justify-content:space-between"><span style="color:#4A4A4A">Date</span><span style="font-weight:500">13 sept. 2026</span></div><div style="display:flex;justify-content:space-between"><span style="color:#4A4A4A">Historique</span><span style="font-weight:500">3 tournois · 11 matchs</span></div></div></div></div>
+<sc-if value="{{ csForm }}" hint-placeholder-val="{{ true }}">
+<form onSubmit="{{ submitClaim }}" style="display:flex;flex-direction:column;gap:18px;max-width:640px">
+<span style="font-size:15px;font-weight:700">Éléments de preuve</span>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">Identifiant de jeu utilisé lors du tournoi<input placeholder="ex. ID Konami, pseudo PSN" style="height:48px;padding:0 14px;border:1px solid #C8C8C8;border-radius:6px;font-size:16px"></input><span style="font-size:12.5px;color:#4A4A4A;font-weight:400">Doit correspondre à celui saisi par l'organisateur.</span></label>
+<div style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">Capture d'écran de votre compte de jeu<div style="height:120px;border:1.5px dashed #C8C8C8;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:400"><span style="font-size:14px;font-weight:500">Déposer une image ou <span style="text-decoration:underline">parcourir</span></span><span style="font-size:12.5px;color:#8A8A8A">JPG ou PNG · 5 Mo max</span></div></div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">Témoin (facultatif)<input placeholder="Pseudo d'un joueur ou de l'organisateur présent" style="height:48px;padding:0 14px;border:1px solid #C8C8C8;border-radius:6px;font-size:16px"></input></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">Message à la modération<textarea rows="3" style="padding:12px 14px;border:1px solid #C8C8C8;border-radius:6px;font-size:16px"></textarea></label>
+<label style="display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.45"><input type="checkbox" checked="{{ true }}" style="width:20px;height:20px;margin:0;accent-color:#141414;flex:none"></input><span>Je certifie être la personne ayant joué sous ce pseudo. Une fausse déclaration peut entraîner une sanction disciplinaire.</span></label>
+<button type="submit" style="align-self:flex-start;height:52px;padding:0 24px;border:0;border-radius:6px;background:#141414;color:#FFFFFF;font-size:16px;font-weight:500;cursor:pointer">Envoyer la demande</button>
+</form>
+</sc-if>
+<sc-if value="{{ csStatus }}" hint-placeholder-val="{{ false }}">
+<div style="max-width:640px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column"><sc-for list="{{ steps }}" as="st" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:28px 1fr;gap:16px"><span style="display:flex;flex-direction:column;align-items:center"><span style="width:28px;height:28px;border-radius:14px;background:{{ st.bg }};border:{{ st.bd }};color:{{ st.fg }};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none">{{ st.i }}</span><span style="flex:1;width:1px;background:{{ st.line }}"></span></span><div style="display:flex;flex-direction:column;gap:2px;padding:3px 0 22px"><span style="font-size:16px;font-weight:700;color:{{ st.tc }}">{{ st.t }}</span><span style="font-size:14px;color:#4A4A4A">{{ st.d }}</span></div></div></sc-for></div>
+<div style="padding:20px;border:1px solid {{ box.bd }};border-radius:8px;background:{{ box.bg }};display:flex;flex-direction:column;gap:8px"><span style="font-size:17px;font-weight:700;color:{{ box.tc }}">{{ box.t }}</span><span style="font-size:15px;line-height:1.55;color:#4A4A4A">{{ box.d }}</span><sc-if value="{{ box.hasCta }}" hint-placeholder-val="{{ false }}"><a href="#" style="align-self:flex-start;margin-top:6px;height:44px;padding:0 18px;display:flex;align-items:center;border:1px solid #141414;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none">{{ box.cta }}</a></sc-if></div>
+</div>
+</sc-if>
+</div>
+<dc-import name="SiteFooter" hint-size="1440px,380px"></dc-import>
+</div></div>
+
+<div class="dv-opt" id="33b"><div class="dv-olabel"><a class="dv-oid" href="#33b">33b</a>Mobile · 375 px</div>
+<div class="dv-card" style="width:375px">
+<dc-import name="SiteHeader" mobile="{{ true }}" live="{{ false }}" hint-size="375px,56px"></dc-import>
+<div style="padding:20px;display:flex;flex-direction:column;gap:16px">
+<h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em">Réclamer ce profil</h1>
+<div style="display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #E4E4E4;border-radius:8px"><span style="width:48px;height:48px;border-radius:24px;background:#E4E4E4;flex:none"></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:17px;font-weight:700">Kpakpa_Junior</span><span style="font-size:12.5px;color:#4A4A4A">Créé lors de eFootball Mono Cup #3</span></span></div>
+<p style="margin:0;font-size:14.5px;line-height:1.55;color:#4A4A4A">S'il s'agit de vous, rattachez ce profil à votre compte. Vos résultats seront conservés.</p>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">Identifiant de jeu<input style="height:48px;padding:0 14px;border:1px solid #C8C8C8;border-radius:6px;font-size:16px"></input></label>
+<button style="height:48px;border:1.5px dashed #C8C8C8;border-radius:6px;background:#FFFFFF;font-size:14px;font-weight:500">Ajouter une capture d'écran</button>
+<label style="display:flex;gap:12px;align-items:flex-start;font-size:13.5px;line-height:1.45"><input type="checkbox" style="width:20px;height:20px;margin:0;accent-color:#141414;flex:none"></input><span>Je certifie être la personne ayant joué sous ce pseudo.</span></label>
+<button style="height:52px;border:0;border-radius:6px;background:#141414;color:#FFFFFF;font-size:16px;font-weight:500">Envoyer la demande</button>
+</div>
+<dc-import name="SiteFooter" mobile="{{ true }}" hint-size="375px,640px"></dc-import>
+</div></div>
+
+<div class="dv-opt" id="33c"><div class="dv-olabel"><a class="dv-oid" href="#33c">33c</a>QR de réclamation · écran organisateur</div>
+<div class="dv-card" style="width:375px;height:812px;display:flex;flex-direction:column;align-items:center;padding:24px 24px 28px;box-sizing:border-box;position:relative">
+<button aria-label="Fermer" style="position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;background:transparent;font-size:22px;color:#8A8A8A">×</button>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;width:100%">
+<span style="font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#4A4A4A">Réclamation de profil</span>
+<span style="font-size:44px;font-weight:700;line-height:1;letter-spacing:-.03em;word-break:break-word">Kpakpa_Junior</span>
+<span style="font-size:14px;color:#4A4A4A;margin-top:-6px">Mono · eFootball · eFootball Mono Cup #3</span>
+<dc-import name="QR" size="280" data="fbse.bj/r/k7q2" hint-size="280px,280px"></dc-import>
+<span style="font-size:18px;font-weight:700">Scannez pour récupérer votre profil</span>
+<span style="font:500 17px ui-monospace,Menlo,monospace;margin-top:-8px">fbse.bj/r/k7q2</span>
+<span style="font-size:12.5px;color:#8A8A8A">Lien personnel · valable 48 h</span>
+</div>
+<span style="font:700 17px/1 Rajdhani,Geist,sans-serif;letter-spacing:.06em;color:currentColor">FBSE</span>
+</div></div>
+</div>
+</section>
+
+<section class="dv-turn" id="t32">
+<div class="dv-thd"><a class="dv-tid" href="#t32">32</a><span class="dv-tname">5.32 — Inscription (parcours standard)</span></div>
+<p class="dv-note">Même traitement que la connexion. La variante « Inscription via QR » est dans <a class="dv-oid" href="Inscription QR.dc.html">Inscription QR</a>. Le bloc responsable légal apparaît quand la date indique un mineur (réglage « Mineur » dans Tweaks).</p>
+<div class="dv-opts">
+<div class="dv-opt" id="32a"><div class="dv-olabel"><a class="dv-oid" href="#32a">32a</a>Desktop · 1440 px</div>
+<div class="dv-card" style="width:1440px;min-height:1040px;background:#F7F7F7;display:flex;flex-direction:column;align-items:center;padding:56px 0">
+<div style="width:480px;background:#FFFFFF;border:1px solid #E4E4E4;border-radius:10px;padding:40px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;justify-content:center"><span style="font:700 30px/1 Rajdhani,Geist,sans-serif;letter-spacing:.06em;color:currentColor">FBSE</span></div>
+<h1 style="margin:8px 0 0;font-size:26px;font-weight:700;text-align:center">Créer un compte</h1>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">Pseudo<input value="Ayaba229" style="height:48px;padding:0 14px;border:1px solid #008751;border-radius:6px;font-size:16px"></input><span style="font-size:12.5px;color:#00653D">✓ Disponible</span></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">Email<input type="email" style="height:48px;padding:0 14px;border:1px solid #C8C8C8;border-radius:6px;font-size:16px"></input></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">Mot de passe<input type="password" value="Tekken#2026" style="height:48px;padding:0 14px;border:1px solid #C8C8C8;border-radius:6px;font-size:16px"></input><span style="display:grid;grid-template-columns:repeat(4,1fr) auto;gap:4px;align-items:center"><span style="height:4px;border-radius:2px;background:#008751"></span><span style="height:4px;border-radius:2px;background:#008751"></span><span style="height:4px;border-radius:2px;background:#008751"></span><span style="height:4px;border-radius:2px;background:#008751"></span><span style="font-size:12.5px;color:#4A4A4A;margin-left:6px">Robuste</span></span></label>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">Département<select style="height:48px;padding:0 10px;border:1px solid #C8C8C8;border-radius:6px;font-size:16px;background:#FFFFFF"><option>Choisir…</option><option>Littoral</option></select></label><label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">Date de naissance<input value="{{ dob }}" style="height:48px;padding:0 14px;border:1px solid #C8C8C8;border-radius:6px;font-size:16px;min-width:0"></input></label></div>
+<sc-if value="{{ minor }}" hint-placeholder-val="{{ false }}"><div style="padding:14px;border:1px solid #E4E4E4;border-radius:8px;background:#F7F7F7;display:flex;flex-direction:column;gap:10px"><span style="font-size:14.5px;font-weight:700">Vous avez moins de 18 ans</span><span style="font-size:13.5px;line-height:1.5;color:#4A4A4A">Un responsable légal doit autoriser votre compte. Il recevra un email expliquant ce que la FBSE conserve et pourquoi. Votre profil reste privé jusqu'à son accord.</span><label style="display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:500">Email du responsable légal<input style="height:48px;padding:0 14px;border:1px solid #C8C8C8;border-radius:6px;font-size:16px;background:#FFFFFF"></input></label></div></sc-if>
+<label style="display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.4"><input type="checkbox" style="width:20px;height:20px;margin:0;accent-color:#141414;flex:none"></input><span>J'accepte les <a href="Legal.dc.html">CGU</a></span></label>
+<label style="display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.4;margin-top:-6px"><input type="checkbox" style="width:20px;height:20px;margin:0;accent-color:#141414;flex:none"></input><span>J'ai lu la <a href="Legal.dc.html">politique de confidentialité</a></span></label>
+<button style="height:52px;border:0;border-radius:6px;background:#141414;color:#FFFFFF;font-size:16px;font-weight:500">Créer mon compte</button>
+<span style="font-size:14px;color:#4A4A4A;text-align:center">Déjà un compte ? <a href="#31a" style="font-weight:500">Se connecter</a></span>
+</div>
+</div></div>
+<div class="dv-opt" id="32b"><div class="dv-olabel"><a class="dv-oid" href="#32b">32b</a>Confirmation · mobile</div>
+<div class="dv-card" style="width:375px;height:812px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;box-sizing:border-box;text-align:center;gap:16px">
+<span style="font:700 27px/1 Rajdhani,Geist,sans-serif;letter-spacing:.06em;color:currentColor">FBSE</span>
+<h1 style="margin:12px 0 0;font-size:26px;font-weight:700;letter-spacing:-.02em">Vérifiez votre boîte mail</h1>
+<p style="margin:0;font-size:15.5px;line-height:1.55;color:#4A4A4A">Un lien de confirmation a été envoyé à <strong style="color:#141414;font-weight:500">ayaba229@gmail.com</strong>. Il est valable 24 heures.</p>
+<sc-if value="{{ minor }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:12px;background:#F7F7F7;border-radius:8px;font-size:14px;line-height:1.5;color:#4A4A4A">Votre responsable légal a aussi reçu une demande d'autorisation.</p></sc-if>
+<button style="margin-top:8px;align-self:stretch;height:48px;border:1px solid #141414;border-radius:6px;background:#FFFFFF;font-size:15px;font-weight:500">Renvoyer l'email</button>
+<a href="#" style="font-size:14px;font-weight:500;min-height:44px;display:flex;align-items:center">Modifier l'adresse</a>
+</div></div>
+</div>
+</section>
+
+<section class="dv-turn" id="t31">
+<div class="dv-thd"><a class="dv-tid" href="#t31">31</a><span class="dv-tname">5.31 — Connexion</span></div>
+<p class="dv-note">Page centrée, sigle FBSE seul en haut, aucune promesse commerciale. Soumettez avec un champ vide pour voir l'état d'erreur.</p>
+<div class="dv-opts">
+<div class="dv-opt" id="31a"><div class="dv-olabel"><a class="dv-oid" href="#31a">31a</a>Desktop · 1440 px</div>
+<div class="dv-card" style="width:1440px;height:900px;background:#F7F7F7;display:flex;flex-direction:column;align-items:center;justify-content:center">
+<form onSubmit="{{ login }}" style="width:420px;background:#FFFFFF;border:1px solid #E4E4E4;border-radius:10px;padding:40px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;justify-content:center"><span style="font:700 34px/1 Rajdhani,Geist,sans-serif;letter-spacing:.06em;color:currentColor">FBSE</span></div>
+<h1 style="margin:8px 0 4px;font-size:24px;font-weight:700;text-align:center">Connexion</h1>
+<sc-if value="{{ loginErr }}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding:12px 14px;border:1px solid #E8112D;border-radius:6px;background:#FDECEE;font-size:14px;color:#B80D23">Email ou mot de passe incorrect.</div></sc-if>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">Email<input type="email" value="{{ le }}" onChange="{{ onLe }}" autocomplete="email" style="height:48px;padding:0 14px;border:1px solid {{ lbd }};border-radius:6px;font-size:16px"></input></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500"><span style="display:flex;justify-content:space-between">Mot de passe<a href="#" style="font-weight:500;font-size:13.5px">Mot de passe oublié ?</a></span><input type="password" value="{{ lp }}" onChange="{{ onLp }}" autocomplete="current-password" style="height:48px;padding:0 14px;border:1px solid {{ lbd }};border-radius:6px;font-size:16px"></input></label>
+<button type="submit" style="height:52px;border:0;border-radius:6px;background:#141414;color:#FFFFFF;font-size:16px;font-weight:500;cursor:pointer;margin-top:4px">Se connecter</button>
+<div style="display:flex;align-items:center;gap:12px;font-size:13px;color:#8A8A8A"><span style="flex:1;height:1px;background:#E4E4E4"></span>ou<span style="flex:1;height:1px;background:#E4E4E4"></span></div>
+<button type="button" style="height:48px;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;font-size:15px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px"><span style="width:20px;height:20px;border-radius:10px;border:1px solid #C8C8C8;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">G</span>Continuer avec Google</button>
+<button type="button" style="height:48px;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;font-size:15px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px"><span style="width:20px;height:20px;border-radius:4px;border:1px solid #C8C8C8;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center">D</span>Continuer avec Discord</button>
+<span style="font-size:14px;color:#4A4A4A;text-align:center;margin-top:4px">Pas encore de compte ? <a href="#32a" style="font-weight:500">Créer un compte</a></span>
+</form>
+<div style="margin-top:24px;display:flex;gap:16px;font-size:13px;color:#4A4A4A"><span>FR · <a href="#" style="color:#4A4A4A">EN</a></span><a href="Legal.dc.html" style="color:#4A4A4A">Confidentialité</a><a href="#28a" style="color:#4A4A4A">Aide</a></div>
+</div></div>
+<div class="dv-opt" id="31b"><div class="dv-olabel"><a class="dv-oid" href="#31b">31b</a>Mobile · 375 px</div>
+<div class="dv-card" style="width:375px;height:812px;padding:48px 24px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;justify-content:center"><span style="font:700 30px/1 Rajdhani,Geist,sans-serif;letter-spacing:.06em;color:currentColor">FBSE</span></div>
+<h1 style="margin:8px 0 4px;font-size:24px;font-weight:700;text-align:center">Connexion</h1>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">Email<input type="email" style="height:48px;padding:0 14px;border:1px solid #C8C8C8;border-radius:6px;font-size:16px"></input></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">Mot de passe<input type="password" style="height:48px;padding:0 14px;border:1px solid #C8C8C8;border-radius:6px;font-size:16px"></input></label>
+<a href="#" style="font-size:14px;font-weight:500;align-self:flex-end;min-height:32px;display:flex;align-items:center">Mot de passe oublié ?</a>
+<button style="height:52px;border:0;border-radius:6px;background:#141414;color:#FFFFFF;font-size:16px;font-weight:500">Se connecter</button>
+<div style="display:flex;align-items:center;gap:12px;font-size:13px;color:#8A8A8A"><span style="flex:1;height:1px;background:#E4E4E4"></span>ou<span style="flex:1;height:1px;background:#E4E4E4"></span></div>
+<button style="height:48px;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;font-size:15px;font-weight:500">Continuer avec Google</button>
+<button style="height:48px;border:1px solid #E4E4E4;border-radius:6px;background:#FFFFFF;font-size:15px;font-weight:500">Continuer avec Discord</button>
+<span style="font-size:14px;color:#4A4A4A;text-align:center;margin-top:auto">Pas encore de compte ? <a href="#32a" style="font-weight:500">Créer un compte</a></span>
+</div></div>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;minor&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Inscription&quot;}}">
+class Component extends DCLogic {
+  state = { le: '', lp: '', lerr: false, cs: 'form' };
+  renderVals() {
+    const s = this.state;
+    const minor = !!this.props.minor;
+    const CS = { form: 'Formulaire', sent: 'Envoyée', review: 'En examen', ok: 'Acceptée', ko: 'Refusée' };
+    const order = ['sent', 'review', 'ok'];
+    const idx = s.cs === 'ko' ? 2 : order.indexOf(s.cs);
+    const stepsDef = [['Demande envoyée', '6 oct. 2026 · 14:12'], ['En cours d\'examen', 'Par la modération · délai moyen 48 h'], [s.cs === 'ko' ? 'Demande refusée' : 'Profil rattaché', s.cs === 'ok' ? '8 oct. 2026' : s.cs === 'ko' ? '8 oct. 2026' : 'En attente']];
+    const steps = stepsDef.map(([t, d], i) => { const done = i <= idx; const ko = s.cs === 'ko' && i === 2; return { i: ko ? '×' : (done ? '✓' : i + 1), t, d, bg: ko ? '#E8112D' : (done ? '#141414' : '#FFFFFF'), fg: done || ko ? '#FFFFFF' : '#8A8A8A', bd: done || ko ? '0' : '1px solid #C8C8C8', tc: done || ko ? '#141414' : '#8A8A8A', line: i === 2 ? 'transparent' : (i < idx ? '#141414' : '#E4E4E4') }; });
+    const BOX = {
+      sent: { t: 'Demande reçue', d: 'Vous recevrez un email dès qu\'un modérateur l\'aura examinée. Rien à faire d\'ici là.', bd: '#E4E4E4', bg: '#FFFFFF', tc: '#141414', hasCta: false },
+      review: { t: 'Examen en cours', d: 'Un modérateur compare vos preuves avec les informations saisies par l\'organisateur. Il peut vous contacter pour une précision.', bd: '#E4E4E4', bg: '#F7F7F7', tc: '#141414', hasCta: false },
+      ok: { t: 'Profil rattaché à votre compte', d: 'Kpakpa_Junior et ses 3 tournois apparaissent désormais dans votre palmarès.', bd: '#008751', bg: '#FFFFFF', tc: '#00653D', hasCta: true, cta: 'Voir mon profil' },
+      ko: { t: 'Demande refusée', d: 'L\'identifiant de jeu fourni ne correspond pas à celui enregistré lors du tournoi. Vous pouvez soumettre une nouvelle demande avec un autre justificatif.', bd: '#E8112D', bg: '#FFFFFF', tc: '#B80D23', hasCta: true, cta: 'Nouvelle demande' },
+    };
+    return {
+      minor, dob: minor ? '03/02/2011' : '14/05/2003',
+      le: s.le, lp: s.lp, onLe: e => this.setState({ le: e.target.value }), onLp: e => this.setState({ lp: e.target.value }),
+      login: e => { e.preventDefault(); this.setState({ lerr: !s.le || !s.lp }); }, loginErr: s.lerr, lbd: s.lerr ? '#E8112D' : '#C8C8C8',
+      claimStates: Object.keys(CS).map(k => ({ l: CS[k], bg: s.cs === k ? '#141414' : 'rgba(0,0,0,.08)', c: s.cs === k ? '#FFFFFF' : '#1a1a1a', go: () => this.setState({ cs: k }) })),
+      csForm: s.cs === 'form', csStatus: s.cs !== 'form', submitClaim: e => { e.preventDefault(); this.setState({ cs: 'sent' }); },
+      steps, box: BOX[s.cs] || BOX.sent,
+    };
+  }
+}
+</script>
+</body>
+</html>

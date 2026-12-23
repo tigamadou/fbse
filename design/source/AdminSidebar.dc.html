@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu administration</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet"><style>
+.asb{box-sizing:border-box;width:260px;min-height:100%;height:100%;background:#0E0E0E;color:#FFFFFF;display:flex;flex-direction:column;font-family:Geist,system-ui,sans-serif}
+.asb-brand{display:flex;align-items:baseline;gap:10px;padding:24px 22px 20px;text-decoration:none;color:#FFFFFF}
+.asb-brand b{font:700 30px/1 Rajdhani,Geist,sans-serif;letter-spacing:.06em}
+.asb-brand span{font:600 12px Rajdhani,Geist,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#9A9A9A}
+.asb nav{display:flex;flex-direction:column;gap:18px;padding:6px 12px 20px;flex:1}
+.asb-g{display:flex;flex-direction:column;gap:2px}
+.asb-gt{font:700 11.5px Rajdhani,Geist,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8A8A8A;padding:0 10px 6px}
+.asb-l{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border-radius:6px;color:#C8C8C8;text-decoration:none;font-size:14px;font-weight:500}
+.asb-l:hover{background:#1C1C1C;color:#FFFFFF}
+.asb-l.on{background:#FFFFFF;color:#0E0E0E}
+.asb-l .dot{width:6px;height:6px;border-radius:3px;background:currentColor;opacity:.5}
+.asb-l .bd{margin-left:auto;min-width:22px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#E8112D;color:#FFFFFF;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.asb-l.on .bd{background:#B80D23}
+.asb-me{display:flex;align-items:center;gap:12px;margin:0 12px 14px;padding:12px;border-radius:8px;background:#1A1A1A}
+.asb-av{width:36px;height:36px;border-radius:18px;background:#FFFFFF;color:#0E0E0E;display:flex;align-items:center;justify-content:center;font:700 14px Rajdhani,Geist,sans-serif;flex:none}
+.asb-site{display:flex;align-items:center;justify-content:center;height:40px;margin:0 12px 20px;border:1px solid #3A3A3A;border-radius:6px;color:#FFFFFF;text-decoration:none;font:700 13px Rajdhani,Geist,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.asb-site:hover{background:#1C1C1C;color:#FFFFFF}
+</style></helmet>
+<aside class="asb" aria-label="Menu d'administration">
+<a href="#" class="asb-brand"><b>FBSE</b><span>Administration</span></a>
+<nav>
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="6">
+<div class="asb-g">
+<span class="asb-gt">{{ g.t }}</span>
+<sc-for list="{{ g.items }}" as="i" hint-placeholder-count="3">
+<a href="{{ i.href }}" class="{{ i.cls }}" aria-current="{{ i.cur }}"><span class="dot" aria-hidden="true"></span>{{ i.l }}<sc-if value="{{ i.hasBadge }}" hint-placeholder-val="{{ false }}"><span class="bd">{{ i.badge }}</span></sc-if></a>
+</sc-for>
+</div>
+</sc-for>
+</nav>
+<div class="asb-me"><span class="asb-av">AF</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:14px;font-weight:600">Admin FBSE</span><span style="font-size:12px;color:#9A9A9A">Super administrateur</span></span></div>
+<a href="Accueil.dc.html" class="asb-site">Voir le site public →</a>
+</aside>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":260,"height":1000},"active":{"editor":"enum","options":["Tableau de bord","Paramètres"],"default":"Tableau de bord","tsType":"string"}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active ?? 'Tableau de bord';
+    const G = [
+      ['Pilotage', [['Tableau de bord', 'Admin Tableau de bord.dc.html'], ['À traiter', '#', 14]]],
+      ['Compétitions', [['Tournois', '#'], ['Matchs et brackets', '#'], ['Circuits', '#'], ['Classements', '#']]],
+      ['Base', [['Joueurs', '#'], ['Teams', '#'], ['Associations', '#', 3], ['Communautés', '#', 4], ['Lieux', '#'], ['Jeux officiels', '#']]],
+      ['Contenus', [['Actualités', '#'], ['Pages', '#'], ['Partenaires', '#'], ['Médias', '#']]],
+      ['Système', [['Paramètres', 'Admin Parametres.dc.html'], ['Utilisateurs et rôles', '#'], ['Journal d\'activité', '#']]],
+    ];
+    return {
+      groups: G.map(([t, items]) => ({ t, items: items.map(([l, href, badge]) => ({ l, href, badge, hasBadge: !!badge, cls: l === active ? 'asb-l on' : 'asb-l', cur: l === active ? 'page' : 'false' })) })),
+    };
+  }
+}
+</script>
+</body>
+</html>

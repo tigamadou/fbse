@@ -1,0 +1,83 @@
+@use 'abstracts' as *;
+
+.c-form {
+  display: flex;
+  flex-direction: column;
+  gap: sp(5);
+  max-width: 68ch;
+
+  &__champs {
+    display: flex;
+    flex-direction: column;
+    gap: sp(5);
+  }
+
+  &__resume,
+  &__succes {
+    max-width: 68ch;
+    border: 1px solid $color-line;
+    border-radius: $radius-card;
+    overflow-wrap: anywhere;
+  }
+
+  &__resume {
+    padding: sp(4);
+    border-color: $color-red;
+    background: $color-red-tint;
+
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    // Les couleurs sont redites au survol : « a:hover » du socle l'emporterait
+    a,
+    a:hover {
+      display: flex;
+      align-items: center;
+      min-height: $tap-target;
+      color: $color-red-text;
+      text-decoration: underline;
+    }
+  }
+
+  &__titre-resume {
+    font-weight: $weight-medium;
+    color: $color-red-text;
+
+    @include type(body);
+  }
+
+  &__succes {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: sp(4);
+    padding: sp(10);
+    text-align: center;
+  }
+
+  &__pastille {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: $control-lg;
+    height: $control-lg;
+    border: 1px solid $color-green;
+    border-radius: $radius-pill;
+    color: $color-green;
+  }
+
+  &__titre-succes {
+    @include display-title(h3);
+  }
+
+  &__texte {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: sp(3);
+  }
+}

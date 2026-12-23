@@ -4,6 +4,7 @@ import { verifierDemo } from '../../outils/demo';
 
 const ADRESSE = '/demo/composants/c-form';
 const SECRET = 'motdepasse-factice';
+const MESSAGE = 'Nous voulons organiser un tournoi.';
 
 /** Le formulaire est le premier exemple : les suivants montrent les mêmes titres, sans formulaire. */
 const essai = (page: Page) => page.locator('.c-demo__exemple').first();
@@ -17,7 +18,7 @@ async function saisirIncomplet(page: Page): Promise<void> {
   await page.locator('#champ-date').fill('2027-03-14');
   await page.locator('#champ-motDePasse').fill(SECRET);
   await page.getByRole('radio', { name: 'Sur place' }).check();
-  await page.locator('#champ-message').fill('Nous voulons organiser un tournoi.');
+  await page.locator('#champ-message').fill(MESSAGE);
   await page
     .locator('#champ-piece')
     .setInputFiles({ name: 'piece.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF') });
@@ -64,7 +65,7 @@ for (const [mode, javaScriptEnabled] of [
       await expect(page.locator('#champ-sujet')).toHaveValue('presse');
       await expect(page.locator('#champ-participants')).toHaveValue('16');
       await expect(page.locator('#champ-date')).toHaveValue('2027-03-14');
-      await expect(page.locator('#champ-message')).toHaveValue('Nous voulons organiser un tournoi.');
+      await expect(page.locator('#champ-message')).toHaveValue(MESSAGE);
       await expect(page.getByRole('radio', { name: 'Sur place' })).toBeChecked();
       await expect(page.locator('#champ-alertes')).not.toBeChecked();
       await expect(page.locator('#champ-motDePasse')).toHaveValue('');
@@ -92,6 +93,37 @@ for (const [mode, javaScriptEnabled] of [
     });
   });
 }
+
+// Ce que seule une page hydratée sait faire : l'envoi HTML ordinaire passe aussi les tests ci-dessus
+test.describe('page hydratée', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto(ADRESSE, { waitUntil: 'networkidle' });
+  });
+
+  test('le compteur de la zone de texte suit la saisie', async ({ page }) => {
+    const compteur = page.locator('#champ-message-compteur');
+    await expect(compteur).toHaveText('0 / 2000');
+
+    await page.locator('#champ-message').fill(MESSAGE);
+
+    await expect(compteur).toHaveText(`${MESSAGE.length} / 2000`);
+  });
+
+  test('le refus puis l’acceptation se font sans rechargement du document', async ({ page }) => {
+    const marque = () => page.evaluate(() => (window as { marque?: boolean }).marque);
+    await saisirIncomplet(page);
+    await page.evaluate(() => ((window as { marque?: boolean }).marque = true));
+
+    await envoyer(page);
+    await expect(essai(page).getByRole('group', { name: 'Corrigez les champs suivants' })).toBeFocused();
+    expect(await marque()).toBe(true);
+
+    await corriger(page);
+    await envoyer(page);
+    await expect(essai(page).getByRole('group', { name: 'Message envoyé' })).toBeFocused();
+    expect(await marque()).toBe(true);
+  });
+});
 
 test('démonstration conforme en FR et EN', async ({ page }, info) => {
   await verifierDemo(page, info, 'c-form');

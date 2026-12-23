@@ -28,7 +28,7 @@ travail » § 13 ; elle fait autorité). Plan de la mission `fondations`, lot 2 
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 9
+Statut : 🟡 en cours · Prochaine tâche : 7 (arbitrage), puis 9
 
 - [x] **Tâche 1** Libellés et composition de la navigation · `feature/fondations-2-habillage`
 - [x] **Tâche 2** `c-lang-switch`
@@ -40,7 +40,7 @@ Statut : 🟡 en cours · Prochaine tâche : 9
 - [x] **Tâche 8** `c-breadcrumb` et `c-lang-notice`
 - [ ] **Tâche 9** Vérification du lot
 
-> Reprise : tâche 7 codée et commitée, non cochée. Seul le test « sans JavaScript, le texte de la 404 est visible » (e2e/tests/erreurs.spec.ts) échoue : la correction touche le socle (voir l’issue 5). Tâches suivantes indépendantes.
+> Reprise : tâche 7 codée et commitée, non cochée. Seul le test « sans JavaScript, le texte de la 404 est visible » (e2e/tests/erreurs.spec.ts) échoue : la correction touche le socle (voir l’issue 5). Tâches 8 faite ; vérifications de la tâche 9 passées (lint, types, tests, couverture 100 %, générés, migrations, périmètre ; e2e : 180 verts, 5 échecs sur ce seul test). Prochaine étape : appliquer l’arbitrage, rejouer les e2e, cocher 7 et 9.
 
 Statuts : ⬜ à faire · 🟡 en cours · ✅ terminé. Cocher une case **seulement après tests verts**. Interruption en cours de
 tâche : cocher ce qui est fini et noter ici `> Reprise :` l'étape en cours, les fichiers touchés et la prochaine étape.

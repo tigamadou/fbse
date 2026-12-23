@@ -164,3 +164,112 @@
     }
   }
 }
+
+// ---- Menu sous « nav »
+
+html.is-menu-ouvert {
+  overflow: hidden;
+}
+
+.c-menu-mobile {
+  &__bouton {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: $tap-target;
+    height: $tap-target;
+    padding: 0;
+    border: 0;
+    border-radius: $radius-button;
+    background: transparent;
+
+    @include mq(nav) {
+      display: none;
+    }
+
+    .c-menu-mobile__croix,
+    &[aria-expanded='true'] .c-menu-mobile__barres {
+      display: none;
+    }
+
+    &[aria-expanded='true'] .c-menu-mobile__croix {
+      display: inline;
+    }
+  }
+
+  &__panneau {
+    padding: 0 sp(4) sp(6);
+    background: $color-surface;
+    color: $color-ink;
+
+    .c-lang-switch {
+      margin-top: sp(6);
+    }
+  }
+
+  &__nav-lien {
+    display: flex;
+    align-items: center;
+    min-height: sp(14);
+    border-bottom: 1px solid $color-line;
+    font-weight: $weight-medium;
+    text-decoration: none;
+
+    &[aria-current] {
+      font-weight: $weight-bold;
+    }
+  }
+
+  &__compte {
+    display: flex;
+    flex-direction: column;
+    gap: sp(3);
+    margin-top: sp(6);
+
+    &:empty {
+      display: none;
+    }
+
+    > a {
+      justify-content: center;
+      height: $control-lg;
+    }
+  }
+}
+
+// Plein écran sous l'en-tête, dans la couche supérieure du navigateur
+@supports selector(:popover-open) {
+  .c-menu-mobile__panneau {
+    position: fixed;
+    inset: $header-height-sm 0 0;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    border: 0;
+    overflow-y: auto;
+  }
+}
+
+// Sans l'API Popover, rien n'ouvrirait le panneau : il reste affiché sous la barre
+@supports not selector(:popover-open) {
+  .c-site-header__barre,
+  .c-site-header__actions {
+    flex-wrap: wrap;
+    height: auto;
+  }
+
+  .c-menu-mobile__bouton {
+    display: none;
+  }
+
+  .c-menu-mobile__panneau {
+    flex-basis: 100%;
+  }
+}
+
+@include mq(nav) {
+  .c-menu-mobile__panneau {
+    display: none;
+  }
+}

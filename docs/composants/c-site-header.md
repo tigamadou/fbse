@@ -16,3 +16,12 @@ Composant serveur. Il lit le registre `config/navigation.ts` : une page non disp
 - **En dessous** : 56 px de haut, sigle, recherche et bouton de menu.
 - **Rubrique courante** : encre principale, trait de 2 px, `aria-current`.
 - **Non collant.**
+
+## Menu (sous 1280 px)
+
+Panneau plein écran sous l'en-tête (`MenuMobile.tsx`), ouvert par l'API Popover du navigateur.
+
+- Liens en lignes de 56 px, puis Connexion et Créer un compte, puis FR / EN.
+- Ouvert : page derrière inerte et sans défilement, focus bouclé dans l'en-tête.
+- Se ferme par le bouton, Échap, un clic hors du panneau, un lien suivi ou le passage à 1280 px (focus au sigle).
+- **Sans JavaScript** : le menu s'ouvre et ses liens fonctionnent. Sans API Popover : panneau affiché sous la barre.

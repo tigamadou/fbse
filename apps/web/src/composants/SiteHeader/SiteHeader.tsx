@@ -4,6 +4,7 @@ import { choisir } from '@/i18n/dictionnaire';
 import habillageEn from '@/i18n/dictionnaires/habillage.en';
 import habillageFr from '@/i18n/dictionnaires/habillage.fr';
 import { type Langue, localiser } from '@/i18n/langues';
+import { MenuMobile } from './MenuMobile';
 import { NavLinks } from './NavLinks';
 import { liensPrincipaux, parChemin } from './navigation';
 import './site-header.scss';
@@ -22,6 +23,20 @@ export function SiteHeader({ langue, pages = PAGES }: { langue: Langue; pages?: 
   const recherche = parChemin(pages, '/recherche');
   const connexion = parChemin(pages, '/connexion');
   const inscription = parChemin(pages, '/inscription');
+  const compte = (
+    <>
+      {connexion && (
+        <a className="c-site-header__connexion" href={adresse(connexion)}>
+          {t.connexion}
+        </a>
+      )}
+      {inscription && (
+        <a className="c-site-header__inscription" href={adresse(inscription)}>
+          {t.inscription}
+        </a>
+      )}
+    </>
+  );
   const navigation = {
     libelle: t.navigationPrincipale,
     liens: liensPrincipaux(pages),
@@ -45,17 +60,13 @@ export function SiteHeader({ langue, pages = PAGES }: { langue: Langue; pages?: 
           )}
           <div className="c-site-header__compte">
             <LangSwitch libelle={t.langue} />
-            {connexion && (
-              <a className="c-site-header__connexion" href={adresse(connexion)}>
-                {t.connexion}
-              </a>
-            )}
-            {inscription && (
-              <a className="c-site-header__inscription" href={adresse(inscription)}>
-                {t.inscription}
-              </a>
-            )}
+            {compte}
           </div>
+          <MenuMobile libelle={t.menu}>
+            <NavLinks {...navigation} className="c-menu-mobile__nav" />
+            <div className="c-menu-mobile__compte">{compte}</div>
+            <LangSwitch libelle={t.langue} />
+          </MenuMobile>
         </div>
       </div>
     </header>

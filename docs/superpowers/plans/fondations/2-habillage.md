@@ -33,7 +33,7 @@ Statut : 🟡 en cours · Prochaine tâche : 2
 - [x] **Tâche 1** Libellés et composition de la navigation · `feature/fondations-2-habillage`
 - [x] **Tâche 2** `c-lang-switch`
 - [x] **Tâche 3** `c-site-header` en grand écran et barre compacte
-- [ ] **Tâche 4** Menu mobile
+- [x] **Tâche 4** Menu mobile
 - [ ] **Tâche 5** `c-site-footer`
 - [ ] **Tâche 6** Mise en page `(site)`, lien d'évitement, parcours des liens
 - [ ] **Tâche 7** Page 404 et page d'erreur

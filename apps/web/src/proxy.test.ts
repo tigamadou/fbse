@@ -1,5 +1,7 @@
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { NextRequest } from 'next/server';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { config, proxy } from './proxy';
 
 const SITE = 'http://localhost:3400';
@@ -163,6 +165,36 @@ describe('langue transmise à la page 404 globale', () => {
 });
 
 describe('fiches', () => {
+  let serveur: Server;
+  let adresseApi: string;
+  let demandes: (string | undefined)[] = [];
+  /** Statut rendu par la fausse API, par chemin ; 204 sinon. */
+  let statuts: Record<string, number> = {};
+
+  beforeAll(async () => {
+    serveur = createServer((requete, reponse) => {
+      demandes.push(requete.url);
+      reponse.writeHead(statuts[requete.url!] ?? 204).end();
+    });
+    await new Promise<void>((pret) => serveur.listen(0, '127.0.0.1', pret));
+    adresseApi = `http://127.0.0.1:${(serveur.address() as AddressInfo).port}`;
+  });
+
+  beforeEach(() => {
+    demandes = [];
+    statuts = { '/api/v1/liens/d/zzzz': 404, '/api/v1/liens/d/retire': 410 };
+    vi.stubEnv('API_URL', adresseApi);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  afterAll(() => {
+    serveur.closeAllConnections();
+    serveur.close();
+  });
+
   test.each([
     ['/demo/fiche/zzzz', 404, '/fr/_fiche-introuvable'],
     ['/en/demo/fiche/zzzz?a=1', 404, '/en/_fiche-introuvable?a=1'],
@@ -202,8 +234,62 @@ describe('fiches', () => {
 
     const reponse = await passer('/demo/fiche/retire');
 
-    vi.unstubAllEnvs();
     expect(reponse.status).toBe(404);
     expect(reponse.headers.get('x-middleware-rewrite')).toBeNull();
+    expect(demandes).toEqual([]);
+  });
+
+  describe.each([
+    ['', 'fr'],
+    ['/en', 'en'],
+  ])('%s/actualites/x', (prefixe, langue) => {
+    const chemin = `${prefixe}/actualites/x`;
+
+    test.each([
+      [204, 200, prefixe === '' ? '/fr/actualites/x' : null],
+      [404, 404, `/${langue}/_fiche-introuvable`],
+      [410, 410, `/${langue}/lien-supprime`],
+      [500, 503, `/${langue}/indisponible`],
+    ])('réponse de l’API %i → statut %i', async (api, statut, cible) => {
+      statuts['/api/v1/etats/actualites/x'] = api;
+
+      const reponse = await passer(chemin);
+
+      expect(reponse.status).toBe(statut);
+      expect(reponse.headers.get('x-middleware-rewrite')).toBe(cible && `${SITE}${cible}`);
+      expect(demandes).toEqual(['/api/v1/etats/actualites/x']);
+    });
+  });
+
+  test.each(['/actualites', '/en/actualites', '/actualites/x'])('API injoignable : %s répond 503', async (chemin) => {
+    vi.stubEnv('API_URL', 'http://127.0.0.1:1');
+
+    expect((await passer(chemin)).status).toBe(503);
+  });
+
+  test('un article présent garde ses paramètres', async () => {
+    expect(await reecriture('/actualites/x?a=1')).toBe(`${SITE}/fr/actualites/x?a=1`);
+    expect(demandes).toEqual(['/api/v1/etats/actualites/x']);
+  });
+
+  test('/actualites/inconnu.png absent répond 404 par la fiche', async () => {
+    const reponse = await passer('/actualites/inconnu.png');
+
+    expect(reponse.status).toBe(404);
+    expect(reponse.headers.get('x-middleware-rewrite')).toBe(`${SITE}/fr/_fiche-introuvable`);
+    expect(demandes).toEqual([]);
+  });
+
+  test('/fr/actualites/x redirige sans appeler l’API', async () => {
+    const reponse = await passer('/fr/actualites/x');
+
+    expect(reponse.status).toBe(308);
+    expect(demandes).toEqual([]);
+  });
+
+  test.each(['/', '/contact', '/en/contact'])('aucune demande pour %s', async (chemin) => {
+    await passer(chemin);
+
+    expect(demandes).toEqual([]);
   });
 });

@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { estProduction } from '@/config/site';
+import { lireEtat } from '@/fiches/etat';
 import { type Etat, cibleFiche } from '@/fiches/registre';
 import { LANGUE_DEFAUT, decomposer } from '@/i18n/langues';
 
@@ -43,7 +44,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 
   // Avant la règle des extensions : « /actualites/inconnu.png » est aussi une fiche
   const cible = cibleFiche(chemin);
-  const etat = cible && 'etat' in cible ? cible.etat : 'present';
+  const etat = cible === null ? 'present' : 'api' in cible ? await lireEtat(cible.api) : cible.etat;
   if (etat !== 'present') {
     const { page, status } = ABSENTES[etat];
     if (etat === 'indisponible') headers.set(ENTETE_CHEMIN, chemin + url.search);

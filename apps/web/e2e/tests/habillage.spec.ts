@@ -53,9 +53,13 @@ for (const { adresse, evitement } of [
   });
 }
 
+// Filtres, pages et fiches se multiplient : un seul rendu par modèle d'adresse, le statut de toutes
+const modele = (adresse: string) => adresse.split('?')[0]!.replace(/\/actualites\/[^/]+$/, '/actualites/:slug');
+
 test('aucun lien affiché ne mène ailleurs qu’en 200', async ({ page, request }) => {
   const aVoir = ['/', '/en'];
   const vus = new Set<string>();
+  const ouverts = new Set<string>();
 
   for (let adresse = aVoir.shift(); adresse !== undefined; adresse = aVoir.shift()) {
     if (vus.has(adresse)) continue;
@@ -64,6 +68,8 @@ test('aucun lien affiché ne mène ailleurs qu’en 200', async ({ page, request
     const reponse = await request.get(adresse, { maxRedirects: 0 });
     expect(reponse.status(), adresse).toBe(200);
 
+    if (ouverts.has(modele(adresse))) continue;
+    ouverts.add(modele(adresse));
     await page.goto(adresse);
     const trouves = await liens(page);
     // Le test ne passe pas à vide : chaque page a au moins le sigle et le choix de la langue

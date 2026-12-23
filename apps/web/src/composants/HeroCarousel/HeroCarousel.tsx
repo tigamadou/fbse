@@ -5,7 +5,11 @@ import { Photo } from '@/composants/Photo/Photo';
 import { choisir } from '@/i18n/dictionnaire';
 import carrouselEn from '@/i18n/dictionnaires/carrousel.en';
 import carrouselFr from '@/i18n/dictionnaires/carrousel.fr';
+import categoriesEn from '@/i18n/dictionnaires/categories.en';
+import categoriesFr from '@/i18n/dictionnaires/categories.fr';
+import { formaterDate } from '@/i18n/formats';
 import type { Langue } from '@/i18n/langues';
+import { Carrousel } from './Carrousel';
 import { PHOTO_PRESENTATION } from './presentation';
 import './hero-carousel.scss';
 
@@ -21,8 +25,31 @@ type Proprietes = {
  * Carrousel des articles en vedette ; sans article, la présentation de la fédération. Il porte le seul `h1` de la page
  * qui l'emploie.
  */
-export function HeroCarousel({ langue, presentation }: Proprietes): ReactNode {
+export function HeroCarousel({ articles, langue, adresses, presentation }: Proprietes): ReactNode {
   const textes = choisir(langue, { fr: carrouselFr, en: carrouselEn });
+
+  if (articles.length > 0) {
+    const categories = choisir(langue, { fr: categoriesFr, en: categoriesEn });
+    const diapositives = articles.map((article, rang) => ({
+      slug: article.slug,
+      categorie: categories[article.categorie],
+      date: formaterDate(new Date(article.publie_le), langue),
+      titre: article.titre,
+      chapo: article.chapo,
+      lang: article.langue === langue ? undefined : article.langue,
+      image: article.image,
+      href: adresses.articles[rang],
+      position: textes.position.replace('{rang}', String(rang + 1)).replace('{total}', String(articles.length)),
+    }));
+
+    return (
+      <>
+        <h1 className="u-sr-only">{textes.titre}</h1>
+        <Carrousel diapositives={diapositives} toutes={adresses.toutes} libelles={textes} />
+      </>
+    );
+  }
+
   const { surtitre, texte, texteCourt, voirCompetitions, explorerBase } = textes.presentation;
 
   return (

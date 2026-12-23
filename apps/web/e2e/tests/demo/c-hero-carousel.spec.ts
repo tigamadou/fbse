@@ -43,12 +43,14 @@ function suivrePhotos(page: Page): string[] {
   return photos;
 }
 
-test('démonstration conforme', async ({ page }, info) => {
-  await verifierDemo(page, info, 'c-hero-carousel');
-  for (const cas of ['un', 'aucun', 'sans-photo', 'longs', 'sans-lien']) {
-    await verifierPageDemo(page, info, `${ADRESSE}?cas=${cas}`, `c-hero-carousel-${cas}`);
-  }
-});
+// Un test par cas : chacun charge sa page en FR puis en EN, et tient dans le délai commun
+for (const cas of ['cinq', 'un', 'aucun', 'sans-photo', 'longs', 'sans-lien']) {
+  test(`démonstration conforme : ${cas}`, async ({ page }, info) => {
+    // « cinq » est le cas par défaut, à l'adresse du composant
+    if (cas === 'cinq') await verifierDemo(page, info, 'c-hero-carousel');
+    else await verifierPageDemo(page, info, `${ADRESSE}?cas=${cas}`, `c-hero-carousel-${cas}`);
+  });
+}
 
 test('à l’ouverture, une seule photo est demandée ; la suivante juste avant d’être montrée', async ({ page }) => {
   const photos = suivrePhotos(page);

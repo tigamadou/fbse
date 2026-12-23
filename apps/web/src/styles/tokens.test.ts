@@ -32,6 +32,14 @@ describe('tokens', () => {
     ['$avatar-md', '52px'],
     ['$avatar-lg', '64px'],
     ['$focus-ring-on-dark', '2px solid #fff'],
+    ['$match-row-narrow', '320px'],
+    ['$tracking-title', '0.01em'],
+    ['$tracking-status', '0.06em'],
+    ['$tracking-kicker', '0.08em'],
+    ['$qr-size-min', '120px'],
+    ['$qr-size-mobile', '200px'],
+    ['$qr-size-panel', '240px'],
+    ['$qr-size-fullscreen', '320px'],
     ["map.get($breakpoints, 'nav')", '1280px'],
   ])('expose %s avec la valeur %s', (token, attendu) => {
     expect(valeur(token)).toBe(valeur(attendu));

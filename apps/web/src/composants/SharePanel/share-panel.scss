@@ -1,8 +1,5 @@
 @use 'abstracts' as *;
 
-$qr-mobile: 200px;
-$qr-large: 240px;
-
 .c-share-panel {
   display: flex;
   flex-direction: column;
@@ -19,10 +16,10 @@ $qr-large: 240px;
 
   // Sélecteur plus précis que « .c-qr », dont la largeur vient d'une variable posée en ligne
   &__qr .c-qr {
-    width: rem($qr-mobile);
+    width: rem($qr-size-mobile);
 
     @include mq(md) {
-      width: rem($qr-large);
+      width: rem($qr-size-panel);
     }
   }
 
@@ -48,6 +45,19 @@ $qr-large: 240px;
 
   &__copier {
     flex: 1 0 auto;
+  }
+
+  // L'autre libellé, sans hauteur ni lecture : la largeur ne change pas quand « Copier » devient « Copié »
+  &__copie &__copier {
+    flex-direction: column;
+    gap: 0;
+
+    &::after {
+      content: attr(data-autre);
+      height: 0;
+      overflow: hidden;
+      visibility: hidden;
+    }
   }
 
   &__canaux {

@@ -22,5 +22,6 @@
 - **Colonne étroite** : quand la ligne fait moins de 320 px (quel que soit l'écran), l'heure ou « Direct » passe
   au-dessus des camps, qui se partagent la largeur avec le score ; sans heure, aucune ligne vide. L'ordre de lecture ne
   change pas.
-- **Largeur** : la ligne prend celle de son parent ; son contenu ne la dimensionne pas.
+- **Largeur** : la ligne prend celle de son parent ; son contenu ne la dimensionne pas. Dans un parent dimensionné par son
+  contenu (élément d’une rangée flex), elle vaut 320 px, moins sur un écran plus étroit.
 - **Texte long** : les noms passent à la ligne, mot sans espace compris.

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { verifierDemo } from '../../outils/demo';
 
 const ADRESSE = '/demo/composants/c-match-row';
@@ -53,4 +53,80 @@ test('en liste, une ligne par élément, seule la dernière n’a pas de filet',
   await expect(lignes.nth(0)).toHaveCSS('border-bottom-width', '1px');
   await expect(lignes.nth(1)).toHaveCSS('border-bottom-width', '1px');
   await expect(lignes.nth(2)).toHaveCSS('border-bottom-width', '0px');
+});
+
+/** Donne à un exemple la largeur voulue, quel que soit l'écran, et rend ses lignes. */
+async function lignesLarges(page: Page, exemple: number, largeur: number): Promise<Locator> {
+  const section = page.locator('.c-demo__exemple').nth(exemple);
+  await section.evaluate((element, px) => (element.style.width = `${px}px`), largeur);
+  return section.locator('.c-match-row');
+}
+
+const boite = async (element: Locator) => (await element.boundingBox())!;
+
+const lignesDeTexte = (element: Locator) =>
+  element.evaluate((noeud) => {
+    const etendue = document.createRange();
+    etendue.selectNodeContents(noeud);
+    return etendue.getClientRects().length;
+  });
+
+for (const largeur of [300, 319]) {
+  test(`conteneur de ${largeur} px : l’heure au-dessus, les noms d’un seul tenant`, async ({ page }) => {
+    await page.goto(ADRESSE);
+    const lignes = await lignesLarges(page, 0, largeur);
+
+    for (const [rang, noms] of [
+      [0, ['Kpakpato', 'Ayaba']],
+      [1, ['Zangbéto', 'Mawuena']],
+    ] as const) {
+      const ligne = lignes.nth(rang);
+      const camps = ligne.locator('.c-match-row__camp');
+      await expect(camps).toHaveText([...noms]);
+      const heure = await boite(ligne.locator('.c-match-row__heure'));
+      const [gauche, score, droite] = await Promise.all(
+        [camps.nth(0), ligne.locator('.c-match-row__score'), camps.nth(1)].map(boite),
+      );
+
+      expect(await lignesDeTexte(camps.nth(0))).toBe(1);
+      expect(await lignesDeTexte(camps.nth(1))).toBe(1);
+      expect(heure.y + heure.height).toBeLessThanOrEqual(gauche!.y);
+      expect(gauche!.x + gauche!.width).toBeLessThanOrEqual(score!.x);
+      expect(score!.x + score!.width).toBeLessThanOrEqual(droite!.x);
+      expect(Math.abs(gauche!.width - droite!.width)).toBeLessThan(1);
+    }
+  });
+}
+
+test('conteneur de 320 px : l’heure reste sur la ligne des camps', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const ligne = (await lignesLarges(page, 0, 320)).first();
+  const heure = await boite(ligne.locator('.c-match-row__heure'));
+  const camp = await boite(ligne.locator('.c-match-row__camp--1'));
+
+  expect(heure.x + heure.width).toBeLessThanOrEqual(camp.x);
+  expect(Math.abs(heure.y + heure.height / 2 - (camp.y + camp.height / 2))).toBeLessThan(2);
+});
+
+test('conteneur étroit : « Direct » passe aussi au-dessus des camps', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const ligne = (await lignesLarges(page, 2, 300)).first();
+  const direct = await boite(ligne.locator('.c-match-row__direct'));
+
+  expect(direct.y + direct.height).toBeLessThanOrEqual((await boite(ligne.locator('.c-match-row__camp--1'))).y);
+});
+
+test('conteneur étroit : sans heure, aucune ligne vide', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const ligne = (await lignesLarges(page, 4, 300)).first();
+
+  await expect(ligne.locator('.c-match-row__heure')).toBeHidden();
+});
+
+test('conteneur étroit : un mot trop long est coupé sans déborder', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const ligne = (await lignesLarges(page, 5, 300)).nth(1);
+
+  expect(await lignesDeTexte(ligne.locator('.c-match-row__camp--1'))).toBeGreaterThan(1);
+  expect(await ligne.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
 });

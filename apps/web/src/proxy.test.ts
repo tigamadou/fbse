@@ -128,3 +128,33 @@ describe('matcher', () => {
     expect(concerne(chemin)).toBe(true);
   });
 });
+
+// Next transmet à la page les en-têtes de requête réécrits sous ce préfixe
+const langueTransmise = (chemin: string, headers?: Record<string, string>) =>
+  passer(chemin, headers).headers.get('x-middleware-request-x-fbse-langue');
+
+describe('langue transmise à la page 404 globale', () => {
+  test.each([
+    ['/inconnu', 'fr'],
+    ['/', 'fr'],
+    ['/english', 'fr'],
+    ['/inconnu.png', 'fr'],
+    ['/en', 'en'],
+    ['/en/inconnu', 'en'],
+  ])('%s → %s', (chemin, langue) => {
+    expect(langueTransmise(chemin)).toBe(langue);
+  });
+
+  test.each([
+    ['/inconnu', 'fr'],
+    ['/en/inconnu', 'en'],
+  ])('écrase la valeur envoyée par le client sur %s', (chemin, langue) => {
+    expect(langueTransmise(chemin, { 'x-fbse-langue': 'xx' })).toBe(langue);
+  });
+
+  test('garde les autres en-têtes de la requête', () => {
+    const reponse = passer('/inconnu', { 'accept-language': 'en' });
+
+    expect(reponse.headers.get('x-middleware-request-accept-language')).toBe('en');
+  });
+});

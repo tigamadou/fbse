@@ -1,0 +1,77 @@
+@use 'abstracts' as *;
+
+.c-lang-switch {
+  display: inline-flex;
+  flex: none;
+  height: sp(8);
+  border: 1px solid $color-line;
+  border-radius: $radius-button;
+  font-family: $font-text;
+  font-weight: $weight-medium;
+
+  @include type(meta);
+
+  &__lien {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding-inline: sp(2);
+    color: $color-ink-2;
+    text-decoration: none;
+
+    &:hover {
+      color: $color-ink;
+    }
+
+    // Zone tactile de 44 px, qui déborde vers l'extérieur pour ne pas mordre sur la langue voisine
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: max(100%, #{$tap-target});
+      height: $tap-target;
+      translate: 0 -50%;
+    }
+
+    &:first-child {
+      border-start-start-radius: $radius-chip;
+      border-end-start-radius: $radius-chip;
+
+      &::after {
+        right: 0;
+      }
+    }
+
+    &:last-child {
+      border-start-end-radius: $radius-chip;
+      border-end-end-radius: $radius-chip;
+
+      &::after {
+        left: 0;
+      }
+    }
+
+    &[aria-current='true'] {
+      background: $color-ink;
+      color: $color-on-dark;
+    }
+  }
+
+  &--sombre {
+    border-color: $color-dark-line-strong;
+
+    .c-lang-switch__lien {
+      padding-inline: calc(sp(5) / 2);
+      color: $color-on-dark;
+
+      &:focus-visible {
+        outline: $focus-ring-on-dark;
+      }
+
+      &[aria-current='true'] {
+        background: $color-on-dark;
+        color: $color-ink;
+      }
+    }
+  }
+}

@@ -28,19 +28,19 @@ travail » § 13 ; elle fait autorité). Plan de la mission `fondations`, lot 2 
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé · Prochaine tâche : aucune
 
-- [ ] **Tâche 1** Libellés et composition de la navigation · `feature/fondations-2-habillage`
-- [ ] **Tâche 2** `c-lang-switch`
-- [ ] **Tâche 3** `c-site-header` en grand écran et barre compacte
-- [ ] **Tâche 4** Menu mobile
-- [ ] **Tâche 5** `c-site-footer`
-- [ ] **Tâche 6** Mise en page `(site)`, lien d'évitement, parcours des liens
-- [ ] **Tâche 7** Page 404 et page d'erreur
-- [ ] **Tâche 8** `c-breadcrumb` et `c-lang-notice`
-- [ ] **Tâche 9** Vérification du lot
+- [x] **Tâche 1** Libellés et composition de la navigation · `feature/fondations-2-habillage`
+- [x] **Tâche 2** `c-lang-switch`
+- [x] **Tâche 3** `c-site-header` en grand écran et barre compacte
+- [x] **Tâche 4** Menu mobile
+- [x] **Tâche 5** `c-site-footer`
+- [x] **Tâche 6** Mise en page `(site)`, lien d'évitement, parcours des liens
+- [x] **Tâche 7** Page 404 et page d'erreur
+- [x] **Tâche 8** `c-breadcrumb` et `c-lang-notice`
+- [x] **Tâche 9** Vérification du lot
 
-> Reprise : (vide)
+> Reprise : (vide). La 404 est rendue par `app/global-not-found.tsx` (arbitrage de l’issue 5) et remplace `[...reste]/page.tsx`.
 
 Statuts : ⬜ à faire · 🟡 en cours · ✅ terminé. Cocher une case **seulement après tests verts**. Interruption en cours de
 tâche : cocher ce qui est fini et noter ici `> Reprise :` l'étape en cours, les fichiers touchés et la prochaine étape.

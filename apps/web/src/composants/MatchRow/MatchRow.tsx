@@ -25,28 +25,30 @@ export function MatchRow({ langue, camps, score, heure, direct, vainqueur }: Pro
 
   return (
     <div className="c-match-row">
-      {direct ? (
-        <span className="c-match-row__direct">{textes.direct}</span>
-      ) : heure ? (
-        <time className="c-match-row__heure" dateTime={heure.toISOString()}>
-          {formaterHeure(heure, langue)}
-        </time>
-      ) : (
-        <span className="c-match-row__heure" />
-      )}
-      {camp(0)}
-      <span className="c-match-row__score">
-        {score ? (
-          `${score[0]} – ${score[1]}`
+      <div className="c-match-row__grille">
+        {direct ? (
+          <span className="c-match-row__direct">{textes.direct}</span>
+        ) : heure ? (
+          <time className="c-match-row__heure" dateTime={heure.toISOString()}>
+            {formaterHeure(heure, langue)}
+          </time>
         ) : (
-          <>
-            <span aria-hidden="true">–</span>
-            <span className="u-sr-only">{textes.contre}</span>
-          </>
+          <span className="c-match-row__heure" />
         )}
-      </span>
-      {camp(1)}
-      {vainqueur !== undefined && <span className="u-sr-only">{`${textes.vainqueur} ${camps[vainqueur]}`}</span>}
+        {camp(0)}
+        <span className="c-match-row__score">
+          {score ? (
+            `${score[0]} – ${score[1]}`
+          ) : (
+            <>
+              <span aria-hidden="true">–</span>
+              <span className="u-sr-only">{textes.contre}</span>
+            </>
+          )}
+        </span>
+        {camp(1)}
+        {vainqueur !== undefined && <span className="u-sr-only">{`${textes.vainqueur} ${camps[vainqueur]}`}</span>}
+      </div>
     </div>
   );
 }

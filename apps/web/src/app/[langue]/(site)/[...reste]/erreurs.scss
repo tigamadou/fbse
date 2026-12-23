@@ -1,0 +1,14 @@
+@use 'abstracts' as *;
+
+.p-erreur {
+  &__titre {
+    margin-bottom: sp(4);
+
+    @include display-title(h1);
+  }
+
+  &__message {
+    margin-bottom: sp(6);
+    color: $color-ink-2;
+  }
+}

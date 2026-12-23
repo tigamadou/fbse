@@ -1,0 +1,301 @@
+@use 'abstracts' as *;
+
+// Zone tactile de 44 px autour d'un dessin plus petit
+@mixin zone-tactile {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, #{$tap-target});
+    height: $tap-target;
+    translate: -50% -50%;
+  }
+}
+
+.c-site-header {
+  border-bottom: 1px solid $color-line;
+  background: $color-surface;
+  font-family: $font-text;
+
+  &__barre {
+    display: flex;
+    align-items: center;
+    gap: sp(1);
+    height: $header-height-sm;
+    padding-inline: sp(4) sp(2);
+
+    @include mq(nav) {
+      gap: sp(8);
+      max-width: $container-max;
+      height: $header-height;
+      margin-inline: auto;
+      padding-inline: $gutter-desktop;
+    }
+  }
+
+  &__sigle {
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-height: $tap-target;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    letter-spacing: $tracking-button;
+    text-decoration: none;
+
+    @include type(logo-compact);
+
+    @include mq(nav) {
+      @include type(logo);
+    }
+  }
+
+  &__nav {
+    display: none;
+
+    @include mq(nav) {
+      display: block;
+    }
+
+    &-liste {
+      display: flex;
+    }
+
+    &-lien {
+      display: flex;
+      align-items: center;
+      height: $header-height;
+      padding-inline: calc(sp(5) / 2);
+      border-block: 2px solid transparent;
+      color: $color-ink-2;
+      font-weight: $weight-medium;
+      text-decoration: none;
+      white-space: nowrap;
+
+      @include type(label);
+
+      &:hover {
+        color: $color-ink;
+      }
+
+      &[aria-current] {
+        border-bottom-color: $color-ink;
+        color: $color-ink;
+      }
+    }
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: sp(1);
+    margin-left: auto;
+
+    @include mq(nav) {
+      gap: sp(2);
+    }
+  }
+
+  &__recherche {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: $tap-target;
+    height: $tap-target;
+    border-radius: $radius-button;
+
+    &:hover {
+      background: $color-surface-alt;
+    }
+
+    @include mq(nav) {
+      width: $control-sm;
+      height: $control-sm;
+
+      @include zone-tactile;
+    }
+  }
+
+  &__compte {
+    display: none;
+
+    @include mq(nav) {
+      display: flex;
+      align-items: center;
+      gap: sp(2);
+    }
+  }
+
+  &__connexion,
+  &__inscription {
+    display: flex;
+    align-items: center;
+    height: $control-sm;
+    border-radius: $radius-button;
+    font-weight: $weight-medium;
+    text-decoration: none;
+    white-space: nowrap;
+
+    @include type(label);
+    @include zone-tactile;
+  }
+
+  &__connexion {
+    padding-inline: calc(sp(3) + sp(1) / 2);
+
+    &:hover {
+      background: $color-surface-alt;
+      color: $color-ink;
+    }
+  }
+
+  &__inscription {
+    padding-inline: sp(4);
+    background: $color-ink;
+    color: $color-on-dark;
+
+    // Redit au survol : « a:hover » du socle l'emporterait sur la seule classe
+    &:hover {
+      background: $color-action-hover;
+      color: $color-on-dark;
+    }
+  }
+}
+
+// ---- Menu sous « nav »
+
+html.is-menu-ouvert {
+  overflow: hidden;
+}
+
+.c-menu-mobile {
+  &__bouton {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: $tap-target;
+    height: $tap-target;
+    padding: 0;
+    border: 0;
+    border-radius: $radius-button;
+    background: transparent;
+
+    @include mq(nav) {
+      display: none;
+    }
+
+    .c-menu-mobile__croix,
+    &[aria-expanded='true'] .c-menu-mobile__barres {
+      display: none;
+    }
+
+    &[aria-expanded='true'] .c-menu-mobile__croix {
+      display: inline;
+    }
+  }
+
+  &__panneau {
+    padding: 0 sp(4) sp(6);
+    background: $color-surface;
+    color: $color-ink;
+
+    .c-lang-switch {
+      margin-top: sp(6);
+    }
+  }
+
+  &__nav-lien {
+    display: flex;
+    align-items: center;
+    min-height: sp(14);
+    border-bottom: 1px solid $color-line;
+    font-weight: $weight-medium;
+    text-decoration: none;
+
+    &[aria-current] {
+      font-weight: $weight-bold;
+    }
+  }
+
+  &__compte {
+    display: flex;
+    flex-direction: column;
+    gap: sp(3);
+    margin-top: sp(6);
+
+    &:empty {
+      display: none;
+    }
+
+    > a {
+      justify-content: center;
+      height: $control-lg;
+    }
+  }
+}
+
+// Plein écran sous l'en-tête, dans la couche supérieure du navigateur
+@supports selector(:popover-open) {
+  .c-menu-mobile__panneau {
+    position: fixed;
+    inset: $header-height-sm 0 0;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    border: 0;
+    overflow-y: auto;
+  }
+}
+
+// Sans l'API Popover, rien n'ouvrirait le panneau : il reste affiché sous la barre
+@supports not selector(:popover-open) {
+  .c-site-header__barre,
+  .c-site-header__actions {
+    flex-wrap: wrap;
+    height: auto;
+  }
+
+  .c-menu-mobile__bouton {
+    display: none;
+  }
+
+  .c-menu-mobile__panneau {
+    flex-basis: 100%;
+  }
+}
+
+@include mq(nav) {
+  .c-menu-mobile__panneau {
+    display: none;
+  }
+}
+
+// ---- Lien d'évitement
+
+.c-skip-link {
+  position: absolute;
+  z-index: 1;
+  top: sp(2);
+  left: sp(4);
+  display: flex;
+  align-items: center;
+  min-height: $tap-target;
+  padding-inline: sp(4);
+  border-radius: $radius-button;
+  background: $color-ink;
+  color: $color-on-dark;
+  font-weight: $weight-medium;
+  translate: 0 -200%;
+
+  &:hover {
+    color: $color-on-dark;
+  }
+
+  &:focus {
+    translate: none;
+  }
+}

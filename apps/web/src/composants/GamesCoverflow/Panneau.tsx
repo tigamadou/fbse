@@ -1,6 +1,7 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { type CSSProperties, type PointerEvent, type ReactNode, useState } from 'react';
 import type { Accueil } from '@/api/contenus';
 import { Photo } from '@/composants/Photo/Photo';
+import { inclinaison } from './gestes';
 
 /** Une seule valeur pour toutes les images du composant : une seule déclinaison est téléchargée. */
 export const TAILLES = '(min-width: 1440px) 760px, (min-width: 1024px) 600px, (min-width: 768px) 440px, 231px';
@@ -21,19 +22,32 @@ type Proprietes = {
 export function Panneau({ jeu, perspective }: Proprietes): ReactNode {
   const actif = perspective?.place === 0;
   const lateral = perspective !== undefined && !actif;
+  const [pente, setPente] = useState<ReturnType<typeof inclinaison>>();
+  // Un panneau qui n'est plus au centre se redresse
+  if (pente && !actif) setPente(undefined);
+
+  const incliner = (e: PointerEvent) => {
+    if (!actif || e.pointerType !== 'mouse') return;
+    const cadre = e.currentTarget.getBoundingClientRect();
+    setPente(inclinaison((e.clientX - cadre.left) / cadre.width, (e.clientY - cadre.top) / cadre.height));
+  };
   const classes = [
     'c-games-coverflow__panneau',
     !jeu.image && 'is-sans-image',
     actif && 'is-actif',
     perspective?.saut && 'is-saut',
+    pente && 'is-incline',
   ];
 
   return (
     <li
       className={classes.filter(Boolean).join(' ')}
       style={
-        perspective && ({ '--place': perspective.place, '--sens': Math.sign(perspective.place) } as CSSProperties)
+        perspective &&
+        ({ '--place': perspective.place, '--sens': Math.sign(perspective.place), ...pente } as CSSProperties)
       }
+      onPointerMove={incliner}
+      onPointerLeave={() => setPente(undefined)}
       {...(actif && { role: 'group', 'aria-roledescription': perspective.diapositive, 'aria-label': jeu.position })}
       aria-hidden={lateral || undefined}
     >
@@ -41,6 +55,7 @@ export function Panneau({ jeu, perspective }: Proprietes): ReactNode {
         {jeu.image && <Photo image={jeu.image} sizes={TAILLES} />}
       </span>
       <span className="c-games-coverflow__voile" aria-hidden="true" />
+      {perspective && <span className="c-games-coverflow__reflet" aria-hidden="true" />}
       {perspective && (
         <span className="c-games-coverflow__marque" aria-hidden="true">
           {jeu.code}

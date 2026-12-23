@@ -164,3 +164,84 @@ describe('Coverflow', () => {
     expect(allumes()).toEqual([false, true, false, false, false]);
   });
 });
+
+describe('au doigt et à la souris', () => {
+  const scene = () => document.querySelector('.c-games-coverflow__scene')!;
+  const glisser = (pointerType: string, dx: number, fin: 'pointerUp' | 'pointerCancel' = 'pointerUp') => {
+    fireEvent.pointerDown(scene(), { pointerType, clientX: 200, clientY: 100 });
+    fireEvent[fin](scene(), { pointerType, clientX: 200 + dx, clientY: 100 });
+  };
+
+  test('un glissé au doigt change de jeu, pas un glissé à la souris', () => {
+    rendre();
+
+    glisser('mouse', -80);
+    expect(actif()).toBe('Jeu Alpha');
+    glisser('touch', -80);
+    expect(actif()).toBe('Jeu Bravo');
+    glisser('pen', 80);
+    expect(actif()).toBe('Jeu Alpha');
+    glisser('touch', -10);
+    expect(actif()).toBe('Jeu Alpha');
+    glisser('touch', -80, 'pointerCancel');
+    fireEvent.pointerUp(scene(), { pointerType: 'touch', clientX: 100, clientY: 100 });
+    expect(actif()).toBe('Jeu Alpha');
+  });
+
+  test('le clic qui suit un balayage est ignoré, pas les suivants', () => {
+    rendre();
+
+    glisser('touch', -80);
+    const lateral = () => panneaux()[2].querySelector('button')!;
+    expect(fireEvent.click(lateral(), { detail: 1 })).toBe(false);
+    expect(actif()).toBe('Jeu Bravo');
+    fireEvent.pointerDown(scene(), { pointerType: 'touch', clientX: 0, clientY: 0 });
+    fireEvent.click(lateral(), { detail: 1 });
+    expect(actif()).toBe('Jeu Charlie');
+    // Au clavier (detail 0), jamais ignoré
+    glisser('touch', -80);
+    fireEvent.click(panneaux()[0].querySelector('button')!);
+    expect(actif()).toBe('Jeu Alpha');
+  });
+
+  test('hors perspective, un glissé ne fait rien', () => {
+    rendre({ jeux: jeux(2) });
+
+    glisser('touch', -80);
+
+    expect(panneaux()[0].classList).not.toContain('is-actif');
+  });
+
+  test('le panneau actif s’incline à la souris et se redresse à la sortie, jamais au doigt', () => {
+    rendre();
+    const panneau = panneaux()[0];
+    vi.spyOn(panneau, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 200, height: 100 } as DOMRect);
+    const bouger = (cible: HTMLElement, pointerType: string) =>
+      fireEvent.pointerMove(cible, { pointerType, clientX: 200, clientY: 0 });
+
+    bouger(panneau, 'touch');
+    expect(panneau.classList).not.toContain('is-incline');
+    bouger(panneaux()[1], 'mouse');
+    expect(panneaux()[1].classList).not.toContain('is-incline');
+    bouger(panneau, 'mouse');
+    expect(panneau.classList).toContain('is-incline');
+    expect([panneau.style.getPropertyValue('--rx'), panneau.style.getPropertyValue('--ry')]).toEqual(['4deg', '5deg']);
+    fireEvent.pointerLeave(panneau, { pointerType: 'mouse' });
+    expect(panneau.classList).not.toContain('is-incline');
+
+    // Un changement de jeu le redresse, et il revient droit
+    bouger(panneau, 'mouse');
+    cliquer('Jeu suivant');
+    expect(panneau.classList).not.toContain('is-incline');
+    cliquer('Jeu précédent');
+    expect(panneau.classList).not.toContain('is-incline');
+  });
+
+  test('aucune inclinaison hors perspective', () => {
+    rendre({ jeux: jeux(2) });
+
+    fireEvent.pointerMove(panneaux()[0], { pointerType: 'mouse', clientX: 1, clientY: 1 });
+
+    expect(panneaux()[0].classList).not.toContain('is-incline');
+  });
+});

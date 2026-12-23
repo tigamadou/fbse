@@ -1,10 +1,11 @@
 'use client';
 
-import { type ReactNode, useId, useState } from 'react';
+import { type MouseEvent, type PointerEvent, type ReactNode, useId, useRef, useState } from 'react';
 import { Photo } from '@/composants/Photo/Photo';
 import { BoutonPause } from '@/defilement/BoutonPause';
 import { useDefilement } from '@/defilement/useDefilement';
 import { decalage, saute } from './geometrie';
+import { balayage } from './gestes';
 import { type JeuPret, Panneau, TAILLES } from './Panneau';
 import './games-coverflow.scss';
 
@@ -34,6 +35,34 @@ export function Coverflow({ jeux, textes }: { jeux: JeuPret[]; textes: Textes })
   // La place d'avant dit quels panneaux changent de bord
   const [pas, setPas] = useState({ courant: 0, precedent: 0 });
   if (pas.courant !== courant) setPas({ courant, precedent: pas.courant });
+
+  // Balayage au doigt ou au stylet : le point de départ, puis le clic que le geste peut encore produire
+  const depart = useRef<{ x: number; y: number }>(undefined);
+  const balaye = useRef(false);
+  const gestes = {
+    onPointerDown: (e: PointerEvent) => {
+      balaye.current = false;
+      depart.current = e.pointerType === 'mouse' ? undefined : { x: e.clientX, y: e.clientY };
+    },
+    onPointerUp: (e: PointerEvent) => {
+      if (!depart.current) return;
+      const sens = balayage(e.clientX - depart.current.x, e.clientY - depart.current.y);
+      depart.current = undefined;
+      if (sens === 0) return;
+      balaye.current = true;
+      aller(courant + sens);
+    },
+    onPointerCancel: () => {
+      depart.current = undefined;
+    },
+    // detail vaut 0 au clavier
+    onClickCapture: (e: MouseEvent) => {
+      if (!balaye.current || e.detail === 0) return;
+      balaye.current = false;
+      e.preventDefault();
+      e.stopPropagation();
+    },
+  };
 
   return (
     <section
@@ -103,6 +132,7 @@ export function Coverflow({ jeux, textes }: { jeux: JeuPret[]; textes: Textes })
         </div>
         <div
           className="c-games-coverflow__scene"
+          {...(perspective && gestes)}
           {...(mode === 'rangee' && { role: 'region', 'aria-label': textes.liste, tabIndex: 0 })}
         >
           <ul className="c-games-coverflow__piste" role={perspective ? 'presentation' : undefined}>

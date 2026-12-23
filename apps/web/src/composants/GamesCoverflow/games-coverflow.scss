@@ -161,6 +161,7 @@
 
   .c-games-coverflow__scene {
     overflow: hidden;
+    touch-action: pan-y;
   }
 
   .c-games-coverflow__piste {
@@ -195,9 +196,30 @@
       box-shadow: $shadow-raised;
     }
 
+    &.is-incline {
+      transform: rotateX(var(--rx)) rotateY(var(--ry));
+      transition:
+        width $dur-slow $ease-inout,
+        translate $dur-slow $ease-inout,
+        transform $dur-fast linear;
+
+      .c-games-coverflow__reflet {
+        opacity: 1;
+      }
+    }
+
     &.is-saut {
       transition: none;
     }
+  }
+
+  .c-games-coverflow__reflet {
+    position: absolute;
+    inset: 0;
+    background: $gradient-glare;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity $dur-fast;
   }
 
   .c-games-coverflow__visuel {
@@ -437,6 +459,7 @@
   @include reduced-motion {
     &__panneau,
     &__visuel,
+    &__reflet,
     &__nom,
     &__marque,
     &__fond {

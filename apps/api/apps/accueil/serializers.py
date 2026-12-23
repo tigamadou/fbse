@@ -13,6 +13,9 @@ from apps.images.serializers import ImageSerializer
 from apps.noyau.traduction import langue_servie, traduit
 from apps.tournois.models import Tournoi
 
+STATUTS_PUBLICS = ["en-cours", "a-venir"]
+
+
 
 class AccueilChiffreSerializer(serializers.Serializer[Any]):
     cle = serializers.CharField()
@@ -27,8 +30,9 @@ class AccueilTournoiSerializer(serializers.Serializer[Any]):
     langue = serializers.ChoiceField(choices=LANGUES, help_text="Langue réellement servie")
     image = ImageSerializer(allow_null=True)
 
-    # Schéma en ligne : une énumération « statut » de plus renommerait celle de la route de santé
-    @extend_schema_field({"type": "string", "enum": ["en-cours", "a-venir"]})
+    # Un choix par valeur : drf-spectacular extrait toute énumération posée sur la propriété, et une énumération
+    # « statut » de plus renommerait celle de la route de santé
+    @extend_schema_field({"oneOf": [{"type": "string", "enum": [valeur]} for valeur in STATUTS_PUBLICS]})
     def get_statut(self, tournoi: Tournoi) -> str:
         return "en-cours" if tournoi.statut == Tournoi.Statut.EN_COURS else "a-venir"
 

@@ -31,7 +31,7 @@ travail » § 13 ; elle fait autorité). Plan de la mission `fondations`, lot 2 
 Statut : 🟡 en cours · Prochaine tâche : 2
 
 - [x] **Tâche 1** Libellés et composition de la navigation · `feature/fondations-2-habillage`
-- [ ] **Tâche 2** `c-lang-switch`
+- [x] **Tâche 2** `c-lang-switch`
 - [ ] **Tâche 3** `c-site-header` en grand écran et barre compacte
 - [ ] **Tâche 4** Menu mobile
 - [ ] **Tâche 5** `c-site-footer`

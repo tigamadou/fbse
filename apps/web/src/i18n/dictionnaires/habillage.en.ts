@@ -55,6 +55,9 @@ const habillage: Traduction<typeof habillageFr> = {
   presentation: 'The national esports body of Benin. Headquarters: Cotonou. Entirely free service.',
   tutelle: 'Under the authority of the Ministry of Sports and Civic Engagement',
   reseaux: 'Social media',
+  demo: {
+    langues: { titre: 'FR / EN', clair: 'On a light background', sombre: 'On a dark background' },
+  },
 };
 
 export default habillage;

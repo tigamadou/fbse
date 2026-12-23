@@ -54,6 +54,9 @@ const habillage = {
   presentation: "Instance nationale de l'esport au Bénin. Siège : Cotonou. Service entièrement gratuit.",
   tutelle: "Sous la tutelle du Ministère des Sports et de l'Engagement citoyen",
   reseaux: 'Réseaux sociaux',
+  demo: {
+    langues: { titre: 'FR / EN', clair: 'Sur fond clair', sombre: 'Sur fond sombre' },
+  },
 };
 
 export default habillage;

@@ -1,0 +1,142 @@
+@use 'abstracts' as *;
+
+$qr-mobile: 200px;
+$qr-large: 240px;
+
+.c-share-panel {
+  display: flex;
+  flex-direction: column;
+  gap: sp(4);
+
+  @include mq(md) {
+    gap: sp(5);
+  }
+
+  &__qr {
+    display: flex;
+    justify-content: center;
+  }
+
+  // Sélecteur plus précis que « .c-qr », dont la largeur vient d'une variable posée en ligne
+  &__qr .c-qr {
+    width: rem($qr-mobile);
+
+    @include mq(md) {
+      width: rem($qr-large);
+    }
+  }
+
+  &__copie {
+    display: flex;
+    gap: sp(2);
+  }
+
+  &__champ {
+    flex: 1;
+    min-width: 0;
+    height: $control-md;
+    padding-inline: sp(3);
+    border: 0;
+    border-radius: $radius-button;
+    background: $color-surface-alt;
+    font-family: $font-mono;
+
+    @include type(field);
+  }
+
+  &__copier {
+    flex: none;
+  }
+
+  &__canaux {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: sp(1);
+  }
+
+  &__canal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: sp(2);
+    color: $color-ink-2;
+    text-align: center;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    @include type(meta);
+  }
+
+  &__pastille {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: $control-lg;
+    height: $control-lg;
+    border: 1px solid $color-line;
+    border-radius: $radius-pill;
+    color: $color-ink;
+    font-weight: $weight-bold;
+  }
+
+  &__canal:hover &__pastille {
+    background: $color-surface-alt;
+  }
+
+  &__bas {
+    display: flex;
+    flex-direction: column;
+    gap: sp(2);
+    padding-top: sp(4);
+    border-top: 1px solid $color-line;
+
+    @include mq(md) {
+      gap: sp(3);
+      padding-top: sp(5);
+    }
+  }
+
+  &__telecharger {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    column-gap: sp(2);
+    min-height: $control-md;
+    padding-inline: sp(3);
+    border: 1px solid $color-line;
+    border-radius: $radius-button;
+    font-weight: $weight-medium;
+
+    @include type(label);
+  }
+
+  &__format,
+  &__plein {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: $tap-target;
+    font-weight: $weight-medium;
+    text-underline-offset: 3px;
+
+    @include type(label);
+  }
+
+  &__format {
+    min-width: $tap-target;
+  }
+
+  &__plein {
+    border: 1px solid $color-line;
+    border-radius: $radius-button;
+    text-align: center;
+    text-decoration: none;
+
+    @include mq(md) {
+      align-self: center;
+      border: 0;
+      text-decoration: underline;
+    }
+  }
+}

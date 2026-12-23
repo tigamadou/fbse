@@ -21,12 +21,12 @@
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 4
+Statut : 🟡 en cours · Prochaine tâche : 5
 
 - [x] **Tâche 1** Textes, adresses et canaux · `feature/fondations-9-partage`
 - [x] **Tâche 2** Téléchargements SVG et PNG
 - [x] **Tâche 3** Page QR plein écran
-- [ ] **Tâche 4** Composant `SharePanel`
+- [x] **Tâche 4** Composant `SharePanel`
 - [ ] **Tâche 5** Démonstration, fiche et tests navigateur du panneau
 - [ ] **Tâche 6** Vérification du lot
 

@@ -72,3 +72,12 @@ test('montre l’image décorative ou les initiales, et le détail s’il existe
   expect(html.match(/c-podium__detail/g)).toHaveLength(1);
   expect(html).toContain('>Ouémé<');
 });
+
+test('transmet srcSet et sizes à l’image, décodée sans bloquer', () => {
+  const image = { src: '/a.png', srcSet: '/a.png 1x, /b.png 2x', sizes: '64px' };
+  const html = rendre(<Podium langue="fr" places={[{ ...or, image }]} />);
+
+  expect(html).toContain('srcSet="/a.png 1x, /b.png 2x"');
+  expect(html).toContain('sizes="64px"');
+  expect(html).toContain('decoding="async"');
+});

@@ -5,7 +5,13 @@ import cartesFr from '@/i18n/dictionnaires/cartes.fr';
 import type { Langue } from '@/i18n/langues';
 import './podium.scss';
 
-export type Place = { rang: 1 | 2 | 3; nom: string; detail?: string; href?: string; image?: { src: string } };
+export type Place = {
+  rang: 1 | 2 | 3;
+  nom: string;
+  detail?: string;
+  href?: string;
+  image?: { src: string; srcSet?: string; sizes?: string };
+};
 
 const RANGS = [1, 2, 3] as const;
 
@@ -16,7 +22,15 @@ function Concurrent({ place: { rang, nom, detail, href, image } }: { place: Plac
     <li className="c-podium__concurrent">
       {image ? (
         // eslint-disable-next-line @next/next/no-img-element -- adresse S3 fournie par l'appelant
-        <img className="c-podium__avatar" src={image.src} alt="" width={cote} height={cote} loading="lazy" />
+        <img
+          className="c-podium__avatar"
+          {...image}
+          alt=""
+          width={cote}
+          height={cote}
+          loading="lazy"
+          decoding="async"
+        />
       ) : (
         <span className="c-podium__avatar" aria-hidden="true">
           {initiales(nom)}

@@ -1,7 +1,7 @@
 @use 'abstracts' as *;
 
-// Largeur de rangée pour cinq segments, le compteur (48 px réservés), la pause et deux écarts
-$largeur-commandes: 5 * $tap-target + sp(12) + $control-lg + 2 * sp(2);
+// Largeur de rangée pour cinq segments, le compteur (36 px réservés), la pause et deux écarts
+$largeur-commandes: 5 * $tap-target + sp(9) + $control-lg + 2 * sp(2);
 
 .c-hero-carousel {
   // Les diapositives sont empilées dans la même case : la hauteur ne change pas d'un article à l'autre
@@ -221,7 +221,7 @@ $largeur-commandes: 5 * $tap-target + sp(12) + $control-lg + 2 * sp(2);
       top: calc(50% - 1px);
       inset-inline: sp(1);
       height: 2px;
-      background: $color-on-dark-track;
+      background: $color-on-dark-border-soft;
     }
 
     &:hover,
@@ -229,8 +229,10 @@ $largeur-commandes: 5 * $tap-target + sp(12) + $control-lg + 2 * sp(2);
       color: $color-on-dark;
     }
 
-    // Le trait désigne l'article courant même quand la barre est vide (défilement suspendu)
+    // Le trait, plus clair et plus épais, désigne l'article courant même quand la barre est vide (défilement suspendu)
     &[aria-current='true']::before {
+      top: calc(50% - 2px);
+      height: 4px;
       background: $color-on-dark-border;
     }
 
@@ -243,7 +245,7 @@ $largeur-commandes: 5 * $tap-target + sp(12) + $control-lg + 2 * sp(2);
       min-width: 0;
       height: auto;
       padding-top: sp(3);
-      border-top: 2px solid $color-on-dark-track;
+      border-top: 2px solid $color-on-dark-border-soft;
       text-align: left;
 
       &::before {
@@ -285,16 +287,17 @@ $largeur-commandes: 5 * $tap-target + sp(12) + $control-lg + 2 * sp(2);
   // Avancement vers l'article suivant, sur le trait du bouton courant
   &__barre {
     position: absolute;
-    top: calc(50% - 1px);
+    top: calc(50% - 2px);
     left: sp(1);
     width: calc(100% - #{sp(1)} - #{sp(1)});
-    height: 2px;
+    height: 4px;
     background: $color-on-dark;
 
     @include mq(lg) {
       top: -2px;
       left: 0;
       width: 100%;
+      height: 2px;
     }
   }
 
@@ -310,7 +313,7 @@ $largeur-commandes: 5 * $tap-target + sp(12) + $control-lg + 2 * sp(2);
     }
   }
 
-  // Trop étroit (320 px) : le compteur, décoratif, cède la place aux zones de 44 px
+  // Sous 360 px de large : le compteur, décoratif, cède la place aux zones de 44 px
   @container (max-width: #{$largeur-commandes - 1px}) {
     &__compteur {
       display: none;

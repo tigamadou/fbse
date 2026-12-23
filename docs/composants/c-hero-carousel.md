@@ -30,5 +30,6 @@ passe `articles={[]}`.
 - **Sans JavaScript** : le premier article et ses liens ; aucun bouton.
 - **Mouvement réduit** : ni défilement, ni animation, ni bouton pause ; les commandes changent toujours l'image.
 - **Textes longs** : titre et chapô coupés à trois lignes.
-- **Très étroit** (320 px) : le compteur est masqué, les zones tactiles restent à 44 px. Le trait de l’article courant
-  reste marqué quand la barre est vide.
+- **Très étroit** (sous 360 px) : le compteur est masqué, les zones tactiles restent à 44 px.
+- **Traits** : celui de l’article courant est plus clair que les autres, et reste marqué quand la barre est vide ; sous
+  1024 px il est aussi plus épais (4 px contre 2). Les autres restent à 3:1 au moins sur le fond (WCAG 1.4.11).

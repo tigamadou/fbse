@@ -131,7 +131,8 @@
   }
 
   &__trio {
-    @include mq(lg) {
+    // Plus tôt, les noms d’un match se coupent
+    @include mq(xl) {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }

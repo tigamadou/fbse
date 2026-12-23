@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import { verifierAccessibilite } from '../../outils/accessibilite';
 import { verifierDemo } from '../../outils/demo';
 
@@ -73,4 +73,45 @@ test('le QR mesure 240 px et reste entier', async ({ page }) => {
 
   expect(boite?.width).toBe(240);
   expect(boite?.height).toBe(240);
+});
+
+// Les états Survol et Focus montrent les styles réels du bouton : Chromium force leur pseudo-classe
+const FORCAGES = { survol: ['hover'], focus: ['focus', 'focus-visible'] };
+
+async function forcerEtats(page: Page): Promise<void> {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('DOM.enable');
+  await cdp.send('CSS.enable');
+  const { root } = await cdp.send('DOM.getDocument');
+  for (const [etat, forcedPseudoClasses] of Object.entries(FORCAGES)) {
+    const selector = `[data-etat="${etat}"] button`;
+    const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector });
+    for (const nodeId of nodeIds) await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses });
+  }
+}
+
+test('capture la planche avec les états forcés', async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(ADRESSE);
+  await page.evaluate(() => document.fonts.ready);
+  await forcerEtats(page);
+
+  await expect(page.locator('[data-etat="survol"] button').first()).toHaveCSS('background-color', 'rgb(51, 51, 51)');
+  for (const bouton of await page.locator('[data-etat="focus"] button').all()) {
+    await expect(bouton).toHaveCSS('outline-width', '2px');
+  }
+  for (const bouton of await page.locator('[data-etat="repos"] button').all()) {
+    await expect(bouton).toHaveCSS('outline-style', 'none');
+  }
+  await page.locator('[data-planche]').screenshot({ path: `resultats/captures/planche-etats-${info.project.name}.png` });
+});
+
+test('les noms d’un match ne se coupent pas', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const lignes = page.locator('.p-planche__matchs');
+
+  for (const nom of ['Kpakpato', 'Ayaba', 'Sèna', 'Gbèto']) {
+    // Une seule ligne de texte : moins de deux fois l'interligne
+    expect((await lignes.getByText(nom, { exact: true }).boundingBox())?.height).toBeLessThan(30);
+  }
 });

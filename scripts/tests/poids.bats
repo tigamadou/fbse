@@ -8,7 +8,7 @@ message() { [[ "$output" == *"$1"* ]] || { echo "message absent : $1 ; reçu : $
 pas_de_message() { [[ "$output" != *"$1"* ]] || { echo "message interdit : $1 ; reçu : $output"; return 1; }; }
 
 ressource() { # <chemin> <genre> <mime> <octets>
-  printf '{"url":"http://x%s","genre":"%s","mime":"%s","octets":%s}' "$1" "$2" "$3" "$4"
+  printf '{"url":"http://x%s","genre":"%s","mime":"%s","octets":%s,"statut":%s}' "$1" "$2" "$3" "$4" "${5:-200}"
 }
 document() { ressource / Document text/html 1000; }
 script() { ressource "/_next/$1.js" Script application/javascript "$2"; }
@@ -16,7 +16,8 @@ police() { ressource "/fonts/$1.woff2" Font font/woff2 "$2"; }
 page() { # <chemin> <type> <statut> [ressource…]
   local chemin="$1" type="$2" statut="$3" IFS=,
   shift 3
-  printf '{"nom":"p","chemin":"%s","type":"%s","statut":%s,"ressources":[%s]}' "$chemin" "$type" "$statut" "$*"
+  printf '{"nom":"p","chemin":"%s","final":"%s","type":"%s","statut":%s,"ressources":[%s]}' \
+    "$chemin" "${FINAL:-$chemin}" "$type" "$statut" "$*"
 }
 verdict() { # [page…]
   local IFS=,
@@ -102,6 +103,26 @@ verdict() { # [page…]
 }
 
 # --- poids.sh, avec un faux docker qui journalise chaque appel ---
+@test "une ressource en 4xx ou 5xx échoue, nommée, même si le poids passe" {
+  verdict "$(page /demo/mesure standard 200 "$(document)" \
+    "$(ressource /fonts/absente.woff2 Font text/html 500 404)" "$(ressource /_next/casse.js Script text/plain 20 500)")"
+  [ "$status" -eq 1 ]
+  message "http://x/fonts/absente.woff2 répond 404"
+  message "http://x/_next/casse.js répond 500"
+  pas_de_message "OK /demo/mesure"
+}
+
+@test "une page redirigée échoue : une autre page serait pesée sous son nom" {
+  FINAL=/connexion verdict "$(FINAL=/connexion page /compte standard 200 "$(document)")"
+  [ "$status" -eq 1 ]
+  message "/compte"
+  message "redirigée vers /connexion"
+  pas_de_message "OK /compte"
+  # Jugée même sans document mesuré : celui de la page abandonnée peut manquer
+  FINAL=/connexion verdict "$(FINAL=/connexion page /compte standard 200)"
+  message "redirigée vers /connexion"
+}
+
 
 faux_docker() {
   export APPELS="$BATS_TEST_TMPDIR/appels"
@@ -115,6 +136,7 @@ case "$*" in
   exec*) exit "${FAUX_SONDE:-0}" ;;
   logs*) echo "journal du serveur" ;;
   *poids-mesure.mjs*) echo '{"pages": []}' ;;
+  *poids-mesure.test.mjs*) exit "${FAUX_TESTS:-0}" ;;
   *poids-verdict.py*) exit "${FAUX_VERDICT:-0}" ;;
   *poids-production.py*) exit "${FAUX_PRODUCTION:-0}" ;;
 esac
@@ -276,4 +298,26 @@ production() { # [défaut du faux site…]
   run python3 "$SCRIPTS/poids-production.py" http://127.0.0.1:1
   [ "$status" -eq 1 ]
   message "ÉCHEC /"
+}
+
+@test "les tests de la mesure passent avant la compilation" {
+  faux_docker
+  run "$SCRIPTS/poids.sh"
+  [ "$status" -eq 0 ]
+  appel "e2e node --test /poids/tests/poids-mesure.test.mjs"
+  [ "$(grep -n 'poids-mesure.test.mjs' "$APPELS" | cut -d: -f1)" -lt "$(grep -n 'next build' "$APPELS" | cut -d: -f1)" ]
+}
+
+@test "des tests de la mesure en échec arrêtent tout, sans compiler" {
+  faux_docker
+  FAUX_TESTS=1 run "$SCRIPTS/poids.sh"
+  [ "$status" -eq 1 ]
+  pas_d_appel "next build"
+}
+
+@test "le message du délai dépassé dit que la compilation y est comprise" {
+  faux_docker
+  POIDS_DELAI=1 FAUX_SONDE=1 run "$SCRIPTS/poids.sh"
+  [ "$status" -eq 1 ]
+  message "au bout de 1 s, compilation comprise (POIDS_DELAI)"
 }

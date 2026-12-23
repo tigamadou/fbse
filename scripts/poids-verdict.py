@@ -38,8 +38,18 @@ def juger(page, plafonds):
     if page["statut"] != 200:
         print(f"ÉCHEC {titre} : la page répond {page['statut']}, 200 attendu")
         return "page"
+    # Une autre page serait pesée sous ce nom
+    if page["final"] != page["chemin"]:
+        print(f"ÉCHEC {titre} : redirigée vers {page['final']}")
+        return "page"
     if not any(r["genre"] == "Document" and r["octets"] > 0 for r in page["ressources"]):
         print(f"ÉCHEC {titre} : aucun document mesuré")
+        return "page"
+    # Une réponse d'erreur, très légère, ferait passer la page pour plus légère qu'elle n'est
+    erreurs = [r for r in page["ressources"] if r["statut"] >= 400]
+    if erreurs:
+        for r in erreurs:
+            print(f"ÉCHEC {titre} : {r['url']} répond {r['statut']}")
         return "page"
 
     comptees = [r for r in page["ressources"] if not HORS_PLAFOND.search(r["url"])]

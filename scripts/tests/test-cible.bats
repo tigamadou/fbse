@@ -63,3 +63,35 @@ setup() { preparer; }
   [ "$status" -ne 0 ]
   appel "pytest"
 }
+
+@test "un dossier sans test est refusé, même à côté d'un dossier testé" {
+  mkdir -p api/apps/vide web/src/styles
+  for chemin in api/apps/vide web/src/styles; do
+    run scripts/test-cible.sh "api/apps/courriel $chemin"
+    [ "$status" -eq 2 ]
+    message "$chemin"
+  done
+  aucun_appel
+}
+
+@test "un fichier qui n'est pas un test est refusé" {
+  touch api/apps/courriel/services.py web/src/api/client.ts
+  for chemin in api/apps/courriel/services.py web/src/api/client.ts; do
+    run scripts/test-cible.sh "$chemin"
+    [ "$status" -eq 2 ]
+    message "$chemin"
+  done
+  aucun_appel
+}
+
+@test "un dossier web ne lance pas les tests d'un voisin au nom proche" {
+  run scripts/test-cible.sh "web/src/api"
+  grep -qE "vitest run src/api/$" "$APPELS"
+}
+
+@test "le point l'emporte sur les autres chemins" {
+  run scripts/test-cible.sh ". api/apps/courriel web/src/api"
+  [ "$status" -eq 0 ]
+  pas_d_appel "apps/courriel"
+  pas_d_appel "src/api"
+}

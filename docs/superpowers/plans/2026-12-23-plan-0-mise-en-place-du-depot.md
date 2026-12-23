@@ -353,5 +353,7 @@ def test_sante_signale_le_stockage(...):                  # bucket absent : 503,
 
 - Budget de poids des pages, langues, page de démonstration des composants : plan 1.
 - Accès du navigateur aux fichiers privés : plan 5, avec la réclamation de profil.
+- Reprise des e-mails restés « en attente » parce que la file était injoignable à l'envoi : au plus tard au plan 5, avant
+  les liens de confirmation de compte.
 - Réglages SMTP dans l'administration et leur test : plan 6.
 - Images Docker de production : plan 8.

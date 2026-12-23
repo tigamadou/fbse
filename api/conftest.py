@@ -16,10 +16,9 @@ def django_db_modify_db_settings() -> None:
 
 @pytest.fixture(scope="session", autouse=True)
 def bucket_de_test() -> Iterator[None]:
-    """Aucun test n'écrit dans le bucket de développement."""
+    """Prépare le bucket de test, désigné par config.settings_test, et le vide à la fin."""
     from apps.noyau.stockage import client_s3, preparer_bucket
 
-    settings.AWS_STORAGE_BUCKET_NAME += "-test"
     preparer_bucket()
     yield
     client, bucket = client_s3(), settings.AWS_STORAGE_BUCKET_NAME

@@ -4,16 +4,20 @@ SHELL := /bin/bash
 
 # .agent.env n'existe que dans le worktree d'un lot : il choisit la pile de ce lot.
 -include .agent.env
+# COMPOSE est évaluée à l'usage (« = ») : dans un worktree sans environnement, elle arrête la commande, sinon celle-ci
+# agirait sur la pile principale.
 ifdef AGENT_LOT
-COMPOSE := docker compose -p fbse-ag-$(AGENT_LOT) -f compose.apps.yml -f compose.agent.yml
+COMPOSE = docker compose -p fbse-ag-$(AGENT_LOT) -f compose.apps.yml -f compose.agent.yml
+else ifneq ($(shell git rev-parse --path-format=absolute --git-dir),$(shell git rev-parse --path-format=absolute --git-common-dir))
+COMPOSE = $(error Ce worktree n'a pas d'environnement : lancer d'abord « make env-worktree »)
 else
-COMPOSE := docker compose -p fbse -f compose.infra.yml -f compose.apps.yml
+COMPOSE = docker compose -p fbse -f compose.infra.yml -f compose.apps.yml
 endif
 
 # Lancés par « make up ». L'infrastructure n'y est pas : la recréer couperait les agents en cours.
 SERVICES_APPS := api worker web proxy
 
-.PHONY: help build infra up down logs ps demo
+.PHONY: help build infra up down logs ps demo env-worktree
 
 help: ## Liste des commandes
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | sort | awk 'BEGIN { FS = ":.*## " } { printf "  %-20s %s\n", $$1, $$2 }'
@@ -40,6 +44,9 @@ ps: ## État des conteneurs
 
 demo: infra ## Charge les données de démonstration
 	@$(COMPOSE) run --rm api sh -c "python manage.py migrate --noinput && python manage.py donnees_demo"
+
+env-worktree: ## Donne ses propres base, bucket et port à un worktree ../fbse-wt-<nom> créé à la main
+	@scripts/env-worktree.sh
 
 include make/standard.mk
 -include make/devteam.mk

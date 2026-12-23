@@ -13,6 +13,9 @@ from pytest_django import Settings
 
 from apps.noyau.stockage import StockagePrive, StockagePublic, client_s3
 
+# Comme un champ de modèle, FileField(storage=StockagePublic()) : créé avant toute fixture
+STOCKAGE_DU_MODULE = StockagePublic()
+
 
 def code_http(url: str) -> int:
     try:
@@ -28,7 +31,7 @@ def adresse_directe(chemin: str) -> str:
 
 
 def test_les_tests_ecrivent_dans_un_bucket_a_part() -> None:
-    assert f"{os.environ['S3_BUCKET']}-test" == reglages.AWS_STORAGE_BUCKET_NAME
+    assert f"{os.environ['S3_BUCKET']}--test" == reglages.AWS_STORAGE_BUCKET_NAME
 
 
 def test_fichier_public_lisible_sans_identifiant() -> None:
@@ -103,3 +106,7 @@ def test_preparer_stockage_signale_un_bucket_impossible(settings: Settings) -> N
 
     with pytest.raises(ClientError):
         call_command("preparer_stockage")
+
+
+def test_un_stockage_cree_au_chargement_du_module_vise_aussi_le_bucket_de_test() -> None:
+    assert STOCKAGE_DU_MODULE.bucket_name == reglages.AWS_STORAGE_BUCKET_NAME

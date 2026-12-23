@@ -32,7 +32,7 @@ dev = [
 package = false
 
 [tool.pytest.ini_options]
-DJANGO_SETTINGS_MODULE = "config.settings"
+DJANGO_SETTINGS_MODULE = "config.settings_test"
 pythonpath = ["."]
 python_files = ["test_*.py"]
 addopts = "--strict-markers --strict-config -ra"
@@ -42,6 +42,10 @@ filterwarnings = ["error"]
 source = ["."]
 omit = ["*/tests/*", "*/migrations/*", "conftest.py", "manage.py"]
 data_file = "/tmp/.coverage"
+
+[tool.coverage.report]
+# Un module que rien n'importe compte aussi, même dans un dossier sans __init__.py
+include_namespace_packages = true
 
 [tool.ruff]
 line-length = 120
@@ -61,6 +65,7 @@ ignore = [
 "**/tests/*" = ["S"]
 # Clé et hôtes propres à l'environnement local
 "config/settings.py" = ["S105"]
+"config/settings_test.py" = ["F403"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["apps", "config", "garde_fou"]

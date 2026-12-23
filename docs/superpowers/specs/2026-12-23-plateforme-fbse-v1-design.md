@@ -76,6 +76,8 @@ sinon les agents, qui travaillent dans des worktrees, ne les voient pas.
   page web ; aucun message ne sort de la machine. En production, ils partent par **SMTP**.
   - **Envoi en file [décidé]** : aucun e-mail n'est envoyé pendant une requête web. Celery s'en charge, avec nouvelles
     tentatives espacées en cas d'échec et un journal des envois (destinataire, type, état, erreur) **[proposé]**.
+  - **Reprise** : un e-mail resté « en attente » parce que la file était injoignable est repris automatiquement. À faire au
+    plus tard au plan 5, avant les liens de confirmation de compte.
   - **Configuration dans l'administration [décidé]** : hôte, port, chiffrement (aucun, STARTTLS, TLS), identifiant, mot
     de passe, nom et adresse d'expéditeur. Un changement s'applique aux envois suivants, sans redémarrage.
   - **Test du serveur [décidé]** : un bouton envoie un e-mail de test à l'adresse choisie, par la même file que les

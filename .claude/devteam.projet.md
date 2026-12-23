@@ -15,12 +15,14 @@ Sur l'hôte : `docker`, `make`, `git`, `gh` seulement. Après un changement de d
 - Profils : `web` (site sans API), `api` (API et file de tâches), `complet` (les deux ; nécessaire pour `make e2e`).
 - Worktree `../fbse-wt-<lot>` ; projet Compose `fbse-ag-<lot>` ; site du lot sur `http://localhost:<AGENT_PORT>`, port
   écrit dans `.agent.env` (3410 à 3419).
-- Worktree d'intégration `../fbse-wt-integration` sur `feature/<slug>`.
+- Worktree d'intégration `../fbse-wt-integration` sur `feature/<slug>`. Juste après sa création, y lancer
+  `make env-worktree`, puis `make up` : il reçoit ses propres base, bucket et port. De même pour tout worktree créé à la
+  main, qui doit s'appeler `../fbse-wt-<nom>`. Sans cela, les cibles `make` y refusent de tourner.
 - « Pas de place » de `agent-up` : ligne `agent-env : pas de place : …` (code 75 du script, réessayer plus tard) ;
   autres échecs = erreur.
 - La stack principale se lance toujours depuis le dépôt principal.
 - Nettoyage final d'un lot fusionné, en plus du worktree et de la branche : base `fbse_<lot>` (tirets remplacés par
-  `_`), buckets `fbse-<lot>` et `fbse-<lot>-test`, images `fbse-ag-<lot>-*`.
+  `_`), buckets `fbse-<lot>` et `fbse-<lot>--test`, images `fbse-ag-<lot>-*`.
 
 ## isolation
 

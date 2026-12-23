@@ -55,6 +55,7 @@ const habillage = {
   tutelle: "Sous la tutelle du Ministère des Sports et de l'Engagement citoyen",
   reseaux: 'Réseaux sociaux',
   demo: {
+    entete: { titre: 'En-tête', reel: 'Registre réel', long: 'Libellés les plus longs (en anglais)' },
     langues: { titre: 'FR / EN', clair: 'Sur fond clair', sombre: 'Sur fond sombre' },
   },
 };

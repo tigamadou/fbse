@@ -56,6 +56,7 @@ const habillage: Traduction<typeof habillageFr> = {
   tutelle: 'Under the authority of the Ministry of Sports and Civic Engagement',
   reseaux: 'Social media',
   demo: {
+    entete: { titre: 'Header', reel: 'Real registry', long: 'Longest labels (in English)' },
     langues: { titre: 'FR / EN', clair: 'On a light background', sombre: 'On a dark background' },
   },
 };

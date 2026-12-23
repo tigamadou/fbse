@@ -42,10 +42,25 @@ export function HeroCarousel({ articles, langue, adresses, presentation }: Propr
       position: textes.position.replace('{rang}', String(rang + 1)).replace('{total}', String(articles.length)),
     }));
 
+    // Une à une : le client ne reçoit que les libellés qu'il affiche
+    const { region, roledescription, diapositive, lire, toutes, precedent, suivant, pause, reprendre, annonce } = textes;
+    const libelles = {
+      region,
+      roledescription,
+      diapositive,
+      lire,
+      toutes,
+      precedent,
+      suivant,
+      pause,
+      reprendre,
+      annonce,
+    };
+
     return (
       <>
         <h1 className="u-sr-only">{textes.titre}</h1>
-        <Carrousel diapositives={diapositives} toutes={adresses.toutes} libelles={textes} />
+        <Carrousel diapositives={diapositives} toutes={adresses.toutes} libelles={libelles} />
       </>
     );
   }

@@ -13,6 +13,7 @@ const carrousel: Traduction<typeof fr> = {
   pause: 'Pause',
   reprendre: 'Resume scrolling',
   position: '{rang} of {total}',
+  annonce: '{position}: {titre}',
   presentation: {
     surtitre: 'National sports federation · Republic of Benin',
     texte:

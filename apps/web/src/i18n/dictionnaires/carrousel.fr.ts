@@ -11,6 +11,7 @@ const carrousel = {
   reprendre: 'Reprendre le défilement',
   // « replace » et non une fonction : la chaîne traverse la frontière serveur / client
   position: '{rang} sur {total}',
+  annonce: '{position} : {titre}',
   presentation: {
     surtitre: 'Fédération sportive nationale · République du Bénin',
     texte:

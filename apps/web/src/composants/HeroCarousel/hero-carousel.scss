@@ -1,6 +1,9 @@
 @use 'abstracts' as *;
 
 .c-hero-carousel {
+  // Le doigt fait défiler la page de haut en bas ; de côté, il change d'image
+  touch-action: pan-y;
+
   &__texte--long {
     display: none;
 

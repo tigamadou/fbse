@@ -13,7 +13,10 @@ const [PREMIER, DEUXIEME, TROISIEME] = [
 const carrousel = (page: Page) => page.locator('.c-hero-carousel');
 const titre = (page: Page) => carrousel(page).locator('.is-active h2');
 const bouton = (page: Page, name: string) => carrousel(page).getByRole('button', { name, exact: true });
-const onglet = (page: Page, rang: number) => carrousel(page).locator('.c-hero-carousel__onglet').nth(rang - 1);
+const onglet = (page: Page, rang: number) =>
+  carrousel(page)
+    .locator('.c-hero-carousel__onglet')
+    .nth(rang - 1);
 const large = (page: Page) => page.viewportSize()!.width >= 1024;
 
 /** Ouvre un cas, horloge contrôlée, et attend les commandes. */
@@ -157,16 +160,21 @@ test('zones tactiles de 44 px', async ({ page }) => {
 
 /** Hauteur en lignes et débordement de côté d'un texte. */
 const mesurer = (texte: Locator) =>
-  texte.evaluate((e) => ({
-    lignes: e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight),
-    debordement: e.scrollWidth - e.clientWidth,
-  }));
+  texte.evaluate((e) => {
+    const { lineHeight, paddingTop } = getComputedStyle(e);
+    // Hors la marge intérieure qui laisse leur place aux accents
+    return {
+      lignes: (e.clientHeight - parseFloat(paddingTop)) / parseFloat(lineHeight),
+      debordement: e.scrollWidth - e.clientWidth,
+    };
+  });
 
 test('un texte long est coupé à trois lignes sans déborder', async ({ page }) => {
   await ouvrir(page, 'longs');
 
   for (const texte of [titre(page), carrousel(page).locator('.is-active .c-hero-carousel__texte')]) {
     const { lignes, debordement } = await mesurer(texte);
+    // « clientHeight » est arrondi au pixel
     expect(lignes).toBeLessThanOrEqual(3.05);
     expect(debordement).toBe(0);
   }

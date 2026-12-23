@@ -48,11 +48,14 @@ describe('sans article', () => {
   });
 });
 
-test.each(titres)('avec des articles, le seul h1 est le nom de la fédération, caché visuellement (%s)', (langue, titre) => {
-  const html = rendre({ langue, articles: articles(2) });
+test.each(titres)(
+  'avec des articles, le seul h1 est le nom de la fédération, caché visuellement (%s)',
+  (langue, titre) => {
+    const html = rendre({ langue, articles: articles(2) });
 
-  expect(html.match(/<h1[ >]/g)).toHaveLength(1);
-  expect(html).toContain(`<h1 class="u-sr-only">${titre}</h1>`);
-  expect(html.match(/<h2[ >]/g)).toHaveLength(2);
-  expect(html).not.toContain('presentation-');
-});
+    expect(html.match(/<h1[ >]/g)).toHaveLength(1);
+    expect(html).toContain(`<h1 class="u-sr-only">${titre}</h1>`);
+    expect(html.match(/<h2[ >]/g)).toHaveLength(2);
+    expect(html).not.toContain('presentation-');
+  },
+);

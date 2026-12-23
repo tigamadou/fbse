@@ -32,9 +32,7 @@ describe('au rendu serveur', () => {
     expect(section.getAttribute('aria-roledescription')).toBe('carrousel');
     expect(diapos(racine).map((d) => d.getAttribute('role'))).toEqual(Array(5).fill('group'));
     expect(diapos(racine).map((d) => d.getAttribute('aria-roledescription'))).toEqual(Array(5).fill('article'));
-    expect(diapos(racine).map((d) => d.getAttribute('aria-label'))).toEqual(
-      [1, 2, 3, 4, 5].map((n) => `${n} sur 5`),
-    );
+    expect(diapos(racine).map((d) => d.getAttribute('aria-label'))).toEqual([1, 2, 3, 4, 5].map((n) => `${n} sur 5`));
     expect([...racine.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(
       [1, 2, 3, 4, 5].map((n) => `Titre ${n}`),
     );

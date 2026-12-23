@@ -43,7 +43,8 @@ export function HeroCarousel({ articles, langue, adresses, presentation }: Propr
     }));
 
     // Une à une : le client ne reçoit que les libellés qu'il affiche
-    const { region, roledescription, diapositive, lire, toutes, precedent, suivant, pause, reprendre, annonce } = textes;
+    const { region, roledescription, diapositive, lire, toutes, precedent, suivant, pause, reprendre, annonce } =
+      textes;
     const libelles = {
       region,
       roledescription,

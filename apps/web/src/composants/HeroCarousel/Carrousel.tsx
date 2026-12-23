@@ -202,7 +202,12 @@ export function Carrousel({ diapositives, toutes, libelles }: Proprietes): React
           </p>
           <BoutonPause enPause={enPause} onBascule={basculerPause} libelles={libelles} />
           <div className="c-hero-carousel__fleches">
-            <button type="button" className="c-hero-carousel__fleche" aria-label={libelles.precedent} onClick={precedent}>
+            <button
+              type="button"
+              className="c-hero-carousel__fleche"
+              aria-label={libelles.precedent}
+              onClick={precedent}
+            >
               <span aria-hidden="true">←</span>
             </button>
             <button type="button" className="c-hero-carousel__fleche" aria-label={libelles.suivant} onClick={suivant}>

@@ -32,6 +32,7 @@
     position: relative;
     display: flex;
     flex: 1;
+
     // « safe » : un nom trop long pour la case se lit depuis son début
     align-items: safe center;
     justify-content: safe center;

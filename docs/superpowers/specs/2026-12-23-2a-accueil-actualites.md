@@ -230,6 +230,9 @@ Mécanisme commun, réutilisé par toutes les specs suivantes.
   reste privé.
 - L'API donne adresses, dimensions et description ; le site compose `srcset`, réserve la place et diffère le chargement
   sous la ligne de flottaison.
+- **Carrousel** : sa case est plus haute que large sous 768 px, et la photo, recadrée, y est plus large que l'écran. Les
+  images annoncent donc `sizes="(max-width: 767px) 400px, 100vw"` : 480 px à densité 1, 1200 px au plus sur les écrans
+  denses.
 - Vérification et déclinaisons sont faites par un service Django, sans route d'envoi : la spec 6a l'appellera.
 - **Budget** : à l'ouverture de l'accueil en 375 px, seule la première photo du carrousel est chargée, 120 Ko au plus. Les autres
   arrivent juste avant d'être montrées.

@@ -58,6 +58,20 @@ describe('au rendu serveur', () => {
     expect(rendre({ articles: [article(1, { image: null }), article(2)] }).querySelector('img')).toBeNull();
   });
 
+  // Sous 768 px, une taille annoncée plus grande que l'écran : la photo couvre une case plus haute que large
+  const TAILLES = '(max-width: 767px) 400px, 100vw';
+  const declinee = (n: number) => {
+    const image = article(n).image!;
+    return article(n, { image: { ...image, declinaisons: [{ largeur: 480, adresse: `/photo-${n}-480.webp` }] } });
+  };
+
+  test.each([
+    ['des articles', { articles: [declinee(1), declinee(2)] }],
+    ['de la présentation', { articles: [] }],
+  ])('la photo %s est demandée assez grande pour rester nette en mobile', (_cas, p) => {
+    expect(rendre(p).querySelector('img')!.getAttribute('sizes')).toBe(TAILLES);
+  });
+
   test('sans JavaScript, aucun bouton', () => {
     expect(rendre().querySelector('button')).toBeNull();
   });

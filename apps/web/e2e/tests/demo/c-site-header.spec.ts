@@ -49,6 +49,37 @@ test('aucun débordement à 768, 1024, 1279 et 1280 px en FR et en EN', async ({
   expect(creer && creer.x + creer.width).toBeLessThanOrEqual(1280);
 });
 
+test('à 1280 px, chaque lien de l’en-tête offre au moins 44 px sur 44 au doigt, en FR et en EN', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const adresse of [ADRESSE, `/en${ADRESSE}`]) {
+    await page.goto(adresse);
+    const liens = await entete(page).locator('a:visible').all();
+
+    // Sigle, sept rubriques, recherche, FR, EN, connexion et inscription
+    expect(liens).toHaveLength(13);
+    expect(await zonesTropPetites(liens), adresse).toEqual([]);
+  }
+});
+
+test('à 1280 px, l’en-tête tient sur une ligne de 72 px en FR et en EN', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const adresse of [ADRESSE, `/en${ADRESSE}`]) {
+    await page.goto(adresse);
+    const barre = (await entete(page).locator('.c-site-header__barre').boundingBox())!;
+    const boites = await Promise.all(
+      (await entete(page).locator('a:visible').all()).map(async (lien) => (await lien.boundingBox())!),
+    );
+
+    expect(barre.height).toBe(72);
+    for (const boite of boites) {
+      expect(boite.y).toBeGreaterThanOrEqual(barre.y);
+      expect(boite.y + boite.height).toBeLessThanOrEqual(barre.y + barre.height);
+      expect(boite.x + boite.width).toBeLessThanOrEqual(1280);
+    }
+    expect(await debordement(page), adresse).toBe(0);
+  }
+});
+
 test.describe('menu', () => {
   test.use({ viewport: { width: 375, height: 812 } });
 

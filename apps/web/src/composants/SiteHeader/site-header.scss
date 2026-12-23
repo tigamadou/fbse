@@ -127,6 +127,11 @@
       align-items: center;
       gap: sp(2);
     }
+
+    // La zone tactile de FR / EN déborde de chaque côté : sans cette marge, elle mord sur la loupe et sous « Connexion »
+    .c-lang-switch {
+      margin-inline: sp(2);
+    }
   }
 
   &__connexion,

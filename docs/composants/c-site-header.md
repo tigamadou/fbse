@@ -15,6 +15,7 @@ Composant serveur. Il lit le registre `config/navigation.ts` : une page non disp
 - **À partir de 1280 px** : 72 px de haut, sept liens, recherche, FR / EN, Connexion, Créer un compte.
 - **En dessous** : 56 px de haut, sigle, recherche et bouton de menu.
 - **Rubrique courante** : encre principale, trait de 2 px, `aria-current`.
+- **Zone tactile** : 44 × 44 px pour chaque lien ; FR / EN est écarté de ses voisins pour ne pas les recouvrir.
 - **Non collant.**
 
 ## Menu (sous 1280 px)

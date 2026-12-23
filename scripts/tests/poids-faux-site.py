@@ -1,6 +1,7 @@
 """Faux site « en production » des tests de poids-production.py.
 
 Usage : poids-faux-site.py <fichier du port> [défaut…]. Sans défaut, il se comporte comme attendu.
+« api-arretee » n'est pas un défaut : la liste et les fiches répondent alors 503.
 """
 
 import sys
@@ -8,6 +9,9 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 DEFAUTS = set(sys.argv[2:])
 TITRES = {"fr": "Page introuvable", "en": "Page not found"}
+SUPPRIMES = {"fr": "Ce contenu n&#x27;existe plus", "en": "This content no longer exists"}
+INDISPONIBLES = {"fr": "Page momentanément indisponible", "en": "Page temporarily unavailable"}
+RETIRE = "/actualites/ancien-appel-aux-benevoles"
 ENTETE = '<header class="c-site-header">FBSE</header>'
 PIED = '<footer class="c-site-footer">FBSE</footer>'
 
@@ -16,14 +20,14 @@ def document(langue, titre, entete=ENTETE, pied=PIED):
     return f'<!DOCTYPE html><html lang="{langue}"><body>{entete}<main><h1 class="t">{titre}</h1></main>{pied}</body></html>'
 
 
-def introuvable(langue):
+def rendu(langue, titres):
     if "vide-rendue-par-le-navigateur" in DEFAUTS:
         # Ce que Next sert sans « global-not-found.tsx » : ni langue, ni titre, ni habillage dans le HTML
-        donnees = document(langue, TITRES[langue]).replace("</", "<\\/")
+        donnees = document(langue, titres[langue]).replace("</", "<\\/")
         return f'<html id="__next_error__"><body><script>self.x="{donnees}"</script></body></html>'
     return document(
         "fr" if "langue" in DEFAUTS else langue,
-        "404" if "titre" in DEFAUTS else TITRES[langue],
+        "404" if "titre" in DEFAUTS else titres[langue],
         "" if "sans-entete" in DEFAUTS else ENTETE,
         "" if "sans-pied" in DEFAUTS else PIED,
     )
@@ -50,8 +54,21 @@ class Site(BaseHTTPRequestHandler):
             else:
                 self.repondre(404)
         else:
-            statut = 200 if "statut-introuvable" in DEFAUTS else 404
-            self.repondre(statut, introuvable("en" if chemin.startswith("/en/") else "fr"))
+            self.fiche("en" if chemin.startswith("/en/") else "fr", chemin.removeprefix("/en"))
+
+    def fiche(self, langue, chemin):
+        actualites = chemin == "/actualites" or chemin.startswith("/actualites/")
+        if actualites and "api-arretee" in DEFAUTS:
+            statut = 200 if "panne-ignoree" in DEFAUTS else 503
+            self.repondre(statut, rendu(langue, INDISPONIBLES))
+        elif chemin == RETIRE:
+            if "retire-oublie" in DEFAUTS:
+                self.repondre(404, rendu(langue, TITRES))
+            else:
+                self.repondre(410, rendu(langue, SUPPRIMES))
+        else:
+            defaut = "article-inconnu-present" if actualites else "statut-introuvable"
+            self.repondre(200 if defaut in DEFAUTS else 404, rendu(langue, TITRES))
 
     def log_message(self, *arguments):
         pass

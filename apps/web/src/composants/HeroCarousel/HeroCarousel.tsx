@@ -71,7 +71,7 @@ export function HeroCarousel({ articles, langue, adresses, presentation }: Propr
   return (
     <section className="c-hero-carousel">
       <div className="c-hero-carousel__diapo c-hero-carousel__diapo--presentation">
-        <Photo image={PHOTO_PRESENTATION} sizes="100vw" prioritaire />
+        <Photo image={PHOTO_PRESENTATION} sizes="(max-width: 767px) 400px, 100vw" prioritaire />
         <div className="c-hero-carousel__contenu l-container">
           <p className="c-hero-carousel__surtitre">{surtitre}</p>
           <h1 className="c-hero-carousel__titre">{textes.titre}</h1>

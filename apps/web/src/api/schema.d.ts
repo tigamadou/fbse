@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/v1/accueil": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Toute la page d'accueil en un appel. */
+        get: operations["accueil"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/actualites": {
         parameters: {
             query?: never;
@@ -76,6 +93,64 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Accueil: {
+            carrousel: components["schemas"]["ArticleResume"][];
+            actualites: components["schemas"]["ArticleResume"][];
+            chiffres: components["schemas"]["AccueilChiffre"][];
+            tournois: components["schemas"]["AccueilTournoi"][];
+            jeux: components["schemas"]["AccueilJeu"][];
+            communautes: components["schemas"]["AccueilCommunaute"][];
+            associations: components["schemas"]["AccueilAssociation"][];
+            partenaires: components["schemas"]["AccueilPartenaire"][];
+        };
+        AccueilAssociation: {
+            slug: string;
+            nom: string;
+            sigle: string;
+            image: components["schemas"]["Image"] | null;
+        };
+        AccueilChiffre: {
+            cle: string;
+            valeur: number;
+        };
+        AccueilCommunaute: {
+            slug: string;
+            nom: string;
+            sigle: string;
+            /** @description Nom du jeu */
+            jeu: string;
+            ville: string;
+            membres: number;
+            plateformes: string[];
+            image: components["schemas"]["Image"] | null;
+        };
+        AccueilJeu: {
+            slug: string;
+            nom: string;
+            code: string;
+            image: components["schemas"]["Image"] | null;
+        };
+        AccueilPartenaire: {
+            nom: string;
+            /** @description Vide : pas de lien */
+            lien: string;
+            image: components["schemas"]["Image"] | null;
+        };
+        AccueilTournoi: {
+            slug: string;
+            nom: string;
+            /** @description Code du premier jeu ; vide s'il n'y en a pas */
+            code: string;
+            readonly statut: "en-cours" | "a-venir";
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            image: components["schemas"]["Image"] | null;
+        };
         /**
          * @description * `gauche` - gauche
          *     * `droite` - droite
@@ -306,6 +381,28 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    accueil: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Accueil"];
+                };
+            };
+        };
+    };
     lister_actualites: {
         parameters: {
             query?: {

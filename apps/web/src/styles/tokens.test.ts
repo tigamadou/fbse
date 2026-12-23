@@ -144,7 +144,7 @@ describe('tokens', () => {
     ['titre-carte-sm', '15px', '19px', '1.2'],
     ['chapo', '18px', '21px', '1.5'],
     ['article', '17px', '18px', '1.7'],
-    ['article-h2', '21px', '26px', '1.2'],
+    ['article-h2', '21px', '26px', '1.3'],
     ['article-h3', '18px', '20px', '1.3'],
     ['citation', '19px', '24px', '1.45'],
   ])("ajoute %s à l'échelle typographique", (cle, mobile, desktop, lh) => {

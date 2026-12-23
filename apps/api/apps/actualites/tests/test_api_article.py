@@ -2,7 +2,9 @@ from datetime import datetime, timedelta
 from typing import Any
 
 import pytest
+from django.db import connection
 from django.test import Client
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from apps.actualites.models import Article
@@ -54,6 +56,37 @@ def tournoi(**champs: object) -> Tournoi:
         "fin": LE.date(),
     }
     return creer_tournoi(**(valeurs | champs))  # type: ignore[arg-type]
+
+
+def requetes(client: Client, slug: str) -> int:
+    with CaptureQueriesContext(connection) as capture:
+        lire(client, slug)
+    return len(capture)
+
+
+def bloc_image(image: Image) -> dict[str, object]:
+    return blocs(image.pk)[5]
+
+
+def test_requetes_constantes_avec_les_articles_lies(client: Client) -> None:
+    creer_article(slug="lu")
+    creer_article(image=creer_image())
+    avec_un_lie = requetes(client, "lu")
+
+    creer_article(image=creer_image())
+    creer_article(image=creer_image())
+
+    assert [a["image"] is None for a in lire(client, "lu")["lies"]] == [False] * 3
+    assert requetes(client, "lu") == avec_un_lie
+
+
+def test_requetes_constantes_avec_les_images_du_corps(client: Client) -> None:
+    creer_article(slug="une", corps_fr=[bloc_image(creer_image())])
+    creer_article(slug="trois", corps_fr=[bloc_image(creer_image()) for _ in range(3)])
+
+    assert len(lire(client, "trois")["corps"]) == 3
+    # Chacun a l'autre pour seul article lié : seul le nombre d'images du corps change
+    assert requetes(client, "trois") == requetes(client, "une")
 
 
 def test_article_forme_exacte(client: Client) -> None:

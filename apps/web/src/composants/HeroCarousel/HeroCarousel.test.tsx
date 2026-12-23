@@ -25,6 +25,27 @@ describe('sans article', () => {
     expect(html).toContain('alt=""');
   });
 
+  test.each([
+    [
+      'fr',
+      'Fédération sportive nationale · République du Bénin',
+      'L&#x27;instance officielle de l&#x27;esport au Bénin : compétitions, classements et archives de chaque joueur, sur les 12 départements.',
+      'L&#x27;instance officielle de l&#x27;esport au Bénin, sur les 12 départements.',
+    ],
+    [
+      'en',
+      'National sports federation · Republic of Benin',
+      'The official body for esports in Benin: competitions, rankings and every player’s record, across all 12 departments.',
+      'The official body for esports in Benin, across all 12 departments.',
+    ],
+  ] as const)('rend le surtitre, le texte long et le texte court (%s)', (langue, surtitre, long, court) => {
+    const html = rendre({ langue });
+
+    expect(html).toContain(`<p class="c-hero-carousel__surtitre">${surtitre}</p>`);
+    expect(html).toContain(`<p class="c-hero-carousel__texte c-hero-carousel__texte--long">${long}</p>`);
+    expect(html).toContain(`<p class="c-hero-carousel__texte c-hero-carousel__texte--court">${court}</p>`);
+  });
+
   test('sans adresse, aucun lien', () => {
     expect(rendre()).not.toContain('<a ');
   });

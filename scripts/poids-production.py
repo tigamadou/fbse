@@ -2,9 +2,13 @@
 
 - les démonstrations répondent 404 sans rien envoyer (porte de « src/proxy.ts ») ;
 - une adresse sans page répond 404 avec un document rendu par le serveur : langue, titre, en-tête et pied ;
+- un article inconnu répond 404 et l'article retiré des données de démonstration 410, avec le même document ;
 - l'accueil répond 200, pour que ces contrôles ne réussissent pas sur un site cassé.
 
-Usage : poids-production.py <adresse>
+Avec « --api-arretee », à lancer une fois l'API arrêtée : la liste et une fiche répondent 503 avec ce même document,
+et l'accueil toujours 200.
+
+Usage : poids-production.py <adresse> [--api-arretee]
 Sorties : 0 conforme, 1 écart, 2 usage.
 """
 
@@ -22,7 +26,26 @@ DEMONSTRATIONS = (
     # Une demande de données React passait la seule barrière de la mise en page
     ("/demo/composants", {"RSC": "1"}),
 )
-INTROUVABLES = (("/inconnu", "fr", "Page introuvable"), ("/en/inconnu", "en", "Page not found"))
+# Adresses des données de démonstration de l'API (« apps/actualites/demo_articles.py »)
+ARTICLE = "/actualites/la-selection-tekken-devoilee-pour-les-championnats-dafrique"
+RETIRE = "/actualites/ancien-appel-aux-benevoles"
+
+
+def bilingue(chemin, statut, francais, anglais):
+    """Le même contrôle en français et en anglais : (chemin, statut, langue, h1)."""
+    return ((chemin, statut, "fr", francais), (f"/en{chemin}", statut, "en", anglais))
+
+
+ABSENTES = (
+    *bilingue("/inconnu", 404, "Page introuvable", "Page not found"),
+    *bilingue("/actualites/article-inconnu", 404, "Page introuvable", "Page not found"),
+    *bilingue(RETIRE, 410, "Ce contenu n'existe plus", "This content no longer exists"),
+)
+INDISPONIBLES = tuple(
+    controle
+    for chemin in ("/actualites", ARTICLE)
+    for controle in bilingue(chemin, 503, "Page momentanément indisponible", "Page temporarily unavailable")
+)
 
 
 class Document(HTMLParser):
@@ -71,8 +94,8 @@ def fermee(statut, corps):
     return ecarts
 
 
-def introuvable(statut, corps, langue, titre):
-    ecarts = [] if statut == 404 else [f"répond {statut}, 404 attendu"]
+def rendue(statut, corps, attendu, langue, titre):
+    ecarts = [] if statut == attendu else [f"répond {statut}, {attendu} attendu"]
     page = Document(corps.decode("utf-8", "replace"))
     if page.langue != langue:
         ecarts.append(f"lang « {page.langue} », « {langue} » attendu")
@@ -91,12 +114,13 @@ def accueil(statut, corps):
     return ecarts
 
 
-def main(adresse):
+def main(adresse, api_arretee=False):
     controles = [("/", {}, accueil)]
-    controles += [(chemin, entetes, fermee) for chemin, entetes in DEMONSTRATIONS]
+    if not api_arretee:
+        controles += [(chemin, entetes, fermee) for chemin, entetes in DEMONSTRATIONS]
     controles += [
-        (chemin, {}, lambda statut, corps, langue=langue, titre=titre: introuvable(statut, corps, langue, titre))
-        for chemin, langue, titre in INTROUVABLES
+        (chemin, {}, lambda statut, corps, attendu=(statut_attendu, langue, titre): rendue(statut, corps, *attendu))
+        for chemin, statut_attendu, langue, titre in (INDISPONIBLES if api_arretee else ABSENTES)
     ]
     echec = False
     for chemin, entetes, controler in controles:
@@ -115,7 +139,7 @@ def main(adresse):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) < 2 or sys.argv[2:] not in ([], ["--api-arretee"]):
         print(__doc__, file=sys.stderr)
         sys.exit(2)
-    sys.exit(main(sys.argv[1]))
+    sys.exit(main(sys.argv[1], api_arretee=bool(sys.argv[2:])))

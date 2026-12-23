@@ -57,3 +57,10 @@ test('repli égal au nom : écrit une seule fois', () => {
 test('liste vide : rien', () => {
   expect(rendre(<LogoRow logos={[]} />)).toBe('');
 });
+
+test('le libellé, quand il est donné, nomme la liste', () => {
+  const logos = [{ nom: 'Alpha', repli: 'A', image: null }];
+
+  expect(rendre(<LogoRow logos={logos} libelle="Partenaires" />)).toMatch(/^<ul [^>]*aria-label="Partenaires"/);
+  expect(rendre(<LogoRow logos={logos} />)).not.toContain('aria-label');
+});

@@ -83,7 +83,7 @@ L'ordre de priorité du § 3 des Fondations s'applique, après ce tableau.
 | Date de publication | Date et heure ; dans le futur, l'article reste invisible jusque-là |
 | En vedette | Case à cocher |
 | Tournoi lié | Facultatif |
-| Adresse | `/actualites/<slug>`, le même slug dans les deux langues ; tiré du titre français, unique, figé à la première publication |
+| Adresse | `/actualites/<slug>`, le même slug dans les deux langues ; tiré du titre français, unique, figé à la première publication (retrait avant parution : § 14) |
 | Temps de lecture | Calculé : 200 mots par minute, arrondi au-dessus, 1 minute au moins |
 
 **Visible** = publié et date de publication atteinte. Toute réponse publique de l'API ne contient que des articles
@@ -128,8 +128,9 @@ partenaires sont des noms propres : un seul champ.
 ### Lien court
 
 Préfixe `a`. Un code est tiré au sort à la **première publication** ; un code choisi (`sel-tk`) peut s'y ajouter. Brouillon ou
-date future : 404. Retiré : 410. Quand un article a plusieurs codes, le site montre **le plus récent** ; les autres
-fonctionnent toujours. L'app déclare son préfixe comme prévu par les Fondations. Textes du panneau :
+date future : 404. Retiré après avoir été visible : 410 (retiré avant : 404, § 14). Quand un article a plusieurs codes, le
+site montre **le plus récent** ; les autres fonctionnent toujours. L'app déclare son préfixe comme prévu par les
+Fondations. Textes du panneau :
 « Partager l'article » et « Scannez pour lire l'article ».
 
 ## 6. Accueil
@@ -215,7 +216,7 @@ Adresse `/actualites`, écrans 29a et 29b : fil d'Ariane, titre, grande image, f
 - **Aperçu de partage** : titre, chapô et photo de l'article dans WhatsApp, Facebook et X, par une image JPEG de
   1200 × 630 ; sans photo, une image au sigle FBSE. C'est le principal canal de diffusion : à vérifier dans les balises.
 - **Introuvable** : slug inconnu, brouillon ou date future, réponse 404, sans révéler qu'un article existe.
-  **Retiré** : la page « Ce contenu n'existe plus », réponse 410.
+  **Retiré** après avoir été visible : la page « Ce contenu n'existe plus », réponse 410.
 - **Ces deux pages s'affichent aussi sans JavaScript**, avec l'habillage. Aujourd'hui, Next.js rend alors une page vide (voir
   [README](README.md)). Proposition : le proxy de Next demande l'état de l'article à l'API avant le rendu. La solution
   retenue sert à toutes les fiches des specs 2b à 4c : c'est le **premier travail** de la mission, prouvé par un test.
@@ -230,6 +231,10 @@ Mécanisme commun, réutilisé par toutes les specs suivantes.
   reste privé.
 - L'API donne adresses, dimensions et description ; le site compose `srcset`, réserve la place et diffère le chargement
   sous la ligne de flottaison.
+- **Carrousel** : sa case est plus haute que large sous 768 px, et la photo, recadrée, y est plus large que l'écran. Les
+  images annoncent donc `sizes="(max-width: 767px) 400px, 100vw"` : 480 px à densité 1, 1200 px au plus sur les écrans
+  denses jusqu'à la densité 3 ; au-delà, la déclinaison de 1920 px peut être prise (environ 144 Ko pour la photo de
+  présentation), comme avec `100vw` auparavant.
 - Vérification et déclinaisons sont faites par un service Django, sans route d'envoi : la spec 6a l'appellera.
 - **Budget** : à l'ouverture de l'accueil en 375 px, seule la première photo du carrousel est chargée, 120 Ko au plus. Les autres
   arrivent juste avant d'être montrées.
@@ -452,7 +457,9 @@ export function NewsCard(p: { article: ArticleResume; langue: Langue; href?: str
 export function CommunityCard(p: { communaute: Accueil['communautes'][number]; langue: Langue; href?: string }): ReactNode;
 export function StatTile(p: { valeur: number; libelle: string; langue: Langue }): ReactNode;
 export function JoinBenefits(p: { langue: Langue; rejoindre?: string; enSavoirPlus?: string }): ReactNode;
-export function LogoRow(p: { logos: { nom: string; repli: string; image: ImageServie | null; href?: string }[] }): ReactNode;
+export function LogoRow(p: { logos: { nom: string; repli: string; image: ImageServie | null; href?: string }[];
+  libelle?: string }): ReactNode;
+// libelle : aria-label de la liste ; elle défile en mobile, c'est un arrêt clavier, qui sans lui n'a pas de nom
 // NewsCard « ligne » : en ligne sous 768 px, comme « liste » au-dessus
 // Card : href devient facultatif ; langueTitre?: Langue marque le seul titre
 
@@ -514,5 +521,8 @@ export function lireArticle(slug: string, langue: Langue):
   photos différées proches de l'écran : elles comptent. Les photos suivantes du carrousel, elles, ne sont pas demandées.
 - **Liens d'un article** : l'API refuse à l'enregistrement et le site refuse à l'affichage ; les deux contrôles sont voulus.
 - **Parcours des liens** (`habillage.spec.ts`) : statut de toutes les adresses, mais une seule page ouverte par modèle d'adresse.
+- **Retrait avant parution** : un article retiré sans avoir jamais été visible perd sa date de publication et répond
+  404, non 410. Sans date de publication, son adresse suit de nouveau le titre à l'enregistrement suivant.
+- **Reprogrammation** : un article déjà visible ne peut plus être reprogrammé à une date future.
 - `/api/v1/etats/…` est une route à part, sans corps : un appel léger avant chaque page, et aucun slug ne peut entrer en
   conflit avec elle.

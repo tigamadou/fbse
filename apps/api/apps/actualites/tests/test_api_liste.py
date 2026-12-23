@@ -2,7 +2,9 @@ from datetime import datetime
 from typing import Any
 
 import pytest
+from django.db import connection
 from django.test import Client
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from apps.actualites.tests.fabriques import creer_article, creer_image, paragraphe
@@ -16,6 +18,24 @@ def lire(client: Client, requete: str = "") -> Any:
     reponse = client.get(f"/api/v1/actualites{requete}")
     assert reponse.status_code == 200
     return reponse.json()
+
+
+def requetes(client: Client) -> int:
+    with CaptureQueriesContext(connection) as capture:
+        lire(client)
+    return len(capture)
+
+
+def test_liste_requetes_constantes(client: Client) -> None:
+    creer_article(vedette=True, image=creer_image())
+    creer_article(image=creer_image())
+    avec_une_carte = requetes(client)
+
+    for _ in range(5):
+        creer_article(image=creer_image())
+
+    assert len(lire(client)["articles"]) == 6
+    assert requetes(client) == avec_une_carte
 
 
 def test_liste_forme_exacte(client: Client) -> None:

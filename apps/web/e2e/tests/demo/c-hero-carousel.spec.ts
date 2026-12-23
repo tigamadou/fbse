@@ -43,12 +43,14 @@ function suivrePhotos(page: Page): string[] {
   return photos;
 }
 
-test('démonstration conforme', async ({ page }, info) => {
-  await verifierDemo(page, info, 'c-hero-carousel');
-  for (const cas of ['un', 'aucun', 'sans-photo', 'longs', 'sans-lien']) {
-    await verifierPageDemo(page, info, `${ADRESSE}?cas=${cas}`, `c-hero-carousel-${cas}`);
-  }
-});
+// Un test par cas : chacun charge sa page en FR puis en EN, et tient dans le délai commun
+for (const cas of ['cinq', 'un', 'aucun', 'sans-photo', 'longs', 'sans-lien']) {
+  test(`démonstration conforme : ${cas}`, async ({ page }, info) => {
+    // « cinq » est le cas par défaut, à l'adresse du composant
+    if (cas === 'cinq') await verifierDemo(page, info, 'c-hero-carousel');
+    else await verifierPageDemo(page, info, `${ADRESSE}?cas=${cas}`, `c-hero-carousel-${cas}`);
+  });
+}
 
 test('à l’ouverture, une seule photo est demandée ; la suivante juste avant d’être montrée', async ({ page }) => {
   const photos = suivrePhotos(page);
@@ -194,47 +196,140 @@ test('en pause, le trait désigne encore l’article courant', async ({ page }) 
   expect(couleurs[2]).not.toBe(autres[0]);
 });
 
-test('les commandes tiennent à 320 px, et le compteur reste à 375 px', async ({ page }, info) => {
+test('les commandes tiennent de 320 à 375 px, et le compteur reste dès 360 px', async ({ page }, info) => {
   test.skip(info.project.name !== '375', 'largeurs de téléphone');
   await ouvrir(page);
   const compteur = carrousel(page).locator('.c-hero-carousel__compteur');
-  await expect(compteur).toBeVisible();
 
-  await page.setViewportSize({ width: 320, height: 640 });
+  for (const largeur of [375, 360, 320]) {
+    await page.setViewportSize({ width: largeur, height: 640 });
+    await expect(compteur).toBeVisible({ visible: largeur >= 360 });
 
-  const cibles = await carrousel(page).locator('.c-hero-carousel__commandes button:visible').all();
-  expect(cibles).toHaveLength(6);
-  // De gauche à droite : chaque élément visible finit avant le suivant, et la rangée reste dans les marges
-  const boites = await Promise.all(
-    [...cibles, ...((await compteur.isVisible()) ? [compteur] : [])].map(async (c) => (await c.boundingBox())!),
-  );
-  boites.sort((a, b) => a.x - b.x);
-  boites.slice(1).forEach((boite, rang) => {
-    expect(boite.x).toBeGreaterThanOrEqual(boites[rang]!.x + boites[rang]!.width - 0.5);
-  });
-  expect(boites[0]!.x).toBeGreaterThanOrEqual(20);
-  expect(boites.at(-1)!.x + boites.at(-1)!.width).toBeLessThanOrEqual(300);
-  expect(await zonesTropPetites(cibles)).toEqual([]);
+    const cibles = await carrousel(page).locator('.c-hero-carousel__commandes button:visible').all();
+    expect(cibles).toHaveLength(6);
+    // De gauche à droite : chaque élément visible finit avant le suivant, et la rangée reste dans les marges
+    const boites = await Promise.all(
+      [...cibles, ...(largeur >= 360 ? [compteur] : [])].map(async (c) => (await c.boundingBox())!),
+    );
+    boites.sort((a, b) => a.x - b.x);
+    boites.slice(1).forEach((boite, rang) => {
+      expect(boite.x).toBeGreaterThanOrEqual(boites[rang]!.x + boites[rang]!.width - 0.5);
+    });
+    expect(boites[0]!.x).toBeGreaterThanOrEqual(20);
+    expect(boites.at(-1)!.x + boites.at(-1)!.width).toBeLessThanOrEqual(largeur - 20);
+    expect(await zonesTropPetites(cibles)).toEqual([]);
+    // Le texte du compteur tient dans sa boîte
+    expect(await compteur.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+  }
 });
 
-/** Hauteur en lignes et débordement de côté d'un texte. */
+/** Contraste (WCAG) entre le trait d'un segment et le fond juste au-dessus, relevés à l'écran. */
+async function contrasteDuTrait(page: Page, segment: Locator): Promise<number> {
+  const { x, y, width, height } = (await segment.boundingBox())!;
+  // Sous 1024 px le trait est au milieu du segment, au-dessus il le borde en haut ; à droite, le voile est le plus clair
+  const trait = large(page) ? y + 1 : y + height / 2;
+  const bande = await page.screenshot({ clip: { x: x + width - 6, y: trait - 8, width: 1, height: 12 } });
+
+  return page.evaluate(async (base64) => {
+    const octets = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const image = await createImageBitmap(new Blob([octets], { type: 'image/png' }));
+    const toile = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+    toile.drawImage(image, 0, 0);
+    const { data } = toile.getImageData(0, 0, 1, image.height);
+    const luminances = Array.from({ length: image.height }, (_, ligne) => {
+      const [r, v, b] = [0, 1, 2].map((canal) => {
+        const c = data[ligne * 4 + canal]! / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r! + 0.7152 * v! + 0.0722 * b!;
+    });
+    // La première ligne est le fond, la plus claire est le trait
+    return (Math.max(...luminances) + 0.05) / (luminances[0]! + 0.05);
+  }, bande.toString('base64'));
+}
+
+for (const [fond, style] of [
+  ['l’anthracite', '.c-hero-carousel .c-photo { visibility: hidden; }'],
+  ['une photo blanche sous le voile', '.c-hero-carousel .c-photo { filter: brightness(0) invert(1); }'],
+] as const) {
+  test(`le trait d’un article non courant contraste à 3:1 au moins sur ${fond}`, async ({ page }) => {
+    await ouvrir(page);
+    await page.addStyleTag({ content: style });
+    // « sortir » ramène la page sur son lien : les commandes reviennent à l'écran ensuite
+    await sortir(page);
+    await page.locator('.c-hero-carousel__commandes').scrollIntoViewIfNeeded();
+
+    for (const rang of [2, 3, 4, 5]) {
+      expect(await contrasteDuTrait(page, onglet(page, rang))).toBeGreaterThanOrEqual(3);
+    }
+  });
+}
+
+test('sous 1024 px, le trait de l’article courant est aussi plus épais, barre comprise', async ({ page }) => {
+  test.skip(large(page), 'à partir de 1024 px les traits sont les bordures des onglets');
+  await ouvrir(page);
+
+  const epaisseurs = await carrousel(page)
+    .locator('.c-hero-carousel__onglet')
+    .evaluateAll((onglets) =>
+      onglets.map((o) => {
+        const { height, top } = getComputedStyle(o, '::before');
+        // Épaisseur, puis milieu du trait dans le segment
+        return [parseFloat(height), parseFloat(top) + parseFloat(height) / 2];
+      }),
+    );
+  const barre = await carrousel(page)
+    .locator('.c-hero-carousel__barre')
+    .evaluate((e: HTMLElement) => {
+      const { height, top } = getComputedStyle(e);
+      return [parseFloat(height), parseFloat(top) + parseFloat(height) / 2];
+    });
+
+  expect(epaisseurs).toEqual([
+    [4, 22],
+    [2, 22],
+    [2, 22],
+    [2, 22],
+    [2, 22],
+  ]);
+  expect(barre).toEqual([4, 22]);
+});
+
+test('la présentation montre un seul texte : le long à partir de 1024 px, le court en dessous', async ({ page }) => {
+  await page.goto(`${ADRESSE}?cas=aucun`);
+  const long = carrousel(page).locator('.c-hero-carousel__texte--long');
+  const court = carrousel(page).locator('.c-hero-carousel__texte--court');
+  const [montre, cache] = large(page) ? [long, court] : [court, long];
+
+  await expect(montre).toBeVisible();
+  // Présent mais masqué : « toBeHidden » seul accepterait un texte disparu
+  await expect(cache).toHaveCount(1);
+  await expect(cache).toBeHidden();
+});
+
+/** Hauteur en lignes, coupe et débordement de côté d'un texte. */
 const mesurer = (texte: Locator) =>
   texte.evaluate((e) => {
     const { lineHeight, paddingTop } = getComputedStyle(e);
     // Hors la marge intérieure qui laisse leur place aux accents
     return {
       lignes: (e.clientHeight - parseFloat(paddingTop)) / parseFloat(lineHeight),
+      // Au moins une demi-ligne cachée : avec l'interligne serré du titre, les jambages dépassent sans coupe
+      coupe: e.scrollHeight - e.clientHeight > parseFloat(lineHeight) / 2,
       debordement: e.scrollWidth - e.clientWidth,
     };
   });
 
 test('un texte long est coupé à trois lignes sans déborder', async ({ page }) => {
   await ouvrir(page, 'longs');
+  await page.evaluate(() => document.fonts.ready);
 
   for (const texte of [titre(page), carrousel(page).locator('.is-active .c-hero-carousel__texte')]) {
-    const { lignes, debordement } = await mesurer(texte);
+    const { lignes, coupe, debordement } = await mesurer(texte);
     // « clientHeight » est arrondi au pixel
+    expect(lignes).toBeGreaterThanOrEqual(2.95);
     expect(lignes).toBeLessThanOrEqual(3.05);
+    expect(coupe).toBe(true);
     expect(debordement).toBe(0);
   }
 });

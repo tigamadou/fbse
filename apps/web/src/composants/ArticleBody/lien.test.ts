@@ -55,3 +55,16 @@ describe('refuse', () => {
     expect(adresseDeLien(lien, 'fr')).toBeNull();
   });
 });
+
+// Ces chemins sont acceptés : une fois résolus par le navigateur, ils ne doivent pas quitter le site
+test.each(
+  ['/.//hote.example', '/..//hote.example', '/%2F%2Fhote.example', '/%5Chote.example'].flatMap((chemin) =>
+    ['', '/fr', '/en'].flatMap((prefixe) =>
+      (['fr', 'en'] as const).map((langue) => [prefixe + chemin, langue] as const),
+    ),
+  ),
+)('reste sur le site : %s en %s', (lien, langue) => {
+  const { href } = adresseDeLien(lien, langue)!;
+
+  expect(new URL(href, 'https://site.example/').origin).toBe('https://site.example');
+});

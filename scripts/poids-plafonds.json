@@ -1,0 +1,5 @@
+{
+  "standard": { "javascript": 200, "polices": 175, "total": 405 },
+  "accueil": { "javascript": 230, "polices": 175, "total": 435 },
+  "inscription-qr": { "javascript": 0, "polices": 0, "total": 30 }
+}

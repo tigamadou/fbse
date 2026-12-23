@@ -45,9 +45,9 @@ elle fait autorité). Plan de la mission `accueil-actualites`, lot 11-corps, sur
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟨 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Adresse d'un lien · `feature/accueil-actualites-11-corps`
+- [x] **Tâche 1** Adresse d'un lien · `feature/accueil-actualites-11-corps`
 - [ ] **Tâche 2** Texte enrichi
 - [ ] **Tâche 3** Paragraphe, intertitre, citation, liste
 - [ ] **Tâche 4** Tableau, image et style

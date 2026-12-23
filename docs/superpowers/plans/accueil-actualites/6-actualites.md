@@ -28,12 +28,12 @@ travail » ; elle fait autorité). Plan de la mission `accueil-actualites`, lot 
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 4
+Statut : 🟡 en cours · Prochaine tâche : 5
 
 - [x] **Tâche 1** App, modèle `Article`, articles visibles · `feature/accueil-actualites-6-actualites`
 - [x] **Tâche 2** Validation des blocs et documentation du format
 - [x] **Tâche 3** Enregistrer un article (slug compris)
-- [ ] **Tâche 4** Publier, retirer, lien court `a`
+- [x] **Tâche 4** Publier, retirer, lien court `a`
 - [ ] **Tâche 5** Lecture : langue, temps de lecture, liste, recherche, articles liés, état
 - [ ] **Tâche 6** Sérialiseurs, routes, schéma OpenAPI et fichiers générés
 - [ ] **Tâche 7** Données de démonstration

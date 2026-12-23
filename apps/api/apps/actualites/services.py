@@ -2,12 +2,18 @@
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import datetime
 
+from django.db import transaction
+from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.actualites.blocs import ArticleRefuse, BlocRefuse, valider_blocs, verifier_sans_balise
+from apps.actualites.liens import PREFIXE
 from apps.actualites.models import SIGNATURE, Article
 from apps.images.models import Image
+from apps.liens.models import Lien
+from apps.liens.services import creer_lien
 from apps.tournois.models import Tournoi
 
 # Sous la taille du champ, pour laisser la place du suffixe « -2 », « -3 »…
@@ -93,4 +99,33 @@ def enregistrer_article(donnees: DonneesArticle, article: Article | None = None)
     if article.publie_le is None:
         article.slug = _slug_libre(article.titre_fr, article)
     article.save()
+    return article
+
+
+def publier(article: Article, le: datetime | None = None, code: str | None = None) -> Article:
+    """Rend l'article visible à la date voulue et lui donne un lien court ; `code` en ajoute un choisi.
+
+    Un code refusé (`CodeDejaPris`, `CodeInvalide`) ne publie rien.
+    """
+    cible = str(article.pk)
+    with transaction.atomic():
+        if not Lien.objects.filter(prefixe=PREFIXE, cible=cible).exists():
+            creer_lien(PREFIXE, cible)
+        if code is not None:
+            creer_lien(PREFIXE, cible, code)
+        article.etat = Article.Etat.PUBLIE
+        article.publie_le = le or article.publie_le or timezone.now()
+        article.save(update_fields=["etat", "publie_le"])
+    return article
+
+
+def retirer(article: Article) -> Article:
+    """Sort un article publié du site ; il reste en base et ses liens répondent « supprimé »."""
+    if article.etat != Article.Etat.PUBLIE:
+        raise ArticleRefuse("Seul un article publié peut être retiré.")
+    article.etat = Article.Etat.RETIRE
+    # Jamais visible : sa date prévue, une fois passée, le ferait passer pour supprimé
+    if article.publie_le is not None and article.publie_le > timezone.now():
+        article.publie_le = None
+    article.save(update_fields=["etat", "publie_le"])
     return article

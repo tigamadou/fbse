@@ -74,14 +74,6 @@
     @include type(meta);
   }
 
-  &__liste {
-    @include mq(nav) {
-      display: flex;
-      flex-direction: column;
-      gap: calc(sp(5) / 2);
-    }
-  }
-
   &__lien {
     display: flex;
     align-items: center;
@@ -89,10 +81,6 @@
     text-decoration: none;
 
     @include type(label);
-
-    @include mq(nav) {
-      min-height: sp(6);
-    }
 
     // Redit au survol : « a:hover » du socle l'emporterait sur la seule classe
     &:hover {

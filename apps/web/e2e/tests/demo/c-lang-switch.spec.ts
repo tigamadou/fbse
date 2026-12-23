@@ -16,6 +16,30 @@ test('FR et EN offrent au moins 44 px sur 44 au doigt, sur fond clair et sombre'
   expect(await zonesTropPetites(liens)).toEqual([]);
 });
 
+// Contrôle de l'outil lui-même, sur une page écrite ici : les deux axes ne voient pas un voisin qui mord sur un coin
+test('l’outil de zone tactile refuse une cible dont un coin est recouvert', async ({ page }) => {
+  const carre = (x: number, y: number, cote: number) =>
+    `position:fixed;left:${x}px;top:${y}px;width:${cote}px;height:${cote}px;padding:0;border:0`;
+  const bouton = page.getByRole('button', { name: 'cible' });
+
+  await page.setContent(`<button style="${carre(100, 100, 44)}">cible</button>`);
+  expect(await zonesTropPetites([bouton])).toEqual([]);
+
+  for (const [coin, x, y] of [
+    ['haut-gauche', -1, -1],
+    ['haut-droite', 1, -1],
+    ['bas-gauche', -1, 1],
+    ['bas-droite', 1, 1],
+  ] as const) {
+    // Un carré de 12 px sur le coin visé, hors des deux axes
+    await page.setContent(
+      `<button style="${carre(100, 100, 44)}">cible</button><div style="${carre(116 + x * 16, 116 + y * 16, 12)}"></div>`,
+    );
+
+    expect(await zonesTropPetites([bouton])).toEqual([`cible : 44 × 44, coins recouverts : ${coin}`]);
+  }
+});
+
 test('aucune erreur d’hydratation, paramètres gardés d’une langue à l’autre', async ({ page }) => {
   const erreurs: string[] = [];
   page.on('console', (message) => {

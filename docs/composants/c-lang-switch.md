@@ -14,6 +14,7 @@ Composant client. Deux liens FR et EN vers la page courante, paramètres compris
 
 - **Noms accessibles** : « FR – Français » et « EN – English » : le nom commence par le texte visible (WCAG 2.5.3).
 - **États** : langue courante (`aria-current`), survol, focus clavier.
-- **Zone tactile** : 44 px pour chaque lien, au-delà du dessin de 32 px.
+- **Zone tactile** : 44 px pour chaque lien, au-delà du dessin de 32 px. Elle déborde d'environ 12 px de chaque côté :
+  l'emploi laisse cette place libre, ou ses voisins la recouvrent.
 - **Sans JavaScript** : de simples liens.
 - **Lien court supprimé** : les liens gardent l'adresse rendue par le serveur.

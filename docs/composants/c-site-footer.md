@@ -14,6 +14,6 @@ Composant serveur. Une colonne sans page disponible disparaît ; un réseau sans
 | `reseaux` | liste `{ cle, nom, sigle, adresse }` | `SITE.reseaux` |
 
 - **Mobile** : deux colonnes par ligne, sous la marque. **À partir de 1024 px** : tout sur une ligne.
-- **Liens** : 44 px de haut sous 1280 px, 24 px au-delà.
+- **Liens** : 44 px de haut à toutes les largeurs ; la zone tactile l'emporte sur la capture, qui les dessine à 24 px.
 - **Réseaux** : nom accessible « FB – Facebook » (le nom seul si le sigle lui est égal).
 - **Année** : celle de Porto-Novo au moment du rendu.

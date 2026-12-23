@@ -518,6 +518,8 @@ Relecture croisée des onze plans, 23 décembre 2026 :
 - **404 sans JavaScript** : la 404 du site reste rendue par le serveur, contenu compris, sans JavaScript (§ 10) ; le lot 2
   peut pour cela modifier `next.config.ts` et `src/proxy.ts` du socle et ajouter `app/global-not-found.tsx`.
 - **Porte des démonstrations** : son contrôle sur un site démarré en production est confié au lot 11 (#14).
+- **Zones tactiles de l'habillage** : 44 × 44 px partout (§ 5), y compris les liens du pied à partir de `nav`, que la
+  capture dessine à 24 px ; le pied de page y est plus haut.
 
 **Laissé au constructeur** : bibliothèques de QR et de conversion PNG, découpage interne des composants, technique du menu
 sans JavaScript, propriétés non fixées ci-dessus, outil de mesure du poids.

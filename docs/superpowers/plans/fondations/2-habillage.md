@@ -292,8 +292,8 @@ Valeurs (`SiteFooter.dc.html`) : fond `$color-dark-2`, `padding` `sp(10) sp(5) s
 maquette) ; à `mq(lg)` marque de poids 1,4 et colonnes de poids 1 sur une ligne (flex : le nombre de colonnes varie),
 écart `sp(10)`. Titres en capitales `meta` 700 blanc (Geist), liens `label` `$color-on-dark-2`, survol blanc. Barre basse :
 marge haute `sp(10)`, filet `$color-dark-line`, `padding-top: sp(5)`, `meta`, à la ligne avec `gap: sp(4) sp(6)`, réseaux et
-`<LangSwitch sombre>` poussés à droite dès `md`. Réseaux 44 × 44, bordure `#3A3A3A`, `$radius-button`. Liens : 44 px de haut
-sous `nav` ; à partir de `nav`, 24 px et écart `sp(2)` + 2 px comme la capture. Focus : anneau blanc sur fond sombre.
+`<LangSwitch sombre>` poussés à droite dès `md`. Réseaux 44 × 44, bordure `#3A3A3A`, `$radius-button`. Liens : 44 px de haut à
+toutes les largeurs, sans écart entre eux (§ 13 : la zone tactile l'emporte sur la capture). Focus : anneau blanc sur fond sombre.
 
 Démonstration : pied complet (registre complet, quatre réseaux d'adresse `https://example.com/<cle>`) hors de `PageDemo`,
 puis l'exemple « registre réel, sans réseau ».

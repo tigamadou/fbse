@@ -62,9 +62,8 @@ test('le focus d’un lien est un anneau blanc', async ({ page }) => {
   await expect(premier).toHaveCSS('outline-color', 'rgb(255, 255, 255)');
 });
 
-// À partir de 1280 px, les liens des colonnes mesurent 24 px de haut, comme la capture : écart signalé dans l'issue 46
-test('sous 1280 px, chaque lien du pied offre au moins 44 px sur 44 au doigt', async ({ page }) => {
-  for (const width of [375, 768, 1024, 1279]) {
+test('à toutes les largeurs, chaque lien du pied offre au moins 44 px sur 44 au doigt', async ({ page }) => {
+  for (const width of [375, 768, 1024, 1279, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(ADRESSE);
     const liens = await pied(page).locator('a:visible').all();
@@ -75,11 +74,20 @@ test('sous 1280 px, chaque lien du pied offre au moins 44 px sur 44 au doigt', a
   }
 });
 
-test('à partir de 1280 px, les réseaux et FR / EN du pied offrent au moins 44 px sur 44', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto(ADRESSE);
-  const liens = await pied(page).locator('.c-site-footer__bas a').all();
+test('à 1280, 1440 et 1920 px, les liens d’une colonne ne se recouvrent pas', async ({ page }) => {
+  for (const width of [1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(ADRESSE);
 
-  expect(liens).toHaveLength(6);
-  expect(await zonesTropPetites(liens)).toEqual([]);
+    for (const colonne of await pied(page).locator('.c-site-footer__colonne').all()) {
+      const boites = await Promise.all(
+        (await colonne.getByRole('link').all()).map(async (lien) => (await lien.boundingBox())!),
+      );
+      for (const [rang, boite] of boites.entries()) {
+        expect(boite.height, `à ${width} px`).toBeGreaterThanOrEqual(44);
+        const precedente = boites[rang - 1];
+        if (precedente) expect(boite.y).toBeGreaterThanOrEqual(precedente.y + precedente.height);
+      }
+    }
+  }
 });

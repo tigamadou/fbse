@@ -515,6 +515,9 @@ Relecture croisée des onze plans, 23 décembre 2026 :
   dans la spec 8, avec la mise en production.
 - **Entrée `i`** des textes de partage : posée dès le lot 9, car les captures la montrent ; la spec 5b la reprend.
 - **Page provisoire** : reste en français sous `/en` jusqu'à la spec 2a, qui la remplace.
+- **404 sans JavaScript** : la 404 du site reste rendue par le serveur, contenu compris, sans JavaScript (§ 9) ; le lot 2
+  peut pour cela modifier `next.config.ts` et `src/proxy.ts` du socle et ajouter `app/global-not-found.tsx`.
+- **Porte des démonstrations** : son contrôle sur un site démarré en production est confié au lot 11 (#14).
 
 **Laissé au constructeur** : bibliothèques de QR et de conversion PNG, découpage interne des composants, technique du menu
 sans JavaScript, propriétés non fixées ci-dessus, outil de mesure du poids.

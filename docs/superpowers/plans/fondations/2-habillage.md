@@ -76,6 +76,10 @@ tâche : cocher ce qui est fini et noter ici `> Reprise :` l'étape en cours, le
 - `apps/web/e2e/tests/habillage.spec.ts` [nouveau]
 - `apps/web/e2e/tests/erreurs.spec.ts` [nouveau]
 - `docs/superpowers/plans/fondations/2-habillage.md` (ce plan : Avancement)
+- `apps/web/src/app/global-not-found*.tsx`
+- `apps/web/next.config.ts`
+- `apps/web/src/proxy.ts`
+- `apps/web/src/proxy.test.ts`
 
 ## Fichiers en lecture seule
 

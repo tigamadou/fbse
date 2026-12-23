@@ -1,6 +1,7 @@
 @use 'abstracts' as *;
 
 $qr-portrait: 320px;
+$qr-minimum: 120px; // en dessous, un téléphone peine à lire le code
 $qr-paysage: 60dvh; // part de la hauteur, en paysage et sur grand écran
 
 .p-qr {
@@ -61,11 +62,11 @@ $qr-paysage: 60dvh; // part de la hauteur, en paysage et sur grand écran
     width: min(100%, rem($qr-portrait));
 
     @media (orientation: landscape) {
-      width: min(100%, $qr-paysage);
+      width: min(100%, max(rem($qr-minimum), $qr-paysage));
     }
 
     @include mq(lg) {
-      width: min(100%, $qr-paysage);
+      width: min(100%, max(rem($qr-minimum), $qr-paysage));
     }
   }
 

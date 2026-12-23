@@ -97,6 +97,25 @@ test.describe('plein écran', () => {
     }
   });
 
+  test('paysage très bas : le QR garde au moins 120 px et se lit', async ({ page }, info) => {
+    // Sous et au-dessus de « lg » : deux règles distinctes fixent la largeur
+    for (const largeur of [640, 1280]) {
+      await page.setViewportSize({ width: largeur, height: 180 });
+      await page.goto(PAGE);
+      const qr = page.locator('.c-qr');
+
+      const { width, height } = (await qr.boundingBox())!;
+      expect(Math.min(width, height), `${largeur} px de large`).toBeGreaterThanOrEqual(120);
+      expect(await depassement(page, 'scrollWidth', 'clientWidth')).toBe(0);
+      expect(await lireImage(qr)).toMatch(/\/d\/otk3$/);
+      await page.screenshot({
+        path: `resultats/captures/qr-paysage-bas-${largeur}-${info.project.name}.png`,
+        fullPage: true,
+        style: SANS_BADGE,
+      });
+    }
+  });
+
   test('le QR affiché se lit et son chemin ouvre la bonne page', async ({ page, request }) => {
     await page.goto(PAGE);
 

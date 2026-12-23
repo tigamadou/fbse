@@ -72,6 +72,15 @@ CELERY_BROKER_URL = obligatoire("REDIS_URL_FILE")
 CELERY_TASK_IGNORE_RESULT = True
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 
+# En local, tout part vers Mailpit. Les réglages SMTP de l'administration viendront au plan 6.
+MAILERS = {
+    "default": {
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {"host": obligatoire("EMAIL_HOST"), "port": int(obligatoire("EMAIL_PORT")), "timeout": 10},
+    }
+}
+DEFAULT_FROM_EMAIL = "FBSE <noreply@fbse.bj>"
+
 AUTH_USER_MODEL = "comptes.Utilisateur"
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": f"django.contrib.auth.password_validation.{nom}"}

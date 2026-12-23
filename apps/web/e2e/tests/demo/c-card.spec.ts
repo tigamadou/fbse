@@ -35,7 +35,7 @@ test.describe('sans JavaScript', () => {
 test('le lien étendu reste sous ce qui recouvre la carte', async ({ page }) => {
   await page.goto(ADRESSE);
   const carte = page.locator('.c-card--joueur').first();
-  // Un élément ajouté avant l'hydratation la ferait échouer
+  // La page hydratée, le DOM peut être modifié sans écart d'hydratation
   await attendreHydratation(carte);
   await carte.scrollIntoViewIfNeeded();
   const auCentre = () =>
@@ -50,7 +50,7 @@ test('le lien étendu reste sous ce qui recouvre la carte', async ({ page }) => 
     const { left, top, width, height } = c.getBoundingClientRect();
     const dessus = document.createElement('div');
     dessus.className = 'recouvrement';
-    // Positionné, sans z-index
+    // Positionné, sans z-index ; hors de l'arbre rendu par la page, que React ne reconstruit donc pas
     Object.assign(dessus.style, {
       position: 'fixed',
       left: `${left}px`,
@@ -58,7 +58,7 @@ test('le lien étendu reste sous ce qui recouvre la carte', async ({ page }) => 
       width: `${width}px`,
       height: `${height}px`,
     });
-    c.after(dessus);
+    document.body.append(dessus);
   });
 
   expect(await auCentre()).toBe('recouvrement');

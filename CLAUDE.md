@@ -58,6 +58,8 @@ Sur la machine : seulement `docker`, `make`, `git`, `gh`. `make help` liste tout
 - 100 % du code modifié est couvert.
 - Jamais de `retry` ni d'attente fixe pour masquer une instabilité.
 - Ne pas changer le code de production pour faire passer un mauvais test : le signaler.
+- Chaque test vit dans l'application qu'il teste, à côté de son sujet : `apps/api/apps/<domaine>/tests/`, `*.test.ts(x)` près
+  du code dans `apps/web/src/`, tests navigateur dans `apps/web/e2e/tests/`, un fichier par page.
 - Toute interface : un test de bout en bout et un contrôle visuel à 375, 768, 1024, 1440 et 1920 px.
 
 ## Git

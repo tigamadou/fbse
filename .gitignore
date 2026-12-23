@@ -17,5 +17,5 @@ __pycache__/
 .ruff_cache/
 .coverage
 couverture/
-e2e/resultats/
+/apps/web/e2e/resultats/
 /apps/web/cache/

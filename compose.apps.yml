@@ -86,8 +86,8 @@ services:
   e2e:
     profiles: [e2e]
     build:
-      context: e2e
-      # La version de l'image et celle de @playwright/test (e2e/package.json) doivent rester identiques
+      context: apps/web/e2e
+      # La version de l'image et celle de @playwright/test (apps/web/e2e/package.json) doivent rester identiques
       dockerfile_inline: |
         FROM mcr.microsoft.com/playwright:v1.66.1-noble
         WORKDIR /e2e
@@ -96,7 +96,7 @@ services:
     environment:
       BASE_URL: http://proxy
     volumes:
-      - ./e2e:/e2e
+      - ./apps/web/e2e:/e2e
       - /e2e/node_modules
     networks: [default]
     init: true

@@ -5,9 +5,7 @@
 API = $(COMPOSE) run --rm -T --no-deps api
 WEB = $(COMPOSE) run --rm -T --no-deps web
 OUTILS := docker run --rm -v "$(CURDIR):/depot:ro" -w /depot fbse-outils
-# e2e/ n'a pas ses propres outils de mise en forme : ceux de apps/web/ s'en chargent
-WEB_ET_E2E = $(COMPOSE) run --rm -T --no-deps -v "$(CURDIR)/e2e:/e2e" web
-PRETTIER := npx prettier --config /app/.prettierrc.json --ignore-path /app/.prettierignore --log-level warn
+PRETTIER := npx prettier --log-level warn
 GENERES := apps/api/openapi.yaml apps/web/src/api/schema.d.ts
 
 outils:
@@ -25,8 +23,8 @@ lint-api:
 	@$(API) sh -c "ruff check . && ruff format --check ."
 
 lint-web:
-	@$(WEB_ET_E2E) sh -c 'npx eslint --max-warnings 0 . && npx stylelint "src/**/*.scss" \
-	  && $(PRETTIER) --check . /e2e/tests /e2e/outils "/e2e/*.ts"'
+	@$(WEB) sh -c 'npx eslint --max-warnings 0 . && npx stylelint "src/**/*.scss" \
+	  && $(PRETTIER) --check .'
 
 lint-scripts: outils
 	@$(OUTILS) sh -c 'shellcheck --severity=warning scripts/*.sh scripts/devteam-adaptateurs/*.sh'
@@ -34,7 +32,7 @@ lint-scripts: outils
 
 format: ## Corrige la mise en forme et ce qui peut l'être
 	@$(API) sh -c "ruff check --fix . ; ruff format ."
-	@$(WEB_ET_E2E) sh -c '$(PRETTIER) --write . /e2e/tests /e2e/outils "/e2e/*.ts" ; \
+	@$(WEB) sh -c '$(PRETTIER) --write . ; \
 	  npx eslint --fix . ; npx stylelint --fix "src/**/*.scss"'
 
 typecheck: typecheck-api typecheck-web ## Types : mypy et TypeScript

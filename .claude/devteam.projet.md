@@ -39,7 +39,7 @@ Toutes lancées depuis le worktree : `make test-cible T=<chemins>`, `make covera
 - `test-cible` : chemins depuis la racine, `apps/api/…` ou `apps/web/…`, plusieurs permis ; `.` lance tout. Un chemin inconnu ou
   sans test échoue.
 - `test-cible` et `coverage-diff` emploient la même base de test : ne pas les lancer en même temps dans un même lot.
-- `e2e` : pile du lot lancée et `make e2e-fixtures` passé ; un seul fichier avec `ARGS="tests/<fichier>"`.
+- `e2e` : pile du lot lancée et `make e2e-fixtures` passé ; tests dans `apps/web/e2e/tests/` ; un seul fichier avec `ARGS="tests/<fichier>"`.
 - `format` corrige la mise en forme avant `lint`.
 
 ## branches

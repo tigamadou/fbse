@@ -5,5 +5,5 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 export default defineConfig([
   ...nextVitals,
   ...nextTypeScript,
-  globalIgnores(['.next/**', 'cache/**', 'couverture/**', 'next-env.d.ts', 'src/api/schema.d.ts']),
+  globalIgnores(['.next/**', 'cache/**', 'couverture/**', 'e2e/resultats/**', 'next-env.d.ts', 'src/api/schema.d.ts']),
 ]);

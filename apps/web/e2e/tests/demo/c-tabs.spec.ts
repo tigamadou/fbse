@@ -20,6 +20,24 @@ test('chaque onglet-lien mène à son adresse', async ({ page }) => {
   await expect(barre.locator('[aria-current]')).toHaveCount(1);
 });
 
+test('le compteur est toujours lu, et visible à partir de 768 px', async ({ page }, info) => {
+  await page.goto(ADRESSE);
+  const onglet = liens(page, 'Sections du tournoi').getByRole('link', { name: 'Participants' });
+  const compteur = onglet.locator('.c-tabs__compteur');
+
+  await expect(onglet).toHaveAccessibleName(/^Participants\s*112$/);
+  await expect(compteur).toHaveText('112');
+  const boite = (await compteur.boundingBox())!;
+  if (info.project.name === '375') {
+    expect(boite.width).toBeLessThanOrEqual(1);
+    expect(boite.height).toBeLessThanOrEqual(1);
+  } else {
+    await expect(compteur).toBeVisible();
+    expect(boite.width).toBeGreaterThan(1);
+    expect(boite.height).toBeGreaterThan(1);
+  }
+});
+
 test('panneaux au clavier', async ({ page }) => {
   await page.goto(ADRESSE);
   // Le tablist n'existe qu'une fois le composant hydraté

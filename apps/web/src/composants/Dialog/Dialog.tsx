@@ -39,9 +39,13 @@ export function Dialog({ ouvert, onFermer, titre, sousTitre, libelleFermer, chil
       onClose={(evenement) => {
         if (ouvert && !evenement.currentTarget.open) onFermer();
       }}
-      // Le voile est le dialogue lui-même : appui et clic doivent le viser tous les deux
+      // Le voile est le dialogue lui-même : appui et relâchement doivent le viser tous les deux, car le clic vise
+      // sinon leur ancêtre commun, le dialogue
       onPointerDown={(evenement) => {
         appuiSurVoile.current = evenement.target === evenement.currentTarget;
+      }}
+      onPointerUp={(evenement) => {
+        appuiSurVoile.current &&= evenement.target === evenement.currentTarget;
       }}
       onClick={(evenement) => {
         if (appuiSurVoile.current && evenement.target === evenement.currentTarget) onFermer();
@@ -53,10 +57,11 @@ export function Dialog({ ouvert, onFermer, titre, sousTitre, libelleFermer, chil
           <h2 className="c-dialog__titre" id={idTitre}>
             {titre}
           </h2>
+          {/* Un « div » : un sous-titre fait de blocs serait invalide dans un paragraphe */}
           {sousTitre && (
-            <p className="c-dialog__sous-titre" id={idSousTitre}>
+            <div className="c-dialog__sous-titre" id={idSousTitre}>
               {sousTitre}
-            </p>
+            </div>
           )}
           <button type="button" className="c-dialog__fermer" aria-label={libelleFermer} onClick={onFermer}>
             <span aria-hidden="true">×</span>

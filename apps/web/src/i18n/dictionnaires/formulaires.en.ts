@@ -1,0 +1,123 @@
+import type { Traduction } from '../dictionnaire';
+import type fr from './formulaires.fr';
+
+const formulaires: Traduction<typeof fr> = {
+  champ: { obligatoire: 'required', facultatif: 'optional' },
+  formulaire: {
+    titreResume: 'Please fix the following fields',
+    titreSucces: 'Message sent',
+    texteSucces: 'Thank you. This is a demo: nothing was saved or sent.',
+    nouveau: 'New message',
+    envoyer: 'Send message',
+  },
+  erreurs: {
+    sujet: 'Choose a subject',
+    nom: 'Enter your name',
+    nomLong: '80 characters maximum',
+    email: 'Invalid email address',
+    telephone: 'Invalid number: 8 to 20 digits or spaces',
+    participants: 'Enter a whole number from 2 to 256',
+    date: 'Enter a valid date',
+    motDePasse: 'At least 8 characters',
+    mode: 'Choose how you will take part',
+    messageCourt: 'At least 20 characters',
+    messageLong: '2000 characters maximum',
+    pieceTaille: 'File too large: 500 KB maximum',
+    pieceType: 'Accepted formats: PNG, JPEG or PDF',
+    consentement: 'Your consent is required',
+  },
+  demo: {
+    champ: {
+      titre: 'Form field',
+      exemples: {
+        texte: 'Text',
+        email: 'Email address',
+        telephone: 'Phone',
+        nombre: 'Number',
+        date: 'Date',
+        motDePasse: 'Password',
+        zoneDeTexte: 'Text area',
+        liste: 'Select',
+        radios: 'Radio buttons',
+        case: 'Checkbox',
+        interrupteur: 'Switch',
+        fichier: 'File',
+        aide: 'With help text',
+        erreur: 'With an error',
+        desactive: 'Disabled',
+        rempli: 'Filled in',
+        interrupteurs: 'Switch on and off',
+        texteLong: 'Long text',
+        absent: 'Missing content',
+      },
+      libelles: {
+        pseudo: 'Gamer tag',
+        email: 'Email address',
+        telephone: 'Phone number',
+        participants: 'Number of participants',
+        date: 'Preferred date',
+        motDePasse: 'Password',
+        message: 'Message',
+        sujet: 'Subject',
+        mode: 'How you will take part',
+        accord: 'I agree to be contacted again',
+        alertes: 'Email alerts',
+        piece: 'Attachment',
+        long: 'Full name of the organisation, association or team on whose behalf you are writing to the federation',
+      },
+      aides: {
+        pseudo: 'The name shown in the rankings.',
+        piece: 'PNG, JPEG or PDF, 500 KB at most.',
+        long: 'Copy the name exactly as it appears on the organisation’s documents, without abbreviations, so that the federation can find it in its records and reply to you.',
+      },
+      erreurs: {
+        long: 'This name does not match any known organisation: check the spelling, accents and hyphens, then send it again.',
+      },
+      valeurs: { pseudo: 'Kofi229', message: 'Hello, I would like to organise a tournament.' },
+      invite: 'Choose a subject',
+      options: {
+        partenariat: 'Partnership',
+        presse: 'Press',
+        enLigne: 'Online',
+        surPlace: 'On site',
+      },
+    },
+    form: {
+      titre: 'Form',
+      exemples: {
+        formulaire: 'Contact form',
+        resume: 'Error summary, long text',
+        succes: 'Accepted submission, long text',
+      },
+      libelles: {
+        sujet: 'Subject',
+        nom: 'Your name',
+        email: 'Email address',
+        telephone: 'Phone number',
+        participants: 'Number of participants',
+        date: 'Preferred date',
+        motDePasse: 'Password',
+        mode: 'How you will take part',
+        message: 'Message',
+        piece: 'Attachment',
+        alertes: 'Email alerts',
+        consentement: 'I agree to be contacted again about my request',
+      },
+      aides: {
+        motDePasse: 'Type a made-up password: it is neither kept nor sent back.',
+        message: 'Describe your request in at least 20 characters.',
+        piece: 'PNG, JPEG or PDF, 500 KB at most.',
+      },
+      invite: 'Choose a subject',
+      options: { partenariat: 'Partnership', presse: 'Press', enLigne: 'Online', surPlace: 'On site' },
+      long: {
+        erreur:
+          'The attachment is larger than allowed: shrink the document or save it in another format, then choose it again.',
+        succes:
+          'Thank you. This is a demo: your message was neither saved nor sent to the federation, and you will not get a reply, even if you left a valid email address.',
+      },
+    },
+  },
+};
+
+export default formulaires;

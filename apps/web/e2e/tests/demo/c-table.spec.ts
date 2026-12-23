@@ -41,6 +41,24 @@ test('chaque lien de tri offre au moins 44 px au doigt', async ({ page }) => {
   }
 });
 
+test('les colonnes numériques sont alignées à droite, les colonnes de texte à gauche', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const tableau = page.locator('.c-table').first();
+
+  for (const [colonne, alignement] of [
+    ['Joueur', 'left'],
+    ['Département', 'left'],
+    ['Tournois', 'right'],
+    ['Points', 'right'],
+  ] as const) {
+    const entete = tableau.getByRole('columnheader', { name: colonne, exact: true });
+    const rang = await entete.evaluate((th: HTMLTableCellElement) => th.cellIndex);
+
+    await expect(entete).toHaveCSS('text-align', alignement);
+    await expect(tableau.locator('tbody tr').first().locator('th, td').nth(rang)).toHaveCSS('text-align', alignement);
+  }
+});
+
 test.describe('sans JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 

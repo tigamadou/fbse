@@ -25,6 +25,7 @@
 | `initial` | clé du panneau montré d'abord | le premier |
 | `niveau` | niveau des titres rendus sans JavaScript, `2` ou `3` | `2` |
 
-- **Clavier** : `←` et `→` (avec boucle), `Début`, `Fin` sélectionnent et donnent le focus ; `Tab` mène au panneau.
+- **Clavier** : `←` et `→` (avec boucle), `Début`, `Fin` sélectionnent et donnent le focus ; `Tab` mène au panneau. Avec `Alt`, `Ctrl` ou `Meta`, la touche
+  reste au navigateur.
 - **Sans JavaScript** : liens d'ancre, puis tous les panneaux à la suite, chacun avec son titre.
 - **Petit écran** : la barre défile sans faire défiler la page ; le compteur est masqué, mais reste lu.

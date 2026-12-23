@@ -42,6 +42,8 @@ export function TabsPanneaux({ libelle, onglets, initial, niveau = 2 }: Propriet
   const Titre = `h${niveau}` as const;
 
   function auClavier(evenement: KeyboardEvent<HTMLButtonElement>, rang: number) {
+    // Avec un modificateur, la touche est un raccourci du navigateur (Alt+← : page précédente)
+    if (evenement.altKey || evenement.ctrlKey || evenement.metaKey) return;
     const arrivee = {
       ArrowLeft: (rang - 1 + onglets.length) % onglets.length,
       ArrowRight: (rang + 1) % onglets.length,

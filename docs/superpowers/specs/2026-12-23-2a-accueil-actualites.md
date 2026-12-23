@@ -83,7 +83,7 @@ L'ordre de priorité du § 3 des Fondations s'applique, après ce tableau.
 | Date de publication | Date et heure ; dans le futur, l'article reste invisible jusque-là |
 | En vedette | Case à cocher |
 | Tournoi lié | Facultatif |
-| Adresse | `/actualites/<slug>`, le même slug dans les deux langues ; tiré du titre français, unique, figé à la première publication |
+| Adresse | `/actualites/<slug>`, le même slug dans les deux langues ; tiré du titre français, unique, figé à la première publication (retrait avant parution : § 14) |
 | Temps de lecture | Calculé : 200 mots par minute, arrondi au-dessus, 1 minute au moins |
 
 **Visible** = publié et date de publication atteinte. Toute réponse publique de l'API ne contient que des articles
@@ -233,7 +233,8 @@ Mécanisme commun, réutilisé par toutes les specs suivantes.
   sous la ligne de flottaison.
 - **Carrousel** : sa case est plus haute que large sous 768 px, et la photo, recadrée, y est plus large que l'écran. Les
   images annoncent donc `sizes="(max-width: 767px) 400px, 100vw"` : 480 px à densité 1, 1200 px au plus sur les écrans
-  denses.
+  denses jusqu'à la densité 3 ; au-delà, la déclinaison de 1920 px peut être prise (environ 144 Ko pour la photo de
+  présentation), comme avec `100vw` auparavant.
 - Vérification et déclinaisons sont faites par un service Django, sans route d'envoi : la spec 6a l'appellera.
 - **Budget** : à l'ouverture de l'accueil en 375 px, seule la première photo du carrousel est chargée, 120 Ko au plus. Les autres
   arrivent juste avant d'être montrées.
@@ -521,7 +522,7 @@ export function lireArticle(slug: string, langue: Langue):
 - **Liens d'un article** : l'API refuse à l'enregistrement et le site refuse à l'affichage ; les deux contrôles sont voulus.
 - **Parcours des liens** (`habillage.spec.ts`) : statut de toutes les adresses, mais une seule page ouverte par modèle d'adresse.
 - **Retrait avant parution** : un article retiré sans avoir jamais été visible perd sa date de publication et répond
-  404, non 410.
+  404, non 410. Sans date de publication, son adresse suit de nouveau le titre à l'enregistrement suivant.
 - **Reprogrammation** : un article déjà visible ne peut plus être reprogrammé à une date future.
 - `/api/v1/etats/…` est une route à part, sans corps : un appel léger avant chaque page, et aucun slug ne peut entrer en
   conflit avec elle.

@@ -76,3 +76,7 @@ describe('pages disponibles', () => {
     expect(sansFichier).toEqual([]);
   });
 });
+
+test('la page d’accueil est bien sous (site)', () => {
+  expect(aUnePage(SITE, '/')).toBe(true);
+});

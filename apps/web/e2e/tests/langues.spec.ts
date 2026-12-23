@@ -1,0 +1,38 @@
+import { expect, test } from '@playwright/test';
+
+test('/fr/?a=1 aboutit à /?a=1', async ({ page }) => {
+  await page.goto('/fr/?a=1');
+
+  const { pathname, search } = new URL(page.url());
+  expect(pathname + search).toBe('/?a=1');
+});
+
+test('/fr redirige définitivement, sur le même hôte', async ({ request, baseURL }) => {
+  const reponse = await request.get('/fr/contact?a=1&b=2', { maxRedirects: 0 });
+
+  expect(reponse.status()).toBe(308);
+  const cible = new URL(reponse.headers()['location'] ?? '', reponse.url());
+  expect(cible.host).toBe(new URL(baseURL ?? '').host);
+  expect(cible.pathname + cible.search).toBe('/contact?a=1&b=2');
+});
+
+for (const [adresse, langue] of [
+  ['/', 'fr'],
+  ['/en', 'en'],
+] as const) {
+  test(`${adresse} est en « ${langue} », avec canonique et hreflang`, async ({ page }) => {
+    await page.goto(adresse);
+
+    await expect(page.locator('html')).toHaveAttribute('lang', langue);
+    const chemin = async (selecteur: string) =>
+      new URL((await page.locator(selecteur).getAttribute('href')) ?? '').pathname;
+    expect(await chemin('link[rel="canonical"]')).toBe(adresse);
+    expect(await chemin('link[rel="alternate"][hreflang="fr"]')).toBe('/');
+    expect(await chemin('link[rel="alternate"][hreflang="en"]')).toBe('/en');
+    expect(await chemin('link[rel="alternate"][hreflang="x-default"]')).toBe('/');
+  });
+}
+
+test('un fichier inconnu répond 404', async ({ request }) => {
+  expect((await request.get('/inconnu.png')).status()).toBe(404);
+});

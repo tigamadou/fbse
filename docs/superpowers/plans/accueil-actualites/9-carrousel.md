@@ -27,9 +27,9 @@ travail » ; elle fait autorité). Plan de la mission `accueil-actualites`, lot 
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Photo, dictionnaire et présentation de la fédération · `feature/accueil-actualites-9-carrousel`
+- [x] **Tâche 1** Photo, dictionnaire et présentation de la fédération · `feature/accueil-actualites-9-carrousel`
 - [ ] **Tâche 2** Rendu serveur des articles (sans JavaScript)
 - [ ] **Tâche 3** Interactions et chargement des photos
 - [ ] **Tâche 4** Démonstration et tests navigateur

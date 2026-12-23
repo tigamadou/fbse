@@ -1,0 +1,17 @@
+@use 'abstracts' as *;
+
+.c-hero-carousel {
+  &__texte--long {
+    display: none;
+
+    @include mq(lg) {
+      display: block;
+    }
+  }
+
+  &__texte--court {
+    @include mq(lg) {
+      display: none;
+    }
+  }
+}

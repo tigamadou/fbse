@@ -1,0 +1,53 @@
+import type { ReactNode } from 'react';
+import type { ArticleResume } from '@/api/contenus';
+import { Button } from '@/composants/Button/Button';
+import { Photo } from '@/composants/Photo/Photo';
+import { choisir } from '@/i18n/dictionnaire';
+import carrouselEn from '@/i18n/dictionnaires/carrousel.en';
+import carrouselFr from '@/i18n/dictionnaires/carrousel.fr';
+import type { Langue } from '@/i18n/langues';
+import { PHOTO_PRESENTATION } from './presentation';
+import './hero-carousel.scss';
+
+type Proprietes = {
+  articles: ArticleResume[];
+  langue: Langue;
+  /** Alignées sur `articles` ; vide : aucune page d'article, donc pas de bouton « Lire l'article » */
+  adresses: { articles: string[]; toutes?: string };
+  presentation: { voirCompetitions?: string; explorerBase?: string };
+};
+
+/**
+ * Carrousel des articles en vedette ; sans article, la présentation de la fédération. Il porte le seul `h1` de la page
+ * qui l'emploie.
+ */
+export function HeroCarousel({ langue, presentation }: Proprietes): ReactNode {
+  const textes = choisir(langue, { fr: carrouselFr, en: carrouselEn });
+  const { surtitre, texte, texteCourt, voirCompetitions, explorerBase } = textes.presentation;
+
+  return (
+    <section className="c-hero-carousel">
+      <div className="c-hero-carousel__diapo c-hero-carousel__diapo--presentation">
+        <Photo image={PHOTO_PRESENTATION} sizes="100vw" prioritaire />
+        <div className="c-hero-carousel__contenu l-container">
+          <p className="c-hero-carousel__surtitre">{surtitre}</p>
+          <h1 className="c-hero-carousel__titre">{textes.titre}</h1>
+          <p className="c-hero-carousel__texte c-hero-carousel__texte--long">{texte}</p>
+          <p className="c-hero-carousel__texte c-hero-carousel__texte--court">{texteCourt}</p>
+          <div className="c-hero-carousel__actions">
+            {presentation.voirCompetitions && (
+              <Button href={presentation.voirCompetitions} taille={48}>
+                {voirCompetitions}
+              </Button>
+            )}
+            {presentation.explorerBase && (
+              <Button href={presentation.explorerBase} variante="secondaire" taille={48}>
+                {explorerBase}
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

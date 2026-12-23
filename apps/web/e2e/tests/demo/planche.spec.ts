@@ -1,8 +1,15 @@
 import { expect, type Page, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { prepareZXingModule, readBarcodes } from 'zxing-wasm/reader';
 import { verifierAccessibilite } from '../../outils/accessibilite';
 import { verifierDemo } from '../../outils/demo';
 
 const ADRESSE = '/demo/composants/planche';
+
+// Par défaut, la bibliothèque télécharge son wasm d'un CDN
+const wasm = createRequire(import.meta.url).resolve('zxing-wasm/reader/zxing_reader.wasm');
+prepareZXingModule({ overrides: { wasmBinary: new Uint8Array(readFileSync(wasm)).buffer } });
 
 test('la planche passe en français et en anglais', async ({ page }, info) => {
   await verifierDemo(page, info, 'planche');
@@ -118,4 +125,31 @@ test('les noms d’un match ne se coupent pas', async ({ page }) => {
     // Une seule ligne de texte : moins de deux fois l'interligne
     expect((await lignes.getByText(nom, { exact: true }).boundingBox())?.height).toBeLessThan(30);
   }
+});
+
+test('le second contour borde la zone de silence, en retrait sur les quatre bords', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const qr = page.getByRole('img', { name: /^QR code vers / });
+  const modules = Number((await qr.locator('svg').getAttribute('viewBox'))!.split(' ')[2]);
+  const exterieur = (await page.locator('.p-planche__contour').first().boundingBox())!;
+  const interieur = (await page.locator('.p-planche__contour--silence').boundingBox())!;
+  const retrait = (exterieur.width * 4) / modules - 1;
+  const retraits = [
+    interieur.x - exterieur.x,
+    interieur.y - exterieur.y,
+    exterieur.x + exterieur.width - (interieur.x + interieur.width),
+    exterieur.y + exterieur.height - (interieur.y + interieur.height),
+  ];
+
+  for (const mesure of retraits) expect(Math.abs(mesure - retrait)).toBeLessThanOrEqual(1);
+});
+
+test('le QR se lit avec ses contours affichés', async ({ page }) => {
+  await page.goto(ADRESSE);
+  // Le badge de développement de Next, fixe en bas de fenêtre, peut recouvrir le code
+  const image = await page.locator('.p-planche__code').screenshot({ style: 'nextjs-portal { display: none }' });
+  const [resultat] = await readBarcodes(image, { formats: ['QRCode'], tryHarder: true });
+
+  expect(resultat?.text).toMatch(/^https?:\/\//);
+  await expect(page.locator('.p-planche__lien')).toHaveText(resultat!.text.replace(/^https?:\/\//, ''));
 });

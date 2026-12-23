@@ -242,7 +242,8 @@
     pointer-events: none;
 
     &--silence {
-      // 1 px en retrait : le trait reste hors des modules inset: calc(var(--p-planche-silence) - 1px);
+      // 1 px en retrait : le trait reste hors des modules
+      inset: calc(var(--p-planche-silence) - 1px);
       border-radius: 0;
     }
   }

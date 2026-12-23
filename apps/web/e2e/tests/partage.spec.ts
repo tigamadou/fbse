@@ -167,6 +167,7 @@ test('les canaux visent l’adresse courte, sans aucune requête vers un autre h
   });
   await page.goto(DEMO);
   const panneau = await ouvrir(page);
+  // Ici pour observer les requêtes émises, pas pour l'hydratation, déjà acquise par « ouvrir »
   await page.waitForLoadState('networkidle');
 
   for (const nom of ['WhatsApp', 'Facebook', 'X', 'Telegram', 'Email']) {

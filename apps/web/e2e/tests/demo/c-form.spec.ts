@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { verifierAccessibilite } from '../../outils/accessibilite';
 import { verifierDemo } from '../../outils/demo';
+import { attendreHydratation } from '../../outils/hydratation';
 
 const ADRESSE = '/demo/composants/c-form';
 const SECRET = 'motdepasse-factice';
@@ -8,6 +9,12 @@ const MESSAGE = 'Nous voulons organiser un tournoi.';
 
 /** Le formulaire est le premier exemple : les suivants montrent les mêmes titres, sans formulaire. */
 const essai = (page: Page) => page.locator('.c-demo__exemple').first();
+
+/** Ouvre la démonstration et attend que React ait repris le formulaire, avant la première saisie. */
+async function ouvrirHydratee(page: Page, adresse = ADRESSE): Promise<void> {
+  await page.goto(adresse);
+  await attendreHydratation(essai(page).locator('form'));
+}
 
 /** Saisie complète, sauf l'adresse e-mail (fausse) et le consentement (non coché). */
 async function saisirIncomplet(page: Page): Promise<void> {
@@ -42,9 +49,9 @@ for (const [mode, javaScriptEnabled] of [
   test.describe(mode, () => {
     test.use({ javaScriptEnabled });
 
-    // L'attente du réseau laisse React reprendre la page avant la première saisie
     test.beforeEach(async ({ page }) => {
-      await page.goto(ADRESSE, { waitUntil: 'networkidle' });
+      if (javaScriptEnabled) await ouvrirHydratee(page);
+      else await page.goto(ADRESSE);
     });
 
     test('refus puis acceptation', async ({ page }) => {
@@ -97,7 +104,7 @@ for (const [mode, javaScriptEnabled] of [
 // Ce que seule une page hydratée sait faire : l'envoi HTML ordinaire passe aussi les tests ci-dessus
 test.describe('page hydratée', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto(ADRESSE, { waitUntil: 'networkidle' });
+    await ouvrirHydratee(page);
   });
 
   test('le compteur de la zone de texte suit la saisie', async ({ page }) => {
@@ -130,7 +137,7 @@ test('démonstration conforme en FR et EN', async ({ page }, info) => {
 });
 
 test('le résumé d’erreurs est accessible', async ({ page }, info) => {
-  await page.goto(ADRESSE, { waitUntil: 'networkidle' });
+  await ouvrirHydratee(page);
   await envoyer(page);
   await expect(essai(page).getByRole('group', { name: 'Corrigez les champs suivants' })).toBeFocused();
 
@@ -143,7 +150,7 @@ test('le résumé d’erreurs est accessible', async ({ page }, info) => {
 });
 
 test('en anglais, le refus reste en anglais sous /en', async ({ page }) => {
-  await page.goto(`/en${ADRESSE}`, { waitUntil: 'networkidle' });
+  await ouvrirHydratee(page, `/en${ADRESSE}`);
   await page.getByRole('button', { name: 'Send message' }).click();
 
   const resume = essai(page).getByRole('group', { name: 'Please fix the following fields' });

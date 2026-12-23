@@ -3,7 +3,6 @@ import { decomposer, type Langue, localiser } from '@/i18n/langues';
 export type Adresse = { href: string; externe: boolean };
 
 // Un navigateur retire ces caractères d'une adresse : « /\t/hôte » deviendrait « //hôte »
-// eslint-disable-next-line no-control-regex
 const CONTROLE = /[\u0000-\u001f\u007f]/;
 const EXTERNE = /^(https?:\/\/|mailto:)./i;
 // Fichiers et liens courts n'ont pas de version par langue (voir src/proxy.ts)

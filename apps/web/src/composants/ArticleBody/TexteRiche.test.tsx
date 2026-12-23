@@ -8,9 +8,13 @@ const rendre = (segments: Segment[], langue: Langue = 'fr') =>
   renderToStaticMarkup(<TexteRiche segments={segments} langue={langue} />);
 
 test('gras, italique et les deux, sans espace ajouté', () => {
-  expect(rendre([{ texte: 'a', gras: true }, { texte: 'b', italique: true }, { texte: 'c', gras: true, italique: true }])).toBe(
-    '<strong>a</strong><em>b</em><strong><em>c</em></strong>',
-  );
+  expect(
+    rendre([
+      { texte: 'a', gras: true },
+      { texte: 'b', italique: true },
+      { texte: 'c', gras: true, italique: true },
+    ]),
+  ).toBe('<strong>a</strong><em>b</em><strong><em>c</em></strong>');
 });
 
 test('lien interne localisé, sans rel', () => {
@@ -32,14 +36,26 @@ test('mailto : sans rel', () => {
 });
 
 test('les segments voisins de même lien forment un seul lien', () => {
-  expect(rendre([{ texte: 'lire ', lien: '/x' }, { texte: 'le règlement', gras: true, lien: '/x' }])).toBe(
-    '<a class="c-article-body__lien" href="/x">lire <strong>le règlement</strong></a>',
-  );
+  expect(
+    rendre([
+      { texte: 'lire ', lien: '/x' },
+      { texte: 'le règlement', gras: true, lien: '/x' },
+    ]),
+  ).toBe('<a class="c-article-body__lien" href="/x">lire <strong>le règlement</strong></a>');
 });
 
 test.each<[string, Segment[]]>([
-  ['deux liens différents', [{ texte: 'a', lien: '/x' }, { texte: 'b', lien: '/y' }]],
-  ['même lien séparé par un segment sans lien', [{ texte: 'a', lien: '/x' }, { texte: ' ' }, { texte: 'b', lien: '/x' }]],
+  [
+    'deux liens différents',
+    [
+      { texte: 'a', lien: '/x' },
+      { texte: 'b', lien: '/y' },
+    ],
+  ],
+  [
+    'même lien séparé par un segment sans lien',
+    [{ texte: 'a', lien: '/x' }, { texte: ' ' }, { texte: 'b', lien: '/x' }],
+  ],
 ])('%s : deux liens', (_, segments) => {
   expect(rendre(segments).match(/<a /g)).toHaveLength(2);
 });

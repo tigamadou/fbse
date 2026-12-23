@@ -100,3 +100,180 @@ verdict() { # [page…]
   verdict
   [ "$status" -eq 2 ]
 }
+
+# --- poids.sh, avec un faux docker qui journalise chaque appel ---
+
+faux_docker() {
+  export APPELS="$BATS_TEST_TMPDIR/appels"
+  : > "$APPELS"
+  mkdir -p "$BATS_TEST_TMPDIR/bin"
+  cat > "$BATS_TEST_TMPDIR/bin/docker" <<'FAUX'
+#!/usr/bin/env bash
+echo "docker $*" >> "$APPELS"
+case "$*" in
+  inspect*) echo "${FAUX_ETAT:-true}" ;;
+  exec*) exit "${FAUX_SONDE:-0}" ;;
+  logs*) echo "journal du serveur" ;;
+  *poids-mesure.mjs*) echo '{"pages": []}' ;;
+  *poids-verdict.py*) exit "${FAUX_VERDICT:-0}" ;;
+  *poids-production.py*) exit "${FAUX_PRODUCTION:-0}" ;;
+esac
+FAUX
+  chmod +x "$BATS_TEST_TMPDIR/bin/docker"
+  export PATH="$BATS_TEST_TMPDIR/bin:$PATH" COMPOSE="docker compose -p essai"
+  unset AGENT_LOT PLAFONDS
+}
+appel() { grep -qF -- "$1" "$APPELS" || { echo "appel attendu absent : $1"; cat "$APPELS"; return 1; }; }
+pas_d_appel() { ! grep -qF -- "$1" "$APPELS" || { echo "appel interdit : $1"; cat "$APPELS"; return 1; }; }
+dernier_appel() { [[ "$(tail -n 1 "$APPELS")" == "$1"* ]] || { echo "dernier appel attendu : $1"; cat "$APPELS"; return 1; }; }
+
+@test "compile et sert dans un conteneur jetable, supprimé à la fin" {
+  faux_docker
+  run "$SCRIPTS/poids.sh"
+  [ "$status" -eq 0 ]
+  appel "next build"
+  appel "next start --hostname 0.0.0.0 --port 3000"
+  appel "FBSE_ENV=local"
+  appel "rm -f -v fbse-poids-principal"
+  dernier_appel "docker rm -f -v fbse-poids-principal"
+  pas_d_appel " exec web"
+  pas_d_appel " up "
+  pas_d_appel " down"
+}
+
+@test "une seule compilation, et un second démarrage en production qui est contrôlé" {
+  faux_docker
+  run "$SCRIPTS/poids.sh"
+  [ "$status" -eq 0 ]
+  [ "$(grep -o 'next build' "$APPELS" | wc -l)" -eq 1 ]
+  appel "FBSE_ENV=production npx next start --hostname 0.0.0.0 --port 3001"
+  appel "--network container:fbse-poids-principal"
+  appel "poids-production.py http://127.0.0.1:3001"
+}
+
+@test "un lot a son propre conteneur" {
+  faux_docker
+  AGENT_LOT=11-poids run "$SCRIPTS/poids.sh"
+  [ "$status" -eq 0 ]
+  appel "--name fbse-poids-11-poids"
+}
+
+@test "un verdict en échec fait échouer et supprime le conteneur" {
+  faux_docker
+  FAUX_VERDICT=1 run "$SCRIPTS/poids.sh"
+  [ "$status" -eq 1 ]
+  # Les contrôles de production ont lieu quand même : tout se voit en une exécution
+  appel "poids-production.py"
+  dernier_appel "docker rm -f -v"
+}
+
+@test "un écart en production fait échouer" {
+  faux_docker
+  FAUX_PRODUCTION=1 run "$SCRIPTS/poids.sh"
+  [ "$status" -eq 1 ]
+  appel "poids-verdict.py"
+  dernier_appel "docker rm -f -v"
+}
+
+@test "un serveur arrêté échoue avec ses journaux, sans mesurer" {
+  faux_docker
+  FAUX_ETAT=false FAUX_SONDE=1 run "$SCRIPTS/poids.sh"
+  [ "$status" -eq 1 ]
+  appel "logs fbse-poids-principal"
+  pas_d_appel "poids-mesure.mjs"
+  message "journal du serveur"
+}
+
+@test "un serveur qui ne répond pas est abandonné au bout du délai" {
+  faux_docker
+  POIDS_DELAI=1 FAUX_SONDE=1 run "$SCRIPTS/poids.sh"
+  [ "$status" -eq 1 ]
+  appel "logs fbse-poids-principal"
+  pas_d_appel "poids-mesure.mjs"
+}
+
+@test "PLAFONDS choisit le fichier de plafonds" {
+  faux_docker
+  PLAFONDS=scripts/tests/poids-plafonds-nuls.json run "$SCRIPTS/poids.sh"
+  appel "poids-verdict.py scripts/tests/poids-plafonds-nuls.json"
+}
+
+# --- contrôles du site démarré en production, sur un faux site ---
+
+teardown() {
+  [ -z "${SITE_PID:-}" ] || kill "$SITE_PID" 2>/dev/null || true
+}
+
+production() { # [défaut du faux site…]
+  local port="$BATS_TEST_TMPDIR/port"
+  python3 "$BATS_TEST_DIRNAME/poids-faux-site.py" "$port" "$@" 3>&- &
+  SITE_PID=$!
+  timeout 10 sh -c "until [ -s '$port' ]; do sleep 0.05; done"
+  run python3 "$SCRIPTS/poids-production.py" "http://127.0.0.1:$(cat "$port")"
+}
+
+@test "un site fermé comme attendu passe" {
+  production
+  [ "$status" -eq 0 ]
+  message "OK /demo/mesure : 404"
+  message "OK /en/inconnu : 404"
+}
+
+@test "une démonstration ouverte en production échoue" {
+  production demo-ouverte
+  [ "$status" -eq 1 ]
+  message "ÉCHEC /demo/composants"
+  message "ÉCHEC /en/demo/composants"
+  message "ÉCHEC /fr/demo/composants"
+  message "ÉCHEC /demo/mesure"
+}
+
+@test "une démonstration ouverte au seul en-tête RSC échoue" {
+  production rsc-ouverte
+  [ "$status" -eq 1 ]
+  message "ÉCHEC /demo/composants (RSC)"
+  pas_de_message "ÉCHEC /demo/mesure"
+}
+
+@test "un 404 qui envoie quand même la démonstration échoue" {
+  production demo-envoyee
+  [ "$status" -eq 1 ]
+  message "octets"
+}
+
+@test "une redirection au lieu du 404 échoue" {
+  production redirection
+  [ "$status" -eq 1 ]
+  message "ÉCHEC /fr/demo/composants"
+  message "308"
+}
+
+@test "un accueil en panne échoue : le contrôle ne réussit pas à vide" {
+  production accueil
+  [ "$status" -eq 1 ]
+  message "ÉCHEC / :"
+}
+
+@test "une 404 sans rendu serveur échoue" {
+  production vide-rendue-par-le-navigateur
+  [ "$status" -eq 1 ]
+  message "ÉCHEC /inconnu"
+  message "ÉCHEC /en/inconnu"
+  message "h1"
+}
+
+@test "une 404 sans la langue, le titre, l'en-tête, le pied ou le statut échoue" {
+  for defaut in langue titre sans-entete sans-pied statut-introuvable; do
+    production "$defaut"
+    [ "$status" -eq 1 ] || { echo "accepté : $defaut"; return 1; }
+    message "ÉCHEC /en/inconnu"
+    kill "$SITE_PID"
+    rm "$BATS_TEST_TMPDIR/port"
+  done
+}
+
+@test "un site injoignable échoue" {
+  run python3 "$SCRIPTS/poids-production.py" http://127.0.0.1:1
+  [ "$status" -eq 1 ]
+  message "ÉCHEC /"
+}

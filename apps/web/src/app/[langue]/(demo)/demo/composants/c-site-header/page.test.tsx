@@ -24,7 +24,7 @@ test.each([
 ])('montre l’en-tête complet puis celui du registre réel en %s', async (langue, reel, libelle, adresse) => {
   const html = renderToStaticMarkup(await Demo({ params: params(langue) }));
 
-  expect(html).toMatch(/^<header class="c-site-header">/);
+  expect(html).toMatch(/^<a class="c-skip-link" href="#contenu">[^<]+<\/a><header class="c-site-header">/);
   expect(html.indexOf(`href="${adresse}"`)).toBeLessThan(html.indexOf('<main'));
   expect(html).toContain(`>${libelle}</a>`);
   expect(html).toContain(`>${reel}</h2>`);

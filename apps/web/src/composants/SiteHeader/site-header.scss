@@ -273,3 +273,29 @@ html.is-menu-ouvert {
     display: none;
   }
 }
+
+// ---- Lien d'évitement
+
+.c-skip-link {
+  position: absolute;
+  z-index: 1;
+  top: sp(2);
+  left: sp(4);
+  display: flex;
+  align-items: center;
+  min-height: $tap-target;
+  padding-inline: sp(4);
+  border-radius: $radius-button;
+  background: $color-ink;
+  color: $color-on-dark;
+  font-weight: $weight-medium;
+  translate: 0 -200%;
+
+  &:hover {
+    color: $color-on-dark;
+  }
+
+  &:focus {
+    translate: none;
+  }
+}

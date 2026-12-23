@@ -28,14 +28,14 @@ travail » § 13 ; elle fait autorité). Plan de la mission `fondations`, lot 2 
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 6
+Statut : 🟡 en cours · Prochaine tâche : 7
 
 - [x] **Tâche 1** Libellés et composition de la navigation · `feature/fondations-2-habillage`
 - [x] **Tâche 2** `c-lang-switch`
 - [x] **Tâche 3** `c-site-header` en grand écran et barre compacte
 - [x] **Tâche 4** Menu mobile
 - [x] **Tâche 5** `c-site-footer`
-- [ ] **Tâche 6** Mise en page `(site)`, lien d'évitement, parcours des liens
+- [x] **Tâche 6** Mise en page `(site)`, lien d'évitement, parcours des liens
 - [ ] **Tâche 7** Page 404 et page d'erreur
 - [ ] **Tâche 8** `c-breadcrumb` et `c-lang-notice`
 - [ ] **Tâche 9** Vérification du lot

@@ -87,7 +87,7 @@ test.describe('menu', () => {
   test('ouvert : la page derrière est inerte et ne défile pas', async ({ page }) => {
     await ouvrir(page);
 
-    await expect(page.locator('main')).toHaveAttribute('inert', '');
+    await expect(page.locator('[inert] main')).toHaveCount(1);
     await page.mouse.move(200, 400);
     await page.mouse.wheel(0, 2000);
     await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');

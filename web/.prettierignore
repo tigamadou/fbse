@@ -1,0 +1,7 @@
+.next
+cache
+couverture
+node_modules
+next-env.d.ts
+package-lock.json
+src/api/schema.d.ts

@@ -17,6 +17,11 @@
   --gutter: #{$gutter-mobile};
   --header-h: #{$header-height-sm};
 
-  @include mq(md) { --gutter: #{$gutter-desktop}; }
-  @include mq(lg) { --header-h: #{$header-height}; }
+  @include mq(md) {
+    --gutter: #{$gutter-desktop};
+  }
+
+  @include mq(lg) {
+    --header-h: #{$header-height};
+  }
 }

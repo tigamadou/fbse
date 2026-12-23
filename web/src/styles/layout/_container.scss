@@ -4,18 +4,43 @@
 .l-section {
   width: 100%;
   padding-block: sp(10);
-  @include mq(lg) { padding-block: sp(18); }
+
+  @include mq(lg) {
+    padding-block: sp(18);
+  }
 }
-.l-section--alt   { background: $color-surface-alt; }
-.l-section--grey  { background: $color-surface-grey; }
-.l-section--dark  { background: $color-dark; color: $color-on-dark; }
-.l-container { @include container; }
+
+.l-section--alt {
+  background: $color-surface-alt;
+}
+
+.l-section--grey {
+  background: $color-surface-grey;
+}
+
+.l-section--dark {
+  background: $color-dark;
+  color: $color-on-dark;
+}
+
+.l-container {
+  @include container;
+}
 
 // En-tête de section : sur-titre + titre à gauche, lien « Tout voir » à droite
 .l-section-head {
-  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
-  gap: sp(3) sp(6); margin-bottom: sp(6);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: sp(3) sp(6);
+  margin-bottom: sp(6);
 
-  &__kicker { @include kicker; }
-  &__title  { @include display-title(h2); }
+  &__kicker {
+    @include kicker;
+  }
+
+  &__title {
+    @include display-title(h2);
+  }
 }

@@ -26,14 +26,12 @@ def _expedier(envoi: EnvoiCourriel) -> None:
 
 
 @shared_task(bind=True, acks_late=True, max_retries=None)
-def envoyer(self: Task, envoi_id: int) -> None:
+def envoyer(self: Task[[int], None], envoi_id: int) -> None:
     """Envoie un message en attente. Sans effet s'il est déjà parti."""
     with transaction.atomic():
         # Le verrou empêche deux workers d'envoyer le même message
         envoi = (
-            EnvoiCourriel.objects.select_for_update()
-            .filter(pk=envoi_id, etat=EnvoiCourriel.Etat.EN_ATTENTE)
-            .first()
+            EnvoiCourriel.objects.select_for_update().filter(pk=envoi_id, etat=EnvoiCourriel.Etat.EN_ATTENTE).first()
         )
         if envoi is None:
             return

@@ -49,6 +49,7 @@ def test_l_envoi_passe_par_la_file(django_capture_on_commit_callbacks: DjangoCap
     assert envoi.etat == EnvoiCourriel.Etat.ENVOYE
     assert envoi.envoye_le is not None
     [message] = mail.outbox
+    assert isinstance(message, mail.EmailMultiAlternatives)
     assert message.to == ["a@fbse.test"]
     assert message.subject == "Bienvenue"
     assert message.body == "Bonjour"
@@ -56,10 +57,13 @@ def test_l_envoi_passe_par_la_file(django_capture_on_commit_callbacks: DjangoCap
 
 
 def test_transaction_annulee_rien_ne_part(django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks) -> None:
-    with django_capture_on_commit_callbacks(execute=True) as publications, pytest.raises(RuntimeError):
+    def action_qui_echoue() -> None:
         with transaction.atomic():
             demander()
             raise RuntimeError("annulation")
+
+    with django_capture_on_commit_callbacks(execute=True) as publications, pytest.raises(RuntimeError):
+        action_qui_echoue()
 
     assert publications == []
     assert mail.outbox == []

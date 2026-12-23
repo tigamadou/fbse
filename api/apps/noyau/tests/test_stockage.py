@@ -3,6 +3,7 @@ import urllib.error
 import urllib.request
 
 import pytest
+from botocore.exceptions import ClientError
 from django.conf import settings as reglages
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage, storages
@@ -27,7 +28,7 @@ def adresse_directe(chemin: str) -> str:
 
 
 def test_les_tests_ecrivent_dans_un_bucket_a_part() -> None:
-    assert reglages.AWS_STORAGE_BUCKET_NAME == f"{os.environ['S3_BUCKET']}-test"
+    assert f"{os.environ['S3_BUCKET']}-test" == reglages.AWS_STORAGE_BUCKET_NAME
 
 
 def test_fichier_public_lisible_sans_identifiant() -> None:
@@ -95,3 +96,10 @@ def test_sante_signale_le_stockage(client: Client, settings: Settings) -> None:
 
     assert reponse.status_code == 503
     assert reponse.json()["services"]["stockage"] is False
+
+
+def test_preparer_stockage_signale_un_bucket_impossible(settings: Settings) -> None:
+    settings.AWS_STORAGE_BUCKET_NAME = "Nom_Interdit"
+
+    with pytest.raises(ClientError):
+        call_command("preparer_stockage")

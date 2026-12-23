@@ -4,16 +4,25 @@
 
 /// Media query mobile d'abord : @include mq(lg) { … }
 @mixin mq($bp) {
-  @if not map.has-key($breakpoints, $bp) { @error "Point de rupture inconnu : #{$bp}"; }
-  @media (min-width: map.get($breakpoints, $bp)) { @content; }
+  @if not map.has-key($breakpoints, $bp) {
+    @error "Point de rupture inconnu : #{$bp}";
+  }
+
+  @media (min-width: map.get($breakpoints, $bp)) {
+    @content;
+  }
 }
 
 /// Typographie de l'échelle : @include type(h2)
 @mixin type($key) {
   $t: map.get($type-scale, $key);
+
   font-size: rem(map.get($t, mobile));
   line-height: map.get($t, lh);
-  @include mq(lg) { font-size: rem(map.get($t, desktop)); }
+
+  @include mq(lg) {
+    font-size: rem(map.get($t, desktop));
+  }
 }
 
 /// Titre display (Rajdhani capitales)
@@ -21,8 +30,9 @@
   font-family: $font-display;
   font-weight: $weight-bold;
   text-transform: uppercase;
-  letter-spacing: .01em;
+  letter-spacing: 0.01em;
   text-wrap: balance;
+
   @include type($key);
 }
 
@@ -31,16 +41,26 @@
   font-family: $font-text;
   font-size: rem(13px);
   font-weight: $weight-medium;
-  letter-spacing: .08em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: $color-ink-2;
 }
 
-@mixin focus-ring { outline: $focus-ring; outline-offset: 2px; }
+@mixin focus-ring {
+  outline: $focus-ring;
+  outline-offset: 2px;
+}
 
 @mixin visually-hidden {
-  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 /// Contenu limité à 1440 px dans une section pleine largeur
@@ -50,7 +70,14 @@
   margin-inline: auto;
   padding-inline: $gutter-mobile;
   box-sizing: border-box;
-  @include mq(md) { padding-inline: $gutter-desktop; }
+
+  @include mq(md) {
+    padding-inline: $gutter-desktop;
+  }
 }
 
-@mixin reduced-motion { @media (prefers-reduced-motion: reduce) { @content; } }
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}

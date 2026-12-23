@@ -16,6 +16,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+  "celery-types>=0.24",
   "django-stubs>=6.1",
   "djangorestframework-stubs>=3.18",
   "factory-boy>=3.3",
@@ -36,3 +37,43 @@ pythonpath = ["."]
 python_files = ["test_*.py"]
 addopts = "--strict-markers --strict-config -ra"
 filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["."]
+omit = ["*/tests/*", "*/migrations/*", "conftest.py", "manage.py"]
+data_file = "/tmp/.coverage"
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "DJ", "S", "SIM", "PT", "RET", "RUF"]
+ignore = [
+  # Apostrophes et tirets du texte français, jugés ambigus
+  "RUF001", "RUF002", "RUF003",
+  # Django et DRF déclarent leurs réglages par des listes en attribut de classe
+  "RUF012",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests : assertions, mots de passe factices, appels aux services locaux
+"**/tests/*" = ["S"]
+# Clé et hôtes propres à l'environnement local
+"config/settings.py" = ["S105"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["apps", "config", "garde_fou"]
+
+[tool.mypy]
+strict = true
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+exclude = ["migrations/"]
+cache_dir = "/tmp/mypy"
+
+[tool.django-stubs]
+django_settings_module = "config.settings"
+
+[[tool.mypy.overrides]]
+module = ["boto3.*", "botocore.*", "storages.*"]
+ignore_missing_imports = true

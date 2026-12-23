@@ -46,3 +46,8 @@ def test_refusee_hors_local(module_demo: types.ModuleType, settings: Settings) -
 
     with pytest.raises(CommandError):
         call_command("donnees_demo")
+
+
+@pytest.mark.django_db
+def test_les_donnees_reelles_du_projet_se_chargent() -> None:
+    call_command("donnees_demo")

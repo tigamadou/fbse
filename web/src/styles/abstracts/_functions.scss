@@ -3,10 +3,15 @@
 @use 'tokens' as *;
 
 /// px → rem (base 16)
-@function rem($px) { @return math.div($px, 16px) * 1rem; }
+@function rem($px) {
+  @return math.div($px, 16px) * 1rem;
+}
 
 /// Espacement par clé : sp(4) → 16px
 @function sp($key) {
-  @if not map.has-key($space, $key) { @error "Espacement inconnu : #{$key}"; }
+  @if not map.has-key($space, $key) {
+    @error "Espacement inconnu : #{$key}";
+  }
+
   @return map.get($space, $key);
 }

@@ -153,11 +153,9 @@
 // En mobile : vignette carrée à gauche, sans chapô ; au-dessus, comme « liste »
 .c-news-card--ligne {
   display: grid;
-  grid-template-columns: $news-thumb minmax(0, 1fr);
-  grid-template-areas:
-    'media meta'
-    'media titre';
-  grid-template-rows: auto 1fr;
+  grid-template:
+    'media meta' auto
+    'media titre' 1fr / $news-thumb minmax(0, 1fr);
   gap: sp(1) sp(3);
   padding-block: sp(3);
   border-bottom: 1px solid $color-line;

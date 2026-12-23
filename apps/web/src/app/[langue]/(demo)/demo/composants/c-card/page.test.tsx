@@ -25,8 +25,8 @@ test.each([
     expect(html).toContain(`href="#${type}"`);
   }
   expect(html).toContain('<img');
-  // Les six statuts, puis une carte sans image et une au titre long
-  expect(html.match(/c-card--photo/g)).toHaveLength(8);
+  // Les six statuts, une carte sans image, une au titre long et une sans lien
+  expect(html.match(/c-card--photo/g)).toHaveLength(9);
 });
 
 test('ses métadonnées sont non indexées et canoniques', async () => {

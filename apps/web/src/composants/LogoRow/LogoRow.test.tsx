@@ -45,9 +45,7 @@ test('transmet la taille affichée aux déclinaisons', () => {
 test('sans image, montre le repli et fait lire le nom', () => {
   const html = rendre(<LogoRow logos={[{ nom: 'Association Alpha', repli: 'AA', image: null }]} />);
 
-  expect(html).toContain(
-    '<span class="c-logo-row__case">AA<span class="u-sr-only">Association Alpha</span></span>',
-  );
+  expect(html).toContain('<span class="c-logo-row__case">AA<span class="u-sr-only">Association Alpha</span></span>');
 });
 
 test('repli égal au nom : écrit une seule fois', () => {

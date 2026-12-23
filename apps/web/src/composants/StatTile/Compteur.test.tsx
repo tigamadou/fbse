@@ -101,7 +101,7 @@ describe('Compteur', () => {
     expect(images.size).toBe(0);
   });
 
-  test("hors écran, garde la valeur finale", () => {
+  test('hors écran, garde la valeur finale', () => {
     const { container } = render(<Compteur valeur={VALEUR} langue="fr" />);
     observateurs[0]!.signaler(false);
 

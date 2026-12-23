@@ -2,7 +2,8 @@ const accueilCartes = {
   rejoindre: {
     surTitre: 'Rejoindre la FBSE',
     titre: 'Pourquoi nous rejoindre',
-    chapo: 'Joueur, team, association ou lieu : rejoindre la FBSE vous ouvre les compétitions officielles, le classement national et la route vers la sélection.',
+    chapo:
+      'Joueur, team, association ou lieu : rejoindre la FBSE vous ouvre les compétitions officielles, le classement national et la route vers la sélection.',
     rejoindre: 'Nous rejoindre',
     enSavoirPlus: 'En savoir plus',
     avantages: {

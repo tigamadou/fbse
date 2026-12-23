@@ -32,7 +32,7 @@ test('la page ne déborde pas', async ({ page }) => {
   await page.goto(ADRESSE);
   await expect(rangee(page, 'douze')).toBeVisible();
 
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
-  ).toBe(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
+    0,
+  );
 });

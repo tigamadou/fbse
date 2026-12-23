@@ -5,7 +5,8 @@ const accueilCartes: Traduction<typeof fr> = {
   rejoindre: {
     surTitre: 'Join the FBSE',
     titre: 'Why join us',
-    chapo: 'Player, team, association or venue: joining the FBSE opens up official competitions, the national ranking and the road to the national team.',
+    chapo:
+      'Player, team, association or venue: joining the FBSE opens up official competitions, the national ranking and the road to the national team.',
     rejoindre: 'Join us',
     enSavoirPlus: 'Learn more',
     avantages: {

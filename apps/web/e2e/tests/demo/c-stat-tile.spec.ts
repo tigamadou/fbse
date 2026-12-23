@@ -72,7 +72,7 @@ test('un grand nombre et un libellé long ne débordent pas', async ({ page }) =
   const debordements = await textes.evaluateAll((tout) => tout.filter((t) => t.scrollWidth > t.clientWidth).length);
 
   expect(debordements).toBe(0);
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
-  ).toBe(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
+    0,
+  );
 });

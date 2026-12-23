@@ -8,11 +8,9 @@
   overflow-wrap: anywhere;
 
   @include mq(lg) {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
-    grid-template-areas:
-      'intro liste'
-      'actions liste';
-    grid-template-rows: auto 1fr;
+    grid-template:
+      'intro liste' auto
+      'actions liste' 1fr / minmax(0, 2fr) minmax(0, 5fr);
     column-gap: sp(10);
   }
 
@@ -67,11 +65,9 @@
   // En mobile, l'icône à gauche ; au-dessus dès « md »
   &__avantage {
     display: grid;
-    grid-template-columns: sp(10) minmax(0, 1fr);
-    grid-template-areas:
-      'icone nom'
-      'icone texte';
-    grid-template-rows: auto 1fr;
+    grid-template:
+      'icone nom' auto
+      'icone texte' 1fr / sp(10) minmax(0, 1fr);
     align-content: start;
     gap: sp(1) sp(3);
     min-width: 0;
@@ -80,12 +76,10 @@
     border-radius: $radius-card;
 
     @include mq(md) {
-      grid-template-columns: minmax(0, 1fr) auto;
-      grid-template-areas:
-        'icone numero'
-        'nom nom'
-        'texte texte';
-      grid-template-rows: auto auto 1fr;
+      grid-template:
+        'icone numero' auto
+        'nom nom' auto
+        'texte texte' 1fr / minmax(0, 1fr) auto;
       gap: sp(3);
     }
 

@@ -1,10 +1,55 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
+import { verifierAccessibilite } from '../outils/accessibilite';
+import { attendreHydratation } from '../outils/hydratation';
 
 const FICHES = [
   { code: 'zzzz', statut: 404, fr: 'Page introuvable', en: 'Page not found' },
   { code: 'retire', statut: 410, fr: "Ce contenu n'existe plus", en: 'This content no longer exists' },
   { code: 'panne', statut: 503, fr: 'Page momentanément indisponible', en: 'Page temporarily unavailable' },
 ];
+
+/** Erreurs de la page, hors la ligne que le navigateur signale pour le statut de la fiche lui-même. */
+function releverErreurs(page: Page): string[] {
+  const erreurs: string[] = [];
+  page.on('pageerror', (erreur) => erreurs.push(erreur.message));
+  page.on('console', (message) => {
+    const statut = /404 \(Not Found\)|410 \(Gone\)|503 \(Service Unavailable\)/;
+    if (message.type() === 'error' && !statut.test(message.text())) erreurs.push(message.text());
+  });
+  return erreurs;
+}
+
+for (const { code, statut, fr } of FICHES) {
+  test(`${code} reste affiché après hydratation`, async ({ page }, info) => {
+    const erreurs = releverErreurs(page);
+
+    const reponse = await page.goto(`/demo/fiche/${code}?a=1`);
+    await attendreHydratation(page.getByRole('main').getByRole('link').first());
+
+    expect(reponse?.status()).toBe(statut);
+    await expect(page.getByRole('heading', { level: 1, name: fr })).toBeVisible();
+    const pied = page.getByRole('contentinfo');
+    await expect(pied.getByRole('link', { name: 'EN – English' })).toHaveAttribute(
+      'href',
+      `/en/demo/fiche/${code}?a=1`,
+    );
+    await expect(pied.getByRole('link', { name: 'FR – Français' })).toHaveAttribute('href', `/demo/fiche/${code}?a=1`);
+    await verifierAccessibilite(page);
+    const debordement = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(debordement).toBe(0);
+    await page.screenshot({ path: `resultats/captures/fiche-${statut}-${info.project.name}.png`, fullPage: true });
+    expect(erreurs).toEqual([]);
+  });
+}
+
+// Les robots d'aperçu de lien interrogent en HEAD
+test('HEAD donne 404, 410 et 503', async ({ request }) => {
+  for (const { code, statut } of FICHES) {
+    expect((await request.head(`/demo/fiche/${code}`)).status()).toBe(statut);
+  }
+});
 
 test.describe('sans JavaScript', () => {
   test.use({ javaScriptEnabled: false });
@@ -40,4 +85,31 @@ test.describe('sans JavaScript', () => {
       }
     });
   }
+
+  test('otk3 répond 200 avec le titre du lien', async ({ page }) => {
+    const reponse = await page.goto('/demo/fiche/otk3');
+
+    expect(reponse?.status()).toBe(200);
+    await expect(page.getByRole('heading', { level: 1, name: 'Fiche de démonstration' })).toBeVisible();
+    await expect(page.getByRole('main').getByText('Open National')).toBeVisible();
+    await expect(page.getByRole('banner')).toBeVisible();
+    await expect(page.getByRole('contentinfo')).toBeVisible();
+  });
+
+  test('prive ne se distingue pas d’un code inconnu', async ({ page }) => {
+    const reponse = await page.goto('/demo/fiche/prive');
+
+    expect(reponse?.status()).toBe(404);
+    await expect(page.getByRole('heading', { level: 1, name: 'Page introuvable' })).toBeVisible();
+    expect(await reponse!.text()).not.toContain('Open National');
+  });
+
+  test('Réessayer d’une fiche indisponible mène à la même adresse', async ({ page }) => {
+    await page.goto('/demo/fiche/panne?a=1');
+
+    await expect(page.getByRole('main').getByRole('link', { name: 'Réessayer' })).toHaveAttribute(
+      'href',
+      '/demo/fiche/panne?a=1',
+    );
+  });
 });

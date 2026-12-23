@@ -2,6 +2,7 @@
 
 Articles de la fédération (spec 2a). Aucune route d'écriture : `services.py` enregistre (`enregistrer_article`), publie
 (`publier`) et retire (`retirer`). La lecture publique passe par `Article.objects.visibles()`.
+Une date de publication atteinte ne peut plus être remplacée par une date future.
 
 ## Corps d'un article
 
@@ -26,7 +27,9 @@ enregistrement.
 - Bornes : 200 blocs ; 5 000 caractères par texte ; 200 segments par texte ; 100 éléments de liste ; tableau de
   8 colonnes et 100 lignes ; adresse d'un lien : 2 000 caractères.
 - Ni caractère de contrôle, ni HTML. « score < 3 » reste permis.
-- Liens : page interne (`/…`), `https://`, `http://` ou `mailto:`.
+- Liens : page interne (`/…`), `https://`, `http://` ou `mailto:`. Une page interne s'écrit en ASCII : lettres sans
+  accent, chiffres et `. _ ~ - / ? = & % #` ; tout autre caractère est encodé en `%xx` (`/actualit%C3%A9s`, jamais
+  `/actualités`). Elle ne peut pas commencer par `/fr//` ni `/en//`.
 
 Un refus lève `BlocRefuse`, avec la langue et le numéro du bloc (à partir de 1) :
 `Corps (fr), bloc 3 : lien interdit`.

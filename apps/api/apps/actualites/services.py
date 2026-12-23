@@ -106,8 +106,12 @@ def enregistrer_article(donnees: DonneesArticle, article: Article | None = None)
 def publier(article: Article, le: datetime | None = None, code: str | None = None) -> Article:
     """Rend l'article visible à la date voulue et lui donne un lien court ; `code` en ajoute un choisi.
 
-    Un code refusé (`CodeDejaPris`, `CodeInvalide`) ne publie rien.
+    Un code refusé (`CodeDejaPris`, `CodeInvalide`) ne publie rien. Une date atteinte ne redevient jamais future
+    (`ArticleRefuse`) : l'article a été vu, son adresse est figée et son retrait doit répondre « supprimé ».
     """
+    maintenant = timezone.now()
+    if le is not None and le > maintenant and article.publie_le is not None and article.publie_le <= maintenant:
+        raise ArticleRefuse("Un article déjà publié ne peut pas être reprogrammé à une date future.")
     cible = str(article.pk)
     with transaction.atomic():
         if not Lien.objects.filter(prefixe=PREFIXE, cible=cible).exists():

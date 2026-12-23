@@ -1,12 +1,13 @@
 from datetime import timedelta
 
 import pytest
+from django.test import Client
 from django.utils import timezone
 
 from apps.actualites.blocs import ArticleRefuse
 from apps.actualites.models import Article
-from apps.actualites.services import publier, retirer
-from apps.actualites.tests.fabriques import creer_article
+from apps.actualites.services import DonneesArticle, enregistrer_article, publier, retirer
+from apps.actualites.tests.fabriques import creer_article, paragraphe
 from apps.liens.models import Lien
 from apps.liens.services import CodeDejaPris, CodeInvalide, creer_lien
 
@@ -101,3 +102,49 @@ def test_retirer_un_article_non_publie_refuse(etat: str) -> None:
 
     article.refresh_from_db()
     assert article.etat == etat
+
+
+@pytest.mark.parametrize("deja_retire", [False, True], ids=["publie", "retire"])
+def test_un_article_deja_visible_ne_se_reprogramme_pas(client: Client, deja_retire: bool) -> None:
+    article = publier(brouillon(), code="sel-tk")
+    if deja_retire:
+        retirer(article)
+    avant = (article.etat, article.publie_le, article.slug)
+
+    with pytest.raises(ArticleRefuse):
+        publier(article, le=timezone.now() + timedelta(days=2), code="autre")
+
+    assert (article.etat, article.publie_le, article.slug) == avant
+    article.refresh_from_db()
+    assert (article.etat, article.publie_le, article.slug) == avant
+    assert "autre" not in codes(article)
+
+    # Retiré, il répond toujours « supprimé » partout, et son adresse ne bouge plus
+    if not deja_retire:
+        retirer(article)
+    donnees = DonneesArticle(
+        categorie=article.categorie, titre_fr="Autre titre", chapo_fr="Chapô", corps_fr=[paragraphe("x")]
+    )
+    assert enregistrer_article(donnees, article).slug == avant[2]
+    for adresse in (f"actualites/{article.slug}", f"etats/actualites/{article.slug}", "liens/a/sel-tk/aller"):
+        assert client.get(f"/api/v1/{adresse}").status_code == 410
+
+
+def test_un_article_programme_se_reprogramme() -> None:
+    article = publier(brouillon(), le=timezone.now() + timedelta(days=2))
+    le = timezone.now() + timedelta(days=5)
+
+    publier(article, le=le)
+
+    article.refresh_from_db()
+    assert article.publie_le == le
+
+
+def test_un_article_retire_se_republie_a_une_date_passee() -> None:
+    article = retirer(publier(brouillon()))
+    le = timezone.now() - timedelta(days=3)
+
+    publier(article, le=le)
+
+    article.refresh_from_db()
+    assert (article.etat, article.publie_le) == ("publie", le)

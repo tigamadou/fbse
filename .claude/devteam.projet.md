@@ -29,14 +29,14 @@ Sur l'hôte : `docker`, `make`, `git`, `gh` seulement. Après un changement de d
 - Ressources isolées par lot : base et base de test, deux bases Redis (cache et file), bucket S3 et bucket de test, port
   du site. Mailpit est commun : chaque lot retrouve ses messages par l'étiquette `tag:lot-<lot>` ; un test ne vide jamais
   la boîte.
-- Garde-fou : `api/garde_fou.py`
+- Garde-fou : `apps/api/garde_fou.py`
 
 ## cibles
 
 Toutes lancées depuis le worktree : `make test-cible T=<chemins>`, `make coverage-diff BASE=<branche>`, `make lint`,
 `make typecheck`, `make generate`, `make check-generated`, `make migrations-check`, `make e2e-fixtures`, `make e2e`.
 
-- `test-cible` : chemins depuis la racine, `api/…` ou `web/…`, plusieurs permis ; `.` lance tout. Un chemin inconnu ou
+- `test-cible` : chemins depuis la racine, `apps/api/…` ou `apps/web/…`, plusieurs permis ; `.` lance tout. Un chemin inconnu ou
   sans test échoue.
 - `test-cible` et `coverage-diff` emploient la même base de test : ne pas les lancer en même temps dans un même lot.
 - `e2e` : pile du lot lancée et `make e2e-fixtures` passé ; un seul fichier avec `ARGS="tests/<fichier>"`.
@@ -63,7 +63,7 @@ Toutes lancées depuis le worktree : `make test-cible T=<chemins>`, `make covera
 
 ## generes_migrations
 
-- Générés : `api/openapi.yaml`, `web/src/api/schema.d.ts`
+- Générés : `apps/api/openapi.yaml`, `apps/web/src/api/schema.d.ts`
 - En conflit sur un fichier généré : prendre un côté, `make generate`, puis `make check-generated`.
 - Migrations : les modèles et migrations d'une app appartiennent à **un seul lot actif** ; un modèle partagé remonte
   dans un lot amont. `make migrations-check` à chaque fusion.

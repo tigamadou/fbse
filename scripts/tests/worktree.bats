@@ -78,8 +78,8 @@ setup() {
 
 @test "migrations-check nomme chaque app : une app sans dossier migrations est contrôlée aussi" {
   cd "$DEPOT"
-  mkdir -p api/apps/jeux api/apps/brouillon
-  touch api/apps/jeux/apps.py api/apps/courriel/apps.py
+  mkdir -p apps/api/apps/jeux apps/api/apps/brouillon
+  touch apps/api/apps/jeux/apps.py apps/api/apps/courriel/apps.py
   run make migrations-check
   [ "$status" -eq 0 ]
   appel "--check --dry-run courriel jeux"

@@ -5,11 +5,11 @@ preparer() {
   : > "$APPELS"
   export PATH="$BATS_TEST_DIRNAME/fakes:$PATH" COMPOSE="docker compose -p essai"
   DEPOT="$BATS_TEST_TMPDIR/depot"
-  mkdir -p "$DEPOT/scripts" "$DEPOT/api/apps/courriel" "$DEPOT/web/src/api"
+  mkdir -p "$DEPOT/scripts" "$DEPOT/apps/api/apps/courriel" "$DEPOT/apps/web/src/api"
   cp "$SCRIPTS"/*.sh "$DEPOT/scripts/"
   cp -R "$SCRIPTS/devteam" "$SCRIPTS/devteam-adaptateurs" "$DEPOT/scripts/"
   cp -R "$SCRIPTS/../Makefile" "$SCRIPTS/../make" "$SCRIPTS/../devteam.agent.conf" "$DEPOT/"
-  touch "$DEPOT/api/apps/courriel/test_a.py" "$DEPOT/web/src/api/a.test.ts" "$DEPOT/README.md"
+  touch "$DEPOT/apps/api/apps/courriel/test_a.py" "$DEPOT/apps/web/src/api/a.test.ts" "$DEPOT/README.md"
   cd "$DEPOT" || return 1
   git init -q -b develop .
   git add -A

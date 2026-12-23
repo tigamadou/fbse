@@ -42,5 +42,5 @@ Administrateur, Rôle, Permission, Paramètre, Journal d'activité, Signalement,
 - [ ] Graphiques accessibles (titre, description, tableau de données)
 - [ ] Paramètres : bouton Enregistrer actif seulement après modification, annulation possible
 - [ ] Rendu fidèle aux captures en 375, 768, 1024, 1440 px (et 1920 px pour les pages pleine largeur)
-- [ ] Aucune valeur de style en dur hors `web/src/styles/abstracts/_tokens.scss` ; aucune classe ni dépendance de framework CSS
+- [ ] Aucune valeur de style en dur hors `apps/web/src/styles/abstracts/_tokens.scss` ; aucune classe ni dépendance de framework CSS
 - [ ] HTML valide, contraste AA, focus visible, utilisable au clavier

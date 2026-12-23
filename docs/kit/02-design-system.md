@@ -1,6 +1,6 @@
 # Design system
 
-Valeurs exactes : `web/src/styles/abstracts/_tokens.scss` (source unique). Planche visuelle : `design/screens/L0-fondations/Design System.jpg`.
+Valeurs exactes : `apps/web/src/styles/abstracts/_tokens.scss` (source unique). Planche visuelle : `design/screens/L0-fondations/Design System.jpg`.
 
 ## Principes
 

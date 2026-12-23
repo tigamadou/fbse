@@ -74,5 +74,5 @@ Jeu, Joueur, Team, Appartenance (historique), Lieu, Communauté, Lien de jonctio
 - [ ] Chaque fiche a son lien court et son QR (fbse.bj/j/…, /e/…, /l/…, /k/…)
 - [ ] Annuaire joueurs : tri, recherche et bascule fonctionnels ; états chargement/erreur
 - [ ] Rendu fidèle aux captures en 375, 768, 1024, 1440 px (et 1920 px pour les pages pleine largeur)
-- [ ] Aucune valeur de style en dur hors `web/src/styles/abstracts/_tokens.scss` ; aucune classe ni dépendance de framework CSS
+- [ ] Aucune valeur de style en dur hors `apps/web/src/styles/abstracts/_tokens.scss` ; aucune classe ni dépendance de framework CSS
 - [ ] HTML valide, contraste AA, focus visible, utilisable au clavier

@@ -1,7 +1,7 @@
 # Plateforme FBSE
 
 Site public, comptes, compétitions et administration de la Fédération Béninoise des Sports Électroniques.
-Next.js (`web/`) affiche, Django (`api/`) porte les données et les règles.
+Next.js (`apps/web/`) affiche, Django (`apps/api/`) porte les données et les règles.
 
 ## Démarrer
 
@@ -23,7 +23,7 @@ make up
 
 | Commande | Effet |
 |---|---|
-| `make test-cible T="api/apps/courriel web/src/api"` | Tests des chemins donnés (`.` pour tout) |
+| `make test-cible T="apps/api/apps/courriel apps/web/src/api"` | Tests des chemins donnés (`.` pour tout) |
 | `make coverage-diff BASE=develop` | 100 % des lignes modifiées couvertes |
 | `make format`, `make lint`, `make typecheck` | Mise en forme, règles, types |
 | `make generate` | Contrat d'API et types du client, après un changement d'API |

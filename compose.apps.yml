@@ -5,8 +5,8 @@
 x-api: &api
   image: ${COMPOSE_PROJECT_NAME:-fbse}-api
   build:
-    context: api
-    dockerfile: ../docker/api.Dockerfile
+    context: apps/api
+    dockerfile: ../../docker/api.Dockerfile
   environment:
     FBSE_ENV: local
     AGENT_LOT: ${AGENT_LOT:-}
@@ -24,7 +24,7 @@ x-api: &api
     EMAIL_PORT: 1025
     REDIS_URL_FILE: redis://redis:6379/${REDIS_DB_2:-1}
   volumes:
-    - ./api:/app
+    - ./apps/api:/app
   networks: [default, infra]
 
 services:
@@ -50,12 +50,12 @@ services:
 
   web:
     build:
-      context: web
-      dockerfile: ../docker/web.Dockerfile
+      context: apps/web
+      dockerfile: ../../docker/web.Dockerfile
     environment:
       API_URL: http://api:8000
     volumes:
-      - ./web:/app
+      - ./apps/web:/app
       - /app/node_modules
       - /app/.next
     networks: [default]

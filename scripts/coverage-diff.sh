@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Vérifie que 100 % des lignes modifiées par rapport à BASE sont couvertes, dans api/ et web/.
+# Vérifie que 100 % des lignes modifiées par rapport à BASE sont couvertes, dans apps/api/ et apps/web/.
 # Appelé par « make coverage-diff BASE=<branche> ». Sorties : 0 couvert, 1 manque ou test en échec, 2 BASE refusée.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -25,8 +25,8 @@ docker build -q -t fbse-outils -f docker/outils.Dockerfile docker > /dev/null
 # Les rapports portent les chemins des conteneurs : ils sont ramenés à ceux du dépôt.
 # diff-cover refuse de mélanger XML et LCOV : un appel par rapport.
 docker run --rm -v "$racine:$racine:ro" -v "$git_commun:$git_commun:ro" -w "$racine" fbse-outils sh -c '
-  sed "s|<source>/app</source>|<source>$PWD/api</source>|" api/couverture/api.xml > /tmp/api.xml
-  sed "s|^SF:|SF:web/|" web/couverture/lcov.info > /tmp/web.lcov
+  sed "s|<source>/app</source>|<source>$PWD/apps/api</source>|" apps/api/couverture/api.xml > /tmp/api.xml
+  sed "s|^SF:|SF:apps/web/|" apps/web/couverture/lcov.info > /tmp/web.lcov
   code=0
   for rapport in /tmp/api.xml /tmp/web.lcov; do
     diff-cover "$rapport" --compare-branch="$1" --include-untracked --fail-under=100 || code=1

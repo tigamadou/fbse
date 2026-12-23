@@ -44,5 +44,5 @@ Actualité (catégorie, titre, chapô, corps, photo, date, temps de lecture, tou
 - [ ] Aucune animation si prefers-reduced-motion
 - [ ] Filtres d'actualités fonctionnels sans rechargement
 - [ ] Rendu fidèle aux captures en 375, 768, 1024, 1440 px (et 1920 px pour les pages pleine largeur)
-- [ ] Aucune valeur de style en dur hors `web/src/styles/abstracts/_tokens.scss` ; aucune classe ni dépendance de framework CSS
+- [ ] Aucune valeur de style en dur hors `apps/web/src/styles/abstracts/_tokens.scss` ; aucune classe ni dépendance de framework CSS
 - [ ] HTML valide, contraste AA, focus visible, utilisable au clavier

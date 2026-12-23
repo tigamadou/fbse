@@ -1,5 +1,7 @@
 # Plan 0 : mise en place du dépôt
 
+> **Chemins** : ce plan a été exécuté avec `api/` et `web/` à la racine. Ils sont depuis dans `apps/api/` et `apps/web/`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Objectif :** un dépôt où Next.js, Django et leurs services tournent dans Docker, avec tests, CI et environnements d'agent, prêt pour `/devteam:demarrer`.

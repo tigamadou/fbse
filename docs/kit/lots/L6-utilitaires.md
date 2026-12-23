@@ -37,5 +37,5 @@ Index de recherche transversal ; Page légale (type, version, date, articles).
 
 - [ ] Recherche à la frappe avec debounce, accessible (role=search, résultats annoncés)
 - [ ] Rendu fidèle aux captures en 375, 768, 1024, 1440 px (et 1920 px pour les pages pleine largeur)
-- [ ] Aucune valeur de style en dur hors `web/src/styles/abstracts/_tokens.scss` ; aucune classe ni dépendance de framework CSS
+- [ ] Aucune valeur de style en dur hors `apps/web/src/styles/abstracts/_tokens.scss` ; aucune classe ni dépendance de framework CSS
 - [ ] HTML valide, contraste AA, focus visible, utilisable au clavier

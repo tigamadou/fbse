@@ -1,7 +1,7 @@
 # Plateforme FBSE
 
 Plateforme de la Fédération Béninoise des Sports Électroniques : site public, comptes, compétitions, administration.
-Next.js affiche (`web/`), Django porte les données et les règles (`api/`).
+Next.js affiche (`apps/web/`), Django porte les données et les règles (`apps/api/`).
 
 - Conception d'ensemble, qui fait foi : `docs/superpowers/specs/2026-12-23-plateforme-fbse-v1-design.md`
 - Fiches des lots : `docs/kit/lots/` · design system : `docs/kit/02-design-system.md` · données : `docs/kit/03-donnees.md`
@@ -11,7 +11,7 @@ Next.js affiche (`web/`), Django porte les données et les règles (`api/`).
 ## Interface
 
 - **Aucun framework CSS**, aucune bibliothèque de composants UI. SCSS natif, `@use` / `@forward`, jamais `@import`.
-- `web/src/styles/abstracts/_tokens.scss` est la **seule source** de couleurs, polices, tailles, espacements, rayons,
+- `apps/web/src/styles/abstracts/_tokens.scss` est la **seule source** de couleurs, polices, tailles, espacements, rayons,
   ombres et points de rupture. Un token manque : l'y ajouter. Pas de valeur en dur ailleurs.
 - **BEM** : `l-` mise en page, `c-` composant, `p-` page, `u-` utilitaire, `is-` / `has-` états.
 - **Mobile d'abord** : base à 375 px, puis `@include mq(md)`. Fonds pleine largeur, contenu limité à 1440 px par
@@ -28,17 +28,17 @@ Next.js affiche (`web/`), Django porte les données et les règles (`api/`).
 
 ## Architecture
 
-- Next.js ne se connecte jamais à la base : il passe par l'API, avec le client typé de `web/src/api/`.
+- Next.js ne se connecte jamais à la base : il passe par l'API, avec le client typé de `apps/web/src/api/`.
 - Pas d'admin Django. L'administration est le panel sur mesure dans Next.js.
 - Tout e-mail passe par `apps.courriel.services.envoyer_courriel` (file Celery ; Mailpit en local).
 - Tout fichier envoyé va dans S3. Le stockage par défaut est **privé** ; utiliser `StockagePublic` pour ce qui est
   affiché sur le site.
 - Les jeux sont des données, jamais du code en dur.
-- Fichiers **générés**, jamais modifiés à la main : `api/openapi.yaml`, `web/src/api/schema.d.ts` (`make generate`).
+- Fichiers **générés**, jamais modifiés à la main : `apps/api/openapi.yaml`, `apps/web/src/api/schema.d.ts` (`make generate`).
 
 ## Éviter les conflits entre lots
 
-- Une app Django = un dossier `api/apps/<domaine>/`, découvert par son `apps.py`. Ses routes vont dans son `urls.py`,
+- Une app Django = un dossier `apps/api/apps/<domaine>/`, découvert par son `apps.py`. Ses routes vont dans son `urls.py`,
   ses données de démonstration dans son `demo.py`. Aucune liste centrale à modifier.
 - Un composant React importe son propre SCSS, placé à côté de lui. Pas d'index central.
 - Un composant = un fichier dans `docs/composants/`.
@@ -47,7 +47,7 @@ Next.js affiche (`web/`), Django porte les données et les règles (`api/`).
 
 Sur la machine : seulement `docker`, `make`, `git`, `gh`. `make help` liste tout.
 
-`make up` · `make test-cible T="api/apps/courriel web/src/api"` · `make coverage-diff BASE=develop` · `make lint` ·
+`make up` · `make test-cible T="apps/api/apps/courriel apps/web/src/api"` · `make coverage-diff BASE=develop` · `make lint` ·
 `make format` · `make typecheck` · `make generate` · `make check-generated` · `make migrations-check` ·
 `make e2e-fixtures` · `make e2e`
 

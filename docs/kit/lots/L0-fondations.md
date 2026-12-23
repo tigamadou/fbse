@@ -47,5 +47,5 @@ aucune entité ; données fictives dans une page de démonstration, route `/demo
 - [ ] En-tête et pied de page identiques aux captures en 375 / 1440 / 1920 px ; contenu centré dans 1440 px, fonds pleine largeur
 - [ ] Navigation clavier complète de l'en-tête, menu mobile accessible (aria-expanded, piège de focus)
 - [ ] Rendu fidèle aux captures en 375, 768, 1024, 1440 px (et 1920 px pour les pages pleine largeur)
-- [ ] Aucune valeur de style en dur hors `web/src/styles/abstracts/_tokens.scss` ; aucune classe ni dépendance de framework CSS
+- [ ] Aucune valeur de style en dur hors `apps/web/src/styles/abstracts/_tokens.scss` ; aucune classe ni dépendance de framework CSS
 - [ ] HTML valide, contraste AA, focus visible, utilisable au clavier

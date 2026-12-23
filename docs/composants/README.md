@@ -7,9 +7,9 @@ le même document. Le créer ou le mettre à jour dans le même commit que le co
 # c-news-card
 
 - **Rôle** : carte d'une actualité
-- **Code** : `web/src/composants/NewsCard/`
+- **Code** : `apps/web/src/composants/NewsCard/`
 - **Pages** : accueil, actualités
 - **Lot** : L1 · **Statut** : fait
 ```
 
-Classes déjà fournies par le socle SCSS (`web/src/styles/`) : `l-section`, `l-container`, `l-section-head`, `u-sr-only`.
+Classes déjà fournies par le socle SCSS (`apps/web/src/styles/`) : `l-section`, `l-container`, `l-section-head`, `u-sr-only`.

@@ -18,4 +18,4 @@ __pycache__/
 .coverage
 couverture/
 e2e/resultats/
-/web/cache/
+/apps/web/cache/

@@ -49,8 +49,8 @@ il ne pilote pas chaque lot.
 Un seul dépôt git : devteam exige que tout le code d'une mission s'y trouve.
 
 ```
-api/        Django : données, règles métier, API, tâches de fond
-web/        Next.js : pages, composants, SCSS
+apps/api/        Django : données, règles métier, API, tâches de fond
+apps/web/        Next.js : pages, composants, SCSS
 design/     maquettes et captures du kit, en lecture seule
 docs/       docs du kit (docs/kit/), specs et plans (docs/superpowers/)
 make/ scripts/ .claude/ .github/   outillage, devteam, CI
@@ -158,7 +158,7 @@ Construit de façon séquentielle, car devteam ne peut pas démarrer sans lui.
   et `site/styleguide.html` n'ont plus cours et les agents liront ces fiches.
 - Fichiers `jeu-*.jpg` exclus du dépôt (§ 9).
 - Kit réparti et versionné, `CLAUDE.md` du projet, `.gitignore` corrigé, `.DS_Store` retiré de git.
-- Squelettes `api/` et `web/` : une page Next.js affiche une réponse de l'API, preuve que la chaîne complète marche.
+- Squelettes `apps/api/` et `apps/web/` : une page Next.js affiche une réponse de l'API, preuve que la chaîne complète marche.
 - Docker Compose pour toute la stack, services S3 et Mailpit compris. Sur la machine, seulement `docker`, `make`, `git` et `gh`.
 - Les cibles `make` du contrat devteam : tests ciblés, couverture du code modifié, lint, types, génération, contrôle des
   fichiers générés, contrôle des migrations, données et tests de bout en bout.

@@ -63,3 +63,20 @@ test('une langue inconnue répond 404', async () => {
   await expect(rendre('de')).rejects.toMatchObject(introuvable);
   await expect(generateMetadata({ params: params('de') })).rejects.toMatchObject(introuvable);
 });
+
+describe('06 · cartes et lignes', () => {
+  test('montre les trois cartes, les deux matchs et le podium', async () => {
+    const html = await rendre();
+
+    for (const texte of ['Cotonou Titans', 'Coupe du Bénin EA FC 27', 'Sèna', 'Gbèto', 'Zangbéto', 'Ayaba']) {
+      expect(html).toContain(texte);
+    }
+    expect(compter(html, /class="c-card /g)).toBe(3);
+    expect(compter(html, /href="\/demo\/composants\/c-card"/g)).toBe(3);
+    expect(compter(html, /class="c-match-row"/g)).toBe(2);
+    expect(html).toContain('class="c-podium"');
+    expect(html).toContain('96 / 128 inscrits');
+    expect(html).not.toMatch(/<progress|role="progressbar"/);
+    expect(compter(html, /Vainqueur : Kpakpato/g)).toBe(1);
+  });
+});

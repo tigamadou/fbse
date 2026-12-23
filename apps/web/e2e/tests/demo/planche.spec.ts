@@ -20,3 +20,22 @@ test('les libellés de la grille des boutons tiennent sur une ligne', async ({ p
   expect(hauteurs).toEqual(Array(12).fill(hauteurs[0]));
   expect(hauteurs[0]).toBeLessThanOrEqual(44);
 });
+
+test('le podium se lit 1, 2, 3', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const texte = await page.getByRole('list', { name: 'Podium' }).textContent();
+
+  expect(texte).toMatch(/Kpakpato.*Zangbéto.*Ayaba/);
+});
+
+test('chaque carte est un seul lien qui répond 200', async ({ page, request }) => {
+  await page.goto(ADRESSE);
+  const cartes = await page.locator('[data-planche] article').all();
+
+  expect(cartes).toHaveLength(3);
+  for (const carte of cartes) {
+    await expect(carte.getByRole('link')).toHaveCount(1);
+    const adresse = await carte.getByRole('link').getAttribute('href');
+    expect((await request.get(adresse!)).status()).toBe(200);
+  }
+});

@@ -28,10 +28,10 @@ fait autorité). Plan de la mission `fondations`, lot `10-planche` sur 11.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 2
+Statut : 🟡 en cours · Prochaine tâche : 3
 
 - [x] **Tâche 1** Page, textes et section 05 · `feature/fondations-10-planche`
-- [ ] **Tâche 2** Section 06 : cartes, ligne de match, podium
+- [x] **Tâche 2** Section 06 : cartes, ligne de match, podium
 - [ ] **Tâche 3** Sections 07 et 08 : tableau, pagination, états
 - [ ] **Tâche 4** Section 09 : règles du QR
 - [ ] **Tâche 5** Captures et comparaison visuelle

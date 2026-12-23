@@ -16,6 +16,18 @@ const planche: Traduction<typeof fr> = {
     departement: { valeur: 'littoral', libelle: 'Littoral' },
     puces: '← active filter chips',
   },
+  cartes: {
+    titre: '06 · Cards and rows',
+    joueur: 'Player card',
+    team: 'Team card',
+    match: 'Match row',
+    tournoi: 'Tournament card',
+    podium: 'Podium block',
+    jeuxDuJoueur: ['Tekken 8', 'Street Fighter 6'],
+    jeuDeLaTeam: 'EA FC 27',
+    codeDuJeu: 'FC27',
+    coupe: 'Benin Cup EA FC 27',
+  },
 };
 
 export default planche;

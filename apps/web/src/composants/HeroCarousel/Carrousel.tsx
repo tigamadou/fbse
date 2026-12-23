@@ -131,7 +131,9 @@ export function Carrousel({ diapositives, toutes, libelles }: Proprietes): React
           aria-label={d.position}
           inert={rang !== courant}
         >
-          {etat.vues.includes(rang) && d.image && <Photo image={d.image} sizes="(max-width: 767px) 400px, 100vw" prioritaire={rang === 0} />}
+          {etat.vues.includes(rang) && d.image && (
+            <Photo image={d.image} sizes="(max-width: 767px) 400px, 100vw" prioritaire={rang === 0} />
+          )}
           <div className="c-hero-carousel__contenu l-container">
             <p className="c-hero-carousel__surtitre">
               {d.categorie} · {d.date}

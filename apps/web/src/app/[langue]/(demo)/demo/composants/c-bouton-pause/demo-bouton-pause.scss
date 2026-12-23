@@ -1,0 +1,19 @@
+@use 'abstracts' as *;
+
+.p-demo-bouton-pause {
+  &__image {
+    margin-bottom: sp(3);
+
+    @include display-title(h3);
+  }
+
+  &__fleche {
+    min-height: $control-lg;
+    padding-inline: sp(4);
+    border: 1px solid currentcolor;
+    border-radius: $radius-button;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+}

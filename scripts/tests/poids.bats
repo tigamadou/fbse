@@ -286,6 +286,18 @@ dernier_appel() { [[ "$(tail -n 1 "$APPELS")" == "$1"* ]] || { echo "dernier app
   pas_d_appel "poids-mesure.mjs"
 }
 
+@test "chaque sonde d'attente est bornée : un service muet ne bloque pas la boucle" {
+  faux_docker
+  run "$SCRIPTS/poids.sh"
+  [ "$status" -eq 0 ]
+  appel "exec fbse-poids-principal-postgres pg_isready -t 3 "
+  appel "exec fbse-poids-principal-redis timeout 3 redis-cli ping"
+  appel "exec fbse-poids-principal-s3 curl --max-time 3 "
+  appel "timeout=3)"
+  appel "AbortSignal.timeout(10000)"
+  appel "exec fbse-poids-principal-proxy wget -T 3 "
+}
+
 @test "PLAFONDS choisit le fichier de plafonds" {
   faux_docker
   PLAFONDS=scripts/tests/poids-plafonds-nuls.json run "$SCRIPTS/poids.sh"

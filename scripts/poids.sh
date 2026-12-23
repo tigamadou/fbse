@@ -79,9 +79,9 @@ docker network create "$base" >/dev/null
 lancer "$base-postgres" postgres -e POSTGRES_USER=fbse -e POSTGRES_PASSWORD=fbse -e POSTGRES_DB=fbse "$image_postgres"
 lancer "$base-redis" redis "$image_redis"
 lancer "$base-s3" s3 -e RUSTFS_ACCESS_KEY=fbse -e RUSTFS_SECRET_KEY=fbse-local "$image_s3"
-attendre "$base-postgres" pg_isready -h 127.0.0.1 -U fbse -d fbse
-attendre "$base-redis" redis-cli ping
-attendre "$base-s3" curl -fsS http://127.0.0.1:9000/health
+attendre "$base-postgres" pg_isready -t 3 -h 127.0.0.1 -U fbse -d fbse
+attendre "$base-redis" timeout 3 redis-cli ping
+attendre "$base-s3" curl --max-time 3 -fsS http://127.0.0.1:9000/health
 
 # Aucun envoi d'e-mail n'est attendu : « mailpit » n'est pas lancé
 lancer "$base-api" api -v "$PWD/apps/api:/app:ro" \
@@ -106,7 +106,7 @@ lancer "$base-proxy" proxy -v "$PWD/docker/Caddyfile:/etc/caddy/Caddyfile:ro" -e
 # Toute réponse HTTP des deux serveurs vaut « prêt »
 sonde="Promise.all([3000, 3001].map((port) => fetch('http://127.0.0.1:' + port + '/', { redirect: 'manual', signal: AbortSignal.timeout(10000) }))).then(() => process.exit(0), () => process.exit(1))"
 attendre "$base" node -e "$sonde"
-attendre "$base-proxy" wget -q -O /dev/null http://127.0.0.1:80/_proxy
+attendre "$base-proxy" wget -T 3 -q -O /dev/null http://127.0.0.1:80/_proxy
 
 # Témoin : sans « /media/ », les images manqueraient et les pages paraîtraient plus légères
 temoin="from django.core.files.base import ContentFile; from django.core.files.storage import storages; \

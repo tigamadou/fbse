@@ -66,7 +66,7 @@ def test_taille_limite() -> None:
         classeur()[:-30],
         avec_types(b"<Types"),
         avec_types(b'<!DOCTYPE Types [<!ENTITY a "b">]>' + types_xml().split(b"?>", 1)[1]),
-        avec_types(('<!DOCTYPE Types>' + types_xml().decode().split("?>", 1)[1]).encode("utf-16")),
+        avec_types(("<!DOCTYPE Types>" + types_xml().decode().split("?>", 1)[1]).encode("utf-16")),
         avec_types(types_xml() + b" " * (1024 * 1024)),
     ],
     ids=[
@@ -130,9 +130,7 @@ def test_trop_d_entrees_refuse() -> None:
 
 
 def test_entree_abimee_refusee() -> None:
-    contenu = archive(
-        {"[Content_Types].xml": types_xml(), "xl/workbook.xml": b"<workbook/>"}, zipfile.ZIP_STORED
-    )
+    contenu = archive({"[Content_Types].xml": types_xml(), "xl/workbook.xml": b"<workbook/>"}, zipfile.ZIP_STORED)
 
     assert verifier_fichier(contenu) == "XLSX"
     refuse(contenu.replace(b"<workbook/>", b"<workbooc/>"))

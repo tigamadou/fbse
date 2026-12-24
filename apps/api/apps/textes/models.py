@@ -34,7 +34,9 @@ class Document(models.Model):
     version = models.CharField("version", max_length=20, blank=True)
     adopte_le = models.DateField("date d'adoption")
     ordre = models.PositiveSmallIntegerField("ordre", default=0)
-    langue_fichier = models.CharField("langue du fichier", max_length=2, choices=LangueFichier, default=LangueFichier.FR)
+    langue_fichier = models.CharField(
+        "langue du fichier", max_length=2, choices=LangueFichier, default=LangueFichier.FR
+    )
     publie = models.BooleanField("publié", default=False)
     # Original, dans le stockage privé ; « cle_publique » désigne la copie en ligne
     fichier = models.FileField("fichier", upload_to="textes/originaux", max_length=200)
@@ -46,10 +48,10 @@ class Document(models.Model):
         verbose_name = "document officiel"
         verbose_name_plural = "documents officiels"
 
+    def __str__(self) -> str:
+        return self.titre_fr
+
     @property
     def adresse(self) -> str:
         """Adresse de téléchargement ; chaîne vide si le document n'est pas en ligne."""
         return StockageTextes().url(self.cle_publique) if self.publie else ""
-
-    def __str__(self) -> str:
-        return self.titre_fr

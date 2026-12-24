@@ -15,8 +15,8 @@ pytestmark = pytest.mark.django_db
 
 
 def objets(prefixe: str = "") -> list[str]:
-    pages = client_s3().get_paginator("list_objects_v2").paginate(
-        Bucket=settings.AWS_STORAGE_BUCKET_NAME, Prefix=prefixe
+    pages = (
+        client_s3().get_paginator("list_objects_v2").paginate(Bucket=settings.AWS_STORAGE_BUCKET_NAME, Prefix=prefixe)
     )
     return sorted(objet["Key"] for page in pages for objet in page.get("Contents", []))
 

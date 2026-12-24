@@ -175,7 +175,7 @@ def test_remplacer_coupe_l_ancienne_adresse(
 
 @pytest.mark.parametrize("champs", [{"titre_fr": "Statuts révisés"}, {"version": "2.1"}], ids=["titre", "version"])
 def test_changer_le_titre_ou_la_version_renomme(
-    champs: dict[str, str], django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks
+    champs: dict[str, Any], django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks
 ) -> None:
     document = publie()
     ancienne = document.adresse

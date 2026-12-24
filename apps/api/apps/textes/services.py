@@ -58,14 +58,17 @@ def _mettre_en_ligne(document: Document) -> str:
     """Copie l'original sous une nouvelle clé publique, et la rend."""
     with document.fichier.storage.open(document.fichier.name, "rb") as original:
         contenu = original.read()
-    return StockageTextes().save(f"textes/{uuid.uuid4().hex}/{_nom(document)}", ContentFile(contenu))
+    return str(StockageTextes().save(f"textes/{uuid.uuid4().hex}/{_nom(document)}", ContentFile(contenu)))
 
 
 @transaction.atomic
 def enregistrer_document(
     donnees: DonneesDocument, contenu: bytes | None = None, document: Document | None = None
 ) -> Document:
-    """Crée le document, en brouillon, ou le modifie ; un nouveau contenu remplace l'original. Un refus ne change rien."""
+    """Crée le document, en brouillon, ou le modifie ; un nouveau contenu remplace l'original.
+
+    Un refus ne change rien, ni en base ni au stockage.
+    """
     if donnees.famille not in Document.Famille.values:
         raise DocumentRefuse("famille : famille inconnue")
     if donnees.langue_fichier not in LangueFichier.values:

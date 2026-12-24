@@ -30,11 +30,11 @@ elle fait autorité). Plan de la mission `federation`, lot `5-selections-api` su
 
 ## Avancement
 
-Statut : 🔄 en cours · Prochaine tâche : 3
+Statut : 🔄 en cours · Prochaine tâche : 4
 
 - [x] **Tâche 1** App `joueurs` · `feature/federation-5-selections-api`
 - [x] **Tâche 2** Modèles des sélections
-- [ ] **Tâche 3** Services d'écriture
+- [x] **Tâche 3** Services d'écriture
 - [ ] **Tâche 4** Publication, retrait, lien court `s`
 - [ ] **Tâche 5** Règle des mineurs
 - [ ] **Tâche 6** Lecture

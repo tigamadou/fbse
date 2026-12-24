@@ -49,7 +49,7 @@ export function CommunityCard({ communaute, langue, href }: Proprietes): ReactNo
       </div>
       <div className="c-community-card__media">
         <div className="c-community-card__couverture">
-          {image && <Photo image={image} sizes="(min-width: 1024px) 25vw, 260px" />}
+          {image && <Photo image={image} sizes="(min-width: 1024px) 25vw, (min-width: 768px) 46vw, 260px" />}
         </div>
         <span className="c-community-card__sigle" aria-hidden="true">
           {sigle}

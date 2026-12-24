@@ -1,5 +1,8 @@
 @use 'abstracts' as *;
 
+// Au-delà, un mot plus long que la case se coupe
+$case-max: calc(#{sp(22)} * 2.5);
+
 .c-logo-row {
   display: flex;
   gap: sp(3);
@@ -22,8 +25,11 @@
   li {
     display: flex;
     flex: none;
-    width: $logo-tile-width-sm;
-    min-width: 0;
+
+    // La case suit le mot le plus long du nom, pour ne pas le couper
+    width: min-content;
+    min-width: $logo-tile-width-sm;
+    max-width: $case-max;
     scroll-snap-align: start;
   }
 
@@ -32,7 +38,9 @@
     position: relative;
     display: flex;
     flex: 1;
-    align-items: center;
+
+    // En colonne, le texte prend la largeur de la case : un mot trop long s'y coupe au lieu d'en sortir
+    flex-direction: column;
     justify-content: center;
     min-width: 0;
     min-height: $logo-tile-height-sm;
@@ -45,7 +53,9 @@
     font-weight: $weight-bold;
     text-align: center;
     text-decoration: none;
-    overflow-wrap: anywhere;
+
+    // break-word, et non anywhere : le mot entier compte dans la largeur minimale de la case
+    overflow-wrap: break-word;
 
     @include type(h3);
 
@@ -74,7 +84,7 @@
     li {
       flex: 1 1 sp(22);
       width: auto;
-      max-width: calc(#{sp(22)} * 2.5);
+      min-width: auto;
     }
 
     &__case {

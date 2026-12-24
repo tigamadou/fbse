@@ -75,7 +75,8 @@ test('la pastille du sigle est décorative', () => {
 
 test('la couverture est décorative et différée ; sans image, aucune balise img', () => {
   const avec = rendre(<CommunityCard communaute={communaute} langue="fr" />);
-  expect(avec).toContain('sizes="(min-width: 1024px) 25vw, 260px"');
+  // De 768 à 1023 px, les cartes de l’accueil font jusqu’à près de la moitié de l’écran
+  expect(avec).toContain('sizes="(min-width: 1024px) 25vw, (min-width: 768px) 46vw, 260px"');
   expect(avec).toContain('alt=""');
   expect(avec).toContain('loading="lazy"');
 

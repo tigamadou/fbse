@@ -457,6 +457,27 @@ for (const { langue, prefixe, exempleLongs, afficher } of [
   });
 }
 
+test('un code long tient sur une ligne dans un panneau latéral', async ({ page }) => {
+  const { section, scene, panneaux } = await ouvrir(page);
+  await page.evaluate(() => document.fonts.ready);
+  // Le voisin de droite du jeu actif
+  const code = panneaux.nth(1).locator('.c-games-coverflow__code');
+  await code.scrollIntoViewIfNeeded();
+  await stabiliser(section);
+
+  await expect(code).toHaveText('MLBB');
+  const lignes = await code.evaluate((e) => {
+    const texte = document.createRange();
+    texte.selectNodeContents(e);
+    return texte.getClientRects().length;
+  });
+  expect(lignes).toBe(1);
+  expect(await depassements(code)).toEqual([]);
+  // Le panneau dépasse de la scène, qui le rogne : le code doit rester en deçà
+  const [boite, cadre] = [(await code.boundingBox())!, (await scene.boundingBox())!];
+  expect(boite.x + boite.width).toBeLessThanOrEqual(cadre.x + cadre.width);
+});
+
 test('un clic sur un panneau latéral met son jeu au centre', async ({ page }) => {
   const { section, actif, nom, panneaux } = await ouvrir(page);
   await actif.scrollIntoViewIfNeeded();

@@ -1,6 +1,6 @@
 # Spec 2c : Pages légales et 404
 
-Statut : à valider par le porteur.
+Statut : validée par le porteur le 24 décembre 2026.
 
 Complète la [conception d'ensemble](2026-12-23-plateforme-fbse-v1-design.md), qui fait foi pour l'architecture, et
 s'appuie sur les [Fondations](2026-12-23-1-fondations.md), la [2a](2026-12-23-2a-accueil-actualites.md) et la
@@ -185,3 +185,81 @@ version provisoire et aucun « à compléter » ne subsistent.
 
 Découpage des composants et des routes, façon de détecter l'article en cours, mécanisme de la 404 à extension, façon de garantir
 l'immuabilité, découpage en lots.
+
+## 13. Organisation du travail
+
+Mission devteam `pages-legales`, branche `feature/pages-legales`, partie de `develop`. Plans :
+[docs/superpowers/plans/pages-legales/](../plans/pages-legales/README.md). Quatre lots.
+
+```
+1-legal-api ───────┬─ 4-ouverture-legale
+3-gabarit-legal ───┘
+2-page-404
+```
+
+### Lots
+
+Chemins relatifs à `apps/web/` sauf mention. Tout lot possède aussi, pour chacun de ses composants `c-x` : son dossier
+`src/composants/<X>/`, sa démonstration `src/app/[langue]/(demo)/demo/composants/c-x/`, son test
+`e2e/tests/demo/c-x.spec.ts` et sa fiche `docs/composants/c-x.md` (racine du dépôt).
+
+| Lot | Attend | Profil | Contenu | Fichiers exclusifs, en plus de la règle commune |
+|---|---|---|---|---|
+| `1-legal-api` | | api | App `legal` : versions, services, lecture, état, textes provisoires en français et en anglais | `apps/api/apps/legal/**`, `apps/api/openapi.yaml`, `src/api/schema.d.ts` |
+| `2-page-404` | | complet | `c-404` (`Introuvable`), les deux 404 du site, adresses à extension | `src/app/global-not-found*`, `src/app/[langue]/(site)/{not-found.tsx,error.tsx,erreurs.scss,erreurs.test.tsx}`, `src/proxy*.ts`, `src/i18n/dictionnaires/erreurs.*`, `e2e/tests/{erreurs,langues,fiches,article,selection,liens}.spec.ts` |
+| `3-gabarit-legal` | | complet | `c-legal-layout` (`LegalLayout`), sommaire, impression, types | `src/api/legal*.ts`, `src/i18n/dictionnaires/legal.*`, `src/composants/{SiteHeader,SiteFooter}/*.scss`, `src/styles/**` |
+| `4-ouverture-legale` | 1, 3 | complet | Les quatre pages, lecture de l'API, registre des fiches, ouverture, poids | `src/app/[langue]/(site)/(legal)/**`, `src/api/legal*.ts`, `src/fiches/**`, `src/config/navigation*.ts`, `src/composants/{SiteHeader,SiteFooter}/**`, `src/composants/LegalLayout/**`, `src/i18n/dictionnaires/legal.*`, `e2e/outils/adresses.json`, `e2e/tests/{legal,navigation,habillage,contact}.spec.ts`, `poids/{mentions-legales,cgu,confidentialite,protection-des-mineurs}.json`, `docs/superpowers/specs/README.md` |
+
+### Contrats entre lots
+
+Noms et signatures fixés : un lot ne les change pas sans arbitrage.
+
+```ts
+// 1 : GET /api/v1/legal/{document}?langue=fr|en ; 404 si document inconnu ou aucune version publiée
+// 1 : GET /api/v1/etats/legal/{document} ; 204 ou 404, sans corps ; lit la base
+// 3 : src/api/legal.ts, types seuls ; le lot 4 y ajoute la lecture
+export type CleLegale = 'mentions-legales' | 'cgu' | 'confidentialite' | 'protection-des-mineurs';
+export type VersionLegale = {
+  document: CleLegale;
+  numero: string;                 // « 0.1 »
+  mis_a_jour_le: string;          // AAAA-MM-JJ
+  provisoire: boolean;
+  langue: Langue;                 // langue servie
+  introduction: string;
+  articles: { cle: string; titre: string; corps: Bloc[] }[];   // paragraphes et listes ; Bloc de src/api/contenus.ts
+};
+// 4 : src/api/legal.ts
+export type LectureLegale = { etat: 'ok'; version: VersionLegale } | { etat: 'introuvable' | 'indisponible' };
+export async function lireLegal(document: CleLegale, langue: Langue): Promise<LectureLegale>;
+
+// 3 : src/composants/LegalLayout/LegalLayout.tsx, composant serveur ; rend tout le contenu de <main>, fil d'Ariane compris
+export function LegalLayout(p: {
+  langue: Langue;                 // langue de la page
+  version: VersionLegale;
+  documents: { cle: CleLegale; href: string }[];   // sélecteur, dans l'ordre ; adresses déjà localisées
+  adresse: string;                // adresse publique complète, imprimée
+  contact?: string;               // adresse localisée du formulaire ; absente, l'encadré est masqué
+}): ReactNode;
+// 3 : dictionnaires legal.fr et legal.en ; « titres » : Record<CleLegale, string>, titres longs
+
+// 2 : src/composants/Introuvable/Introuvable.tsx, sans hook, employé par les deux 404
+export function Introuvable(p: { langue: Langue }): ReactNode;
+// 2 : src/composants/Introuvable/raccourcis.ts ; lit le registre à l'appel
+export function raccourcis(langue: Langue): { cle: ClePage; href: string }[];   // quatre au plus
+```
+
+### Table de contrôle
+
+| Producteur | Consommateur | Fichier ou interface | Verdict |
+|---|---|---|---|
+| 1 | 4 | Forme JSON, route d'état | Fixée ; fusionné avant |
+| 3 | 4 | `LegalLayout`, types, dictionnaires, SCSS de l'en-tête et du pied de page | Successifs ; le 4 ne retouche le gabarit que pour un défaut vu sur les vraies pages |
+| 1 | 3 | `VersionLegale` | Écrite à la main au 3, d'après ce contrat ; le 4 prouve qu'elle correspond au schéma |
+| 2 | 4 | `proxy.ts`, `fiches/registre.ts` | Fichiers distincts : le 2 ne touche pas au registre, le 4 pas au proxy |
+| 2 | 3 | `src/styles/**` | Au 3 seul ; un token manquant au 2 se signale |
+| 2 | 4 | Raccourcis de la 404 | Aucune page légale dans la liste : l'ouverture ne change rien |
+| 1 | 2, 3 | Fichiers générés | Le 1 seul les régénère |
+
+### Arbitrages
+
+- **Impression** : l'en-tête et le pied de page du site sont masqués à l'impression sur toutes les pages, pas seulement les légales.

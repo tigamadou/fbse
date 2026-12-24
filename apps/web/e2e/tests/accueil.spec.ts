@@ -206,6 +206,35 @@ test('l’anneau de focus des cartes d’actualité est entier', async ({ page }
   }
 });
 
+test('le code de chaque jeu de côté tient sur une ligne, dans son panneau', async ({ page }) => {
+  await page.goto('/');
+  const codes = page.locator('.c-games-coverflow__panneau:not(.is-actif) .c-games-coverflow__code');
+  await expect(page.locator('.c-games-coverflow.is-perspective')).toBeVisible();
+  await expect(codes).toHaveCount(5);
+  // En passant en perspective, les panneaux rétrécissent peu à peu : on mesure à leur largeur finale
+  await expect
+    .poll(() =>
+      codes.evaluateAll((tous) =>
+        tous.every((code) => {
+          const panneau = code.parentElement!;
+          return panneau.offsetWidth === parseFloat(getComputedStyle(panneau).getPropertyValue('--cote'));
+        }),
+      ),
+    )
+    .toBe(true);
+
+  const coupes = await codes.evaluateAll((tous) =>
+    tous.flatMap((code) => {
+      const texte = document.createRange();
+      texte.selectNodeContents(code);
+      // Mesures de mise en page, que la perspective ne déforme pas
+      const deborde = (code as HTMLElement).offsetLeft + code.scrollWidth > code.parentElement!.clientWidth;
+      return texte.getClientRects().length > 1 || deborde ? [code.textContent] : [];
+    }),
+  );
+  expect(coupes).toEqual([]);
+});
+
 test('à l’ouverture en 375 px, les images tiennent en 120 Ko', async ({ page }, info) => {
   test.skip(info.project.name !== '375', 'Budget fixé à 375 px');
   const images: Promise<{ adresse: string; poids: number }>[] = [];

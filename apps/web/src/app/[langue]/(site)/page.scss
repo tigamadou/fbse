@@ -1,7 +1,11 @@
 @use 'abstracts' as *;
 
 .p-accueil {
-  overflow-wrap: anywhere;
+  // Sur les seuls contenus écrits par la page : hérité, il couperait les codes courts des jeux
+  &__panne,
+  &__grille {
+    overflow-wrap: anywhere;
+  }
 
   &__panne {
     padding-top: sp(10);

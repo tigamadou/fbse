@@ -36,3 +36,15 @@ for (const [adresse, langue] of [
 test('un fichier inconnu répond 404', async ({ request }) => {
   expect((await request.get('/inconnu.png')).status()).toBe(404);
 });
+
+test('le titre principal et les sections sont traduits', async ({ page }) => {
+  for (const [adresse, titre, section] of [
+    ['/', 'Fédération Béninoise des Sports Électroniques', 'Actualités'],
+    ['/en', 'Benin Esports Federation', 'News'],
+  ] as const) {
+    await page.goto(adresse);
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(titre);
+    await expect(page.getByRole('heading', { level: 2, name: section, exact: true })).toBeVisible();
+  }
+});

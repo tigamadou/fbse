@@ -246,6 +246,23 @@ test('les deux fichiers se téléchargent', async ({ page }) => {
   await expect(panneau).toBeVisible();
 });
 
+test('déclencheur compact : « ⋯ » sous 1280 px, QR à partir de 1280 px, 44 px, ouvre le panneau', async ({ page }) => {
+  await page.goto(DEMO);
+  const lien = declencheur(page, 'compact');
+  const options = lien.locator('.c-share-panel__options');
+  const qr = lien.locator('.c-share-panel__qr-icone');
+  const large = page.viewportSize()!.width >= 1280;
+
+  await expect(lien).toHaveAccessibleName('Autres options de partage et QR code');
+  await expect(large ? qr : options).toBeVisible();
+  await expect(large ? options : qr).toBeHidden();
+  const { width, height } = (await lien.boundingBox())!;
+  expect([width, height]).toEqual([44, 44]);
+
+  const panneau = await ouvrir(page, 'compact');
+  await expect(panneau).toHaveAccessibleName("Partager l'article");
+});
+
 test.describe('sans JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 

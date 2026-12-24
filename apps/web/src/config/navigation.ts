@@ -53,7 +53,7 @@ export const PAGES: Record<ClePage, Page> = {
   selections: page('selections', 'federation'),
   partenaires: page('partenaires', 'federation'),
   contact: page('contact', 'federation'),
-  actualites: page('actualites', 'actualites'),
+  actualites: { ...page('actualites', 'actualites'), disponible: true },
   'mentions-legales': page('mentions-legales', 'legal'),
   cgu: page('cgu', 'legal'),
   confidentialite: page('confidentialite', 'legal'),

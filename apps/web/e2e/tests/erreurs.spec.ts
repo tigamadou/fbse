@@ -50,6 +50,21 @@ test.describe('sans JavaScript', () => {
     { adresse: '/inconnu', langue: 'fr', titre: 'Page introuvable', accueil: 'Retour à l’accueil', cible: '/' },
     { adresse: '/en/inconnu', langue: 'en', titre: 'Page not found', accueil: 'Back to home', cible: '/en' },
     { adresse: '/d/zzzz', langue: 'fr', titre: 'Page introuvable', accueil: 'Retour à l’accueil', cible: '/' },
+    // Fiches absentes, extension comprise : le proxy lit l'état avant le rendu
+    {
+      adresse: '/actualites/inconnu',
+      langue: 'fr',
+      titre: 'Page introuvable',
+      accueil: 'Retour à l’accueil',
+      cible: '/',
+    },
+    {
+      adresse: '/actualites/inconnu.png',
+      langue: 'fr',
+      titre: 'Page introuvable',
+      accueil: 'Retour à l’accueil',
+      cible: '/',
+    },
   ]) {
     test(`la 404 de ${adresse} est lisible et habillée`, async ({ page }) => {
       const reponse = await page.goto(adresse);

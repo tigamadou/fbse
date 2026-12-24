@@ -1,6 +1,8 @@
 // Mesure ce que chaque page transfère à son premier chargement en 375 px. Tourne dans le conteneur « e2e ».
 // Usage : node poids-mesure.mjs <adresse> <dossier des pages> · Sortie standard : le JSON lu par poids-verdict.py
-// Variable : POIDS_MESURE_DELAI (millisecondes) · Sorties : 0 mesuré, 1 ressource non chargée, 2 aucune page à mesurer.
+// Une page : { "chemin", "type", "images" (facultatif, budget en Ko) }.
+// Variable : POIDS_MESURE_DELAI (millisecondes) · Sorties : 0 mesuré, 1 ressource non chargée, 2 aucune page à mesurer,
+// fichier de page en JSON invalide (ou qui n'est pas un objet) ou clé inconnue.
 import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -19,8 +21,33 @@ if (fichiers.length === 0) {
   process.exit(2);
 }
 
+// Toutes les pages sont lues avant d'ouvrir le navigateur : une faute de frappe ferait ignorer un budget en silence
+const CLES = new Set(['chemin', 'type', 'images']);
+/** Contenu d'un fichier de page ; « undefined » s'il n'est pas du JSON. */
+function lire(fichier) {
+  const texte = readFileSync(path.join(dossier, fichier), 'utf8');
+  try {
+    return JSON.parse(texte);
+  } catch {
+    return undefined;
+  }
+}
+const descriptions = fichiers.map((fichier) => {
+  const description = lire(fichier);
+  if (typeof description !== 'object' || description === null || Array.isArray(description)) {
+    console.error(`poids : ${fichier} : JSON invalide`);
+    process.exit(2);
+  }
+  const inconnue = Object.keys(description).find((cle) => !CLES.has(cle));
+  if (inconnue !== undefined) {
+    console.error(`poids : ${fichier} : clé inconnue : ${inconnue}`);
+    process.exit(2);
+  }
+  return { nom: path.basename(fichier, '.json'), ...description };
+});
+
 /** Tailles réellement transférées (compressées, en-têtes compris), lues dans le navigateur. */
-async function mesurer(navigateur, nom, { chemin, type }) {
+async function mesurer(navigateur, { nom, chemin, type, images }) {
   // Un contexte neuf par page : cache vide
   const contexte = await navigateur.newContext({
     viewport: { width: 375, height: 812 },
@@ -96,15 +123,15 @@ async function mesurer(navigateur, nom, { chemin, type }) {
   }
   await contexte.close();
 
-  return { nom, chemin, final, type, statut: reponse.status(), ressources };
+  // Un budget absent reste absent : « JSON.stringify » omet les valeurs indéfinies
+  return { nom, chemin, final, type, images, statut: reponse.status(), ressources };
 }
 
 const navigateur = await chromium.launch();
 try {
   const pages = [];
-  for (const fichier of fichiers) {
-    const description = JSON.parse(readFileSync(path.join(dossier, fichier), 'utf8'));
-    pages.push(await mesurer(navigateur, path.basename(fichier, '.json'), description));
+  for (const description of descriptions) {
+    pages.push(await mesurer(navigateur, description));
   }
   process.stdout.write(`${JSON.stringify({ pages })}\n`);
 } catch (erreur) {

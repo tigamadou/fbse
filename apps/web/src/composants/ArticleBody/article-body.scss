@@ -1,0 +1,140 @@
+@use 'abstracts' as *;
+
+// Pas de marge latérale : la page la pose
+.c-article-body {
+  display: flex;
+  flex-direction: column;
+  gap: sp(4);
+  max-width: rem($reading-width);
+  margin-inline: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: $color-ink-prose;
+
+  @include type(article);
+
+  @include mq(md) {
+    gap: sp(5);
+  }
+
+  &__intertitre {
+    margin-top: sp(2);
+    color: $color-ink;
+
+    @include display-title(article-h2);
+
+    @include mq(md) {
+      margin-top: sp(4);
+    }
+
+    &--3 {
+      @include type(article-h3);
+
+      @include mq(md) {
+        margin-top: sp(2);
+      }
+    }
+  }
+
+  &__lien {
+    color: $color-ink;
+    text-decoration: underline;
+  }
+
+  &__citation {
+    margin-block: 0;
+    padding: sp(1) 0 sp(1) sp(4);
+    border-left: 2px solid $color-ink;
+
+    @include mq(md) {
+      margin-block: sp(3);
+      padding-left: sp(6);
+    }
+
+    blockquote {
+      color: $color-ink;
+      font-weight: $weight-medium;
+
+      @include type(citation);
+    }
+
+    figcaption {
+      margin-top: sp(2);
+      color: $color-ink-2;
+
+      @include type(label);
+    }
+  }
+
+  &__liste {
+    display: flex;
+    flex-direction: column;
+    gap: sp(2);
+    margin: 0;
+    padding-left: sp(6);
+  }
+
+  // Le tableau défile dans son cadre, jamais la page
+  &__cadre {
+    max-width: 100%;
+    overflow-x: auto;
+    margin-block: sp(2);
+
+    // Le contour reste dans le cadre
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  &__tableau {
+    width: 100%;
+
+    // Sinon les colonnes s'écrasent au lieu de défiler
+    overflow-wrap: normal;
+    font-variant-numeric: tabular-nums;
+
+    @include type(tableau);
+
+    tbody tr:nth-child(even) {
+      background: $color-surface-alt;
+    }
+  }
+
+  &__cellule {
+    padding: sp(2) sp(3);
+    text-align: left;
+
+    &--droite {
+      text-align: right;
+    }
+  }
+
+  th#{&}__cellule {
+    border-bottom: 1px solid $color-ink;
+    color: $color-ink-2;
+    font-weight: $weight-medium;
+    letter-spacing: $tracking-button;
+    text-transform: uppercase;
+
+    @include type(meta);
+  }
+
+  &__image {
+    display: flex;
+    flex-direction: column;
+    gap: sp(2);
+    margin-block: sp(2);
+
+    .c-photo {
+      width: 100%;
+      height: auto;
+      border-radius: $radius-media;
+    }
+
+    figcaption {
+      color: $color-ink-2;
+
+      @include type(label);
+    }
+  }
+}

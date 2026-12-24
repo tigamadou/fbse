@@ -19,3 +19,10 @@ test('les libellés suivent la langue', () => {
   expect(textesPartage('fr').nomQr('fbse.bj/t/otk3')).toBe('QR code vers fbse.bj/t/otk3');
   expect(textesPartage('en').nomQr('fbse.bj/t/otk3')).toBe('QR code to fbse.bj/t/otk3');
 });
+
+test.each([
+  ['fr', "Partager l'article", "Scannez pour lire l'article"],
+  ['en', 'Share the article', 'Scan to read the article'],
+] as const)('préfixe a : ses textes (%s)', (langue, titre, invitation) => {
+  expect(textesDuPrefixe(textesPartage(langue), 'a')).toEqual({ titre, invitation });
+});

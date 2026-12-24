@@ -100,6 +100,20 @@ export default async function DemoCarte({ params }: Proprietes) {
           <Card {...tournoi} titre={MOT_LONG} code="JDC" statut="annule" lieu={MOT_LONG} />
         </div>
       </Exemple>
+      <Exemple titre={textes.sansLien}>
+        <div className="p-demo-card__grille" data-cas="sans-lien">
+          <Card {...joueur} {...complet} href={undefined} pseudo="Kpakpato" />
+          <Card
+            {...tournoi}
+            href={undefined}
+            titre={textes.coupe}
+            code="JDF"
+            statut="en-cours"
+            image={image}
+            avecPhoto
+          />
+        </div>
+      </Exemple>
     </PageDemo>
   );
 }

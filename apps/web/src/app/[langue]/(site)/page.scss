@@ -1,7 +1,251 @@
 @use 'abstracts' as *;
 
-.p-provisoire__titre {
-  margin-bottom: sp(4);
+.p-accueil {
+  // Sur les seuls contenus écrits par la page : hérité, il couperait les codes courts des jeux
+  &__panne,
+  &__grille {
+    overflow-wrap: anywhere;
+  }
 
-  @include display-title(display);
+  &__panne {
+    padding-top: sp(10);
+    color: $color-ink-2;
+    font-weight: $weight-medium;
+  }
+
+  // En mobile, le lien ou le bouton vient sous le contenu ; dès « md », à droite du titre
+  &__grille {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'tete'
+      'contenu'
+      'action';
+    column-gap: sp(6);
+
+    @include mq(md) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'tete action'
+        'contenu contenu';
+    }
+
+    // Un lien à droite du titre à toutes les largeurs : il passe à la ligne, sans couper ses mots
+    &--action-en-tete {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'tete action'
+        'contenu contenu';
+    }
+  }
+
+  &__tete {
+    grid-area: tete;
+    min-width: 0;
+  }
+
+  &__intro {
+    max-width: $intro-max;
+    margin-top: sp(3);
+    color: $color-ink-2;
+  }
+
+  &__contenu {
+    grid-area: contenu;
+    min-width: 0;
+    margin-top: sp(6);
+  }
+
+  &__action {
+    grid-area: action;
+    display: grid;
+    min-width: 0;
+    margin-top: sp(6);
+
+    @include mq(md) {
+      place-self: end end;
+      margin-top: 0;
+    }
+  }
+
+  &__grille--action-en-tete &__action {
+    place-self: end end;
+    margin-top: 0;
+  }
+
+  &__tout {
+    display: inline-flex;
+    justify-self: start;
+    align-items: center;
+    gap: sp(1);
+    min-height: $tap-target;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    letter-spacing: $tracking-button;
+    text-decoration: none;
+    text-transform: uppercase;
+
+    @include type(button);
+  }
+
+  &__grille--action-en-tete &__tout {
+    min-width: min-content;
+    max-width: sp(22);
+    overflow-wrap: normal;
+
+    @include mq(md) {
+      max-width: none;
+    }
+  }
+
+  // L'attribut : sans lui, la remise à zéro des « ul[role='list'] » l'emporterait sur les marges à venir
+  &__cartes[role='list'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: sp(4);
+
+    > li {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    // La carte remplit la hauteur de sa rangée
+    > li > * {
+      flex: 1;
+    }
+  }
+
+  &__cartes--actualites[role='list'] {
+    @include mq(md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: sp(6);
+    }
+
+    @include mq(lg) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  // La rangée va jusqu'aux bords de l'écran. La marge haute et basse laisse la place à l'anneau de focus des cartes,
+  // que le défilement rognerait
+  &__rail {
+    min-width: 0;
+    margin-inline: calc(-1 * #{$gutter-mobile});
+    padding: sp(1) $gutter-mobile;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: $gutter-mobile;
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    @include mq(md) {
+      margin-inline: 0;
+      padding-inline: 0;
+      overflow: visible;
+      scroll-snap-type: none;
+
+      &:focus-visible {
+        outline-offset: 2px;
+      }
+    }
+
+    > [role='list'] > li {
+      scroll-snap-align: start;
+    }
+  }
+
+  &__cartes--tournois[role='list'],
+  &__cartes--communautes[role='list'] {
+    grid-auto-flow: column;
+
+    // La largeur de la liste est celle de ses cartes : la marge de fin de la rangée est ainsi gardée
+    width: max-content;
+
+    @include mq(md) {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: sp(6);
+      width: auto;
+    }
+  }
+
+  &__cartes--tournois[role='list'] {
+    grid-template-columns: none;
+    grid-auto-columns: $rail-card-tournament;
+
+    @include mq(md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include mq(lg) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  &__cartes--communautes[role='list'] {
+    grid-template-columns: none;
+    grid-auto-columns: $rail-card-community;
+
+    @include mq(md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include mq(lg) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: sp(5);
+    }
+  }
+
+  &__chiffres {
+    background-image: $gradient-kpi;
+
+    .l-section-head__kicker {
+      color: $color-on-dark-2;
+    }
+  }
+
+  &__tuiles[role='list'] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: sp(3);
+
+    > li {
+      display: grid;
+      min-width: 0;
+    }
+
+    // Un nombre impair de tuiles : la dernière prend les deux colonnes
+    > li:last-child:nth-child(odd) {
+      grid-column: span 2;
+    }
+
+    // Trois tuiles par ligne, la dernière ligne remplie : à cinq de front, les grands nombres seraient coupés
+    @include mq(lg) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: sp(4);
+
+      > li {
+        flex: 1 1 30%;
+      }
+    }
+
+    @include mq(nav) {
+      flex-wrap: nowrap;
+
+      > li {
+        flex-basis: 0;
+      }
+    }
+  }
+
+  // Deux classes : « l-section » pose aussi ce retrait
+  & &__rejoindre {
+    @include mq(lg) {
+      padding-block: sp(22);
+    }
+  }
 }

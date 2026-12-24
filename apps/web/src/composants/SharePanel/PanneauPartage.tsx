@@ -29,6 +29,7 @@ type Libelles = {
   canaux: string;
   telecharger: string;
   pleinEcran: string;
+  autresOptions: string;
 };
 
 type Proprietes = {
@@ -41,6 +42,8 @@ type Proprietes = {
   telechargements: { png: string; svg: string };
   pleinEcran: string;
   qr: ReactNode;
+  /** « compact » : deux dessins, l’un sous 1280 px, l’autre au-delà */
+  declencheur?: 'bouton' | 'compact';
 };
 
 const sansAbonnement = () => () => {};
@@ -56,6 +59,7 @@ export function PanneauPartage({
   telechargements,
   pleinEcran,
   qr,
+  declencheur = 'bouton',
 }: Proprietes) {
   const [ouvert, setOuvert] = useState(false);
   const [copie, setCopie] = useState(false);
@@ -130,20 +134,46 @@ export function PanneauPartage({
 
   return (
     <>
-      <Button
-        className="c-share-panel__declencheur"
-        variante="secondaire"
-        href={pleinEcran}
-        aria-haspopup={hydrate ? 'dialog' : undefined}
-        onClick={ouvrir}
-        icone={
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6" />
+      {declencheur === 'compact' ? (
+        <a
+          className="c-share-panel__declencheur c-share-panel__declencheur--compact"
+          href={pleinEcran}
+          aria-label={libelles.autresOptions}
+          aria-haspopup={hydrate ? 'dialog' : undefined}
+          onClick={ouvrir}
+        >
+          <span className="c-share-panel__options" aria-hidden="true">
+            ⋯
+          </span>
+          <svg
+            className="c-share-panel__qr-icone"
+            aria-hidden="true"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 20h1" />
           </svg>
-        }
-      >
-        {libelles.bouton}
-      </Button>
+        </a>
+      ) : (
+        <Button
+          className="c-share-panel__declencheur"
+          variante="secondaire"
+          href={pleinEcran}
+          aria-haspopup={hydrate ? 'dialog' : undefined}
+          onClick={ouvrir}
+          icone={
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6" />
+            </svg>
+          }
+        >
+          {libelles.bouton}
+        </Button>
+      )}
       <Dialog ouvert={ouvert} onFermer={fermer} titre={titre} sousTitre={sousTitre} libelleFermer={libelles.fermer}>
         <div className="c-share-panel">
           <div className="c-share-panel__qr">{qr}</div>

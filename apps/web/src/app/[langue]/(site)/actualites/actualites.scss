@@ -1,0 +1,137 @@
+@use 'abstracts' as *;
+
+.p-actualites {
+  overflow-wrap: anywhere;
+
+  &__titre {
+    padding-block: sp(2) sp(4);
+
+    @include display-title(h1);
+  }
+
+  // Aucun rognage sur le bloc lui-même : il effacerait l'anneau de focus ; le média arrondit et rogne le sien
+  &__vedette {
+    display: flex;
+    flex-direction: column;
+    gap: sp(3);
+    padding-bottom: sp(5);
+    border-bottom: 1px solid $color-line;
+    text-decoration: none;
+
+    // Arrondi à partir de md seulement : sous md, il courberait le filet du bas
+    @include mq(md) {
+      border-radius: $radius-card;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      align-items: center;
+      gap: sp(10);
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+  }
+
+  &__vedette-media {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: $radius-card;
+    background: $color-dark;
+
+    .c-photo {
+      height: 100%;
+    }
+  }
+
+  &__vedette-texte {
+    display: flex;
+    flex-direction: column;
+    gap: sp(3);
+    min-width: 0;
+
+    @include mq(md) {
+      gap: sp(4);
+    }
+  }
+
+  &__vedette-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp(1) sp(2);
+    color: $color-ink-3;
+
+    @include type(meta);
+  }
+
+  &__vedette-categorie {
+    padding: sp(1) sp(2);
+    border: 1px solid $color-line;
+    border-radius: $radius-chip;
+    color: $color-ink;
+    font-weight: $weight-medium;
+  }
+
+  &__vedette-titre {
+    @include display-title(titre-vedette);
+  }
+
+  &__vedette-chapo,
+  &__vedette-lire {
+    display: none;
+
+    @include mq(md) {
+      display: block;
+    }
+  }
+
+  &__vedette-chapo {
+    color: $color-ink-2;
+
+    @include type(body);
+  }
+
+  &__vedette-lire {
+    font-weight: $weight-medium;
+  }
+
+  &__barre {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: sp(2);
+
+    @include mq(md) {
+      flex-flow: row wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: sp(2) sp(6);
+      margin-top: sp(10);
+      border-bottom: 1px solid $color-line;
+      padding-bottom: sp(3);
+    }
+  }
+
+  // En mobile, les cartes en ligne portent leur filet : aucun écart entre elles
+  // L'attribut : sans lui, la remise à zéro des « ul[role='list'] » efface la marge du haut
+  &__grille[role='list'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    @include mq(md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: sp(10) sp(6);
+      padding-top: sp(7);
+    }
+
+    @include mq(lg) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .c-empty-state,
+  .c-error-state {
+    margin-block: sp(8);
+  }
+
+  &__pagination {
+    padding-block: sp(10) sp(14);
+  }
+}

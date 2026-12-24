@@ -1,0 +1,60 @@
+import type { ReactNode } from 'react';
+import type { Accueil } from '@/api/contenus';
+import { Photo } from '@/composants/Photo/Photo';
+import { choisir } from '@/i18n/dictionnaire';
+import cartesEn from '@/i18n/dictionnaires/cartes.en';
+import cartesFr from '@/i18n/dictionnaires/cartes.fr';
+import { formaterNombre } from '@/i18n/formats';
+import type { Langue } from '@/i18n/langues';
+import './community-card.scss';
+
+type Proprietes = {
+  communaute: Accueil['communautes'][number];
+  langue: Langue;
+  /** Absent : la carte n'a aucun lien */
+  href?: string;
+};
+
+/** Carte d'une communauté : couverture, sigle, nom, jeu, ville, membres et plateformes. */
+export function CommunityCard({ communaute, langue, href }: Proprietes): ReactNode {
+  const textes = choisir(langue, { fr: cartesFr, en: cartesEn });
+  const { nom, sigle, jeu, ville, membres, plateformes, image } = communaute;
+  const mot = new Intl.PluralRules(langue).select(membres) === 'one' ? textes.membre : textes.membres;
+
+  return (
+    <article className="c-community-card">
+      {/* Le titre vient en premier dans le document ; la feuille de style place le média */}
+      <h3 className="c-community-card__titre">
+        {href ? (
+          <a className="c-community-card__lien" href={href}>
+            {nom}
+          </a>
+        ) : (
+          nom
+        )}
+      </h3>
+      <p className="c-community-card__lieu">{`${jeu} · ${ville}`}</p>
+      <div className="c-community-card__pied">
+        <p className="c-community-card__membres">
+          <b>{formaterNombre(membres, langue)}</b>
+          {` ${mot}`}
+        </p>
+        {plateformes.length > 0 && (
+          <ul className="c-community-card__plateformes" aria-label={textes.plateformes}>
+            {plateformes.map((plateforme) => (
+              <li key={plateforme}>{plateforme}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div className="c-community-card__media">
+        <div className="c-community-card__couverture">
+          {image && <Photo image={image} sizes="(min-width: 1024px) 25vw, (min-width: 768px) 46vw, 260px" />}
+        </div>
+        <span className="c-community-card__sigle" aria-hidden="true">
+          {sigle}
+        </span>
+      </div>
+    </article>
+  );
+}

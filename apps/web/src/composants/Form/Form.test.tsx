@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test } from 'vitest';
 import { Field } from '@/composants/Field/Field';
@@ -25,9 +25,17 @@ const conservables = ['nom', 'message', 'sujet', 'mode', 'accord', 'alertes'];
 type Action = (precedent: EtatFormulaire, donnees: FormData) => Promise<EtatFormulaire>;
 const refus: Action = async (precedent, donnees) => refuser(precedent, erreurs, lireValeurs(donnees, conservables));
 
+// Les réponses des actions lancées, pour que `envoyer` attende la dernière
+const reponses: Promise<EtatFormulaire>[] = [];
+
 function monter(action: Action) {
+  const suivie: Action = (precedent, donnees) => {
+    const reponse = action(precedent, donnees);
+    reponses.push(reponse);
+    return reponse;
+  };
   return render(
-    <Form action={action} textes={textes} succes={<a href="#nouveau">Nouveau message</a>}>
+    <Form action={suivie} textes={textes} succes={<a href="#nouveau">Nouveau message</a>}>
       {({ valeur, erreur }) => (
         <>
           <Field type="texte" nom="nom" libelle="Nom" textes={mentions} valeur={valeur('nom')} erreur={erreur('nom')} />
@@ -72,8 +80,14 @@ function monter(action: Action) {
 }
 
 const champ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
-const envoyer = () => fireEvent.submit(document.querySelector('form') as HTMLFormElement);
-const resume = () => screen.findByRole('group', { name: textes.titreResume });
+const soumettre = () => fireEvent.submit(document.querySelector('form') as HTMLFormElement);
+// `act` ne rend la main qu'une fois l'action terminée et son rendu appliqué, effets compris : aucune échéance à tenir
+const envoyer = () =>
+  act(async () => {
+    soumettre();
+    await reponses.at(-1);
+  });
+const resume = () => screen.getByRole('group', { name: textes.titreResume });
 
 test('au départ, ni résumé ni succès', () => {
   monter(refus);
@@ -86,16 +100,15 @@ test('au départ, ni résumé ni succès', () => {
 
 test('après un refus, le résumé a le focus', async () => {
   monter(refus);
-  envoyer();
+  await envoyer();
 
-  const attendu = await resume();
-  await expect.poll(() => document.activeElement).toBe(attendu);
+  expect(document.activeElement).toBe(resume());
 });
 
 test('chaque ligne du résumé mène à son champ', async () => {
   monter(refus);
-  envoyer();
-  await resume();
+  await envoyer();
+  expect(resume()).toBeDefined();
 
   const liens = screen.getAllByRole('link');
   expect(liens.map((lien) => lien.getAttribute('href'))).toEqual(['#champ-nom', '#champ-mode']);
@@ -114,9 +127,9 @@ test('un refus conserve texte, zone de texte, liste, radio, case cochée et inte
   fireEvent.click(champ('champ-mode-1'));
   fireEvent.click(champ('champ-accord'));
   fireEvent.click(champ('champ-alertes'));
-  envoyer();
-  await resume();
+  await envoyer();
 
+  expect(resume()).toBeDefined();
   expect(champ('champ-nom').value).toBe('Afi');
   expect(champ<HTMLTextAreaElement>('champ-message').value).toBe('Bonjour');
   expect(champ<HTMLSelectElement>('champ-sujet').value).toBe('b');
@@ -128,31 +141,30 @@ test('un refus conserve texte, zone de texte, liste, radio, case cochée et inte
 test('un refus vide le mot de passe', async () => {
   monter(refus);
   fireEvent.change(champ('champ-motDePasse'), { target: { value: 'secret-factice' } });
-  envoyer();
-  await resume();
+  await envoyer();
 
+  expect(resume()).toBeDefined();
   expect(champ('champ-motDePasse').value).toBe('');
 });
 
 test('un second refus reprend le focus', async () => {
   monter(refus);
-  envoyer();
-  const premier = await resume();
-  await expect.poll(() => document.activeElement).toBe(premier);
+  await envoyer();
+  const premier = resume();
+  expect(document.activeElement).toBe(premier);
   champ('champ-nom').focus();
 
-  envoyer();
-  await expect.poll(() => document.activeElement?.className).toBe('c-form__resume');
+  await envoyer();
+  expect(document.activeElement).toBe(resume());
 
   expect(premier.isConnected).toBe(false);
 });
 
 test('un envoi accepté remplace le formulaire par le succès, qui a le focus', async () => {
   monter(async (precedent) => accepter(precedent));
-  envoyer();
-  const succes = await screen.findByRole('group', { name: textes.titreSucces });
+  await envoyer();
 
-  await expect.poll(() => document.activeElement).toBe(succes);
+  expect(document.activeElement).toBe(screen.getByRole('group', { name: textes.titreSucces }));
   expect(document.querySelector('form')).toBeNull();
   expect(screen.getByRole('link', { name: 'Nouveau message' })).toBeDefined();
 });
@@ -163,12 +175,13 @@ test('pendant l’envoi le bouton est occupé', async () => {
   const bouton = screen.getByRole<HTMLButtonElement>('button', { name: textes.envoyer });
   expect(bouton.disabled).toBe(false);
 
-  envoyer();
-  await expect.poll(() => bouton.getAttribute('aria-busy')).toBe('true');
+  // L'action reste en suspens : on soumet sans l'attendre
+  await act(async () => void soumettre());
+  expect(bouton.getAttribute('aria-busy')).toBe('true');
   expect(bouton.disabled).toBe(true);
 
-  repondre({ statut: 'accepte', envoi: 1, erreurs: [], valeurs: {} });
-  await screen.findByRole('group', { name: textes.titreSucces });
+  await act(async () => repondre({ statut: 'accepte', envoi: 1, erreurs: [], valeurs: {} }));
+  expect(screen.getByRole('group', { name: textes.titreSucces })).toBeDefined();
 });
 
 test('le HTML serveur du résumé et du succès porte autofocus, seulement à la demande', () => {

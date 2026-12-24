@@ -7,7 +7,7 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
 | Spec | Périmètre | Fiche du kit | Dépend de | État |
 |---|---|---|---|---|
 | [1. Fondations](2026-12-23-1-fondations.md) | En-tête, pied de page, composants communs, langues, liens courts, QR, partage | L0 | plan 0 | Validée |
-| 2a. Accueil et actualités | Accueil, liste d'actualités, article | L1 | 1 | À écrire |
+| [2a. Accueil et actualités](2026-12-23-2a-accueil-actualites.md) | Accueil, liste d'actualités, article | L1 | 1 | Validée |
 | 2b. Fédération | Présentation, bureau, textes officiels, sélections, partenaires, contact | L4 | 1 | À écrire |
 | 2c. Pages légales et 404 | Quatre documents légaux, page 404 complète | L6 | 1 | À écrire |
 | 3a. Jeux | Liste et page jeu | L3 | 2a | À écrire |
@@ -31,15 +31,21 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
   fixer la limite et le message.
 - Tout champ saisi est borné côté serveur, avant toute expression régulière.
 - Le contenu réel d'un fichier envoyé est vérifié, pas seulement le type annoncé.
-- Fiches introuvables (2a, 3a à 4c) : un `notFound()` levé par une page du site n'est rendu que par le navigateur, donc
-  vide sans JavaScript ; `global-not-found` ne couvre que les adresses sans route. À trancher avant la première fiche.
-- Erreur au rendu serveur, sans JavaScript : réponse 500 à corps vide. À trancher avec les fiches introuvables.
+- Fiches (2a à 4c) : le proxy lit l'état avant le rendu (`apps/web/src/fiches/registre.ts`) ; toute nouvelle fiche y
+  déclare son entrée et fournit sa route `/api/v1/etats/…`. La route d’état d’une liste lit elle aussi la base : sans cela,
+  une base en panne donnerait une page en 200 au lieu du 503. Les pages d'une fiche
+  ne traitent que le contenu présent,
+  hors une exception : la panne survenue après la lecture de l'état, rendue par `c-error-state`, sans indexation.
+- Limite acceptée : une erreur imprévue pendant le rendu serveur (bogue) répond encore 500 à corps vide sans
+  JavaScript. À revoir avec la mise en production (spec 8). Une API qui tombe entre la lecture de l'état et celle de la
+  page n'en fait pas partie : la page traite ce cas avec `c-error-state`, sans lever d'erreur.
 - Adresse inconnue finissant par une extension (`/inconnu.png`, en français et à un seul segment) : 404 sans contenu rendu
-  par le serveur ; avec JavaScript, la 404 anglaise de Next s'affiche, sans habillage.
+  par le serveur ; avec JavaScript, la 404 anglaise de Next s'affiche, sans habillage. Les adresses de fiche ne sont
+  pas concernées.
 - `globalNotFound` est une option expérimentale de Next : à revérifier à chaque montée de version.
 - Toute nouvelle limite d'erreur pose son propre titre de document.
 - 4a : le déclencheur « Partager » est un `c-button` secondaire (bord sombre), la maquette 2a dessine un bord gris.
 - Mise en production (spec 8) : envisager une limite de débit sur `/qr/*.png`, image produite à chaque demande.
 - Poids des pages (5a, et toute page qui appelle l'API depuis le navigateur) : `make poids` échoue dès qu'une ressource
-  d'une page mesurée répond 4xx ou 5xx, un 401 ou 403 attendu compris, et la mesure se fait sans API. À prévoir avant de
-  mesurer une telle page.
+  d'une page mesurée répond 4xx ou 5xx, un 401 ou 403 attendu compris. La mesure lance sa propre API, avec les données de
+  démonstration et sans session ouverte. À prévoir avant de mesurer une telle page.

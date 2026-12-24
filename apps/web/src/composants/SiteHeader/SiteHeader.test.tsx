@@ -16,12 +16,21 @@ const sans = (...cles: ClePage[]) => ({
 });
 const adresses = (html: string) => Array.from(html.matchAll(/href="([^"]+)"/g), (m) => m[1]);
 
-test('registre réel tout indisponible : ni nav, ni recherche, ni compte, seulement le sigle et la langue', () => {
-  const html = renderToStaticMarkup(<SiteHeader langue="fr" />);
+test('registre tout indisponible : ni nav, ni recherche, ni compte, seulement le sigle et la langue', () => {
+  const html = renderToStaticMarkup(<SiteHeader langue="fr" pages={sans(...(Object.keys(toutes) as ClePage[]))} />);
 
   expect(html).not.toContain('<nav');
   expect(new Set(adresses(html))).toEqual(new Set(['/', '/jeux', '/en/jeux']));
   expect(html).toContain('aria-label="Accueil FBSE">FBSE</a>');
+});
+
+test('le registre réel montre Actualités, sans recherche ni compte', () => {
+  const html = renderToStaticMarkup(<SiteHeader langue="fr" />);
+
+  expect(adresses(html)).toContain('/actualites');
+  expect(adresses(html)).not.toContain('/recherche');
+  expect(adresses(html)).not.toContain('/connexion');
+  expect(adresses(html)).not.toContain('/inscription');
 });
 
 test('registre complet : sept liens dans l’ordre, recherche et compte, préfixés /en en anglais', () => {

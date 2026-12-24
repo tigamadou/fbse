@@ -22,12 +22,21 @@ export default async function DemoPartage({ params }: Proprietes) {
   if (!estLangue(langue)) notFound();
   const { titre, cas, inscriptionSansPage, surtitre, nom, nomLong } = textesPartage(langue).demo;
 
-  // Liens fictifs, sans appel à l'API ; « d/otk3 » existe dans les données de démonstration
+  // Liens fictifs, sans appel à l'API ; « d/otk3 » et « a/sel-tk » existent dans les données de démonstration
   const exemples = [
     { repere: 'defaut', titre: cas.defaut, prefixe: 'd', code: 'otk3', nom, surtitre },
     { repere: 'inscription', titre: cas.inscription, prefixe: 'i', code: 'otk3', nom, surtitre },
     { repere: 'long', titre: cas.long, prefixe: 'd', code: 'abcdefghij-12345', nom: nomLong, surtitre },
     { repere: 'sans-surtitre', titre: cas.sansSurtitre, prefixe: 'd', code: 'otk3', nom, surtitre: '' },
+    {
+      repere: 'compact',
+      titre: cas.compact,
+      prefixe: 'a',
+      code: 'sel-tk',
+      nom,
+      surtitre,
+      declencheur: 'compact' as const,
+    },
   ];
 
   return (
@@ -38,6 +47,7 @@ export default async function DemoPartage({ params }: Proprietes) {
             {exemple.repere === 'inscription' && <p>{inscriptionSansPage}</p>}
             <SharePanel
               langue={langue}
+              declencheur={exemple.declencheur}
               lien={{
                 prefixe: exemple.prefixe,
                 code: exemple.code,

@@ -1,36 +1,476 @@
-import { expect, test } from '@playwright/test';
+// Accueil, avec les données de « make e2e-fixtures ». Aucun titre d'article n'est figé : ils sont lus par l'API.
+import { type APIRequestContext, expect, type Locator, type Page, test } from '@playwright/test';
 import { verifierAccessibilite } from '../outils/accessibilite';
+import { attendreHydratation } from '../outils/hydratation';
 
-// La page provisoire reste en français sous /en : seuls son adresse et l'attribut « lang » changent
-for (const { adresse, capture } of [
-  { adresse: '/', capture: 'accueil' },
-  { adresse: '/en', capture: 'accueil-en' },
-]) {
+type Image = { adresse: string; declinaisons: { adresse: string }[] } | null;
+type Donnees = {
+  carrousel: { titre: string }[];
+  actualites: { titre: string; image: Image }[];
+  tournois: { image: Image }[];
+};
+
+const PAGES = [
+  {
+    adresse: '/',
+    langue: 'fr',
+    nom: 'Fédération Béninoise des Sports Électroniques',
+    capture: 'accueil',
+    tout: 'Toutes les actualités',
+    sections: [
+      'Actualités',
+      'Les chiffres clés',
+      'Compétitions à venir',
+      'Les jeux officiels',
+      'Pourquoi nous rejoindre',
+      'Trouver une communauté',
+      'Associations affiliées',
+      'Nos partenaires',
+    ],
+  },
+  {
+    adresse: '/en',
+    langue: 'en',
+    nom: 'Benin Esports Federation',
+    capture: 'accueil-en',
+    tout: 'All news',
+    sections: [
+      'News',
+      'Key figures',
+      'Upcoming competitions',
+      'The official games',
+      'Why join us',
+      'Find a community',
+      'Affiliated associations',
+      'Our partners',
+    ],
+  },
+];
+
+const actualites = (page: Page) => page.locator('.p-accueil__actualites');
+const titresDesSections = (page: Page) => page.locator('main h2:not(.c-hero-carousel h2)');
+const textes = async (cibles: Locator) => (await cibles.allTextContents()).map((texte) => texte.trim());
+const debordement = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+const boite = async (cible: Locator) => (await cible.boundingBox())!;
+
+/** Fait passer toute la page à l'écran : images différées chargées et chiffres arrivés à leur valeur. */
+async function parcourir(page: Page): Promise<void> {
+  const { height } = page.viewportSize()!;
+  const total = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < total; y += height / 2) {
+    // Deux images de rendu : les observateurs d'entrée dans l'écran sont passés avant le saut suivant
+    await page.evaluate(async (position) => {
+      window.scrollTo(0, position);
+      await new Promise((fin) => requestAnimationFrame(() => requestAnimationFrame(fin)));
+    }, y);
+  }
+  // Les rangées à faire défiler en mobile : leurs cartes hors de l'écran n'y entrent que de côté
+  for (const rangee of await page.locator('.p-accueil__rail').all()) {
+    await rangee.scrollIntoViewIfNeeded();
+    await rangee.evaluate(async (element) => {
+      for (let x = 0; x < element.scrollWidth; x += element.clientWidth / 2) {
+        element.scrollLeft = x;
+        await new Promise((fin) => requestAnimationFrame(() => requestAnimationFrame(fin)));
+      }
+      element.scrollLeft = 0;
+    });
+  }
+  await expect(page.locator('.c-photo__attente')).toHaveCount(0);
+  await page.waitForFunction(() =>
+    Array.from(document.images).every((image) => image.loading !== 'lazy' || image.complete),
+  );
+  for (const tuile of await page.locator('.c-stat-tile').all()) {
+    await tuile.scrollIntoViewIfNeeded();
+    const finale = (await tuile.locator('.u-sr-only').textContent())!;
+    await expect(tuile.locator('[aria-hidden="true"]')).toHaveText(finale);
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
+
+for (const { adresse, langue, nom, capture, tout, sections } of PAGES) {
   test.describe(adresse, () => {
-    test("affiche l'état de l'API", async ({ page }, info) => {
-      await page.goto(adresse);
+    test('les sections s’affichent dans l’ordre', async ({ page }) => {
+      const reponse = await page.goto(adresse);
 
-      await expect(page.getByRole('heading', { level: 1, name: 'FBSE' })).toBeVisible();
-      await expect(page.getByText('API disponible')).toBeVisible();
+      expect(reponse?.status()).toBe(200);
+      await expect(page.locator('html')).toHaveAttribute('lang', langue);
+      await expect(page.locator('h1')).toHaveCount(1);
+      await expect(page.locator('h1')).toHaveText(nom);
+      expect(await textes(titresDesSections(page))).toEqual(sections);
+      const hauts = await titresDesSections(page).evaluateAll((titres) =>
+        titres.map((titre) => titre.getBoundingClientRect().top),
+      );
+      expect(hauts).toEqual([...hauts].sort((a, b) => a - b));
+    });
+
+    test('ni débordement ni contenu au-delà de 1440 px', async ({ page }, info) => {
+      await page.goto(adresse);
+      await parcourir(page);
+
+      expect(await debordement(page)).toBe(0);
+      const largeurs = await page
+        .locator('main .l-container')
+        .evaluateAll((blocs) => blocs.map((bloc) => bloc.getBoundingClientRect().width));
+      expect(largeurs.length).toBeGreaterThan(7);
+      expect(Math.max(...largeurs)).toBeLessThanOrEqual(1440);
       await page.screenshot({ path: `resultats/captures/${capture}-${info.project.name}.png`, fullPage: true });
     });
 
-    test('ne défile pas horizontalement', async ({ page }) => {
+    test('WCAG 2.1 AA, en mouvement réduit', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(adresse);
 
-      const debordement = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(debordement).toBe(0);
+      await verifierAccessibilite(page);
+    });
+
+    test('WCAG 2.1 AA, défilements en pause', async ({ page }) => {
+      await page.goto(adresse);
+      for (const zone of ['.c-hero-carousel', '.c-games-coverflow']) {
+        const pause = page.locator(`${zone} .c-bouton-pause`);
+        await attendreHydratation(pause);
+        await pause.click();
+      }
+
+      await verifierAccessibilite(page);
+    });
+
+    test('les articles en vedette sont dans le carrousel, pas dans les actualités', async ({ page, request }) => {
+      const donnees: Donnees = await (await request.get(`/api/v1/accueil?langue=${langue}`)).json();
+      expect(donnees.carrousel).toHaveLength(5);
+      expect(donnees.actualites).toHaveLength(6);
+
+      await page.goto(adresse);
+
+      const vedettes = donnees.carrousel.map((article) => article.titre);
+      expect(await textes(page.locator('.c-hero-carousel h2'))).toEqual(vedettes);
+      const cartes = await textes(actualites(page).locator('h3'));
+      expect(cartes).toEqual(donnees.actualites.map((article) => article.titre));
+      expect(cartes.filter((titre) => vedettes.includes(titre))).toEqual([]);
+    });
+
+    test('les articles mènent à leur fiche', async ({ page, request }) => {
+      await page.goto(adresse);
+
+      const liste = `${adresse === '/' ? '' : adresse}/actualites`;
+      await expect(actualites(page).getByRole('link', { name: tout })).toHaveAttribute('href', liste);
+      await expect(actualites(page).locator(`h3 a[href^="${liste}/"]`)).toHaveCount(6);
+      const liens = await page
+        .locator(`main a[href^="${liste}"]`)
+        .evaluateAll((ancres) => ancres.map((ancre) => ancre.getAttribute('href')!));
+      for (const lien of new Set(liens)) {
+        expect((await request.get(lien, { maxRedirects: 0 })).status(), lien).toBe(200);
+      }
     });
   });
 }
 
-test('respecte les règles WCAG 2.1 AA', async ({ page }) => {
+test('mise en page : colonnes, lien de section et chiffres entiers', async ({ page }) => {
+  await page.goto('/');
+  const largeur = page.viewportSize()!.width;
+  const cartes = actualites(page).locator('.c-news-card');
+
+  const colonnes = await cartes.evaluateAll((toutes) => toutes.map((carte) => carte.getBoundingClientRect().x));
+  expect(new Set(colonnes.map(Math.round)).size).toBe(largeur < 768 ? 1 : largeur < 1024 ? 2 : 3);
+
+  const lien = await boite(actualites(page).locator('.p-accueil__tout'));
+  const titre = await boite(actualites(page).locator('h2'));
+  const premiere = await boite(cartes.first());
+  const derniere = await boite(cartes.last());
+  expect(lien.height).toBeGreaterThanOrEqual(44);
+  if (largeur < 768) {
+    expect(lien.y).toBeGreaterThanOrEqual(derniere.y + derniere.height);
+  } else {
+    expect(lien.x).toBeGreaterThan(titre.x + titre.width);
+    expect(lien.y + lien.height).toBeLessThanOrEqual(premiere.y);
+  }
+
+  const lignes = await page
+    .locator('.c-stat-tile__valeur [aria-hidden="true"]')
+    .evaluateAll((valeurs) => valeurs.map((valeur) => valeur.getClientRects().length));
+  expect(lignes).toEqual([1, 1, 1, 1, 1]);
+});
+
+// Cinq tuiles de front à partir de 1280 px : c'est là, et juste avant, que les grands nombres sont le plus à l'étroit
+for (const { largeur, rangees } of [
+  { largeur: 1279, rangees: [3, 2] },
+  { largeur: 1280, rangees: [5] },
+]) {
+  for (const { adresse } of PAGES) {
+    test(`${adresse} à ${largeur} px, chaque chiffre clé tient sur une ligne`, async ({ page }, info) => {
+      test.skip(info.project.name !== '1440', 'Le test fixe lui-même sa largeur : une seule exécution');
+      await page.setViewportSize({ width: largeur, height: 800 });
+      // En mouvement réduit, la valeur finale est affichée d'emblée
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(adresse);
+      await page.evaluate(() => document.fonts.ready);
+      const tuiles = page.locator('.c-stat-tile');
+      await expect(tuiles).toHaveCount(5);
+
+      const mesures = await tuiles.evaluateAll((toutes) =>
+        toutes.map((tuile) => {
+          const valeur = tuile.querySelector('[aria-hidden="true"]')!;
+          return {
+            haut: Math.round(tuile.getBoundingClientRect().top),
+            texte: valeur.textContent,
+            finale: tuile.querySelector('.u-sr-only')!.textContent,
+            lignes: valeur.getClientRects().length,
+          };
+        }),
+      );
+
+      expect(mesures.map(({ texte }) => texte)).toEqual(mesures.map(({ finale }) => finale));
+      expect(mesures.filter(({ lignes }) => lignes !== 1)).toEqual([]);
+      const hauts = mesures.map(({ haut }) => haut);
+      expect([...new Set(hauts)].map((haut) => hauts.filter((autre) => autre === haut).length)).toEqual(rangees);
+    });
+  }
+}
+
+test('les rangées défilent en mobile, au clavier', async ({ page }, info) => {
+  test.skip(info.project.name !== '375', 'Les cartes passent en grille dès 768 px');
   await page.goto('/');
 
-  await verifierAccessibilite(page);
+  for (const nom of ['Compétitions à venir', 'Trouver une communauté']) {
+    const rangee = page.getByRole('region', { name: nom });
+    expect(await rangee.evaluate((e) => e.scrollWidth - e.clientWidth), nom).toBeGreaterThan(0);
+    await rangee.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => rangee.evaluate((e) => e.scrollLeft), { message: nom }).toBeGreaterThan(0);
+  }
 });
+
+/** Ancêtres, hors « body », qui rogneraient un anneau posé à 4 px autour de l'élément. */
+const rognures = (cible: Locator) =>
+  cible.evaluate((element) => {
+    const { left, top, right, bottom } = element.getBoundingClientRect();
+    const fautifs: string[] = [];
+    for (let parent = element.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
+      if (getComputedStyle(parent).overflow === 'visible') continue;
+      const p = parent.getBoundingClientRect();
+      if (left - 4 < p.left || top - 4 < p.top || right + 4 > p.right || bottom + 4 > p.bottom) {
+        fautifs.push(parent.className);
+      }
+    }
+    return fautifs;
+  });
+
+test('l’anneau de focus des cartes d’actualité est entier', async ({ page }) => {
+  await page.goto('/');
+  const cartes = actualites(page).locator('.c-news-card');
+  await expect(cartes).toHaveCount(6);
+
+  for (const carte of await cartes.all()) {
+    expect(await rognures(carte)).toEqual([]);
+  }
+});
+
+test('le code de chaque jeu de côté tient sur une ligne, dans son panneau', async ({ page }) => {
+  await page.goto('/');
+  const codes = page.locator('.c-games-coverflow__panneau:not(.is-actif) .c-games-coverflow__code');
+  await expect(page.locator('.c-games-coverflow.is-perspective')).toBeVisible();
+  await expect(codes).toHaveCount(5);
+  // Sans code long parmi eux, les mesures qui suivent ne verraient pas un code coupé
+  const longs = (await codes.allTextContents()).filter((code) => code.replace(/\P{L}/gu, '').length >= 4);
+  expect(longs, 'aucun panneau latéral n’a un code d’au moins quatre lettres').not.toEqual([]);
+  // En passant en perspective, les panneaux rétrécissent peu à peu : on mesure à leur largeur finale
+  await expect
+    .poll(() =>
+      codes.evaluateAll((tous) =>
+        tous.every((code) => {
+          const panneau = code.parentElement!;
+          return panneau.offsetWidth === parseFloat(getComputedStyle(panneau).getPropertyValue('--cote'));
+        }),
+      ),
+    )
+    .toBe(true);
+
+  const coupes = await codes.evaluateAll((tous) =>
+    tous.flatMap((code) => {
+      const texte = document.createRange();
+      texte.selectNodeContents(code);
+      // Mesures de mise en page, que la perspective ne déforme pas
+      const deborde = (code as HTMLElement).offsetLeft + code.scrollWidth > code.parentElement!.clientWidth;
+      return texte.getClientRects().length > 1 || deborde ? [code.textContent] : [];
+    }),
+  );
+  expect(coupes).toEqual([]);
+});
+
+/** Rangs des cartes d'une section qui ont une photo, d'après l'API : un article de démonstration n'en a pas. */
+async function cartesAvecPhoto(
+  request: APIRequestContext,
+  langue: string,
+  section: 'actualites' | 'tournois',
+): Promise<number[]> {
+  const donnees: Donnees = await (await request.get(`/api/v1/accueil?langue=${langue}`)).json();
+  const rangs = donnees[section].flatMap(({ image }, rang) => (image ? [rang] : []));
+  expect(rangs.length, section).toBeGreaterThan(1);
+  return rangs;
+}
+
+const langueDe = (adresse: string) => PAGES.find((page) => page.adresse === adresse)!.langue;
+
+// Plus grande avance que Chromium prenne pour une image « loading="lazy" », en réseau lent
+const AVANCE_MAXIMALE = 2500;
+
+for (const densite of [1, 2, 3]) {
+  test.describe(`densité ${densite}`, () => {
+    test.use({ deviceScaleFactor: densite });
+
+    for (const { adresse: ouverte } of PAGES) {
+      test(`${ouverte} : à l’ouverture en 375 px, seule la première photo du carrousel, en 120 Ko`, async ({
+        page,
+        request,
+      }, info) => {
+        test.skip(info.project.name !== '375', 'Budget fixé à 375 px');
+        const images: Promise<{ adresse: string; statut: number; poids: number }>[] = [];
+        const sansReponse: string[] = [];
+        const erreurs: string[] = [];
+        // Un écart d'hydratation s'écrit en erreur de console
+        page.on('console', (message) => message.type() === 'error' && erreurs.push(message.text()));
+        page.on('pageerror', (erreur) => erreurs.push(erreur.message));
+        page.on('requestfinished', (requete) => {
+          if (requete.resourceType() !== 'image') return;
+          images.push(
+            Promise.all([requete.response(), requete.sizes()]).then(([reponse, tailles]) => ({
+              adresse: requete.url(),
+              statut: reponse!.status(),
+              poids: tailles.responseBodySize,
+            })),
+          );
+        });
+        page.on('requestfailed', (requete) => {
+          if (requete.resourceType() === 'image') sansReponse.push(`${requete.url()} ${requete.failure()?.errorText}`);
+        });
+
+        await page.goto(ouverte, { waitUntil: 'networkidle' });
+        await attendreHydratation(actualites(page).locator('.c-news-card').last());
+
+        const demandees = await Promise.all(images);
+        // Une image absente ou refusée pèse moins que la vraie : sans ceci, le budget resterait tenu sur une page cassée
+        expect(sansReponse).toEqual([]);
+        expect(demandees.filter(({ statut }) => statut >= 400)).toEqual([]);
+        // Le budget ne compte pas les SVG
+        const recues = demandees.filter(({ adresse }) => !new URL(adresse).pathname.endsWith('.svg'));
+        const total = recues.reduce((somme, { poids }) => somme + poids, 0);
+        info.annotations.push({ type: 'images', description: JSON.stringify(recues) });
+        console.log(`images à l'ouverture, ${ouverte}, densité ${densite} : ${total} octets ${JSON.stringify(recues)}`);
+        expect(total).toBeLessThanOrEqual(120_000);
+        const premiere = page.locator('.c-hero-carousel img:not([loading="lazy"])');
+        const adressePremiere = await premiere.evaluate((image: HTMLImageElement) => image.currentSrc);
+        expect(recues.map(({ adresse }) => adresse)).toEqual([adressePremiere]);
+        // Les fichiers de démonstration servent à plusieurs sections : une adresse déjà reçue ne prouve pas qu'une autre
+        // ne l'a pas demandée. Les cartes à photo ne doivent donc avoir aucune balise « img »
+        for (const section of ['actualites', 'tournois'] as const) {
+          await cartesAvecPhoto(request, langueDe(ouverte), section);
+          await expect(page.locator(`.p-accueil__${section} img`), section).toHaveCount(0);
+        }
+        // Et toute autre image, comme les communautés, est hors de portée de l'avance du navigateur
+        const proches = await page.evaluate((avance) => {
+          const horsCarrousel = Array.from(document.images).filter((image) => !image.closest('.c-hero-carousel'));
+          return [...horsCarrousel, document.querySelector('.p-accueil__communautes')!]
+            .map((element) => ({ element: element.outerHTML.slice(0, 80), haut: element.getBoundingClientRect().top }))
+            .filter(({ haut }) => haut <= innerHeight + avance);
+        }, AVANCE_MAXIMALE);
+        expect(proches).toEqual([]);
+        const prioritaires = page.locator('img:not([loading="lazy"])');
+        await expect(prioritaires).toHaveCount(1);
+        const photo = page.locator('.c-hero-carousel img:not([loading="lazy"])');
+        await expect(photo).toHaveCount(1);
+        // Reçue ne suffit pas : la photo doit se décoder
+        await expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+        expect(erreurs).toEqual([]);
+      });
+    }
+  });
+}
+
+const decodee = (photo: Locator) =>
+  expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+
+for (const mouvement of ['no-preference', 'reduce'] as const) {
+  test(`la photo d’un tournoi arrive avec sa carte, de côté aussi (${mouvement})`, async ({ page, request }, info) => {
+    test.skip(info.project.name !== '375', 'La rangée des tournois ne défile qu’en mobile');
+    await page.emulateMedia({ reducedMotion: mouvement });
+    const demandees: string[] = [];
+    const erreurs: string[] = [];
+    page.on('console', (message) => message.type() === 'error' && erreurs.push(message.text()));
+    page.on('pageerror', (erreur) => erreurs.push(erreur.message));
+    page.on('request', (requete) => {
+      if (requete.resourceType() === 'image') demandees.push(requete.url());
+    });
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const rangee = page.getByRole('region', { name: 'Compétitions à venir' });
+    const medias = rangee.locator('.c-card__media');
+    await attendreHydratation(medias.last());
+    await expect(medias.locator('img')).toHaveCount(0);
+    const rangs = await cartesAvecPhoto(request, 'fr', 'tournois');
+    const premier = medias.nth(rangs[0]!);
+    const dernier = medias.nth(rangs.at(-1)!);
+    const avant = await boite(premier);
+    await expect(premier.locator('.c-card__statut-photo')).toBeVisible();
+
+    await premier.scrollIntoViewIfNeeded();
+
+    const photo = premier.locator('img');
+    await decodee(photo);
+    expect(demandees).toContain(await photo.evaluate((image: HTMLImageElement) => image.currentSrc));
+    const apres = await boite(premier);
+    expect([apres.width, apres.height]).toEqual([avant.width, avant.height]);
+    await expect(premier.locator('.c-card__statut-photo')).toBeVisible();
+    expect(await photo.evaluate((image) => image.getAnimations().length)).toBe(0);
+    await expect(dernier).not.toBeInViewport();
+    await expect(dernier.locator('img')).toHaveCount(0);
+
+    await rangee.focus();
+    // Un appui par carte, l'aimantation faisant le pas : on appuie jusqu'à l'arrivée de la dernière photo
+    await expect(async () => {
+      await page.keyboard.press('ArrowRight');
+      // Lecture sans attente : sinon le premier essai ne rendrait jamais la main à l'appui suivant
+      expect(await dernier.locator('img').count()).toBe(1);
+    }).toPass();
+
+    await decodee(dernier.locator('img'));
+    expect(erreurs).toEqual([]);
+  });
+}
+
+for (const mouvement of ['no-preference', 'reduce'] as const) {
+  test(`la photo d’une carte arrive avec elle à l’écran, sans décalage (${mouvement})`, async ({
+    page,
+    request,
+  }, info) => {
+    test.skip(info.project.name !== '375', 'Une carte par écran à 375 px : la dernière reste loin');
+    await page.emulateMedia({ reducedMotion: mouvement });
+    const demandees: string[] = [];
+    page.on('request', (requete) => {
+      if (requete.resourceType() === 'image') demandees.push(new URL(requete.url()).pathname);
+    });
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const medias = actualites(page).locator('.c-news-card__media');
+    await expect(medias).toHaveCount(6);
+    await attendreHydratation(medias.last());
+    await expect(medias.locator('img')).toHaveCount(0);
+    const rangs = await cartesAvecPhoto(request, 'fr', 'actualites');
+    const haute = medias.nth(rangs[0]!);
+    const basse = medias.nth(rangs.at(-1)!);
+    const avant = await boite(haute);
+
+    await haute.scrollIntoViewIfNeeded();
+
+    const photo = haute.locator('img');
+    await decodee(photo);
+    expect(demandees).toContain(await photo.evaluate((image: HTMLImageElement) => new URL(image.currentSrc).pathname));
+    const apres = await boite(haute);
+    expect([apres.width, apres.height]).toEqual([avant.width, avant.height]);
+    await expect(basse).not.toBeInViewport();
+    await expect(basse.locator('img')).toHaveCount(0);
+    expect(await photo.evaluate((image) => image.getAnimations().length)).toBe(0);
+    // La règle générale de mouvement réduit ramène toute durée à 0,01 ms
+    if (mouvement === 'reduce') await expect(photo).toHaveCSS('transition-duration', /^(0s|1e-05s)$/);
+  });
+}
 
 test('charge la police Geist depuis le site', async ({ page }) => {
   const polices: string[] = [];
@@ -47,9 +487,39 @@ test('charge la police Geist depuis le site', async ({ page }) => {
 test.describe('sans JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test("affiche l'état de l'API", async ({ page }) => {
+  test('tout le contenu est lisible', async ({ page }) => {
     await page.goto('/');
 
-    await expect(page.getByText('API disponible')).toBeVisible();
+    await expect(page.locator('h1')).toHaveText('Fédération Béninoise des Sports Électroniques');
+    await expect(page.locator('.c-hero-carousel h2').first()).toBeVisible();
+    const cartes = actualites(page).locator('h3');
+    await expect(cartes).toHaveCount(6);
+    for (const carte of await cartes.all()) await expect(carte).toBeVisible();
+    const tuiles = page.locator('.c-stat-tile');
+    await expect(tuiles).toHaveCount(5);
+    for (const tuile of await tuiles.all()) {
+      const valeur = tuile.locator('.c-stat-tile__valeur [aria-hidden="true"]');
+      await expect(valeur).toBeVisible();
+      await expect(valeur).toHaveText((await tuile.locator('.u-sr-only').textContent())!);
+      await expect(valeur).not.toHaveText('0');
+    }
+    await expect(page.getByRole('heading', { level: 2, name: 'Pourquoi nous rejoindre' })).toBeVisible();
   });
+
+  for (const { adresse } of PAGES) {
+    test(`${adresse} : les photos des cartes d’actualité et de tournoi sont là`, async ({ page, request }) => {
+      await page.goto(adresse);
+
+      for (const section of ['actualites', 'tournois'] as const) {
+        const rangs = await cartesAvecPhoto(request, langueDe(adresse), section);
+        const photos = page.locator(`.p-accueil__${section} article img`);
+        await expect(photos, section).toHaveCount(rangs.length);
+        for (const photo of await photos.all()) {
+          await photo.scrollIntoViewIfNeeded();
+          await expect(photo).toBeVisible();
+          await decodee(photo);
+        }
+      }
+    });
+  }
 });

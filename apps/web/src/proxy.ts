@@ -1,12 +1,25 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { estProduction } from '@/config/site';
+import { lireEtat } from '@/fiches/etat';
+import { type Etat, cibleFiche } from '@/fiches/registre';
 import { LANGUE_DEFAUT, decomposer } from '@/i18n/langues';
 
 /** Langue de l'adresse, pour la page 404 globale, qui n'a pas de paramètre de route. */
 export const ENTETE_LANGUE = 'x-fbse-langue';
 
+/** Adresse demandée, sans préfixe de langue, pour le « Réessayer » de la page indisponible. */
+export const ENTETE_CHEMIN = 'x-fbse-chemin';
+
+// Une fiche absente est réécrite avec son statut : le serveur rend la page, le navigateur garde l'adresse demandée.
+// « _fiche-introuvable » n'a pas de route (un dossier « _x » n'est jamais routé) : la 404 globale rend le document.
+const ABSENTES: Record<Exclude<Etat, 'present'>, { page: string; status: number }> = {
+  introuvable: { page: '_fiche-introuvable', status: 404 },
+  supprime: { page: 'lien-supprime', status: 410 },
+  indisponible: { page: 'indisponible', status: 503 },
+};
+
 /** Le français n'a pas de préfixe : « /x » est servi par la route « /fr/x », et « /fr/x » redirige vers « /x ». */
-export function proxy(request: NextRequest): NextResponse {
+export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
   const enFrancaisPrefixe = /^\/fr(\/|$)/.test(pathname);
   // Un fichier (/qr/t/otk3.svg, /fonts/…) et l'anglais ont déjà leur route
@@ -23,9 +36,21 @@ export function proxy(request: NextRequest): NextResponse {
     url.pathname = decomposer(pathname).chemin.replace(/^\/+/, '/');
     return NextResponse.redirect(url, 308);
   }
-  // Toute valeur envoyée par le client est écrasée
+  // Toute valeur envoyée par le client est écrasée ou effacée
   const headers = new Headers(request.headers);
-  headers.set(ENTETE_LANGUE, decomposer(pathname).langue);
+  const { langue, chemin } = decomposer(pathname);
+  headers.set(ENTETE_LANGUE, langue);
+  headers.delete(ENTETE_CHEMIN);
+
+  // Avant la règle des extensions : « /actualites/inconnu.png » est aussi une fiche
+  const cible = cibleFiche(chemin);
+  const etat = cible === null ? 'present' : 'api' in cible ? await lireEtat(cible.api) : cible.etat;
+  if (etat !== 'present') {
+    const { page, status } = ABSENTES[etat];
+    if (etat === 'indisponible') headers.set(ENTETE_CHEMIN, chemin + url.search);
+    url.pathname = `/${langue}/${page}`;
+    return NextResponse.rewrite(url, { status, request: { headers } });
+  }
   if (telQuel) return NextResponse.next({ request: { headers } });
 
   url.pathname = `/${LANGUE_DEFAUT}${pathname === '/' ? '' : pathname}`;

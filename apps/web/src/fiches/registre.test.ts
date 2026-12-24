@@ -1,0 +1,40 @@
+import { expect, test } from 'vitest';
+import { cibleFiche } from './registre';
+
+const INTROUVABLE = { etat: 'introuvable' };
+
+test.each([
+  ['/actualites', { api: '/api/v1/etats/actualites' }],
+  ['/actualites/finale-2026', { api: '/api/v1/etats/actualites/finale-2026' }],
+  ['/actualites/A_b-9', { api: '/api/v1/etats/actualites/A_b-9' }],
+  [`/actualites/${'a'.repeat(200)}`, { api: `/api/v1/etats/actualites/${'a'.repeat(200)}` }],
+  [`/actualites/${'a'.repeat(201)}`, INTROUVABLE],
+  ['/actualites/é', INTROUVABLE],
+  ['/actualites/%2E%2E', INTROUVABLE],
+  ['/actualites/..', INTROUVABLE],
+  ['/actualites/x.png', INTROUVABLE],
+  ['/demo/fiche/panne', { etat: 'indisponible' }],
+  ['/demo/fiche/otk3', { api: '/api/v1/liens/d/otk3' }],
+  ['/demo/fiche/ab', { api: '/api/v1/liens/d/ab' }],
+  [`/demo/fiche/${'a'.repeat(16)}`, { api: `/api/v1/liens/d/${'a'.repeat(16)}` }],
+  [`/demo/fiche/${'a'.repeat(17)}`, INTROUVABLE],
+  ['/demo/fiche/a', INTROUVABLE],
+  ['/demo/fiche/a_b', INTROUVABLE],
+  ['/demo/fiche/..', INTROUVABLE],
+])('%s est une fiche', (chemin, cible) => {
+  expect(cibleFiche(chemin)).toEqual(cible);
+});
+
+test.each([
+  '/',
+  '/contact',
+  '/actualites/',
+  '/actualites/a/b',
+  '/actualites-x',
+  '/x/actualites',
+  '/demo/fiche',
+  '/demo/fiche/otk3/x',
+  '/demo/composants',
+])('%s n’est pas une fiche', (chemin) => {
+  expect(cibleFiche(chemin)).toBeNull();
+});

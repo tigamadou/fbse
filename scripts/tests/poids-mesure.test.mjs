@@ -12,6 +12,9 @@ const SCRIPT = 'application/javascript';
 
 const html = (corps = '') => [200, 'text/html', `<!DOCTYPE html><link rel="icon" href="data:,">${corps}`];
 
+// Assez gros pour distinguer son contenu des seuls en-têtes
+const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><!--${'x'.repeat(2000)}--></svg>`;
+
 /** Réponses du faux site : [statut, type, corps, en-têtes]. Sans entrée, la requête reste sans réponse. */
 const SITE = {
   '/juste': html('<script src="/a.js"></script>'),
@@ -26,6 +29,11 @@ const SITE = {
   '/ancien.js': [301, 'text/plain', '', { location: '/a.js' }],
   '/sans-reponse': html('<script src="/muet.js" async></script>'),
   '/coupee': html('<script src="/coupe.js"></script>'),
+  '/illustree': html(
+    '<img src="/image.svg"><div style="height:20000px"></div><img src="/loin.svg" loading="lazy" width="10" height="10">',
+  ),
+  '/image.svg': [200, 'image/svg+xml', SVG],
+  '/loin.svg': [200, 'image/svg+xml', SVG],
 };
 
 const serveur = createServer((requete, reponse) => {
@@ -51,10 +59,12 @@ after(async () => {
 });
 
 /** Mesure les pages données et rend le code de sortie, les erreurs et les pages lues. */
-async function mesurer(...chemins) {
+async function mesurer(...descriptions) {
   const dossier = await mkdtemp(path.join(racine, 'pages-'));
-  for (const [rang, chemin] of chemins.entries()) {
-    await writeFile(path.join(dossier, `${rang}.json`), JSON.stringify({ chemin, type: 'standard' }));
+  for (const [rang, description] of descriptions.entries()) {
+    const page = typeof description === 'string' ? { chemin: description, type: 'standard' } : description;
+    // « brut » : contenu écrit tel quel, pour les fichiers mal formés
+    await writeFile(path.join(dossier, `${rang}.json`), page.brut ?? JSON.stringify(page));
   }
   return new Promise((resoudre) => {
     const environnement = { ...process.env, POIDS_MESURE_DELAI: '3000' };
@@ -126,4 +136,44 @@ describe('poids-mesure.mjs', { concurrency: true }, () => {
       assert.deepEqual(pages, []);
     });
   }
+
+  test('le budget d’images de la page est transmis au verdict', async () => {
+    const { code, erreurs, pages } = await mesurer({ chemin: '/juste', type: 'standard', images: 120 });
+
+    assert.equal(code, 0, erreurs);
+    assert.equal(pages[0].images, 120);
+  });
+
+  test('une page sans budget n’en porte pas', async () => {
+    const { pages } = await mesurer('/juste');
+
+    assert.equal('images' in pages[0], false);
+  });
+
+  test('une clé inconnue est refusée', async () => {
+    const { code, erreurs, pages } = await mesurer({ chemin: '/juste', type: 'standard', image: 120 });
+
+    assert.equal(code, 2);
+    assert.match(erreurs, /0\.json : clé inconnue : image/);
+    assert.deepEqual(pages, []);
+  });
+
+  for (const contenu of ['{ "chemin": "/juste",', 'null', '[]', '"/juste"']) {
+    test(`un fichier de page ${contenu} : sortie 2, sans pile d’appels`, async () => {
+      const { code, erreurs, pages } = await mesurer({ brut: contenu });
+
+      assert.equal(code, 2);
+      assert.equal(erreurs, 'poids : 0.json : JSON invalide\n');
+      assert.deepEqual(pages, []);
+    });
+  }
+
+  test('seules les images chargées à l’ouverture sont pesées, sans défilement', async () => {
+    const { code, erreurs, pages } = await mesurer('/illustree');
+
+    assert.equal(code, 0, erreurs);
+    assert.ok(ressource(pages[0], '/image.svg').octets > 2000);
+    assert.equal(ressource(pages[0], '/image.svg').mime, 'image/svg+xml');
+    assert.equal(ressource(pages[0], '/loin.svg'), undefined);
+  });
 });

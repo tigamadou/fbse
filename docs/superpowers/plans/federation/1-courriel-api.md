@@ -32,14 +32,14 @@ fait autorité). Plan de la mission `federation`, lot 1 sur 15.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 3
+Statut : 🟡 en cours · Prochaine tâche : 4
 
 - [x] **Tâche 1** Adresse du visiteur · `feature/federation-1-courriel-api`
   - [x] Tests, `apps/noyau/visiteur.py`
 - [x] **Tâche 2** Adresse de réponse, champs de reprise, migration
   - [x] Modèle, migration, service
-- [ ] **Tâche 3** Essais numérotés et échecs persistants
-  - [ ] Tâche `envoyer`
+- [x] **Tâche 3** Essais numérotés et échecs persistants
+  - [x] Tâche `envoyer`
 - [ ] **Tâche 4** Reprise périodique et découverte des `periodique.py`
   - [ ] Tâche `reprendre`
   - [ ] `planification_periodique`, réglages Beat

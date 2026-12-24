@@ -49,5 +49,5 @@ def envoyer_courriel(
         essai_prevu_le=timezone.now(),
     )
     # robust : une file injoignable est journalisée, elle ne fait pas échouer une action déjà enregistrée
-    transaction.on_commit(partial(envoyer.delay, envoi.pk), robust=True)
+    transaction.on_commit(partial(envoyer.delay, envoi.pk, 0), robust=True)
     return envoi

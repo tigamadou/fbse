@@ -4,6 +4,7 @@ from dataclasses import dataclass, replace
 
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
+from django.db import transaction
 
 from apps.actualites.blocs import ArticleRefuse, verifier_sans_balise
 from apps.images.models import Image
@@ -50,6 +51,7 @@ def _verifier_lien(lien: str) -> None:
         raise PartenaireRefuse("lien : l'adresse commence par http:// ou https://")
 
 
+@transaction.atomic
 def enregistrer_partenaire(donnees: DonneesPartenaire, partenaire: Partenaire | None = None) -> Partenaire:
     """Crée le partenaire, ou remplace le contenu de celui qui est donné."""
     donnees = replace(
@@ -60,6 +62,10 @@ def enregistrer_partenaire(donnees: DonneesPartenaire, partenaire: Partenaire | 
         lien=donnees.lien.strip(),
     )
     partenaire = partenaire or Partenaire()
+    # Ligne relue et réservée : sans cela, enregistrer un objet périmé recréerait un partenaire supprimé
+    verrou = Partenaire.objects.select_for_update().filter(pk=partenaire.pk)
+    if partenaire.pk is not None and verrou.first() is None:
+        raise PartenaireRefuse("partenaire : n'existe plus")
 
     if not donnees.nom:
         raise PartenaireRefuse("nom : obligatoire")

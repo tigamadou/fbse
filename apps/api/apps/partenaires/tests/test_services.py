@@ -90,3 +90,13 @@ def test_refuse_et_ne_change_rien(champs: dict[str, object], champ: str) -> None
     assert model_to_dict(existant) == avant
     assert model_to_dict(Partenaire.objects.get(pk=existant.pk)) == avant
     assert Partenaire.objects.count() == 2
+
+
+def test_un_partenaire_supprime_entre_temps_n_est_pas_recree() -> None:
+    perime = creer_partenaire(nom="Parti")
+    Partenaire.objects.filter(pk=perime.pk).delete()
+
+    with pytest.raises(PartenaireRefuse, match=r"^partenaire : "):
+        enregistrer_partenaire(DonneesPartenaire(nom="Revenu"), perime)
+
+    assert not Partenaire.objects.exists()

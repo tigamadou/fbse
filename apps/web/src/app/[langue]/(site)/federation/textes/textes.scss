@@ -1,0 +1,31 @@
+@use 'abstracts' as *;
+
+.p-textes {
+  padding-bottom: sp(10);
+  overflow-wrap: anywhere;
+
+  @include mq(lg) {
+    padding-bottom: sp(16);
+  }
+
+  // Le total sur la ligne de base du titre ; il passe dessous quand la place manque
+  &__tete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: sp(4);
+    padding-block: sp(2) sp(4);
+
+    @include mq(lg) {
+      padding-bottom: sp(6);
+    }
+  }
+
+  &__titre {
+    @include display-title(h1);
+  }
+
+  &__total {
+    color: $color-ink-2;
+  }
+}

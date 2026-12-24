@@ -294,3 +294,33 @@ def test_ligne_verrouillee_par_un_autre_worker_ignoree() -> None:
         autre.close()
         with connection.cursor() as curseur:
             curseur.execute("RESET lock_timeout")
+
+
+def test_publication_en_echec_n_arrete_pas_la_reprise(
+    repasser: Callable[[], int], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    premier, second = demander(), demander()
+    for envoi in (premier, second):
+        regler(envoi, essai_prevu_le=il_y_a(6))
+    publier = envoyer.delay
+
+    def file_coupee_pour_le_premier(envoi_id: int, essai: int) -> None:
+        if envoi_id == premier.pk:
+            raise OSError("file injoignable")
+        publier(envoi_id, essai)
+
+    with monkeypatch.context() as panne:
+        panne.setattr(envoyer, "delay", file_coupee_pour_le_premier)
+        assert repasser() == 2
+
+    premier.refresh_from_db()
+    second.refresh_from_db()
+    assert (premier.etat, premier.tentatives) == (EnvoiCourriel.Etat.EN_ATTENTE, 0)
+    assert second.etat == EnvoiCourriel.Etat.ENVOYE
+
+    # La ligne perdue est reprise au passage qui suit la marge
+    assert repasser() == 0
+    regler(premier, essai_prevu_le=il_y_a(6))
+    assert repasser() == 1
+    premier.refresh_from_db()
+    assert premier.etat == EnvoiCourriel.Etat.ENVOYE

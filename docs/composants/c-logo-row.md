@@ -12,7 +12,7 @@
 - **Avec image** : le logo entier, dans sa case ; `nom` en est la description.
 - **Sans image** : `repli` (sigle ou nom) ; le nom complet est lu s'il diffère.
 - **Nom long** sans logo : la case grandit, et la rangée avec elle ; une image garde sa hauteur.
-- **Mot long** : la case s'élargit pour le garder entier, jusqu'à 220 px ; au-delà seulement, le mot se coupe.
+- **Mot long** : la case s'élargit pour le garder entier, jusqu'à 220 px (`$logo-tile-width-max`) ; au-delà seulement, le mot se coupe.
 - **`href`** : la case est un lien, avec bordure foncée au survol et au focus ; sans lui, aucun lien. Liste vide : rien.
 - **Mobile** : la rangée défile au doigt et au clavier (`tabindex="0"`), jusqu'aux bords de l'écran. **Dès 768 px** :
   les cases passent à la ligne.

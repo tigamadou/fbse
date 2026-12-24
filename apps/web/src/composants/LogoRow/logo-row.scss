@@ -1,8 +1,5 @@
 @use 'abstracts' as *;
 
-// Au-delà, un mot plus long que la case se coupe
-$case-max: calc(#{sp(22)} * 2.5);
-
 .c-logo-row {
   display: flex;
   gap: sp(3);
@@ -29,7 +26,7 @@ $case-max: calc(#{sp(22)} * 2.5);
     // La case suit le mot le plus long du nom, pour ne pas le couper
     width: min-content;
     min-width: $logo-tile-width-sm;
-    max-width: $case-max;
+    max-width: $logo-tile-width-max;
     scroll-snap-align: start;
   }
 

@@ -56,36 +56,56 @@ for (const { adresse, evitement } of [
 // Filtres, pages et fiches se multiplient : un seul rendu par modèle d'adresse, le statut de toutes
 const modele = (adresse: string) => adresse.split('?')[0]!.replace(/\/actualites\/[^/]+$/, '/actualites/:slug');
 
-test('aucun lien affiché ne mène ailleurs qu’en 200', async ({ page, request }) => {
-  const aVoir = ['/', '/en'];
-  const vus = new Set<string>();
-  const ouverts = new Set<string>();
-  const fichiers = new Set<string>();
+const langue = (adresse: string) => (/^\/en(?=$|[/?])/.test(adresse) ? '/en' : '/');
 
-  for (let adresse = aVoir.shift(); adresse !== undefined; adresse = aVoir.shift()) {
-    if (vus.has(adresse)) continue;
-    vus.add(adresse);
+// Les statuts font l'essentiel de la durée du parcours : demandés par groupes, sans saturer le serveur
+const SIMULTANEES = 4;
 
-    const reponse = await request.get(adresse, { maxRedirects: 0 });
-    expect(reponse.status(), adresse).toBe(200);
+// Un parcours par langue, pour tenir largement dans le délai : chacun contrôle le statut de tout ce qu'il trouve,
+// l'autre langue comprise, et n'ouvre que les pages de la sienne
+for (const depart of ['/', '/en']) {
+  test(`aucun lien affiché ne mène ailleurs qu’en 200, pages ouvertes depuis ${depart}`, async ({ page, request }) => {
+    const aVoir = [depart];
+    const vus = new Set<string>();
+    const ouverts = new Set<string>();
+    const fichiers = new Set<string>();
 
-    // Un fichier à télécharger ne s'ouvre pas : son statut suffit
-    if (fichiers.has(adresse) || ouverts.has(modele(adresse))) continue;
-    ouverts.add(modele(adresse));
-    await page.goto(adresse);
-    const trouves = await liens(page);
-    // Le test ne passe pas à vide : chaque page a au moins le sigle et le choix de la langue.
-    // Le QR plein écran (écran 2e), sans en-tête ni pied, n'a que « Fermer »
-    const minimum = /^(\/en)?\/qr\//.test(adresse) ? 1 : 3;
-    expect(trouves.length, adresse).toBeGreaterThanOrEqual(minimum);
-    for (const lien of trouves) {
-      if (lien.fichier) fichiers.add(lien.adresse);
-      aVoir.push(lien.adresse);
+    // Par vagues : les adresses trouvées sur les pages d'une vague forment la suivante, dans l'ordre de lecture
+    while (aVoir.length > 0) {
+      const vague = [...new Set(aVoir.splice(0))].filter((adresse) => !vus.has(adresse));
+      const enEchec: string[] = [];
+      for (let i = 0; i < vague.length; i += SIMULTANEES) {
+        await Promise.all(
+          vague.slice(i, i + SIMULTANEES).map(async (adresse) => {
+            vus.add(adresse);
+            const statut = (await request.get(adresse, { maxRedirects: 0 })).status();
+            if (statut !== 200) enEchec.push(`${adresse} : ${statut}`);
+          }),
+        );
+      }
+      expect(enEchec).toEqual([]);
+
+      for (const adresse of vague) {
+        // Un fichier à télécharger ne s'ouvre pas : son statut suffit
+        if (langue(adresse) !== depart || fichiers.has(adresse) || ouverts.has(modele(adresse))) continue;
+        ouverts.add(modele(adresse));
+        await page.goto(adresse);
+        const trouves = await liens(page);
+        // Le test ne passe pas à vide : chaque page a au moins le sigle et le choix de la langue.
+        // Le QR plein écran (écran 2e), sans en-tête ni pied, n'a que « Fermer »
+        const minimum = /^(\/en)?\/qr\//.test(adresse) ? 1 : 3;
+        expect(trouves.length, adresse).toBeGreaterThanOrEqual(minimum);
+        for (const lien of trouves) {
+          if (lien.fichier) fichiers.add(lien.adresse);
+          aVoir.push(lien.adresse);
+        }
+      }
     }
-  }
 
-  expect([...vus]).toEqual(expect.arrayContaining(['/', '/en']));
-});
+    // Chaque parcours atteint aussi l'autre langue
+    expect([...vus]).toEqual(expect.arrayContaining(['/', '/en']));
+  });
+}
 
 test('FR / EN garde les paramètres', async ({ page }) => {
   await page.goto('/?a=1');

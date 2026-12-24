@@ -1,0 +1,92 @@
+@use 'abstracts' as *;
+
+.c-timeline {
+  overflow-wrap: anywhere;
+
+  // Sous md : la date au-dessus du titre, à droite de la pastille
+  &__etape {
+    display: grid;
+    grid-template:
+      'repere date' auto
+      'repere contenu' 1fr / $timeline-dot minmax(0, 1fr);
+    column-gap: sp(4);
+
+    @include mq(md) {
+      grid-template: 'date repere contenu' auto / $timeline-date-width $timeline-dot minmax(0, 1fr);
+      column-gap: sp(5);
+    }
+  }
+
+  &__date {
+    grid-area: date;
+    color: $color-ink-2;
+    font-weight: $weight-bold;
+    font-variant-numeric: tabular-nums;
+    text-transform: capitalize;
+
+    @include type(label);
+
+    @include mq(md) {
+      color: $color-ink;
+    }
+  }
+
+  &__repere {
+    grid-area: repere;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  &__pastille {
+    flex: none;
+    box-sizing: border-box;
+    width: $timeline-dot;
+    height: $timeline-dot;
+    margin-top: sp(1);
+    border: 2px solid $color-ink;
+    border-radius: $radius-pill;
+    background: $color-surface;
+  }
+
+  &__trait {
+    flex: 1;
+    width: 1px;
+    background: $color-line-strong;
+  }
+
+  &__contenu {
+    grid-area: contenu;
+    padding-bottom: sp(5);
+
+    @include mq(md) {
+      padding-bottom: sp(7);
+    }
+  }
+
+  &__titre {
+    margin-bottom: sp(1);
+
+    @include display-title(h3);
+  }
+
+  &__texte {
+    color: $color-ink-2;
+
+    @include type(body);
+  }
+
+  &__etape--derniere {
+    .c-timeline__pastille {
+      background: $color-ink;
+    }
+
+    .c-timeline__trait {
+      display: none;
+    }
+
+    .c-timeline__contenu {
+      padding-bottom: 0;
+    }
+  }
+}

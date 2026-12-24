@@ -17,6 +17,7 @@ def _expedier(envoi: EnvoiCourriel) -> None:
         subject=envoi.sujet,
         body=envoi.texte,
         to=[envoi.destinataire],
+        reply_to=[envoi.repondre_a] if envoi.repondre_a else None,
         # Étiquette lue par Mailpit : chaque lot d'agent retrouve ses propres messages
         headers={"X-Tags": f"lot-{settings.AGENT_LOT or 'principal'}"} if settings.LOCAL else {},
     )

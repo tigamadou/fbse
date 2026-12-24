@@ -1,35 +1,15 @@
-from collections.abc import Iterator
-
 import pytest
 from celery.exceptions import Retry
 from django.core import mail
 from django.db import transaction
-from pytest_django import DjangoCaptureOnCommitCallbacks, Settings
+from django.utils import timezone
+from pytest_django import DjangoCaptureOnCommitCallbacks
 
 from apps.courriel.models import EnvoiCourriel
 from apps.courriel.services import envoyer_courriel
 from apps.courriel.tasks import envoyer
-from config import celery_app
 
-pytestmark = pytest.mark.django_db
-
-
-@pytest.fixture(autouse=True)
-def file_immediate() -> Iterator[None]:
-    """La tâche s'exécute dès sa publication, avec ses nouvelles tentatives, sans attendre."""
-    celery_app.conf.task_always_eager = True
-    yield
-    celery_app.conf.task_always_eager = False
-
-
-@pytest.fixture
-def smtp_en_panne(settings: Settings) -> None:
-    settings.MAILERS = {
-        "default": {
-            "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
-            "OPTIONS": {"host": "127.0.0.1", "port": 1},
-        }
-    }
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("file_immediate")]
 
 
 def demander(sujet: str = "Bienvenue") -> EnvoiCourriel:
@@ -140,3 +120,39 @@ def test_destinataire_invalide() -> None:
 
 def test_affichage() -> None:
     assert str(demander()) == "bienvenue → a@fbse.test (en attente)"
+
+
+def test_adresse_de_reponse() -> None:
+    envoi = envoyer_courriel("a@fbse.test", "essai", "Sujet", "Bonjour", repondre_a="auteur@fbse.test")
+
+    envoyer(envoi.pk)
+
+    assert mail.outbox[0].reply_to == ["auteur@fbse.test"]
+
+
+def test_sans_adresse_de_reponse() -> None:
+    envoyer(demander().pk)
+
+    assert mail.outbox[0].reply_to == []
+
+
+@pytest.mark.parametrize("adresse", ["pas-une-adresse", "a@fbse.test\nBcc: x@fbse.test"])
+def test_adresse_de_reponse_invalide(adresse: str) -> None:
+    with pytest.raises(ValueError, match="réponse"):
+        envoyer_courriel("a@fbse.test", "essai", "Sujet", "Bonjour", repondre_a=adresse)
+
+    assert not EnvoiCourriel.objects.exists()
+
+
+def test_un_essai_est_prevu_des_la_demande(
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    avant = timezone.now()
+    with django_capture_on_commit_callbacks():
+        envoi = demander()
+    apres = timezone.now()
+
+    envoi.refresh_from_db()
+    assert envoi.essai_prevu_le is not None
+    assert avant <= envoi.essai_prevu_le <= apres
+    assert envoi.persistant is False

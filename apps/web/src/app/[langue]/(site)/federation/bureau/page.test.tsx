@@ -270,3 +270,19 @@ test('une langue inconnue répond 404', async () => {
 test('la page est rendue à chaque requête', () => {
   expect(dynamic).toBe('force-dynamic');
 });
+
+test('sous /en, l’état des ligues et le correspondant sont traduits', async () => {
+  servir({
+    ligues: [
+      ligue('Atacora', { etat: 'en-creation' }),
+      ligue('Donga', { etat: 'en-creation', responsable: 'P. Nom', role: 'correspondant' }),
+      ligue('Zou'),
+    ],
+  });
+
+  expect(textes(await rendre('en'), '.p-bureau__etat')).toEqual([
+    'League being set up',
+    'Being set up · Contact: P. Nom',
+    'Active league',
+  ]);
+});

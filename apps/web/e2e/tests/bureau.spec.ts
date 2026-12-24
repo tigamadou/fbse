@@ -100,3 +100,24 @@ test('les blocs sont séparés du même écart, organigramme compris', async ({ 
 
   expect(Math.round((await haut('.p-bureau__membres')) - (await bas('.c-org-chart')))).toBe(attendu);
 });
+
+test('un responsable au nom long ne coupe pas le nom du département', async ({ page }) => {
+  await page.goto(ADRESSE);
+  await expect(ligues(page)).toHaveCount(12);
+  // Les données de démonstration n'ont pas de nom long : posé dans la page, le temps de mesurer la mise en page
+  await page.locator('.p-bureau__etat').evaluateAll((etats) => {
+    for (const etat of etats)
+      etat.textContent = 'En création · Correspondant : Prénom-Composé Nom-de-Famille-Particulièrement-Long';
+  });
+
+  // Une étendue de texte a un rectangle par ligne qu'elle occupe
+  const lignes = await page.locator('.p-bureau__departement').evaluateAll((noms) =>
+    noms.map((nom) => {
+      const texte = document.createRange();
+      texte.selectNodeContents(nom);
+      return `${nom.textContent} : ${texte.getClientRects().length}`;
+    }),
+  );
+  expect(lignes.filter((ligne) => !ligne.endsWith(' : 1'))).toEqual([]);
+  expect(await debordement(page)).toBe(0);
+});

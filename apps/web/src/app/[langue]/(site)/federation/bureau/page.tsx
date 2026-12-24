@@ -108,8 +108,8 @@ function Organisation({ bureau, langue }: { bureau: Bureau; langue: Langue }): R
             <section className="p-bureau__commissions">
               <h2 className="p-bureau__titre-section">{textes.commissions}</h2>
               <ul role="list" className="p-bureau__liste-commissions">
-                {commissions.map((commission) => (
-                  <Commission key={commission.nom} commission={commission} langue={langue} />
+                {commissions.map((commission, rang) => (
+                  <Commission key={rang} commission={commission} langue={langue} />
                 ))}
               </ul>
             </section>

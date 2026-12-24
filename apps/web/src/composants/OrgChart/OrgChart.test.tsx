@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
+import { cleanup, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import type { Bureau } from '@/api/bureau';
 import { OrgChart } from './OrgChart';
 
@@ -148,4 +149,18 @@ test('libellés anglais', () => {
   ])
     expect(racine.textContent).toContain(texte);
   expect(racine.querySelector('[lang]')).toBeNull();
+});
+
+test('deux commissions de même nom : les deux, sans clés en double', () => {
+  const journal = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const jumelles = [commission('sportive'), commission('sportive')];
+
+  const { container } = render(
+    <OrgChart membres={6} mandat={null} commissions={jumelles} departements={0} langue="fr" />,
+  );
+
+  expect(container.querySelectorAll('.c-org-chart__branches > li')).toHaveLength(2);
+  expect(journal).not.toHaveBeenCalled();
+  journal.mockRestore();
+  cleanup();
 });

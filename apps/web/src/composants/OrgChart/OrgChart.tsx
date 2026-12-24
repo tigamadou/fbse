@@ -49,8 +49,8 @@ export function OrgChart({ membres, mandat, commissions, departements, langue }:
   const grille = nombre > LARGEUR_DE_RANGEE ? ' c-org-chart__branches--grille' : '';
   const branches = nombre > 0 && (
     <ul role="list" className={`c-org-chart__branches${grille}`}>
-      {commissions.map((commission) => (
-        <li key={commission.nom}>
+      {commissions.map((commission, rang) => (
+        <li key={rang}>
           <Noeud
             variante="branche"
             // Texte non traduit : marqué pour les lecteurs d'écran

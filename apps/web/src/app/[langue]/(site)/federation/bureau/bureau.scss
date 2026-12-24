@@ -157,6 +157,7 @@
   }
 
   &__departement {
+    flex-shrink: 0;
     font-weight: $weight-bold;
   }
 

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { createServer, type RequestListener, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { cleanup, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { Bureau } from '@/api/bureau';
@@ -285,4 +286,16 @@ test('sous /en, l’état des ligues et le correspondant sont traduits', async (
     'Being set up · Contact: P. Nom',
     'Active league',
   ]);
+});
+
+test('deux commissions de même nom : les deux, sans clés en double', async () => {
+  const journal = vi.spyOn(console, 'error').mockImplementation(() => {});
+  servir({ commissions: [commission(), commission()] });
+  document.body.innerHTML = '';
+
+  const { container } = render(await PageBureau(proprietes()));
+
+  expect(container.querySelectorAll('.p-bureau__commission')).toHaveLength(2);
+  expect(journal).not.toHaveBeenCalled();
+  cleanup();
 });

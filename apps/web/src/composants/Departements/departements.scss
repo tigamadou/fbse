@@ -1,0 +1,91 @@
+@use 'abstracts' as *;
+
+.c-departements {
+  overflow-wrap: anywhere;
+
+  @include mq(lg) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: sp(12);
+  }
+
+  &__liste {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border-top: 1px solid $color-line;
+
+    @include mq(md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: sp(4);
+    }
+  }
+
+  &__ligne {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: sp(1) sp(3);
+    padding-block: sp(3);
+    border-bottom: 1px solid $color-line;
+
+    @include type(label);
+  }
+
+  &__nom {
+    font-weight: $weight-medium;
+  }
+
+  &__etat {
+    display: flex;
+    align-items: center;
+    gap: sp(2);
+    color: $color-ink-2;
+
+    @include type(meta);
+  }
+
+  &__pastille {
+    flex: none;
+    width: sp(2);
+    height: sp(2);
+    border-radius: $radius-pill;
+  }
+
+  &__ligne--active &__pastille {
+    background: $color-ink;
+  }
+
+  &__ligne--en-creation &__pastille {
+    background: $color-line-strong;
+  }
+
+  // Sans ligue : ni pastille, ni texte appuyé
+  &__ligne--sans &__etat {
+    color: $color-ink-3;
+  }
+
+  // La carte est réservée aux grands écrans
+  &__carte {
+    display: none;
+
+    @include mq(lg) {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: $map-height-max;
+    }
+
+    path {
+      fill: $color-line;
+      stroke: $color-surface;
+      stroke-width: 1px;
+      vector-effect: non-scaling-stroke;
+
+      &.is-active {
+        fill: $color-ink;
+      }
+    }
+  }
+}

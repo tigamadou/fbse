@@ -163,9 +163,9 @@ for (const { chemin, nom } of SEPT_PAGES) {
       await expect(page.locator('html')).toHaveAttribute('lang', langue);
       await expect(page.locator('h1')).toHaveCount(1);
       await verifierAccessibilite(page);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
-        0,
-      );
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+      ).toBe(0);
       await montrerImages(page);
       await page.screenshot({
         path: `resultats/captures/federation-${nom}-${langue}-${info.project.name}.png`,

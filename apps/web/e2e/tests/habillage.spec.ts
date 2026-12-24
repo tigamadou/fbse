@@ -8,17 +8,15 @@ const debordement = (page: Page) =>
 
 /** Liens de la page vers le site, menu fermé compris, hors ancres ; `fichier` : à télécharger. */
 const liens = (page: Page) =>
-  page
-    .locator('a[href]')
-    .evaluateAll((ancres) =>
-      (ancres as HTMLAnchorElement[])
-        .filter((a) => a.origin === location.origin && !a.getAttribute('href')!.startsWith('#'))
-        // Un texte officiel répond en pièce jointe sans porter « download »
-        .map((a) => ({
-          adresse: a.pathname + a.search,
-          fichier: a.hasAttribute('download') || a.pathname.startsWith('/media/'),
-        })),
-    );
+  page.locator('a[href]').evaluateAll((ancres) =>
+    (ancres as HTMLAnchorElement[])
+      .filter((a) => a.origin === location.origin && !a.getAttribute('href')!.startsWith('#'))
+      // Un texte officiel répond en pièce jointe sans porter « download »
+      .map((a) => ({
+        adresse: a.pathname + a.search,
+        fichier: a.hasAttribute('download') || a.pathname.startsWith('/media/'),
+      })),
+  );
 
 for (const { adresse, evitement } of [
   { adresse: '/', evitement: 'Aller au contenu' },

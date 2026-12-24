@@ -9,6 +9,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, models, transaction
 from django.utils import timezone
 
+from apps.contact import courriels
 from apps.contact.models import Coordonnees, Destinataire, Message, Question
 from apps.contact.validation import Saisie
 
@@ -129,5 +130,7 @@ def _creer_message(valeurs: dict[str, str], recu_le: datetime) -> Message:
 
 @transaction.atomic
 def enregistrer_message(saisie: Saisie, *, recu_le: datetime | None = None) -> Message:
-    """Enregistre une saisie contrôlée ; l'accord est daté de sa réception."""
-    return _creer_message(asdict(saisie), recu_le or timezone.now())
+    """Enregistre une saisie contrôlée et met en file ses e-mails ; l'accord est daté de sa réception."""
+    message = _creer_message(asdict(saisie), recu_le or timezone.now())
+    message.envois.add(*courriels.envoyer(message))
+    return message

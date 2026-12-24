@@ -1,21 +1,34 @@
 """Un objet chargé avant une autre écriture ne doit pas la défaire : les services relisent la ligne."""
 
+from collections.abc import Callable
+from datetime import date
 from typing import Any
 
 import pytest
+from django.db import models
 
 from apps.joueurs.tests.fabriques import creer_joueur
-from apps.selections.models import Selection
+from apps.selections.models import Echeance, Resultat, Selection
 from apps.selections.services import (
+    DonneesEcheance,
     DonneesLigne,
+    DonneesResultat,
     DonneesSelection,
     SelectionRefusee,
+    enregistrer_echeance,
     enregistrer_effectif,
+    enregistrer_resultat,
     enregistrer_selection,
     publier,
     retirer,
 )
-from apps.selections.tests.fabriques import creer_image, creer_ligne, creer_selection
+from apps.selections.tests.fabriques import (
+    creer_echeance,
+    creer_image,
+    creer_ligne,
+    creer_resultat,
+    creer_selection,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -96,3 +109,46 @@ def test_une_selection_passee_en_jeunes_entre_temps_marque_les_joueurs() -> None
 
     joueur.refresh_from_db()
     assert joueur.mineur
+
+
+def modifier_echeance(echeance: Echeance) -> None:
+    donnees = DonneesEcheance(
+        nom_fr="Nom", debut=date(2027, 3, 1), precision="jour", type="competition", selections=[creer_selection()]
+    )
+    enregistrer_echeance(donnees, echeance)
+
+
+def modifier_resultat(resultat: Resultat) -> None:
+    donnees = DonneesResultat(selection=resultat.selection, rang=2, competition_fr="Nom", mois=date(2027, 3, 1))
+    enregistrer_resultat(donnees, resultat)
+
+
+def supprimer_ailleurs(objet: models.Model) -> None:
+    """L'objet garde sa clé : il est périmé."""
+    type(objet)._default_manager.filter(pk=objet.pk).delete()
+
+
+def supprimer_l_objet(objet: models.Model) -> None:
+    """Django vide alors la clé de l'objet."""
+    objet.delete()
+
+
+@pytest.mark.parametrize("supprimer", [supprimer_ailleurs, supprimer_l_objet])
+@pytest.mark.parametrize(
+    ("creer", "modifier"),
+    [
+        (lambda: creer_echeance([creer_selection()]), modifier_echeance),
+        (lambda: creer_resultat(creer_selection()), modifier_resultat),
+    ],
+    ids=["echeance", "resultat"],
+)
+def test_un_objet_supprime_n_est_pas_recree[M: models.Model](
+    creer: Callable[[], M], modifier: Callable[[M], None], supprimer: Callable[[models.Model], None]
+) -> None:
+    objet = creer()
+    supprimer(objet)
+
+    with pytest.raises(SelectionRefusee, match="n'existe plus"):
+        modifier(objet)
+
+    assert not type(objet)._default_manager.exists()

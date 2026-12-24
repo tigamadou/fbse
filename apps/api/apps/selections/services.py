@@ -132,6 +132,14 @@ def _verrouiller(selection: Selection) -> None:
     selection.refresh_from_db(from_queryset=Selection.objects.select_for_update())
 
 
+def _reserver(objet: models.Model) -> None:
+    """Réserve la ligne d'un objet existant ; refuse celui dont elle a disparu, que `save()` recréerait."""
+    # `_state.adding` et non `pk` : `delete()` vide la clé de l'objet supprimé
+    verrou = type(objet)._default_manager.select_for_update().filter(pk=objet.pk)
+    if not objet._state.adding and verrou.first() is None:
+        raise SelectionRefusee(f"{objet._meta.model_name} : n'existe plus")
+
+
 def _marquer(joueurs: Q) -> None:
     """Un joueur entré en Jeunes est marqué mineur ; seul `enregistrer_joueur` lève le marqueur."""
     Joueur.objects.filter(joueurs).update(mineur=True)
@@ -250,6 +258,7 @@ def enregistrer_echeance(donnees: DonneesEcheance, echeance: Echeance | None = N
         raise SelectionRefusee("selections : au moins une")
 
     echeance = echeance or Echeance()
+    _reserver(echeance)
     for nom, valeur in textes.items():
         setattr(echeance, nom, valeur)
     echeance.precision, echeance.type = precision, nature
@@ -268,6 +277,7 @@ def enregistrer_resultat(donnees: DonneesResultat, resultat: Resultat | None = N
     competition_en = _texte(Resultat, "competition_en", donnees.competition_en)
 
     resultat = resultat or Resultat()
+    _reserver(resultat)
     resultat.selection, resultat.joueur, resultat.rang = donnees.selection, donnees.joueur, rang
     resultat.competition_fr, resultat.competition_en = competition_fr, competition_en
     resultat.mois = donnees.mois.replace(day=1)

@@ -191,9 +191,7 @@ def _charger_ligues() -> None:
 
 def _charger_dates_cles() -> None:
     for mois, titre_fr, titre_en, texte_fr, texte_en in DATES_CLES:
-        donnees = DonneesDateCle(
-            mois=mois, titre_fr=titre_fr, titre_en=titre_en, texte_fr=texte_fr, texte_en=texte_en
-        )
+        donnees = DonneesDateCle(mois=mois, titre_fr=titre_fr, titre_en=titre_en, texte_fr=texte_fr, texte_en=texte_en)
         enregistrer_date_cle(donnees, DateCle.objects.filter(mois=mois).first())
 
 

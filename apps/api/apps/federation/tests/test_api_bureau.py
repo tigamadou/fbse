@@ -51,9 +51,7 @@ def test_le_bureau_complet(client: Client) -> None:
                 "membres": 7,
             }
         ],
-        "ligues": [
-            {"departement": "Zou", "etat": "en-creation", "responsable": "Prénom Nom", "role": "correspondant"}
-        ],
+        "ligues": [{"departement": "Zou", "etat": "en-creation", "responsable": "Prénom Nom", "role": "correspondant"}],
     }
 
 

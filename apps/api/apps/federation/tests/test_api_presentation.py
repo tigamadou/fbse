@@ -35,9 +35,7 @@ def test_les_dates_cles_sont_servies_au_mois_dans_l_ordre_du_temps(client: Clien
 
 def test_en_anglais_une_date_a_moitie_traduite_reste_en_francais(client: Client) -> None:
     creer_date_cle(mois=date(2024, 5, 1), titre_fr="Fondation", texte_fr="Texte", titre_en="Founding")
-    creer_date_cle(
-        mois=date(2025, 3, 1), titre_fr="Agrément", texte_fr="Texte", titre_en="Approval", texte_en="Text"
-    )
+    creer_date_cle(mois=date(2025, 3, 1), titre_fr="Agrément", texte_fr="Texte", titre_en="Approval", texte_en="Text")
 
     assert lire(client, "?langue=en")["dates"] == [
         {"mois": "2024-05", "titre": "Fondation", "texte": "Texte", "langue": "fr"},

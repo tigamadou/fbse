@@ -63,7 +63,7 @@ class DonneesLigue:
     role: str = ""
 
 
-def _champs(donnees: "DataclassInstance") -> dict[str, Any]:
+def _champs(donnees: DataclassInstance) -> dict[str, Any]:
     return {champ.name: getattr(donnees, champ.name) for champ in fields(donnees)}
 
 

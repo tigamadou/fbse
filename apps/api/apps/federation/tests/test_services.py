@@ -55,9 +55,7 @@ def test_les_espaces_de_bord_sont_retires() -> None:
         lambda: enregistrer_date_cle(DonneesDateCle(mois=MAI, titre_fr="   ", texte_fr="Texte")),
         lambda: enregistrer_membre(DonneesMembre(nom="Prénom Nom", fonction_fr="   ", presentation_fr="Texte")),
         lambda: enregistrer_commission(commission(nom_fr="   ")),
-        lambda: enregistrer_ligue(
-            DonneesLigue(departement="zou", etat="active", responsable="   ", role="president")
-        ),
+        lambda: enregistrer_ligue(DonneesLigue(departement="zou", etat="active", responsable="   ", role="president")),
         lambda: enregistrer_mandat(2025, 2024),
     ],
     ids=["date-cle", "membre", "commission", "ligue", "mandat"],
@@ -71,7 +69,7 @@ def test_un_texte_obligatoire_vide_est_refuse(enregistrer: Callable[[], object])
 
 
 def test_un_texte_trop_long_est_refuse() -> None:
-    with pytest.raises(FederationRefusee, match="^titre_fr : "):
+    with pytest.raises(FederationRefusee, match=r"^titre_fr : "):
         enregistrer_date_cle(DonneesDateCle(mois=MAI, titre_fr="a" * 121, texte_fr="Texte"))
 
 
@@ -109,7 +107,7 @@ def test_un_membre_peut_n_avoir_aucune_photo() -> None:
 
 
 def test_un_nombre_de_membres_negatif_est_refuse() -> None:
-    with pytest.raises(FederationRefusee, match="^membres : "):
+    with pytest.raises(FederationRefusee, match=r"^membres : "):
         enregistrer_commission(commission(membres=-1))
 
     assert not Commission.objects.exists()

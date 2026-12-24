@@ -171,3 +171,24 @@ for (const adresse of ['/federation', '/en/federation']) {
     expect(await zonesTropPetites(await menu.locator('a:visible').all())).toEqual([]);
   });
 }
+
+// La démonstration du fil d'Ariane ne reproduit pas tous les placements : mesuré sur les pages qui le portent
+for (const chemin of [
+  '/federation/bureau',
+  '/federation/textes',
+  '/selections/tekken-8-open',
+  '/partenaires',
+  '/contact',
+]) {
+  for (const adresse of [chemin, `/en${chemin}`]) {
+    test(`${adresse} : chaque lien du fil d’Ariane est touchable sur 44 × 44 px`, async ({ page }) => {
+      await page.goto(adresse);
+      await page.evaluate(() => document.fonts.ready);
+      const liens = page.locator('.c-breadcrumb__lien:visible');
+      // En mobile, la fiche d'une sélection n'a pas de fil
+      if (!chemin.startsWith('/selections/')) await expect(liens).not.toHaveCount(0);
+
+      expect(await zonesTropPetites(await liens.all())).toEqual([]);
+    });
+  }
+}

@@ -29,9 +29,9 @@ elle fait autorité). Plan de la mission `federation`, lot 11-selections, sur 15
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ⬜ à faire · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Lecture des sélections dans l'API · `feature/federation-11-selections`
+- [x] **Tâche 1** Lecture des sélections dans l'API · `feature/federation-11-selections`
 - [ ] **Tâche 2** Textes, dates et `c-palmares`
 - [ ] **Tâche 3** `c-echeances`
 - [ ] **Tâche 4** `c-selection-card`

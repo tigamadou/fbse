@@ -22,3 +22,22 @@ test('carte visible dès 1024 px, masquée sinon ; la liste reste entière', asy
     await expect(carte).toBeHidden();
   }
 });
+
+test('un état long passe à la ligne sans couper le nom du département', async ({ page }) => {
+  await page.goto('/demo/composants/c-departements');
+  const ligne = page.locator('.c-departements__ligne--en-creation').first();
+  await ligne
+    .locator('.c-departements__etat')
+    .evaluate((etat) => etat.append(' · Correspondant : Koffi-Adjovi Houénoukpo-Agbessi de Souza'));
+
+  const lignesDuNom = await ligne.locator('.c-departements__nom').evaluate((nom) => {
+    const contenu = document.createRange();
+    contenu.selectNodeContents(nom);
+    return contenu.getClientRects().length;
+  });
+
+  expect(lignesDuNom).toBe(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
+    0,
+  );
+});

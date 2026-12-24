@@ -34,7 +34,9 @@ test('rôle, capitaine, nombre de sélections et rang, dans l’ordre reçu', ()
     ['Ayaba', 'Remplaçant', '2 sélections'],
     ['Sèna', 'Titulaire', '5e national'],
   ]);
-  expect(lignes(html)[0]).toMatch(/<span class="p-selection__avatar" aria-hidden="true"><img class="c-photo"[^>]*alt=""/);
+  expect(lignes(html)[0]).toMatch(
+    /<span class="p-selection__avatar" aria-hidden="true"><img class="c-photo"[^>]*alt=""/,
+  );
   expect(lignes(html)[1]).toContain('<span class="p-selection__avatar" aria-hidden="true"></span>');
 });
 
@@ -61,7 +63,9 @@ test('même HTML pour deux joueurs sans information, à côté d’un coéquipie
 });
 
 test('zéro sélection est une valeur', () => {
-  expect(rendre([joueur('Zangbéto', { selections: 0 })])).toContain('<span class="p-selection__stats">0 sélection</span>');
+  expect(rendre([joueur('Zangbéto', { selections: 0 })])).toContain(
+    '<span class="p-selection__stats">0 sélection</span>',
+  );
 });
 
 test('aucun lien, et deux pseudos identiques restent deux joueurs', () => {

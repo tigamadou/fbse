@@ -32,5 +32,7 @@ test('cinq étapes longues à 1280 px sans débordement', async ({ page }) => {
 
   expect(new Set((await etapes(page, 'cinq')).map(({ y }) => y)).size).toBe(1);
   expect(await bloc.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
+    0,
+  );
 });

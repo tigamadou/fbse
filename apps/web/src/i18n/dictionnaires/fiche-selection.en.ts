@@ -4,8 +4,7 @@ import type fr from './fiche-selection.fr';
 const SUFFIXES: Partial<Record<Intl.LDMLPluralRule, string>> = { one: 'st', two: 'nd', few: 'rd' };
 
 /** « 1st », « 2nd », « 11th », « 21st » */
-const ordinal = (n: number) =>
-  `${n}${SUFFIXES[new Intl.PluralRules('en-GB', { type: 'ordinal' }).select(n)] ?? 'th'}`;
+const ordinal = (n: number) => `${n}${SUFFIXES[new Intl.PluralRules('en-GB', { type: 'ordinal' }).select(n)] ?? 'th'}`;
 
 /** En anglais, zéro prend le pluriel */
 const accorder = (n: number, mot: string) => (n === 1 ? `1 ${mot}` : `${n} ${mot}s`);
@@ -33,7 +32,7 @@ const ficheSelection: Traduction<typeof fr> = {
   description: (titre, saison) => `Benin national team: ${titre}, ${saison} season.`,
   methode: 'Selection method',
   titrePage: (titre) => `${titre} — National team`,
-  panne: { titre: 'National team', explication: 'The team could not be loaded.' },
+  panne: { titre: 'National team', indisponible: 'Team unavailable', explication: 'The team could not be loaded.' },
   demo: {
     titre: 'Selection method',
     cas: { trois: 'Three steps', une: 'One step', cinq: 'Five long steps', anglais: 'Text served in French' },

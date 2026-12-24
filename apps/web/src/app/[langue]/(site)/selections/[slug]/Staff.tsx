@@ -14,7 +14,9 @@ export function Staff({ staff, langue }: Proprietes): ReactNode {
 
   return (
     <section className="p-selection__staff">
-      <h2 className="p-selection__intertitre">{choisir(langue, { fr: ficheSelectionFr, en: ficheSelectionEn }).staff}</h2>
+      <h2 className="p-selection__intertitre">
+        {choisir(langue, { fr: ficheSelectionFr, en: ficheSelectionEn }).staff}
+      </h2>
       <ul role="list">
         {staff.map((membre, position) => (
           // Un nom n'est pas unique, et la liste n'est jamais réordonnée

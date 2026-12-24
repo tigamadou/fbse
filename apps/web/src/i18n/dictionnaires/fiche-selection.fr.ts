@@ -23,7 +23,11 @@ const ficheSelection = {
   description: (titre: string, saison: string) => `Sélection nationale du Bénin : ${titre}, saison ${saison}.`,
   methode: 'Méthode de sélection',
   titrePage: (titre: string) => `${titre} — Sélection nationale`,
-  panne: { titre: 'Sélection nationale', explication: 'La sélection n’a pas pu être chargée.' },
+  panne: {
+    titre: 'Sélection nationale',
+    indisponible: 'Sélection indisponible',
+    explication: 'La sélection n’a pas pu être chargée.',
+  },
   demo: {
     titre: 'Méthode de sélection',
     cas: { trois: 'Trois étapes', une: 'Une étape', cinq: 'Cinq étapes longues', anglais: 'Texte servi en français' },

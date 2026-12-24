@@ -32,7 +32,7 @@ fait autorité). Plan de la mission `federation`, lot 1 sur 15.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 6
+Statut : ✅ terminé · Prochaine tâche : aucune
 
 - [x] **Tâche 1** Adresse du visiteur · `feature/federation-1-courriel-api`
   - [x] Tests, `apps/noyau/visiteur.py`
@@ -44,7 +44,7 @@ Statut : 🟡 en cours · Prochaine tâche : 6
   - [x] Tâche `reprendre`
   - [x] `planification_periodique`, réglages Beat
 - [x] **Tâche 5** Beat dans le worker (`compose.apps.yml`, exception requise)
-- [ ] **Tâche 6** Vérification du lot
+- [x] **Tâche 6** Vérification du lot
 
 > Reprise : (vide)
 

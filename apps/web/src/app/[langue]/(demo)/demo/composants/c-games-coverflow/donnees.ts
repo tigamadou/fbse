@@ -5,7 +5,7 @@ type Jeux = Accueil['jeux'];
 
 const EXEMPLES = [
   ['Jeu Alpha', 'ALP'],
-  ['Jeu Bravo', 'BRV'],
+  ['Jeu Bravo', 'MLBB'],
   ['Jeu Charlie', 'CHR'],
   ['Jeu Delta', 'DLT'],
   ['Jeu Echo', 'ECH'],

@@ -24,3 +24,4 @@ hors de tout `l-container`.
 - **Souris** : le panneau actif s'incline et prend un reflet.
 - **Annonce** : région `aria-live` séparée, remplie seulement après un geste du visiteur.
 - **Sans image** : le code du jeu sur fond neutre, sans fond flouté.
+- **Code long** (« MLBB ») : il tient sur une ligne dans un panneau latéral à 375 px ; la démonstration le montre.

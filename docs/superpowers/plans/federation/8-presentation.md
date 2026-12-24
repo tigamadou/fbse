@@ -28,15 +28,15 @@ elle fait autorité). Plan de la mission `federation`, lot 8-presentation, sur 1
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 6
+Statut : ✅ fait · Prochaine tâche : aucune
 
 - [x] **Tâche 1** Lecture de la présentation dans l'API · `feature/federation-8-presentation`
 - [x] **Tâche 2** `c-timeline`
 - [x] **Tâche 3** Contours des départements
 - [x] **Tâche 4** `c-departements`
 - [x] **Tâche 5** Page `/federation`
-- [ ] **Tâche 6** Tests navigateur de la page et poids
-- [ ] **Tâche 7** Vérification du lot
+- [x] **Tâche 6** Tests navigateur de la page et poids
+- [x] **Tâche 7** Vérification du lot
 
 > Reprise : (vide)
 

@@ -38,10 +38,10 @@ mission `federation`, lot `14-contact` sur 15.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 2
+Statut : 🟡 en cours · Prochaine tâche : 3
 
 - [x] **Tâche 1** `c-accordion` · `feature/federation-14-contact`
-- [ ] **Tâche 2** Lecture et envoi vers l'API
+- [x] **Tâche 2** Lecture et envoi vers l'API
 - [ ] **Tâche 3** Relais du formulaire et dictionnaires
 - [ ] **Tâche 4** `c-contact-form` et sa démonstration (panne comprise)
 - [ ] **Tâche 5** Page `/contact`, QR téléchargeable, poids

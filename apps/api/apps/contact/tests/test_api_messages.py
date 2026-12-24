@@ -127,9 +127,9 @@ def test_les_ecritures_d_un_meme_domaine_partagent_la_limite(client: Client) -> 
 
     assert poster(client, ip="203.0.113.9", courriel="Victime@\uff25xample.org").status_code == 429
     assert set(Message.objects.values_list("courriel", flat=True)) == {"victime@example.org"}
-    assert set(
-        EnvoiCourriel.objects.filter(type_message="contact_accuse").values_list("destinataire", flat=True)
-    ) == {"victime@example.org"}
+    assert set(EnvoiCourriel.objects.filter(type_message="contact_accuse").values_list("destinataire", flat=True)) == {
+        "victime@example.org"
+    }
 
 
 def test_un_domaine_non_encodable_est_refuse(client: Client) -> None:

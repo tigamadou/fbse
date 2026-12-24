@@ -44,7 +44,16 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 
   // Avant la règle des extensions : « /actualites/inconnu.png » est aussi une fiche
   const cible = cibleFiche(chemin);
-  const etat = cible === null ? 'present' : 'api' in cible ? await lireEtat(cible.api) : cible.etat;
+  // L'envoi d'un formulaire est un POST à l'adresse de la page, avec ou sans JavaScript : la méthode est leur seul signe
+  // commun. L'état n'est alors pas lu, pour que la page garde la saisie ; elle interroge l'API et appelle notFound()
+  // au besoin. Un identifiant refusé reste 404 : c'est la forme de l'adresse qui est refusée, pas l'état de la page.
+  const envoi = request.method === 'POST';
+  let etat: Etat = 'present';
+  if (cible && 'api' in cible) {
+    if (!envoi) etat = await lireEtat(cible.api);
+  } else if (cible && (!envoi || cible.etat === 'introuvable')) {
+    etat = cible.etat;
+  }
   if (etat !== 'present') {
     const { page, status } = ABSENTES[etat];
     if (etat === 'indisponible') headers.set(ENTETE_CHEMIN, chemin + url.search);

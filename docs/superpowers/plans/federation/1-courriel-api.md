@@ -32,19 +32,19 @@ fait autorité). Plan de la mission `federation`, lot 1 sur 15.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé · Prochaine tâche : aucune
 
-- [ ] **Tâche 1** Adresse du visiteur · `feature/federation-1-courriel-api`
-  - [ ] Tests, `apps/noyau/visiteur.py`
-- [ ] **Tâche 2** Adresse de réponse, champs de reprise, migration
-  - [ ] Modèle, migration, service
-- [ ] **Tâche 3** Essais numérotés et échecs persistants
-  - [ ] Tâche `envoyer`
-- [ ] **Tâche 4** Reprise périodique et découverte des `periodique.py`
-  - [ ] Tâche `reprendre`
-  - [ ] `planification_periodique`, réglages Beat
-- [ ] **Tâche 5** Beat dans le worker (`compose.apps.yml`, exception requise)
-- [ ] **Tâche 6** Vérification du lot
+- [x] **Tâche 1** Adresse du visiteur · `feature/federation-1-courriel-api`
+  - [x] Tests, `apps/noyau/visiteur.py`
+- [x] **Tâche 2** Adresse de réponse, champs de reprise, migration
+  - [x] Modèle, migration, service
+- [x] **Tâche 3** Essais numérotés et échecs persistants
+  - [x] Tâche `envoyer`
+- [x] **Tâche 4** Reprise périodique et découverte des `periodique.py`
+  - [x] Tâche `reprendre`
+  - [x] `planification_periodique`, réglages Beat
+- [x] **Tâche 5** Beat dans le worker (`compose.apps.yml`, exception requise)
+- [x] **Tâche 6** Vérification du lot
 
 > Reprise : (vide)
 

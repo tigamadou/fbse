@@ -108,6 +108,54 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErreurArticle'
           description: ''
+  /api/v1/federation:
+    get:
+      operationId: lire_federation
+      description: Dates clés, chiffres et ligues.
+      parameters:
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      tags:
+      - federation
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Presentation'
+          description: ''
+  /api/v1/federation/bureau:
+    get:
+      operationId: lire_bureau_federation
+      description: Mandat, membres, commissions et ligues.
+      parameters:
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      tags:
+      - federation
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bureau'
+          description: ''
   /api/v1/federation/textes:
     get:
       operationId: lister_textes
@@ -210,6 +258,82 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Sante'
+          description: ''
+  /api/v1/selections:
+    get:
+      operationId: lister_selections
+      description: 'Page de la liste : filtres, sélections, palmarès et prochaines
+        compétitions.'
+      parameters:
+      - in: query
+        name: categorie
+        schema:
+          type: string
+        description: Ignorée si elle est inconnue
+      - in: query
+        name: jeu
+        schema:
+          type: string
+        description: Code d'un jeu actif ; ignoré s'il est inconnu
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      tags:
+      - selections
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Selections'
+          description: ''
+  /api/v1/selections/{slug}:
+    get:
+      operationId: lire_selection
+      description: Fiche d'une sélection publiée.
+      parameters:
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - selections
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Selection'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurSelection'
+          description: ''
+        '410':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurSelection'
           description: ''
 components:
   schemas:
@@ -640,6 +764,30 @@ components:
       type: string
       enum:
       - tableau
+    Bureau:
+      type: object
+      properties:
+        mandat:
+          allOf:
+          - $ref: '#/components/schemas/Mandat'
+          nullable: true
+        membres:
+          type: array
+          items:
+            $ref: '#/components/schemas/Membre'
+        commissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Commission'
+        ligues:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ligue'
+      required:
+      - commissions
+      - ligues
+      - mandat
+      - membres
     CategorieEnum:
       enum:
       - competition
@@ -652,6 +800,31 @@ components:
         * `institution` - institution
         * `selection` - selection
         * `communaute` - communaute
+    ChiffreFederation:
+      type: object
+      properties:
+        cle:
+          oneOf:
+          - type: string
+            enum:
+            - joueurs
+          - type: string
+            enum:
+            - teams
+          - type: string
+            enum:
+            - tournois
+          - type: string
+            enum:
+            - departements
+          - type: string
+            enum:
+            - lieux
+        valeur:
+          type: integer
+      required:
+      - cle
+      - valeur
     ColonneTableau:
       type: object
       properties:
@@ -661,6 +834,58 @@ components:
           $ref: '#/components/schemas/AlignementEnum'
       required:
       - alignement
+      - titre
+    Commission:
+      type: object
+      properties:
+        nom:
+          type: string
+        role:
+          type: string
+        description:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+        presidence:
+          type: string
+        membres:
+          type: integer
+          description: Nombre de membres
+      required:
+      - description
+      - langue
+      - membres
+      - nom
+      - presidence
+      - role
+    DateCle:
+      type: object
+      properties:
+        mois:
+          type: string
+          description: AAAA-MM
+        titre:
+          type: string
+        texte:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+      required:
+      - langue
+      - mois
+      - texte
       - titre
     Declinaison:
       type: object
@@ -672,6 +897,48 @@ components:
       required:
       - adresse
       - largeur
+    Echeance:
+      type: object
+      properties:
+        nom:
+          type: string
+        lieu:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+        debut:
+          type: string
+          description: AAAA-MM-JJ, ou AAAA-MM au mois près
+        precision:
+          oneOf:
+          - type: string
+            enum:
+            - jour
+            - mois
+        type:
+          oneOf:
+          - type: string
+            enum:
+            - competition
+            - preparation
+        selections:
+          type: array
+          items:
+            $ref: '#/components/schemas/SelectionConcernee'
+      required:
+      - debut
+      - langue
+      - lieu
+      - nom
+      - precision
+      - selections
+      - type
     ErreurArticle:
       type: object
       properties:
@@ -686,6 +953,23 @@ components:
           type: string
       required:
       - detail
+    ErreurSelection:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
+    EtapeSelection:
+      type: object
+      properties:
+        titre:
+          type: string
+        texte:
+          type: string
+      required:
+      - texte
+      - titre
     Image:
       type: object
       properties:
@@ -707,6 +991,16 @@ components:
       - hauteur
       - largeur
       - partage
+    JeuSelection:
+      type: object
+      properties:
+        nom:
+          type: string
+        code:
+          type: string
+      required:
+      - code
+      - nom
     LangueEnum:
       enum:
       - fr
@@ -758,6 +1052,79 @@ components:
       - prefixe
       - surtitre
       - titre
+    LienSelection:
+      type: object
+      properties:
+        prefixe:
+          type: string
+        code:
+          type: string
+      required:
+      - code
+      - prefixe
+    LigneSelection:
+      type: object
+      properties:
+        pseudo:
+          type: string
+        statut:
+          oneOf:
+          - type: string
+            enum:
+            - titulaire
+            - remplacant
+        capitaine:
+          type: boolean
+        selections:
+          type: integer
+          nullable: true
+        rang:
+          type: integer
+          nullable: true
+        image:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+      required:
+      - capitaine
+      - image
+      - pseudo
+      - rang
+      - selections
+      - statut
+    Ligue:
+      type: object
+      properties:
+        departement:
+          type: string
+          description: Nom du département
+        etat:
+          oneOf:
+          - type: string
+            enum:
+            - active
+          - type: string
+            enum:
+            - en-creation
+        role:
+          oneOf:
+          - type: string
+            enum:
+            - president
+          - type: string
+            enum:
+            - correspondant
+          - type: string
+            enum:
+            - ''
+        responsable:
+          type: string
+          description: 'Vide : personne'
+      required:
+      - departement
+      - etat
+      - responsable
+      - role
     ListeActualites:
       type: object
       properties:
@@ -782,11 +1149,126 @@ components:
       - par_page
       - total
       - vedette
+    Mandat:
+      type: object
+      properties:
+        debut:
+          type: integer
+        fin:
+          type: integer
+      required:
+      - debut
+      - fin
+    Membre:
+      type: object
+      properties:
+        nom:
+          type: string
+        fonction:
+          type: string
+        presentation:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+        image:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+      required:
+      - fonction
+      - image
+      - langue
+      - nom
+      - presentation
+    MethodeSelection:
+      type: object
+      properties:
+        accroche:
+          type: string
+        etapes:
+          type: array
+          items:
+            $ref: '#/components/schemas/EtapeSelection'
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+      required:
+      - accroche
+      - etapes
+      - langue
     NiveauEnum:
       type: integer
       enum:
       - 2
       - 3
+    Presentation:
+      type: object
+      properties:
+        dates:
+          type: array
+          items:
+            $ref: '#/components/schemas/DateCle'
+        chiffres:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChiffreFederation'
+        ligues:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ligue'
+      required:
+      - chiffres
+      - dates
+      - ligues
+    Resultat:
+      type: object
+      properties:
+        rang:
+          type: integer
+        competition:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+        mois:
+          type: string
+          description: AAAA-MM
+        jeu:
+          type: string
+        categorie:
+          oneOf:
+          - type: string
+            enum:
+            - open
+            - feminin
+            - jeunes
+        joueur:
+          type: string
+          nullable: true
+      required:
+      - categorie
+      - competition
+      - jeu
+      - joueur
+      - langue
+      - mois
+      - rang
     Sante:
       type: object
       properties:
@@ -810,6 +1292,146 @@ components:
           type: string
       required:
       - texte
+    Selection:
+      type: object
+      properties:
+        slug:
+          type: string
+        jeu:
+          $ref: '#/components/schemas/JeuSelection'
+        categorie:
+          oneOf:
+          - type: string
+            enum:
+            - open
+            - feminin
+            - jeunes
+        saison:
+          type: string
+        joueurs:
+          type: integer
+          description: Taille de l'effectif
+        image:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+        prochaine:
+          allOf:
+          - $ref: '#/components/schemas/Echeance'
+          nullable: true
+        effectif:
+          type: array
+          items:
+            $ref: '#/components/schemas/LigneSelection'
+        staff:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffSelection'
+        echeances:
+          type: array
+          items:
+            $ref: '#/components/schemas/Echeance'
+        palmares:
+          type: array
+          items:
+            $ref: '#/components/schemas/Resultat'
+        methode:
+          allOf:
+          - $ref: '#/components/schemas/MethodeSelection'
+          nullable: true
+        lien:
+          $ref: '#/components/schemas/LienSelection'
+      required:
+      - categorie
+      - echeances
+      - effectif
+      - image
+      - jeu
+      - joueurs
+      - lien
+      - methode
+      - palmares
+      - prochaine
+      - saison
+      - slug
+      - staff
+    SelectionConcernee:
+      type: object
+      properties:
+        slug:
+          type: string
+        jeu:
+          type: string
+        categorie:
+          oneOf:
+          - type: string
+            enum:
+            - open
+            - feminin
+            - jeunes
+      required:
+      - categorie
+      - jeu
+      - slug
+    SelectionResume:
+      type: object
+      properties:
+        slug:
+          type: string
+        jeu:
+          $ref: '#/components/schemas/JeuSelection'
+        categorie:
+          oneOf:
+          - type: string
+            enum:
+            - open
+            - feminin
+            - jeunes
+        saison:
+          type: string
+        joueurs:
+          type: integer
+          description: Taille de l'effectif
+        image:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+        prochaine:
+          allOf:
+          - $ref: '#/components/schemas/Echeance'
+          nullable: true
+      required:
+      - categorie
+      - image
+      - jeu
+      - joueurs
+      - prochaine
+      - saison
+      - slug
+    Selections:
+      type: object
+      properties:
+        jeux:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuSelection'
+        selections:
+          type: array
+          items:
+            $ref: '#/components/schemas/SelectionResume'
+        palmares:
+          type: array
+          items:
+            $ref: '#/components/schemas/Resultat'
+        echeances:
+          type: array
+          items:
+            $ref: '#/components/schemas/Echeance'
+      required:
+      - echeances
+      - jeux
+      - palmares
+      - selections
     Services:
       type: object
       properties:
@@ -823,6 +1445,25 @@ components:
       - base
       - cache
       - stockage
+    StaffSelection:
+      type: object
+      properties:
+        nom:
+          type: string
+        role:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+      required:
+      - langue
+      - nom
+      - role
     StatutEnum:
       enum:
       - ok

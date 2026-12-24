@@ -110,3 +110,19 @@ test('sans partage : ni openGraph ni twitter', () => {
   expect(resultat).not.toHaveProperty('openGraph');
   expect(resultat).not.toHaveProperty('twitter');
 });
+
+test('sans date de parution : type website, aucune date', () => {
+  const resultat = metadonnees({
+    langue: 'fr',
+    chemin: '/selections/x',
+    titre: 'Titre',
+    partage: { image: null, description: 'Photo', langueContenu: 'fr' },
+  });
+
+  expect(resultat.openGraph).toMatchObject({ type: 'website', url: 'https://fbse.bj/selections/x' });
+  expect(resultat.openGraph).not.toHaveProperty('publishedTime');
+});
+
+test('avec une date : inchangé', () => {
+  expect(partager(null).openGraph).toMatchObject({ type: 'article', publishedTime: '2026-10-02T09:00:00Z' });
+});

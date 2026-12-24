@@ -108,6 +108,60 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErreurArticle'
           description: ''
+  /api/v1/contact:
+    get:
+      operationId: lire_contact
+      description: Coordonnées et questions fréquentes.
+      parameters:
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      tags:
+      - contact
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contact'
+          description: ''
+  /api/v1/contact/messages:
+    post:
+      operationId: envoyer_message
+      description: 'Réception d''un message du formulaire de contact : écriture publique,
+        aucune relecture.'
+      tags:
+      - contact
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Envoi'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reference'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreursEnvoi'
+          description: ''
+        '429':
+          description: No response body
   /api/v1/federation:
     get:
       operationId: lire_federation
@@ -753,6 +807,58 @@ components:
       - nom
       - presidence
       - role
+    Contact:
+      type: object
+      properties:
+        coordonnees:
+          allOf:
+          - $ref: '#/components/schemas/Coordonnees'
+          nullable: true
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Question'
+      required:
+      - coordonnees
+      - questions
+    Coordonnees:
+      type: object
+      properties:
+        siege:
+          type: string
+        courriel:
+          type: string
+        telephone:
+          type: string
+        whatsapp:
+          type: string
+        horaires:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+        latitude:
+          type: number
+          format: double
+          nullable: true
+        longitude:
+          type: number
+          format: double
+          nullable: true
+      required:
+      - courriel
+      - horaires
+      - langue
+      - latitude
+      - longitude
+      - siege
+      - telephone
+      - whatsapp
     DateCle:
       type: object
       properties:
@@ -786,6 +892,61 @@ components:
       required:
       - adresse
       - largeur
+    Envoi:
+      type: object
+      properties:
+        objet:
+          oneOf:
+          - type: string
+            enum:
+            - general
+          - type: string
+            enum:
+            - presse
+          - type: string
+            enum:
+            - partenariat
+          - type: string
+            enum:
+            - affiliation
+          - type: string
+            enum:
+            - tournoi
+          - type: string
+            enum:
+            - signalement
+        media:
+          type: string
+          description: 'Objet « presse » : obligatoire'
+        page_concernee:
+          type: string
+          description: Objet « signalement » seulement
+        nom:
+          type: string
+        courriel:
+          type: string
+        message:
+          type: string
+        accord:
+          type: boolean
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue de l'accusé de réception
+
+            * `fr` - fr
+            * `en` - en
+        site_web:
+          type: string
+          description: 'Champ piège : laisser vide'
+      required:
+      - accord
+      - courriel
+      - langue
+      - message
+      - nom
+      - objet
     ErreurArticle:
       type: object
       properties:
@@ -800,6 +961,54 @@ components:
           type: string
       required:
       - detail
+    ErreursEnvoi:
+      type: object
+      properties:
+        corps:
+          type: array
+          items:
+            type: string
+          description: obligatoire, trop_court, trop_long ou invalide
+        objet:
+          type: array
+          items:
+            type: string
+          description: obligatoire, trop_court, trop_long ou invalide
+        media:
+          type: array
+          items:
+            type: string
+          description: obligatoire, trop_court, trop_long ou invalide
+        page_concernee:
+          type: array
+          items:
+            type: string
+          description: obligatoire, trop_court, trop_long ou invalide
+        nom:
+          type: array
+          items:
+            type: string
+          description: obligatoire, trop_court, trop_long ou invalide
+        courriel:
+          type: array
+          items:
+            type: string
+          description: obligatoire, trop_court, trop_long ou invalide
+        message:
+          type: array
+          items:
+            type: string
+          description: obligatoire, trop_court, trop_long ou invalide
+        accord:
+          type: array
+          items:
+            type: string
+          description: obligatoire, trop_court, trop_long ou invalide
+        langue:
+          type: array
+          items:
+            type: string
+          description: obligatoire, trop_court, trop_long ou invalide
     Image:
       type: object
       properties:
@@ -990,6 +1199,32 @@ components:
       - chiffres
       - dates
       - ligues
+    Question:
+      type: object
+      properties:
+        question:
+          type: string
+        reponse:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+      required:
+      - langue
+      - question
+      - reponse
+    Reference:
+      type: object
+      properties:
+        reference:
+          type: string
+      required:
+      - reference
     Sante:
       type: object
       properties:

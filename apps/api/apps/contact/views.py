@@ -5,6 +5,7 @@ from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_safe
 from drf_spectacular.utils import extend_schema
+from rest_framework.parsers import JSONParser
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -12,7 +13,12 @@ from rest_framework.views import APIView
 
 from apps.contact.limites import liberer, reserver
 from apps.contact.models import Coordonnees, Question
-from apps.contact.serializers import ContactSerializer
+from apps.contact.serializers import (
+    ContactSerializer,
+    EnvoiSerializer,
+    ErreursEnvoiSerializer,
+    ReferenceSerializer,
+)
 from apps.contact.services import enregistrer_message, generer_reference
 from apps.contact.validation import SaisieRefusee, valider
 from apps.noyau.traduction import PARAMETRE_LANGUE, lire_langue
@@ -61,7 +67,14 @@ class MessageView(APIView):
 
     authentication_classes = []
     permission_classes = [AllowAny]
+    # Pour le schéma seulement : le corps est lu par `_lire_corps`, jamais par DRF
+    parser_classes = [JSONParser]
 
+    @extend_schema(
+        operation_id="envoyer_message",
+        request=EnvoiSerializer,
+        responses={201: ReferenceSerializer, 400: ErreursEnvoiSerializer, 429: None},
+    )
     def post(self, request: Request) -> Response:
         try:
             corps = _lire_corps(request._request)

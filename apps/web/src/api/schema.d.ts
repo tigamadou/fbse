@@ -55,6 +55,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Coordonnées et questions fréquentes. */
+        get: operations["lire_contact"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contact/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Réception d'un message du formulaire de contact : écriture publique, aucune relecture. */
+        post: operations["envoyer_message"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/federation": {
         parameters: {
             query?: never;
@@ -340,6 +374,28 @@ export interface components {
             /** @description Nombre de membres */
             membres: number;
         };
+        Contact: {
+            coordonnees: components["schemas"]["Coordonnees"] | null;
+            questions: components["schemas"]["Question"][];
+        };
+        Coordonnees: {
+            siege: string;
+            courriel: string;
+            telephone: string;
+            whatsapp: string;
+            horaires: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** Format: double */
+            latitude: number | null;
+            /** Format: double */
+            longitude: number | null;
+        };
         DateCle: {
             /** @description AAAA-MM */
             mois: string;
@@ -357,11 +413,51 @@ export interface components {
             largeur: number;
             adresse: string;
         };
+        Envoi: {
+            objet: "general" | "presse" | "partenariat" | "affiliation" | "tournoi" | "signalement";
+            /** @description Objet « presse » : obligatoire */
+            media?: string;
+            /** @description Objet « signalement » seulement */
+            page_concernee?: string;
+            nom: string;
+            courriel: string;
+            message: string;
+            accord: boolean;
+            /**
+             * @description Langue de l'accusé de réception
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** @description Champ piège : laisser vide */
+            site_web?: string;
+        };
         ErreurArticle: {
             detail: string;
         };
         ErreurLien: {
             detail: string;
+        };
+        ErreursEnvoi: {
+            /** @description obligatoire, trop_court, trop_long ou invalide */
+            corps?: string[];
+            /** @description obligatoire, trop_court, trop_long ou invalide */
+            objet?: string[];
+            /** @description obligatoire, trop_court, trop_long ou invalide */
+            media?: string[];
+            /** @description obligatoire, trop_court, trop_long ou invalide */
+            page_concernee?: string[];
+            /** @description obligatoire, trop_court, trop_long ou invalide */
+            nom?: string[];
+            /** @description obligatoire, trop_court, trop_long ou invalide */
+            courriel?: string[];
+            /** @description obligatoire, trop_court, trop_long ou invalide */
+            message?: string[];
+            /** @description obligatoire, trop_court, trop_long ou invalide */
+            accord?: string[];
+            /** @description obligatoire, trop_court, trop_long ou invalide */
+            langue?: string[];
         };
         Image: {
             adresse: string;
@@ -436,6 +532,20 @@ export interface components {
             dates: components["schemas"]["DateCle"][];
             chiffres: components["schemas"]["ChiffreFederation"][];
             ligues: components["schemas"]["Ligue"][];
+        };
+        Question: {
+            question: string;
+            reponse: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+        };
+        Reference: {
+            reference: string;
         };
         Sante: {
             statut: components["schemas"]["StatutEnum"];
@@ -570,6 +680,66 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ErreurArticle"];
                 };
+            };
+        };
+    };
+    lire_contact: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Contact"];
+                };
+            };
+        };
+    };
+    envoyer_message: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Envoi"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reference"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreursEnvoi"];
+                };
+            };
+            /** @description No response body */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

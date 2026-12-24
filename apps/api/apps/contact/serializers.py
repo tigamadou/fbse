@@ -2,9 +2,10 @@
 
 from typing import Any
 
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from apps.contact.models import Coordonnees, Question
+from apps.contact.models import Coordonnees, Objet, Question
 from apps.noyau.traduction import langue_servie, traduit
 
 LANGUES = ["fr", "en"]
@@ -60,3 +61,46 @@ class ContactSerializer(serializers.Serializer[Any]):
             else CoordonneesSerializer(coordonnees, context=self.context).data,
             "questions": QuestionSerializer(instance["questions"], many=True, context=self.context).data,
         }
+
+
+# Les sérialiseurs qui suivent ne servent qu'au schéma : la saisie est contrôlée par `validation.py`
+
+
+# Décrit en ligne : une énumération nommée « objet » se confondrait avec celle d'un autre lot
+@extend_schema_field({"oneOf": [{"type": "string", "enum": [objet]} for objet in Objet.values]})
+class ObjetField(serializers.CharField):
+    pass
+
+
+class EnvoiSerializer(serializers.Serializer[Any]):
+    objet = ObjetField()
+    media = serializers.CharField(required=False, help_text="Objet « presse » : obligatoire")
+    page_concernee = serializers.CharField(required=False, help_text="Objet « signalement » seulement")
+    nom = serializers.CharField()
+    courriel = serializers.CharField()
+    message = serializers.CharField()
+    accord = serializers.BooleanField()
+    langue = serializers.ChoiceField(choices=LANGUES, help_text="Langue de l'accusé de réception")
+    site_web = serializers.CharField(required=False, help_text="Champ piège : laisser vide")
+
+
+class ReferenceSerializer(serializers.Serializer[Any]):
+    reference = serializers.CharField()
+
+
+def _codes() -> serializers.ListField:
+    return serializers.ListField(
+        child=serializers.CharField(), required=False, help_text="obligatoire, trop_court, trop_long ou invalide"
+    )
+
+
+class ErreursEnvoiSerializer(serializers.Serializer[Any]):
+    corps = _codes()
+    objet = _codes()
+    media = _codes()
+    page_concernee = _codes()
+    nom = _codes()
+    courriel = _codes()
+    message = _codes()
+    accord = _codes()
+    langue = _codes()

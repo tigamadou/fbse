@@ -27,16 +27,16 @@ autorité). Plan de la mission `federation`, lot `7-contact-api` sur 15.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ⬜ à faire · Statut ✅ terminé
 
-- [ ] **Tâche 1** Modèles, coordonnées, questions, lecture · `feature/federation-7-contact-api`
-- [ ] **Tâche 2** Contrôle et enregistrement d'un message
-- [ ] **Tâche 3** Les deux e-mails
-- [ ] **Tâche 4** Route d'écriture, champ piège, limites
-- [ ] **Tâche 5** Purge périodique
-- [ ] **Tâche 6** Données de démonstration
-- [ ] **Tâche 7** Contrat OpenAPI et types générés
-- [ ] **Tâche 8** Vérification du lot
+- [x] **Tâche 1** Modèles, coordonnées, questions, lecture · `feature/federation-7-contact-api`
+- [x] **Tâche 2** Contrôle et enregistrement d'un message
+- [x] **Tâche 3** Les deux e-mails
+- [x] **Tâche 4** Route d'écriture, champ piège, limites
+- [x] **Tâche 5** Purge périodique
+- [x] **Tâche 6** Données de démonstration
+- [x] **Tâche 7** Contrat OpenAPI et types générés
+- [x] **Tâche 8** Vérification du lot
 
 > Reprise : (vide)
 
@@ -424,13 +424,13 @@ sérialiseurs ne servent qu'au schéma : le contrôle reste dans `validation.py`
 
 **Fichiers :** aucun nouveau (corrections éventuelles dans les fichiers du lot).
 
-- [ ] `make format`, puis `make lint` et `make typecheck` verts.
-- [ ] `make test-cible T="apps/api/apps/contact apps/api/apps/courriel apps/api/apps/noyau"`, puis une fois
+- [x] `make format`, puis `make lint` et `make typecheck` verts.
+- [x] `make test-cible T="apps/api/apps/contact apps/api/apps/courriel apps/api/apps/noyau"`, puis une fois
   `make test-cible T=.` (jamais en même temps que `coverage-diff`).
-- [ ] `make coverage-diff BASE=feature/federation` : 100 % du code modifié.
-- [ ] `make check-generated` et `make migrations-check`. En conflit sur un fichier généré avec un autre lot d'API :
+- [x] `make coverage-diff BASE=feature/federation` : 100 % du code modifié.
+- [x] `make check-generated` et `make migrations-check`. En conflit sur un fichier généré avec un autre lot d'API :
   prendre un côté, `make generate`, `make check-generated`.
-- [ ] e2e : sans objet (profil api).
-- [ ] Périmètre : `make devteam-perimetre LOT=7-contact-api PLAN=docs/superpowers/plans/federation/7-contact-api.md
+- [x] e2e : sans objet (profil api).
+- [x] Périmètre : `make devteam-perimetre LOT=7-contact-api PLAN=docs/superpowers/plans/federation/7-contact-api.md
   BASE=origin/feature/federation` ; attendu : « Périmètre OK ».
-- [ ] Rapport final : `Statut: DONE|PARTIAL|BLOCKED`, tâches, commits, commandes et résultats, points à signaler.
+- [x] Rapport final : `Statut: DONE|PARTIAL|BLOCKED`, tâches, commits, commandes et résultats, points à signaler.

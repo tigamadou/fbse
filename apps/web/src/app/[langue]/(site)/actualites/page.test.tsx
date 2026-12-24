@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { Liste } from '@/api/actualites';
 import type { ArticleResume } from '@/api/contenus';
 import type { Parametres } from '@/composants/FilterChips/adresse';
+import { PAGES } from '@/config/navigation';
 import Actualites, { generateMetadata } from './page';
 
 let serveur: Server;
@@ -50,6 +51,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  PAGES.actualites.disponible = true;
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   serveur.closeAllConnections();
@@ -120,6 +122,17 @@ test('toute la grande image est un seul lien vers la fiche, qui invite à lire',
   expect(bloc).toContain('Titre vedette');
   expect(bloc).toContain('Lire l’article');
   expect(bloc).not.toContain('<a ');
+});
+
+test('aucun lien vers une fiche si les actualités ne sont pas disponibles', async () => {
+  PAGES.actualites.disponible = false;
+  const html = await rendre();
+
+  expect(html).toContain('Titre vedette');
+  expect(html).toContain('<div class="p-actualites__vedette">');
+  expect(html).not.toContain('Lire l’article');
+  expect(html).toContain('Titre un');
+  expect(html).not.toMatch(/href="[^"]*\/actualites\/[^"]*"/);
 });
 
 test('les six articles sont là, une fois chacun, en variante ligne et au niveau 2', async () => {

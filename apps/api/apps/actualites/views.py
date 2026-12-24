@@ -8,6 +8,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.actualites.lecture import etat_public, lister
+from apps.actualites.models import Article
 from apps.actualites.serializers import ArticleSerializer, ErreurArticleSerializer, ListeActualitesSerializer
 from apps.liens.services import Absent
 from apps.noyau.traduction import PARAMETRE_LANGUE, lire_langue
@@ -61,6 +62,8 @@ class ArticleView(APIView):
 @csrf_exempt
 @require_safe
 def etat_liste(request: HttpRequest) -> HttpResponse:
+    # La lecture ne décide de rien, une liste vide est présente : une base en panne doit donner une erreur, donc un 503
+    Article.objects.visibles().exists()
     return HttpResponse(status=204)
 
 

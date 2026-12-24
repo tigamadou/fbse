@@ -12,6 +12,7 @@ import { NewsCard } from '@/composants/NewsCard/NewsCard';
 import { Pagination } from '@/composants/Pagination/Pagination';
 import { Photo } from '@/composants/Photo/Photo';
 import { SearchBox } from '@/composants/SearchBox/SearchBox';
+import { adresseDisponible } from '@/config/disponibilite';
 import { choisir } from '@/i18n/dictionnaire';
 import actualitesEn from '@/i18n/dictionnaires/actualites.en';
 import actualitesFr from '@/i18n/dictionnaires/actualites.fr';
@@ -21,7 +22,6 @@ import { formaterDate } from '@/i18n/formats';
 import { estLangue, type Langue, localiser } from '@/i18n/langues';
 import { metadonnees } from '@/i18n/metadonnees';
 import { lireCriteres } from './criteres';
-import { adresseArticle } from './lien-article';
 import './actualites.scss';
 
 type Proprietes = { params: Promise<{ langue: string }>; searchParams: Promise<Parametres> };
@@ -56,7 +56,7 @@ export async function generateMetadata({ params, searchParams }: Proprietes): Pr
 function Vedette({ article, langue }: { article: ArticleResume; langue: Langue }): ReactNode {
   const categorie = choisir(langue, { fr: categoriesFr, en: categoriesEn })[article.categorie];
   const { lire } = textesDe(langue);
-  const href = adresseArticle(langue, article.slug);
+  const href = adresseDisponible('actualites', langue, article.slug);
   // Texte non traduit : marqué pour les lecteurs d'écran, sans mention
   const lang = article.langue === langue ? undefined : article.langue;
   const contenu = (
@@ -156,7 +156,7 @@ function Resultats({ liste, criteres, langue }: { liste: Liste; criteres: Criter
               <NewsCard
                 article={article}
                 langue={langue}
-                href={adresseArticle(langue, article.slug)}
+                href={adresseDisponible('actualites', langue, article.slug)}
                 variante="ligne"
                 niveau={2}
                 sizes="(min-width: 1440px) 440px, (min-width: 1024px) 31vw, (min-width: 768px) 46vw, 96px"

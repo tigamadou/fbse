@@ -16,6 +16,10 @@ passe `articles={[]}`.
 - **Trois états** : aucun article, présentation de la fédération (`h1` visible, photo de `public/accueil/`) ; un article,
   image fixe sans commandes ; au moins deux, carrousel complet. Avec des articles, le `h1` est caché visuellement et les
   titres d'articles sont des `h2`.
+- **Photo de la présentation** : `apps/web/public/accueil/presentation-*.webp`, tirée de `design/img/hero-1.jpg`
+  (Unsplash · lesha tuman, LltQTIsNbT8 ; Licence Unsplash, usage libre). Image de maquette, « à remplacer avant mise en
+  ligne » (`design/img/CREDITS.md`) : elle est montrée sur l’accueil tant qu’aucun article n’est en vedette, API en panne
+  comprise. Remplacer les fichiers et ajuster les dimensions dans `presentation.ts`.
 - **Adresses** : `adresses.articles` est alignée sur `articles`. Une adresse absente (tableau vide ou court) ou `toutes`
   absent : pas de bouton, jamais de lien mort. De même pour les deux boutons de la présentation.
 - **Photos** : une seule est demandée à l'ouverture ; la suivante 1,5 s avant d'être montrée, sauf en pause ; les photos

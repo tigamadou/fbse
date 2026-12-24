@@ -1,0 +1,183 @@
+@use 'abstracts' as *;
+
+.p-bureau {
+  overflow-wrap: anywhere;
+
+  &__titre {
+    padding-block: sp(2) sp(5);
+
+    @include display-title(h1);
+  }
+
+  &__titre-section {
+    margin-bottom: sp(2);
+
+    @include display-title(h3);
+
+    @include mq(md) {
+      margin-bottom: sp(4);
+    }
+  }
+
+  .c-lang-notice {
+    margin-bottom: sp(5);
+  }
+
+  .c-error-state {
+    margin-block: sp(8);
+  }
+
+  &__organigramme {
+    padding-bottom: sp(8);
+
+    @include mq(md) {
+      padding-bottom: 0;
+    }
+  }
+
+  &__corps {
+    display: flex;
+    flex-direction: column;
+    gap: sp(6);
+    margin-block: sp(6) sp(8);
+
+    @include mq(md) {
+      gap: sp(14);
+      margin-block: sp(14) sp(16);
+    }
+  }
+
+  // Sous 768 px, les commissions passent sous les ligues ; l'ordre du document reste celui du grand écran
+  &__commissions {
+    order: 1;
+
+    @include mq(md) {
+      order: 0;
+    }
+  }
+
+  // L'attribut : sans lui, la remise à zéro des « ul[role='list'] » efface marges et retraits
+  &__liste-membres[role='list'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    > li {
+      padding-block: sp(3);
+      border-bottom: 1px solid $color-line;
+    }
+
+    @include mq(md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: sp(6) sp(5);
+
+      > li {
+        padding-block: 0;
+        border-bottom: 0;
+      }
+    }
+
+    @include mq(lg) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  &__liste-commissions[role='list'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: sp(3);
+
+    @include mq(md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include mq(lg) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: sp(4);
+    }
+  }
+
+  &__commission {
+    display: flex;
+    flex-direction: column;
+    gap: sp(3);
+    padding: sp(6);
+    border: 1px solid $color-line;
+    border-radius: $radius-box;
+  }
+
+  &__nom {
+    @include display-title(titre-carte-sm);
+  }
+
+  &__description {
+    color: $color-ink-2;
+
+    @include type(label);
+  }
+
+  &__pied {
+    margin-top: auto;
+    padding-top: sp(3);
+    border-top: 1px solid $color-line-soft;
+
+    @include type(label);
+
+    strong {
+      font-weight: $weight-medium;
+    }
+  }
+
+  &__presidence {
+    color: $color-ink-2;
+  }
+
+  &__liste-ligues[role='list'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    @include mq(md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-top: 1px solid $color-line;
+    }
+
+    @include mq(lg) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  &__ligue {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: sp(3);
+    min-height: $tap-target;
+    border-bottom: 1px solid $color-line;
+
+    @include type(label);
+
+    @include mq(md) {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: sp(1);
+      padding: sp(3) sp(4) sp(3) 0;
+    }
+  }
+
+  &__departement {
+    font-weight: $weight-bold;
+  }
+
+  &__etat {
+    min-width: 0;
+    text-align: right;
+
+    @include mq(md) {
+      text-align: left;
+    }
+
+    &--en-creation {
+      color: $color-ink-3;
+    }
+  }
+}

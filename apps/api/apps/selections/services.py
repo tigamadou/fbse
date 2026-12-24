@@ -7,11 +7,15 @@ from typing import cast
 
 from django.db import models, transaction
 from django.db.models import Q
+from django.utils import timezone
 
 from apps.actualites.blocs import ArticleRefuse, verifier_sans_balise
 from apps.images.models import Image
 from apps.jeux.models import Jeu
 from apps.joueurs.models import Joueur
+from apps.liens.models import Lien
+from apps.liens.services import creer_lien
+from apps.selections.liens import PREFIXE
 from apps.selections.mineurs import RegleMineurs
 from apps.selections.models import Echeance, Effectif, Resultat, Selection, Staff
 
@@ -255,3 +259,29 @@ def enregistrer_resultat(donnees: DonneesResultat, resultat: Resultat | None = N
     resultat.mois = donnees.mois.replace(day=1)
     resultat.save()
     return resultat
+
+
+def publier(selection: Selection, code: str | None = None) -> Selection:
+    """Rend la sélection visible et lui donne un lien court, `code` s'il est choisi.
+
+    Un code refusé (`CodeDejaPris`, `CodeInvalide`) ne publie rien.
+    """
+    cible = str(selection.pk)
+    with transaction.atomic():
+        if code is not None:
+            creer_lien(PREFIXE, cible, code)
+        elif not Lien.objects.filter(prefixe=PREFIXE, cible=cible).exists():
+            creer_lien(PREFIXE, cible)
+        selection.etat = Selection.Etat.PUBLIEE
+        selection.publiee_le = selection.publiee_le or timezone.now()
+        selection.save(update_fields=["etat", "publiee_le"])
+    return selection
+
+
+def retirer(selection: Selection) -> Selection:
+    """Sort une sélection publiée du site ; elle reste en base et ses liens répondent « supprimé »."""
+    if selection.etat != Selection.Etat.PUBLIEE:
+        raise SelectionRefusee("etat : seule une sélection publiée peut être retirée")
+    selection.etat = Selection.Etat.RETIREE
+    selection.save(update_fields=["etat"])
+    return selection

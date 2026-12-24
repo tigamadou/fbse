@@ -6,7 +6,7 @@ from datetime import date
 from typing import TYPE_CHECKING, Any
 
 from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
-from django.db import models
+from django.db import models, transaction
 
 from apps.federation.models import Commission, DateCle, Ligue, Mandat, Membre
 from apps.images.models import Image
@@ -67,8 +67,14 @@ def _champs(donnees: DataclassInstance) -> dict[str, Any]:
     return {champ.name: getattr(donnees, champ.name) for champ in fields(donnees)}
 
 
+@transaction.atomic
 def _enregistrer[M: models.Model](objet: M, valeurs: dict[str, Any]) -> M:
     """Écrit sur une copie : un refus ne change rien, ni en base ni sur l'objet passé."""
+    # Ligne relue et réservée : sans cela, enregistrer un objet périmé recréerait une ligne supprimée.
+    # `_state.adding` et non `pk` : `delete()` vide la clé de l'objet supprimé
+    verrou = type(objet)._default_manager.select_for_update().filter(pk=objet.pk)
+    if not objet._state.adding and verrou.first() is None:
+        raise FederationRefusee(f"{objet._meta.model_name} : n'existe plus")
     copie = copy.copy(objet)
     for nom, valeur in valeurs.items():
         setattr(copie, nom, valeur.strip() if isinstance(valeur, str) else valeur)

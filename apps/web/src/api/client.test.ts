@@ -1,50 +1,34 @@
-import { createServer, type RequestListener, type Server } from 'node:http';
+import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { afterEach, expect, test } from 'vitest';
-import { lireSante } from './client';
+import { afterEach, expect, test, vi } from 'vitest';
+import { api } from './client';
 
 let serveur: Server | undefined;
 
-async function api(reponse: RequestListener): Promise<void> {
-  serveur = createServer(reponse);
-  await new Promise<void>((pret) => serveur!.listen(0, '127.0.0.1', pret));
-  process.env.API_URL = `http://127.0.0.1:${(serveur.address() as AddressInfo).port}`;
-}
-
 afterEach(() => {
+  vi.unstubAllEnvs();
   serveur?.closeAllConnections();
   serveur?.close();
   serveur = undefined;
 });
 
-test.each([
-  [200, { statut: 'ok', services: { base: true, cache: true, stockage: true } }],
-  [503, { statut: 'degrade', services: { base: true, cache: false, stockage: true } }],
-])("rend l'état donné par l'API avec le code %i", async (code, corps) => {
+test('api() appelle l’adresse de API_URL', async () => {
   const chemins: (string | undefined)[] = [];
-  await api((requete, reponse) => {
+  serveur = createServer((requete, reponse) => {
     chemins.push(requete.url);
-    reponse.writeHead(code, { 'Content-Type': 'application/json' }).end(JSON.stringify(corps));
+    reponse.writeHead(200, { 'Content-Type': 'application/json' }).end('{"statut":"ok"}');
   });
+  await new Promise<void>((pret) => serveur!.listen(0, '127.0.0.1', pret));
+  vi.stubEnv('API_URL', `http://127.0.0.1:${(serveur.address() as AddressInfo).port}`);
 
-  expect(await lireSante()).toEqual(corps);
+  const { data } = await api().GET('/api/v1/sante');
+
+  expect(data).toEqual({ statut: 'ok' });
   expect(chemins).toEqual(['/api/v1/sante']);
 });
 
-test("rend null si l'API est injoignable", async () => {
-  process.env.API_URL = 'http://127.0.0.1:1';
+test('api() refuse une API_URL absente', () => {
+  vi.stubEnv('API_URL', '');
 
-  expect(await lireSante()).toBeNull();
-});
-
-test("rend null si l'API ne répond pas à temps", async () => {
-  await api(() => {});
-
-  expect(await lireSante(50)).toBeNull();
-});
-
-test('rend null si la réponse ne vient pas de l’API', async () => {
-  await api((_, reponse) => reponse.writeHead(502, { 'Content-Type': 'text/html' }).end('<h1>Bad Gateway</h1>'));
-
-  expect(await lireSante()).toBeNull();
+  expect(() => api()).toThrow('API_URL');
 });

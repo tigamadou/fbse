@@ -1,7 +1,11 @@
 @use 'abstracts' as *;
 
-.p-provisoire__titre {
-  margin-bottom: sp(4);
+.p-accueil {
+  overflow-wrap: anywhere;
 
-  @include display-title(display);
+  &__panne {
+    padding-top: sp(10);
+    color: $color-ink-2;
+    font-weight: $weight-medium;
+  }
 }

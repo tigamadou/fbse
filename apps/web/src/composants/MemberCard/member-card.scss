@@ -1,0 +1,53 @@
+@use 'sass:map';
+@use 'abstracts' as *;
+
+// Filet et marges entre cartes : à la page, pas au composant
+.c-member-card {
+  display: grid;
+  grid-template-columns: $avatar-lg minmax(0, 1fr);
+  align-items: start;
+  gap: sp(3);
+  overflow-wrap: anywhere;
+
+  @include mq(md) {
+    grid-template-columns: map.get($portrait-width, 'md') minmax(0, 1fr);
+    gap: sp(5);
+  }
+
+  &__media {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: $radius-media;
+    background: $color-surface-neutral;
+
+    .c-photo {
+      height: 100%;
+    }
+  }
+
+  &__texte {
+    display: flex;
+    flex-direction: column;
+    gap: sp(1);
+    min-width: 0;
+  }
+
+  &__fonction {
+    color: $color-ink-2;
+    font-weight: $weight-medium;
+    letter-spacing: $tracking-button;
+    text-transform: uppercase;
+
+    @include type(meta);
+  }
+
+  &__nom {
+    @include display-title(titre-carte-sm);
+  }
+
+  &__presentation {
+    color: $color-ink-2;
+
+    @include type(label);
+  }
+}

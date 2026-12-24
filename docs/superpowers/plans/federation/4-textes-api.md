@@ -31,14 +31,14 @@ travail » ; elle fait autorité). Plan de la mission `federation`, lot `4-texte
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé · Prochaine tâche : aucune
 
-- [ ] **Tâche 1** Contrôle du contenu des fichiers · `feature/federation-4-textes-api`
-- [ ] **Tâche 2** Modèle, migration et enregistrement en brouillon
-- [ ] **Tâche 3** Publication, retrait, remplacement et téléchargement forcé
-- [ ] **Tâche 4** Liste publique, route d'état et contrat OpenAPI
-- [ ] **Tâche 5** Données de démonstration et passage par le proxy
-- [ ] **Tâche 6** Vérification du lot
+- [x] **Tâche 1** Contrôle du contenu des fichiers · `feature/federation-4-textes-api`
+- [x] **Tâche 2** Modèle, migration et enregistrement en brouillon
+- [x] **Tâche 3** Publication, retrait, remplacement et téléchargement forcé
+- [x] **Tâche 4** Liste publique, route d'état et contrat OpenAPI
+- [x] **Tâche 5** Données de démonstration et passage par le proxy
+- [x] **Tâche 6** Vérification du lot
 
 > Reprise : (vide)
 

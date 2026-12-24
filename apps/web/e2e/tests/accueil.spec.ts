@@ -56,6 +56,8 @@ const boite = async (cible: Locator) => (await cible.boundingBox())!;
 
 /** Fait passer toute la page à l'écran : images différées chargées et chiffres arrivés à leur valeur. */
 async function parcourir(page: Page): Promise<void> {
+  // Les observateurs des photos en attente ne sont posés qu'à l'hydratation : défiler avant laisserait des cartes dépassées
+  await attendreHydratation(page.locator('.c-photo__attente').last());
   const { height } = page.viewportSize()!;
   const total = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < total; y += height / 2) {

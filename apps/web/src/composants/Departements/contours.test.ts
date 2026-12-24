@@ -3,10 +3,13 @@ import { CADRE, CONTOURS } from './contours';
 
 const points = (trace: string) =>
   [...trace.matchAll(/(\d+) (\d+)|(\d+),(\d+)/g)].map((p) => [Number(p[1] ?? p[3]), Number(p[2] ?? p[4])] as const);
-const ordonneeMoyenne = (cle: string) => {
-  const ys = points(CONTOURS.find((c) => c.cle === cle)!.trace).map(([, y]) => y);
-  return ys.reduce((somme, y) => somme + y, 0) / ys.length;
-};
+// Centre de l'emprise de chaque tracé ; le repère a l'ouest à x = 0 et le nord à y = 0
+const centres = CONTOURS.map(({ cle, trace }) => {
+  const sommets = points(trace);
+  const milieu = (valeurs: number[]) => (Math.min(...valeurs) + Math.max(...valeurs)) / 2;
+  return { cle, x: milieu(sommets.map(([x]) => x)), y: milieu(sommets.map(([, y]) => y)) };
+});
+const ranges = (axe: 'x' | 'y') => [...centres].sort((a, b) => a[axe] - b[axe]).map(({ cle }) => cle);
 
 test('douze départements, dans l’ordre', () => {
   expect(CONTOURS.map(({ cle }) => cle)).toEqual(
@@ -31,8 +34,17 @@ test('chaque tracé est fermé et dans le cadre', () => {
   }
 });
 
-test('le nord est en haut', () => {
-  expect(ordonneeMoyenne('alibori')).toBeLessThan(ordonneeMoyenne('littoral'));
+// Échanger deux tracés change leur rang : la carte montrerait le mauvais département
+test('chaque contour est à la place du département nommé, du nord au sud', () => {
+  expect(ranges('y')).toEqual(
+    'alibori atacora borgou donga collines zou couffo plateau oueme atlantique mono littoral'.split(' '),
+  );
+});
+
+test('chaque contour est à la place du département nommé, d’ouest en est', () => {
+  expect(ranges('x')).toEqual(
+    'atacora donga mono couffo zou collines atlantique littoral oueme plateau borgou alibori'.split(' '),
+  );
 });
 
 test('reste léger', () => {

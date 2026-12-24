@@ -81,6 +81,7 @@ describe('tokens', () => {
     ['$icon-size', '24px'],
     ['$stat-corner', '14px'],
     ['$join-intro-width', '380px'],
+    ['$hero-counter-reserve', '50px'],
     ['$community-cover-height', '120px'],
     ['$avatar-community', '56px'],
     ['$logo-tile-height-sm', '88px'],
@@ -148,6 +149,7 @@ describe('tokens', () => {
     ['article-h2', '21px', '26px', '1.3'],
     ['article-h3', '18px', '20px', '1.3'],
     ['citation', '19px', '24px', '1.45'],
+    ['compteur', '18px', '18px', '1.3'],
   ])("ajoute %s à l'échelle typographique", (cle, mobile, desktop, lh) => {
     expect([valeur(echelle(cle, 'mobile')), valeur(echelle(cle, 'desktop')), valeur(echelle(cle, 'lh'))]).toEqual([
       mobile,

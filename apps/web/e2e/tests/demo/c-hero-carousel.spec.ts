@@ -204,6 +204,8 @@ test('les commandes tiennent de 320 à 375 px, et le compteur reste dès 360 px'
   for (const largeur of [375, 360, 320]) {
     await page.setViewportSize({ width: largeur, height: 640 });
     await expect(compteur).toBeVisible({ visible: largeur >= 360 });
+    // 18 px ne tiennent pas sous 375 px : le compteur garde alors sa petite taille
+    if (largeur >= 360) await expect(compteur).toHaveCSS('font-size', largeur >= 375 ? '18px' : '12px');
 
     const cibles = await carrousel(page).locator('.c-hero-carousel__commandes button:visible').all();
     expect(cibles).toHaveLength(6);
@@ -221,6 +223,12 @@ test('les commandes tiennent de 320 à 375 px, et le compteur reste dès 360 px'
     // Le texte du compteur tient dans sa boîte
     expect(await compteur.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
   }
+});
+
+test('le compteur se lit en 18 px', async ({ page }) => {
+  await ouvrir(page);
+
+  await expect(carrousel(page).locator('.c-hero-carousel__compteur')).toHaveCSS('font-size', '18px');
 });
 
 /** Contraste (WCAG) entre le trait d'un segment et le fond juste au-dessus, relevés à l'écran. */

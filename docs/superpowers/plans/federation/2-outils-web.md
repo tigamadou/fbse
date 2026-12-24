@@ -27,9 +27,9 @@ condition sur la méthode dans `proxy.ts`, un champ dans `config/site.ts`.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Tokens de la mission · `feature/federation-2-outils-web`
+- [x] **Tâche 1** Tokens de la mission · `feature/federation-2-outils-web`
 - [ ] **Tâche 2** Registre des fiches et envoi de formulaire dans le proxy
 - [ ] **Tâche 3** Adresse de secours
 - [ ] **Tâche 4** Mois, mention de langue et balises de partage

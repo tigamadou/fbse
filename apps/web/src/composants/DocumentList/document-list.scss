@@ -1,0 +1,326 @@
+@use 'sass:map';
+@use 'abstracts' as *;
+
+.c-document-list {
+  display: flex;
+  flex-direction: column;
+  gap: sp(3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  @include mq(lg) {
+    display: grid;
+    grid-template-columns: $admin-sidebar minmax(0, 1fr);
+
+    // La colonne des familles couvre les deux rangées sans étirer celle de la recherche
+    grid-template-rows: auto 1fr;
+    gap: sp(7) sp(12);
+    align-items: start;
+  }
+
+  // Élargie d'ici : la recherche garde son fichier
+  .c-search-box {
+    width: 100%;
+
+    @include mq(lg) {
+      max-width: $search-width-wide;
+      grid-area: 1 / 2;
+    }
+  }
+
+  > .c-empty-state {
+    @include mq(lg) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  &__familles {
+    min-width: 0;
+    border-top: 1px solid $color-line;
+
+    @include mq(lg) {
+      position: sticky;
+      top: sp(4);
+      grid-area: 1 / 1 / span 2;
+      border-top: 0;
+    }
+  }
+
+  // L'attribut ajoute le poids qu'il faut : la remise à zéro des « ul[role='list'] » effacerait les marges
+  &__filtres[role='list'] {
+    display: flex;
+    gap: sp(2);
+    overflow-x: auto;
+
+    // Le défilement rogne ce qui dépasse : la marge intérieure laisse la place de l'anneau de focus
+    margin-inline: -#{sp(1)};
+    padding: sp(3) sp(1);
+    scroll-padding-inline: sp(1);
+
+    @include mq(lg) {
+      flex-direction: column;
+      gap: sp(1);
+      overflow-x: visible;
+      margin-inline: 0;
+      padding: 0;
+    }
+  }
+
+  // Une pastille reste entière : la rangée défile
+  &__filtres > li {
+    flex-shrink: 0;
+  }
+
+  &__filtre {
+    display: flex;
+    gap: sp(2);
+    align-items: center;
+    justify-content: center;
+    min-width: $tap-target;
+    min-height: $tap-target;
+    padding-inline: sp(3);
+    border: 1px solid $color-line;
+    border-radius: $radius-pill;
+    font-weight: $weight-medium;
+    color: $color-ink-2;
+    text-decoration: none;
+    white-space: nowrap;
+
+    @include type(label);
+
+    @include mq(lg) {
+      justify-content: space-between;
+      border: 0;
+      border-radius: $radius-button;
+      white-space: normal;
+    }
+
+    &:hover {
+      background: $color-surface-alt;
+      color: $color-ink;
+    }
+
+    // Redit au survol : la règle précédente l'emporterait
+    &[aria-current],
+    &[aria-current]:hover {
+      border-color: $color-ink;
+      background: $color-ink;
+      color: $color-surface;
+    }
+  }
+
+  &__compte {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__resultats {
+    display: flex;
+    flex-direction: column;
+    gap: sp(4);
+    min-width: 0;
+
+    @include mq(lg) {
+      grid-area: 2 / 2;
+    }
+  }
+
+  // Une seule grille pour toutes les familles : leurs colonnes s'alignent sans largeur en dur
+  &__groupes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: sp(6);
+
+    // Tuile, titre, version, date, taille, action
+    @include mq(lg) {
+      grid-template-columns: map.get($doc-icon-width, 'md') minmax(0, 1fr) repeat(4, max-content);
+      column-gap: sp(3);
+    }
+
+    @include mq(xl) {
+      column-gap: sp(4);
+    }
+  }
+
+  &__groupe,
+  &__documents[role='list'],
+  &__ligne,
+  &__lien {
+    @include mq(lg) {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+    }
+  }
+
+  &__famille {
+    grid-column: 1 / -1;
+    padding-bottom: sp(2);
+    border-bottom: 1px solid $color-ink;
+
+    @include kicker;
+
+    color: $color-ink;
+  }
+
+  &__lien {
+    position: relative;
+    display: grid;
+    grid-template-columns: map.get($doc-icon-width, 'base') minmax(0, 1fr) auto;
+    column-gap: sp(3);
+    align-content: center;
+    align-items: center;
+    min-height: sp(16);
+    padding-block: sp(2);
+    border-bottom: 1px solid $color-line;
+    text-decoration: none;
+
+    &:hover {
+      background: $color-surface-alt;
+    }
+
+    @include mq(md) {
+      grid-template-columns: map.get($doc-icon-width, 'md') minmax(0, 1fr) auto;
+    }
+
+    // Redit sous « lg » : la règle précédente l'emporterait sur celle des colonnes partagées
+    @include mq(lg) {
+      grid-template-columns: subgrid;
+    }
+  }
+
+  &__format {
+    display: flex;
+    grid-area: 1 / 1 / span 2;
+    align-items: flex-end;
+    justify-content: center;
+    width: map.get($doc-icon-width, 'base');
+    height: map.get($doc-icon-height, 'base');
+    padding-bottom: sp(1);
+    border: 1px solid $color-line-strong;
+    border-radius: $radius-chip;
+    font-family: $font-mono;
+    color: $color-ink-2;
+
+    @include type(meta);
+
+    @include mq(md) {
+      width: map.get($doc-icon-width, 'md');
+      height: map.get($doc-icon-height, 'md');
+    }
+  }
+
+  &__titre {
+    grid-area: 1 / 2;
+    min-width: 0;
+    font-weight: $weight-medium;
+  }
+
+  &__infos {
+    display: flex;
+    flex-wrap: wrap;
+    grid-area: 2 / 2;
+    column-gap: sp(1);
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+    color: $color-ink-3;
+
+    @include type(meta);
+
+    > * + *::before {
+      content: '·';
+      margin-inline-end: sp(1);
+    }
+
+    // Les informations deviennent des cases de la grille : une version absente laisse la sienne vide
+    @include mq(lg) {
+      display: contents;
+
+      > * {
+        grid-row: 1;
+        white-space: nowrap;
+      }
+
+      > * + *::before {
+        content: none;
+      }
+    }
+  }
+
+  &__version {
+    grid-column: 3;
+  }
+
+  &__date {
+    grid-column: 4;
+  }
+
+  &__taille {
+    grid-column: 5;
+    text-align: end;
+  }
+
+  // La mention de langue passe sous le titre
+  &__infos > &__langue {
+    @include mq(lg) {
+      grid-area: 2 / 2;
+      white-space: normal;
+    }
+  }
+
+  &__action {
+    display: flex;
+    grid-area: 1 / 3 / span 2;
+    gap: sp(2);
+    align-items: center;
+    justify-content: center;
+
+    @include mq(lg) {
+      grid-area: 1 / 6;
+      min-height: $control-sm;
+      padding-inline: sp(3);
+      border: 1px solid $color-line;
+      border-radius: $radius-button;
+      font-weight: $weight-medium;
+      white-space: nowrap;
+
+      @include type(label);
+    }
+  }
+
+  // La tuile ne couvre deux rangées que si la seconde existe : sinon le titre ne serait plus centré
+  &__lien &__format,
+  &__lien &__action {
+    @include mq(lg) {
+      grid-row: 1;
+    }
+  }
+
+  &__lien:has(&__langue) &__format,
+  &__lien:has(&__langue) &__version,
+  &__lien:has(&__langue) &__date,
+  &__lien:has(&__langue) &__taille,
+  &__lien:has(&__langue) &__action {
+    @include mq(lg) {
+      grid-row: 1 / span 2;
+    }
+  }
+
+  // Masqué à l'écran sous « lg », toujours dans le nom du lien
+  &__telecharger {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+
+    @include mq(lg) {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+    }
+  }
+}

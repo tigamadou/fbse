@@ -2,12 +2,7 @@ import { api } from './client';
 import type { Langue } from '@/i18n/langues';
 
 export type Famille =
-  | 'statuts'
-  | 'reglement-interieur'
-  | 'reglement-sportif'
-  | 'reglement-disciplinaire'
-  | 'politiques'
-  | 'assemblees';
+  'statuts' | 'reglement-interieur' | 'reglement-sportif' | 'reglement-disciplinaire' | 'politiques' | 'assemblees';
 
 export type Document = {
   famille: Famille;

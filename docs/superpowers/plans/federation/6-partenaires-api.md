@@ -28,7 +28,7 @@ d'écriture, une lecture, un sérialiseur et ses routes, sur le modèle de `apps
 
 ## Avancement
 
-Statut : 🟦 en cours · Prochaine tâche : 3
+Statut : 🟦 en cours · Prochaine tâche : 4
 
 - [x] **Tâche 1** Modèle, migration et service d'écriture · `feature/federation-6-partenaires-api`
   - [x] Tests en échec
@@ -36,9 +36,9 @@ Statut : 🟦 en cours · Prochaine tâche : 3
 - [x] **Tâche 2** Routes `partenaires` et `etats/partenaires`, contrat régénéré
   - [x] Tests en échec
   - [x] Lecture, sérialiseur, vues, routes, `make generate`
-- [ ] **Tâche 3** Quatorze partenaires de démonstration
-  - [ ] Tests en échec
-  - [ ] `demo.py`
+- [x] **Tâche 3** Quatorze partenaires de démonstration
+  - [x] Tests en échec
+  - [x] `demo.py`
 - [ ] **Tâche 4** Vérification du lot
 
 > Reprise : (vide)

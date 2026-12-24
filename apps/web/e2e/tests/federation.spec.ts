@@ -85,3 +85,13 @@ test('l’ancre mène à l’affiliation', async ({ page }) => {
   await expect(page).toHaveURL('/federation#affiliation');
   await expect(page.locator('#affiliation')).toBeInViewport();
 });
+
+test('dans les encadrés, les noms sont détachés de l’intertitre', async ({ page }) => {
+  await page.goto('/federation');
+
+  for (const encadre of await page.locator('.p-federation__encadre').all()) {
+    const titre = await boite(encadre.locator('h2'));
+    const noms = await boite(encadre.locator('.p-federation__noms'));
+    expect(noms.y - (titre.y + titre.height)).toBeGreaterThanOrEqual(12);
+  }
+});

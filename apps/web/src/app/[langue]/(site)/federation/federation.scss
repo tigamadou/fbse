@@ -200,6 +200,9 @@
   }
 
   &__encadre {
+    display: flex;
+    flex-direction: column;
+    gap: sp(4);
     padding: sp(5);
     border: 1px solid $color-line;
     border-radius: $radius-box;
@@ -209,12 +212,15 @@
     }
   }
 
+  &__encadre &__texte {
+    margin-top: 0;
+  }
+
   // Aucun logo fourni : le nom est écrit dans sa case
   &__noms {
     display: flex;
     flex-wrap: wrap;
     gap: sp(4);
-    margin-top: sp(4);
 
     li {
       display: flex;

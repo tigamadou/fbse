@@ -212,6 +212,13 @@ test('rien n’est masqué tant que le composant n’est pas hydraté', () => {
   expect(document.querySelector('form')!.className).toContain('is-hydrate');
 });
 
+// L'accusé de réception et les erreurs suivent la langue de la page
+test.each(['fr', 'en'] as const)('le champ « langue » suit la page (%s)', (langue) => {
+  render(formulaire(succes, { langue }));
+
+  expect(document.querySelector<HTMLInputElement>('input[name="langue"]')!.value).toBe(langue);
+});
+
 test('sans adresse de confidentialité, aucun lien', () => {
   render(formulaire(succes));
 

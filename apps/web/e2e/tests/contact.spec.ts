@@ -184,6 +184,30 @@ test.describe('envois, sans Caddy', () => {
     });
   }
 
+  // La langue de la page part avec le formulaire : l'accusé la suit (spec § 10)
+  for (const [mode, javaScriptEnabled] of [
+    ['avec JavaScript', true],
+    ['sans JavaScript', false],
+  ] as const) {
+    test.describe(`en anglais, ${mode}`, () => {
+      test.use({ javaScriptEnabled });
+
+      test('un envoi depuis /en/contact part en anglais', async ({ page, request }) => {
+        const saisie = visiteur();
+        await ouvrir(page, javaScriptEnabled, '/en/contact');
+        await saisir(page, saisie);
+
+        await page.getByRole('button', { name: 'Send message' }).click();
+
+        const bloc = page.getByRole('group', { name: 'Message sent' });
+        await expect(bloc).toBeFocused({ timeout: 20_000 });
+        const { accuse } = await emails(request, await bloc.locator('strong').innerText(), saisie.courriel);
+        expect(accuse.contenu).toContain('Your message has been received');
+        expect(accuse.contenu).not.toContain('Votre message');
+      });
+    });
+  }
+
   // Entre le navigateur et le site : réseau coupé, proxy en erreur, site en cours de redéploiement
   for (const [panne, casser] of [
     ['réseau coupé', (route: Route) => route.abort()],

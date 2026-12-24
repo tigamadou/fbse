@@ -1,3 +1,4 @@
+@use 'sass:map';
 @use 'abstracts' as *;
 
 .c-join-benefits {
@@ -30,7 +31,16 @@
   &__titre {
     margin-block: sp(2) sp(3);
 
-    @include display-title(h2);
+    @include display-title(h1);
+
+    // De 1024 à 1280 px, la colonne est trop étroite pour un mot à la taille « h1 » : taille d'un titre de section
+    @include mq(lg) {
+      font-size: rem(map.get(map.get($type-scale, h2), desktop));
+    }
+
+    @include mq(nav) {
+      font-size: rem(map.get(map.get($type-scale, h1), desktop));
+    }
   }
 
   &__chapo {

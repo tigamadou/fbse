@@ -99,8 +99,8 @@ ETAPES_EN = [
     },
     {
         "titre": "Approval",
-        "texte": "The list is approved by the sports committee and published 30 days before the event. Appeals are open "
-        "for 7 days.",
+        "texte": "The list is approved by the sports committee and published 30 days before the event. Appeals are "
+        "open for 7 days.",
     },
 ]
 

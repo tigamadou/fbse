@@ -168,6 +168,42 @@ test('mise en page : colonnes, lien de section et chiffres entiers', async ({ pa
   expect(lignes).toEqual([1, 1, 1, 1, 1]);
 });
 
+// Cinq tuiles de front à partir de 1280 px : c'est là, et juste avant, que les grands nombres sont le plus à l'étroit
+for (const { largeur, rangees } of [
+  { largeur: 1279, rangees: [3, 2] },
+  { largeur: 1280, rangees: [5] },
+]) {
+  for (const { adresse } of PAGES) {
+    test(`${adresse} à ${largeur} px, chaque chiffre clé tient sur une ligne`, async ({ page }, info) => {
+      test.skip(info.project.name !== '1440', 'Le test fixe lui-même sa largeur : une seule exécution');
+      await page.setViewportSize({ width: largeur, height: 800 });
+      // En mouvement réduit, la valeur finale est affichée d'emblée
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(adresse);
+      await page.evaluate(() => document.fonts.ready);
+      const tuiles = page.locator('.c-stat-tile');
+      await expect(tuiles).toHaveCount(5);
+
+      const mesures = await tuiles.evaluateAll((toutes) =>
+        toutes.map((tuile) => {
+          const valeur = tuile.querySelector('[aria-hidden="true"]')!;
+          return {
+            haut: Math.round(tuile.getBoundingClientRect().top),
+            texte: valeur.textContent,
+            finale: tuile.querySelector('.u-sr-only')!.textContent,
+            lignes: valeur.getClientRects().length,
+          };
+        }),
+      );
+
+      expect(mesures.map(({ texte }) => texte)).toEqual(mesures.map(({ finale }) => finale));
+      expect(mesures.filter(({ lignes }) => lignes !== 1)).toEqual([]);
+      const hauts = mesures.map(({ haut }) => haut);
+      expect([...new Set(hauts)].map((haut) => hauts.filter((autre) => autre === haut).length)).toEqual(rangees);
+    });
+  }
+}
+
 test('les rangées défilent en mobile, au clavier', async ({ page }, info) => {
   test.skip(info.project.name !== '375', 'Les cartes passent en grille dès 768 px');
   await page.goto('/');
@@ -211,6 +247,9 @@ test('le code de chaque jeu de côté tient sur une ligne, dans son panneau', as
   const codes = page.locator('.c-games-coverflow__panneau:not(.is-actif) .c-games-coverflow__code');
   await expect(page.locator('.c-games-coverflow.is-perspective')).toBeVisible();
   await expect(codes).toHaveCount(5);
+  // Sans code long parmi eux, les mesures qui suivent ne verraient pas un code coupé
+  const longs = (await codes.allTextContents()).filter((code) => code.replace(/\P{L}/gu, '').length >= 4);
+  expect(longs, 'aucun panneau latéral n’a un code d’au moins quatre lettres').not.toEqual([]);
   // En passant en perspective, les panneaux rétrécissent peu à peu : on mesure à leur largeur finale
   await expect
     .poll(() =>
@@ -237,15 +276,30 @@ test('le code de chaque jeu de côté tient sur une ligne, dans son panneau', as
 
 test('à l’ouverture en 375 px, les images tiennent en 120 Ko', async ({ page }, info) => {
   test.skip(info.project.name !== '375', 'Budget fixé à 375 px');
-  const images: Promise<{ adresse: string; poids: number }>[] = [];
+  const images: Promise<{ adresse: string; statut: number; poids: number }>[] = [];
+  const sansReponse: string[] = [];
   page.on('requestfinished', (requete) => {
-    if (requete.resourceType() !== 'image' || new URL(requete.url()).pathname.endsWith('.svg')) return;
-    images.push(requete.sizes().then((tailles) => ({ adresse: requete.url(), poids: tailles.responseBodySize })));
+    if (requete.resourceType() !== 'image') return;
+    images.push(
+      Promise.all([requete.response(), requete.sizes()]).then(([reponse, tailles]) => ({
+        adresse: requete.url(),
+        statut: reponse!.status(),
+        poids: tailles.responseBodySize,
+      })),
+    );
+  });
+  page.on('requestfailed', (requete) => {
+    if (requete.resourceType() === 'image') sansReponse.push(`${requete.url()} ${requete.failure()?.errorText}`);
   });
 
   await page.goto('/', { waitUntil: 'networkidle' });
 
-  const recues = await Promise.all(images);
+  const demandees = await Promise.all(images);
+  // Une image absente ou refusée pèse moins que la vraie : sans ceci, le budget resterait tenu sur une page cassée
+  expect(sansReponse).toEqual([]);
+  expect(demandees.filter(({ statut }) => statut >= 400)).toEqual([]);
+  // Le budget ne compte pas les SVG
+  const recues = demandees.filter(({ adresse }) => !new URL(adresse).pathname.endsWith('.svg'));
   expect(recues.length).toBeGreaterThan(0);
   const total = recues.reduce((somme, { poids }) => somme + poids, 0);
   info.annotations.push({ type: 'images', description: JSON.stringify(recues) });
@@ -253,7 +307,10 @@ test('à l’ouverture en 375 px, les images tiennent en 120 Ko', async ({ page 
   expect(total).toBeLessThanOrEqual(120_000);
   const prioritaires = page.locator('img:not([loading="lazy"])');
   await expect(prioritaires).toHaveCount(1);
-  await expect(page.locator('.c-hero-carousel img:not([loading="lazy"])')).toHaveCount(1);
+  const photo = page.locator('.c-hero-carousel img:not([loading="lazy"])');
+  await expect(photo).toHaveCount(1);
+  // Reçue ne suffit pas : la photo doit se décoder
+  await expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
 });
 
 test('charge la police Geist depuis le site', async ({ page }) => {

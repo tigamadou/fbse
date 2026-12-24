@@ -302,9 +302,9 @@
   // Le nom du panneau latéral reste dans le DOM, masqué avec lui aux lecteurs d'écran
   .c-games-coverflow__nom {
     position: absolute;
-    bottom: sp(3);
-    left: sp(3);
-    width: calc(var(--actif) - #{sp(6)});
+    bottom: map.get($coverflow-name-inset, 'base');
+    left: map.get($coverflow-name-inset, 'base');
+    width: calc(var(--actif) - 2 * #{map.get($coverflow-name-inset, 'base')});
     max-width: $coverflow-content;
     margin: 0;
     opacity: 0;
@@ -314,9 +314,9 @@
     @include type(jeu);
 
     @include mq(md) {
-      bottom: sp(5);
-      left: sp(5);
-      width: calc(var(--actif) - #{sp(10)});
+      bottom: map.get($coverflow-name-inset, 'md');
+      left: map.get($coverflow-name-inset, 'md');
+      width: calc(var(--actif) - 2 * #{map.get($coverflow-name-inset, 'md')});
     }
   }
 

@@ -336,6 +336,10 @@ $coverflow-side: (
 );
 $coverflow-perspective: 1800px;
 $coverflow-content: 640px;
+$coverflow-name-inset: (
+  'base': 18px,
+  'md': 36px,
+);
 $coverflow-angle: 24deg;
 $coverflow-scale: 0.9;
 $icon-box-sm: 42px;

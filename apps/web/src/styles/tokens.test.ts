@@ -82,6 +82,8 @@ describe('tokens', () => {
     ['$stat-corner', '14px'],
     ['$join-intro-width', '380px'],
     ['$hero-counter-reserve', '50px'],
+    ["map.get($coverflow-name-inset, 'base')", '18px'],
+    ["map.get($coverflow-name-inset, 'md')", '36px'],
     ['$community-cover-height', '120px'],
     ['$avatar-community', '56px'],
     ['$logo-tile-height-sm', '88px'],

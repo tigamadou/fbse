@@ -493,3 +493,15 @@ test('un clic sur un panneau latéral met son jeu au centre', async ({ page }) =
     await expect(nom).toHaveText(jeu);
   }
 });
+
+test('le nom du jeu actif est à 36 px des bords du panneau, 18 px en mobile', async ({ page }) => {
+  const { section, actif, nom } = await ouvrir(page);
+  await actif.scrollIntoViewIfNeeded();
+  await stabiliser(section);
+  const retrait = page.viewportSize()!.width < 768 ? 18 : 36;
+  const panneau = (await actif.boundingBox())!;
+  const boite = (await nom.boundingBox())!;
+
+  expect(boite.x - panneau.x).toBeCloseTo(retrait, 0);
+  expect(panneau.y + panneau.height - (boite.y + boite.height)).toBeCloseTo(retrait, 0);
+});

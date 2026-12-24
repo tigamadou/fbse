@@ -44,13 +44,13 @@ travail » ; elle fait autorité). Plan de la mission `federation`, lot 12 sur 1
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 5
+Statut : 🟡 en cours · Prochaine tâche : 6
 
 - [x] **Tâche 1** Textes de la fiche et du préfixe `s` · `feature/federation-12-fiche-selection`
 - [x] **Tâche 2** Composant `c-method-block`
 - [x] **Tâche 3** Effectif et staff
 - [x] **Tâche 4** Page de la fiche et aperçu de partage
-- [ ] **Tâche 5** Tests navigateur et poids
+- [x] **Tâche 5** Tests navigateur et poids
 - [ ] **Tâche 6** Vérification du lot
 
 > Reprise : (vide)

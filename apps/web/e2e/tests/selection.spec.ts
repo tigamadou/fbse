@@ -1,0 +1,243 @@
+// Fiche d'une sélection, avec les données de « make e2e-fixtures » (apps/api/apps/selections/demo.py). La page n'est
+// liée par aucun menu : adresse directe.
+import { expect, type Locator, type Page, test } from '@playwright/test';
+import { verifierAccessibilite } from '../outils/accessibilite';
+import { attendreHydratation } from '../outils/hydratation';
+import { zonesTropPetites } from '../outils/zone-tactile';
+
+const COMPLETE = 'tekken-8-open';
+const JEUNES = 'ea-fc-27-jeunes';
+const FEMININE = 'clash-royale-feminin';
+const SANS_PHOTO = 'ea-fc-27-open';
+const ABSENTES = [
+  { cas: 'inconnue', slug: 'selection-qui-n-existe-pas', statut: 404, titre: 'Page introuvable' },
+  { cas: 'brouillon', slug: 'efootball-open', statut: 404, titre: 'Page introuvable' },
+  { cas: 'retirée', slug: 'efootball-feminin', statut: 410, titre: "Ce contenu n'existe plus" },
+];
+const RETENU = /retenu|masqué|mineur|confidentiel|withheld|hidden|minor/i;
+
+const adresse = (slug = COMPLETE) => `/selections/${slug}`;
+const boite = async (cible: Locator) => (await cible.boundingBox())!;
+const joueurs = (page: Page) => page.locator('.p-selection__joueur');
+const joueur = (page: Page, pseudo: string) => joueurs(page).filter({ has: page.getByText(pseudo, { exact: true }) });
+const morceaux = (ligne: Locator) => ligne.locator('.p-selection__identite > span').allTextContents();
+const declencheur = (page: Page) => page.locator('.p-selection__partager .c-share-panel__declencheur');
+const debordement = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+const ordonnees = async (cibles: Locator) =>
+  new Set(await cibles.evaluateAll((elements) => elements.map((e) => Math.round(e.getBoundingClientRect().y))));
+
+for (const { prefixe, langue } of [
+  { prefixe: '', langue: 'fr' },
+  { prefixe: '/en', langue: 'en' },
+]) {
+  test(`la fiche en ${langue} : 200, accessible, sans débordement`, async ({ page }, info) => {
+    const reponse = await page.goto(`${prefixe}${adresse()}`);
+
+    expect(reponse?.status()).toBe(200);
+    await expect(page.locator('html')).toHaveAttribute('lang', langue);
+    await expect(page.locator('h1')).toBeVisible();
+    await verifierAccessibilite(page);
+    expect(await debordement(page)).toBe(0);
+    await page.screenshot({
+      path: `resultats/captures/selection-${langue}-${info.project.name}.png`,
+      fullPage: true,
+      style: 'nextjs-portal { display: none }',
+    });
+  });
+}
+
+test('tous les blocs de 26a sont là, à toutes les largeurs', async ({ page }) => {
+  await page.goto(adresse());
+  const tete = page.locator('.p-selection__tete');
+
+  await expect(page.locator('h1')).toHaveText('Tekken 8 — Open');
+  await expect(page.locator('.p-selection__photo img')).toBeVisible();
+  await expect(tete).toContainText('Sélection nationale');
+  await expect(tete).toContainText('Saison 2026–2027');
+  await expect(tete).toContainText('4 joueurs · 1 remplaçant');
+  await expect(tete).toContainText("Championnats d'Afrique de l'esport");
+  await expect(joueurs(page)).toHaveCount(5);
+  expect(await morceaux(joueur(page, 'Kpakpato'))).toEqual([
+    'Kpakpato',
+    'Titulaire · capitaine',
+    '3 sélections · 2e national',
+  ]);
+  await expect(page.locator('.p-selection__membre')).toHaveCount(3);
+  await expect(page.locator('.c-echeances__ligne')).toHaveCount(3);
+  await expect(page.locator('.c-palmares__ligne')).toHaveCount(3);
+  await expect(page.locator('.c-method-block__etape')).toHaveCount(3);
+  for (const titre of ['Effectif', 'Staff', 'Calendrier international', 'Palmarès', 'Méthode de sélection']) {
+    await expect(page.getByRole('heading', { level: 2, name: titre })).toBeVisible();
+  }
+  await expect(page.locator('.p-selection__effectif a')).toHaveCount(0);
+});
+
+test('mise en page selon la largeur', async ({ page }) => {
+  await page.goto(adresse());
+  const largeur = page.viewportSize()!.width;
+  const fil = page.locator('.p-selection > .c-breadcrumb');
+  const photo = await boite(page.locator('.p-selection__photo img'));
+  const colonnes = page.locator('.p-selection__colonnes > section');
+
+  await expect(colonnes).toHaveCount(3);
+  expect(photo.width).toBeCloseTo(Math.min(largeur, 1440), 0);
+  expect(photo.width / photo.height).toBeCloseTo(largeur < 768 ? 2 : 36 / 7, 1);
+  if (largeur < 768) {
+    await expect(fil).toBeHidden();
+    await expect(page.locator('.p-selection__pays')).toBeHidden();
+    expect((await boite(declencheur(page))).width).toBeCloseTo(largeur - 40, 0);
+    expect((await ordonnees(joueurs(page))).size).toBe(5);
+  } else {
+    await expect(fil).toBeVisible();
+    await expect(page.locator('.p-selection__pays')).toBeVisible();
+    const [titre, bouton] = [await boite(page.locator('h1')), await boite(declencheur(page))];
+    expect(bouton.x).toBeGreaterThan(titre.x + titre.width);
+  }
+  if (largeur >= 1024) {
+    expect((await ordonnees(colonnes)).size).toBe(1);
+    expect((await ordonnees(joueurs(page))).size).toBe(1);
+  } else {
+    expect((await ordonnees(colonnes)).size).toBe(3);
+  }
+});
+
+test('un nom long se coupe entre les mots, sans débordement', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(adresse());
+  const cibles = ['.p-selection__pseudo', '.p-selection__nom', '.p-selection__titre', '.p-selection__info'];
+
+  for (const selecteur of cibles) {
+    const coupes = await page
+      .locator(selecteur)
+      .first()
+      .evaluate((element) => {
+        element.textContent = 'Représentation nationale interdépartementale extraordinairement nombreuse';
+        const texte = element.firstChild!;
+        const etendue = document.createRange();
+        // Un mot coupé occupe plus d'une boîte
+        return [...texte.textContent!.matchAll(/\S+/g)].filter(({ 0: mot, index }) => {
+          etendue.setStart(texte, index);
+          etendue.setEnd(texte, index + mot.length);
+          return etendue.getClientRects().length > 1;
+        }).length;
+      });
+    expect(coupes, selecteur).toBe(0);
+  }
+  await page
+    .locator('.p-selection__pseudo')
+    .last()
+    .evaluate((e) => (e.textContent = 'PseudoSansEspace'.repeat(5)));
+  expect(await debordement(page)).toBe(0);
+});
+
+test('« Partager » ouvre le panneau, le QR mène au lien court, Échap rend le focus', async ({ page }) => {
+  await page.goto(adresse());
+  await attendreHydratation(declencheur(page));
+  expect(await zonesTropPetites([declencheur(page)])).toEqual([]);
+
+  await declencheur(page).click();
+
+  const panneau = page.getByRole('dialog', { name: 'Partager la sélection' });
+  await expect(panneau).toBeVisible();
+  await expect(panneau.locator('.c-qr')).toHaveAttribute('aria-label', /\/s\/tk8$/);
+  await expect(panneau.getByRole('textbox', { name: 'Lien à partager' })).toHaveValue(/\/s\/tk8$/);
+  await page.keyboard.press('Escape');
+  await expect(panneau).toBeHidden();
+  await expect(declencheur(page)).toBeFocused();
+});
+
+test('le lien court mène à la fiche', async ({ page }) => {
+  await page.goto('/s/tk8');
+
+  await expect(page).toHaveURL(adresse());
+  await expect(page.locator('h1')).toHaveText('Tekken 8 — Open');
+});
+
+test('la sélection Jeunes : pseudos et statut seuls', async ({ page }) => {
+  await page.goto(adresse(JEUNES));
+  const effectif = page.locator('.p-selection__effectif');
+
+  await expect(joueurs(page)).toHaveCount(3);
+  for (const ligne of await joueurs(page).all()) {
+    expect((await morceaux(ligne))[1]).toBe('Titulaire');
+    expect(await morceaux(ligne)).toHaveLength(2);
+  }
+  await expect(effectif.locator('img')).toHaveCount(0);
+  expect(await effectif.textContent()).not.toMatch(/capitaine|sélection|national/i);
+  await expect(page.locator('main img')).toHaveCount(0);
+  expect(await page.locator('main').textContent()).not.toMatch(RETENU);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/partage\/defaut\.jpg$/);
+  await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', 'EA FC 27 — Jeunes');
+  await verifierAccessibilite(page);
+  expect(await debordement(page)).toBe(0);
+});
+
+test('équipe avec une mineure : sa ligne n’a que pseudo et statut, et rien ne l’explique', async ({ page }) => {
+  await page.goto(adresse(FEMININE));
+
+  expect(await morceaux(joueur(page, 'Lys'))).toEqual(['Lys', 'Titulaire']);
+  await expect(joueur(page, 'Lys').locator('img')).toHaveCount(0);
+  await expect(page.locator('.p-selection__photo')).toHaveCount(0);
+  expect(await page.locator('main').textContent()).not.toMatch(RETENU);
+
+  await page.goto(`/en${adresse(FEMININE)}`);
+  await expect(page.getByText('Available in French only')).toHaveCount(1);
+  await expect(page.locator('.p-selection__infos [lang="fr"]')).toHaveText('Tournoi féminin continental');
+  expect(await page.locator('main').textContent()).not.toMatch(RETENU);
+});
+
+test('sans photo d’équipe : aucun cadre en tête, aucun débordement', async ({ page }) => {
+  await page.goto(adresse(SANS_PHOTO));
+
+  await expect(page.locator('h1')).toBeVisible();
+  await expect(page.locator('.p-selection__photo')).toHaveCount(0);
+  expect(await debordement(page)).toBe(0);
+});
+
+for (const { cas, slug, statut } of ABSENTES) {
+  test(`sélection ${cas} : ${statut}`, async ({ request }) => {
+    expect((await request.get(adresse(slug))).status()).toBe(statut);
+  });
+}
+
+test.describe('sans JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  for (const { cas, slug, statut, titre } of ABSENTES) {
+    test(`sélection ${cas} : titre et en-tête visibles`, async ({ page }) => {
+      const reponse = await page.goto(adresse(slug));
+
+      expect(reponse?.status()).toBe(statut);
+      await expect(page.getByRole('heading', { level: 1, name: titre })).toBeVisible();
+      await expect(page.getByRole('banner')).toBeVisible();
+    });
+  }
+
+  test('la fiche se lit, et « Partager » mène à la page du QR', async ({ page }) => {
+    await page.goto(adresse());
+
+    await expect(page.locator('h1')).toHaveText('Tekken 8 — Open');
+    await expect(joueurs(page)).toHaveCount(5);
+    await expect(page.locator('.c-method-block')).toBeVisible();
+    await declencheur(page).click();
+
+    await expect(page).toHaveURL('/qr/s/tk8');
+    await expect(page.locator('.c-qr')).toBeVisible();
+  });
+});
+
+for (const agent of ['WhatsApp/2.23.20.0', 'facebookexternalhit/1.1', 'Twitterbot/1.0']) {
+  test(`balises d’aperçu dans <head> pour ${agent}`, async ({ request }) => {
+    const reponse = await request.get(adresse(), { headers: { 'User-Agent': agent } });
+    const tete = (await reponse.text()).split('</head>')[0]!;
+    const balise = (nom: string) => new RegExp(`<meta (?:property|name)="${nom}" content="([^"]*)"`).exec(tete)?.[1];
+
+    expect(balise('og:title')).toContain('Tekken 8');
+    expect(balise('og:description')).toContain('saison 2026–2027');
+    expect(balise('og:description')).not.toMatch(/Zangbéto|Kpakpato|Ayaba|Mawuena|Sèna/);
+    expect(balise('og:image')).toMatch(/^https?:\/\//);
+    expect(balise('twitter:card')).toBe('summary_large_image');
+    expect(balise('article:published_time')).toBeUndefined();
+  });
+}

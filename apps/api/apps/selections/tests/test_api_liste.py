@@ -1,6 +1,7 @@
 from typing import Any
 
 import pytest
+from django.db import OperationalError, connection
 from django.test import Client
 
 from apps.selections.tests.donnees import image_json, selection_complete
@@ -62,3 +63,14 @@ def test_filtres_par_la_route(client: Client) -> None:
     assert client.get("/api/v1/selections?categorie=jeunes").json()["selections"] == []
     assert len(client.get("/api/v1/selections?jeu=TK8&categorie=open").json()["selections"]) == 1
     assert len(client.get("/api/v1/selections?jeu=%00&categorie=x").json()["selections"]) == 1
+
+
+def test_etat_base_en_panne() -> None:
+    def panne(*_: object) -> None:
+        raise OperationalError("base indisponible")
+
+    with connection.execute_wrapper(panne):
+        reponse = Client(raise_request_exception=False).get("/api/v1/etats/selections")
+
+    # Le proxy du site en fait un 503
+    assert reponse.status_code == 500

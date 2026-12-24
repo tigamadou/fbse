@@ -38,8 +38,9 @@ function Section({ nom, fond, surtitre, titre, intro, action, actionEnTete, chil
   const bloc = action && <div className="p-accueil__action">{action}</div>;
   const grille = actionEnTete ? 'p-accueil__grille p-accueil__grille--action-en-tete' : 'p-accueil__grille';
 
+  // Sans nom : la section ne devient pas un repère, qui doublerait celui de la rangée
   return (
-    <section className={classes} aria-labelledby={idTitre(nom)}>
+    <section className={classes}>
       <div className={`${grille} l-container`}>
         <div className="p-accueil__tete">
           <p className="l-section-head__kicker">{surtitre}</p>

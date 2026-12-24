@@ -29,12 +29,12 @@ travail » ; elle fait autorité). Plan de la mission `accueil-actualites`, lot 
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 4
+Statut : ⬜ à faire · Prochaine tâche : 5
 
 - [x] **Tâche 1** Lecture de l'API et textes · `feature/accueil-actualites-14-accueil`
 - [x] **Tâche 2** Squelette de la page, API injoignable, retrait du provisoire
 - [x] **Tâche 3** Sections, liens selon le registre, styles
-- [ ] **Tâche 4** Tests navigateur, poids et budget d'images
+- [x] **Tâche 4** Tests navigateur, poids et budget d'images
 - [ ] **Tâche 5** Vérification du lot
 
 > Reprise : (vide)

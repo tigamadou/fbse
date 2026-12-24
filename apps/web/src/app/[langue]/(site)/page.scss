@@ -218,14 +218,22 @@
       grid-column: span 2;
     }
 
+    // Trois tuiles par ligne, la dernière ligne remplie : à cinq de front, les grands nombres seraient coupés
     @include mq(lg) {
-      grid-auto-flow: column;
-      grid-auto-columns: minmax(0, 1fr);
-      grid-template-columns: none;
+      display: flex;
+      flex-wrap: wrap;
       gap: sp(4);
 
-      > li:last-child:nth-child(odd) {
-        grid-column: auto;
+      > li {
+        flex: 1 1 30%;
+      }
+    }
+
+    @include mq(nav) {
+      flex-wrap: nowrap;
+
+      > li {
+        flex-basis: 0;
       }
     }
   }

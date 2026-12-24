@@ -1,0 +1,180 @@
+@use 'abstracts' as *;
+
+.p-selections {
+  overflow-wrap: anywhere;
+
+  &__bandeau {
+    background: $color-dark-2;
+    color: $color-on-dark;
+  }
+
+  &__bandeau-contenu {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: sp(3);
+    padding-block: sp(8) sp(9);
+    text-align: center;
+
+    @include mq(md) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: sp(12);
+      padding-block: sp(14);
+      text-align: left;
+    }
+  }
+
+  &__presentation {
+    display: flex;
+    flex-direction: column;
+    gap: sp(3);
+    min-width: 0;
+  }
+
+  &__surtitre {
+    color: $color-on-dark-soft;
+    font-weight: $weight-medium;
+    text-transform: uppercase;
+    letter-spacing: $tracking-kicker;
+
+    @include type(meta);
+  }
+
+  &__titre {
+    @include display-title(h1);
+  }
+
+  &__chapo,
+  &__chapo-court {
+    color: $color-on-dark-soft;
+  }
+
+  &__chapo {
+    display: none;
+    max-width: $intro-max;
+
+    @include type(lead);
+
+    @include mq(md) {
+      display: block;
+    }
+  }
+
+  &__chapo-court {
+    @include type(label);
+
+    @include mq(md) {
+      display: none;
+    }
+  }
+
+  // Au-dessus du titre en mobile, à sa droite ensuite
+  &__sigle {
+    order: -1;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    letter-spacing: $tracking-status;
+
+    @include type(sigle-bandeau);
+
+    @include mq(md) {
+      order: 0;
+    }
+  }
+
+  &__mention {
+    padding-top: sp(3);
+  }
+
+  &__barre {
+    border-bottom: 1px solid $color-line;
+  }
+
+  &__filtres {
+    display: flex;
+    flex-direction: column;
+    padding-block: sp(2);
+
+    @include mq(md) {
+      flex-flow: row wrap;
+      align-items: center;
+      gap: sp(4);
+      padding-block: sp(3);
+    }
+  }
+
+  &__categories {
+    min-width: 0;
+
+    // À partir de 768 px, un sélecteur d'un seul tenant : chaque pastille porte sa part du cadre, sans rien rogner
+    @include mq(md) {
+      margin-left: auto;
+
+      .c-category-filter__liste[role='list'] {
+        gap: 0;
+        margin-inline: 0;
+        padding-inline: 0;
+      }
+
+      .c-category-filter__lien {
+        border-radius: $radius-button;
+      }
+
+      .c-category-filter__pastille {
+        border-width: 1px 0;
+        border-radius: 0;
+      }
+
+      li:first-child .c-category-filter__pastille {
+        border-left-width: 1px;
+        border-radius: $radius-button 0 0 $radius-button;
+      }
+
+      li:last-child .c-category-filter__pastille {
+        border-right-width: 1px;
+        border-radius: 0 $radius-button $radius-button 0;
+      }
+    }
+  }
+
+  &__grille[role='list'] {
+    display: grid;
+    gap: sp(3);
+    padding-top: sp(3);
+
+    @include mq(md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding-top: sp(7);
+    }
+
+    @include mq(lg) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: sp(4);
+    }
+  }
+
+  // Une section seule garde sa colonne
+  &__listes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: sp(10);
+    padding-block: sp(10) sp(16);
+
+    @include mq(lg) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: sp(12);
+    }
+  }
+
+  &__intertitre {
+    margin-bottom: sp(3);
+
+    @include display-title(h3);
+  }
+
+  &__panne {
+    padding-block: sp(10);
+  }
+}

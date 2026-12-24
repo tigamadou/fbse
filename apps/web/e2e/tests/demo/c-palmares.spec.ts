@@ -10,7 +10,9 @@ test('conforme en FR et EN', async ({ page }, info) => {
 test('un nom très long passe à la ligne, la pastille et la date restent entières', async ({ page }) => {
   await page.goto(ADRESSE);
   const liste = page.locator('.c-palmares--selection');
-  const largeurs = await liste.locator('.c-palmares__rang').evaluateAll((p) => p.map((e) => (e as HTMLElement).offsetWidth));
+  const largeurs = await liste
+    .locator('.c-palmares__rang')
+    .evaluateAll((p) => p.map((e) => (e as HTMLElement).offsetWidth));
   const dates = await liste.locator('.c-palmares__date').evaluateAll((d) => d.map((e) => e.getClientRects().length));
 
   expect(new Set(largeurs).size).toBe(1);

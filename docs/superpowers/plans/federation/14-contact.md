@@ -38,15 +38,15 @@ mission `federation`, lot `14-contact` sur 15.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé · Prochaine tâche : aucune (suite e2e complète jouée par la CI de la PR)
 
-- [ ] **Tâche 1** `c-accordion` · `feature/federation-14-contact`
-- [ ] **Tâche 2** Lecture et envoi vers l'API
-- [ ] **Tâche 3** Relais du formulaire et dictionnaires
-- [ ] **Tâche 4** `c-contact-form` et sa démonstration (panne comprise)
-- [ ] **Tâche 5** Page `/contact`, QR téléchargeable, poids
-- [ ] **Tâche 6** Tests navigateur de la page (e-mails, limite, sans JavaScript)
-- [ ] **Tâche 7** Vérification du lot
+- [x] **Tâche 1** `c-accordion` · `feature/federation-14-contact`
+- [x] **Tâche 2** Lecture et envoi vers l'API
+- [x] **Tâche 3** Relais du formulaire et dictionnaires
+- [x] **Tâche 4** `c-contact-form` et sa démonstration (panne comprise)
+- [x] **Tâche 5** Page `/contact`, QR téléchargeable, poids
+- [x] **Tâche 6** Tests navigateur de la page (e-mails, limite, sans JavaScript)
+- [x] **Tâche 7** Vérification du lot
 
 > Reprise : (vide)
 

@@ -87,8 +87,9 @@ AWS_S3_ADDRESSING_STYLE = "path"
 AWS_S3_FILE_OVERWRITE = False
 
 CELERY_BROKER_URL = obligatoire("REDIS_URL_FILE")
-# Une file muette ne doit pas bloquer une requête : une seule nouvelle tentative, puis l'erreur est journalisée
-CELERY_BROKER_TRANSPORT_OPTIONS: dict[str, object] = {"socket_connect_timeout": 2}
+# Une file injoignable ou muette ne doit pas bloquer une requête : une seule nouvelle tentative, puis l'erreur est
+# journalisée. socket_timeout borne aussi les lectures du worker et de Beat : il dépasse leur attente (BRPOP, 1 s).
+CELERY_BROKER_TRANSPORT_OPTIONS: dict[str, object] = {"socket_connect_timeout": 2, "socket_timeout": 2}
 CELERY_TASK_PUBLISH_RETRY_POLICY = {"max_retries": 1, "interval_start": 0}
 CELERY_TASK_IGNORE_RESULT = True
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True

@@ -20,6 +20,16 @@ const FICHES: Fiche[] = [
     identifiant: /^[A-Za-z0-9_-]{1,200}$/,
     cible: (slug) => ({ api: `/api/v1/etats/actualites/${slug}` }),
   },
+  { motif: /^\/federation\/bureau$/, cible: () => ({ api: '/api/v1/etats/federation/bureau' }) },
+  { motif: /^\/federation\/textes$/, cible: () => ({ api: '/api/v1/etats/federation/textes' }) },
+  { motif: /^\/selections$/, cible: () => ({ api: '/api/v1/etats/selections' }) },
+  {
+    motif: /^\/selections\/([^/]+)$/,
+    identifiant: /^[A-Za-z0-9_-]{1,200}$/,
+    cible: (slug) => ({ api: `/api/v1/etats/selections/${slug}` }),
+  },
+  { motif: /^\/partenaires$/, cible: () => ({ api: '/api/v1/etats/partenaires' }) },
+  { motif: /^\/contact$/, cible: () => ({ api: '/api/v1/etats/contact' }) },
   // L'API ne peut pas être arrêtée depuis les tests navigateur
   { motif: /^\/demo\/fiche\/panne$/, cible: () => ({ etat: 'indisponible' }) },
   {

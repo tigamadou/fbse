@@ -32,3 +32,10 @@ export function formaterHeure(date: Date, langue: Langue): string {
 export function formaterNombre(nombre: number, langue: Langue): string {
   return new Intl.NumberFormat(LOCALES[langue]).format(nombre);
 }
+
+/** « févr. 2027 », d'après « AAAA-MM ». Bâti et lu en UTC : le mois ne glisse jamais. */
+export function formaterMois(mois: string, langue: Langue): string {
+  return new Intl.DateTimeFormat(LOCALES[langue], { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(`${mois}-01T00:00:00Z`),
+  );
+}

@@ -84,7 +84,7 @@ de tâche : cocher ce qui est fini et noter ici `> Reprise :` l'étape en cours,
 
 Tout le reste, en particulier `apps/web/src/{api,config,styles,fiches,qr}/**`, `apps/web/src/proxy.ts`,
 `apps/web/src/composants/{ArticleBody,NewsCard,Photo,LangNotice,Breadcrumb,Dialog,Button}/**`,
-les fichiers à la racine de `app/[langue]/(site)/actualites/` (sauf `lien-article*`), `apps/web/e2e/outils/**`, `apps/api/**`, `scripts/**`,
+les fichiers à la racine de `app/[langue]/(site)/actualites/` (sauf `lien-article*` et `page.test.tsx`), `apps/web/e2e/outils/**`, `apps/api/**`, `scripts/**`,
 `design/**`.
 
 Besoin d'y toucher → **s'arrêter et le signaler dans l'issue**.

@@ -502,7 +502,7 @@ export function lireArticle(slug: string, langue: Langue):
 | 6 | 7 | `openapi.yaml`, `schema.d.ts` | Jamais actifs ensemble |
 | 6 | 12, 13 | Formes JSON | Fixées |
 | 8 | 12, 13, 14 | `NewsCard`, cartes | Signatures fixées |
-| 12 | 13 | `src/api/actualites.ts`, dossier `actualites/` | Successifs ; le lot 13 reprend `lien-article*.ts`, le reste de la racine reste au 12 |
+| 12 | 13 | `src/api/actualites.ts`, dossier `actualites/` | Successifs ; le lot 13 reprend `lien-article*.ts` et `page.test.tsx`, le reste de la racine reste au 12 |
 | 3 | 13 | `next.config.ts` | Successifs ; le 13 n'y touche que si les balises de partage l'exigent |
 | 12, 13 | 14 | Registre de navigation, fiche d'article | Fusionnés avant : aucun lien mort depuis l'accueil |
 
@@ -516,7 +516,10 @@ export function lireArticle(slug: string, langue: Langue):
 - **Écran tactile** : après un toucher sur « Reprendre », le focus reste sur le bouton. Seuls la souris et le focus visible
   suspendent donc le défilement.
 - **Panne après le contrôle du proxy** : la page montre `c-error-state` en 200, sans indexation. Lever une erreur donnerait une
-  page vide sans JavaScript.
+  page vide sans JavaScript. Liste et article seulement ; l'accueil en panne reste indexable, avec son titre et son `h1`
+  (§ 10).
+- **Retrait entre le proxy et le rendu** : un article retiré dans cet intervalle répond 404, même quand 410 serait attendu,
+  et le HTML servi n'a ni titre ni `h1`. Cas de course accepté : la requête suivante reçoit du proxy la bonne réponse.
 - **Budget d'images** : les 120 Ko du § 9 couvrent **toutes** les images reçues à l'ouverture. Le navigateur charge d'avance les
   photos différées proches de l'écran : elles comptent. Les photos suivantes du carrousel, elles, ne sont pas demandées.
 - **Liens d'un article** : l'API refuse à l'enregistrement et le site refuse à l'affichage ; les deux contrôles sont voulus.

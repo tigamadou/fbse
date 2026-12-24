@@ -29,17 +29,17 @@ elle fait autorité). Plan de la mission `federation`, lot 11-selections, sur 15
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé · Prochaine tâche : aucune
 
-- [ ] **Tâche 1** Lecture des sélections dans l'API · `feature/federation-11-selections`
-- [ ] **Tâche 2** Textes, dates et `c-palmares`
-- [ ] **Tâche 3** `c-echeances`
-- [ ] **Tâche 4** `c-selection-card`
-- [ ] **Tâche 5** Page `/selections`
-- [ ] **Tâche 6** Tests navigateur de la page et poids
-- [ ] **Tâche 7** Vérification du lot
+- [x] **Tâche 1** Lecture des sélections dans l'API · `feature/federation-11-selections`
+- [x] **Tâche 2** Textes, dates et `c-palmares`
+- [x] **Tâche 3** `c-echeances`
+- [x] **Tâche 4** `c-selection-card`
+- [x] **Tâche 5** Page `/selections`
+- [x] **Tâche 6** Tests navigateur de la page et poids
+- [x] **Tâche 7** Vérification du lot
 
-> Reprise : (vide)
+> Reprise : (vide). Suite e2e complète jouée par la CI de la PR, pas en local (consigne du superviseur : machine chargée).
 
 Statuts : ⬜ à faire · 🟡 en cours · ✅ terminé. Cocher une case **seulement après tests verts**.
 

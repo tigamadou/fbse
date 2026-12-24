@@ -8,7 +8,7 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
 |---|---|---|---|---|
 | [1. Fondations](2026-12-23-1-fondations.md) | En-tête, pied de page, composants communs, langues, liens courts, QR, partage | L0 | plan 0 | Validée |
 | [2a. Accueil et actualités](2026-12-23-2a-accueil-actualites.md) | Accueil, liste d'actualités, article | L1 | 1 | Validée |
-| 2b. Fédération | Présentation, bureau, textes officiels, sélections, partenaires, contact | L4 | 1 | À écrire |
+| [2b. Fédération](2026-12-24-2b-federation.md) | Présentation, bureau, textes officiels, sélections, partenaires, contact | L4 | 2a | À valider |
 | 2c. Pages légales et 404 | Quatre documents légaux, page 404 complète | L6 | 1 | À écrire |
 | 3a. Jeux | Liste et page jeu | L3 | 2a | À écrire |
 | 3b. Joueurs et teams | Annuaires, profil joueur, page team | L3 | 3a | À écrire |
@@ -49,3 +49,5 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
 - Poids des pages (5a, et toute page qui appelle l'API depuis le navigateur) : `make poids` échoue dès qu'une ressource
   d'une page mesurée répond 4xx ou 5xx, un 401 ou 403 attendu compris. La mesure lance sa propre API, avec les données de
   démonstration et sans session ouverte. À prévoir avant de mesurer une telle page.
+- Mise en production (spec 8) : informations institutionnelles à confirmer par le porteur (spec 2b, § 14). La spec 6b est
+  obligatoire avant toute mise en ligne : avant elle, aucun écran ne montre les signalements reçus.

@@ -1,4 +1,5 @@
 import json
+import logging
 
 from django.http import HttpRequest, HttpResponse
 from django.utils import timezone
@@ -26,6 +27,8 @@ from apps.noyau.visiteur import adresse_visiteur
 
 # En octets : le plus long corps valide, tout échappé en « \uXXXX », tient dessous
 CORPS_MAX = 40_000
+
+journal = logging.getLogger(__name__)
 
 
 class ContactView(APIView):
@@ -92,9 +95,11 @@ class MessageView(APIView):
             return Response(status=429)
         try:
             message = enregistrer_message(saisie)
-        except Exception:
+        except Exception as erreur:
             liberer(ip, saisie.courriel)
-            raise
+            # Ni relancée ni tracée : le message d'une erreur de la base peut recopier la saisie
+            journal.error("Message de contact non enregistré (%s)", type(erreur).__name__)
+            return Response(status=500)
         return Response({"reference": message.reference}, status=201)
 
 

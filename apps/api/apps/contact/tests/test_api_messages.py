@@ -135,16 +135,21 @@ def test_les_saisies_refusees_ne_consomment_pas_la_limite(client: Client) -> Non
         assert poster(client).status_code == 201
 
 
-def test_un_enregistrement_en_echec_rend_la_place(client: Client) -> None:
+def test_un_enregistrement_en_echec_rend_la_place_sans_trace(client: Client, caplog: pytest.LogCaptureFixture) -> None:
     def en_panne(executer: Any, sql: str, *reste: Any) -> Any:
         if sql.startswith('INSERT INTO "contact_message"'):
-            raise DatabaseError("panne")
+            raise DatabaseError("Failing row contains (NomMarqueur, adresse-marqueur@fbse.test)")
         return executer(sql, *reste)
 
-    for _ in range(4):
-        with connection.execute_wrapper(en_panne), pytest.raises(DatabaseError):
-            poster(client)
+    with connection.execute_wrapper(en_panne), caplog.at_level(logging.DEBUG):
+        for _ in range(4):
+            refus = poster(client)
+            assert (refus.status_code, refus.content) == (500, b"")
 
+    assert "Message de contact non enregistré (DatabaseError)" in caplog.text
+    assert not [r for r in caplog.records if r.exc_info]
+    assert "arqueur" not in caplog.text
+    assert not Message.objects.exists()
     assert poster(client).status_code == 201
 
 

@@ -1,0 +1,87 @@
+// Présentation de la fédération, avec les données de « make e2e-fixtures ». Aucun total ni titre de date n'est figé.
+import { expect, type Locator, type Page, test } from '@playwright/test';
+import { verifierAccessibilite } from '../outils/accessibilite';
+import { zonesTropPetites } from '../outils/zone-tactile';
+
+const frise = (page: Page) => page.locator('.c-timeline__etape');
+const departements = (page: Page) => page.locator('.c-departements__liste li');
+const carte = (page: Page) => page.locator('.c-departements__carte');
+const chiffres = (page: Page) => page.locator('.p-federation__chiffre');
+const ancre = (page: Page) => page.getByRole('link', { name: 'Affiliation et tutelle' });
+const boite = async (cible: Locator) => (await cible.boundingBox())!;
+
+for (const { adresse, langue } of [
+  { adresse: '/federation', langue: 'fr' },
+  { adresse: '/en/federation', langue: 'en' },
+]) {
+  test(`${adresse} : 200, accessible, sans débordement`, async ({ page }, info) => {
+    const reponse = await page.goto(adresse);
+
+    expect(reponse?.status()).toBe(200);
+    await expect(page.locator('html')).toHaveAttribute('lang', langue);
+    await expect(frise(page).first()).toBeVisible();
+    await verifierAccessibilite(page);
+    const debordement = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(debordement).toBe(0);
+    await page.screenshot({
+      path: `resultats/captures/federation-${langue}-${info.project.name}.png`,
+      fullPage: true,
+    });
+  });
+}
+
+test('mise en page', async ({ page }) => {
+  await page.goto('/federation');
+  const largeur = page.viewportSize()!.width;
+
+  expect(await frise(page).count()).toBeGreaterThan(0);
+  await expect(departements(page)).toHaveCount(12);
+  for (const conteneur of await page.locator('main .l-container').all()) {
+    expect((await boite(conteneur)).width).toBeLessThanOrEqual(1440);
+  }
+  await expect(chiffres(page)).toHaveCount(5);
+  const lignes = await chiffres(page).evaluateAll((tous) => tous.map((c) => Math.round(c.getBoundingClientRect().y)));
+  expect(new Set(lignes).size).toBe(largeur >= 1024 ? 1 : 3);
+  if (largeur >= 1024) {
+    await expect(carte(page)).toBeVisible();
+    const liste = await boite(page.locator('.c-departements__liste'));
+    expect(liste.x + liste.width).toBeLessThanOrEqual((await boite(carte(page))).x);
+  } else {
+    await expect(carte(page)).toBeHidden();
+  }
+});
+
+test('la phrase compte les ligues actives', async ({ page }) => {
+  await page.goto('/federation');
+  const phrase = await page.locator('.p-federation__phrase--implantation').innerText();
+  const actives = await departements(page).filter({ hasText: 'Ligue active' }).count();
+
+  expect(actives).toBeGreaterThan(0);
+  expect(Number(/dont (\d+) dotés?/.exec(phrase)![1])).toBe(actives);
+  await expect(page.locator('.c-departements__carte path.is-active')).toHaveCount(actives);
+});
+
+test.describe('sans JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('la mission, la frise, la liste et l’ancre sont là', async ({ page }) => {
+    await page.goto('/federation');
+
+    await expect(page.locator('.p-federation__phrase').first()).toBeVisible();
+    await expect(frise(page).first()).toBeVisible();
+    await expect(departements(page)).toHaveCount(12);
+    await expect(ancre(page)).toBeVisible();
+  });
+});
+
+test('l’ancre mène à l’affiliation', async ({ page }) => {
+  await page.goto('/federation');
+
+  expect(await zonesTropPetites([ancre(page)])).toEqual([]);
+  await ancre(page).click();
+
+  await expect(page).toHaveURL('/federation#affiliation');
+  await expect(page.locator('#affiliation')).toBeInViewport();
+});

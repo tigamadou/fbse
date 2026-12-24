@@ -204,6 +204,8 @@ test('les commandes tiennent de 320 à 375 px, et le compteur reste dès 360 px'
   for (const largeur of [375, 360, 320]) {
     await page.setViewportSize({ width: largeur, height: 640 });
     await expect(compteur).toBeVisible({ visible: largeur >= 360 });
+    // 18 px ne tiennent pas sous 371 px : le compteur garde alors sa petite taille
+    if (largeur >= 360) await expect(compteur).toHaveCSS('font-size', largeur >= 371 ? '18px' : '12px');
 
     const cibles = await carrousel(page).locator('.c-hero-carousel__commandes button:visible').all();
     expect(cibles).toHaveLength(6);
@@ -222,6 +224,64 @@ test('les commandes tiennent de 320 à 375 px, et le compteur reste dès 360 px'
     expect(await compteur.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
   }
 });
+
+test('le compteur se lit en 18 px', async ({ page }) => {
+  await ouvrir(page);
+
+  await expect(carrousel(page).locator('.c-hero-carousel__compteur')).toHaveCSS('font-size', '18px');
+});
+
+/** Place des commandes pour chaque valeur du compteur : débordement des segments, écarts et lignes du compteur. */
+async function mesurerCommandes(page: Page) {
+  const mesures = [];
+  for (const rang of [1, 2, 3, 4, 5]) {
+    await onglet(page, rang).click();
+    await expect(carrousel(page).locator('.c-hero-carousel__compteur')).toHaveText(`0${rang} / 05`);
+    mesures.push(
+      await carrousel(page).evaluate((section) => {
+        const element = (classe: string) => section.querySelector<HTMLElement>(`.${classe}`)!;
+        const onglets = element('c-hero-carousel__onglets');
+        const compteur = element('c-hero-carousel__compteur');
+        const boite = compteur.getBoundingClientRect();
+        const texte = document.createRange();
+        texte.selectNodeContents(compteur);
+        return {
+          debordement: onglets.scrollWidth - onglets.clientWidth,
+          avant: boite.left - onglets.lastElementChild!.getBoundingClientRect().right,
+          apres: element('c-bouton-pause').getBoundingClientRect().left - boite.right,
+          lignes: new Set(Array.from(texte.getClientRects(), ({ top }) => Math.round(top))).size,
+          corps: getComputedStyle(compteur).fontSize,
+        };
+      }),
+    );
+  }
+  return mesures;
+}
+
+for (const repli of [false, true]) {
+  const police = repli ? 'la police de repli' : 'la police du site';
+
+  test(`le compteur ne serre pas les segments, à chaque diapositive, avec ${police}`, async ({ page }, info) => {
+    test.skip(info.project.name !== '375', 'largeurs de téléphone');
+    // Sans Rajdhani, le texte passe à la police suivante, plus large
+    if (repli) await page.route(/Rajdhani.*\.woff2$/, (route) => route.abort());
+    await ouvrir(page);
+    await page.evaluate(() => document.fonts.ready);
+
+    for (const largeur of [375, 371, 370, 360]) {
+      await page.setViewportSize({ width: largeur, height: 640 });
+      for (const { debordement, avant, apres, lignes, corps } of await mesurerCommandes(page)) {
+        expect(debordement, `${largeur} px`).toBe(0);
+        // Écart de 4 px de part et d'autre, au demi-pixel près
+        expect(avant, `${largeur} px`).toBeGreaterThanOrEqual(3.5);
+        expect(apres, `${largeur} px`).toBeGreaterThanOrEqual(3.5);
+        expect(corps, `${largeur} px`).toBe(largeur >= 371 ? '18px' : '12px');
+        // En repli, le compteur peut passer à la ligne plutôt que de pousser les boutons
+        if (!repli) expect(lignes, `${largeur} px`).toBe(1);
+      }
+    }
+  });
+}
 
 /** Contraste (WCAG) entre le trait d'un segment et le fond juste au-dessus, relevés à l'écran. */
 async function contrasteDuTrait(page: Page, segment: Locator): Promise<number> {

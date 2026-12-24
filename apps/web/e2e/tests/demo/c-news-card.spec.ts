@@ -141,3 +141,32 @@ test('la catégorie est encadrée comme « liste » ; « · » ne précède la d
     });
   }
 });
+
+test('« · » a le même espace de part et d’autre', async ({ page }) => {
+  await page.goto(ADRESSE);
+  await page.evaluate(() => document.fonts.ready);
+  // « ligne » ne montre le point qu'en mobile
+  const cas = page.viewportSize()!.width < 768 ? ['ligne', 'liee'] : ['liee'];
+
+  for (const variante of cas) {
+    const [avant, apres] = await cartes(page, variante)
+      .first()
+      .locator('.c-news-card__meta')
+      .evaluate((meta) => {
+        // Bords du texte lui-même, espaces exclues
+        const bords = (noeud: Node, debut = 0, fin = noeud.textContent!.length) => {
+          const etendue = document.createRange();
+          etendue.setStart(noeud, debut);
+          etendue.setEnd(noeud, fin);
+          return etendue.getBoundingClientRect();
+        };
+        const categorie = bords(meta.querySelector('.c-news-card__categorie')!.firstChild!);
+        const point = bords(meta.querySelector('.c-news-card__separateur')!.firstChild!, 0, 1);
+        const date = bords(meta.querySelector('time')!.firstChild!);
+        return [point.left - categorie.right, date.left - point.right];
+      });
+
+    expect(avant, variante).toBeGreaterThan(0);
+    expect(Math.abs(avant! - apres!), variante).toBeLessThanOrEqual(0.5);
+  }
+});

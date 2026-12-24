@@ -1,7 +1,11 @@
 @use 'abstracts' as *;
 
-// Largeur de rangée pour cinq segments, le compteur (36 px réservés), la pause et deux écarts
-$largeur-commandes: 5 * $tap-target + sp(9) + $control-lg + 2 * sp(2);
+// Largeur de rangée pour cinq segments, la pause et deux écarts, hors compteur
+$largeur-boutons: 5 * $tap-target + $control-lg + 2 * sp(1);
+
+// Avec le compteur : 44 px réservés en petite taille, puis de quoi l'écrire en 18 px
+$largeur-commandes: $largeur-boutons + sp(11);
+$largeur-grand-compteur: $largeur-boutons + $hero-counter-reserve;
 
 .c-hero-carousel {
   // Les diapositives sont empilées dans la même case : la hauteur ne change pas d'un article à l'autre
@@ -185,7 +189,7 @@ $largeur-commandes: 5 * $tap-target + sp(9) + $control-lg + 2 * sp(2);
     z-index: 2;
     display: flex;
     align-items: center;
-    gap: sp(2);
+    gap: sp(1);
     container-type: inline-size;
 
     @include mq(lg) {
@@ -197,11 +201,14 @@ $largeur-commandes: 5 * $tap-target + sp(9) + $control-lg + 2 * sp(2);
 
   &__onglets {
     display: flex;
+
+    // Sous 1024 px, sa largeur minimale est celle des zones de 44 px : avec une police de repli plus large, c'est le
+    // compteur qui passe à la ligne
     flex: 1;
-    min-width: 0;
 
     @include mq(lg) {
       gap: sp(5);
+      min-width: 0;
     }
   }
 
@@ -304,7 +311,7 @@ $largeur-commandes: 5 * $tap-target + sp(9) + $control-lg + 2 * sp(2);
   &__compteur {
     font-family: $font-display;
     font-weight: $weight-bold;
-    white-space: nowrap;
+    text-align: center;
 
     @include type(meta);
 
@@ -313,10 +320,16 @@ $largeur-commandes: 5 * $tap-target + sp(9) + $control-lg + 2 * sp(2);
     }
   }
 
-  // Sous 360 px de large : le compteur, décoratif, cède la place aux zones de 44 px
+  // Sous 360 px de large : le compteur, décoratif, cède la place aux zones de 44 px ; sous 371 px, il reste petit
   @container (max-width: #{$largeur-commandes - 1px}) {
     &__compteur {
       display: none;
+    }
+  }
+
+  @container (min-width: #{$largeur-grand-compteur}) {
+    &__compteur {
+      @include type(compteur);
     }
   }
 

@@ -177,6 +177,12 @@ $type-scale: (
     desktop: 260px,
     lh: 1,
   ),
+  // compteur du carrousel
+  'compteur': (
+    mobile: 18px,
+    desktop: 18px,
+    lh: 1.3,
+  ),
   // cellules d'un tableau d'article
   'tableau': (
     mobile: 15px,
@@ -310,6 +316,7 @@ $hero-text-max: 680px;
 $intro-max: 640px; // chapô d'une section de l'accueil
 $hero-nav-reserve-mobile: 84px;
 $hero-nav-reserve: 170px;
+$hero-counter-reserve: 55px; // « 04 / 05 » en 18 px, la plus large des cinq valeurs
 $coverflow-height: (
   'base': 380px,
   'md': 460px,
@@ -329,6 +336,10 @@ $coverflow-side: (
 );
 $coverflow-perspective: 1800px;
 $coverflow-content: 640px;
+$coverflow-name-inset: (
+  'base': 18px,
+  'md': 36px,
+);
 $coverflow-angle: 24deg;
 $coverflow-scale: 0.9;
 $icon-box-sm: 42px;

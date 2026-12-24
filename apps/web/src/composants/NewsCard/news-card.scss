@@ -158,6 +158,17 @@
   }
 }
 
+// « catégorie · date » en texte suivi : la même espace précède et suit le point
+.c-news-card--ligne .c-news-card__meta,
+.c-news-card--liee .c-news-card__meta {
+  display: block;
+}
+
+// Le point et la date passent ensemble à la ligne
+.c-news-card__date {
+  display: inline-block;
+}
+
 // En mobile : vignette carrée à gauche, sans chapô ; au-dessus, comme « liste », cadre compris et sans « · »
 .c-news-card--ligne {
   display: grid;
@@ -195,6 +206,11 @@
     .c-news-card__media {
       align-self: stretch;
       aspect-ratio: 16 / 10;
+    }
+
+    // Catégorie encadrée et date sans « · » : écartées comme sur « liste »
+    .c-news-card__meta {
+      display: flex;
     }
 
     .c-news-card__chapo {

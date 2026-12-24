@@ -493,3 +493,51 @@ test('un clic sur un panneau latéral met son jeu au centre', async ({ page }) =
     await expect(nom).toHaveText(jeu);
   }
 });
+
+test('le nom du jeu actif est à 36 px des bords du panneau, 18 px en mobile', async ({ page }) => {
+  const { section, actif, nom } = await ouvrir(page);
+  await actif.scrollIntoViewIfNeeded();
+  await stabiliser(section);
+  const retrait = page.viewportSize()!.width < 768 ? 18 : 36;
+  const panneau = (await actif.boundingBox())!;
+  const boite = (await nom.boundingBox())!;
+
+  expect(boite.x - panneau.x).toBeCloseTo(retrait, 0);
+  expect(panneau.y + panneau.height - (boite.y + boite.height)).toBeCloseTo(retrait, 0);
+});
+
+// La démonstration n'a pas les vrais noms : ils sont lus sur l'accueil, avec les données de « make e2e-fixtures »
+test('aucun nom de jeu n’est coupé au milieu d’un mot', async ({ page }) => {
+  await page.goto('/');
+  const section = page.locator('.c-games-coverflow');
+  await attendreHydratation(section);
+  await page.evaluate(() => document.fonts.ready);
+  const { nom, pause } = elements(section);
+  await pause.click();
+  const points = section.locator('.c-games-coverflow__point');
+  await expect(points).toHaveCount(6);
+
+  const noms: string[] = [];
+  const coupes: string[] = [];
+  for (const point of await points.all()) {
+    await point.click();
+    await expect(point).toHaveAttribute('aria-current', 'true');
+    await stabiliser(section);
+    noms.push((await nom.textContent())!);
+    coupes.push(
+      ...(await nom.evaluate((e) => {
+        const texte = e.firstChild as Text;
+        return Array.from(texte.data.matchAll(/\S+/g)).flatMap((mot) => {
+          const etendue = document.createRange();
+          etendue.setStart(texte, mot.index);
+          etendue.setEnd(texte, mot.index + mot[0].length);
+          return etendue.getClientRects().length > 1 ? [mot[0]] : [];
+        });
+      })),
+    );
+  }
+
+  // Le plus long des mots : sans lui, le test ne garderait rien
+  expect(noms).toContain('eFootball');
+  expect(coupes).toEqual([]);
+});

@@ -120,3 +120,18 @@ test('une case avec logo garde sa hauteur', async ({ page }) => {
 
   expect((await rangee(page, 'partenaires').locator('a').first().boundingBox())!.height).toBe(hauteur);
 });
+
+test('16 px séparent les cases', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const cases = await rangee(page, 'douze')
+    .locator('li')
+    .evaluateAll((tout) => tout.map((li) => li.getBoundingClientRect().toJSON() as DOMRect));
+  const memeRangee = cases.filter(({ y }) => y === cases[0]!.y);
+
+  expect(memeRangee.length).toBeGreaterThan(1);
+  for (const [rang, boite] of memeRangee.slice(1).entries()) {
+    expect(boite.x - memeRangee[rang]!.right).toBeCloseTo(16, 0);
+  }
+  const suivante = cases.find(({ y }) => y > cases[0]!.y);
+  if (suivante) expect(suivante.y - cases[0]!.bottom).toBeCloseTo(16, 0);
+});

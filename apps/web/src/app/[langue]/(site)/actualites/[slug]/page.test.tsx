@@ -242,7 +242,17 @@ test('en panne : titre, message, « Réessayer » vers la même adresse, et pas 
   expect(html).toMatch(/<h1[^>]*>News<\/h1>/);
   expect(html).toContain('<meta name="robots" content="noindex"/>');
   expect(html).toMatch(/<a [^>]*href="\/en\/actualites\/la-selection"[^>]*>Try again<\/a>/);
-  expect(await generateMetadata(proprietes())).toEqual({});
+});
+
+test.each([
+  ['fr', 'Actualités'],
+  ['en', 'News'],
+])('en panne (%s) : le document garde un titre, sans rien d’autre dans les métadonnées', async (langue, title) => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  article = { statut: 500, corps: ARTICLE };
+
+  // L'indexation reste l'affaire de la balise posée par la page
+  expect(await generateMetadata(proprietes(langue))).toEqual({ title });
 });
 
 test('une langue inconnue répond 404', async () => {

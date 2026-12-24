@@ -43,7 +43,8 @@ async function demander({ params }: Proprietes) {
 
 export async function generateMetadata(proprietes: Proprietes): Promise<Metadata> {
   const { langue, article } = await demander(proprietes);
-  if (!article) return {};
+  // En panne, le titre de la liste : un document en a toujours un. La balise « noindex » vient de la page
+  if (!article) return { title: choisir(langue, { fr: actualitesFr, en: actualitesEn }).titre };
 
   return metadonnees({
     langue,

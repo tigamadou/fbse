@@ -53,7 +53,9 @@ tâche : cocher ce qui est fini et noter ici `> Reprise :` l'étape en cours, le
 - `apps/web/src/composants/SiteHeader/**` (seul `SiteHeader.test.tsx` doit changer)
 - `apps/web/src/composants/SiteFooter/**` (seul `SiteFooter.test.tsx` doit changer)
 - `docs/superpowers/specs/README.md`
-- `docs/superpowers/plans/federation/15-ouverture.md` (ce plan : Avancement) - `apps/web/src/composants/Breadcrumb/breadcrumb.scss` (arbitrage lead dev, PR #230) - `apps/web/e2e/tests/demo/c-breadcrumb.spec.ts` (idem)
+- `docs/superpowers/plans/federation/15-ouverture.md` (ce plan : Avancement)
+- `apps/web/src/composants/Breadcrumb/breadcrumb.scss` (arbitrage lead dev, PR #230)
+- `apps/web/e2e/tests/demo/c-breadcrumb.spec.ts` (idem)
 
 ## Fichiers en lecture seule
 

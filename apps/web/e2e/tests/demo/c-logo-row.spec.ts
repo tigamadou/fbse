@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { verifierDemo } from '../../outils/demo';
 
 const ADRESSE = '/demo/composants/c-logo-row';
@@ -70,6 +70,40 @@ test('un nom long sans logo se lit en entier', async ({ page }) => {
   expect(tailles.map(({ coupe }) => coupe)).toEqual([false, false]);
   // Les cases d'une rangée restent alignées
   expect(tailles[0]!.hauteur).toBe(tailles[1]!.hauteur);
+});
+
+/** Mots d'un repli écrits sur plus d'une ligne : coupés au milieu. */
+const motsCoupes = (liste: Locator) =>
+  liste.locator('.c-logo-row__case').evaluateAll((cases) =>
+    cases.flatMap((c) => {
+      const texte = c.firstChild;
+      if (!(texte instanceof Text)) return [];
+      return Array.from(texte.data.matchAll(/\S+/g)).flatMap((mot) => {
+        const etendue = document.createRange();
+        etendue.setStart(texte, mot.index);
+        etendue.setEnd(texte, mot.index + mot[0].length);
+        return etendue.getClientRects().length > 1 ? [mot[0]] : [];
+      });
+    }),
+  );
+
+test('aucun nom de partenaire n’est coupé au milieu d’un mot', async ({ page }) => {
+  for (const prefixe of ['', '/en']) {
+    await page.goto(`${prefixe}${ADRESSE}`);
+    await page.evaluate(() => document.fonts.ready);
+    const liste = rangee(page, 'mots');
+
+    await expect(liste).toContainText('Confédération');
+    expect(await motsCoupes(liste)).toEqual([]);
+  }
+});
+
+test('un mot plus long que sa case se coupe sans en sortir', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const cases = rangee(page, 'long').locator('.c-logo-row__case');
+  await expect(cases).toHaveCount(2);
+
+  expect(await cases.evaluateAll((tout) => tout.map((c) => c.scrollWidth > c.clientWidth))).toEqual([false, false]);
 });
 
 test('une case avec logo garde sa hauteur', async ({ page }) => {

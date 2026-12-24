@@ -19,6 +19,9 @@ export async function generateMetadata({ params }: Proprietes): Promise<Metadata
   return metadonnees({ langue, chemin: '/demo/composants/c-logo-row', titre, indexer: false });
 }
 
+// Noms des partenaires de démonstration, aux mots longs : aucun ne doit être coupé
+const MOTS_LONGS = ['Instance internationale', 'Confédération régionale', 'Équipementier'];
+
 // Un seul mot de 40 caractères : il doit se couper plutôt que de déborder
 const MOT_LONG = 'Kpakpatokpakpatokpakpatokpakpatokpakpato';
 
@@ -38,7 +41,10 @@ export default async function DemoLogos({ params }: Proprietes) {
   return (
     <PageDemo titre={textes.titre} langue={langue}>
       <Exemple titre={textes.associations}>
-        <LogoRow logos={associations(6)} />
+        <div data-cas="mots">
+          {/* Six cases : la rangée les serre au plus juste */}
+          <LogoRow logos={[...MOTS_LONGS.map((nom) => ({ nom, repli: nom, image: null })), ...associations(3)]} />
+        </div>
       </Exemple>
       <Exemple titre={textes.partenaires}>
         <div data-cas="partenaires">

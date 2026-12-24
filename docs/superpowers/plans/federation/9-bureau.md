@@ -26,10 +26,10 @@ elle fait autorité). Plan de la mission `federation`, lot 9-bureau, sur 15 lots
 
 ## Avancement
 
-Statut : en cours · Prochaine tâche : 2
+Statut : en cours · Prochaine tâche : 3
 
 - [x] **Tâche 1** Lecture du bureau dans l'API · `feature/federation-9-bureau`
-- [ ] **Tâche 2** Textes et `c-member-card`
+- [x] **Tâche 2** Textes et `c-member-card`
 - [ ] **Tâche 3** `c-org-chart`
 - [ ] **Tâche 4** Page `/federation/bureau`
 - [ ] **Tâche 5** Tests navigateur de la page et poids

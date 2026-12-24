@@ -9,6 +9,12 @@ const estComposantClient = (code: string) => /^(\s|\/\/.*\n|\/\*[\s\S]*?\*\/)*['
 const importeLeQr = (code: string) =>
   /(from|import)\s*\(?\s*['"](uqr|sharp|(@|\.[./]*)\/([^'"]*\/)?(qr\/|composants\/Qr\b|Qr\/)[^'"]*)['"]/.test(code);
 
+// Lues au chargement du module : l'attente du disque grandit avec les sources et ne compte pas dans le délai du test
+const CLIENTS = readdirSync(SOURCES, { recursive: true, encoding: 'utf8' })
+  .filter((fichier) => /\.tsx?$/.test(fichier))
+  .map((fichier) => ({ fichier, code: readFileSync(path.join(SOURCES, fichier), 'utf8') }))
+  .filter(({ code }) => estComposantClient(code));
+
 test.each([
   "import { qrSvg } from '@/qr/generer';",
   "import { qrSvg } from '../../qr/generer';",
@@ -21,11 +27,8 @@ test.each([
 });
 
 test('aucun composant client n’embarque le générateur', () => {
-  const clients = readdirSync(SOURCES, { recursive: true, encoding: 'utf8' })
-    .filter((fichier) => /\.tsx?$/.test(fichier))
-    .map((fichier) => ({ fichier, code: readFileSync(path.join(SOURCES, fichier), 'utf8') }))
-    .filter(({ code }) => estComposantClient(code));
-
   expect(estComposantClient("// en-tête\n'use client';\n")).toBe(true);
-  expect(clients.filter(({ code }) => importeLeQr(code)).map(({ fichier }) => fichier)).toEqual([]);
+  // Témoin : sans composant client lu, la liste vide ci-dessous ne prouverait rien
+  expect(CLIENTS.length).toBeGreaterThan(0);
+  expect(CLIENTS.filter(({ code }) => importeLeQr(code)).map(({ fichier }) => fichier)).toEqual([]);
 });

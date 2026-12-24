@@ -225,6 +225,36 @@ $type-scale: (
     desktop: 24px,
     lh: 1.45,
   ),
+  // sigle « FBSE » de la présentation
+  'sigle': (
+    mobile: 47px,
+    desktop: 67px,
+    lh: 1,
+  ),
+  // sigle du bandeau des équipes nationales
+  'sigle-bandeau': (
+    mobile: 44px,
+    desktop: 84px,
+    lh: 1,
+  ),
+  // phrases de mission et d'implantation
+  'accroche': (
+    mobile: 21px,
+    desktop: 30px,
+    lh: 1.35,
+  ),
+  // chiffres de la présentation
+  'chiffre': (
+    mobile: 24px,
+    desktop: 40px,
+    lh: 1,
+  ),
+  // extension dessinée sur l'icône d'un document
+  'doc-ext': (
+    mobile: 8px,
+    desktop: 9px,
+    lh: 1,
+  ),
 );
 
 // ---- Espacements (multiples de 4)
@@ -358,6 +388,47 @@ $rail-card-tournament: 296px;
 $news-thumb: 96px;
 $search-width: 320px;
 $glitch-offset: 5px;
+
+// ---- Fédération
+$aside-title-width: 320px; // colonne de titre à gauche
+$timeline-date-width: 120px; // dates de la frise
+$timeline-dot: 11px;
+$map-height-max: 640px; // carte des départements
+$orgchart-width: 1000px; // rangée des commissions
+$portrait-width: (
+  'base': 64px,
+  'md': 120px,
+); // portrait d'un membre, en 4/5
+$search-width-wide: 560px; // recherche des textes
+$doc-icon-width: (
+  'base': 30px,
+  'md': 36px,
+);
+$doc-icon-height: (
+  'base': 38px,
+  'md': 44px,
+);
+$doc-col-version: 90px; // colonnes d'une ligne de document
+$doc-col-date: 150px;
+$doc-col-size: 80px;
+$doc-col-action: 140px;
+$icon-size-sm: 16px; // loupe, flèche de téléchargement
+$row-min-height: 60px; // ligne de document, de joueur, de question
+$event-date-width: 110px; // date d'une prochaine compétition
+$team-photo-height: (
+  'base': 180px,
+  'md': 280px,
+);
+$partner-logo-height-sm: 56px; // emplacement d'un logo sous md
+$partner-logo-height: (
+  'institutions': 96px,
+  'federations': 80px,
+  'officiels': 72px,
+  'locaux': 64px,
+); // à partir de md, par niveau de partenaire
+$filter-logo-rest: grayscale(1); // sans filtre au survol et au focus
+$faq-width: 820px;
+$contact-aside-width: 440px; // colonne des coordonnées
 
 // Largeur de la ligne de match elle-même (et non de l'écran) sous laquelle l'heure prend sa propre ligne
 $match-row-narrow: 320px;

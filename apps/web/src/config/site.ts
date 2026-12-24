@@ -10,8 +10,13 @@ export function adresseSite(): string {
   return adresse.replace(/\/+$/, '');
 }
 
-/** Coordonnées du site, ici jusqu'à leur saisie dans l'administration. Sans adresse, un réseau est masqué. */
-export const SITE: { reseaux: { cle: string; nom: string; sigle: string; adresse: string | null }[] } = {
+/** Coordonnées du site, ici jusqu'à leur saisie dans l'administration. Sans adresse, un réseau est masqué.
+ *  L'adresse de secours du contact est écrite ici : elle s'affiche quand la base est injoignable. */
+export const SITE: {
+  reseaux: { cle: string; nom: string; sigle: string; adresse: string | null }[];
+  courrielSecours: string;
+} = {
+  courrielSecours: 'contact@fbse.bj',
   reseaux: [
     { cle: 'facebook', nom: 'Facebook', sigle: 'FB', adresse: null },
     { cle: 'x', nom: 'X', sigle: 'X', adresse: null },

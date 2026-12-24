@@ -40,7 +40,7 @@ services:
 
   worker:
     <<: *api
-    command: watchfiles --filter python "celery -A config worker --loglevel info --concurrency 2" apps config
+    command: watchfiles --filter python "celery -A config worker -B --loglevel info --concurrency 2" apps config
     healthcheck:
       test: [CMD-SHELL, "celery -A config inspect ping -d celery@$$HOSTNAME -t 5"]
       interval: 60s
@@ -98,9 +98,10 @@ services:
         RUN npm ci --no-audit --no-fund
     environment:
       BASE_URL: http://proxy
+      AGENT_LOT: ${AGENT_LOT:-}
     volumes:
       - ./apps/web/e2e:/e2e
       - /e2e/node_modules
-    networks: [default]
+    networks: [default, infra]
     init: true
     ipc: host

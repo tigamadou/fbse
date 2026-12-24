@@ -27,9 +27,9 @@ travail » ; elle fait autorité). Plan de la mission `federation`, lot 3 sur 15
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Modèles, migration et fabriques · `feature/federation-3-institution-api`
+- [x] **Tâche 1** Modèles, migration et fabriques · `feature/federation-3-institution-api`
 - [ ] **Tâche 2** Services d'écriture
 - [ ] **Tâche 3** Route `federation`
 - [ ] **Tâche 4** Routes `federation/bureau` et `etats/federation/bureau`

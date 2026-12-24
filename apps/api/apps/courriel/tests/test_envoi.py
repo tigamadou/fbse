@@ -156,3 +156,27 @@ def test_un_essai_est_prevu_des_la_demande(
     assert envoi.essai_prevu_le is not None
     assert avant <= envoi.essai_prevu_le <= apres
     assert envoi.persistant is False
+
+
+def adresse_de(longueur: int) -> str:
+    """Adresse bien formée de la longueur voulue."""
+    domaine = "@fbse.test"
+    return "a" * (longueur - len(domaine)) + domaine
+
+
+@pytest.mark.parametrize(("champ", "motif"), [("destinataire", "destinataire"), ("repondre_a", "réponse")])
+def test_adresse_plus_longue_que_la_colonne(champ: str, motif: str) -> None:
+    adresses = {"destinataire": "a@fbse.test", "repondre_a": "", champ: adresse_de(255)}
+
+    with pytest.raises(ValueError, match=motif) as refus:
+        envoyer_courriel(adresses["destinataire"], "essai", "Sujet", "Bonjour", repondre_a=adresses["repondre_a"])
+
+    assert "aaa" not in str(refus.value)
+    assert not EnvoiCourriel.objects.exists()
+
+
+def test_adresses_a_la_longueur_de_la_colonne() -> None:
+    envoi = envoyer_courriel(adresse_de(254), "essai", "Sujet", "Bonjour", repondre_a=adresse_de(254))
+
+    envoi.refresh_from_db()
+    assert (len(envoi.destinataire), len(envoi.repondre_a)) == (254, 254)

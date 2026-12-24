@@ -244,6 +244,46 @@ test.describe('envois, sans Caddy', () => {
     });
   }
 
+  for (const { langue, adresse, bouton, titre, texte } of [
+    {
+      langue: 'fr',
+      adresse: '/contact',
+      bouton: 'Envoyer le message',
+      titre: 'Message non envoyé',
+      texte: 'L’envoi de votre message n’a pas été confirmé.',
+    },
+    {
+      langue: 'en',
+      adresse: '/en/contact',
+      bouton: 'Send message',
+      titre: 'Message not sent',
+      texte: 'We could not confirm that your message was sent.',
+    },
+  ]) {
+    test(`état de panne en ${langue} : envoi non confirmé, sans débordement`, async ({ page }, info) => {
+      await ouvrir(page, true, adresse);
+      await saisir(page, visiteur());
+      await page.route('**/contact', (route) =>
+        route.request().method() === 'POST' ? route.abort() : route.fallback(),
+      );
+
+      await page.getByRole('button', { name: bouton }).click();
+
+      const blocage = page.getByRole('group', { name: titre });
+      await expect(blocage).toBeFocused({ timeout: 20_000 });
+      await expect(blocage).toContainText(texte);
+      await verifierAccessibilite(page);
+      const debordement = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(debordement).toBe(0);
+      await page.screenshot({
+        path: `resultats/captures/contact-panne-${langue}-${info.project.name}.png`,
+        style: 'nextjs-portal { display: none }',
+      });
+    });
+  }
+
   test('limite : le sixième envoi d’une même adresse IP est refusé, la saisie reste', async ({ page }, info) => {
     test.skip(info.project.name !== '375', 'la limite ne dépend pas de la largeur');
     test.slow();

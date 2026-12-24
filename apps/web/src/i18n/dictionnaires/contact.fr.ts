@@ -45,7 +45,7 @@ const contact = {
     blocage: {
       titre: 'Message non envoyé',
       panne:
-        'Votre message n’a pas pu être envoyé. Votre saisie est conservée : réessayez dans un instant, ou écrivez à',
+        'L’envoi de votre message n’a pas été confirmé. Votre saisie est conservée. Si vous n’avez pas reçu d’accusé de réception, réessayez dans un instant, ou écrivez à',
       limite: 'Trop de messages envoyés. Votre saisie est conservée : réessayez dans une heure.',
     },
   },

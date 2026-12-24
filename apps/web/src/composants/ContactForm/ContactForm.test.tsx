@@ -130,6 +130,23 @@ test('garde la saisie et propose l’adresse de secours en panne', async () => {
   expect(document.activeElement).toBe(screen.getByRole('group', { name: textes.blocage.titre }));
 });
 
+// Seule la confirmation peut manquer : dire « non envoyé » pousserait à créer un doublon
+test.each([
+  [
+    'fr',
+    'L’envoi de votre message n’a pas été confirmé. Votre saisie est conservée. Si vous n’avez pas reçu d’accusé de réception, réessayez dans un instant, ou écrivez à',
+  ],
+  [
+    'en',
+    'We could not confirm that your message was sent. What you typed is kept. If you have not received an acknowledgement, try again in a moment, or write to',
+  ],
+] as const)('en panne, l’envoi est dit non confirmé, pas échoué (%s)', async (langue, texte) => {
+  render(formulaire(bloque('panne'), { langue }));
+  await envoyer();
+
+  expect(screen.getByText(texte)).toBeDefined();
+});
+
 test('la limite ne montre ni succès ni adresse de secours', async () => {
   render(formulaire(bloque('limite')));
   await envoyer();

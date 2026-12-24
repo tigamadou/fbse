@@ -1,8 +1,26 @@
 import io
 import zipfile
 from collections.abc import Mapping
+from datetime import date
+from itertools import count
+from typing import Any
+
+from apps.textes.models import Document
+from apps.textes.services import DonneesDocument, enregistrer_document
 
 TYPE_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"
+
+
+_numeros = count(1)
+
+
+def creer_document(*, contenu: bytes | None = None, **champs: Any) -> Document:
+    defauts: dict[str, Any] = {
+        "famille": "statuts",
+        "titre_fr": f"Document {next(_numeros)}",
+        "adopte_le": date(2026, 3, 14),
+    }
+    return enregistrer_document(DonneesDocument(**(defauts | champs)), pdf() if contenu is None else contenu)
 
 
 def pdf(corps: bytes = b"") -> bytes:

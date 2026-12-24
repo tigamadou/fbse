@@ -44,6 +44,10 @@ test('échoue sans SITE_URL', () => {
   expect(() => adresseSite()).toThrow("Variable d'environnement SITE_URL absente");
 });
 
+test("l'adresse de secours est écrite dans le code, sans appel à l'API", () => {
+  expect(SITE.courrielSecours).toBe('contact@fbse.bj');
+});
+
 test("aucun réseau sans adresse n'en invente une", () => {
   expect(SITE.reseaux).toEqual([
     { cle: 'facebook', nom: 'Facebook', sigle: 'FB', adresse: null },

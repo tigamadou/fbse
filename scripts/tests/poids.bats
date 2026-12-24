@@ -473,6 +473,52 @@ ARTICLE=/actualites/la-selection-tekken-devoilee-pour-les-championnats-dafrique
   done
 }
 
+@test "l'article dont le 503 est vérifié répond d'abord 200, dans les deux langues" {
+  production
+  [ "$status" -eq 0 ]
+  message "OK $ARTICLE : 200"
+  message "OK /en$ARTICLE : 200"
+}
+
+@test "un article renommé échoue avant l'arrêt de l'API" {
+  production article-renomme
+  refuse "$ARTICLE" "/en$ARTICLE"
+  message "répond 404, 200 attendu"
+  # La panne répond 503 pour n'importe quelle adresse : elle seule ne verrait rien
+  relancer api-arretee article-renomme
+  [ "$status" -eq 0 ]
+}
+
+@test "un article témoin dans la mauvaise langue échoue" {
+  production langue
+  refuse "/en$ARTICLE"
+}
+
+@test "API arrêtée : l'accueil de secours passe dans les deux langues" {
+  production api-arretee
+  [ "$status" -eq 0 ]
+  message "OK / : 200"
+  message "OK /en : 200"
+}
+
+@test "API arrêtée : un accueil sans la présentation, le bloc, le message ou le titre échoue" {
+  local -A attendus=(
+    [sans-h1]="absent du HTML servi"
+    [sans-presentation]="présentation de la fédération absente"
+    [sans-rejoindre]="h2 « Why join us » absent"
+    [sans-message]="message de panne absent"
+    [sans-title]="title vide ou absent"
+    [title-vide]="title vide ou absent"
+  )
+  production api-arretee
+  for defaut in "${!attendus[@]}"; do
+    relancer api-arretee "$defaut"
+    refuse / /en || { echo "accepté : $defaut"; return 1; }
+    message "${attendus[$defaut]}" || { echo "défaut : $defaut"; return 1; }
+    pas_de_message "ÉCHEC /actualites"
+  done
+}
+
 @test "un argument inconnu est refusé" {
   run python3 "$SCRIPTS/poids-production.py" http://127.0.0.1:1 --autre
   [ "$status" -eq 2 ]

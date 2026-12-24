@@ -1,7 +1,8 @@
 """Faux site « en production » des tests de poids-production.py.
 
 Usage : poids-faux-site.py <fichier du port> [défaut…]. Sans défaut, il se comporte comme attendu.
-« api-arretee » n'est pas un défaut : la liste et les fiches répondent alors 503.
+« api-arretee » n'est pas un défaut : la liste et les fiches répondent alors 503, et l'accueil sert sa page de
+secours.
 """
 
 import sys
@@ -12,6 +13,20 @@ TITRES = {"fr": "Page introuvable", "en": "Page not found"}
 SUPPRIMES = {"fr": "Ce contenu n&#x27;existe plus", "en": "This content no longer exists"}
 INDISPONIBLES = {"fr": "Page momentanément indisponible", "en": "Page temporarily unavailable"}
 RETIRE = "/actualites/ancien-appel-aux-benevoles"
+ARTICLE = "/actualites/la-selection-tekken-devoilee-pour-les-championnats-dafrique"
+# Accueil en panne : nom de la fédération, « Pourquoi nous rejoindre » et message court
+SECOURS = {
+    "fr": (
+        "Fédération Béninoise des Sports Électroniques",
+        "Pourquoi nous rejoindre",
+        "Les actualités et les compétitions ne s’affichent pas pour le moment. Réessayez dans un instant.",
+    ),
+    "en": (
+        "Benin Esports Federation",
+        "Why join us",
+        "News and competitions are not available right now. Please try again shortly.",
+    ),
+}
 ENTETE = '<header class="c-site-header">FBSE</header>'
 PIED = '<footer class="c-site-footer">FBSE</footer>'
 
@@ -33,6 +48,21 @@ def rendu(langue, titres):
     )
 
 
+def secours(langue):
+    """L'accueil API arrêtée ; chaque défaut en retire un élément."""
+    nom, rejoindre, message = SECOURS[langue]
+    titre = "" if "title-vide" in DEFAUTS else "FBSE"
+    tete = "" if "sans-title" in DEFAUTS else f"<title>{titre}</title>"
+    # Sans la présentation, le carrousel garde un h1 au même nom, caché visuellement
+    classe = "u-sr-only" if "sans-presentation" in DEFAUTS else "c-hero-carousel__titre"
+    h1 = "" if "sans-h1" in DEFAUTS else f'<h1 class="{classe}">{nom}</h1>'
+    bloc = "" if "sans-rejoindre" in DEFAUTS else f'<h2 class="c-join-benefits__titre">{rejoindre}</h2>'
+    panne = "" if "sans-message" in DEFAUTS else f'<p class="p-accueil__panne l-container">{message}</p>'
+    # Un <title> d'icône n'est pas celui de la page
+    corps = f"{ENTETE}<svg><title>icône</title></svg><main>{h1}{panne}{bloc}</main>{PIED}"
+    return f'<!DOCTYPE html><html lang="{langue}"><head>{tete}</head><body>{corps}</body></html>'
+
+
 class Site(BaseHTTPRequestHandler):
     def repondre(self, statut, corps=""):
         self.send_response(statut)
@@ -42,8 +72,10 @@ class Site(BaseHTTPRequestHandler):
 
     def do_GET(self):
         chemin, rsc = self.path, self.headers.get("RSC") == "1"
-        if chemin == "/":
-            self.repondre(500 if "accueil" in DEFAUTS else 200, document("fr", "FBSE"))
+        if chemin in ("/", "/en"):
+            langue = "en" if chemin == "/en" else "fr"
+            corps = secours(langue) if "api-arretee" in DEFAUTS else document(langue, "FBSE")
+            self.repondre(500 if "accueil" in DEFAUTS else 200, corps)
         elif "/demo/" in chemin:
             if "demo-ouverte" in DEFAUTS or (rsc and "rsc-ouverte" in DEFAUTS):
                 self.repondre(200, '<div class="c-demo">démonstration</div>')
@@ -61,6 +93,12 @@ class Site(BaseHTTPRequestHandler):
         if actualites and "api-arretee" in DEFAUTS:
             statut = 200 if "panne-ignoree" in DEFAUTS else 503
             self.repondre(statut, rendu(langue, INDISPONIBLES))
+        elif chemin == ARTICLE:
+            # Renommé : l'ancienne adresse n'existe plus, ce que la panne ne montrerait pas
+            if "article-renomme" in DEFAUTS:
+                self.repondre(404, rendu(langue, TITRES))
+            else:
+                self.repondre(200, document("fr" if "langue" in DEFAUTS else langue, "La sélection"))
         elif chemin == RETIRE:
             if "retire-oublie" in DEFAUTS:
                 self.repondre(404, rendu(langue, TITRES))

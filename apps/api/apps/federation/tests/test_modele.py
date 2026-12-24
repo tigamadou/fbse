@@ -87,3 +87,15 @@ def test_la_base_refuse_un_second_mandat() -> None:
 def test_la_base_refuse_un_mandat_qui_finit_avant_de_commencer() -> None:
     with pytest.raises(IntegrityError, match="federation_mandat_ordre"):
         creer_mandat(fin=2025)
+
+
+def test_chaque_objet_se_nomme() -> None:
+    objets = [
+        creer_date_cle(titre_fr="Fondation"),
+        creer_membre(nom="Prénom Nom"),
+        creer_commission(nom_fr="Commission sportive"),
+        creer_ligue(departement="zou"),
+        creer_mandat(),
+    ]
+
+    assert [str(objet) for objet in objets] == ["Fondation", "Prénom Nom", "Commission sportive", "zou", "2025-2029"]

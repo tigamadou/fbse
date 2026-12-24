@@ -5,6 +5,7 @@ const partage: Traduction<typeof fr> = {
   general: { titre: 'Share', invitation: 'Scan to open the page' },
   prefixes: {
     i: { titre: 'Share the registration link', invitation: 'Scan to register' },
+    a: { titre: 'Share the article', invitation: 'Scan to read the article' },
   },
   bouton: 'Share',
   fermer: 'Close',
@@ -16,6 +17,7 @@ const partage: Traduction<typeof fr> = {
   canaux: 'Send via',
   telecharger: 'Download the QR code',
   pleinEcran: 'Show full screen',
+  autresOptions: 'More sharing options and QR code',
   nomQr: (adresse) => `QR code to ${adresse}`,
   indisponible: 'This link is temporarily unavailable.',
   reessayer: 'Try again',
@@ -26,6 +28,7 @@ const partage: Traduction<typeof fr> = {
       inscription: 'Registration link',
       long: 'Long name and code',
       sansSurtitre: 'No kicker',
+      compact: 'Compact trigger for an article',
     },
     inscriptionSansPage: 'This link is fictitious: its full screen page and downloads answer 404.',
     surtitre: 'Tournament · Tekken 8',

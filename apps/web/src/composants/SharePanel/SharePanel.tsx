@@ -7,8 +7,16 @@ import { canaux } from './canaux';
 import { PanneauPartage } from './PanneauPartage';
 import { textesDuPrefixe, textesPartage } from './textes';
 
-/** Le bouton « Partager » et son panneau, pour un lien court publié. */
-export function SharePanel({ lien, langue }: { lien: LienCourt; langue: Langue }): ReactNode {
+/** Le déclencheur (bouton « Partager » ou rond compact) et son panneau, pour un lien court publié. */
+export function SharePanel({
+  lien,
+  langue,
+  declencheur = 'bouton',
+}: {
+  lien: LienCourt;
+  langue: Langue;
+  declencheur?: 'bouton' | 'compact';
+}): ReactNode {
   const t = textesPartage(langue);
   const adresse = adresseComplete(lien);
   const affichage = sansSchema(adresse);
@@ -16,6 +24,7 @@ export function SharePanel({ lien, langue }: { lien: LienCourt; langue: Langue }
 
   return (
     <PanneauPartage
+      declencheur={declencheur}
       adresse={adresse}
       affichage={affichage}
       titre={textesDuPrefixe(t, lien.prefixe).titre}
@@ -32,6 +41,7 @@ export function SharePanel({ lien, langue }: { lien: LienCourt; langue: Langue }
         canaux: t.canaux,
         telecharger: t.telecharger,
         pleinEcran: t.pleinEcran,
+        autresOptions: t.autresOptions,
       }}
       canaux={canaux(adresse, lien.titre)}
       telechargements={{ png: `${chemin}.png`, svg: `${chemin}.svg` }}

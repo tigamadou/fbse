@@ -173,6 +173,97 @@ test('aucun lien vers une fiche absente', async ({ page, request }) => {
   for (const lien of new Set(liens)) expect((await request.get(lien, { maxRedirects: 0 })).status(), lien).toBe(200);
 });
 
+/** Liste les ancêtres qui rognent un anneau posé à 4 px autour de la boîte. */
+const rognures = (cible: Locator) =>
+  cible.evaluate((element) => {
+    const { left, top, right, bottom } = element.getBoundingClientRect();
+    const fautifs: string[] = [];
+    for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+      if (parent === document.body || parent === document.documentElement) break;
+      if (getComputedStyle(parent).overflow === 'visible') continue;
+      const p = parent.getBoundingClientRect();
+      if (left - 4 < p.left || top - 4 < p.top || right + 4 > p.right || bottom + 4 > p.bottom) {
+        fautifs.push(parent.className);
+      }
+    }
+    if (left < 4 || right > document.documentElement.clientWidth - 4) fautifs.push('bord de la fenêtre');
+    return fautifs;
+  });
+
+/** Tabulation jusqu'à la cible : « focus() » ne donne pas toujours « :focus-visible ». */
+async function atteindre(page: Page, cible: Locator): Promise<void> {
+  for (let i = 0; i < 40; i += 1) {
+    await page.keyboard.press('Tab');
+    if (await cible.evaluate((e) => e === document.activeElement)) return;
+  }
+  throw new Error('cible jamais atteinte au clavier');
+}
+
+test('anneau de focus entier sur la grande image et sur une carte', async ({ page }) => {
+  await page.goto('/actualites');
+  const grande = page.locator('a.p-actualites__vedette');
+
+  await atteindre(page, grande);
+  await expect(grande).toHaveCSS('outline-style', 'solid');
+  expect(await rognures(grande)).toEqual([]);
+
+  const carte = cartes(page).first();
+  const lien = carte.locator('.c-news-card__lien');
+  await atteindre(page, lien);
+  // L'anneau de la carte est celui du lien étendu
+  expect(await lien.evaluate((e) => getComputedStyle(e, '::after').outlineStyle)).toBe('solid');
+  expect(await rognures(carte)).toEqual([]);
+});
+
+test('un clic sur la grande image ouvre l’article', async ({ page }) => {
+  await page.goto('/actualites');
+  const titre = await page.locator('.p-actualites__vedette-titre').innerText();
+  const href = await page.locator('a.p-actualites__vedette').getAttribute('href');
+
+  await page.locator('.p-actualites__vedette-media').click();
+
+  await expect(page).toHaveURL(href!);
+  await expect(page.locator('h1')).toHaveText(titre, { ignoreCase: true });
+});
+
+test('un clic sur la photo d’une carte ouvre l’article', async ({ page }) => {
+  await page.goto('/actualites');
+  const carte = cartes(page).first();
+  const titre = await carte.locator('.c-news-card__titre').innerText();
+  const href = await carte.locator('.c-news-card__lien').getAttribute('href');
+  await carte.scrollIntoViewIfNeeded();
+  const media = await boite(carte.locator('.c-news-card__media'));
+
+  // La photo est sous le lien étendu : on clique à l'endroit, pas sur l'élément
+  await page.mouse.click(media.x + media.width / 2, media.y + media.height / 2);
+
+  await expect(page).toHaveURL(href!);
+  await expect(page.locator('h1')).toHaveText(titre, { ignoreCase: true });
+});
+
+test('filtre, recherche puis page 2 : les deux critères sont gardés', async ({ page }) => {
+  await page.goto('/actualites');
+  await attendreHydratation(champ(page));
+  await filtre(page, 'Compétition').click();
+  await expect(page).toHaveURL('/actualites?categorie=competition');
+  await champ(page).fill('a');
+  await champ(page).press('Enter');
+  await expect(page).toHaveURL('/actualites?categorie=competition&q=a');
+  await expect(cartes(page)).toHaveCount(6);
+  const premiere = await titres(page);
+
+  await pageSuivante(page);
+
+  await expect(page).toHaveURL('/actualites?categorie=competition&q=a&page=2');
+  await expect(champ(page)).toHaveValue('a');
+  await expect(filtre(page, 'Compétition')).toHaveAttribute('aria-current', 'true');
+  await expect(vedette(page)).toHaveCount(0);
+  expect(await cartes(page).count()).toBeGreaterThan(0);
+  expect((await titres(page)).filter((titre) => premiere.includes(titre))).toEqual([]);
+  const categories = await page.locator('.c-news-card__categorie').allTextContents();
+  expect(new Set(categories)).toEqual(new Set(['Compétition']));
+});
+
 test.describe('sans JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 

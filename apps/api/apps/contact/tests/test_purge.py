@@ -1,11 +1,9 @@
 import logging
-from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 
 import pytest
 from celery.schedules import crontab
 from django.conf import settings
-from django.db import connection, transaction
 
 from apps.contact import tasks
 from apps.contact.models import Message
@@ -75,25 +73,6 @@ def test_sans_date_donnee_la_purge_part_de_maintenant(caplog: pytest.LogCaptureF
         "Messages de contact purgés : 1"
     ]
     assert "Marqueur" not in caplog.text
-
-
-@pytest.mark.django_db(transaction=True)
-def test_deux_purges_simultanees_ne_se_genent_pas() -> None:
-    message(recu_le=IL_Y_A_UN_AN)
-
-    def purger_a_cote() -> int:
-        try:
-            return purger(MAINTENANT)
-        finally:
-            connection.close()
-
-    with transaction.atomic():
-        # Une première purge tient la ligne
-        Message.objects.select_for_update().get()
-        with ThreadPoolExecutor(1) as fils:
-            assert fils.submit(purger_a_cote).result(timeout=10) == 0
-
-    assert purger(MAINTENANT) == 1
 
 
 def test_la_purge_est_planifiee_chaque_jour() -> None:

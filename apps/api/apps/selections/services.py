@@ -129,7 +129,10 @@ def _verrouiller(selection: Selection) -> None:
     Sans cela, un objet périmé ou deux écritures à la fois republieraient une sélection retirée, ou laisseraient la
     photo d'équipe d'un joueur retenu.
     """
-    selection.refresh_from_db(from_queryset=Selection.objects.select_for_update())
+    try:
+        selection.refresh_from_db(from_queryset=Selection.objects.select_for_update())
+    except Selection.DoesNotExist as absente:
+        raise SelectionRefusee("selection : n'existe plus") from absente
 
 
 def _reserver(objet: models.Model) -> None:

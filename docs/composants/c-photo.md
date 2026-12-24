@@ -13,6 +13,11 @@
 - **Chargement** : différé ; `prioritaire` (image visible à l'ouverture) charge tout de suite, en priorité haute.
   Différée ne veut pas dire jamais chargée : une image cachée mais dans l'écran est téléchargée.
 - **Description** : absente, l'image est décorative (`alt=""`).
+- **À l'approche** : `PhotoALApproche({ image, description?, sizes })`, composant client. `loading="lazy"` prend de
+  l'avance sur le défilement ; lui ne rend la photo qu'à son entrée dans l'écran, puis la garde. Sans JavaScript, un
+  `noscript` rendu par le serveur la montre, et le navigateur la charge selon ses propres règles ; sans
+  `IntersectionObserver`, elle est rendue aussitôt. La case parente réserve sa taille (dimensions ou `aspect-ratio`) :
+  en attendant, rien n'y est affiché.
 - **Cadrage** : pas de `className`. Le parent cadre par `.c-x__media .c-photo` (`object-fit: cover` est posé).
 
 Démonstrations sans API : `imageDemo(1 à 5)` (`demo/composants/c-photo/images.ts`), images de `public/demo/`.

@@ -130,8 +130,8 @@ partenaires sont des noms propres : un seul champ.
 Préfixe `a`. Un code est tiré au sort à la **première publication** ; un code choisi (`sel-tk`) peut s'y ajouter. Brouillon ou
 date future : 404. Retiré après avoir été visible : 410 (retiré avant : 404, § 14). Quand un article a plusieurs codes, le
 site montre **le plus récent** ; les autres fonctionnent toujours. L'app déclare son préfixe comme prévu par les
-Fondations. Textes du panneau :
-« Partager l'article » et « Scannez pour lire l'article ».
+Fondations. Textes propres au
+préfixe : titre du panneau « Partager l'article » ; phrase d'invitation du QR plein écran « Scannez pour lire l'article ».
 
 ## 6. Accueil
 
@@ -236,8 +236,13 @@ Mécanisme commun, réutilisé par toutes les specs suivantes.
   denses jusqu'à la densité 3 ; au-delà, la déclinaison de 1920 px peut être prise (environ 144 Ko pour la photo de
   présentation), comme avec `100vw` auparavant.
 - Vérification et déclinaisons sont faites par un service Django, sans route d'envoi : la spec 6a l'appellera.
-- **Budget** : à l'ouverture de l'accueil en 375 px, seule la première photo du carrousel est chargée, 120 Ko au plus. Les autres
-  arrivent juste avant d'être montrées.
+- **Budget** : à l'ouverture de l'accueil en 375 px, seule la première photo du carrousel est chargée, 120 Ko d'images au
+  plus aux densités 1, 2 et 3. La photo d'une carte d'actualité est demandée quand elle entre dans l'écran ; sans
+  JavaScript, le navigateur la charge selon ses propres règles et le budget ne s'applique pas. Au-delà de la densité 3, la
+  photo de présentation peut dépasser ce budget (environ 144 Ko).
+- **Écart connu** (#138) : les photos des cartes de tournoi restent en `loading="lazy"`, et le navigateur peut les charger
+  d'avance. Mesuré avec les données de démonstration : 236 Ko à la densité 2 et 315 Ko à la densité 3, contre 88 Ko à la
+  densité 1.
 
 ## 10. API et domaines
 
@@ -280,6 +285,8 @@ porteur avant la spec 8.
 **Accueil**
 - [ ] Conforme aux captures à 375 et 1920 px, § 4 compris ; aucun débordement à 768, 1024 et 1440 px, en français et en
       anglais ; contenu limité à 1440 px.
+- [ ] À l'ouverture en 375 px, aucune photo de carte d'actualité n'est demandée ; chacune l'est à son entrée dans l'écran,
+      et reste visible sans JavaScript.
 - [ ] Cocher « En vedette » sur un article publié le fait entrer dans le carrousel ; un sixième fait sortir le plus ancien.
 - [ ] Aucun article du carrousel n'est répété dans la section Actualités.
 - [ ] Zéro, un et cinq articles en vedette ; zéro, deux et six jeux ; chaque section vide : comportement du § 6.
@@ -526,6 +533,8 @@ export function lireArticle(slug: string, langue: Langue):
 - **Parcours des liens** (`habillage.spec.ts`) : statut de toutes les adresses, mais une seule page ouverte par modèle d'adresse.
   Une adresse liée comme téléchargement (`download`) est contrôlée par son statut, sans être ouverte. La page QR plein écran
   (`/qr/…`, écran 2e) n'a ni en-tête ni pied : un seul lien y est exigé, trois partout ailleurs.
+  Un parcours par langue ; chaque langue n'ouvre que les pages de la sienne : une page liée seulement depuis l'autre langue
+  a son statut contrôlé, mais ses propres liens ne sont pas lus.
 - **Retrait avant parution** : un article retiré sans avoir jamais été visible perd sa date de publication et répond
   404, non 410. Sans date de publication, son adresse suit de nouveau le titre à l'enregistrement suivant.
 - **Reprogrammation** : un article déjà visible ne peut plus être reprogrammé à une date future.

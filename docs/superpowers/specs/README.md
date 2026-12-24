@@ -33,7 +33,8 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
 - Le contenu réel d'un fichier envoyé est vérifié, pas seulement le type annoncé.
 - Fiches (2a à 4c) : le proxy lit l'état avant le rendu (`apps/web/src/fiches/registre.ts`) ; toute nouvelle fiche y
   déclare son entrée et fournit sa route `/api/v1/etats/…`. La route d’état d’une liste lit elle aussi la base : sans cela,
-  une base en panne donnerait une page en 200 au lieu du 503. Ses pages ne traitent que le contenu présent,
+  une base en panne donnerait une page en 200 au lieu du 503. Les pages d'une fiche
+  ne traitent que le contenu présent,
   hors une exception : la panne survenue après la lecture de l'état, rendue par `c-error-state`, sans indexation.
 - Limite acceptée : une erreur imprévue pendant le rendu serveur (bogue) répond encore 500 à corps vide sans
   JavaScript. À revoir avec la mise en production (spec 8). Une API qui tombe entre la lecture de l'état et celle de la

@@ -93,6 +93,7 @@ export function Actualites({ donnees, langue }: Proprietes<'actualites'>): React
               variante="accueil"
               niveau={3}
               sizes="(min-width: 1440px) 440px, (min-width: 1024px) 31vw, (min-width: 768px) 46vw, calc(100vw - 40px)"
+              aLApproche
             />
           </li>
         ))}

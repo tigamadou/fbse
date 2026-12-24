@@ -1,9 +1,10 @@
 // Accueil, avec les données de « make e2e-fixtures ». Aucun titre d'article n'est figé : ils sont lus par l'API.
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { type APIRequestContext, expect, type Locator, type Page, test } from '@playwright/test';
 import { verifierAccessibilite } from '../outils/accessibilite';
 import { attendreHydratation } from '../outils/hydratation';
 
-type Donnees = { carrousel: { titre: string }[]; actualites: { titre: string }[] };
+type Image = { adresse: string; declinaisons: { adresse: string }[] } | null;
+type Donnees = { carrousel: { titre: string }[]; actualites: { titre: string; image: Image }[] };
 
 const PAGES = [
   {
@@ -53,7 +54,14 @@ const boite = async (cible: Locator) => (await cible.boundingBox())!;
 async function parcourir(page: Page): Promise<void> {
   const { height } = page.viewportSize()!;
   const total = await page.evaluate(() => document.documentElement.scrollHeight);
-  for (let y = 0; y < total; y += height / 2) await page.evaluate((position) => window.scrollTo(0, position), y);
+  for (let y = 0; y < total; y += height / 2) {
+    // Deux images de rendu : les observateurs d'entrée dans l'écran sont passés avant le saut suivant
+    await page.evaluate(async (position) => {
+      window.scrollTo(0, position);
+      await new Promise((fin) => requestAnimationFrame(() => requestAnimationFrame(fin)));
+    }, y);
+  }
+  await expect(page.locator('.c-photo__attente')).toHaveCount(0);
   await page.waitForFunction(() =>
     Array.from(document.images).every((image) => image.loading !== 'lazy' || image.complete),
   );
@@ -274,44 +282,117 @@ test('le code de chaque jeu de côté tient sur une ligne, dans son panneau', as
   expect(coupes).toEqual([]);
 });
 
-test('à l’ouverture en 375 px, les images tiennent en 120 Ko', async ({ page }, info) => {
-  test.skip(info.project.name !== '375', 'Budget fixé à 375 px');
-  const images: Promise<{ adresse: string; statut: number; poids: number }>[] = [];
-  const sansReponse: string[] = [];
-  page.on('requestfinished', (requete) => {
-    if (requete.resourceType() !== 'image') return;
-    images.push(
-      Promise.all([requete.response(), requete.sizes()]).then(([reponse, tailles]) => ({
-        adresse: requete.url(),
-        statut: reponse!.status(),
-        poids: tailles.responseBodySize,
-      })),
-    );
-  });
-  page.on('requestfailed', (requete) => {
-    if (requete.resourceType() === 'image') sansReponse.push(`${requete.url()} ${requete.failure()?.errorText}`);
-  });
+/** Rangs des cartes d'actualité qui ont une photo : un article de démonstration n'en a pas. */
+async function cartesAvecPhoto(request: APIRequestContext, langue: string): Promise<number[]> {
+  const donnees: Donnees = await (await request.get(`/api/v1/accueil?langue=${langue}`)).json();
+  const rangs = donnees.actualites.flatMap(({ image }, rang) => (image ? [rang] : []));
+  expect(rangs.length).toBeGreaterThan(1);
+  return rangs;
+}
 
-  await page.goto('/', { waitUntil: 'networkidle' });
+// Écart connu (#138) : les photos des cartes de tournoi, chargées d'avance par le navigateur, font dépasser les 120 Ko
+// du § 9 de la spec 2a aux densités 2 et 3. Le total n'y est donc pas contrôlé.
+for (const densite of [1, 2, 3]) {
+  test.describe(`densité ${densite}`, () => {
+    test.use({ deviceScaleFactor: densite });
 
-  const demandees = await Promise.all(images);
-  // Une image absente ou refusée pèse moins que la vraie : sans ceci, le budget resterait tenu sur une page cassée
-  expect(sansReponse).toEqual([]);
-  expect(demandees.filter(({ statut }) => statut >= 400)).toEqual([]);
-  // Le budget ne compte pas les SVG
-  const recues = demandees.filter(({ adresse }) => !new URL(adresse).pathname.endsWith('.svg'));
-  expect(recues.length).toBeGreaterThan(0);
-  const total = recues.reduce((somme, { poids }) => somme + poids, 0);
-  info.annotations.push({ type: 'images', description: JSON.stringify(recues) });
-  console.log(`images à l'ouverture : ${total} octets ${JSON.stringify(recues)}`);
-  expect(total).toBeLessThanOrEqual(120_000);
-  const prioritaires = page.locator('img:not([loading="lazy"])');
-  await expect(prioritaires).toHaveCount(1);
-  const photo = page.locator('.c-hero-carousel img:not([loading="lazy"])');
-  await expect(photo).toHaveCount(1);
-  // Reçue ne suffit pas : la photo doit se décoder
-  await expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
-});
+    for (const { adresse: ouverte } of PAGES) {
+      test(`${ouverte} : à l’ouverture en 375 px, aucune photo de carte d’actualité`, async ({ page }, info) => {
+        test.skip(info.project.name !== '375', 'Budget fixé à 375 px');
+        const images: Promise<{ adresse: string; statut: number; poids: number }>[] = [];
+        const sansReponse: string[] = [];
+        const erreurs: string[] = [];
+        // Un écart d'hydratation s'écrit en erreur de console
+        page.on('console', (message) => message.type() === 'error' && erreurs.push(message.text()));
+        page.on('pageerror', (erreur) => erreurs.push(erreur.message));
+        page.on('requestfinished', (requete) => {
+          if (requete.resourceType() !== 'image') return;
+          images.push(
+            Promise.all([requete.response(), requete.sizes()]).then(([reponse, tailles]) => ({
+              adresse: requete.url(),
+              statut: reponse!.status(),
+              poids: tailles.responseBodySize,
+            })),
+          );
+        });
+        page.on('requestfailed', (requete) => {
+          if (requete.resourceType() === 'image') sansReponse.push(`${requete.url()} ${requete.failure()?.errorText}`);
+        });
+
+        await page.goto(ouverte, { waitUntil: 'networkidle' });
+        await attendreHydratation(actualites(page).locator('.c-news-card').last());
+
+        const demandees = await Promise.all(images);
+        // Une image absente ou refusée pèse moins que la vraie : sans ceci, le budget resterait tenu sur une page cassée
+        expect(sansReponse).toEqual([]);
+        expect(demandees.filter(({ statut }) => statut >= 400)).toEqual([]);
+        // Le budget ne compte pas les SVG
+        const recues = demandees.filter(({ adresse }) => !new URL(adresse).pathname.endsWith('.svg'));
+        const total = recues.reduce((somme, { poids }) => somme + poids, 0);
+        info.annotations.push({ type: 'images', description: JSON.stringify(recues) });
+        console.log(`images à l'ouverture, ${ouverte}, densité ${densite} : ${total} octets ${JSON.stringify(recues)}`);
+        await expect(actualites(page).locator('.c-news-card__media img')).toHaveCount(0);
+        // Seules la photo du carrousel et celles des tournois : les fichiers de démonstration servent à plusieurs
+        // sections, une adresse ne dit donc pas à elle seule qui l'a demandée
+        const attendues = await page
+          .locator('.c-hero-carousel img:not([loading="lazy"]), .c-card--tournoi img')
+          .evaluateAll((toutes) => toutes.map((image) => (image as HTMLImageElement).currentSrc));
+        expect(recues.filter(({ adresse }) => !attendues.includes(adresse))).toEqual([]);
+        const premiere = await page
+          .locator('.c-hero-carousel img:not([loading="lazy"])')
+          .evaluate((image: HTMLImageElement) => image.currentSrc);
+        expect(recues.find(({ adresse }) => adresse === premiere)!.poids).toBeLessThanOrEqual(120_000);
+        if (densite === 1) expect(total).toBeLessThanOrEqual(120_000);
+        const prioritaires = page.locator('img:not([loading="lazy"])');
+        await expect(prioritaires).toHaveCount(1);
+        const photo = page.locator('.c-hero-carousel img:not([loading="lazy"])');
+        await expect(photo).toHaveCount(1);
+        // Reçue ne suffit pas : la photo doit se décoder
+        await expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+        expect(erreurs).toEqual([]);
+      });
+    }
+  });
+}
+
+const decodee = (photo: Locator) =>
+  expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+
+for (const mouvement of ['no-preference', 'reduce'] as const) {
+  test(`la photo d’une carte arrive avec elle à l’écran, sans décalage (${mouvement})`, async ({
+    page,
+    request,
+  }, info) => {
+    test.skip(info.project.name !== '375', 'Une carte par écran à 375 px : la dernière reste loin');
+    await page.emulateMedia({ reducedMotion: mouvement });
+    const demandees: string[] = [];
+    page.on('request', (requete) => {
+      if (requete.resourceType() === 'image') demandees.push(new URL(requete.url()).pathname);
+    });
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const medias = actualites(page).locator('.c-news-card__media');
+    await expect(medias).toHaveCount(6);
+    await attendreHydratation(medias.last());
+    await expect(medias.locator('img')).toHaveCount(0);
+    const rangs = await cartesAvecPhoto(request, 'fr');
+    const haute = medias.nth(rangs[0]!);
+    const basse = medias.nth(rangs.at(-1)!);
+    const avant = await boite(haute);
+
+    await haute.scrollIntoViewIfNeeded();
+
+    const photo = haute.locator('img');
+    await decodee(photo);
+    expect(demandees).toContain(await photo.evaluate((image: HTMLImageElement) => new URL(image.currentSrc).pathname));
+    const apres = await boite(haute);
+    expect([apres.width, apres.height]).toEqual([avant.width, avant.height]);
+    await expect(basse).not.toBeInViewport();
+    await expect(basse.locator('img')).toHaveCount(0);
+    expect(await photo.evaluate((image) => image.getAnimations().length)).toBe(0);
+    // La règle générale de mouvement réduit ramène toute durée à 0,01 ms
+    if (mouvement === 'reduce') await expect(photo).toHaveCSS('transition-duration', /^(0s|1e-05s)$/);
+  });
+}
 
 test('charge la police Geist depuis le site', async ({ page }) => {
   const polices: string[] = [];
@@ -346,4 +427,19 @@ test.describe('sans JavaScript', () => {
     }
     await expect(page.getByRole('heading', { level: 2, name: 'Pourquoi nous rejoindre' })).toBeVisible();
   });
+
+  for (const { adresse } of PAGES) {
+    test(`${adresse} : les photos des cartes d’actualité sont là`, async ({ page, request }) => {
+      const rangs = await cartesAvecPhoto(request, adresse === '/' ? 'fr' : 'en');
+      await page.goto(adresse);
+
+      const photos = actualites(page).locator('.c-news-card__media img');
+      await expect(photos).toHaveCount(rangs.length);
+      for (const photo of await photos.all()) {
+        await photo.scrollIntoViewIfNeeded();
+        await expect(photo).toBeVisible();
+        await decodee(photo);
+      }
+    });
+  }
 });

@@ -83,6 +83,8 @@ const SIMULTANEES = 4;
 // l'autre langue comprise, et n'ouvre que les pages de la sienne
 for (const depart of ['/', '/en']) {
   test(`aucun lien affiché ne mène ailleurs qu’en 200, pages ouvertes depuis ${depart}`, async ({ page, request }) => {
+    // Jusqu'à 27,5 s mesurées en CI depuis l'ouverture des pages de la fédération, pour un délai de 30 s
+    test.slow();
     const aVoir = [depart];
     const vus = new Set<string>();
     const ouverts = new Set<string>();
@@ -174,19 +176,23 @@ for (const adresse of ['/federation', '/en/federation']) {
 
 // La démonstration du fil d'Ariane ne reproduit pas tous les placements : mesuré sur les pages qui le portent
 for (const chemin of [
+  '/federation',
   '/federation/bureau',
   '/federation/textes',
   '/selections/tekken-8-open',
   '/partenaires',
   '/contact',
+  '/actualites',
 ]) {
   for (const adresse of [chemin, `/en${chemin}`]) {
     test(`${adresse} : chaque lien du fil d’Ariane est touchable sur 44 × 44 px`, async ({ page }) => {
       await page.goto(adresse);
       await page.evaluate(() => document.fonts.ready);
       const liens = page.locator('.c-breadcrumb__lien:visible');
-      // En mobile, la fiche d'une sélection n'a pas de fil
-      if (!chemin.startsWith('/selections/')) await expect(liens).not.toHaveCount(0);
+      // Sous « md », la fiche d'une sélection n'a pas de fil ; partout ailleurs, son absence ne doit pas passer
+      if (!chemin.startsWith('/selections/') || page.viewportSize()!.width >= 768) {
+        await expect(liens).not.toHaveCount(0);
+      }
 
       expect(await zonesTropPetites(await liens.all())).toEqual([]);
     });

@@ -14,7 +14,8 @@ type Partage = {
   description: string;
   /** Langue servie, qui peut différer de celle de la page */
   langueContenu: Langue;
-  publieLe: string;
+  /** Date de parution d'un article ; absente : la page n'en est pas un */
+  publieLe?: string;
 };
 
 /** Balises lues par les messageries et les réseaux sociaux. */
@@ -23,13 +24,12 @@ function balisesPartage(o: Partage, url: string, title: string, description: str
 
   return {
     openGraph: {
-      type: 'article',
       siteName: 'FBSE',
       url,
       title,
       description,
       locale: LOCALES_PARTAGE[o.langueContenu],
-      publishedTime: o.publieLe,
+      ...(o.publieLe ? { type: 'article', publishedTime: o.publieLe } : { type: 'website' }),
       images: [{ url: image, width: 1200, height: 630, type: 'image/jpeg', alt: o.description }],
     },
     twitter: { card: 'summary_large_image', title, description, images: [image] },

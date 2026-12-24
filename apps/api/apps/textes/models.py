@@ -2,6 +2,8 @@ from typing import TypeAlias
 
 from django.db import models
 
+from apps.textes.stockage import StockageTextes
+
 
 # L'ordre des valeurs est l'ordre d'affichage
 class FamilleDocument(models.TextChoices):
@@ -43,6 +45,11 @@ class Document(models.Model):
     class Meta:
         verbose_name = "document officiel"
         verbose_name_plural = "documents officiels"
+
+    @property
+    def adresse(self) -> str:
+        """Adresse de téléchargement ; chaîne vide si le document n'est pas en ligne."""
+        return StockageTextes().url(self.cle_publique) if self.publie else ""
 
     def __str__(self) -> str:
         return self.titre_fr

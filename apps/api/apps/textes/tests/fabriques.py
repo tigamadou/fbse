@@ -6,7 +6,7 @@ from itertools import count
 from typing import Any
 
 from apps.textes.models import Document
-from apps.textes.services import DonneesDocument, enregistrer_document
+from apps.textes.services import DonneesDocument, enregistrer_document, publier
 
 TYPE_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"
 
@@ -14,13 +14,14 @@ TYPE_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.m
 _numeros = count(1)
 
 
-def creer_document(*, contenu: bytes | None = None, **champs: Any) -> Document:
+def creer_document(*, publie: bool = False, contenu: bytes | None = None, **champs: Any) -> Document:
     defauts: dict[str, Any] = {
         "famille": "statuts",
         "titre_fr": f"Document {next(_numeros)}",
         "adopte_le": date(2026, 3, 14),
     }
-    return enregistrer_document(DonneesDocument(**(defauts | champs)), pdf() if contenu is None else contenu)
+    document = enregistrer_document(DonneesDocument(**(defauts | champs)), pdf() if contenu is None else contenu)
+    return publier(document) if publie else document
 
 
 def pdf(corps: bytes = b"") -> bytes:

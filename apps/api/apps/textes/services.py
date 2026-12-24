@@ -11,8 +11,9 @@ from django.core.files.base import ContentFile
 from django.db import models, transaction
 
 from apps.actualites.blocs import ArticleRefuse, verifier_sans_balise
-from apps.textes.fichiers import DocumentRefuse, verifier_fichier
+from apps.textes.fichiers import DocumentRefuse, Format, verifier_fichier
 from apps.textes.models import Document, LangueFichier
+from apps.textes.stockage import StockageTextes, nom_public
 
 ORDRE_MAX = 32767
 PREFIXE_DE_VERSION = re.compile(r"^[vV]\.?\s*(?=\d)")
@@ -41,6 +42,25 @@ def _texte_simple(nom: str, valeur: str) -> str:
     return valeur
 
 
+def _nom(document: Document) -> str:
+    return nom_public(document.titre_fr, document.version, cast(Format, document.format))
+
+
+def _verrouiller(document: Document) -> None:
+    """Relit la ligne et la réserve jusqu'à la fin de la transaction.
+
+    Sans cela, un objet périmé ou deux écritures à la fois laisseraient en ligne un fichier que rien ne désigne.
+    """
+    document.refresh_from_db(from_queryset=Document.objects.select_for_update())
+
+
+def _mettre_en_ligne(document: Document) -> str:
+    """Copie l'original sous une nouvelle clé publique, et la rend."""
+    with document.fichier.storage.open(document.fichier.name, "rb") as original:
+        contenu = original.read()
+    return StockageTextes().save(f"textes/{uuid.uuid4().hex}/{_nom(document)}", ContentFile(contenu))
+
+
 @transaction.atomic
 def enregistrer_document(
     donnees: DonneesDocument, contenu: bytes | None = None, document: Document | None = None
@@ -61,7 +81,10 @@ def enregistrer_document(
         raise DocumentRefuse("fichier : obligatoire")
     format = None if contenu is None else verifier_fichier(contenu)
 
-    document = document or Document()
+    if document is None:
+        document = Document()
+    else:
+        _verrouiller(document)
     document.famille, document.adopte_le, document.ordre = donnees.famille, donnees.adopte_le, donnees.ordre
     document.titre_fr, document.titre_en, document.version = titre_fr, titre_en, version
     document.langue_fichier = donnees.langue_fichier
@@ -71,5 +94,32 @@ def enregistrer_document(
         document.fichier.save(f"{uuid.uuid4().hex}.{format.lower()}", ContentFile(contenu), save=False)
         if ancien:
             transaction.on_commit(partial(stockage.delete, ancien))
+    cle = document.cle_publique
+    if document.publie and (contenu is not None or not cle.endswith(f"/{_nom(document)}")):
+        document.cle_publique = _mettre_en_ligne(document)
+        # L'ancienne adresse ne tombe qu'une fois la nouvelle enregistrée
+        transaction.on_commit(partial(StockageTextes().delete, cle))
     document.save()
+    return document
+
+
+@transaction.atomic
+def publier(document: Document) -> Document:
+    """Met le document en ligne ; déjà publié, rien ne change."""
+    _verrouiller(document)
+    if not document.publie:
+        document.cle_publique = _mettre_en_ligne(document)
+        document.publie = True
+        document.save(update_fields=["publie", "cle_publique"])
+    return document
+
+
+@transaction.atomic
+def retirer(document: Document) -> Document:
+    """Coupe l'adresse tout de suite ; si le stockage refuse, le document reste publié."""
+    _verrouiller(document)
+    if document.publie:
+        StockageTextes().delete(document.cle_publique)
+        document.publie, document.cle_publique = False, ""
+        document.save(update_fields=["publie", "cle_publique"])
     return document

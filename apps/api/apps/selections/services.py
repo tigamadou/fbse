@@ -221,6 +221,7 @@ def enregistrer_effectif(selection: Selection, lignes: Sequence[DonneesLigne]) -
 @transaction.atomic
 def enregistrer_staff(selection: Selection, membres: Sequence[DonneesStaff]) -> None:
     """Remplace tout le staff, dans l'ordre donné."""
+    _verrouiller(selection)
     nouveaux = [
         Staff(
             selection=selection,

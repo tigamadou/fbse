@@ -18,6 +18,8 @@ La réponse ne dit jamais qu'une information est retenue.
 **Toute lecture future** (profils, panel, export, image de partage) passe par `mineurs.RegleMineurs` : aucun autre module
 ne teste le marqueur ou la catégorie pour retenir une information, et ne lit la photo, le rang, le capitanat, le nombre de
 sélections ou le pseudo d'un résultat autrement que par elle.
+Cette lecture se fait sous `lecture.instantane()` : sans état unique de la base, une écriture concurrente laisserait passer une
+information retenue.
 
 Côté écriture, un joueur entré en Jeunes est marqué mineur et le reste (levée par `enregistrer_joueur`) ; la sortie d'un
 joueur retenu détache la photo d'équipe.

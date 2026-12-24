@@ -1,7 +1,10 @@
 """Lecture publique des sélections publiées : liste, palmarès, échéances à venir et état d'une fiche."""
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 
+from django.db import connection, transaction
 from django.db.models import Case, Prefetch, Q, QuerySet, Value, When
 from django.utils import timezone
 
@@ -21,6 +24,22 @@ class Page:
     selections: list[Selection]
     palmares: list[Resultat]
     echeances: list[Echeance]
+
+
+@contextmanager
+def instantane() -> Iterator[None]:
+    """Toutes les requêtes du bloc voient le même état de la base, celui de la première.
+
+    Sans cela, une écriture validée entre deux requêtes mêlerait l'ancienne photo d'équipe au nouvel effectif, ou
+    nommerait un joueur que la règle chargée ne connaît pas encore.
+    """
+    # Dans la transaction d'un test, l'isolement ne change plus ; ailleurs, `durable` refuse une transaction englobante
+    a_isoler = not connection.in_atomic_block
+    with transaction.atomic(durable=True):
+        if a_isoler:
+            with connection.cursor() as curseur:
+                curseur.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+        yield
 
 
 def _ordonnees(selections: QuerySet[Selection]) -> QuerySet[Selection]:

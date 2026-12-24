@@ -11,7 +11,7 @@ from rest_framework.views import APIView
 
 from apps.liens.services import Absent
 from apps.noyau.traduction import PARAMETRE_LANGUE, Langue, lire_langue
-from apps.selections.lecture import etat_public, lister
+from apps.selections.lecture import etat_public, instantane, lister
 from apps.selections.mineurs import RegleMineurs
 from apps.selections.models import Selection
 from apps.selections.serializers import ErreurSelectionSerializer, SelectionSerializer, SelectionsSerializer
@@ -40,8 +40,9 @@ class ListeSelectionsView(APIView):
     )
     def get(self, request: Request) -> Response:
         langue = lire_langue(request)
-        page = lister(request.query_params.get("jeu", ""), request.query_params.get("categorie", ""))
-        return Response(SelectionsSerializer(page, context=_contexte(langue)).data)
+        with instantane():
+            page = lister(request.query_params.get("jeu", ""), request.query_params.get("categorie", ""))
+            return Response(SelectionsSerializer(page, context=_contexte(langue)).data)
 
 
 class SelectionView(APIView):
@@ -57,10 +58,11 @@ class SelectionView(APIView):
     )
     def get(self, request: Request, slug: str) -> Response:
         langue = lire_langue(request)
-        selection = etat_public(slug)
-        if isinstance(selection, Absent):
-            return Response({"detail": selection.value}, status=STATUTS[selection])
-        return Response(SelectionSerializer(selection, context=_contexte(langue)).data)
+        with instantane():
+            selection = etat_public(slug)
+            if isinstance(selection, Absent):
+                return Response({"detail": selection.value}, status=STATUTS[selection])
+            return Response(SelectionSerializer(selection, context=_contexte(langue)).data)
 
 
 # Routes d'état, lues par le proxy du site avant le rendu : vues Django simples, sans négociation ni corps

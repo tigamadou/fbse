@@ -9,10 +9,10 @@ from apps.chiffres.models import ChiffreCle
 from apps.images.models import Image
 
 
-def article(
-    titre: str, *, vedette: bool = False, il_y_a: timedelta, anglais: bool = False, image: Image | None = None
-) -> Article:
-    donnees = DonneesArticle(
+def donnees_article(
+    titre: str, *, vedette: bool = False, anglais: bool = False, image: Image | None = None
+) -> DonneesArticle:
+    return DonneesArticle(
         categorie=Article.Categorie.COMPETITION,
         titre_fr=titre,
         chapo_fr="Chapô",
@@ -23,6 +23,12 @@ def article(
         vedette=vedette,
         image=image,
     )
+
+
+def article(
+    titre: str, *, vedette: bool = False, il_y_a: timedelta, anglais: bool = False, image: Image | None = None
+) -> Article:
+    donnees = donnees_article(titre, vedette=vedette, anglais=anglais, image=image)
     return publier(enregistrer_article(donnees), le=timezone.now() - il_y_a)
 
 

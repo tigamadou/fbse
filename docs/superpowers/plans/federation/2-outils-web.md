@@ -27,10 +27,10 @@ condition sur la méthode dans `proxy.ts`, un champ dans `config/site.ts`.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 2
+Statut : 🟡 en cours · Prochaine tâche : 3
 
 - [x] **Tâche 1** Tokens de la mission · `feature/federation-2-outils-web`
-- [ ] **Tâche 2** Registre des fiches et envoi de formulaire dans le proxy
+- [x] **Tâche 2** Registre des fiches et envoi de formulaire dans le proxy
 - [ ] **Tâche 3** Adresse de secours
 - [ ] **Tâche 4** Mois, mention de langue et balises de partage
 - [ ] **Tâche 5** Vérification du lot

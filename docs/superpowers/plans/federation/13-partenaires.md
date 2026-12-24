@@ -26,11 +26,11 @@ elle fait autorité). Plan de la mission `federation`, lot 13-partenaires, sur 1
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 3
+Statut : 🟡 en cours · Prochaine tâche : 4
 
 - [x] **Tâche 1** Lecture des partenaires et textes · `feature/federation-13-partenaires`
 - [x] **Tâche 2** `c-partner-grid`
-- [ ] **Tâche 3** Page `/partenaires`, tests navigateur et poids
+- [x] **Tâche 3** Page `/partenaires`, tests navigateur et poids
 - [ ] **Tâche 4** Vérification du lot
 
 > Reprise : (vide)

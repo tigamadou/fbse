@@ -1,0 +1,70 @@
+@use 'abstracts' as *;
+
+.p-partenaires {
+  overflow-wrap: anywhere;
+
+  &__titre {
+    padding-block: sp(2) sp(4);
+
+    @include display-title(h1);
+  }
+
+  &__chapo {
+    max-width: $intro-max;
+    color: $color-ink-2;
+
+    @include type(body);
+  }
+
+  &__contenu {
+    margin-block: sp(6) sp(8);
+
+    @include mq(md) {
+      margin-block: sp(10) sp(16);
+    }
+  }
+
+  .c-lang-notice {
+    margin-bottom: sp(5);
+  }
+
+  .c-error-state {
+    margin-block: sp(8);
+  }
+
+  &__devenir {
+    display: flex;
+    flex-direction: column;
+    gap: sp(3);
+    margin-top: sp(7);
+    padding: sp(5);
+    border-radius: $radius-card;
+    background: $color-surface-alt;
+
+    @include mq(md) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: sp(8);
+      margin-top: sp(14);
+      padding: sp(10);
+    }
+  }
+
+  &__invitation {
+    display: flex;
+    flex-direction: column;
+    gap: sp(2);
+  }
+
+  &__devenir-titre {
+    @include display-title(h3);
+  }
+
+  &__devenir-texte {
+    max-width: $intro-max;
+    color: $color-ink-2;
+
+    @include type(body);
+  }
+}

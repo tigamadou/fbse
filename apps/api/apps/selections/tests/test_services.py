@@ -36,7 +36,8 @@ def donnees(**champs: Any) -> DonneesSelection:
 
 
 def ligne(joueur: Joueur | None = None, **champs: Any) -> DonneesLigne:
-    return DonneesLigne(joueur=joueur or creer_joueur(), **({"statut": "titulaire"} | champs))
+    valeurs: dict[str, Any] = {"joueur": joueur or creer_joueur(), "statut": "titulaire"}
+    return DonneesLigne(**(valeurs | champs))
 
 
 def echeance(**champs: Any) -> DonneesEcheance:
@@ -91,7 +92,12 @@ def test_jeu_et_categorie_figes_apres_publication() -> None:
     enregistrer_selection(donnees(jeu=jeu, saison="2028"), selection)
 
     selection.refresh_from_db()
-    assert (selection.jeu, selection.categorie, selection.slug, selection.saison) == (jeu, "open", "ancien-open", "2028")
+    assert (selection.jeu, selection.categorie, selection.slug, selection.saison) == (
+        jeu,
+        "open",
+        "ancien-open",
+        "2028",
+    )
 
 
 def test_une_seule_selection_par_jeu_et_categorie() -> None:
@@ -159,7 +165,9 @@ def test_effectif_remplace_dans_l_ordre_saisi() -> None:
         selection, [ligne(premier, capitaine=True, rang=5, nombre_selections=0), ligne(second, statut="remplacant")]
     )
 
-    assert [(e.joueur, e.statut, e.capitaine, e.rang, e.nombre_selections, e.ordre) for e in selection.effectif.all()] == [
+    assert [
+        (e.joueur, e.statut, e.capitaine, e.rang, e.nombre_selections, e.ordre) for e in selection.effectif.all()
+    ] == [
         (premier, "titulaire", True, 5, 0, 0),
         (second, "remplacant", False, None, None, 1),
     ]
@@ -171,7 +179,10 @@ def test_staff_remplace() -> None:
 
     enregistrer_staff(
         selection,
-        [DonneesStaff(nom=" Prénom Nom ", role_fr="Sélectionneur", role_en="Head coach"), DonneesStaff(nom="B", role_fr="C")],
+        [
+            DonneesStaff(nom=" Prénom Nom ", role_fr="Sélectionneur", role_en="Head coach"),
+            DonneesStaff(nom="B", role_fr="C"),
+        ],
     )
 
     assert list(selection.staff.values_list("nom", "role_fr", "role_en", "ordre")) == [
@@ -239,7 +250,11 @@ def test_echeance_refusee(champs: dict[str, Any], champ: str) -> None:
 
 @pytest.mark.parametrize(
     ("champs", "champ"),
-    [({"rang": 0}, "rang"), ({"competition_fr": " "}, "competition_fr"), ({"competition_en": "a\x00"}, "competition_en")],
+    [
+        ({"rang": 0}, "rang"),
+        ({"competition_fr": " "}, "competition_fr"),
+        ({"competition_en": "a\x00"}, "competition_en"),
+    ],
 )
 def test_resultat_refuse(champs: dict[str, Any], champ: str) -> None:
     with pytest.raises(SelectionRefusee, match=champ):

@@ -64,4 +64,9 @@ def test_noms_lisibles() -> None:
     membre = selection.staff.create(nom="Prénom Nom", role_fr="Coach")
 
     assert str(selection) == "Tekken 8 — Féminin"
-    assert [str(objet) for objet in (ligne, membre, echeance, resultat)] == ["Sika", "Prénom Nom", "Stage", "Mondial (3)"]
+    assert [str(objet) for objet in (ligne, membre, echeance, resultat)] == [
+        "Sika",
+        "Prénom Nom",
+        "Stage",
+        "Mondial (3)",
+    ]

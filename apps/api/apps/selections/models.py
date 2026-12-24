@@ -28,9 +28,6 @@ class Selection(models.Model):
     publiee_le = models.DateTimeField("date de première publication", null=True, blank=True)
     slug = models.SlugField("identifiant d'adresse", max_length=80, unique=True)
 
-    # Posé par `lecture.publiees()`
-    echeances_a_venir: list["Echeance"]
-
     class Meta:
         verbose_name = "sélection"
         constraints = [models.UniqueConstraint(fields=["jeu", "categorie"], name="selections_jeu_categorie")]

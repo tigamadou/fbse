@@ -28,7 +28,7 @@ class RegleMineurs:
         self._mineurs = mineurs
 
     @classmethod
-    def charger(cls) -> "RegleMineurs":
+    def charger(cls) -> RegleMineurs:
         """Joueurs marqués, ou inscrits dans une sélection Jeunes quel que soit son état. Une requête."""
         jeunes = Q(effectifs__selection__categorie=Selection.Categorie.JEUNES)
         return cls(frozenset(Joueur.objects.filter(Q(mineur=True) | jeunes).values_list("pk", flat=True)))

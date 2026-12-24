@@ -29,10 +29,10 @@ def _ordonnees(selections: QuerySet[Selection]) -> QuerySet[Selection]:
     return selections.order_by("jeu__ordre", "jeu__nom", Case(*rangs))
 
 
-def _concernees() -> Prefetch:
+def _concernees() -> QuerySet[Selection]:
     """Les sélections citées par une échéance : les seules publiées."""
     publiees_ = Selection.objects.filter(etat=Selection.Etat.PUBLIEE).select_related("jeu")
-    return Prefetch("selections", queryset=_ordonnees(publiees_))
+    return _ordonnees(publiees_)
 
 
 def a_venir(echeances: QuerySet[Echeance]) -> QuerySet[Echeance]:
@@ -45,16 +45,22 @@ def a_venir(echeances: QuerySet[Echeance]) -> QuerySet[Echeance]:
 
 def publiees() -> QuerySet[Selection]:
     """Sélections publiées, dans l'ordre des cartes, avec leur effectif et leurs échéances à venir."""
-    echeances = a_venir(Echeance.objects.all()).prefetch_related(_concernees())
+    echeances = a_venir(Echeance.objects.all()).prefetch_related(Prefetch("selections", queryset=_concernees()))
     selections = Selection.objects.filter(etat=Selection.Etat.PUBLIEE).select_related("jeu", "image")
     return _ordonnees(selections).prefetch_related(
         "effectif__joueur__image", Prefetch("echeances", queryset=echeances, to_attr="echeances_a_venir")
     )
 
 
+def echeances_de(selection: Selection) -> list[Echeance]:
+    """Échéances à venir d'une sélection venue de `publiees()`, préparations comprises."""
+    echeances: list[Echeance] = selection.__dict__["echeances_a_venir"]
+    return echeances
+
+
 def prochaine(selection: Selection) -> Echeance | None:
     """Première compétition à venir, jamais une préparation. La sélection vient de `publiees()`."""
-    competitions = (e for e in selection.echeances_a_venir if e.type == Echeance.Type.COMPETITION)
+    competitions = (e for e in echeances_de(selection) if e.type == Echeance.Type.COMPETITION)
     return next(competitions, None)
 
 
@@ -67,7 +73,9 @@ def lister(jeu: str, categorie: str) -> Page:
     if categorie in Selection.Categorie.values:
         selections = selections.filter(categorie=categorie)
 
-    palmares = Resultat.objects.filter(selection__etat=Selection.Etat.PUBLIEE).select_related("selection__jeu", "joueur")
+    palmares = Resultat.objects.filter(selection__etat=Selection.Etat.PUBLIEE).select_related(
+        "selection__jeu", "joueur"
+    )
     competitions = Echeance.objects.filter(
         type=Echeance.Type.COMPETITION, selections__etat=Selection.Etat.PUBLIEE
     ).distinct()
@@ -75,7 +83,7 @@ def lister(jeu: str, categorie: str) -> Page:
         jeux,
         list(selections),
         list(palmares.order_by("-mois", "rang", "pk")[:PALMARES_MAX]),
-        list(a_venir(competitions).prefetch_related(_concernees())[:ECHEANCES_MAX]),
+        list(a_venir(competitions).prefetch_related(Prefetch("selections", queryset=_concernees()))[:ECHEANCES_MAX]),
     )
 
 

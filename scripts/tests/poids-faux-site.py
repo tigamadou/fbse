@@ -59,7 +59,10 @@ def secours(langue):
     bloc = "" if "sans-rejoindre" in DEFAUTS else f'<h2 class="c-join-benefits__titre">{rejoindre}</h2>'
     panne = "" if "sans-message" in DEFAUTS else f'<p class="p-accueil__panne l-container">{message}</p>'
     # Un <title> d'icône n'est pas celui de la page
-    corps = f"{ENTETE}<svg><title>icône</title></svg><main>{h1}{panne}{bloc}</main>{PIED}"
+    entete = "" if "sans-entete" in DEFAUTS else ENTETE
+    pied = "" if "sans-pied" in DEFAUTS else PIED
+    corps = f"{entete}<svg><title>icône</title></svg><main>{h1}{panne}{bloc}</main>{pied}"
+    langue = "fr" if "langue" in DEFAUTS else langue
     return f'<!DOCTYPE html><html lang="{langue}"><head>{tete}</head><body>{corps}</body></html>'
 
 

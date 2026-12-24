@@ -51,6 +51,8 @@ SECOURS = (
         "News and competitions are not available right now. Please try again shortly.",
     ),
 )
+# Ces textes sont des copies : un écart peut venir d'elles autant que du site
+PISTE = "libellé changé ? mettre à jour SECOURS d'après les dictionnaires « carrousel », « accueil-cartes » et « accueil »"
 
 
 def bilingue(chemin, statut, francais, anglais):
@@ -156,12 +158,13 @@ def temoin(statut, corps, langue):
 
 def secours(statut, corps, langue, nom, rejoindre, message):
     page = Document(corps.decode("utf-8", "replace"))
-    ecarts = habillee(statut, page, 200, langue) + absent(page, "h1", nom) + absent(page, "h2", rejoindre)
+    textes = absent(page, "h1", nom) + absent(page, "h2", rejoindre)
     # Avec des articles, le même h1 reste, caché : seule cette classe prouve la présentation
     if nom not in page.lire("h1", "c-hero-carousel__titre"):
-        ecarts.append("présentation de la fédération absente du HTML servi")
+        textes.append("présentation de la fédération absente du HTML servi")
     if message not in page.lire("p", "p-accueil__panne"):
-        ecarts.append("message de panne absent du HTML servi")
+        textes.append("message de panne absent du HTML servi")
+    ecarts = habillee(statut, page, 200, langue) + [f"{texte} ({PISTE})" for texte in textes]
     if not any(titre.strip() for titre in page.lire("title")):
         ecarts.append("title vide ou absent")
     return ecarts

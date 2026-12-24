@@ -400,9 +400,8 @@ refuse() { # <chemin>… : en échec, chacun nommé
 @test "une 404 sans rendu serveur échoue" {
   production vide-rendue-par-le-navigateur
   [ "$status" -eq 1 ]
-  message "ÉCHEC /inconnu"
-  message "ÉCHEC /en/inconnu"
-  message "h1"
+  ecart /inconnu "h1 « Page introuvable » absent du HTML servi"
+  ecart /en/inconnu "h1 « Page not found » absent du HTML servi"
 }
 
 @test "une 404 sans la langue, le titre, l'en-tête, le pied ou le statut échoue" {
@@ -501,21 +500,61 @@ ARTICLE=/actualites/la-selection-tekken-devoilee-pour-les-championnats-dafrique
   message "OK /en : 200"
 }
 
-@test "API arrêtée : un accueil sans la présentation, le bloc, le message ou le titre échoue" {
-  local -A attendus=(
-    [sans-h1]="absent du HTML servi"
-    [sans-presentation]="présentation de la fédération absente"
-    [sans-rejoindre]="h2 « Why join us » absent"
-    [sans-message]="message de panne absent"
-    [sans-title]="title vide ou absent"
-    [title-vide]="title vide ou absent"
-  )
-  production api-arretee
-  for defaut in "${!attendus[@]}"; do
+PISTE=" (libellé changé ? mettre à jour SECOURS d'après les dictionnaires « carrousel », « accueil-cartes » et « accueil »)"
+ecart() { # <chemin> <texte> : sur la ligne d'échec de ce chemin, pas ailleurs
+  local ligne
+  ligne="$(grep -F -- "ÉCHEC $1 : " <<< "$output")" || { echo "aucun échec pour $1 ; reçu : $output"; return 1; }
+  [[ "$ligne" == *"$2"* ]] || { echo "écart absent pour $1 : $2 ; reçu : $ligne"; return 1; }
+}
+
+@test "API arrêtée : un accueil sans h1 est refusé par le contrôle du h1, dans les deux langues" {
+  production api-arretee sans-h1
+  refuse / /en
+  ecart / "h1 « Fédération Béninoise des Sports Électroniques » absent du HTML servi$PISTE"
+  ecart /en "h1 « Benin Esports Federation » absent du HTML servi$PISTE"
+}
+
+@test "API arrêtée : un accueil sans la présentation échoue et nomme la copie à vérifier" {
+  production api-arretee sans-presentation
+  refuse / /en
+  ecart / "présentation de la fédération absente du HTML servi$PISTE"
+  ecart /en "présentation de la fédération absente du HTML servi$PISTE"
+}
+
+@test "API arrêtée : un accueil sans « Pourquoi nous rejoindre » échoue et nomme la copie à vérifier" {
+  production api-arretee sans-rejoindre
+  refuse / /en
+  ecart / "h2 « Pourquoi nous rejoindre » absent du HTML servi$PISTE"
+  ecart /en "h2 « Why join us » absent du HTML servi$PISTE"
+}
+
+@test "API arrêtée : un accueil sans le message court échoue et nomme la copie à vérifier" {
+  production api-arretee sans-message
+  refuse / /en
+  ecart / "message de panne absent du HTML servi$PISTE"
+  ecart /en "message de panne absent du HTML servi$PISTE"
+}
+
+@test "API arrêtée : un accueil sans titre de document échoue, sans renvoyer aux copies" {
+  production api-arretee sans-title
+  for defaut in sans-title title-vide; do
     relancer api-arretee "$defaut"
     refuse / /en || { echo "accepté : $defaut"; return 1; }
-    message "${attendus[$defaut]}" || { echo "défaut : $defaut"; return 1; }
-    pas_de_message "ÉCHEC /actualites"
+    ecart / "title vide ou absent"
+    ecart /en "title vide ou absent"
+    pas_de_message "SECOURS"
+  done
+}
+
+@test "API arrêtée : un accueil sans la langue, l'en-tête ou le pied échoue" {
+  production api-arretee langue
+  refuse /en
+  ecart /en "lang « fr », « en » attendu"
+  for defaut in sans-entete:en-tête sans-pied:pied; do
+    relancer api-arretee "${defaut%:*}"
+    refuse / /en || { echo "accepté : $defaut"; return 1; }
+    ecart / "${defaut#*:} absent du HTML servi"
+    ecart /en "${defaut#*:} absent du HTML servi"
   done
 }
 

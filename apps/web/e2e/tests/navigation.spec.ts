@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import { ADRESSES_DISPONIBLES, adressesEnEchec } from '../outils/adresses';
 import { attendreHydratation } from '../outils/hydratation';
 
@@ -48,3 +48,85 @@ for (const { adresse, libelle, cible } of [
     await expect(lien).toHaveAttribute('aria-current', 'page');
   });
 }
+
+/** Ouvre le menu sous 1280 px, où les liens de l'en-tête sont rangés. */
+async function montrerNavigation(page: Page): Promise<void> {
+  if (page.viewportSize()!.width >= 1280) return;
+  const menu = page.getByRole('banner').getByRole('button', { name: 'Menu' });
+  await attendreHydratation(menu);
+  await menu.click();
+}
+
+for (const { adresse, libelle, cible } of [
+  { adresse: '/', libelle: 'La Fédération', cible: '/federation' },
+  { adresse: '/en', libelle: 'The Federation', cible: '/en/federation' },
+]) {
+  test(`l’en-tête mène à la présentation (${adresse})`, async ({ page }) => {
+    await page.goto(adresse);
+    const lien = page.getByRole('banner').getByRole('link', { name: libelle });
+
+    await montrerNavigation(page);
+    await lien.click();
+    await expect(page).toHaveURL(cible);
+
+    await montrerNavigation(page);
+    await expect(lien).toHaveAttribute('aria-current', 'page');
+  });
+}
+
+for (const chemin of ['/federation/bureau', '/contact']) {
+  test(`sur ${chemin}, la rubrique de la fédération est allumée`, async ({ page }) => {
+    await page.goto(chemin);
+    await montrerNavigation(page);
+
+    await expect(page.getByRole('banner').getByRole('link', { name: 'La Fédération' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+  });
+}
+
+for (const { prefixe, titre } of [
+  { prefixe: '', titre: 'Fédération' },
+  { prefixe: '/en', titre: 'Federation' },
+]) {
+  test(`le pied de page mène à la présentation, au bureau, aux textes et au contact (${prefixe || '/'})`, async ({
+    page,
+  }) => {
+    await page.goto(prefixe || '/');
+    const colonne = page.getByRole('contentinfo').getByRole('navigation', { name: titre, exact: true });
+
+    expect(await colonne.getByRole('link').evaluateAll((liens) => liens.map((a) => a.getAttribute('href')))).toEqual(
+      ['/federation', '/federation/bureau', '/federation/textes', '/contact'].map((chemin) => `${prefixe}${chemin}`),
+    );
+  });
+
+  test(`les sept pages s’atteignent depuis la présentation (${prefixe || '/'})`, async ({ page }) => {
+    const presentation = `${prefixe}/federation`;
+    const titrePrincipal = page.getByRole('heading', { level: 1 });
+    await page.goto(presentation);
+
+    for (const chemin of ['/federation/bureau', '/federation/textes', '/selections', '/partenaires', '/contact']) {
+      await page.locator(`main a[href="${prefixe}${chemin}"]`).first().click();
+      await expect(page).toHaveURL(`${prefixe}${chemin}`);
+      await expect(titrePrincipal).toBeVisible();
+      await page.goBack();
+      await expect(page).toHaveURL(presentation);
+    }
+
+    await page.locator(`main a[href="${prefixe}/selections"]`).first().click();
+    await expect(page).toHaveURL(`${prefixe}/selections`);
+    await page.locator(`main a[href^="${prefixe}/selections/"]`).first().click();
+    await expect(page).toHaveURL(new RegExp(`${prefixe}/selections/[a-z0-9-]+$`));
+    await expect(titrePrincipal).toBeVisible();
+  });
+}
+
+test('« Devenir partenaire » préremplit le contact', async ({ page }) => {
+  await page.goto('/partenaires');
+
+  await page.locator('main a[href="/contact?objet=partenariat"]').click();
+
+  await expect(page).toHaveURL('/contact?objet=partenariat');
+  await expect(page.locator('select[name="objet"]')).toHaveValue('partenariat');
+});

@@ -24,10 +24,11 @@ test('registre tout indisponible : ni nav, ni recherche, ni compte, seulement le
   expect(html).toContain('aria-label="Accueil FBSE">FBSE</a>');
 });
 
-test('le registre réel montre Actualités, sans recherche ni compte', () => {
+test('le registre réel montre La Fédération et Actualités, sans recherche ni compte', () => {
   const html = renderToStaticMarkup(<SiteHeader langue="fr" />);
+  const barre = html.slice(html.indexOf('c-site-header__nav'), html.indexOf('c-site-header__actions'));
 
-  expect(adresses(html)).toContain('/actualites');
+  expect(adresses(barre)).toEqual(['/federation', '/actualites']);
   expect(adresses(html)).not.toContain('/recherche');
   expect(adresses(html)).not.toContain('/connexion');
   expect(adresses(html)).not.toContain('/inscription');

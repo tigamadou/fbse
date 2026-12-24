@@ -62,8 +62,16 @@ test.each([
 });
 
 describe('pages disponibles', () => {
-  test('seules les actualités sont livrées', () => {
-    expect(Object.values(PAGES).flatMap(({ cle, disponible }) => (disponible ? [cle] : []))).toEqual(['actualites']);
+  test('les actualités et la fédération sont livrées', () => {
+    expect(Object.values(PAGES).flatMap(({ cle, disponible }) => (disponible ? [cle] : []))).toEqual([
+      'federation',
+      'bureau',
+      'textes',
+      'selections',
+      'partenaires',
+      'contact',
+      'actualites',
+    ]);
   });
 
   test('la recherche d’une page distingue présence et absence', () => {

@@ -13,7 +13,11 @@ const liens = (page: Page) =>
     .evaluateAll((ancres) =>
       (ancres as HTMLAnchorElement[])
         .filter((a) => a.origin === location.origin && !a.getAttribute('href')!.startsWith('#'))
-        .map((a) => ({ adresse: a.pathname + a.search, fichier: a.hasAttribute('download') })),
+        // Un texte officiel répond en pièce jointe sans porter « download »
+        .map((a) => ({
+          adresse: a.pathname + a.search,
+          fichier: a.hasAttribute('download') || a.pathname.startsWith('/media/'),
+        })),
     );
 
 for (const { adresse, evitement } of [
@@ -54,7 +58,21 @@ for (const { adresse, evitement } of [
 }
 
 // Filtres, pages et fiches se multiplient : un seul rendu par modèle d'adresse, le statut de toutes
-const modele = (adresse: string) => adresse.split('?')[0]!.replace(/\/actualites\/[^/]+$/, '/actualites/:slug');
+const modele = (adresse: string) =>
+  adresse
+    .split('?')[0]!
+    .replace(/\/actualites\/[^/]+$/, '/actualites/:slug')
+    .replace(/\/selections\/[^/]+$/, '/selections/:slug');
+
+const FEDERATION = [
+  '/federation',
+  '/federation/bureau',
+  '/federation/textes',
+  '/selections',
+  '/selections/:slug',
+  '/partenaires',
+  '/contact',
+];
 
 const langue = (adresse: string) => (/^\/en(?=$|[/?])/.test(adresse) ? '/en' : '/');
 
@@ -104,6 +122,10 @@ for (const depart of ['/', '/en']) {
 
     // Chaque parcours atteint aussi l'autre langue
     expect([...vus]).toEqual(expect.arrayContaining(['/', '/en']));
+    const prefixe = depart === '/' ? '' : depart;
+    expect([...ouverts]).toEqual(expect.arrayContaining(FEDERATION.map((modele) => `${prefixe}${modele}`)));
+    // Les textes à télécharger sont bien contrôlés
+    expect([...fichiers].filter((adresse) => adresse.startsWith('/media/'))).not.toEqual([]);
   });
 }
 

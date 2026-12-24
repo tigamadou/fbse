@@ -38,7 +38,7 @@ mission `federation`, lot `14-contact` sur 15.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 7
+Statut : ✅ terminé · Prochaine tâche : aucune (suite e2e complète jouée par la CI de la PR)
 
 - [x] **Tâche 1** `c-accordion` · `feature/federation-14-contact`
 - [x] **Tâche 2** Lecture et envoi vers l'API
@@ -46,7 +46,7 @@ Statut : 🟡 en cours · Prochaine tâche : 7
 - [x] **Tâche 4** `c-contact-form` et sa démonstration (panne comprise)
 - [x] **Tâche 5** Page `/contact`, QR téléchargeable, poids
 - [x] **Tâche 6** Tests navigateur de la page (e-mails, limite, sans JavaScript)
-- [ ] **Tâche 7** Vérification du lot
+- [x] **Tâche 7** Vérification du lot
 
 > Reprise : (vide)
 

@@ -1,4 +1,5 @@
-"""Chaque écriture d'une sélection, d'une échéance ou d'un résultat existants réserve la ligne : deux écritures simultanées passent l'une après l'autre.
+"""Chaque écriture d'une sélection, d'une échéance ou d'un résultat existants réserve la ligne : deux écritures
+simultanées passent l'une après l'autre.
 
 Une seconde connexion tient la ligne « FOR KEY SHARE » : un `UPDATE` ou l'ajout d'une ligne liée passeraient, seul un
 `SELECT … FOR UPDATE` doit attendre. Le verrou n'est jamais rendu : l'attente bornée échoue à coup sûr.

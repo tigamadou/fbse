@@ -84,9 +84,7 @@ def tenue(objet: models.Model) -> Iterator[None]:
     ],
     ids=["date-cle", "membre", "commission", "ligue", "mandat"],
 )
-def test_l_ecriture_attend_le_verrou[M: models.Model](
-    creer: Callable[[], M], ecriture: Callable[[M], object]
-) -> None:
+def test_l_ecriture_attend_le_verrou[M: models.Model](creer: Callable[[], M], ecriture: Callable[[M], object]) -> None:
     objet = creer()
     avant = type(objet)._default_manager.values().get(pk=objet.pk)
 

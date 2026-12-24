@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from django.db import transaction
 from django.utils.text import slugify
 
 from apps.actualites.blocs import ArticleRefuse, verifier_sans_balise
@@ -45,11 +46,16 @@ def _slug_libre(pseudo: str) -> str:
     return slug
 
 
+@transaction.atomic
 def enregistrer_joueur(donnees: DonneesJoueur, joueur: Joueur | None = None) -> Joueur:
     """Crée ou remplace un joueur. Son adresse est fixée à la création."""
     pseudo = _pseudo(donnees.pseudo)
     if joueur is None:
         joueur = Joueur(slug=_slug_libre(pseudo))
+    # Ligne réservée : sans cela, enregistrer un objet périmé recréerait un joueur supprimé.
+    # `_state.adding` et non `pk` : `delete()` vide la clé de l'objet supprimé
+    elif not joueur._state.adding and not Joueur.objects.select_for_update().filter(pk=joueur.pk):
+        raise JoueurRefuse("joueur : n'existe plus")
     joueur.pseudo, joueur.mineur, joueur.image = pseudo, donnees.mineur, donnees.image
     joueur.save()
     return joueur

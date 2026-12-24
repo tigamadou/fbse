@@ -1,0 +1,299 @@
+@use 'abstracts' as *;
+
+.p-selection {
+  overflow-wrap: anywhere;
+}
+
+.p-selection__intertitre {
+  margin-bottom: sp(3);
+
+  @include display-title(h3);
+}
+
+// Sous « md », des lignes ; ensuite des cartes, trois puis cinq de front
+.p-selection__joueurs[role='list'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  @include mq(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: sp(3);
+  }
+
+  @include mq(lg) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.p-selection__joueur {
+  display: flex;
+  align-items: center;
+  gap: sp(3);
+  min-width: 0;
+  min-height: $row-min-height;
+  padding-block: sp(2);
+  border-bottom: 1px solid $color-line;
+
+  @include mq(md) {
+    flex-direction: column;
+    align-items: stretch;
+    padding: sp(4);
+    border: 1px solid $color-line;
+    border-radius: $radius-box;
+  }
+}
+
+.p-selection__avatar {
+  display: block;
+  flex: none;
+  overflow: hidden;
+  width: $control-md;
+  height: $control-md;
+  border-radius: $radius-pill;
+  background: $color-surface-neutral;
+
+  @include mq(md) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: $radius-media;
+  }
+
+  .c-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.p-selection__identite {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.p-selection__pseudo {
+  font-weight: $weight-bold;
+
+  @include type(titre-carte-sm);
+}
+
+.p-selection__role {
+  color: $color-ink-2;
+
+  @include type(meta);
+}
+
+.p-selection__stats {
+  color: $color-ink-3;
+  font-variant-numeric: tabular-nums;
+
+  @include type(meta);
+}
+
+.p-selection__membre {
+  display: flex;
+  align-items: center;
+  gap: sp(3);
+  min-height: $control-lg;
+  padding-block: sp(2);
+  border-bottom: 1px solid $color-line;
+}
+
+.p-selection__rond {
+  flex: none;
+  width: $control-sm;
+  height: $control-sm;
+  border-radius: $radius-pill;
+  background: $color-line;
+}
+
+.p-selection__nom {
+  font-weight: $weight-bold;
+
+  @include type(label);
+}
+
+.p-selection__fonction {
+  color: $color-ink-2;
+
+  @include type(meta);
+}
+
+// ---- Page : chaque bloc est limité au conteneur
+
+.p-selection {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: sp(10);
+
+  @include mq(md) {
+    padding-bottom: sp(16);
+  }
+
+  > * {
+    min-width: 0;
+  }
+
+  > .c-breadcrumb {
+    display: none;
+
+    @include mq(md) {
+      display: block;
+      padding-top: sp(5);
+
+      @include container;
+    }
+  }
+}
+
+.p-selection__photo {
+  width: 100%;
+  max-width: $container-max;
+  margin-inline: auto;
+
+  .c-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 1;
+    object-fit: cover;
+
+    @include mq(md) {
+      aspect-ratio: 36 / 7;
+    }
+  }
+}
+
+// Le filet traverse l'écran, le contenu reste dans le conteneur
+.p-selection__tete {
+  border-bottom: 1px solid $color-line;
+}
+
+.p-selection__tete-contenu {
+  display: flex;
+  flex-direction: column;
+  gap: sp(3);
+  padding-block: sp(4) sp(5);
+
+  @include container;
+
+  @include mq(md) {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: sp(6);
+  }
+}
+
+.p-selection__presentation {
+  display: flex;
+  flex-direction: column;
+  gap: sp(2);
+  min-width: 0;
+}
+
+.p-selection__surtitre {
+  @include kicker;
+}
+
+.p-selection__pays {
+  display: none;
+
+  @include mq(md) {
+    display: inline;
+  }
+}
+
+.p-selection__titre {
+  @include display-title(h1);
+}
+
+// Sous « md », une phrase dont les parts sont séparées par des points médians
+.p-selection__infos {
+  color: $color-ink-2;
+
+  @include type(label);
+
+  @include mq(md) {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: sp(6);
+
+    @include type(body);
+  }
+}
+
+.p-selection__info + .p-selection__info::before {
+  content: ' · ';
+
+  @include mq(md) {
+    content: none;
+  }
+}
+
+// Lu par les lecteurs d'écran à toutes les largeurs
+.p-selection__prefixe {
+  @include visually-hidden;
+
+  @include mq(md) {
+    position: static !important;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: pre-wrap;
+  }
+}
+
+.p-selection__partager {
+  flex: none;
+
+  // Pleine largeur sous « md »
+  .c-share-panel__declencheur {
+    width: 100%;
+
+    @include mq(md) {
+      width: auto;
+    }
+  }
+}
+
+.p-selection__effectif,
+.p-selection__colonnes,
+.p-selection__methode {
+  padding-top: sp(6);
+
+  @include container;
+
+  @include mq(md) {
+    padding-top: sp(10);
+  }
+}
+
+.p-selection__colonnes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: sp(6);
+
+  @include mq(lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.p-selection__methode {
+  @include mq(md) {
+    padding-top: sp(12);
+  }
+}
+
+.p-selection--panne {
+  padding-block: sp(8) sp(12);
+
+  .p-selection__titre {
+    margin-bottom: sp(4);
+  }
+}

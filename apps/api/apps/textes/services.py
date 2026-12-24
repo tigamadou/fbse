@@ -1,5 +1,6 @@
 """Seule porte d'écriture des documents officiels : tout est validé avant d'écrire."""
 
+import logging
 import re
 import uuid
 from dataclasses import dataclass
@@ -17,6 +18,7 @@ from apps.textes.stockage import StockageTextes, nom_public
 
 ORDRE_MAX = 32767
 PREFIXE_DE_VERSION = re.compile(r"^[vV]\.?\s*(?=\d)")
+journal = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -61,6 +63,14 @@ def _mettre_en_ligne(document: Document) -> str:
     return str(StockageTextes().save(f"textes/{uuid.uuid4().hex}/{_nom(document)}", ContentFile(contenu)))
 
 
+def _supprimer_copie(cle: str) -> None:
+    """Coupe une adresse remplacée. En cas d'échec, sa clé n'est plus qu'au journal : à supprimer à la main."""
+    try:
+        StockageTextes().delete(cle)
+    except Exception:
+        journal.error("Copie publique restée en ligne, à supprimer du stockage : %s", cle)
+
+
 @transaction.atomic
 def enregistrer_document(
     donnees: DonneesDocument, contenu: bytes | None = None, document: Document | None = None
@@ -91,17 +101,19 @@ def enregistrer_document(
     document.famille, document.adopte_le, document.ordre = donnees.famille, donnees.adopte_le, donnees.ordre
     document.titre_fr, document.titre_en, document.version = titre_fr, titre_en, version
     document.langue_fichier = donnees.langue_fichier
+    ancien = None
     if contenu is not None and format is not None:
         ancien, stockage = document.fichier.name, document.fichier.storage
         document.format, document.taille = format, len(contenu)
         document.fichier.save(f"{uuid.uuid4().hex}.{format.lower()}", ContentFile(contenu), save=False)
-        if ancien:
-            transaction.on_commit(partial(stockage.delete, ancien))
     cle = document.cle_publique
     if document.publie and (contenu is not None or not cle.endswith(f"/{_nom(document)}")):
         document.cle_publique = _mettre_en_ligne(document)
         # L'ancienne adresse ne tombe qu'une fois la nouvelle enregistrée
-        transaction.on_commit(partial(StockageTextes().delete, cle))
+        transaction.on_commit(partial(_supprimer_copie, cle), robust=True)
+    # Après la copie publique : c'est elle qu'il presse de couper
+    if ancien:
+        transaction.on_commit(partial(stockage.delete, ancien), robust=True)
     document.save()
     return document
 

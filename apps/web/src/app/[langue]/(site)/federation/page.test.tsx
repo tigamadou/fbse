@@ -227,3 +227,11 @@ test('une langue inconnue répond 404', async () => {
   await expect(Federation(params('de'))).rejects.toMatchObject(introuvable);
   await expect(generateMetadata(params('de'))).rejects.toMatchObject(introuvable);
 });
+
+test('l’intertitre et la phrase d’implantation partagent la colonne de la liste, dans l’ordre de lecture', async () => {
+  const html = await rendre();
+
+  expect(html).toMatch(
+    /<div class="c-departements__colonne"><h2 [^>]*>Implantation<\/h2><p [^>]*>[^<]*<\/p><ul [^>]*c-departements__liste/,
+  );
+});

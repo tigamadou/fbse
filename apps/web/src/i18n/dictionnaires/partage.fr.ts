@@ -4,6 +4,7 @@ const partage = {
   prefixes: {
     i: { titre: "Partager le lien d'inscription", invitation: 'Scannez pour vous inscrire' },
     a: { titre: "Partager l'article", invitation: "Scannez pour lire l'article" },
+    s: { titre: 'Partager la sélection', invitation: 'Scannez pour voir la sélection' },
   },
   bouton: 'Partager',
   fermer: 'Fermer',

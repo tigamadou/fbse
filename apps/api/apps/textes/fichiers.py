@@ -17,7 +17,8 @@ TYPES_XML = "[Content_Types].xml"
 CLASSEUR = "xl/workbook.xml"
 TYPE_CLASSEUR = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"
 ESPACE_DES_TYPES = "{http://schemas.openxmlformats.org/package/2006/content-types}"
-TYPES_INTERDITS = ("macroenabled", "vbaproject", "macrosheet")
+# Le type déclaré suit la pièce où qu'elle soit rangée ; les dossiers ne couvrent que les emplacements habituels
+TYPES_INTERDITS = ("macroenabled", "vbaproject", "macrosheet", "activex", "oleobject", "dialogsheet")
 DOSSIERS_INTERDITS = ("xl/macrosheets/", "xl/dialogsheets/", "xl/activex/", "xl/embeddings/")
 
 
@@ -59,7 +60,7 @@ def verifier_fichier(contenu: bytes) -> Format:
 def _verifier_classeur(contenu: bytes) -> None:
     with zipfile.ZipFile(io.BytesIO(contenu)) as archive:
         entrees = archive.infolist()
-        noms = [entree.filename.lower() for entree in entrees]
+        noms = [entree.filename.lower().lstrip("/") for entree in entrees]
         # Tout se juge sur la liste des entrées avant la moindre décompression
         _verifier_entrees(entrees, noms)
         if archive.testzip() is not None:

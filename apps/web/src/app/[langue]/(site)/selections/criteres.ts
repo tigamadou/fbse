@@ -8,7 +8,8 @@ export function lireCriteres(parametres: Parametres): CriteresSelections {
   const jeu = premiere(parametres, 'jeu');
   const categorie = premiere(parametres, 'categorie');
   return {
-    jeu: jeu !== undefined && /^[A-Za-z0-9-]{1,8}$/.test(jeu) ? jeu : undefined,
+    // Texte libre côté données : la longueur seule est bornée, en caractères (« u ») comme en base
+    jeu: jeu !== undefined && /^.{1,8}$/su.test(jeu) ? jeu : undefined,
     categorie: CATEGORIES.find((valeur) => valeur === categorie),
   };
 }

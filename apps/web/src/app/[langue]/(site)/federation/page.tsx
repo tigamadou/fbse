@@ -150,11 +150,12 @@ export default async function Federation({ params }: Proprietes) {
 
       {ligues.length > 0 && (
         <section className="p-federation__section l-container">
-          <h2 className="p-federation__intertitre">{textes.implantation.titre}</h2>
-          <p className="p-federation__phrase p-federation__phrase--implantation">
-            {textes.implantation.phrase(couverts, actives)}
-          </p>
-          <Departements ligues={ligues} langue={langue} />
+          <Departements ligues={ligues} langue={langue}>
+            <h2 className="p-federation__intertitre">{textes.implantation.titre}</h2>
+            <p className="p-federation__phrase p-federation__phrase--implantation">
+              {textes.implantation.phrase(couverts, actives)}
+            </p>
+          </Departements>
         </section>
       )}
 

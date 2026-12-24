@@ -95,3 +95,35 @@ test('dans les encadrés, les noms sont détachés de l’intertitre', async ({ 
     expect(noms.y - (titre.y + titre.height)).toBeGreaterThanOrEqual(12);
   }
 });
+
+test('« Sans ligue » ne prend le gris clair que dès 1024 px, à 13 px au moins', async ({ page }) => {
+  await page.goto('/federation');
+  const ligne = page.locator('.c-departements__ligne').first();
+  // Les données de démonstration dotent les douze départements : l'état est posé sur une ligne
+  await ligne.evaluate((e) => e.setAttribute('class', 'c-departements__ligne c-departements__ligne--sans'));
+  const etat = ligne.locator('.c-departements__etat');
+
+  if (page.viewportSize()!.width < 1024) {
+    await expect(etat).toHaveCSS('color', 'rgb(74, 74, 74)');
+  } else {
+    await expect(etat).toHaveCSS('color', 'rgb(106, 106, 106)');
+    await expect(etat).toHaveCSS('font-size', '13px');
+  }
+});
+
+test('dès 1024 px, la carte part à hauteur de l’intertitre d’implantation', async ({ page }) => {
+  await page.goto('/federation');
+  const section = page.locator('.p-federation__section').filter({ has: page.locator('.c-departements') });
+  const titre = await boite(section.locator('h2'));
+  const phrase = await boite(section.locator('.p-federation__phrase'));
+  const liste = await boite(section.locator('.c-departements__liste'));
+
+  // Ordre de lecture et empilement inchangés : intertitre, phrase, liste
+  expect(phrase.y).toBeGreaterThanOrEqual(titre.y + titre.height);
+  expect(liste.y).toBeGreaterThanOrEqual(phrase.y + phrase.height);
+  if (page.viewportSize()!.width >= 1024) {
+    const dessin = await boite(carte(page));
+    expect(Math.abs(dessin.y - titre.y)).toBeLessThanOrEqual(1);
+    expect(phrase.x + phrase.width).toBeLessThanOrEqual(dessin.x);
+  }
+});

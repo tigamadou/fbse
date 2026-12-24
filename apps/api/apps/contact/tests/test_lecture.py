@@ -1,4 +1,5 @@
 import pytest
+from django.db import OperationalError, connection
 from django.test import Client
 
 from apps.contact.tests.fabriques import coordonnees, question
@@ -76,3 +77,14 @@ def test_la_route_d_etat_repond_204_sans_corps(client: Client) -> None:
     assert reponse.status_code == 204
     assert reponse.content == b""
     assert client.post("/api/v1/etats/contact").status_code == 405
+
+
+def test_etat_base_en_panne() -> None:
+    def panne(*_: object) -> None:
+        raise OperationalError("base indisponible")
+
+    with connection.execute_wrapper(panne):
+        reponse = Client(raise_request_exception=False).get("/api/v1/etats/contact")
+
+    # Le proxy du site en fait un 503
+    assert reponse.status_code == 500

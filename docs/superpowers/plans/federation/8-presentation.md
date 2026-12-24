@@ -28,9 +28,9 @@ elle fait autorité). Plan de la mission `federation`, lot 8-presentation, sur 1
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ⬜ à faire · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Lecture de la présentation dans l'API · `feature/federation-8-presentation`
+- [x] **Tâche 1** Lecture de la présentation dans l'API · `feature/federation-8-presentation`
 - [ ] **Tâche 2** `c-timeline`
 - [ ] **Tâche 3** Contours des départements
 - [ ] **Tâche 4** `c-departements`

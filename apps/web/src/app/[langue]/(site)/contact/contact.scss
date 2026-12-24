@@ -1,0 +1,158 @@
+@use 'abstracts' as *;
+
+.p-contact {
+  &__titre {
+    padding-block: sp(2) sp(6);
+
+    @include display-title(h1);
+  }
+
+  .c-lang-notice {
+    margin-bottom: sp(5);
+  }
+
+  // Sous « lg », la colonne est sous le formulaire : les numéros restent à portée de main
+  &__boutons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: sp(2);
+    margin-bottom: sp(5);
+
+    > * {
+      flex: 1;
+    }
+
+    @include mq(lg) {
+      display: none;
+    }
+  }
+
+  &__grille {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: sp(8);
+
+    @include mq(lg) {
+      grid-template-columns: minmax(0, 1fr) $contact-aside-width;
+      gap: sp(16);
+    }
+  }
+
+  &__colonne {
+    display: flex;
+    flex-direction: column;
+    gap: sp(4);
+    min-width: 0;
+  }
+
+  &__cadre,
+  &__qr {
+    border: 1px solid $color-line;
+    border-radius: $radius-box;
+  }
+
+  &__cadre {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: sp(3);
+    padding: sp(6);
+  }
+
+  &__lignes {
+    display: flex;
+    flex-direction: column;
+    gap: sp(4);
+    max-width: 100%;
+
+    dt {
+      color: $color-ink-2;
+      font-weight: $weight-medium;
+      text-transform: uppercase;
+      letter-spacing: $tracking-kicker;
+
+      @include type(meta);
+    }
+
+    dd {
+      font-weight: $weight-medium;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__lien {
+    display: inline-flex;
+    align-items: center;
+    min-width: $tap-target;
+    min-height: $tap-target;
+    font-weight: $weight-medium;
+  }
+
+  &__reseaux[role='list'] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: sp(2);
+  }
+
+  &__reseau {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: $tap-target;
+    height: $tap-target;
+    border: 1px solid $color-line;
+    border-radius: $radius-button;
+    font-weight: $weight-bold;
+    text-decoration: none;
+
+    @include type(meta);
+  }
+
+  &__qr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp(5);
+    padding: sp(5);
+  }
+
+  &__qr-texte {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: sp(1);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__qr-titre {
+    font-weight: $weight-bold;
+  }
+
+  &__qr-adresse {
+    font-family: $font-mono;
+  }
+
+  &__questions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: sp(3);
+    padding-block: sp(10);
+
+    @include mq(lg) {
+      grid-template-columns: $aside-title-width minmax(0, 1fr);
+      gap: sp(16);
+      padding-block: sp(16);
+    }
+  }
+
+  &__intertitre {
+    @include display-title(h3);
+  }
+
+  &__liste {
+    max-width: $faq-width;
+  }
+}

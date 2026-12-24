@@ -39,3 +39,16 @@ def test_un_partenaire_peut_n_avoir_aucun_lien_ou_un_lien_web(lien: str) -> None
 
 def test_un_partenaire_s_affiche_par_son_nom() -> None:
     assert str(creer_partenaire(nom="Équipementier (démo)")) == "Équipementier (démo)"
+
+
+def test_un_partenaire_est_officiel_et_sans_description_par_defaut() -> None:
+    partenaire = creer_partenaire()
+
+    partenaire.refresh_from_db()
+    assert partenaire.niveau == "officiels"
+    assert (partenaire.description_fr, partenaire.description_en) == ("", "")
+
+
+def test_la_base_refuse_un_niveau_inconnu() -> None:
+    with pytest.raises(IntegrityError, match="partenaires_niveau_connu"):
+        creer_partenaire(niveau="or")

@@ -4,9 +4,9 @@ from typing import Any
 import pytest
 from django.test import Client
 
-from apps.accueil.tests.fabriques import article
+from apps.accueil.tests.fabriques import article, donnees_article
 from apps.actualites.models import Article
-from apps.actualites.services import retirer
+from apps.actualites.services import enregistrer_article, retirer
 
 pytestmark = pytest.mark.django_db
 
@@ -47,6 +47,26 @@ def test_une_nouvelle_vedette_fait_sortir_la_plus_ancienne(client: Client) -> No
     article("Nouvelle", vedette=True, il_y_a=timedelta(minutes=1))
 
     assert titres(lire(client)["carrousel"]) == ["Nouvelle", "V1", "V2", "V3", "V4"]
+
+
+def test_cocher_en_vedette_un_article_publie_le_fait_entrer_dans_le_carrousel(client: Client) -> None:
+    for rang in range(1, 6):
+        article(f"V{rang}", vedette=True, il_y_a=(rang + 1) * HEURE)
+    coche = article("Cochée", il_y_a=HEURE)
+    avant = lire(client)
+    assert titres(avant["carrousel"]) == ["V1", "V2", "V3", "V4", "V5"]
+    assert titres(avant["actualites"]) == ["Cochée"]
+
+    enregistrer_article(donnees_article("Cochée", vedette=True), coche)
+
+    apres = lire(client)
+    assert titres(apres["carrousel"]) == ["Cochée", "V1", "V2", "V3", "V4"]
+    assert titres(apres["actualites"]) == ["V5"]
+    # Ni la date de publication ni l'adresse ne bougent
+    carte, entree = avant["actualites"][0], apres["carrousel"][0]
+    assert (entree["publie_le"], entree["slug"]) == (carte["publie_le"], carte["slug"])
+    # La plus ancienne sort du carrousel sans perdre sa case
+    assert Article.objects.get(titre_fr="V5").vedette is True
 
 
 def test_une_seule_vedette(client: Client) -> None:

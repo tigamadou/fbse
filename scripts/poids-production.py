@@ -4,7 +4,9 @@
 - une adresse sans page répond 404 avec un document rendu par le serveur : langue, titre, en-tête et pied ;
 - un article inconnu répond 404 et l'article retiré des données de démonstration 410, avec le même document ;
 - l'article publié répond 200 : une fois l'API arrêtée, le 503 répondrait aussi à une adresse qui n'existe plus ;
-- l'accueil répond 200, pour que ces contrôles ne réussissent pas sur un site cassé.
+- l'accueil, la liste et l'article répondent 200 avec leurs contenus, en français et en anglais : une page de secours
+  servie en 200 fausserait la mesure du poids. L'accueil n'a pas le message de panne et mène à un article ; la liste et
+  l'article n'ont pas le message d'erreur, la liste mène à un article et l'article a son chapô.
 
 Avec « --api-arretee », à lancer une fois l'API arrêtée : la liste et une fiche répondent 503 avec ce même document,
 et l'accueil toujours 200, avec un titre de document, la présentation de la fédération, « Pourquoi nous rejoindre » et
@@ -14,6 +16,7 @@ Usage : poids-production.py <adresse> [--api-arretee]
 Sorties : 0 conforme, 1 écart, 2 usage.
 """
 
+import re
 import sys
 from html.parser import HTMLParser
 from http.client import HTTPConnection, HTTPException
@@ -66,6 +69,13 @@ ABSENTES = (
     *bilingue(RETIRE, 410, "Ce contenu n'existe plus", "This content no longer exists"),
 )
 TEMOINS = ((ARTICLE, "fr"), (f"/en{ARTICLE}", "en"))
+ACCUEILS = (("/", "fr"), ("/en", "en"))
+LISTES = (("/actualites", "fr"), ("/en/actualites", "en"))
+# Une page de secours servie en 200 se reconnaît à sa structure, la même dans les deux langues
+PISTE_SERVIE = (
+    "API de la pile de mesure en échec, ou données de démonstration absentes ? "
+    "sinon repère renommé dans le site : mettre à jour poids-production.py"
+)
 INDISPONIBLES = tuple(
     controle
     for chemin in ("/actualites", ARTICLE)
@@ -82,6 +92,7 @@ class Document(HTMLParser):
         super().__init__()
         self.langue, self.reperes = None, set()
         self.textes = []  # [balise, classes, texte] de chaque élément relevé
+        self.liens = []
         self._ouvert, self._dessins = None, 0
         self.feed(html)
 
@@ -90,6 +101,8 @@ class Document(HTMLParser):
         classes = (attributs.get("class") or "").split()
         if tag == "html":
             self.langue = attributs.get("lang")
+        elif tag == "a":
+            self.liens.append(attributs.get("href") or "")
         elif tag == "svg":
             self._dessins += 1
         elif tag in self.RELEVES and not self._dessins:  # le <title> d'une icône n'est pas celui de la page
@@ -111,6 +124,11 @@ class Document(HTMLParser):
     def lire(self, balise, classe=None):
         """Les textes des éléments de ce nom, limités à ceux qui portent la classe."""
         return [texte for nom, classes, texte in self.textes if nom == balise and (classe is None or classe in classes)]
+
+    def mene_a_un_article(self, langue):
+        """La pile de mesure ne contient que les données de démonstration : tout article lié en vient."""
+        fiche = f"{'/en' if langue == 'en' else ''}/actualites/[^/?#]+"
+        return any(re.fullmatch(fiche, lien) for lien in self.liens)
 
 
 def demander(adresse, chemin, entetes):
@@ -152,10 +170,6 @@ def rendue(statut, corps, attendu, langue, titre):
     return habillee(statut, page, attendu, langue) + absent(page, "h1", titre)
 
 
-def temoin(statut, corps, langue):
-    return habillee(statut, Document(corps.decode("utf-8", "replace")), 200, langue)
-
-
 def secours(statut, corps, langue, nom, rejoindre, message):
     page = Document(corps.decode("utf-8", "replace"))
     textes = absent(page, "h1", nom) + absent(page, "h2", rejoindre)
@@ -170,11 +184,32 @@ def secours(statut, corps, langue, nom, rejoindre, message):
     return ecarts
 
 
-def accueil(statut, corps):
-    ecarts = [] if statut == 200 else [f"répond {statut}, 200 attendu"]
-    if ("header", "c-site-header") not in Document(corps.decode("utf-8", "replace")).reperes:
-        ecarts.append("en-tête absent du HTML servi")
-    return ecarts
+def servie(statut, corps, langue, signes):
+    """Une page attendue en 200 avec son contenu ; « signes » dit ce qui trahit une page de secours."""
+    page = Document(corps.decode("utf-8", "replace"))
+    return habillee(statut, page, 200, langue) + [f"{signe} ({PISTE_SERVIE})" for signe in signes(page, langue)]
+
+
+def erreur_servie(page):
+    return ["message d'erreur servi"] if ("div", "c-error-state") in page.reperes else []
+
+
+def sans_article(page, langue):
+    return [] if page.mene_a_un_article(langue) else ["aucun lien vers un article"]
+
+
+def accueil(page, langue):
+    panne = ["message de panne servi"] if ("p", "p-accueil__panne") in page.reperes else []
+    return panne + sans_article(page, langue)
+
+
+def liste(page, langue):
+    return erreur_servie(page) + sans_article(page, langue)
+
+
+def temoin(page, langue):
+    chapo = [] if ("p", "p-article__chapo") in page.reperes else ["chapô de l'article absent"]
+    return erreur_servie(page) + chapo
 
 
 def main(adresse, api_arretee=False):
@@ -184,12 +219,12 @@ def main(adresse, api_arretee=False):
             for chemin, *attendu in SECOURS
         ]
     else:
-        controles = [("/", {}, accueil)]
-        controles += [(chemin, entetes, fermee) for chemin, entetes in DEMONSTRATIONS]
-        controles += [
-            (chemin, {}, lambda statut, corps, langue=langue: temoin(statut, corps, langue))
-            for chemin, langue in TEMOINS
+        controles = [
+            (chemin, {}, lambda statut, corps, attendu=(langue, signes): servie(statut, corps, *attendu))
+            for pages, signes in ((ACCUEILS, accueil), (LISTES, liste), (TEMOINS, temoin))
+            for chemin, langue in pages
         ]
+        controles += [(chemin, entetes, fermee) for chemin, entetes in DEMONSTRATIONS]
     controles += [
         (chemin, {}, lambda statut, corps, attendu=(statut_attendu, langue, titre): rendue(statut, corps, *attendu))
         for chemin, statut_attendu, langue, titre in (INDISPONIBLES if api_arretee else ABSENTES)

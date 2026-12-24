@@ -2,10 +2,11 @@ from datetime import datetime
 from typing import Any
 
 import pytest
-from django.db import connection
+from django.db import OperationalError, connection
 from django.test import Client
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
+from pytest_django import DjangoAssertNumQueries
 
 from apps.actualites.tests.fabriques import creer_article, creer_image, paragraphe
 
@@ -113,3 +114,22 @@ def test_liste_valeurs_inconnues_repondent_200(client: Client, requete: str) -> 
 @pytest.mark.parametrize("requete", ["?langue=de", "?langue=", "?langue=EN"])
 def test_langue_inconnue_400(client: Client, requete: str) -> None:
     assert client.get(f"/api/v1/actualites{requete}").status_code == 400
+
+
+def test_etat_liste_lit_la_base(client: Client, django_assert_num_queries: DjangoAssertNumQueries) -> None:
+    with django_assert_num_queries(1):
+        reponse = client.get("/api/v1/etats/actualites")
+
+    # Une liste vide reste présente
+    assert reponse.status_code == 204
+
+
+def test_etat_liste_base_en_panne() -> None:
+    def panne(*_: object) -> None:
+        raise OperationalError("base indisponible")
+
+    with connection.execute_wrapper(panne):
+        reponse = Client(raise_request_exception=False).get("/api/v1/etats/actualites")
+
+    # Le proxy du site en fait un 503
+    assert reponse.status_code == 500

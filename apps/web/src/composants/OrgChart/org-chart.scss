@@ -1,0 +1,162 @@
+@use 'abstracts' as *;
+
+/// Un trait de 1 px, dessiné sans élément : absent de l'arbre d'accessibilité
+@mixin trait {
+  content: '';
+  position: absolute;
+  background: $color-line-strong;
+}
+
+.c-org-chart {
+  overflow-wrap: anywhere;
+  text-align: center;
+
+  // La place du trait qui descend du niveau du dessus
+  ul {
+    position: relative;
+    padding-top: sp(3);
+
+    &::before {
+      @include trait;
+
+      top: 0;
+      left: calc(50% - 0.5px);
+      width: 1px;
+      height: sp(3);
+    }
+
+    @include mq(md) {
+      padding-top: sp(7);
+
+      &::before {
+        height: sp(7);
+      }
+    }
+  }
+
+  &__noeud {
+    padding: sp(3);
+    border-radius: $radius-box;
+
+    span {
+      display: block;
+    }
+
+    &--assemblee,
+    &--bureau {
+      @include mq(md) {
+        width: fit-content;
+        max-width: 100%;
+        margin-inline: auto;
+        padding-inline: sp(7);
+      }
+    }
+
+    &--assemblee {
+      border: 2px solid $color-ink;
+    }
+
+    &--bureau {
+      background: $color-ink;
+      color: $color-surface;
+
+      .c-org-chart__sur-titre {
+        color: $color-line-strong;
+      }
+    }
+
+    &--branche {
+      border: 1px solid $color-line;
+    }
+  }
+
+  &__sur-titre {
+    color: $color-ink-2;
+    font-weight: $weight-medium;
+    letter-spacing: $tracking-status;
+    text-transform: uppercase;
+
+    @include type(meta);
+  }
+
+  &__nom {
+    @include display-title(titre-carte-sm);
+  }
+
+  &__detail {
+    color: $color-ink-2;
+
+    @include type(label);
+  }
+
+  // Le sélecteur « .c-org-chart » : sans lui, la marge des listes ci-dessus l'emporterait
+  .c-org-chart__branches {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: sp(2);
+    width: 100%;
+    max-width: $orgchart-width;
+    margin-inline: auto;
+
+    > li {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+
+      &:only-child {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .c-org-chart__noeud {
+      flex: 1;
+    }
+
+    // Une rangée : une barre du centre de la première branche au centre de la dernière, et une tige par branche
+    @include mq(lg) {
+      &:not(.c-org-chart__branches--grille) {
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: sp(4);
+
+        > li {
+          padding-top: sp(6);
+
+          &::before {
+            @include trait;
+
+            top: 0;
+            left: calc(50% - 0.5px);
+            width: 1px;
+            height: sp(6);
+          }
+
+          // Chaque branche trace son segment, gouttière comprise
+          &::after {
+            @include trait;
+
+            top: 0;
+            right: calc(#{sp(4)} / -2);
+            left: calc(#{sp(4)} / -2);
+            height: 1px;
+          }
+
+          &:first-child::after {
+            left: 50%;
+          }
+
+          &:last-child::after {
+            right: 50%;
+          }
+        }
+      }
+    }
+
+    @include mq(lg) {
+      &.c-org-chart__branches--grille {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+  }
+}

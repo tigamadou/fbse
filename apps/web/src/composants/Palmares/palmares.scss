@@ -1,0 +1,71 @@
+@use 'abstracts' as *;
+
+.c-palmares {
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  &__ligne {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: sp(3);
+    align-items: center;
+    min-height: sp(14);
+    padding-block: sp(2);
+    border-bottom: 1px solid $color-line;
+  }
+
+  &--selection &__ligne {
+    grid-template-columns: $avatar-sm minmax(0, 1fr) auto;
+  }
+
+  // Liseré métal, jamais d'aplat
+  &__rang {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: $avatar-xs;
+    height: $avatar-xs;
+    border: 1px solid $color-line-strong;
+    border-radius: 50%;
+    color: $color-ink;
+    font-weight: $weight-bold;
+
+    @include type(meta);
+
+    &--or {
+      border: 2px solid $color-gold;
+    }
+
+    &--argent {
+      border: 2px solid $color-silver;
+    }
+
+    &--bronze {
+      border: 2px solid $color-bronze;
+    }
+  }
+
+  &__texte {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__competition {
+    font-weight: $weight-medium;
+
+    @include type(body);
+  }
+
+  &__detail,
+  &__date {
+    color: $color-ink-2;
+
+    @include type(meta);
+  }
+
+  &__date {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+}

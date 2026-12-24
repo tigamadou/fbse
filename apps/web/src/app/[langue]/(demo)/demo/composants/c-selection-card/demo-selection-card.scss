@@ -1,0 +1,16 @@
+@use 'abstracts' as *;
+
+// La grille de la page des équipes nationales
+.p-demo-selection-card[role='list'] {
+  display: grid;
+  gap: sp(3);
+
+  @include mq(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include mq(lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: sp(4);
+  }
+}

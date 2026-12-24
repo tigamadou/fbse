@@ -1,5 +1,6 @@
 from datetime import date
 from typing import Any
+from urllib.parse import urlencode
 
 import pytest
 from django.db import OperationalError, connection
@@ -89,6 +90,17 @@ def test_filtre_et_recherche(client: Client) -> None:
     assert [d["titre"] for d in liste["documents"]] == ["Règlement sportif"]
     assert liste["total"] == 1
     assert liste["familles"] == lire(client)["familles"] == compteurs(reglement_sportif=2, reglement_interieur=1)
+
+
+def test_recherche_limitee_a_100_caracteres(client: Client) -> None:
+    creer_document(publie=True, titre_fr="Statuts")
+
+    def chercher(q: str) -> list[str]:
+        return titres(client, f"?{urlencode({'q': q})}")
+
+    # Le 101e caractère et la suite sont ignorés, le 100e compte encore : aucun « z » dans le titre
+    assert chercher("statuts".ljust(100) + "z") == ["Statuts"]
+    assert chercher("statuts".ljust(99) + "z") == []
 
 
 @pytest.mark.parametrize("requete", ["?q=REGLEMENT", "?q=règlement", "?q=intérieur+reglem", "?q=INTERIEUR%20REGLEMENT"])

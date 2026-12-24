@@ -1,4 +1,7 @@
+import json
+
 from django.http import HttpRequest, HttpResponse
+from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_safe
 from drf_spectacular.utils import extend_schema
@@ -7,9 +10,16 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.contact.limites import liberer, reserver
 from apps.contact.models import Coordonnees, Question
 from apps.contact.serializers import ContactSerializer
+from apps.contact.services import enregistrer_message, generer_reference
+from apps.contact.validation import SaisieRefusee, valider
 from apps.noyau.traduction import PARAMETRE_LANGUE, lire_langue
+from apps.noyau.visiteur import adresse_visiteur
+
+# En octets : le plus long corps valide, tout échappé en « \uXXXX », tient dessous
+CORPS_MAX = 40_000
 
 
 class ContactView(APIView):
@@ -23,6 +33,56 @@ class ContactView(APIView):
         langue = lire_langue(request)
         contenu = {"coordonnees": Coordonnees.objects.first(), "questions": Question.objects.filter(publiee=True)}
         return Response(ContactSerializer(contenu, context={"langue": langue}).data)
+
+
+class CorpsRefuse(ValueError):
+    """Code « trop_long » ou « invalide »."""
+
+
+def _lire_corps(request: HttpRequest) -> dict[str, object]:
+    """Objet JSON du corps, borné avant d'être lu en entier. `request.data` de DRF contournerait cette borne."""
+    brut = request.read(CORPS_MAX + 1)
+    if len(brut) > CORPS_MAX:
+        raise CorpsRefuse("trop_long")
+    # Un formulaire posté depuis un site tiers ne peut pas annoncer du JSON
+    if request.content_type != "application/json":
+        raise CorpsRefuse("invalide")
+    try:
+        corps = json.loads(brut)
+    except (ValueError, RecursionError) as erreur:
+        raise CorpsRefuse("invalide") from erreur
+    if not isinstance(corps, dict):
+        raise CorpsRefuse("invalide")
+    return corps
+
+
+class MessageView(APIView):
+    """Réception d'un message du formulaire de contact : écriture publique, aucune relecture."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def post(self, request: Request) -> Response:
+        try:
+            corps = _lire_corps(request._request)
+        except CorpsRefuse as refus:
+            return Response({"corps": [str(refus)]}, status=400)
+        # Champ piège rempli : le robot voit un succès, rien n'est enregistré ni envoyé
+        if corps.get("site_web") not in (None, ""):
+            return Response({"reference": generer_reference(timezone.now())}, status=201)
+        try:
+            saisie = valider(corps)
+        except SaisieRefusee as refus:
+            return Response(refus.erreurs, status=400)
+        ip = adresse_visiteur(request._request)
+        if not reserver(ip, saisie.courriel):
+            return Response(status=429)
+        try:
+            message = enregistrer_message(saisie)
+        except Exception:
+            liberer(ip, saisie.courriel)
+            raise
+        return Response({"reference": message.reference}, status=201)
 
 
 # Route d'état, lue par le proxy du site avant le rendu : vue Django simple, sans négociation ni corps

@@ -73,7 +73,5 @@ test('une API_URL absente est une erreur, pas une panne', async () => {
 
 // Prouvé par « make typecheck », pas par Vitest
 test('le schéma généré correspond au type Accueil', () => {
-  expectTypeOf<
-    paths['/api/v1/accueil']['get']['responses'][200]['content']['application/json']
-  >().toExtend<Accueil>();
+  expectTypeOf<paths['/api/v1/accueil']['get']['responses'][200]['content']['application/json']>().toExtend<Accueil>();
 });

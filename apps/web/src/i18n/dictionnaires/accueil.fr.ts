@@ -22,8 +22,7 @@ const accueil = {
   associations: {
     surtitre: 'Réseau fédéral',
     titre: 'Associations affiliées',
-    intro:
-      'Clubs, associations étudiantes et structures locales qui font vivre l’esport au Bénin avec la fédération.',
+    intro: 'Clubs, associations étudiantes et structures locales qui font vivre l’esport au Bénin avec la fédération.',
     action: 'Affilier mon association',
   },
   partenaires: { surtitre: 'Ils nous soutiennent', titre: 'Nos partenaires', action: 'Devenir partenaire' },

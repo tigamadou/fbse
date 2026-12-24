@@ -3,14 +3,14 @@ import { notFound } from 'next/navigation';
 import { lireAccueil } from '@/api/accueil';
 import { HeroCarousel } from '@/composants/HeroCarousel/HeroCarousel';
 import { JoinBenefits } from '@/composants/JoinBenefits/JoinBenefits';
+import { GamesCoverflow } from '@/composants/GamesCoverflow/GamesCoverflow';
 import { adresseDisponible } from '@/config/disponibilite';
 import { choisir } from '@/i18n/dictionnaire';
-import accueilEn from '@/i18n/dictionnaires/accueil.en';
-import accueilFr from '@/i18n/dictionnaires/accueil.fr';
 import communEn from '@/i18n/dictionnaires/commun.en';
 import communFr from '@/i18n/dictionnaires/commun.fr';
 import { estLangue } from '@/i18n/langues';
 import { metadonnees } from '@/i18n/metadonnees';
+import { Actualites, Associations, Chiffres, Communautes, Partenaires, textesAccueil, Tournois } from './page-sections';
 import './page.scss';
 
 type Proprietes = { params: Promise<{ langue: string }> };
@@ -49,8 +49,20 @@ export default async function Accueil({ params }: Proprietes) {
           explorerBase: adresseDisponible('joueurs', langue),
         }}
       />
-      {!accueil && (
-        <p className="p-accueil__panne l-container">{choisir(langue, { fr: accueilFr, en: accueilEn }).panne}</p>
+      {accueil ? (
+        <>
+          <Actualites donnees={accueil.actualites} langue={langue} />
+          <Chiffres donnees={accueil.chiffres} langue={langue} />
+          <Tournois donnees={accueil.tournois} langue={langue} />
+          {/* Il porte toute sa section, fond compris */}
+          <GamesCoverflow
+            jeux={accueil.jeux}
+            langue={langue}
+            adresses={accueil.jeux.map(({ slug }) => adresseDisponible('jeux', langue, slug))}
+          />
+        </>
+      ) : (
+        <p className="p-accueil__panne l-container">{textesAccueil(langue).panne}</p>
       )}
       <section className="p-accueil__rejoindre l-section">
         <div className="l-container">
@@ -61,6 +73,13 @@ export default async function Accueil({ params }: Proprietes) {
           />
         </div>
       </section>
+      {accueil && (
+        <>
+          <Communautes donnees={accueil.communautes} langue={langue} />
+          <Associations donnees={accueil.associations} langue={langue} />
+          <Partenaires donnees={accueil.partenaires} langue={langue} />
+        </>
+      )}
     </main>
   );
 }

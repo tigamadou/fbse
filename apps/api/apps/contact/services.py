@@ -1,15 +1,23 @@
 """Seule porte d'écriture du contact : tout est validé avant d'écrire."""
 
 import re
+import secrets
+from dataclasses import asdict
+from datetime import datetime
 
 from django.core.exceptions import ValidationError
-from django.db import models, transaction
+from django.db import IntegrityError, models, transaction
+from django.utils import timezone
 
-from apps.contact.models import Coordonnees, Destinataire, Question
+from apps.contact.models import Coordonnees, Destinataire, Message, Question
+from apps.contact.validation import Saisie
 
 # Le seul enregistrement des coordonnées
 CLE_COORDONNEES = 1
 TELEPHONE = re.compile(r"\+?[0-9 ]*")
+# Sans 0, O, 1, I ni L : une référence se dicte sans ambiguïté
+ALPHABET_REFERENCE = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
+ESSAIS_DE_REFERENCE = 5
 
 
 class ContactRefuse(ValueError):
@@ -96,3 +104,30 @@ def regler_destinataire(objet: str, courriel: str) -> Destinataire:
     _controler(destinataire)
     regle, _ = Destinataire.objects.update_or_create(objet=objet, defaults={"courriel": destinataire.courriel})
     return regle
+
+
+def generer_reference(le: datetime) -> str:
+    """FBSE-AAMM-XXXXXX : non devinable, un numéro qui se suit révélerait le nombre de demandes."""
+    tirage = "".join(secrets.choice(ALPHABET_REFERENCE) for _ in range(6))
+    return f"FBSE-{timezone.localtime(le):%y%m}-{tirage}"
+
+
+def _creer_message(valeurs: dict[str, str], recu_le: datetime) -> Message:
+    """Retire une autre référence tant que celle tirée est prise, chaque essai dans son point de sauvegarde."""
+    essais = 1
+    while True:
+        try:
+            with transaction.atomic():
+                return Message.objects.create(
+                    reference=generer_reference(recu_le), accord_le=recu_le, recu_le=recu_le, **valeurs
+                )
+        except IntegrityError:
+            if essais == ESSAIS_DE_REFERENCE:
+                raise
+            essais += 1
+
+
+@transaction.atomic
+def enregistrer_message(saisie: Saisie, *, recu_le: datetime | None = None) -> Message:
+    """Enregistre une saisie contrôlée ; l'accord est daté de sa réception."""
+    return _creer_message(asdict(saisie), recu_le or timezone.now())

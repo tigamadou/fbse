@@ -27,10 +27,10 @@ autorité). Plan de la mission `federation`, lot `7-contact-api` sur 15.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 2
+Statut : ⬜ à faire · Prochaine tâche : 3
 
 - [x] **Tâche 1** Modèles, coordonnées, questions, lecture · `feature/federation-7-contact-api`
-- [ ] **Tâche 2** Contrôle et enregistrement d'un message
+- [x] **Tâche 2** Contrôle et enregistrement d'un message
 - [ ] **Tâche 3** Les deux e-mails
 - [ ] **Tâche 4** Route d'écriture, champ piège, limites
 - [ ] **Tâche 5** Purge périodique

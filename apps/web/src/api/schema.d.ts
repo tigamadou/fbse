@@ -72,6 +72,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/partenaires": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Partenaires groupés par niveau. */
+        get: operations["lister_partenaires"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sante": {
         parameters: {
             query?: never;
@@ -335,6 +352,27 @@ export interface components {
         };
         /** @enum {integer} */
         NiveauEnum: 2 | 3;
+        NiveauPartenaires: {
+            readonly cle: "institutions" | "federations" | "officiels" | "locaux";
+            partenaires: components["schemas"]["Partenaire"][];
+        };
+        Partenaire: {
+            nom: string;
+            description: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** @description Vide : pas de site */
+            lien: string;
+            image: components["schemas"]["Image"] | null;
+        };
+        Partenaires: {
+            niveaux: components["schemas"]["NiveauPartenaires"][];
+        };
         Sante: {
             statut: components["schemas"]["StatutEnum"];
             services: components["schemas"]["Services"];
@@ -508,6 +546,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErreurLien"];
+                };
+            };
+        };
+    };
+    lister_partenaires: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Partenaires"];
                 };
             };
         };

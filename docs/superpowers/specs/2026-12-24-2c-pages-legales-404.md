@@ -192,9 +192,9 @@ Mission devteam `pages-legales`, branche `feature/pages-legales`, partie de `dev
 [docs/superpowers/plans/pages-legales/](../plans/pages-legales/README.md). Quatre lots.
 
 ```
-1-legal-api ───────┬─ 4-ouverture-legale
+1-legal-api ───────┐
+2-page-404 ────────┼─ 4-ouverture-legale
 3-gabarit-legal ───┘
-2-page-404
 ```
 
 ### Lots
@@ -208,7 +208,7 @@ Chemins relatifs à `apps/web/` sauf mention. Tout lot possède aussi, pour chac
 | `1-legal-api` | | api | App `legal` : versions, services, lecture, état, textes provisoires en français et en anglais | `apps/api/apps/legal/**`, `apps/api/openapi.yaml`, `src/api/schema.d.ts` |
 | `2-page-404` | | complet | `c-404` (`Introuvable`), les deux 404 du site, adresses à extension | `src/app/global-not-found*`, `src/app/[langue]/(site)/{not-found.tsx,error.tsx,erreurs.scss,erreurs.test.tsx}`, `src/proxy*.ts`, `src/i18n/dictionnaires/erreurs.*`, `e2e/tests/{erreurs,langues,fiches,article,selection,liens}.spec.ts` |
 | `3-gabarit-legal` | | complet | `c-legal-layout` (`LegalLayout`), sommaire, impression, types | `src/api/legal*.ts`, `src/i18n/dictionnaires/legal.*`, `src/composants/{SiteHeader,SiteFooter}/*.scss`, `src/styles/**` |
-| `4-ouverture-legale` | 1, 3 | complet | Les quatre pages, lecture de l'API, registre des fiches, ouverture, poids | `src/app/[langue]/(site)/(legal)/**`, `src/api/legal*.ts`, `src/fiches/**`, `src/config/navigation*.ts`, `src/composants/{SiteHeader,SiteFooter}/**`, `src/composants/LegalLayout/**`, `src/i18n/dictionnaires/legal.*`, `e2e/outils/adresses.json`, `e2e/tests/{legal,navigation,habillage,contact}.spec.ts`, `poids/{mentions-legales,cgu,confidentialite,protection-des-mineurs}.json`, `docs/superpowers/specs/README.md` |
+| `4-ouverture-legale` | 1, 2, 3 | complet | Les quatre pages, lecture de l'API, registre des fiches, ouverture, poids | `src/app/[langue]/(site)/(legal)/**`, `src/api/legal*.ts`, `src/fiches/**`, `src/config/navigation*.ts`, `src/composants/{SiteHeader,SiteFooter}/**`, `src/composants/LegalLayout/**`, `src/composants/ContactForm/**`, `src/i18n/dictionnaires/legal.*`, `e2e/outils/adresses.json`, `e2e/tests/{legal,navigation,habillage,contact}.spec.ts`, `poids/{mentions-legales,cgu,confidentialite,protection-des-mineurs}.json`, `docs/superpowers/specs/README.md` |
 
 ### Contrats entre lots
 
@@ -232,7 +232,7 @@ export type VersionLegale = {
 export type LectureLegale = { etat: 'ok'; version: VersionLegale } | { etat: 'introuvable' | 'indisponible' };
 export async function lireLegal(document: CleLegale, langue: Langue): Promise<LectureLegale>;
 
-// 3 : src/composants/LegalLayout/LegalLayout.tsx, composant serveur ; rend tout le contenu de <main>, fil d'Ariane compris
+// 3 : src/composants/LegalLayout/LegalLayout.tsx, composant serveur ; rend tout le contenu de <main> (posé par la page), fil d'Ariane compris
 export function LegalLayout(p: {
   langue: Langue;                 // langue de la page
   version: VersionLegale;
@@ -263,3 +263,16 @@ export function raccourcis(langue: Langue): { cle: ClePage; href: string }[];   
 ### Arbitrages
 
 - **Impression** : l'en-tête et le pied de page du site sont masqués à l'impression sur toutes les pages, pas seulement les légales.
+- **Fil d'Ariane et encadré de contact** : masqués à l'impression, comme le reste de la navigation.
+- **Lien de la politique dans le formulaire de contact** : nouvel onglet, pour que le visiteur ne perde pas sa saisie, et zone
+  tactile de 44 px. `ContactForm` revient au lot 4 pour ce seul lien.
+- **Lot 4 après le lot 2** : aucun fichier commun, mais le lot 4 contrôle le site complet et retire du README des specs le point
+  corrigé par le lot 2.
+- **Anglais complet ou absent** : introduction et articles anglais vont ensemble ; l'un sans l'autre est refusé.
+- **Immuabilité** : un déclencheur PostgreSQL la garantit en base, en plus des services.
+- **Schéma** : les blocs légaux ont leur composant `BlocLegal` (paragraphe et liste) ; `Bloc` des actualités ne change pas.
+- **Copie des textes** : l'app `legal` garde une copie à l'octet près du fichier des textes, contrôlée par son empreinte. Ce fichier
+  ne change donc pas pendant la mission.
+- **Gris des numéros d'article et de « Erreur 404 »** : `$color-ink-3`, plus foncé que la maquette, pour un contraste d'au moins 4,5:1.
+- **Titre anglais** : « Protection of minors », libellé déjà employé par le pied de page.
+- **Fichiers à la racine** : `/icon.svg` est le seul ; un test échoue si un autre apparaît sans être déclaré au proxy.

@@ -457,7 +457,7 @@ describe('liens selon le registre', () => {
     ['joueurs', sansArticles, ['/joueurs']],
     ['inscription', complet, ['/inscription']],
     ['federation', complet, ['/federation']],
-    ['contact', complet, ['/contact', '/contact']],
+    ['contact', complet, ['/contact?objet=affiliation', '/contact?objet=partenariat']],
   ])('la page « %s » déclarée disponible reçoit ses liens', async (cle, donnees, attendus) => {
     ouvrir(cle);
 

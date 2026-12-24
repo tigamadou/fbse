@@ -2,7 +2,13 @@ import type { Traduction } from '../dictionnaire';
 import type fr from './federation.fr';
 
 const federation: Traduction<typeof fr> = {
+  departements: { active: 'Active league', 'en-creation': 'Being set up', sans: 'No league' },
   demo: {
+    departements: {
+      titre: 'Departments',
+      neuf: 'Nine active and three being set up',
+      trois: 'Only three leagues',
+    },
     frise: {
       titre: 'Key dates timeline',
       six: 'Six dates',

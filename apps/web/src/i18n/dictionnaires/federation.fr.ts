@@ -1,5 +1,11 @@
 const federation = {
+  departements: { active: 'Ligue active', 'en-creation': 'En création', sans: 'Sans ligue' },
   demo: {
+    departements: {
+      titre: 'Départements',
+      neuf: 'Neuf actives et trois en création',
+      trois: 'Trois ligues seulement',
+    },
     frise: {
       titre: 'Frise des dates clés',
       six: 'Six dates',

@@ -89,6 +89,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/federation/textes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Textes officiels publiés, groupés par famille, et le compte de chaque famille. */
+        get: operations["lister_textes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/liens/{prefixe}/{code}": {
         parameters: {
             query?: never;
@@ -606,6 +623,38 @@ export interface components {
          * @enum {string}
          */
         StatutEnum: "ok" | "degrade";
+        TexteOfficiel: {
+            famille: "statuts" | "reglement-interieur" | "reglement-sportif" | "reglement-disciplinaire" | "politiques" | "assemblees";
+            titre: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** @description Vide s'il n'y en a pas */
+            version: string;
+            /** Format: date */
+            adopte_le: string;
+            format: "PDF" | "XLSX";
+            /** @description En octets */
+            taille: number;
+            langue_fichier: "fr" | "en";
+            /** @description Téléchargement du fichier */
+            adresse: string;
+        };
+        Textes: {
+            /** @description Suit le filtre et la recherche */
+            total: number;
+            familles: components["schemas"]["TotalFamille"][];
+            documents: components["schemas"]["TexteOfficiel"][];
+        };
+        TotalFamille: {
+            cle: "statuts" | "reglement-interieur" | "reglement-sportif" | "reglement-disciplinaire" | "politiques" | "assemblees";
+            /** @description Textes publiés de la famille, sans filtre ni recherche */
+            total: number;
+        };
         TournoiLie: {
             slug: string;
             nom: string;
@@ -761,6 +810,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Bureau"];
+                };
+            };
+        };
+    };
+    lister_textes: {
+        parameters: {
+            query?: {
+                /** @description Ignorée si elle est inconnue */
+                famille?: string;
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+                /** @description Recherche dans le titre, 100 caractères au plus */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Textes"];
                 };
             };
         };

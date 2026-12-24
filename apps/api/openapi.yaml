@@ -156,6 +156,41 @@ paths:
               schema:
                 $ref: '#/components/schemas/Bureau'
           description: ''
+  /api/v1/federation/textes:
+    get:
+      operationId: lister_textes
+      description: Textes officiels publiés, groupés par famille, et le compte de
+        chaque famille.
+      parameters:
+      - in: query
+        name: famille
+        schema:
+          type: string
+        description: Ignorée si elle est inconnue
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Recherche dans le titre, 100 caractères au plus
+      tags:
+      - federation
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Textes'
+          description: ''
   /api/v1/liens/{prefixe}/{code}:
     get:
       operationId: lire_lien
@@ -1437,6 +1472,100 @@ components:
       description: |-
         * `ok` - ok
         * `degrade` - degrade
+    TexteOfficiel:
+      type: object
+      properties:
+        famille:
+          anyOf:
+          - type: string
+            enum:
+            - statuts
+            - reglement-interieur
+            - reglement-sportif
+            - reglement-disciplinaire
+            - politiques
+            - assemblees
+        titre:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+        version:
+          type: string
+          description: Vide s'il n'y en a pas
+        adopte_le:
+          type: string
+          format: date
+        format:
+          anyOf:
+          - type: string
+            enum:
+            - PDF
+            - XLSX
+        taille:
+          type: integer
+          description: En octets
+        langue_fichier:
+          anyOf:
+          - type: string
+            enum:
+            - fr
+            - en
+        adresse:
+          type: string
+          description: Téléchargement du fichier
+      required:
+      - adopte_le
+      - adresse
+      - famille
+      - format
+      - langue
+      - langue_fichier
+      - taille
+      - titre
+      - version
+    Textes:
+      type: object
+      properties:
+        total:
+          type: integer
+          description: Suit le filtre et la recherche
+        familles:
+          type: array
+          items:
+            $ref: '#/components/schemas/TotalFamille'
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/TexteOfficiel'
+      required:
+      - documents
+      - familles
+      - total
+    TotalFamille:
+      type: object
+      properties:
+        cle:
+          anyOf:
+          - type: string
+            enum:
+            - statuts
+            - reglement-interieur
+            - reglement-sportif
+            - reglement-disciplinaire
+            - politiques
+            - assemblees
+        total:
+          type: integer
+          description: Textes publiés de la famille, sans filtre ni recherche
+      required:
+      - cle
+      - total
     TournoiLie:
       type: object
       properties:

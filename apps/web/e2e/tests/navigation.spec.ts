@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { verifierAccessibilite } from '../outils/accessibilite';
 import { ADRESSES_DISPONIBLES, adressesEnEchec } from '../outils/adresses';
 import { attendreHydratation } from '../outils/hydratation';
 
@@ -130,3 +131,46 @@ test('« Devenir partenaire » préremplit le contact', async ({ page }) => {
   await expect(page).toHaveURL('/contact?objet=partenariat');
   await expect(page.locator('select[name="objet"]')).toHaveValue('partenariat');
 });
+
+const SEPT_PAGES = [
+  { chemin: '/federation', nom: 'presentation' },
+  { chemin: '/federation/bureau', nom: 'bureau' },
+  { chemin: '/federation/textes', nom: 'textes' },
+  { chemin: '/selections', nom: 'selections' },
+  { chemin: '/selections/tekken-8-open', nom: 'selection' },
+  { chemin: '/partenaires', nom: 'partenaires' },
+  { chemin: '/contact', nom: 'contact' },
+];
+
+/** Fait venir chaque image différée à l'écran : sans cela, la capture de la page entière la montrerait vide. */
+async function montrerImages(page: Page): Promise<void> {
+  for (const image of await page.locator('img:visible').all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
+
+for (const { chemin, nom } of SEPT_PAGES) {
+  for (const { adresse, langue } of [
+    { adresse: chemin, langue: 'fr' },
+    { adresse: `/en${chemin}`, langue: 'en' },
+  ]) {
+    test(`${adresse} : servie, accessible, sans débordement`, async ({ page }, info) => {
+      const reponse = await page.goto(adresse);
+
+      expect(reponse?.status()).toBe(200);
+      await expect(page.locator('html')).toHaveAttribute('lang', langue);
+      await expect(page.locator('h1')).toHaveCount(1);
+      await verifierAccessibilite(page);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
+        0,
+      );
+      await montrerImages(page);
+      await page.screenshot({
+        path: `resultats/captures/federation-${nom}-${langue}-${info.project.name}.png`,
+        fullPage: true,
+      });
+    });
+  }
+}

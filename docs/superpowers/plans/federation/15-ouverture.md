@@ -29,11 +29,11 @@ fait autorité). Plan de la mission `federation`, lot `15-ouverture` sur 15.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 3
+Statut : 🟡 en cours · Prochaine tâche : 4
 
 - [x] **Tâche 1** Objet des deux liens de l'accueil vers le contact · `feature/federation-15-ouverture`
 - [x] **Tâche 2** Ouverture des pages : registre, tests existants, parcours des liens
-- [ ] **Tâche 3** Contrôle d'ensemble des sept pages au navigateur
+- [x] **Tâche 3** Contrôle d'ensemble des sept pages au navigateur
 - [ ] **Tâche 4** Vérification du lot
 
 > Reprise : (vide)

@@ -29,14 +29,14 @@ elle fait autorité). Plan de la mission `federation`, lot 10-textes, sur 15 lot
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ fait (suite e2e complète jouée par la CI de la PR)
 
-- [ ] **Tâche 1** Preuve du téléchargement à travers le proxy · `feature/federation-10-textes`
-- [ ] **Tâche 2** Lecture des textes dans l'API
-- [ ] **Tâche 3** `c-document-list`, ses textes, sa démonstration et sa fiche
-- [ ] **Tâche 4** Page `/federation/textes` et poids
-- [ ] **Tâche 5** Tests navigateur de la page
-- [ ] **Tâche 6** Vérification du lot
+- [x] **Tâche 1** Preuve du téléchargement à travers le proxy · `feature/federation-10-textes`
+- [x] **Tâche 2** Lecture des textes dans l'API
+- [x] **Tâche 3** `c-document-list`, ses textes, sa démonstration et sa fiche
+- [x] **Tâche 4** Page `/federation/textes` et poids
+- [x] **Tâche 5** Tests navigateur de la page
+- [x] **Tâche 6** Vérification du lot
 
 > Reprise : (vide)
 

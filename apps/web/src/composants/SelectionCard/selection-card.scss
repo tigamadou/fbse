@@ -1,0 +1,151 @@
+@use 'abstracts' as *;
+
+.c-selection-card {
+  position: relative;
+
+  // Le z-index du lien étendu reste interne à la carte
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: $news-thumb minmax(0, 1fr);
+  height: 100%;
+  min-width: 0;
+  border: 1px solid $color-line;
+  border-radius: $radius-card;
+  background: $color-surface;
+  color: $color-ink;
+  overflow-wrap: anywhere;
+
+  &:has(&__lien):hover {
+    border-color: $color-ink-4;
+  }
+
+  &__corps {
+    display: flex;
+    grid-area: 1 / 2;
+    flex-direction: column;
+    gap: sp(1);
+    min-width: 0;
+    padding: sp(3);
+  }
+
+  &__titre {
+    @include display-title(titre-carte-sm);
+  }
+
+  // Le lien couvre la carte : elle reste cliquable sans JavaScript, et ne compte qu'un lien
+  &__lien {
+    text-decoration: none;
+
+    &:hover {
+      color: inherit;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      border-radius: $radius-card;
+    }
+
+    // L'anneau entoure la carte, pas le texte
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        @include focus-ring;
+      }
+    }
+  }
+
+  &__categorie {
+    color: $color-ink-2;
+
+    @include type(meta);
+  }
+
+  // Sous 768 px, le libellé est lu mais pas montré
+  &__libelle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__echeance {
+    margin-top: sp(1);
+    font-weight: $weight-medium;
+
+    @include type(meta);
+  }
+
+  &__media {
+    position: relative;
+    display: flex;
+    grid-area: 1 / 1;
+    align-items: center;
+    justify-content: center;
+    min-height: $news-thumb;
+    overflow: hidden;
+    border-radius: $radius-card 0 0 $radius-card;
+    background: $color-surface-neutral;
+
+    // Sur toute la case, quelles que soient ses proportions
+    .c-photo {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+    }
+  }
+
+  &__code {
+    color: $color-ink-2;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+
+    @include type(h3);
+  }
+
+  @include mq(md) {
+    display: flex;
+    flex-direction: column;
+
+    &__corps {
+      gap: sp(2);
+      padding: sp(5);
+    }
+
+    &__media {
+      order: -1;
+      min-height: 0;
+      aspect-ratio: 16 / 9;
+      border-radius: $radius-card $radius-card 0 0;
+    }
+
+    &__prochaine {
+      margin-top: sp(1);
+      padding-top: sp(3);
+      border-top: 1px solid $color-line-soft;
+    }
+
+    &__libelle {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+      color: $color-ink-3;
+      white-space: normal;
+      text-transform: uppercase;
+      letter-spacing: $tracking-status;
+
+      @include type(meta);
+    }
+
+    &__echeance {
+      @include type(label);
+    }
+  }
+}

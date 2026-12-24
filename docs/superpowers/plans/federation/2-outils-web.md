@@ -27,7 +27,7 @@ condition sur la méthode dans `proxy.ts`, un champ dans `config/site.ts`.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 5
+Statut : 🟡 en cours · Prochaine tâche : 5 (e2e seul restant)
 
 - [x] **Tâche 1** Tokens de la mission · `feature/federation-2-outils-web`
 - [x] **Tâche 2** Registre des fiches et envoi de formulaire dans le proxy
@@ -35,7 +35,7 @@ Statut : 🟡 en cours · Prochaine tâche : 5
 - [x] **Tâche 4** Mois, mention de langue et balises de partage
 - [ ] **Tâche 5** Vérification du lot
 
-> Reprise : (vide)
+> Reprise : tâche 5, tout est vert sauf `make e2e ARGS="tests/demo/c-form.spec.ts"`, non joué (jeton e2e non accordé ; profil `complet` requis).
 
 Statuts : ⬜ à faire · 🟡 en cours · ✅ terminé. Cocher une case **seulement après tests verts**. Interruption en cours
 de tâche : cocher ce qui est fini et noter ici `> Reprise :` l'étape en cours, les fichiers touchés et la prochaine

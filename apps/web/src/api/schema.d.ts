@@ -157,6 +157,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/selections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Page de la liste : filtres, sélections, palmarès et prochaines compétitions. */
+        get: operations["lister_selections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/selections/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Fiche d'une sélection publiée. */
+        get: operations["lire_selection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -413,6 +447,22 @@ export interface components {
             largeur: number;
             adresse: string;
         };
+        Echeance: {
+            nom: string;
+            lieu: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** @description AAAA-MM-JJ, ou AAAA-MM au mois près */
+            debut: string;
+            precision: "jour" | "mois";
+            type: "competition" | "preparation";
+            selections: components["schemas"]["SelectionConcernee"][];
+        };
         Envoi: {
             objet: "general" | "presse" | "partenariat" | "affiliation" | "tournoi" | "signalement";
             /** @description Objet « presse » : obligatoire */
@@ -439,6 +489,9 @@ export interface components {
         ErreurLien: {
             detail: string;
         };
+        ErreurSelection: {
+            detail: string;
+        };
         ErreursEnvoi: {
             /** @description obligatoire, trop_court, trop_long ou invalide */
             corps?: string[];
@@ -459,12 +512,20 @@ export interface components {
             /** @description obligatoire, trop_court, trop_long ou invalide */
             langue?: string[];
         };
+        EtapeSelection: {
+            titre: string;
+            texte: string;
+        };
         Image: {
             adresse: string;
             largeur: number;
             hauteur: number;
             partage: string;
             declinaisons: components["schemas"]["Declinaison"][];
+        };
+        JeuSelection: {
+            nom: string;
+            code: string;
         };
         /**
          * @description * `fr` - fr
@@ -492,6 +553,18 @@ export interface components {
              *     * `en` - en
              */
             langue: components["schemas"]["LangueEnum"];
+        };
+        LienSelection: {
+            prefixe: string;
+            code: string;
+        };
+        LigneSelection: {
+            pseudo: string;
+            statut: "titulaire" | "remplacant";
+            capitaine: boolean;
+            selections: number | null;
+            rang: number | null;
+            image: components["schemas"]["Image"] | null;
         };
         Ligue: {
             /** @description Nom du département */
@@ -526,6 +599,17 @@ export interface components {
             langue: components["schemas"]["LangueEnum"];
             image: components["schemas"]["Image"] | null;
         };
+        MethodeSelection: {
+            accroche: string;
+            etapes: components["schemas"]["EtapeSelection"][];
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+        };
         /** @enum {integer} */
         NiveauEnum: 2 | 3;
         Presentation: {
@@ -547,6 +631,22 @@ export interface components {
         Reference: {
             reference: string;
         };
+        Resultat: {
+            rang: number;
+            competition: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** @description AAAA-MM */
+            mois: string;
+            jeu: string;
+            categorie: "open" | "feminin" | "jeunes";
+            joueur: string | null;
+        };
         Sante: {
             statut: components["schemas"]["StatutEnum"];
             services: components["schemas"]["Services"];
@@ -557,10 +657,58 @@ export interface components {
             italique?: boolean;
             lien?: string;
         };
+        Selection: {
+            slug: string;
+            jeu: components["schemas"]["JeuSelection"];
+            categorie: "open" | "feminin" | "jeunes";
+            saison: string;
+            /** @description Taille de l'effectif */
+            joueurs: number;
+            image: components["schemas"]["Image"] | null;
+            prochaine: components["schemas"]["Echeance"] | null;
+            effectif: components["schemas"]["LigneSelection"][];
+            staff: components["schemas"]["StaffSelection"][];
+            echeances: components["schemas"]["Echeance"][];
+            palmares: components["schemas"]["Resultat"][];
+            methode: components["schemas"]["MethodeSelection"] | null;
+            lien: components["schemas"]["LienSelection"];
+        };
+        SelectionConcernee: {
+            slug: string;
+            jeu: string;
+            categorie: "open" | "feminin" | "jeunes";
+        };
+        SelectionResume: {
+            slug: string;
+            jeu: components["schemas"]["JeuSelection"];
+            categorie: "open" | "feminin" | "jeunes";
+            saison: string;
+            /** @description Taille de l'effectif */
+            joueurs: number;
+            image: components["schemas"]["Image"] | null;
+            prochaine: components["schemas"]["Echeance"] | null;
+        };
+        Selections: {
+            jeux: components["schemas"]["JeuSelection"][];
+            selections: components["schemas"]["SelectionResume"][];
+            palmares: components["schemas"]["Resultat"][];
+            echeances: components["schemas"]["Echeance"][];
+        };
         Services: {
             base: boolean;
             cache: boolean;
             stockage: boolean;
+        };
+        StaffSelection: {
+            nom: string;
+            role: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
         };
         /**
          * @description * `ok` - ok
@@ -851,6 +999,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Sante"];
+                };
+            };
+        };
+    };
+    lister_selections: {
+        parameters: {
+            query?: {
+                /** @description Ignorée si elle est inconnue */
+                categorie?: string;
+                /** @description Code d'un jeu actif ; ignoré s'il est inconnu */
+                jeu?: string;
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Selections"];
+                };
+            };
+        };
+    };
+    lire_selection: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Selection"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurSelection"];
+                };
+            };
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurSelection"];
                 };
             };
         };

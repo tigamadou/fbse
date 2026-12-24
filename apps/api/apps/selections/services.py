@@ -126,8 +126,8 @@ def _etapes(nom: str, etapes: Sequence[object]) -> list[dict[str, str]]:
 def _verrouiller(selection: Selection) -> None:
     """Relit la ligne et la réserve jusqu'à la fin de la transaction.
 
-    Sans cela, un objet périmé ou deux écritures à la fois republieraient une sélection retirée, ou laisseraient la photo
-    d'équipe d'un joueur retenu.
+    Sans cela, un objet périmé ou deux écritures à la fois republieraient une sélection retirée, ou laisseraient la
+    photo d'équipe d'un joueur retenu.
     """
     selection.refresh_from_db(from_queryset=Selection.objects.select_for_update())
 

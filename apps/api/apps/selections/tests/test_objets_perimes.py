@@ -1,5 +1,7 @@
 """Un objet chargé avant une autre écriture ne doit pas la défaire : les services relisent la ligne."""
 
+from typing import Any
+
 import pytest
 
 from apps.joueurs.tests.fabriques import creer_joueur
@@ -27,7 +29,7 @@ def brouillon() -> Selection:
 
 
 def donnees(selection: Selection, **champs: str) -> DonneesSelection:
-    valeurs = {"categorie": selection.categorie, "saison": "2028"} | champs
+    valeurs: dict[str, Any] = {"categorie": selection.categorie, "saison": "2028"} | champs
     return DonneesSelection(jeu=selection.jeu, **valeurs)
 
 

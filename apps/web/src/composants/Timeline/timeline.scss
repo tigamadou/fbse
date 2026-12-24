@@ -6,19 +6,17 @@
   // Sous md : la date au-dessus du titre, à droite de la pastille
   &__etape {
     display: grid;
-    grid-template:
-      'repere date' auto
-      'repere contenu' 1fr / $timeline-dot minmax(0, 1fr);
+    grid-template-columns: $timeline-dot minmax(0, 1fr);
     column-gap: sp(4);
 
     @include mq(md) {
-      grid-template: 'date repere contenu' auto / $timeline-date-width $timeline-dot minmax(0, 1fr);
+      grid-template-columns: $timeline-date-width $timeline-dot minmax(0, 1fr);
       column-gap: sp(5);
     }
   }
 
   &__date {
-    grid-area: date;
+    grid-area: 1 / 2;
     color: $color-ink-2;
     font-weight: $weight-bold;
     font-variant-numeric: tabular-nums;
@@ -27,15 +25,20 @@
     @include type(label);
 
     @include mq(md) {
+      grid-column: 1;
       color: $color-ink;
     }
   }
 
   &__repere {
-    grid-area: repere;
+    grid-area: 1 / 1 / span 2;
     display: flex;
     flex-direction: column;
     align-items: center;
+
+    @include mq(md) {
+      grid-column: 2;
+    }
   }
 
   &__pastille {
@@ -56,10 +59,11 @@
   }
 
   &__contenu {
-    grid-area: contenu;
+    grid-area: 2 / 2;
     padding-bottom: sp(5);
 
     @include mq(md) {
+      grid-area: 1 / 3;
       padding-bottom: sp(7);
     }
   }

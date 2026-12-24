@@ -238,8 +238,10 @@ Mécanisme commun, réutilisé par toutes les specs suivantes.
 - Vérification et déclinaisons sont faites par un service Django, sans route d'envoi : la spec 6a l'appellera.
 - **Budget** : à l'ouverture de l'accueil en 375 px, seule la première photo du carrousel est chargée, 120 Ko d'images au
   plus aux densités 1, 2 et 3. La photo d'une carte d'actualité ou de tournoi est demandée quand elle entre dans l'écran ;
-  sans JavaScript, le navigateur la charge selon ses propres règles et le budget ne s'applique pas. Au-delà de la densité 3,
-  la photo de présentation peut dépasser ce budget (environ 144 Ko).
+  sans JavaScript, le navigateur la charge selon ses propres règles et le budget ne s'applique pas. Limite connue de ce
+  chargement : si JavaScript est activé mais n'est pas reçu, tarde ou échoue, et à l'impression, les photos non approchées
+  restent des cases vides ; titres, liens et statuts restent lisibles. Au-delà de la densité 3, la photo de présentation
+  peut dépasser ce budget (environ 144 Ko).
 
 ## 10. API et domaines
 
@@ -300,7 +302,9 @@ porteur avant la spec 8.
 
 **Ensemble**
 - [ ] Une photo contenant une position GPS n'en a plus dans ses déclinaisons ; un faux JPEG est refusé.
-- [ ] `make poids` mesure les vraies pages, pas celles de secours ; il échoue si le budget d'images est dépassé, et il est vert pour l'accueil (type accueil), la liste et l'article (type
+- [ ] `make poids` mesure les vraies pages, pas celles de secours ; il échoue si le budget d'images est dépassé à la
+      densité 1, la seule qu'il mesure (les densités 2 et 3 du § 9 sont contrôlées par le test navigateur
+      `apps/web/e2e/tests/accueil.spec.ts`), et il est vert pour l'accueil (type accueil), la liste et l'article (type
       standard).
 - [ ] Aucune erreur d'accessibilité automatique (WCAG 2.1 A et AA) aux cinq largeurs.
 - [ ] API arrêtée : les trois pages restent lisibles, avec les réponses 200 et 503 du § 10.
@@ -457,7 +461,7 @@ export function BoutonPause(p: { enPause: boolean; onBascule(): void; libelles: 
 
 // 8 ; les composants reçoivent href absent quand la page n'existe pas : ils s'affichent alors sans lien
 export function NewsCard(p: { article: ArticleResume; langue: Langue; href?: string; variante?: 'accueil' | 'liste' | 'ligne' | 'liee';
-  niveau?: 2 | 3; sizes: string }): ReactNode;
+  niveau?: 2 | 3; sizes: string; aLApproche?: boolean }): ReactNode;
 export function CommunityCard(p: { communaute: Accueil['communautes'][number]; langue: Langue; href?: string }): ReactNode;
 export function StatTile(p: { valeur: number; libelle: string; langue: Langue }): ReactNode;
 export function JoinBenefits(p: { langue: Langue; rejoindre?: string; enSavoirPlus?: string }): ReactNode;
@@ -465,7 +469,8 @@ export function LogoRow(p: { logos: { nom: string; repli: string; image: ImageSe
   libelle?: string }): ReactNode;
 // libelle : aria-label de la liste ; elle défile en mobile, c'est un arrêt clavier, qui sans lui n'a pas de nom
 // NewsCard « ligne » : en ligne sous 768 px, comme « liste » au-dessus
-// Card : href devient facultatif ; langueTitre?: Langue marque le seul titre
+// Card : href devient facultatif ; langueTitre?: Langue marque le seul titre ; carte de tournoi : aLApproche?: boolean,
+// sans effet sans avecPhoto
 
 // 9 et 10
 export function HeroCarousel(p: { articles: ArticleResume[]; langue: Langue; adresses: { articles: string[]; toutes?: string };

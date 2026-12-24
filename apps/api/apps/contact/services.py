@@ -1,5 +1,6 @@
 """Seule porte d'écriture du contact : tout est validé avant d'écrire."""
 
+import logging
 import re
 import secrets
 from dataclasses import asdict
@@ -10,8 +11,9 @@ from django.db import IntegrityError, models, transaction
 from django.utils import timezone
 
 from apps.contact import courriels
-from apps.contact.models import Coordonnees, Destinataire, Message, Question
+from apps.contact.models import Coordonnees, Destinataire, Message, Objet, Question
 from apps.contact.validation import Saisie
+from apps.courriel.models import EnvoiCourriel
 
 # Le seul enregistrement des coordonnées
 CLE_COORDONNEES = 1
@@ -19,6 +21,11 @@ TELEPHONE = re.compile(r"\+?[0-9 ]*")
 # Sans 0, O, 1, I ni L : une référence se dicte sans ambiguïté
 ALPHABET_REFERENCE = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
 ESSAIS_DE_REFERENCE = 5
+# Conservation après la réception, en années
+CONSERVATION = 1
+CONSERVATION_D_UN_SIGNALEMENT = 2
+
+journal = logging.getLogger(__name__)
 
 
 class ContactRefuse(ValueError):
@@ -134,3 +141,29 @@ def enregistrer_message(saisie: Saisie, *, recu_le: datetime | None = None) -> M
     message = _creer_message(asdict(saisie), recu_le or timezone.now())
     message.envois.add(*courriels.envoyer(message))
     return message
+
+
+def _annees_avant(le: datetime, annees: int) -> datetime:
+    """Années calendaires ; le 29 février recule au 28."""
+    jour = 28 if (le.month, le.day) == (2, 29) else le.day
+    return le.replace(year=le.year - annees, day=jour)
+
+
+@transaction.atomic
+def purger(maintenant: datetime | None = None) -> int:
+    """Supprime les messages arrivés au bout de leur conservation, journal des e-mails compris. Rend leur nombre.
+
+    Peut s'exécuter deux fois à la fois : les messages déjà pris sont laissés à l'autre exécution.
+    """
+    maintenant = maintenant or timezone.now()
+    signalement = models.Q(objet=Objet.SIGNALEMENT)
+    echus = (~signalement & models.Q(recu_le__lte=_annees_avant(maintenant, CONSERVATION))) | (
+        signalement & models.Q(recu_le__lte=_annees_avant(maintenant, CONSERVATION_D_UN_SIGNALEMENT))
+    )
+    pris = list(Message.objects.select_for_update(skip_locked=True).filter(echus).values_list("pk", flat=True))
+    # Les lignes du journal d'abord : elles portent l'adresse de l'auteur
+    liens = Message.envois.through.objects.filter(message_id__in=pris)
+    EnvoiCourriel.objects.filter(pk__in=liens.values("envoicourriel_id")).delete()
+    Message.objects.filter(pk__in=pris).delete()
+    journal.info("Messages de contact purgés : %s", len(pris))
+    return len(pris)

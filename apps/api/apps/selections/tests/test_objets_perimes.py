@@ -14,11 +14,13 @@ from apps.selections.services import (
     DonneesLigne,
     DonneesResultat,
     DonneesSelection,
+    DonneesStaff,
     SelectionRefusee,
     enregistrer_echeance,
     enregistrer_effectif,
     enregistrer_resultat,
     enregistrer_selection,
+    enregistrer_staff,
     publier,
     retirer,
 )
@@ -152,3 +154,27 @@ def test_un_objet_supprime_n_est_pas_recree[M: models.Model](
         modifier(objet)
 
     assert not type(objet)._default_manager.exists()
+
+
+@pytest.mark.parametrize("supprimer", [supprimer_ailleurs, supprimer_l_objet])
+@pytest.mark.parametrize(
+    "ecrire",
+    [
+        lambda selection: enregistrer_selection(donnees(selection), selection),
+        lambda selection: enregistrer_effectif(selection, []),
+        lambda selection: enregistrer_staff(selection, [DonneesStaff(nom="Prénom Nom", role_fr="Coach")]),
+        publier,
+        retirer,
+    ],
+    ids=["selection", "effectif", "staff", "publier", "retirer"],
+)
+def test_une_selection_supprimee_est_refusee(
+    ecrire: Callable[[Selection], object], supprimer: Callable[[models.Model], None]
+) -> None:
+    selection = creer_selection()
+    supprimer(selection)
+
+    with pytest.raises(SelectionRefusee, match="selection : n'existe plus"):
+        ecrire(selection)
+
+    assert not Selection.objects.exists()

@@ -27,14 +27,6 @@
     margin-block: sp(8);
   }
 
-  &__organigramme {
-    padding-bottom: sp(8);
-
-    @include mq(md) {
-      padding-bottom: 0;
-    }
-  }
-
   &__corps {
     display: flex;
     flex-direction: column;

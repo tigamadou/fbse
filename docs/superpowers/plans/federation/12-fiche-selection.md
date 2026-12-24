@@ -44,9 +44,9 @@ travail » ; elle fait autorité). Plan de la mission `federation`, lot 12 sur 1
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Textes de la fiche et du préfixe `s` · `feature/federation-12-fiche-selection`
+- [x] **Tâche 1** Textes de la fiche et du préfixe `s` · `feature/federation-12-fiche-selection`
 - [ ] **Tâche 2** Composant `c-method-block`
 - [ ] **Tâche 3** Effectif et staff
 - [ ] **Tâche 4** Page de la fiche et aperçu de partage

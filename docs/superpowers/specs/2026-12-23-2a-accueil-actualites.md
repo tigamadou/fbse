@@ -237,12 +237,9 @@ Mécanisme commun, réutilisé par toutes les specs suivantes.
   présentation), comme avec `100vw` auparavant.
 - Vérification et déclinaisons sont faites par un service Django, sans route d'envoi : la spec 6a l'appellera.
 - **Budget** : à l'ouverture de l'accueil en 375 px, seule la première photo du carrousel est chargée, 120 Ko d'images au
-  plus aux densités 1, 2 et 3. La photo d'une carte d'actualité est demandée quand elle entre dans l'écran ; sans
-  JavaScript, le navigateur la charge selon ses propres règles et le budget ne s'applique pas. Au-delà de la densité 3, la
-  photo de présentation peut dépasser ce budget (environ 144 Ko).
-- **Écart connu** (#138) : les photos des cartes de tournoi restent en `loading="lazy"`, et le navigateur peut les charger
-  d'avance. Mesuré avec les données de démonstration : 236 Ko à la densité 2 et 315 Ko à la densité 3, contre 88 Ko à la
-  densité 1.
+  plus aux densités 1, 2 et 3. La photo d'une carte d'actualité ou de tournoi est demandée quand elle entre dans l'écran ;
+  sans JavaScript, le navigateur la charge selon ses propres règles et le budget ne s'applique pas. Au-delà de la densité 3,
+  la photo de présentation peut dépasser ce budget (environ 144 Ko).
 
 ## 10. API et domaines
 
@@ -285,8 +282,8 @@ porteur avant la spec 8.
 **Accueil**
 - [ ] Conforme aux captures à 375 et 1920 px, § 4 compris ; aucun débordement à 768, 1024 et 1440 px, en français et en
       anglais ; contenu limité à 1440 px.
-- [ ] À l'ouverture en 375 px, aucune photo de carte d'actualité n'est demandée ; chacune l'est à son entrée dans l'écran,
-      et reste visible sans JavaScript.
+- [ ] À l'ouverture en 375 px, les images reçues tiennent en 120 Ko aux densités 1, 2 et 3 ; la photo d'une carte
+      d'actualité ou de tournoi n'est demandée qu'à son entrée dans l'écran, et reste visible sans JavaScript.
 - [ ] Cocher « En vedette » sur un article publié le fait entrer dans le carrousel ; un sixième fait sortir le plus ancien.
 - [ ] Aucun article du carrousel n'est répété dans la section Actualités.
 - [ ] Zéro, un et cinq articles en vedette ; zéro, deux et six jeux ; chaque section vide : comportement du § 6.

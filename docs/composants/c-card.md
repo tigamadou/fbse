@@ -36,4 +36,6 @@ sont exportés. `href` est reçu déjà localisé.
 - Photo en 16/9 sous un voile, statut en haut à gauche, titre dessous. **`label`, `date`, `lieu`, `inscrits` et
   `places` sont ignorés.**
 - **Sans image** : le code du jeu sur fond neutre.
+- **`aLApproche`** (absent par défaut) : la photo n'est demandée qu'à son entrée dans l'écran, de côté comprise dans une
+  rangée défilante (`ALApproche`, voir [`c-photo`](c-photo.md)) ; employé par l'accueil. Sans effet sans `avecPhoto`.
 - **Survol** : la photo seule s'agrandit, la carte ne bouge pas ; aucun mouvement si le mouvement réduit est demandé.

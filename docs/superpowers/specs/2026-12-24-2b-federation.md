@@ -1,6 +1,6 @@
 # Spec 2b : Fédération
 
-Statut : à valider par le porteur.
+Statut : validée par le porteur le 24 décembre 2026.
 
 Complète la [conception d'ensemble](2026-12-23-plateforme-fbse-v1-design.md), qui fait foi pour l'architecture, et
 s'appuie sur les [Fondations](2026-12-23-1-fondations.md) et la [spec 2a](2026-12-23-2a-accueil-actualites.md). Fiche du
@@ -103,7 +103,7 @@ L'ordre de priorité du § 3 des Fondations s'applique, après ce tableau.
 | Commission | Nom, rôle court, description (français, anglais), présidence, nombre de membres, ordre |
 | Ligue | Département (liste fixe des douze), état (active, en création), nom du responsable, rôle (président ou correspondant) |
 
-- **Mandat** : « 2025–2029 », enregistré avec les coordonnées de la fédération (§ 10).
+- **Mandat** : « 2025–2029 », enregistré en base.
 - **Organigramme** : assemblée générale, bureau, puis les commissions et les ligues ; c'est une liste imbriquée pour les
   lecteurs d'écran, avec des traits décoratifs.
 - Sans photo : fond neutre. Une section vide est masquée, l'organigramme n'affiche que ce qui existe.
@@ -199,8 +199,7 @@ internationales, Partenaires officiels, Partenaires locaux) et une **description
 
 Écrans 28a et 28b : formulaire, coordonnées, QR, questions fréquentes (`c-accordion`).
 
-**Coordonnées** : un seul enregistrement (siège, e-mail, téléphone, WhatsApp facultatif, horaires, position du siège,
-mandat). Un champ vide masque sa ligne ou son bouton. Les réseaux sociaux restent ceux du pied de page.
+**Coordonnées** : un seul enregistrement (siège, e-mail, téléphone, WhatsApp facultatif, horaires, position du siège). Un champ vide masque sa ligne ou son bouton. Les réseaux sociaux restent ceux du pied de page.
 **Questions** : question et réponse en français et en anglais, ordre, publiée ou non ; texte simple. Les réponses
 de démonstration ne promettent aucune fonction absente du site.
 **QR** : celui de la page `/contact` elle-même, avec téléchargement, sans lien court.
@@ -333,8 +332,187 @@ Découpage des apps et des composants, source des contours des départements (li
 démonstration, détection des macros, transmission de l'adresse IP, réglage interne de Celery Beat.
 
 **Accords à demander au lancement de la mission** : ajouter Beat à la commande du worker dans `compose.apps.yml`, et
-télécharger les contours des départements.
+télécharger les contours des départements (Natural Earth, 41 Mo, réduits à moins de 10 Ko), et relier le conteneur des tests
+navigateur au réseau de Mailpit, dans le même fichier.
 
 ## 16. Organisation du travail
 
-Ajoutée au découpage de la mission `federation`, branche `feature/federation`.
+Mission devteam `federation`, branche `feature/federation`, partie de `develop`. Plans :
+[docs/superpowers/plans/federation/](../plans/federation/README.md). Quinze lots.
+
+```
+1-socle-api ───────── 7-contact-api ──────┬─ 14-contact ─────────────────┐
+2-socle-web ──────────────────────────────┤                              │
+3-institution-api ────────────────────────┼─ 8-presentation, 9-bureau ───┤
+4-textes-api ─────────────────────────────┼─ 10-textes ──────────────────┼─ 15-ouverture
+5-selections-api ─────────────────────────┼─ 11-selections ── 12-fiche ──┤
+6-partenaires-api ────────────────────────┴─ 13-partenaires ─────────────┘
+```
+
+Les lots 8 à 11, 13 et 14 attendent tous le lot 2, et chacun son lot d'API.
+
+### Lots
+
+Chemins relatifs à `apps/web/` sauf mention. Tout lot possède aussi, pour chacun de ses composants `c-x` : son dossier
+`src/composants/<X>/`, sa démonstration `src/app/[langue]/(demo)/demo/composants/c-x/`, son test
+`e2e/tests/demo/c-x.spec.ts` et sa fiche `docs/composants/c-x.md` (racine du dépôt).
+
+| Lot | Attend | Profil | Contenu | Fichiers exclusifs, en plus de la règle commune |
+|---|---|---|---|---|
+| `1-socle-api` | | api | Tâches périodiques, reprise des e-mails, adresse de réponse, adresse IP du visiteur | `apps/api/apps/courriel/**`, `apps/api/apps/noyau/**`, `apps/api/config/**`, `compose.apps.yml` |
+| `2-socle-web` | | web | Tokens de la mission, registre des fiches, envoi de formulaire non intercepté par le proxy, adresse de secours, mois, mention de langue sans contenu, balises de partage sans date | `src/styles/**`, `src/proxy.ts`, `src/proxy.test.ts`, `src/fiches/**`, `src/config/site*.ts`, `src/i18n/{formats,metadonnees}*.ts`, `src/composants/LangNotice/**`, `docs/composants/c-lang-notice.md` |
+| `3-institution-api` | | api | App `federation` : dates clés, membres, commissions, ligues, mandat | `apps/api/apps/federation/**` |
+| `4-textes-api` | | api | App `textes` : documents, contrôle des fichiers, liste filtrée | `apps/api/apps/textes/**` |
+| `5-selections-api` | | api | Apps `joueurs` et `selections`, règle des mineurs, lien court `s` | `apps/api/apps/{joueurs,selections}/**` |
+| `6-partenaires-api` | | api | Niveaux et descriptions des partenaires | `apps/api/apps/partenaires/**`, `apps/api/apps/accueil/tests/{test_demo,test_requetes}.py`, `apps/api/apps/chiffres/tests/test_chargement.py` |
+| `7-contact-api` | 1 | api | App `contact` : coordonnées, questions, messages, e-mails, limites, purge | `apps/api/apps/contact/**` |
+| `8-presentation` | 2, 3 | complet | Page `/federation`, `c-timeline`, `c-departements` (carte et liste) | `src/app/[langue]/(site)/federation/*`, `src/api/presentation*.ts`, `src/i18n/dictionnaires/federation.*`, `e2e/tests/federation.spec.ts`, `poids/federation.json`, `design/img/CREDITS.md` |
+| `9-bureau` | 2, 3 | complet | Page `/federation/bureau`, `c-org-chart`, `c-member-card` | `src/app/[langue]/(site)/federation/bureau/**`, `src/api/bureau*.ts`, `src/i18n/dictionnaires/bureau.*`, `e2e/tests/bureau.spec.ts`, `poids/bureau.json` |
+| `10-textes` | 2, 4 | complet | Page `/federation/textes`, `c-document-list` | `src/app/[langue]/(site)/federation/textes/**`, `src/api/textes*.ts`, `src/i18n/dictionnaires/textes.*`, `e2e/tests/textes.spec.ts`, `poids/textes.json` |
+| `11-selections` | 2, 5 | complet | Page `/selections`, `c-selection-card`, `c-palmares`, `c-echeances` | `src/app/[langue]/(site)/selections/*`, `src/api/selections*.ts`, `src/i18n/dictionnaires/selections.*`, `e2e/tests/selections.spec.ts`, `poids/selections.json` |
+| `12-fiche-selection` | 11 | complet | Page `/selections/<slug>`, `c-method-block`, partage | `src/app/[langue]/(site)/selections/[slug]/**`, `src/i18n/dictionnaires/{fiche-selection,partage}.*`, `e2e/tests/{selection,partage}.spec.ts`, `poids/selection.json` |
+| `13-partenaires` | 2, 6 | complet | Page `/partenaires`, `c-partner-grid` | `src/app/[langue]/(site)/partenaires/**`, `src/api/partenaires*.ts`, `src/i18n/dictionnaires/partenaires.*`, `e2e/tests/partenaires.spec.ts`, `poids/partenaires.json` |
+| `14-contact` | 2, 7 | complet | Page `/contact`, `c-contact-form`, `c-accordion`, QR de la page | `src/app/[langue]/(site)/contact/**`, `src/app/contact/**`, `src/api/contact*.ts`, `src/i18n/dictionnaires/contact.*`, `e2e/tests/contact.spec.ts`, `poids/contact.json`, `next.config.ts` |
+| `15-ouverture` | 8, 9, 10, 12, 13, 14 | complet | Les sept pages déclarées disponibles, liens de l'accueil vers le contact, parcours des liens | `src/config/navigation*.ts`, `src/app/[langue]/(site)/page*`, `e2e/outils/adresses.json`, `e2e/tests/{accueil,habillage,navigation,langues}.spec.ts`, `src/composants/{SiteHeader,SiteFooter}/**`, `docs/superpowers/specs/README.md` |
+
+**Fichiers générés** : `apps/api/openapi.yaml` et `apps/web/src/api/schema.d.ts` figurent dans les fichiers des lots 3 à 7, qui
+peuvent être actifs ensemble. C'est la seule exception à l'exclusivité ; la règle du projet s'applique : prendre un côté,
+`make generate`, puis `make check-generated`.
+
+### Contrats entre lots
+
+Noms et signatures fixés : un lot ne les change pas sans arbitrage.
+
+**API** (`apps/api/`)
+
+```python
+# 1 : apps/courriel/services.py
+def envoyer_courriel(destinataire: str, type_message: str, sujet: str, texte: str, html: str = "", *,
+                     repondre_a: str = "", persistant: bool = False) -> EnvoiCourriel: ...
+    # persistant : après l'échec, repris toutes les heures pendant trois jours, puis erreur journalisée
+# 1 : apps/noyau/visiteur.py
+def adresse_visiteur(request: HttpRequest) -> str: ...
+    # dernière valeur de X-Forwarded-For, sinon REMOTE_ADDR. Caddy écrase cet en-tête pour tout visiteur ; le site,
+    # seul autre client de l'API, recopie celui qu'il a reçu de Caddy.
+# 1 : tâches périodiques, découvertes dans chaque app comme les routes ; ce module n'importe aucun modèle
+# apps/<domaine>/periodique.py
+PLANIFICATION: dict[str, dict[str, object]]   # entrées de CELERY_BEAT_SCHEDULE ; clés préfixées par l'app
+
+# 5 : apps/joueurs, modèle Joueur(pseudo, slug, image?, mineur) ; aucune route
+```
+
+Chaque app possède son `demo.py`, ses services d'écriture (contrôles compris) et ses fabriques dans `tests/fabriques.py`.
+
+**Réponses JSON.** Toutes acceptent `?langue=fr|en`. `Image` est celle de la spec 2a ; `Langue = 'fr' | 'en'` ; un mois s'écrit
+`AAAA-MM`, un jour `AAAA-MM-JJ`. Chaque élément traduisible porte `langue`, celle qui est servie.
+Un département et un jeu cité dans un résultat ou une échéance s'écrivent par leur **nom**. Un filtre inconnu est ignoré.
+
+```ts
+type Ligue = { departement: string; etat: 'active' | 'en-creation'; responsable: string; role: 'president' | 'correspondant' | '' };
+
+// 3 : GET /api/v1/federation ; ligues enregistrées, dans l'ordre alphabétique ; le site montre « Sans ligue » pour les autres
+type Presentation = { dates: { mois: string; titre: string; texte: string; langue: Langue }[];
+  chiffres: { cle: 'joueurs' | 'teams' | 'tournois' | 'departements' | 'lieux'; valeur: number }[]; ligues: Ligue[] };
+// 3 : GET /api/v1/federation/bureau
+type Bureau = { mandat: { debut: number; fin: number } | null;
+  membres: { nom: string; fonction: string; presentation: string; langue: Langue; image: Image | null }[];
+  commissions: { nom: string; role: string; description: string; langue: Langue; presidence: string; membres: number }[];
+  ligues: Ligue[] };
+
+// 4 : GET /api/v1/federation/textes?famille=&q=
+type Famille = 'statuts' | 'reglement-interieur' | 'reglement-sportif' | 'reglement-disciplinaire' | 'politiques' | 'assemblees';
+type Textes = { total: number; familles: { cle: Famille; total: number }[];     // total suit filtre et recherche ; familles : toujours les six
+  documents: { famille: Famille; titre: string; langue: Langue; version: string; adopte_le: string; format: 'PDF' | 'XLSX';
+    taille: number; langue_fichier: Langue; adresse: string }[] };               // taille en octets
+
+// 5 : GET /api/v1/selections?jeu=&categorie=   ; les filtres n'agissent que sur « selections »
+type Categorie = 'open' | 'feminin' | 'jeunes';
+type Echeance = { nom: string; lieu: string; langue: Langue; debut: string; precision: 'jour' | 'mois';
+  type: 'competition' | 'preparation'; selections: { slug: string; jeu: string; categorie: Categorie }[] };
+type Resultat = { rang: number; competition: string; langue: Langue; mois: string; jeu: string; categorie: Categorie;
+  joueur: string | null };
+type SelectionResume = { slug: string; jeu: { nom: string; code: string }; categorie: Categorie; saison: string;
+  joueurs: number; image: Image | null; prochaine: Echeance | null };
+type Selections = { jeux: { nom: string; code: string }[]; selections: SelectionResume[]; palmares: Resultat[];
+  echeances: Echeance[] };
+// 5 : GET /api/v1/selections/{slug}   ; 404 ou 410 sinon
+type Selection = SelectionResume & {
+  effectif: { pseudo: string; statut: 'titulaire' | 'remplacant'; capitaine: boolean; selections: number | null;
+    rang: number | null; image: Image | null }[];
+  staff: { nom: string; role: string; langue: Langue }[]; echeances: Echeance[]; palmares: Resultat[];
+  methode: { accroche: string; etapes: { titre: string; texte: string }[]; langue: Langue } | null;
+  lien: { prefixe: string; code: string } };
+// Joueur traité comme mineur : capitaine false, selections, rang et image null ; rien ne dit qu'une information est retenue
+
+// 6 : GET /api/v1/partenaires ; niveaux vides absents
+type Niveau = 'institutions' | 'federations' | 'officiels' | 'locaux';
+type Partenaires = { niveaux: { cle: Niveau; partenaires: { nom: string; description: string; langue: Langue; lien: string;
+  image: Image | null }[] }[] };
+
+// 7 : GET /api/v1/contact
+type Contact = { coordonnees: { siege: string; courriel: string; telephone: string; whatsapp: string; horaires: string;
+  langue: Langue; latitude: number | null; longitude: number | null } | null;
+  questions: { question: string; reponse: string; langue: Langue }[] };
+// 7 : POST /api/v1/contact/messages
+type Envoi = { objet: 'general' | 'presse' | 'partenariat' | 'affiliation' | 'tournoi' | 'signalement'; media?: string;
+  page_concernee?: string; nom: string; courriel: string; message: string; accord: boolean; langue: Langue; site_web?: string };
+// site_web : champ piège. 201 { reference } ; 400 { <champ>: string[] }, codes d'erreur : obligatoire, trop_court, trop_long,
+// invalide ; 429 sans détail. Le site traduit les codes. Les accusés partent dans la langue de l'envoi.
+
+// 3 à 7 : GET /api/v1/etats/{federation/bureau, federation/textes, selections, selections/{slug}, partenaires, contact}
+// 204, 404 ou 410, sans corps ; la route d'état d'une liste lit la base
+```
+
+**Site** (`apps/web/src/`)
+
+```ts
+// 2 : config/site.ts ; affichée quand la base est injoignable
+export const SITE: { reseaux: …; courrielSecours: string };          // 'contact@fbse.bj'
+// 2 : proxy.ts ; une requête POST n'est jamais réécrite selon l'état de la page ; un identifiant mal formé reste une 404
+// 2 : i18n/formats.ts
+export function formaterMois(mois: string, langue: Langue): string;  // 'AAAA-MM' : « févr. 2027 »
+// 2 : LangNotice sans enfant : la mention seule ; metadonnees : partage.publieLe facultatif
+// 2 : fiches/registre.ts ; déclare d'emblée les six adresses ci-dessus. /federation n'y figure pas : 200 en panne
+
+// 8 à 14 : chaque page lit l'API par son fichier src/api/<page>.ts, types tirés de schema.d.ts, sur le modèle de
+// actualites.ts : { etat: 'ok'; … } | { etat: 'indisponible' }, plus 'introuvable' et 'supprime' pour une fiche
+
+// 11, réutilisés par 12 ; sans élément, ils ne rendent rien
+export function Palmares(p: { resultats: Resultat[]; langue: Langue; avecSelection?: boolean }): ReactNode;
+export function Echeances(p: { echeances: Echeance[]; langue: Langue; avecSelection?: boolean }): ReactNode;
+```
+
+### Table de contrôle
+
+| Producteur | Consommateur | Fichier ou interface | Verdict |
+|---|---|---|---|
+| 1 | 7 | `envoyer_courriel`, `adresse_visiteur`, `PLANIFICATION` | Signatures fixées ; fusionné avant |
+| 2 | 8 à 14 | Tokens, registre, proxy, adresse de secours | Fusionné avant ; un token manquant se signale |
+| 3 à 7 | entre eux | `openapi.yaml`, `schema.d.ts` | Exception ci-dessus |
+| 3 | 8, 9 | Formes JSON | Fixées ; fusionné avant |
+| 8 | 9, 10 | Dossier `federation/` | Le 8 n'a que les fichiers de sa racine ; 9 et 10 chacun son sous-dossier |
+| 4, 6, 7 | 10, 13, 14 | Formes JSON | Fixées ; fusionnés avant |
+| 5 | 11, 12 | Formes JSON, préfixe `s` | Fixées ; fusionné avant |
+| 6 | 15 | Accueil : quatorze partenaires au lieu de six | Tests de l'API de l'accueil au 6, test navigateur au 15 |
+| 11 | 12 | `src/api/selections.ts`, `Palmares`, `Echeances`, dossier `selections/` | Successifs ; le 11 livre aussi la lecture d'une fiche |
+| 8 à 14 | 15 | Registre de navigation | Le 15 seul ouvre les pages ; avant lui, elles répondent par leur adresse, sans lien |
+
+### Arbitrages
+
+- **Mandat** : enregistré dans l'app `federation`, et non avec les coordonnées : les deux apps restent indépendantes.
+- **Pages ouvertes ensemble** : une page livrée avant les autres montrerait des liens en ordre dispersé. Les pages emploient
+  `adresseDisponible` partout ; leurs tests prouvent les liens par les propriétés des composants.
+- **Contours des départements** : Natural Earth, échelle 1:10 000 000, domaine public ; crédit gardé dans le dépôt par courtoisie.
+- **Adresse IP** : aucune modification du proxy Caddy, qui écrase déjà l'en-tête envoyé par un visiteur. Un second proxy devant
+  Caddy, en production, demandera de revoir ce point (spec 8). En IPv6, la limite porte sur le réseau `/64` du visiteur.
+- **Redis en panne** : le message est accepté sans limite d'envoi ; ne rien perdre passe avant la limite.
+- **Tests d'envoi** : ils visent le site sans passer par Caddy, avec une adresse fictive par test ; un seul envoi passe par Caddy.
+  La limite n'est relâchée dans aucun environnement.
+- **Énumérations** : `cle`, `categorie`, `statut`, `type` et leurs semblables se décrivent en ligne dans chaque app ; un nom commun
+  ferait échouer `make generate` après la fusion de deux lots.
+- **Mineurs, sortie d'effectif** : quand un joueur traité comme mineur quitte un effectif, la photo d'équipe est détachée.
+- **Mineurs, limites connues** : une photo déjà publiée puis retenue reste lisible par qui connaît son adresse ; un texte libre
+  (compétition, actualité) peut nommer un mineur ; dans une équipe Open, sa ligne est plus vide que les autres ; un joueur que
+  personne n'a marqué mineur est publié normalement. À reprendre en 5a et 6a : toute lecture future passe par `RegleMineurs`.
+- **PDF** : le contrôle porte sur la structure du fichier ; un script dans un PDF n'est pas recherché. Seuls des administrateurs
+  déposent des fichiers et le téléchargement est forcé.

@@ -214,6 +214,7 @@ for (const { slug, titres, pseudos } of AVEC_MINEURS) {
       const main = page.locator('main');
 
       await expect(page.locator('h1')).toHaveText(titres[langue]);
+      await expect(joueurs(page)).toHaveCount(3);
       expect(await contenu('meta[property="og:image"]')).toMatch(/\/partage\/defaut\.jpg$/);
       expect(await contenu('meta[name="twitter:image"]')).toMatch(/\/partage\/defaut\.jpg$/);
       expect(await contenu('meta[property="og:image:alt"]')).toBe(titres[langue]);

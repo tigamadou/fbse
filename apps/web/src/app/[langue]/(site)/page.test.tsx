@@ -412,10 +412,10 @@ test('les rangées de logos sont nommées ; un partenaire sans lien n’est pas 
   expect(associations).toContain('aria-label="Associations affiliées"');
   expect(associations).toContain('CEC');
   expect(associations).toContain('alt="Ouidah E-Sport"');
-  expect(liens(associations)).toEqual([]);
+  expect(liens(associations)).toEqual(['/contact?objet=affiliation']);
   const partenaires = section(html, 'partenaires');
   expect(partenaires).toContain('aria-label="Nos partenaires"');
-  expect(liens(partenaires)).toEqual(['https://example.org/comite']);
+  expect(liens(partenaires)).toEqual(['https://example.org/comite', '/contact?objet=partenariat']);
 });
 
 describe('liens selon le registre', () => {
@@ -457,7 +457,7 @@ describe('liens selon le registre', () => {
     ['joueurs', sansArticles, ['/joueurs']],
     ['inscription', complet, ['/inscription']],
     ['federation', complet, ['/federation']],
-    ['contact', complet, ['/contact', '/contact']],
+    ['contact', complet, ['/contact?objet=affiliation', '/contact?objet=partenariat']],
   ])('la page « %s » déclarée disponible reçoit ses liens', async (cle, donnees, attendus) => {
     ouvrir(cle);
 

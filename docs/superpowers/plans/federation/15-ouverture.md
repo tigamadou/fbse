@@ -29,12 +29,12 @@ fait autorité). Plan de la mission `federation`, lot `15-ouverture` sur 15.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé · e2e complet joué par la CI de la PR
 
-- [ ] **Tâche 1** Objet des deux liens de l'accueil vers le contact · `feature/federation-15-ouverture`
-- [ ] **Tâche 2** Ouverture des pages : registre, tests existants, parcours des liens
-- [ ] **Tâche 3** Contrôle d'ensemble des sept pages au navigateur
-- [ ] **Tâche 4** Vérification du lot
+- [x] **Tâche 1** Objet des deux liens de l'accueil vers le contact · `feature/federation-15-ouverture`
+- [x] **Tâche 2** Ouverture des pages : registre, tests existants, parcours des liens
+- [x] **Tâche 3** Contrôle d'ensemble des sept pages au navigateur
+- [x] **Tâche 4** Vérification du lot
 
 > Reprise : (vide)
 

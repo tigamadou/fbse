@@ -33,6 +33,34 @@ for (const [adresse, langue] of [
   });
 }
 
+test('les pages de la fédération ont canonique et hreflang', async ({ page }) => {
+  const chemin = async (selecteur: string) =>
+    new URL((await page.locator(selecteur).getAttribute('href')) ?? '').pathname;
+
+  for (const francais of [
+    '/federation',
+    '/federation/bureau',
+    '/federation/textes',
+    '/selections',
+    '/selections/tekken-8-open',
+    '/partenaires',
+    '/contact',
+  ]) {
+    for (const [adresse, langue] of [
+      [francais, 'fr'],
+      [`/en${francais}`, 'en'],
+    ] as const) {
+      await page.goto(adresse);
+
+      await expect(page.locator('html'), adresse).toHaveAttribute('lang', langue);
+      expect(await chemin('link[rel="canonical"]'), adresse).toBe(adresse);
+      expect(await chemin('link[rel="alternate"][hreflang="fr"]'), adresse).toBe(francais);
+      expect(await chemin('link[rel="alternate"][hreflang="en"]'), adresse).toBe(`/en${francais}`);
+      expect(await chemin('link[rel="alternate"][hreflang="x-default"]'), adresse).toBe(francais);
+    }
+  }
+});
+
 test('un fichier inconnu répond 404', async ({ request }) => {
   expect((await request.get('/inconnu.png')).status()).toBe(404);
 });

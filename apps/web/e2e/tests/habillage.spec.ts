@@ -1,5 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { verifierAccessibilite } from '../outils/accessibilite';
+import { attendreHydratation } from '../outils/hydratation';
+import { zonesTropPetites } from '../outils/zone-tactile';
 
 // Rien ici sur l'API : elle est absente en profil « web », présente en CI
 
@@ -8,13 +10,15 @@ const debordement = (page: Page) =>
 
 /** Liens de la page vers le site, menu fermé compris, hors ancres ; `fichier` : à télécharger. */
 const liens = (page: Page) =>
-  page
-    .locator('a[href]')
-    .evaluateAll((ancres) =>
-      (ancres as HTMLAnchorElement[])
-        .filter((a) => a.origin === location.origin && !a.getAttribute('href')!.startsWith('#'))
-        .map((a) => ({ adresse: a.pathname + a.search, fichier: a.hasAttribute('download') })),
-    );
+  page.locator('a[href]').evaluateAll((ancres) =>
+    (ancres as HTMLAnchorElement[])
+      .filter((a) => a.origin === location.origin && !a.getAttribute('href')!.startsWith('#'))
+      // Un texte officiel répond en pièce jointe sans porter « download »
+      .map((a) => ({
+        adresse: a.pathname + a.search,
+        fichier: a.hasAttribute('download') || a.pathname.startsWith('/media/'),
+      })),
+  );
 
 for (const { adresse, evitement } of [
   { adresse: '/', evitement: 'Aller au contenu' },
@@ -54,7 +58,21 @@ for (const { adresse, evitement } of [
 }
 
 // Filtres, pages et fiches se multiplient : un seul rendu par modèle d'adresse, le statut de toutes
-const modele = (adresse: string) => adresse.split('?')[0]!.replace(/\/actualites\/[^/]+$/, '/actualites/:slug');
+const modele = (adresse: string) =>
+  adresse
+    .split('?')[0]!
+    .replace(/\/actualites\/[^/]+$/, '/actualites/:slug')
+    .replace(/\/selections\/[^/]+$/, '/selections/:slug');
+
+const FEDERATION = [
+  '/federation',
+  '/federation/bureau',
+  '/federation/textes',
+  '/selections',
+  '/selections/:slug',
+  '/partenaires',
+  '/contact',
+];
 
 const langue = (adresse: string) => (/^\/en(?=$|[/?])/.test(adresse) ? '/en' : '/');
 
@@ -65,6 +83,8 @@ const SIMULTANEES = 4;
 // l'autre langue comprise, et n'ouvre que les pages de la sienne
 for (const depart of ['/', '/en']) {
   test(`aucun lien affiché ne mène ailleurs qu’en 200, pages ouvertes depuis ${depart}`, async ({ page, request }) => {
+    // Jusqu'à 27,5 s mesurées en CI depuis l'ouverture des pages de la fédération, pour un délai de 30 s
+    test.slow();
     const aVoir = [depart];
     const vus = new Set<string>();
     const ouverts = new Set<string>();
@@ -104,6 +124,10 @@ for (const depart of ['/', '/en']) {
 
     // Chaque parcours atteint aussi l'autre langue
     expect([...vus]).toEqual(expect.arrayContaining(['/', '/en']));
+    const prefixe = depart === '/' ? '' : depart;
+    expect([...ouverts]).toEqual(expect.arrayContaining(FEDERATION.map((modele) => `${prefixe}${modele}`)));
+    // Les textes à télécharger sont bien contrôlés
+    expect([...fichiers].filter((adresse) => adresse.startsWith('/media/'))).not.toEqual([]);
   });
 }
 
@@ -131,3 +155,46 @@ test.describe('sans JavaScript', () => {
     await expect(page.getByRole('banner').getByRole('link', { name: 'FBSE home' })).toBeVisible();
   });
 });
+
+for (const adresse of ['/federation', '/en/federation']) {
+  test(`${adresse} : les liens de l’en-tête, du menu et du pied atteignent 44 px`, async ({ page }) => {
+    await page.goto(adresse);
+    await page.evaluate(() => document.fonts.ready);
+    const cibles = page.locator('.c-site-header a:visible, .c-site-header button:visible, .c-site-footer a:visible');
+    expect(await zonesTropPetites(await cibles.all())).toEqual([]);
+
+    // Sous 1280 px, les liens de l'en-tête sont dans le menu
+    if (page.viewportSize()!.width >= 1280) return;
+    const bouton = page.getByRole('banner').getByRole('button', { name: 'Menu' });
+    await attendreHydratation(bouton);
+    await bouton.click();
+    const menu = page.locator('.c-menu-mobile__panneau');
+    await expect(menu).toBeVisible();
+    expect(await zonesTropPetites(await menu.locator('a:visible').all())).toEqual([]);
+  });
+}
+
+// La démonstration du fil d'Ariane ne reproduit pas tous les placements : mesuré sur les pages qui le portent
+for (const chemin of [
+  '/federation',
+  '/federation/bureau',
+  '/federation/textes',
+  '/selections/tekken-8-open',
+  '/partenaires',
+  '/contact',
+  '/actualites',
+]) {
+  for (const adresse of [chemin, `/en${chemin}`]) {
+    test(`${adresse} : chaque lien du fil d’Ariane est touchable sur 44 × 44 px`, async ({ page }) => {
+      await page.goto(adresse);
+      await page.evaluate(() => document.fonts.ready);
+      const liens = page.locator('.c-breadcrumb__lien:visible');
+      // Sous « md », la fiche d'une sélection n'a pas de fil ; partout ailleurs, son absence ne doit pas passer
+      if (!chemin.startsWith('/selections/') || page.viewportSize()!.width >= 768) {
+        await expect(liens).not.toHaveCount(0);
+      }
+
+      expect(await zonesTropPetites(await liens.all())).toEqual([]);
+    });
+  }
+}

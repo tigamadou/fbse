@@ -106,6 +106,14 @@ test('un mot plus long que sa case se coupe sans en sortir', async ({ page }) =>
   expect(await cases.evaluateAll((tout) => tout.map((c) => c.scrollWidth > c.clientWidth))).toEqual([false, false]);
 });
 
+test('la case d’un mot trop long s’arrête à 220 px', async ({ page }) => {
+  await page.goto(ADRESSE);
+  await page.evaluate(() => document.fonts.ready);
+  const motLong = rangee(page, 'long').locator('.c-logo-row__case').nth(1);
+
+  expect((await motLong.boundingBox())!.width).toBe(220);
+});
+
 test('une case avec logo garde sa hauteur', async ({ page }) => {
   await page.goto(ADRESSE);
   const hauteur = page.viewportSize()!.width < 768 ? 88 : 104;

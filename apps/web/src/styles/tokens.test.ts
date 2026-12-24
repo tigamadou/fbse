@@ -86,6 +86,7 @@ describe('tokens', () => {
     ['$logo-tile-height-sm', '88px'],
     ['$logo-tile-height', '104px'],
     ['$logo-tile-width-sm', '120px'],
+    ['$logo-tile-width-max', '220px'],
     ['$rail-card-community', '260px'],
     ['$rail-card-tournament', '296px'],
     ['$news-thumb', '96px'],

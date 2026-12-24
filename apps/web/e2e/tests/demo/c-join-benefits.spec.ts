@@ -72,3 +72,13 @@ test('aucun mot du titre n’est coupé, en français et en anglais', async ({ p
     expect(coupes, prefixe || '/fr').toEqual([]);
   }
 });
+
+test('dès 1440 px, 64 px séparent l’introduction de 380 px et la grille', async ({ page }) => {
+  test.skip(page.viewportSize()!.width < 1440, 'colonnes de la maquette sur écran large');
+  await page.goto(ADRESSE);
+  const intro = (await bloc(page).locator('.c-join-benefits__intro').boundingBox())!;
+  const liste = (await bloc(page).locator('.c-join-benefits__liste').boundingBox())!;
+
+  expect(intro.width).toBeCloseTo(380, 0);
+  expect(liste.x - (intro.x + intro.width)).toBeCloseTo(64, 0);
+});

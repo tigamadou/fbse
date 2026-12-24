@@ -15,6 +15,11 @@
     column-gap: sp(10);
   }
 
+  @include mq(xl) {
+    grid-template-columns: $join-intro-width minmax(0, 1fr);
+    column-gap: sp(16);
+  }
+
   &__intro {
     min-width: 0;
 

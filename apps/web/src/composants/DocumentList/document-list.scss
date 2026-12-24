@@ -227,9 +227,10 @@
 
     @include type(meta);
 
-    > * + *::before {
+    // Après l'élément : un passage à la ligne ne laisse pas de point en tête
+    > :not(:last-child)::after {
       content: '·';
-      margin-inline-end: sp(1);
+      margin-inline-start: sp(1);
     }
 
     // Les informations deviennent des cases de la grille : une version absente laisse la sienne vide
@@ -241,7 +242,7 @@
         white-space: nowrap;
       }
 
-      > * + *::before {
+      > :not(:last-child)::after {
         content: none;
       }
     }

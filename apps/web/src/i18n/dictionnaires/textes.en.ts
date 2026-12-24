@@ -24,7 +24,7 @@ const textes: Traduction<typeof fr> = {
   vide: {
     recherche: (q) => `No document matches “${q}”`,
     famille: 'No document in this category',
-    explication: 'Try “rules”, “policy” or “minors”.',
+    explication: 'Try “rules”, “policy” or “protection”.',
     action: 'Clear filter and search',
   },
   aucun: { titre: 'No documents published yet', explication: 'The federation’s documents will appear here.' },

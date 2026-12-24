@@ -178,6 +178,54 @@ test('aucun résultat : état vide, puis effacer', async ({ page, request }) => 
   await expect(champ(page)).toHaveValue('');
 });
 
+for (const { adresse, langue } of [
+  { adresse: ADRESSE, langue: 'fr' },
+  { adresse: `/en${ADRESSE}`, langue: 'en' },
+]) {
+  test(`état vide en ${langue} : chaque mot suggéré trouve un texte`, async ({ page, request }) => {
+    await page.goto(`${adresse}?q=zzzzqx`);
+    const explication = await page.locator('.c-empty-state__explication').innerText();
+    const mots = [...explication.matchAll(/[«“]\s*(.+?)\s*[»”]/g)].map(([, mot]) => mot!);
+
+    expect(mots).toHaveLength(3);
+    for (const mot of mots) {
+      const { total } = await documents(request, `?langue=${langue}&q=${encodeURIComponent(mot)}`);
+      expect(total, mot).toBeGreaterThan(0);
+    }
+  });
+}
+
+test('sous /en, aucune ligne d’informations ne commence par « · »', async ({ page }) => {
+  await page.goto(`/en${ADRESSE}`);
+  const infos = page.locator('.c-document-list__infos');
+  await expect(infos.first()).toBeAttached();
+
+  const { orphelins, passages, separateurs } = await infos.evaluateAll((blocs) => {
+    const orphelins: string[] = [];
+    let passages = 0;
+    let separateurs = 0;
+    const point = (e: Element, pseudo: string) => getComputedStyle(e, pseudo).content.includes('·');
+    for (const bloc of blocs) {
+      Array.from(bloc.children).forEach((element, rang) => {
+        if (point(element, '::before') || point(element, '::after')) separateurs += 1;
+        const precedent = bloc.children[rang - 1];
+        if (!precedent || element.getBoundingClientRect().top <= precedent.getBoundingClientRect().top + 2) return;
+        passages += 1;
+        if (point(element, '::before')) orphelins.push(element.textContent!);
+      });
+    }
+    return { orphelins, passages, separateurs };
+  });
+
+  expect(orphelins).toEqual([]);
+  // À partir de 1024 px, les informations sont en colonnes, sans séparateur
+  const largeur = page.viewportSize()!.width;
+  if (largeur >= 1024) expect(separateurs).toBe(0);
+  else expect(separateurs).toBeGreaterThan(0);
+  // Sans passage à la ligne à 375 px, le cas ne serait pas éprouvé
+  if (largeur === 375) expect(passages).toBeGreaterThan(0);
+});
+
 test('paramètres inconnus ignorés', async ({ page, request }) => {
   const attendus = (await documents(request)).total;
 

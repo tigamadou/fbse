@@ -417,6 +417,65 @@ refuse() { # <chemin>… : en échec, chacun nommé
 RETIRE=/actualites/ancien-appel-aux-benevoles
 ARTICLE=/actualites/la-selection-tekken-devoilee-pour-les-championnats-dafrique
 
+@test "API en marche : l'accueil, la liste et l'article servis avec leurs contenus passent" {
+  production
+  [ "$status" -eq 0 ]
+  for chemin in / /en /actualites /en/actualites "$ARTICLE" "/en$ARTICLE"; do message "OK $chemin : 200"; done
+}
+
+@test "API en marche : un accueil portant le message de panne échoue" {
+  production accueil-panne
+  refuse / /en
+  ecart / "message de panne servi"
+  ecart /en "message de panne servi"
+  ecart / "API de la pile de mesure"
+  pas_de_message "aucun lien vers un article"
+}
+
+@test "API en marche : un accueil sans aucun article échoue" {
+  production accueil-sans-article
+  refuse / /en
+  ecart / "aucun lien vers un article"
+  ecart /en "aucun lien vers un article"
+  pas_de_message "message de panne servi"
+}
+
+@test "API en marche : la page de secours de l'accueil servie en 200 échoue" {
+  production accueil-secours
+  refuse / /en
+  ecart /en "message de panne servi"
+  ecart /en "aucun lien vers un article"
+}
+
+@test "API en marche : une liste avec son message d'erreur en 200 échoue" {
+  production liste-en-panne
+  refuse /actualites /en/actualites
+  ecart /actualites "message d'erreur servi"
+  ecart /en/actualites "message d'erreur servi"
+  ecart /actualites "API de la pile de mesure"
+  pas_de_message "ÉCHEC $ARTICLE"
+}
+
+@test "API en marche : une liste sans aucun article échoue" {
+  production liste-sans-article
+  refuse /actualites /en/actualites
+  ecart /en/actualites "aucun lien vers un article"
+}
+
+@test "API en marche : un article avec son message d'erreur en 200 échoue" {
+  production article-en-panne
+  refuse "$ARTICLE" "/en$ARTICLE"
+  ecart "$ARTICLE" "message d'erreur servi"
+  ecart "/en$ARTICLE" "message d'erreur servi"
+  pas_de_message "ÉCHEC /actualites :"
+}
+
+@test "API en marche : un article sans son chapô échoue" {
+  production article-sans-chapo
+  refuse "$ARTICLE" "/en$ARTICLE"
+  ecart "/en$ARTICLE" "chapô de l'article absent"
+}
+
 @test "les fiches absentes et retirées sont contrôlées dans les deux langues" {
   production
   [ "$status" -eq 0 ]

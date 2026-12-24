@@ -1,0 +1,122 @@
+@use 'abstracts' as *;
+
+.p-selection {
+  overflow-wrap: anywhere;
+}
+
+.p-selection__intertitre {
+  margin-bottom: sp(3);
+
+  @include display-title(h3);
+}
+
+// Sous « md », des lignes ; ensuite des cartes, trois puis cinq de front
+.p-selection__joueurs[role='list'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  @include mq(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: sp(3);
+  }
+
+  @include mq(lg) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.p-selection__joueur {
+  display: flex;
+  align-items: center;
+  gap: sp(3);
+  min-width: 0;
+  min-height: $row-min-height;
+  padding-block: sp(2);
+  border-bottom: 1px solid $color-line;
+
+  @include mq(md) {
+    flex-direction: column;
+    align-items: stretch;
+    padding: sp(4);
+    border: 1px solid $color-line;
+    border-radius: $radius-box;
+  }
+}
+
+.p-selection__avatar {
+  display: block;
+  flex: none;
+  overflow: hidden;
+  width: $control-md;
+  height: $control-md;
+  border-radius: $radius-pill;
+  background: $color-surface-neutral;
+
+  @include mq(md) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: $radius-media;
+  }
+
+  .c-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.p-selection__identite {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.p-selection__pseudo {
+  font-weight: $weight-bold;
+
+  @include type(titre-carte-sm);
+}
+
+.p-selection__role {
+  color: $color-ink-2;
+
+  @include type(meta);
+}
+
+.p-selection__stats {
+  color: $color-ink-3;
+  font-variant-numeric: tabular-nums;
+
+  @include type(meta);
+}
+
+.p-selection__membre {
+  display: flex;
+  align-items: center;
+  gap: sp(3);
+  min-height: $control-lg;
+  padding-block: sp(2);
+  border-bottom: 1px solid $color-line;
+}
+
+.p-selection__rond {
+  flex: none;
+  width: $control-sm;
+  height: $control-sm;
+  border-radius: $radius-pill;
+  background: $color-line;
+}
+
+.p-selection__nom {
+  font-weight: $weight-bold;
+
+  @include type(label);
+}
+
+.p-selection__fonction {
+  color: $color-ink-2;
+
+  @include type(meta);
+}

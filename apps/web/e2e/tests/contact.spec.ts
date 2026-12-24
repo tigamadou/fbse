@@ -226,7 +226,7 @@ test.describe('envois, sans Caddy', () => {
 
       await envoyer(page);
 
-      const blocage = page.getByRole('group', { name: 'Message non envoyé' });
+      const blocage = page.getByRole('group', { name: 'Envoi non confirmé' });
       await expect(blocage).toBeFocused({ timeout: 20_000 });
       await expect(blocage.getByRole('link', { name: 'contact@fbse.bj' })).toBeVisible();
       await expect(succes(page)).toHaveCount(0);
@@ -249,14 +249,14 @@ test.describe('envois, sans Caddy', () => {
       langue: 'fr',
       adresse: '/contact',
       bouton: 'Envoyer le message',
-      titre: 'Message non envoyé',
+      titre: 'Envoi non confirmé',
       texte: 'L’envoi de votre message n’a pas été confirmé.',
     },
     {
       langue: 'en',
       adresse: '/en/contact',
       bouton: 'Send message',
-      titre: 'Message not sent',
+      titre: 'Sending not confirmed',
       texte: 'We could not confirm that your message was sent.',
     },
   ]) {

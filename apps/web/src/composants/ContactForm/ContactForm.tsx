@@ -138,7 +138,10 @@ export function ContactForm({ action, langue, objetInitial, courrielSecours, con
         <ResumeErreurs key={`resume-${etat.envoi}`} titre={textes.titreResume} erreurs={etat.erreurs} focaliser />
       )}
       {etat.blocage && (
-        <Blocage key={`blocage-${etat.envoi}`} titre={textes.blocage.titre}>
+        <Blocage
+          key={`blocage-${etat.envoi}`}
+          titre={etat.blocage === 'panne' ? textes.blocage.titrePanne : textes.blocage.titre}
+        >
           <p>{textes.blocage[etat.blocage]}</p>
           {etat.blocage === 'panne' && <a href={`mailto:${courrielSecours}`}>{courrielSecours}</a>}
         </Blocage>

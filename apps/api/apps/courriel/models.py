@@ -20,6 +20,11 @@ class EnvoiCourriel(models.Model):
     tentatives = models.PositiveSmallIntegerField(default=0)
     cree_le = models.DateTimeField(auto_now_add=True)
     envoye_le = models.DateTimeField(null=True, blank=True)
+    repondre_a = models.EmailField(blank=True)
+    # Repris après l'échec, toutes les heures pendant trois jours
+    persistant = models.BooleanField(default=False)
+    # Date du prochain essai confié à la file ; vide : plus d'essai prévu
+    essai_prevu_le = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         verbose_name = "envoi d'e-mail"

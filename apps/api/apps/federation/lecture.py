@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 from apps.chiffres.models import ChiffreCle
-from apps.federation.models import DateCle, Ligue
+from apps.federation.models import Commission, DateCle, Ligue, Mandat, Membre
 
 # « matchs » n'est pas montré ; « departements » n'est pas saisi : c'est le nombre de ligues
 CHIFFRES = ("joueurs", "teams", "tournois", "departements", "lieux")
@@ -13,6 +13,14 @@ CHIFFRES = ("joueurs", "teams", "tournois", "departements", "lieux")
 class Presentation:
     dates: list[DateCle]
     chiffres: list[tuple[str, int]]
+    ligues: list[Ligue]
+
+
+@dataclass(frozen=True, kw_only=True)
+class Bureau:
+    mandat: Mandat | None
+    membres: list[Membre]
+    commissions: list[Commission]
     ligues: list[Ligue]
 
 
@@ -29,3 +37,12 @@ def _chiffres(departements: int) -> list[tuple[str, int]]:
 def presentation() -> Presentation:
     ligues = _ligues()
     return Presentation(dates=list(DateCle.objects.all()), chiffres=_chiffres(len(ligues)), ligues=ligues)
+
+
+def bureau() -> Bureau:
+    return Bureau(
+        mandat=Mandat.objects.first(),
+        membres=list(Membre.objects.select_related("image")),
+        commissions=list(Commission.objects.all()),
+        ligues=_ligues(),
+    )

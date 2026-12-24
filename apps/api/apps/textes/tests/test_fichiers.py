@@ -11,6 +11,12 @@ TYPE_WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.docu
 TYPE_MACRO = "application/vnd.ms-excel.sheet.macroEnabled.main+xml"
 
 
+def avec_type_ailleurs(type_: str) -> bytes:
+    """Classeur qui déclare ce type pour une pièce rangée hors des dossiers usuels."""
+    declaration = f'<Override PartName="/xl/autre/piece.bin" ContentType="{type_}"/></Types>'.encode()
+    return avec_types(types_xml().replace(b"</Types>", declaration))
+
+
 def refuse(contenu: bytes) -> None:
     with pytest.raises(FichierRefuse) as refus:
         verifier_fichier(contenu)
@@ -102,8 +108,27 @@ def test_zip_quelconque_refuse(contenu: bytes) -> None:
                 b"</Types>", b'<Default Extension="bin" ContentType="application/vnd.ms-office.vbaProject"/></Types>'
             )
         ),
+        avec_type_ailleurs("application/vnd.ms-office.activeX+xml"),
+        avec_type_ailleurs("application/vnd.openxmlformats-officedocument.oleObject"),
+        avec_type_ailleurs("application/vnd.openxmlformats-officedocument.spreadsheetml.dialogsheet+xml"),
+        classeur({"/xl/activeX/activeX1.xml": b"<x/>"}),
+        classeur({"/xl/embeddings/oleObject1.bin": b"ole"}),
     ],
-    ids=["xlsm-renomme", "vba", "vba-majuscules", "feuille-macro", "boite-de-dialogue", "activex", "objet", "type-vba"],
+    ids=[
+        "xlsm-renomme",
+        "vba",
+        "vba-majuscules",
+        "feuille-macro",
+        "boite-de-dialogue",
+        "activex",
+        "objet",
+        "type-vba",
+        "type-activex-ailleurs",
+        "type-ole-ailleurs",
+        "type-dialogue-ailleurs",
+        "activex-barre-initiale",
+        "objet-barre-initiale",
+    ],
 )
 def test_macros_refusees(contenu: bytes) -> None:
     refuse(contenu)

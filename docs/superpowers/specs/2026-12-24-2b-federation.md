@@ -516,3 +516,6 @@ export function Echeances(p: { echeances: Echeance[]; langue: Langue; avecSelect
   personne n'a marqué mineur est publié normalement. À reprendre en 5a et 6a : toute lecture future passe par `RegleMineurs`.
 - **PDF** : le contrôle porte sur la structure du fichier ; un script dans un PDF n'est pas recherché. Seuls des administrateurs
   déposent des fichiers et le téléchargement est forcé.
+- **Envoi des e-mails** (#162, PR #178) : un chemin qui manipule un message, un sujet ou une adresse ne journalise aucune trace
+  d'exception ; seulement des identifiants, des compteurs et le nom de la classe d'erreur.
+- **`apps/web/e2e/tests/accueil.spec.ts`** (#183) : corrigé avant le lot `15-ouverture`, qui le possède et part de cette version.

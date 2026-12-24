@@ -78,7 +78,8 @@ def envoyer(self: Task[..., None], envoi_id: int, essai: int | None = None) -> N
         # Tout échec compte : un message impossible à construire ne doit pas être repris sans fin
         except Exception as erreur:
             if not isinstance(erreur, OSError | SMTPException):
-                journal.exception("E-mail %s impossible à envoyer", envoi.pk)
+                # Sans la trace : son message peut recopier un sujet, une adresse ou un extrait du corps
+                journal.error("E-mail %s impossible à envoyer (%s)", envoi.pk, type(erreur).__name__)
             envoi.erreur = str(erreur)
             _noter_echec(envoi, timezone.now())
         else:

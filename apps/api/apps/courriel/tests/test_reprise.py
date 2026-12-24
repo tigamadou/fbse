@@ -89,7 +89,26 @@ def test_message_impossible_compte_comme_essai(essais: Essais, caplog: pytest.Lo
     assert envoi.tentatives == 1
     assert envoi.erreur != ""
     [trace] = [r for r in caplog.records if r.name == "apps.courriel.tasks"]
-    assert trace.getMessage() == f"E-mail {envoi.pk} impossible à envoyer"
+    assert trace.getMessage() == f"E-mail {envoi.pk} impossible à envoyer (ValueError)"
+
+
+def test_erreur_inattendue_journalisee_sans_son_contenu(
+    essais: Essais, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    def echouer(*_: object, **__: object) -> int:
+        raise RuntimeError("valeur refusée : temoin-7f3a")
+
+    monkeypatch.setattr(mail.EmailMultiAlternatives, "send", echouer)
+    envoi = demander()
+
+    with pytest.raises(Retry):
+        envoyer(envoi.pk, 0)
+
+    envoi.refresh_from_db()
+    assert "temoin-7f3a" in envoi.erreur
+    assert caplog.records
+    assert "temoin-7f3a" not in caplog.text
+    assert all(r.exc_info is None for r in caplog.records)
 
 
 def test_echec_persistant_prevu_dans_une_heure(smtp_en_panne: None, caplog: pytest.LogCaptureFixture) -> None:

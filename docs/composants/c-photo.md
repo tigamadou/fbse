@@ -19,6 +19,8 @@
   `noscript` rendu par le serveur la montre, et le navigateur la charge selon ses propres règles ; sans
   `IntersectionObserver`, elle est rendue aussitôt. La case parente réserve sa taille (dimensions ou `aspect-ratio`) :
   en attendant, seul son fond est affiché.
+  **Limite** : le `noscript` ne couvre que JavaScript désactivé. S'il est activé mais n'est pas reçu, tarde ou échoue, et
+  à l'impression, les photos non approchées restent des cases vides ; titres, liens et statuts restent lisibles.
 - **Cadrage** : pas de `className`. Le parent cadre par `.c-x__media .c-photo` (`object-fit: cover` est posé).
 
 Démonstrations sans API : `imageDemo(1 à 5)` (`demo/composants/c-photo/images.ts`), images de `public/demo/`.

@@ -99,7 +99,7 @@
     @include mq(md) {
       flex-flow: row wrap;
       align-items: center;
-      gap: sp(4);
+      gap: 0 sp(4);
       padding-block: sp(3);
     }
   }

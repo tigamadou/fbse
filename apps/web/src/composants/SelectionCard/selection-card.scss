@@ -78,6 +78,10 @@
     margin-top: sp(1);
     font-weight: $weight-medium;
 
+    time {
+      white-space: nowrap;
+    }
+
     @include type(meta);
   }
 

@@ -118,6 +118,21 @@ test('transmet sizes à la photo, décorative et différée', () => {
   expect(html).toContain('alt=""');
 });
 
+test('à l’approche, la photo n’est d’abord rendue que pour les navigateurs sans JavaScript', () => {
+  const html = rendre(<NewsCard {...commun} aLApproche />);
+
+  expect(html).toContain('<div class="c-news-card__media"><noscript><img class="c-photo"');
+  expect(html).toContain('</noscript><span class="c-photo__attente"></span></div>');
+  expect(html.match(/<img /g)).toHaveLength(1);
+});
+
+test('par défaut, la photo est une image ordinaire', () => {
+  const html = rendre(<NewsCard {...commun} />);
+
+  expect(html).toContain('<div class="c-news-card__media"><img class="c-photo"');
+  expect(html).not.toContain('<noscript');
+});
+
 test('le niveau du titre est choisi par la page', () => {
   expect(rendre(<NewsCard {...commun} niveau={2} />)).toContain('<h2 class="c-news-card__titre">');
 });

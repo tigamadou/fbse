@@ -93,6 +93,7 @@ export function Actualites({ donnees, langue }: Proprietes<'actualites'>): React
               variante="accueil"
               niveau={3}
               sizes="(min-width: 1440px) 440px, (min-width: 1024px) 31vw, (min-width: 768px) 46vw, calc(100vw - 40px)"
+              aLApproche
             />
           </li>
         ))}
@@ -156,6 +157,7 @@ export function Tournois({ donnees, langue }: Proprietes<'tournois'>): ReactNode
             <Card
               type="tournoi"
               avecPhoto
+              aLApproche
               niveau={3}
               langue={langue}
               langueTitre={tournoi.langue}

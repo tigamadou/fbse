@@ -1,4 +1,5 @@
 import { Label } from '@/composants/Label/Label';
+import { ALApproche } from '@/composants/Photo/ALApproche';
 import { type Statut, Status } from '@/composants/Status/Status';
 import { choisir } from '@/i18n/dictionnaire';
 import cartesEn from '@/i18n/dictionnaires/cartes.en';
@@ -48,6 +49,8 @@ export type CarteTournoi = Commun & {
   places?: number;
   image?: Image;
   avecPhoto?: boolean;
+  /** La photo n'est demandée qu'à son entrée dans l'écran ; sans effet sans `avecPhoto` */
+  aLApproche?: boolean;
 };
 
 /** Carte d'un joueur, d'une team ou d'un tournoi : un seul lien au plus, étendu à toute la carte. */
@@ -166,14 +169,18 @@ function Tournoi(p: CarteTournoi) {
 
 /** Photo, statut et titre seulement : le reste se lit sur la fiche du tournoi. */
 function TournoiPhoto(p: CarteTournoi) {
+  const photo = p.image && (
+    // eslint-disable-next-line @next/next/no-img-element -- adresses S3 et srcset fournis par l'appelant
+    <img {...p.image} alt="" width={320} height={180} loading="lazy" decoding="async" />
+  );
+
   return (
     <article className="c-card c-card--tournoi c-card--photo">
       <Titre {...p} texte={p.titre} />
       <div className="c-card__media">
-        {p.image ? (
+        {photo ? (
           <>
-            {/* eslint-disable-next-line @next/next/no-img-element -- adresses S3 et srcset fournis par l'appelant */}
-            <img {...p.image} alt="" width={320} height={180} loading="lazy" decoding="async" />
+            {p.aLApproche ? <ALApproche>{photo}</ALApproche> : photo}
             <span className="c-card__voile" />
           </>
         ) : (

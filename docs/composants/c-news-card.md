@@ -5,7 +5,7 @@
 - **Pages** : accueil, liste des actualités, article ; démonstration : `/demo/composants/c-news-card`
 - **Lot** : Accueil et actualités, cartes · **Statut** : fait
 
-`NewsCard` est un composant serveur : `NewsCard({ article, langue, href?, variante?, niveau?, sizes })`. `article` est
+`NewsCard` est un composant serveur : `NewsCard({ article, langue, href?, variante?, niveau?, sizes, aLApproche? })`. `article` est
 un `ArticleResume`, `href` est reçu déjà localisé.
 
 | Propriété | Valeurs | Défaut |
@@ -14,6 +14,7 @@ un `ArticleResume`, `href` est reçu déjà localisé.
 | `niveau` | `2`, `3` : niveau du titre | `3` |
 | `href` | absent : aucun lien, aucun survol | |
 | `sizes` | transmis à `c-photo` | obligatoire |
+| `aLApproche` | la photo n'est demandée qu'à son entrée dans l'écran (`PhotoALApproche`) | absent |
 
 | Variante | Contenu | Forme |
 | --- | --- | --- |
@@ -23,7 +24,7 @@ un `ArticleResume`, `href` est reçu déjà localisé.
 | `liee` | « catégorie · date », titre | comme `liste`, sans chapô |
 
 - **Catégorie** en capitales sur la carte `accueil` seulement.
-- **Photo** en 16/10, décorative et différée ; sans image, un fond neutre.
+- **Photo** en 16/10, décorative et différée (à l'approche sur l'accueil) ; sans image, un fond neutre.
 - **Un seul lien**, sur le titre, étendu à toute la carte : elle est cliquable sans JavaScript.
 - **États** : repos, survol (la photo s'agrandit, avec lien seulement, pas en mouvement réduit), focus clavier (anneau
   autour de la carte).

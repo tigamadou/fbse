@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { ArticleResume } from '@/api/contenus';
 import { Photo } from '@/composants/Photo/Photo';
+import { PhotoALApproche } from '@/composants/Photo/PhotoALApproche';
 import { choisir } from '@/i18n/dictionnaire';
 import categoriesEn from '@/i18n/dictionnaires/categories.en';
 import categoriesFr from '@/i18n/dictionnaires/categories.fr';
@@ -16,10 +17,14 @@ type Proprietes = {
   variante?: 'accueil' | 'liste' | 'ligne' | 'liee';
   niveau?: 2 | 3;
   sizes: string;
+  /** La photo n'est demandée qu'à son entrée dans l'écran */
+  aLApproche?: boolean;
 };
 
 /** Carte d'un article : photo, catégorie et titre ; date et chapô selon la variante. */
-export function NewsCard({ article, langue, href, variante = 'accueil', niveau = 3, sizes }: Proprietes): ReactNode {
+export function NewsCard(proprietes: Proprietes): ReactNode {
+  const { article, langue, href, variante = 'accueil', niveau = 3, sizes, aLApproche } = proprietes;
+  const Vignette = aLApproche ? PhotoALApproche : Photo;
   const categorie = choisir(langue, { fr: categoriesFr, en: categoriesEn })[article.categorie];
   const Titre = `h${niveau}` as const;
   // Texte non traduit : marqué pour les lecteurs d'écran, sans mention
@@ -39,7 +44,7 @@ export function NewsCard({ article, langue, href, variante = 'accueil', niveau =
       </Titre>
       <div className="c-news-card__media">
         {article.image ? (
-          <Photo image={article.image} sizes={sizes} />
+          <Vignette image={article.image} sizes={sizes} />
         ) : (
           <span className="c-news-card__vide" aria-hidden="true" />
         )}

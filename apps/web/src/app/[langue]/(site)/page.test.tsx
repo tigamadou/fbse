@@ -344,6 +344,15 @@ test('cartes des actualités : variante d’accueil et largeurs d’image', asyn
   expect(titres(html, 3)).toEqual(['Titre a1', 'Titre a2']);
 });
 
+test('les photos des actualités sont demandées à l’approche, et lisibles sans JavaScript', async () => {
+  servir({ actualites: [article('a1', { image: IMAGE })] });
+
+  const html = section(await rendrePage('fr'), 'actualites');
+
+  expect(html).toMatch(/<noscript><img [^>]*><\/noscript><span class="c-photo__attente"><\/span>/);
+  expect(html.match(/<img /g)).toHaveLength(1);
+});
+
 test('aucun article du carrousel n’est ajouté à la section Actualités', async () => {
   servir(complet());
 
@@ -365,6 +374,8 @@ test('cartes des tournois : photo déclinée, statut, et carte sans jeu ni image
   expect(html).toContain('En cours');
   expect(html).toContain('À venir');
   expect(html.match(/<img /g)).toHaveLength(1);
+  // Demandée à l'approche, et lisible sans JavaScript
+  expect(html).toMatch(/<noscript><img [^>]*><\/noscript><span class="c-photo__attente"><\/span>/);
 });
 
 test('une image de tournoi sans déclinaison garde son adresse', async () => {

@@ -1,6 +1,7 @@
 const contact = {
   titre: 'Contact',
-  description: 'Écrire à la Fédération Béninoise des Sports Électroniques : formulaire, coordonnées et questions fréquentes.',
+  description:
+    'Écrire à la Fédération Béninoise des Sports Électroniques : formulaire, coordonnées et questions fréquentes.',
   fil: { libelle: 'Fil d’Ariane', federation: 'La Fédération' },
   formulaire: {
     objets: {
@@ -43,7 +44,8 @@ const contact = {
     },
     blocage: {
       titre: 'Message non envoyé',
-      panne: 'Votre message n’a pas pu être envoyé. Votre saisie est conservée : réessayez dans un instant, ou écrivez à',
+      panne:
+        'Votre message n’a pas pu être envoyé. Votre saisie est conservée : réessayez dans un instant, ou écrivez à',
       limite: 'Trop de messages envoyés. Votre saisie est conservée : réessayez dans une heure.',
     },
   },

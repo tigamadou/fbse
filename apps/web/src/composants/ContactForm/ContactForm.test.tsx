@@ -1,0 +1,172 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
+import { afterEach, expect, test } from 'vitest';
+import { accepter, refuser } from '@/composants/Form/etat';
+import { ContactForm } from './ContactForm';
+import { ETAT_CONTACT, type EtatContact, type Objet, OBJETS } from './etat';
+import { textesContactForm } from './textes';
+
+afterEach(cleanup);
+
+type Action = (precedent: EtatContact, donnees: FormData) => Promise<EtatContact>;
+
+const SECOURS = 'secours@example.org';
+const textes = textesContactForm('fr');
+const SAISIE = {
+  objet: 'presse',
+  media: 'La Nation',
+  page_concernee: '',
+  nom: 'Afi',
+  courriel: 'afi@example.org',
+  message: 'Un message assez long pour passer.',
+  accord: 'on',
+};
+
+const succes: Action = async (precedent) => ({
+  ...ETAT_CONTACT,
+  ...accepter(precedent),
+  reference: 'FBSE-2612-K7M3PQ',
+  courriel: 'afi@example.org',
+});
+const bloque =
+  (blocage: 'panne' | 'limite'): Action =>
+  async (precedent) => ({ ...ETAT_CONTACT, ...refuser(precedent, [], SAISIE), blocage });
+const refus: Action = async (precedent) => ({
+  ...ETAT_CONTACT,
+  ...refuser(precedent, [{ champ: 'nom', message: 'Indiquez votre nom' }], SAISIE),
+});
+
+const reponses: Promise<EtatContact>[] = [];
+
+function formulaire(action: Action, autres: { objet?: Objet; confidentialite?: string; langue?: 'fr' | 'en' } = {}) {
+  const suivie: Action = (precedent, donnees) => {
+    const reponse = action(precedent, donnees);
+    reponses.push(reponse);
+    return reponse;
+  };
+  return (
+    <ContactForm
+      action={suivie}
+      langue={autres.langue ?? 'fr'}
+      objetInitial={autres.objet ?? 'general'}
+      courrielSecours={SECOURS}
+      confidentialite={autres.confidentialite}
+      textes={textesContactForm(autres.langue ?? 'fr')}
+    />
+  );
+}
+
+const champ = <T extends HTMLElement = HTMLInputElement>(nom: string) => document.getElementById(`champ-${nom}`) as T;
+const champs = () => document.querySelector('[data-objet]')!;
+const envoyer = () =>
+  act(async () => {
+    fireEvent.submit(document.querySelector('form')!);
+    await reponses.at(-1);
+  });
+
+test('affiche les six objets et préremplit objetInitial', () => {
+  render(formulaire(succes, { objet: 'partenariat' }));
+
+  const liste = champ<HTMLSelectElement>('objet');
+  expect([...liste.options].map((o) => o.value)).toEqual([...OBJETS]);
+  expect([...liste.options].map((o) => o.textContent)).toEqual(OBJETS.map((objet) => textes.objets[objet]));
+  expect(liste.value).toBe('partenariat');
+  expect(champs().getAttribute('data-objet')).toBe('partenariat');
+});
+
+test('reflète l’objet choisi dans data-objet', () => {
+  render(formulaire(succes));
+
+  fireEvent.change(champ('objet'), { target: { value: 'signalement' } });
+  expect(champs().getAttribute('data-objet')).toBe('signalement');
+
+  // Une frappe ailleurs ne le change pas
+  fireEvent.change(champ('nom'), { target: { value: 'Afi' } });
+  expect(champs().getAttribute('data-objet')).toBe('signalement');
+});
+
+test('relit la liste si l’objet a changé avant l’hydratation', async () => {
+  const hote = document.body.appendChild(document.createElement('div'));
+  hote.innerHTML = renderToString(formulaire(succes));
+  champ<HTMLSelectElement>('objet').value = 'presse';
+
+  render(formulaire(succes), { container: hote, hydrate: true });
+
+  expect(champs().getAttribute('data-objet')).toBe('presse');
+  hote.remove();
+});
+
+test('affiche la référence et l’adresse au succès', async () => {
+  render(formulaire(succes, { langue: 'en' }));
+  await envoyer();
+
+  const bloc = screen.getByRole('group', { name: 'Message sent' });
+  expect(document.activeElement).toBe(bloc);
+  expect(bloc.querySelector('strong')?.textContent).toBe('FBSE-2612-K7M3PQ');
+  expect(bloc.textContent).toContain('We reply within 5 working days to afi@example.org.');
+  expect(screen.getByRole('link', { name: 'New message' }).getAttribute('href')).toBe('/en/contact');
+  expect(document.querySelector('form')).toBeNull();
+});
+
+test('garde la saisie et propose l’adresse de secours en panne', async () => {
+  render(formulaire(bloque('panne')));
+  await envoyer();
+
+  const bloc = screen.getByRole('group', { name: textes.blocage.titre });
+  expect(document.activeElement).toBe(bloc);
+  expect(screen.getByRole('link', { name: SECOURS }).getAttribute('href')).toBe(`mailto:${SECOURS}`);
+  expect(screen.queryByText(textes.succes.titre)).toBeNull();
+  expect(champ<HTMLSelectElement>('objet').value).toBe('presse');
+  expect(champs().getAttribute('data-objet')).toBe('presse');
+  for (const nom of ['media', 'nom', 'courriel', 'message'] as const) expect(champ(nom).value).toBe(SAISIE[nom]);
+  expect(champ('accord').checked).toBe(true);
+
+  // Un second envoi remet le message sous les yeux
+  await envoyer();
+  expect(document.activeElement).toBe(screen.getByRole('group', { name: textes.blocage.titre }));
+});
+
+test('la limite ne montre ni succès ni adresse de secours', async () => {
+  render(formulaire(bloque('limite')));
+  await envoyer();
+
+  expect(screen.getByRole('group', { name: textes.blocage.titre }).textContent).toContain(textes.blocage.limite);
+  expect(screen.queryByRole('link', { name: SECOURS })).toBeNull();
+  expect(screen.queryByText(textes.succes.titre)).toBeNull();
+  expect(champ('nom').value).toBe('Afi');
+});
+
+test('un refus montre le résumé et relie chaque message à son champ', async () => {
+  render(formulaire(refus));
+  await envoyer();
+
+  const resume = screen.getByRole('group', { name: textes.titreResume });
+  expect(document.activeElement).toBe(resume);
+  expect(champ('nom').getAttribute('aria-invalid')).toBe('true');
+  expect(champ('nom').getAttribute('aria-describedby')).toBe('champ-nom-erreur');
+  expect(screen.queryByRole('group', { name: textes.blocage.titre })).toBeNull();
+});
+
+test('sans adresse de confidentialité, aucun lien', () => {
+  render(formulaire(succes));
+
+  expect(screen.queryByRole('link', { name: textes.accord.lien })).toBeNull();
+  expect(document.querySelector('label[for="champ-accord"]')?.textContent).toContain(textes.accord.lien);
+});
+
+test('avec une adresse de confidentialité, le lien y mène', () => {
+  render(formulaire(succes, { confidentialite: '/confidentialite' }));
+
+  expect(screen.getByRole('link', { name: textes.accord.lien }).getAttribute('href')).toBe('/confidentialite');
+});
+
+test('le champ piège est hors du parcours clavier', () => {
+  render(formulaire(succes));
+
+  const piege = champ('site_web');
+  expect(piege.getAttribute('name')).toBe('site_web');
+  expect(piege.tabIndex).toBe(-1);
+  expect(piege.getAttribute('autocomplete')).toBe('off');
+  expect(piege.closest('[aria-hidden="true"]')).not.toBeNull();
+});

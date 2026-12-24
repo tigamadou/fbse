@@ -1,0 +1,72 @@
+@use 'abstracts' as *;
+
+.c-contact-form {
+  // Nom et e-mail côte à côte dès qu'il y a la place
+  &__identite {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: sp(5);
+
+    @include mq(md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: sp(3);
+    }
+  }
+
+  &__signalement {
+    display: flex;
+    flex-direction: column;
+    gap: sp(5);
+  }
+
+  &__mention {
+    padding: sp(4);
+    border-radius: $radius-box;
+    background: $color-surface-alt;
+    color: $color-ink-2;
+
+    @include type(label);
+
+    // Zone tactile de 44 px autour d'un numéro à trois chiffres, sans écarter les lignes
+    a {
+      display: inline-block;
+      min-width: $tap-target;
+      margin-block: calc((1lh - #{$tap-target}) / 2);
+      font-weight: $weight-bold;
+      line-height: $tap-target;
+      text-align: center;
+    }
+  }
+
+  &__portee {
+    font-weight: $weight-regular;
+  }
+
+  &__piege {
+    position: absolute;
+    left: -200vw;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  &__reference {
+    font-family: $font-mono;
+  }
+
+  &__blocage a {
+    overflow-wrap: anywhere;
+  }
+}
+
+// Sans JavaScript, ou sans cette requête, tout reste affiché avec sa portée
+@media (scripting: enabled) {
+  .c-contact-form {
+    &__portee,
+    &__champs:not([data-objet='presse']) &__presse,
+    &__champs:not([data-objet='signalement']) &__signalement {
+      display: none;
+    }
+  }
+}

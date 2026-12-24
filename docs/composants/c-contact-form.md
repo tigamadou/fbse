@@ -1,0 +1,35 @@
+# c-contact-form
+
+- **Rôle** : formulaire de contact, qui ne perd jamais la saisie et n'annonce jamais un faux succès
+- **Code** : `apps/web/src/composants/ContactForm/`
+- **Pages** : contact ; démonstration : `/demo/composants/c-contact-form?cas=succes|panne|limite`
+- **Lot** : Fédération, contact · **Statut** : fait
+
+```tsx
+<ContactForm
+  action={envoyerContact}
+  langue={langue}
+  objetInitial="general"
+  courrielSecours={SITE.courrielSecours}
+  confidentialite={adresseDisponible('confidentialite', langue)}
+  textes={textesContactForm(langue)}
+/>
+```
+
+Composant client. L'action est une action serveur `(precedent: EtatContact, donnees) => Promise<EtatContact>` ; les
+textes, des chaînes seules, se préparent côté serveur (`textes.ts`). Il reprend le montage de `c-form` sans l'employer,
+qui ne sait ni afficher une référence ni un message sans champ.
+
+- **Champs** : objet, média (Presse), page ou profil concerné (Signalement), nom, e-mail, message, accord. Leurs noms
+  sont les clés de l'API, qui seule valide.
+- **Champs conditionnels** : tous rendus. Ceux d'un autre objet, les mentions « (objet …) » et la note de signalement ne
+  sont masqués que sous `@media (scripting: enabled)` : sans JavaScript, tout reste affiché avec sa portée.
+- **États** : initial, en cours, refusé (résumé des erreurs), panne ou limite (bloc avant les champs, saisie gardée ;
+  la panne donne l'adresse de secours), accepté (référence et adresse saisie).
+- **Champ piège** `site_web` : hors de l'écran, du clavier et des lecteurs d'écran.
+- **Confidentialité** : sans adresse, la mention reste en texte, sans lien.
+
+## Démonstration
+
+Un formulaire par page, choisi par `?cas=`. Rien n'est envoyé : `panne` fait passer le vrai relais par une connexion
+refusée, `limite` par une réponse 429. Les actions répondent 404 hors `FBSE_ENV=local`.

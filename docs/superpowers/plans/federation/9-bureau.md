@@ -26,7 +26,7 @@ elle fait autorité). Plan de la mission `federation`, lot 9-bureau, sur 15 lots
 
 ## Avancement
 
-Statut : en cours · Prochaine tâche : 6
+Statut : en revue · Prochaine tâche : 6 (e2e complet seul)
 
 - [x] **Tâche 1** Lecture du bureau dans l'API · `feature/federation-9-bureau`
 - [x] **Tâche 2** Textes et `c-member-card`
@@ -35,7 +35,8 @@ Statut : en cours · Prochaine tâche : 6
 - [x] **Tâche 5** Tests navigateur de la page et poids
 - [ ] **Tâche 6** Vérification du lot
 
-> Reprise : (vide)
+> Reprise : tâche 6, tout est vert sauf `make e2e` complet, non lancé (jeton e2e tenu par une autre issue). Prochaine
+> étape : avec le jeton, `make e2e-fixtures` puis `make e2e`, et cocher.
 
 ## Fichiers du lot (exclusifs)
 

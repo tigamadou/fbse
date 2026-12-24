@@ -24,6 +24,8 @@ LANGUES = ("fr", "en")
 # Contrôles, substituts isolés (PostgreSQL et l'encodage les refusent) et séparateurs de ligne ou de paragraphe
 CATEGORIES_REFUSEES = {"Cc", "Cs", "Zl", "Zp"}
 INTERDITS_DANS_UNE_ADRESSE = set(' ,;<>"\\()')
+# IDNA 2003 (la bibliothèque standard) les remplacerait par d'autres lettres : le domaine visé serait un autre
+LETTRES_TRAHIES_PAR_IDNA = set("ßς")
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -88,10 +90,27 @@ def _choix(valeur: object, permis: tuple[str, ...] | list[str]) -> str:
     return texte
 
 
+def _domaine_envoye(domaine: str) -> str:
+    """Forme que l'envoi emploie vraiment : IDNA efface ou replie des caractères, et ignore la casse."""
+    if LETTRES_TRAHIES_PAR_IDNA & set(domaine.lower()):
+        raise _Refus("invalide")
+    try:
+        return domaine.encode("idna").decode("ascii").lower()
+    except UnicodeError as erreur:
+        raise _Refus("invalide") from erreur
+
+
 def _courriel(valeur: object) -> str:
-    adresse = _ligne(valeur, COURRIEL_MAX)
-    # Partie locale accentuée : l'envoi SMTP lèverait une exception que la tâche d'envoi n'attrape pas
-    if INTERDITS_DANS_UNE_ADRESSE & set(adresse) or not adresse.rpartition("@")[0].isascii():
+    """Adresse au domaine normalisé : c'est elle qui est enregistrée, comptée et servie à l'envoi."""
+    locale, arobase, domaine = _ligne(valeur, COURRIEL_MAX).rpartition("@")
+    # Partie locale ASCII, donc sans caractère invisible ni de compatibilité : accentuée, l'envoi SMTP lèverait
+    if not arobase or not locale.isascii():
+        raise _Refus("invalide")
+    domaine = _domaine_envoye(domaine)
+    adresse = f"{locale}@{domaine}"
+    _borner(adresse, COURRIEL_MAX)
+    # Ni machine locale ni adresse IP : la route ne fait pas écrire le relais à l'intérieur du réseau
+    if INTERDITS_DANS_UNE_ADRESSE & set(adresse) or "." not in domaine or domaine.startswith("["):
         raise _Refus("invalide")
     try:
         validate_email(adresse)

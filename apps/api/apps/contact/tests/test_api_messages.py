@@ -120,6 +120,26 @@ def test_le_quatrieme_envoi_d_une_adresse_e_mail_est_refuse(client: Client) -> N
     assert poster(client, ip="203.0.113.9", courriel="Personne@FBSE.test").status_code == 429
 
 
+def test_les_ecritures_d_un_meme_domaine_partagent_la_limite(client: Client) -> None:
+    domaines = ["example.org", "exam\u00adple.org", "example\u200b.org"]
+    for n, domaine in enumerate(domaines):
+        assert poster(client, ip=f"203.0.113.{n}", courriel=f"victime@{domaine}").status_code == 201
+
+    assert poster(client, ip="203.0.113.9", courriel="Victime@\uff25xample.org").status_code == 429
+    assert set(Message.objects.values_list("courriel", flat=True)) == {"victime@example.org"}
+    assert set(
+        EnvoiCourriel.objects.filter(type_message="contact_accuse").values_list("destinataire", flat=True)
+    ) == {"victime@example.org"}
+
+
+def test_un_domaine_non_encodable_est_refuse(client: Client) -> None:
+    reponse = poster(client, courriel="victime@ex\u2063ample.org")
+
+    assert (reponse.status_code, reponse.json()) == (400, {"courriel": ["invalide"]})
+    assert not Message.objects.exists()
+    assert not EnvoiCourriel.objects.exists()
+
+
 def test_une_valeur_de_x_forwarded_for_ajoutee_par_le_client_ne_compte_pas(client: Client) -> None:
     for n in range(5):
         assert poster(client, courriel=f"personne{n}@fbse.test", ip=f"10.0.0.{n}, 203.0.113.7").status_code == 201

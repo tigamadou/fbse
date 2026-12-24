@@ -151,3 +151,55 @@ def test_toutes_les_erreurs_sont_rendues_ensemble() -> None:
     assert refus.value.erreurs == {
         champ: ["obligatoire"] for champ in ["nom", "courriel", "message", "media", "accord", "langue"]
     }
+
+
+@pytest.mark.parametrize(
+    "domaine",
+    [
+        "example.org",
+        "EXAMPLE.Org",
+        "exam\u00adple.org",
+        "example\u200b.org",
+        "\uff25xample.org",
+        "example\u3002org",
+    ],
+)
+def test_le_domaine_est_ramene_a_la_forme_envoyee(domaine: str) -> None:
+    assert valider(saisie(courriel=f"Victime@{domaine}")).courriel == "Victime@example.org"
+
+
+def test_un_domaine_accentue_est_encode() -> None:
+    assert valider(saisie(courriel="a@exämple.org")).courriel == "a@xn--exmple-cua.org"
+
+
+@pytest.mark.parametrize(
+    "domaine",
+    [
+        "ex\u2063ample.org",  # interdit par IDNA
+        "example..org",
+        f"{'a' * 64}.org",
+        "example.org\u3002",
+        "exa\uff20mple.org",  # « @ » pleine largeur
+        "faß.org",  # IDNA 2003 en ferait un autre domaine, « fass.org »
+        "οδος.org",
+        "localhost",
+        "LOCAL\u00adHOST",
+        "[127.0.0.1]",
+        "[::1]",
+        "127.0.0.1",
+    ],
+)
+def test_un_domaine_qui_ne_peut_pas_recevoir_est_refuse(domaine: str) -> None:
+    assert erreurs(courriel=f"victime@{domaine}") == {"courriel": ["invalide"]}
+
+
+def test_la_longueur_porte_aussi_sur_la_forme_envoyee() -> None:
+    adresse = f"{'a' * 64}@{'.'.join(['é' * 30] * 6)}.org"
+
+    assert len(adresse) <= 254
+    assert erreurs(courriel=adresse) == {"courriel": ["trop_long"]}
+
+
+@pytest.mark.parametrize("locale", ["vic\u200btime", "vic\u00adtime", "\uff56ictime", "victime\u2063", "\u212aim"])
+def test_une_partie_locale_ne_cache_aucune_variante(locale: str) -> None:
+    assert erreurs(courriel=f"{locale}@example.org") == {"courriel": ["invalide"]}

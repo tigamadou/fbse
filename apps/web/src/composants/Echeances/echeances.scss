@@ -1,0 +1,55 @@
+@use 'abstracts' as *;
+
+.c-echeances {
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  &__ligne {
+    display: flex;
+    flex-direction: column;
+    gap: sp(1);
+    padding-block: sp(3);
+    border-bottom: 1px solid $color-line;
+  }
+
+  &--selections &__ligne {
+    display: grid;
+    grid-template-columns: $event-date-width minmax(0, 1fr);
+    gap: sp(4);
+    align-items: center;
+    min-height: sp(16);
+    padding-block: sp(2);
+  }
+
+  // « Janv. 2027 » : majuscule sur une boîte de bloc
+  &__date {
+    display: block;
+    font-weight: $weight-bold;
+    font-variant-numeric: tabular-nums;
+
+    @include type(label);
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
+  }
+
+  &__texte {
+    display: flex;
+    flex-direction: column;
+    gap: sp(1);
+    min-width: 0;
+  }
+
+  &__nom {
+    font-weight: $weight-medium;
+
+    @include type(body);
+  }
+
+  &__detail {
+    color: $color-ink-2;
+
+    @include type(meta);
+  }
+}

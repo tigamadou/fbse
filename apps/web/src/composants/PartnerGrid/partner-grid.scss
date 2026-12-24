@@ -1,0 +1,141 @@
+@use 'sass:map';
+@use 'abstracts' as *;
+
+.c-partner-grid {
+  display: flex;
+  flex-direction: column;
+  gap: sp(6);
+
+  @include mq(md) {
+    gap: sp(10);
+  }
+
+  &__titre {
+    margin-bottom: sp(3);
+    padding-bottom: sp(2);
+    border-bottom: 1px solid $color-ink;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    text-transform: uppercase;
+    letter-spacing: $tracking-kicker;
+
+    @include type(meta);
+
+    @include mq(md) {
+      margin-bottom: sp(4);
+    }
+  }
+
+  // L'attribut : sans lui, la remise à zéro des « ul[role='list'] » efface marges et retraits
+  &__liste[role='list'] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: sp(3);
+
+    > li {
+      display: flex;
+      min-width: 0;
+    }
+
+    @include mq(md) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: sp(4);
+    }
+  }
+
+  &__niveau--officiels &__liste[role='list'],
+  &__niveau--locaux &__liste[role='list'] {
+    @include mq(lg) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  &__carte {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: sp(2);
+    min-width: 0;
+    padding: sp(3);
+    border: 1px solid $color-line;
+    border-radius: $radius-box;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    @include mq(md) {
+      gap: sp(3);
+      padding: sp(5);
+    }
+  }
+
+  a#{&}__carte {
+    &:hover,
+    &:focus-visible {
+      border-color: $color-ink;
+      color: inherit;
+    }
+  }
+
+  &__zone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: $partner-logo-height-sm;
+    border-radius: $radius-media;
+    background: $color-surface-alt;
+
+    // Hauteur de l'emplacement, moins ses marges
+    .c-photo {
+      height: calc(#{$partner-logo-height-sm} - #{sp(4)});
+      object-fit: contain;
+      filter: $filter-logo-rest;
+    }
+  }
+
+  &__carte:hover .c-photo,
+  &__carte:focus-visible .c-photo {
+    filter: none;
+  }
+
+  @each $cle, $hauteur in $partner-logo-height {
+    &__niveau--#{$cle} &__zone {
+      @include mq(md) {
+        min-height: $hauteur;
+
+        .c-photo {
+          height: calc(#{$hauteur} - #{sp(4)});
+        }
+      }
+    }
+  }
+
+  &__nom {
+    font-weight: $weight-bold;
+
+    @include type(label);
+
+    @include mq(md) {
+      @include type(body);
+    }
+  }
+
+  // Sans logo, le nom prend sa place
+  &__nom#{&}__zone {
+    padding: sp(2);
+    color: $color-ink-2;
+    text-align: center;
+  }
+
+  &__description {
+    color: $color-ink-2;
+
+    @include type(label);
+  }
+
+  &__site {
+    margin-top: auto;
+    font-weight: $weight-medium;
+
+    @include type(meta);
+  }
+}

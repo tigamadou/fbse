@@ -1,0 +1,55 @@
+@use 'abstracts' as *;
+
+// Le repli est celui du navigateur ; l'anneau de focus, celui du socle
+.c-accordion {
+  border-top: 1px solid $color-line;
+
+  &__element {
+    border-bottom: 1px solid $color-line;
+  }
+
+  &__resume {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: sp(4);
+    min-height: $row-min-height;
+    padding-block: sp(3);
+    font-weight: $weight-medium;
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    // Signe dessiné : l'état ouvert ou fermé est déjà annoncé par le navigateur
+    &::after {
+      content: '+';
+      content: '+' / '';
+      flex: none;
+      color: $color-ink-2;
+
+      @include type(h3);
+    }
+  }
+
+  &__element[open] > &__resume::after {
+    content: '−';
+    content: '−' / '';
+  }
+
+  // Coupé dans un mot seulement s'il dépasse à lui seul la ligne
+  &__question {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  &__reponse {
+    max-width: $reading-width;
+    padding-bottom: sp(5);
+    color: $color-ink-2;
+    overflow-wrap: break-word;
+    white-space: pre-line;
+  }
+}

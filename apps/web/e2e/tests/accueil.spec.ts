@@ -8,6 +8,7 @@ type Donnees = {
   carrousel: { titre: string }[];
   actualites: { titre: string; image: Image }[];
   tournois: { image: Image }[];
+  partenaires: unknown[];
 };
 
 const PAGES = [
@@ -56,6 +57,8 @@ const boite = async (cible: Locator) => (await cible.boundingBox())!;
 
 /** Fait passer toute la page à l'écran : images différées chargées et chiffres arrivés à leur valeur. */
 async function parcourir(page: Page): Promise<void> {
+  // Les observateurs des photos en attente ne sont posés qu'à l'hydratation : défiler avant laisserait des cartes dépassées
+  await attendreHydratation(page.locator('.c-photo__attente').last());
   const { height } = page.viewportSize()!;
   const total = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < total; y += height / 2) {
@@ -161,6 +164,47 @@ for (const { adresse, langue, nom, capture, tout, sections } of PAGES) {
       for (const lien of new Set(liens)) {
         expect((await request.get(lien, { maxRedirects: 0 })).status(), lien).toBe(200);
       }
+    });
+  });
+}
+
+for (const { adresse, langue } of PAGES) {
+  const prefixe = adresse === '/' ? '' : adresse;
+
+  test.describe(`${adresse} et la fédération`, () => {
+    for (const { section, objet } of [
+      { section: 'associations', objet: 'affiliation' },
+      { section: 'partenaires', objet: 'partenariat' },
+    ]) {
+      test(`le bouton de la section ${section} préremplit l’objet du contact`, async ({ page }) => {
+        await page.goto(adresse);
+        const cible = `${prefixe}/contact?objet=${objet}`;
+        const lien = page.locator(`.p-accueil__${section} .p-accueil__action a`);
+        await expect(lien).toHaveAttribute('href', cible);
+
+        await lien.click();
+
+        await expect(page).toHaveURL(cible);
+        await expect(page.locator('select[name="objet"]')).toHaveValue(objet);
+      });
+    }
+
+    test('la section « Pourquoi nous rejoindre » mène à la présentation', async ({ page }) => {
+      await page.goto(adresse);
+
+      const lien = page.locator(`.p-accueil__rejoindre a[href="${prefixe}/federation"]`);
+      await expect(lien).toHaveCount(1);
+      // En mobile, la maquette ne montre que le bouton d’adhésion : « En savoir plus » paraît à partir de 1024 px
+      await expect(lien).toBeVisible({ visible: page.viewportSize()!.width >= 1024 });
+    });
+
+    test('les quatorze partenaires sont tous là', async ({ page, request }) => {
+      const donnees: Donnees = await (await request.get(`/api/v1/accueil?langue=${langue}`)).json();
+      expect(donnees.partenaires).toHaveLength(14);
+
+      await page.goto(adresse);
+
+      await expect(page.locator('.p-accueil__partenaires .c-logo-row > li')).toHaveCount(14);
     });
   });
 }

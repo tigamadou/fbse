@@ -1,0 +1,128 @@
+@use 'abstracts' as *;
+
+.c-method-block {
+  display: flex;
+  flex-direction: column;
+  gap: sp(3);
+  min-width: 0;
+  padding: sp(5);
+  border: 1px solid $color-ink;
+  border-radius: $radius-box;
+  overflow-wrap: anywhere;
+
+  @include mq(md) {
+    gap: sp(6);
+    padding: sp(8);
+    border-radius: $radius-card;
+  }
+
+  @include mq(nav) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    column-gap: sp(10);
+    align-items: start;
+  }
+
+  &__tete {
+    display: flex;
+    flex-direction: column;
+    gap: sp(2);
+    min-width: 0;
+  }
+
+  &__titre {
+    @include kicker;
+
+    color: $color-ink;
+    font-weight: $weight-bold;
+  }
+
+  &__accroche {
+    font-weight: $weight-bold;
+
+    @include type(article-h3);
+  }
+
+  &__etapes[role='list'] {
+    display: flex;
+    flex-direction: column;
+    gap: sp(3);
+    min-width: 0;
+
+    @include mq(nav) {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: sp(6);
+    }
+  }
+
+  &__etape {
+    display: grid;
+    grid-template-columns: rem(28px) minmax(0, 1fr);
+    gap: sp(2);
+    align-items: start;
+
+    @include mq(md) {
+      grid-template-columns: sp(8) minmax(0, 1fr);
+    }
+
+    @include mq(nav) {
+      display: flex;
+      flex-direction: column;
+    }
+  }
+
+  &__numero {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: sp(7);
+    height: sp(7);
+    border: 1px solid $color-ink;
+    border-radius: $radius-pill;
+    font-weight: $weight-bold;
+
+    @include type(meta);
+
+    @include mq(md) {
+      width: sp(8);
+      height: sp(8);
+    }
+  }
+
+  // Sous « md », le nom et le texte se suivent sur la même ligne
+  &__nom,
+  &__texte {
+    display: inline;
+
+    @include type(label);
+
+    @include mq(md) {
+      display: block;
+    }
+  }
+
+  &__nom {
+    margin-inline-end: sp(1);
+    font-family: $font-text;
+    font-weight: $weight-bold;
+
+    &::after {
+      content: '.';
+    }
+
+    @include mq(md) {
+      margin: 0 0 sp(1);
+
+      &::after {
+        content: none;
+      }
+    }
+  }
+
+  &__texte {
+    color: $color-ink-2;
+  }
+}

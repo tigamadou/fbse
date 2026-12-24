@@ -21,6 +21,8 @@
   }
 
   &__lien {
+    // Peint au-dessus du titre qui suit : sinon le test de pointage lui prend la dernière rangée de pixels
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;

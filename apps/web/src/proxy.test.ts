@@ -5,12 +5,12 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi 
 import { config, proxy } from './proxy';
 
 const SITE = 'http://localhost:3400';
-const passer = (chemin: string, headers?: Record<string, string>) =>
-  proxy(new NextRequest(`${SITE}${chemin}`, { headers }));
+const passer = (chemin: string, headers?: Record<string, string>, method?: string) =>
+  proxy(new NextRequest(`${SITE}${chemin}`, { headers, method }));
 const reecriture = async (chemin: string) => (await passer(chemin)).headers.get('x-middleware-rewrite');
 
 test.each([
-  ['/contact?a=1', '/fr/contact?a=1'],
+  ['/jeux?a=1', '/fr/jeux?a=1'],
   ['/', '/fr'],
   ['/?a=1', '/fr?a=1'],
   ['/english', '/fr/english'],
@@ -32,7 +32,7 @@ test.each([
   expect(reponse.headers.get('location')).toBe(`${SITE}${cible}`);
 });
 
-test.each(['/en', '/en/contact', '/en?a=1', '/qr/t/otk3.svg', '/icon.png', '/fonts/Geist-Bold.woff2', '/inconnu.PNG'])(
+test.each(['/en', '/en/jeux', '/en?a=1', '/qr/t/otk3.svg', '/icon.png', '/fonts/Geist-Bold.woff2', '/inconnu.PNG'])(
   'laisse passer %s',
   async (chemin) => {
     const reponse = await passer(chemin);
@@ -100,14 +100,11 @@ describe('porte des démonstrations', () => {
     expect(await reecriture(`${prefixe}/demo/composants`)).toBe(`${SITE}/fr${prefixe}/demo/composants`);
   });
 
-  test.each(['/', '/demonstration', '/en/demos', '/contact/demo', '/qr/t/demo.svg'])(
-    'ne ferme pas %s',
-    async (chemin) => {
-      vi.stubEnv('FBSE_ENV', 'production');
+  test.each(['/', '/demonstration', '/en/demos', '/jeux/demo', '/qr/t/demo.svg'])('ne ferme pas %s', async (chemin) => {
+    vi.stubEnv('FBSE_ENV', 'production');
 
-      expect((await passer(chemin)).status).toBe(200);
-    },
-  );
+    expect((await passer(chemin)).status).toBe(200);
+  });
 });
 
 describe('matcher', () => {
@@ -219,7 +216,7 @@ describe('fiches', () => {
     expect(reponse.headers.get('x-middleware-request-x-fbse-chemin')).toBe(attendu);
   });
 
-  test.each(['/contact', '/en/contact', '/demo/fiche/otk3', '/en/demo/fiche/zzzz'])(
+  test.each(['/jeux', '/en/jeux', '/demo/fiche/otk3', '/en/demo/fiche/zzzz'])(
     'efface x-fbse-chemin envoyé par le client (%s)',
     async (chemin) => {
       const reponse = await passer(chemin, { 'x-fbse-chemin': '/ailleurs' });
@@ -261,10 +258,122 @@ describe('fiches', () => {
     });
   });
 
-  test.each(['/actualites', '/en/actualites', '/actualites/x'])('API injoignable : %s répond 503', async (chemin) => {
+  test.each([
+    '/actualites',
+    '/en/actualites',
+    '/actualites/x',
+    '/federation/bureau',
+    '/federation/textes',
+    '/selections',
+    '/selections/x',
+    '/partenaires',
+    '/contact',
+    '/en/contact',
+  ])('API injoignable : %s répond 503', async (chemin) => {
     vi.stubEnv('API_URL', 'http://127.0.0.1:1');
 
     expect((await passer(chemin)).status).toBe(503);
+  });
+
+  test.each(['/federation', '/en/federation'])('%s répond 200 en panne', async (chemin) => {
+    vi.stubEnv('API_URL', 'http://127.0.0.1:1');
+
+    expect((await passer(chemin)).status).toBe(200);
+  });
+
+  test.each([
+    ['/federation/bureau', '/api/v1/etats/federation/bureau'],
+    ['/federation/textes', '/api/v1/etats/federation/textes'],
+    ['/selections', '/api/v1/etats/selections'],
+    ['/selections/x', '/api/v1/etats/selections/x'],
+    ['/partenaires', '/api/v1/etats/partenaires'],
+    ['/contact', '/api/v1/etats/contact'],
+  ])('GET sur %s lit %s', async (chemin, route) => {
+    statuts[route] = 410;
+
+    const reponse = await passer(chemin);
+
+    expect(reponse.status).toBe(410);
+    expect(demandes).toEqual([route]);
+  });
+
+  // L'envoi d'un formulaire, avec ou sans JavaScript, est un POST à l'adresse de la page
+  describe.each([404, 410, 500])('un POST n’est pas réécrit selon l’état (%i)', (api) => {
+    test.each([
+      ['/contact', '/fr/contact'],
+      ['/en/contact', null],
+      ['/selections/x', '/fr/selections/x'],
+      ['/actualites', '/fr/actualites'],
+    ])('%s', async (chemin, cible) => {
+      statuts = {
+        '/api/v1/etats/contact': api,
+        '/api/v1/etats/selections/x': api,
+        '/api/v1/etats/actualites': api,
+      };
+
+      const reponse = await passer(chemin, undefined, 'POST');
+
+      expect(reponse.status).toBe(200);
+      expect(reponse.headers.get('x-middleware-rewrite')).toBe(cible && `${SITE}${cible}`);
+      expect(reponse.headers.get('x-middleware-next')).toBe(cible ? null : '1');
+      expect(demandes).toEqual([]);
+    });
+  });
+
+  test('un POST passe quand l’API est injoignable', async () => {
+    vi.stubEnv('API_URL', 'http://127.0.0.1:1');
+
+    expect((await passer('/contact', undefined, 'POST')).status).toBe(200);
+  });
+
+  test('un POST garde ses paramètres', async () => {
+    const reponse = await passer('/contact?objet=presse', undefined, 'POST');
+
+    expect(reponse.headers.get('x-middleware-rewrite')).toBe(`${SITE}/fr/contact?objet=presse`);
+  });
+
+  test('un POST sur /demo/fiche/panne n’est pas remplacé par la page indisponible', async () => {
+    const reponse = await passer('/demo/fiche/panne', undefined, 'POST');
+
+    expect(reponse.status).toBe(200);
+    expect(reponse.headers.get('x-middleware-rewrite')).toBe(`${SITE}/fr/demo/fiche/panne`);
+  });
+
+  test.each([
+    ['/selections/x.png', '/fr/_fiche-introuvable'],
+    ['/en/selections/%C3%A9', '/en/_fiche-introuvable'],
+  ])('un identifiant refusé reste 404 en POST : %s', async (chemin, cible) => {
+    const reponse = await passer(chemin, undefined, 'POST');
+
+    expect(reponse.status).toBe(404);
+    expect(reponse.headers.get('x-middleware-rewrite')).toBe(`${SITE}${cible}`);
+    expect(demandes).toEqual([]);
+  });
+
+  test.each(['HEAD', 'PUT', 'DELETE'])('%s reste réécrit selon l’état', async (methode) => {
+    statuts['/api/v1/etats/contact'] = 410;
+
+    const reponse = await passer('/contact', undefined, methode);
+
+    expect(reponse.status).toBe(410);
+    expect(demandes).toEqual(['/api/v1/etats/contact']);
+  });
+
+  test('un POST n’ouvre pas les démonstrations en production', async () => {
+    vi.stubEnv('FBSE_ENV', 'production');
+
+    const reponse = await passer('/demo/fiche/retire', undefined, 'POST');
+
+    expect(reponse.status).toBe(404);
+    expect(demandes).toEqual([]);
+  });
+
+  test('un POST reçoit la langue et perd x-fbse-chemin', async () => {
+    const reponse = await passer('/en/contact', { 'x-fbse-chemin': '/ailleurs' }, 'POST');
+
+    expect(reponse.headers.get('x-middleware-request-x-fbse-langue')).toBe('en');
+    expect(reponse.headers.get('x-middleware-request-x-fbse-chemin')).toBeNull();
+    expect(reponse.headers.get('x-middleware-override-headers')).not.toContain('x-fbse-chemin');
   });
 
   test('un article présent garde ses paramètres', async () => {
@@ -287,7 +396,7 @@ describe('fiches', () => {
     expect(demandes).toEqual([]);
   });
 
-  test.each(['/', '/contact', '/en/contact'])('aucune demande pour %s', async (chemin) => {
+  test.each(['/', '/federation', '/en/federation', '/jeux'])('aucune demande pour %s', async (chemin) => {
     await passer(chemin);
 
     expect(demandes).toEqual([]);

@@ -21,13 +21,28 @@ test.each([
   ['/demo/fiche/a', INTROUVABLE],
   ['/demo/fiche/a_b', INTROUVABLE],
   ['/demo/fiche/..', INTROUVABLE],
+  ['/federation/bureau', { api: '/api/v1/etats/federation/bureau' }],
+  ['/federation/textes', { api: '/api/v1/etats/federation/textes' }],
+  ['/selections', { api: '/api/v1/etats/selections' }],
+  ['/selections/tekken-8-open', { api: '/api/v1/etats/selections/tekken-8-open' }],
+  ['/selections/x.png', INTROUVABLE],
+  ['/selections/..', INTROUVABLE],
+  [`/selections/${'a'.repeat(201)}`, INTROUVABLE],
+  ['/partenaires', { api: '/api/v1/etats/partenaires' }],
+  ['/contact', { api: '/api/v1/etats/contact' }],
 ])('%s est une fiche', (chemin, cible) => {
   expect(cibleFiche(chemin)).toEqual(cible);
 });
 
 test.each([
   '/',
-  '/contact',
+  '/federation',
+  '/federation/bureau/x',
+  '/federation/textes/x',
+  '/partenaires/x',
+  '/contact/x',
+  '/selections/',
+  '/selections/a/b',
   '/actualites/',
   '/actualites/a/b',
   '/actualites-x',

@@ -216,7 +216,7 @@ export function Associations({ donnees, langue }: Proprietes<'associations'>): R
       intro={intro}
       action={
         contact && (
-          <Button href={contact} taille={48}>
+          <Button href={`${contact}?objet=affiliation`} taille={48}>
             {action}
           </Button>
         )
@@ -241,7 +241,7 @@ export function Partenaires({ donnees, langue }: Proprietes<'partenaires'>): Rea
       titre={titre}
       action={
         contact && (
-          <Button href={contact} variante="secondaire" taille={48}>
+          <Button href={`${contact}?objet=partenariat`} variante="secondaire" taille={48}>
             {action}
           </Button>
         )

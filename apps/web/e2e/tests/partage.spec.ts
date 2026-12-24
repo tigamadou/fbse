@@ -276,3 +276,14 @@ test.describe('sans JavaScript', () => {
     await expect(page.locator('.c-qr')).toBeVisible();
   });
 });
+
+test('préfixe s : l’invitation de la page du QR, en FR et en EN', async ({ page }) => {
+  for (const [prefixe, invitation] of [
+    ['', 'Scannez pour voir la sélection'],
+    ['/en', 'Scan to view the national team'],
+  ] as const) {
+    await page.goto(`${prefixe}/qr/s/tk8`);
+
+    await expect(page.getByText(invitation)).toBeVisible();
+  }
+});

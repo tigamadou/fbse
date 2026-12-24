@@ -55,6 +55,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Coordonnées et questions fréquentes. */
+        get: operations["lire_contact"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contact/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Réception d'un message du formulaire de contact : écriture publique, aucune relecture. */
+        post: operations["envoyer_message"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/federation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Dates clés, chiffres et ligues. */
+        get: operations["lire_federation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/federation/bureau": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Mandat, membres, commissions et ligues. */
+        get: operations["lire_bureau_federation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/federation/textes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Textes officiels publiés, groupés par famille, et le compte de chaque famille. */
+        get: operations["lister_textes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/liens/{prefixe}/{code}": {
         parameters: {
             query?: never;
@@ -72,6 +157,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/partenaires": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Partenaires groupés par niveau. */
+        get: operations["lister_partenaires"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sante": {
         parameters: {
             query?: never;
@@ -81,6 +183,40 @@ export interface paths {
         };
         /** @description État de l'API et de ses services. */
         get: operations["sante"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/selections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Page de la liste : filtres, sélections, palmarès et prochaines compétitions. */
+        get: operations["lister_selections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/selections/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Fiche d'une sélection publiée. */
+        get: operations["lire_selection"];
         put?: never;
         post?: never;
         delete?: never;
@@ -269,6 +405,12 @@ export interface components {
         };
         /** @enum {string} */
         BlocTableauTypeEnum: "tableau";
+        Bureau: {
+            mandat: components["schemas"]["Mandat"] | null;
+            membres: components["schemas"]["Membre"][];
+            commissions: components["schemas"]["Commission"][];
+            ligues: components["schemas"]["Ligue"][];
+        };
         /**
          * @description * `competition` - competition
          *     * `institution` - institution
@@ -277,13 +419,103 @@ export interface components {
          * @enum {string}
          */
         CategorieEnum: "competition" | "institution" | "selection" | "communaute";
+        ChiffreFederation: {
+            cle: "joueurs" | "teams" | "tournois" | "departements" | "lieux";
+            valeur: number;
+        };
         ColonneTableau: {
             titre: string;
             alignement: components["schemas"]["AlignementEnum"];
         };
+        Commission: {
+            nom: string;
+            role: string;
+            description: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            presidence: string;
+            /** @description Nombre de membres */
+            membres: number;
+        };
+        Contact: {
+            coordonnees: components["schemas"]["Coordonnees"] | null;
+            questions: components["schemas"]["Question"][];
+        };
+        Coordonnees: {
+            siege: string;
+            courriel: string;
+            telephone: string;
+            whatsapp: string;
+            horaires: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** Format: double */
+            latitude: number | null;
+            /** Format: double */
+            longitude: number | null;
+        };
+        DateCle: {
+            /** @description AAAA-MM */
+            mois: string;
+            titre: string;
+            texte: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+        };
         Declinaison: {
             largeur: number;
             adresse: string;
+        };
+        Echeance: {
+            nom: string;
+            lieu: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** @description AAAA-MM-JJ, ou AAAA-MM au mois près */
+            debut: string;
+            precision: "jour" | "mois";
+            type: "competition" | "preparation";
+            selections: components["schemas"]["SelectionConcernee"][];
+        };
+        Envoi: {
+            objet: "general" | "presse" | "partenariat" | "affiliation" | "tournoi" | "signalement";
+            /** @description Objet « presse » : obligatoire */
+            media?: string;
+            /** @description Objet « signalement » seulement */
+            page_concernee?: string;
+            nom: string;
+            courriel: string;
+            message: string;
+            accord: boolean;
+            /**
+             * @description Langue de l'accusé de réception
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** @description Champ piège : laisser vide */
+            site_web?: string;
         };
         ErreurArticle: {
             detail: string;
@@ -291,12 +523,43 @@ export interface components {
         ErreurLien: {
             detail: string;
         };
+        ErreurSelection: {
+            detail: string;
+        };
+        ErreursEnvoi: {
+            /** @description obligatoire, trop_court, trop_long ou invalide */
+            corps?: string[];
+            /** @description obligatoire, trop_court, trop_long ou invalide */
+            objet?: string[];
+            /** @description obligatoire, trop_court, trop_long ou invalide */
+            media?: string[];
+            /** @description obligatoire, trop_court, trop_long ou invalide */
+            page_concernee?: string[];
+            /** @description obligatoire, trop_court, trop_long ou invalide */
+            nom?: string[];
+            /** @description obligatoire, trop_court, trop_long ou invalide */
+            courriel?: string[];
+            /** @description obligatoire, trop_court, trop_long ou invalide */
+            message?: string[];
+            /** @description obligatoire, trop_court, trop_long ou invalide */
+            accord?: string[];
+            /** @description obligatoire, trop_court, trop_long ou invalide */
+            langue?: string[];
+        };
+        EtapeSelection: {
+            titre: string;
+            texte: string;
+        };
         Image: {
             adresse: string;
             largeur: number;
             hauteur: number;
             partage: string;
             declinaisons: components["schemas"]["Declinaison"][];
+        };
+        JeuSelection: {
+            nom: string;
+            code: string;
         };
         /**
          * @description * `fr` - fr
@@ -325,6 +588,26 @@ export interface components {
              */
             langue: components["schemas"]["LangueEnum"];
         };
+        LienSelection: {
+            prefixe: string;
+            code: string;
+        };
+        LigneSelection: {
+            pseudo: string;
+            statut: "titulaire" | "remplacant";
+            capitaine: boolean;
+            selections: number | null;
+            rang: number | null;
+            image: components["schemas"]["Image"] | null;
+        };
+        Ligue: {
+            /** @description Nom du département */
+            departement: string;
+            etat: "active" | "en-creation";
+            role: "president" | "correspondant" | "";
+            /** @description Vide : personne */
+            responsable: string;
+        };
         ListeActualites: {
             vedette: components["schemas"]["ArticleResume"] | null;
             articles: components["schemas"]["ArticleResume"][];
@@ -333,8 +616,92 @@ export interface components {
             /** @description La vedette n'est pas comptée */
             total: number;
         };
+        Mandat: {
+            debut: number;
+            fin: number;
+        };
+        Membre: {
+            nom: string;
+            fonction: string;
+            presentation: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            image: components["schemas"]["Image"] | null;
+        };
+        MethodeSelection: {
+            accroche: string;
+            etapes: components["schemas"]["EtapeSelection"][];
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+        };
         /** @enum {integer} */
         NiveauEnum: 2 | 3;
+        NiveauPartenaires: {
+            readonly cle: "institutions" | "federations" | "officiels" | "locaux";
+            partenaires: components["schemas"]["Partenaire"][];
+        };
+        Partenaire: {
+            nom: string;
+            description: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** @description Vide : pas de site */
+            lien: string;
+            image: components["schemas"]["Image"] | null;
+        };
+        Partenaires: {
+            niveaux: components["schemas"]["NiveauPartenaires"][];
+        };
+        Presentation: {
+            dates: components["schemas"]["DateCle"][];
+            chiffres: components["schemas"]["ChiffreFederation"][];
+            ligues: components["schemas"]["Ligue"][];
+        };
+        Question: {
+            question: string;
+            reponse: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+        };
+        Reference: {
+            reference: string;
+        };
+        Resultat: {
+            rang: number;
+            competition: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** @description AAAA-MM */
+            mois: string;
+            jeu: string;
+            categorie: "open" | "feminin" | "jeunes";
+            joueur: string | null;
+        };
         Sante: {
             statut: components["schemas"]["StatutEnum"];
             services: components["schemas"]["Services"];
@@ -345,10 +712,58 @@ export interface components {
             italique?: boolean;
             lien?: string;
         };
+        Selection: {
+            slug: string;
+            jeu: components["schemas"]["JeuSelection"];
+            categorie: "open" | "feminin" | "jeunes";
+            saison: string;
+            /** @description Taille de l'effectif */
+            joueurs: number;
+            image: components["schemas"]["Image"] | null;
+            prochaine: components["schemas"]["Echeance"] | null;
+            effectif: components["schemas"]["LigneSelection"][];
+            staff: components["schemas"]["StaffSelection"][];
+            echeances: components["schemas"]["Echeance"][];
+            palmares: components["schemas"]["Resultat"][];
+            methode: components["schemas"]["MethodeSelection"] | null;
+            lien: components["schemas"]["LienSelection"];
+        };
+        SelectionConcernee: {
+            slug: string;
+            jeu: string;
+            categorie: "open" | "feminin" | "jeunes";
+        };
+        SelectionResume: {
+            slug: string;
+            jeu: components["schemas"]["JeuSelection"];
+            categorie: "open" | "feminin" | "jeunes";
+            saison: string;
+            /** @description Taille de l'effectif */
+            joueurs: number;
+            image: components["schemas"]["Image"] | null;
+            prochaine: components["schemas"]["Echeance"] | null;
+        };
+        Selections: {
+            jeux: components["schemas"]["JeuSelection"][];
+            selections: components["schemas"]["SelectionResume"][];
+            palmares: components["schemas"]["Resultat"][];
+            echeances: components["schemas"]["Echeance"][];
+        };
         Services: {
             base: boolean;
             cache: boolean;
             stockage: boolean;
+        };
+        StaffSelection: {
+            nom: string;
+            role: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
         };
         /**
          * @description * `ok` - ok
@@ -356,6 +771,38 @@ export interface components {
          * @enum {string}
          */
         StatutEnum: "ok" | "degrade";
+        TexteOfficiel: {
+            famille: "statuts" | "reglement-interieur" | "reglement-sportif" | "reglement-disciplinaire" | "politiques" | "assemblees";
+            titre: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** @description Vide s'il n'y en a pas */
+            version: string;
+            /** Format: date */
+            adopte_le: string;
+            format: "PDF" | "XLSX";
+            /** @description En octets */
+            taille: number;
+            langue_fichier: "fr" | "en";
+            /** @description Téléchargement du fichier */
+            adresse: string;
+        };
+        Textes: {
+            /** @description Suit le filtre et la recherche */
+            total: number;
+            familles: components["schemas"]["TotalFamille"][];
+            documents: components["schemas"]["TexteOfficiel"][];
+        };
+        TotalFamille: {
+            cle: "statuts" | "reglement-interieur" | "reglement-sportif" | "reglement-disciplinaire" | "politiques" | "assemblees";
+            /** @description Textes publiés de la famille, sans filtre ni recherche */
+            total: number;
+        };
         TournoiLie: {
             slug: string;
             nom: string;
@@ -471,6 +918,136 @@ export interface operations {
             };
         };
     };
+    lire_contact: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Contact"];
+                };
+            };
+        };
+    };
+    envoyer_message: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Envoi"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reference"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreursEnvoi"];
+                };
+            };
+            /** @description No response body */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    lire_federation: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Presentation"];
+                };
+            };
+        };
+    };
+    lire_bureau_federation: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Bureau"];
+                };
+            };
+        };
+    };
+    lister_textes: {
+        parameters: {
+            query?: {
+                /** @description Ignorée si elle est inconnue */
+                famille?: string;
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+                /** @description Recherche dans le titre, 100 caractères au plus */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Textes"];
+                };
+            };
+        };
+    };
     lire_lien: {
         parameters: {
             query?: {
@@ -512,6 +1089,28 @@ export interface operations {
             };
         };
     };
+    lister_partenaires: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Partenaires"];
+                };
+            };
+        };
+    };
     sante: {
         parameters: {
             query?: never;
@@ -535,6 +1134,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Sante"];
+                };
+            };
+        };
+    };
+    lister_selections: {
+        parameters: {
+            query?: {
+                /** @description Ignorée si elle est inconnue */
+                categorie?: string;
+                /** @description Code d'un jeu actif ; ignoré s'il est inconnu */
+                jeu?: string;
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Selections"];
+                };
+            };
+        };
+    };
+    lire_selection: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Selection"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurSelection"];
+                };
+            };
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurSelection"];
                 };
             };
         };

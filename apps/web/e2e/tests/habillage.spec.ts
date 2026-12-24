@@ -1,5 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { verifierAccessibilite } from '../outils/accessibilite';
+import { attendreHydratation } from '../outils/hydratation';
+import { zonesTropPetites } from '../outils/zone-tactile';
 
 // Rien ici sur l'API : elle est absente en profil « web », présente en CI
 
@@ -151,3 +153,21 @@ test.describe('sans JavaScript', () => {
     await expect(page.getByRole('banner').getByRole('link', { name: 'FBSE home' })).toBeVisible();
   });
 });
+
+for (const adresse of ['/federation', '/en/federation']) {
+  test(`${adresse} : les liens de l’en-tête, du menu et du pied atteignent 44 px`, async ({ page }) => {
+    await page.goto(adresse);
+    await page.evaluate(() => document.fonts.ready);
+    const cibles = page.locator('.c-site-header a:visible, .c-site-header button:visible, .c-site-footer a:visible');
+    expect(await zonesTropPetites(await cibles.all())).toEqual([]);
+
+    // Sous 1280 px, les liens de l'en-tête sont dans le menu
+    if (page.viewportSize()!.width >= 1280) return;
+    const bouton = page.getByRole('banner').getByRole('button', { name: 'Menu' });
+    await attendreHydratation(bouton);
+    await bouton.click();
+    const menu = page.locator('.c-menu-mobile__panneau');
+    await expect(menu).toBeVisible();
+    expect(await zonesTropPetites(await menu.locator('a:visible').all())).toEqual([]);
+  });
+}

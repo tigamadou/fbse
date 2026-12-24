@@ -1,0 +1,257 @@
+@use 'abstracts' as *;
+
+.p-federation {
+  overflow-wrap: anywhere;
+  padding-bottom: sp(8);
+
+  @include mq(lg) {
+    padding-bottom: sp(18);
+  }
+
+  // ---- En-tête au sigle
+  &__entete {
+    padding-block: sp(6) sp(9);
+    border-bottom: 1px solid $color-line;
+    text-align: center;
+
+    @include mq(lg) {
+      padding-block: sp(10) sp(16);
+    }
+  }
+
+  &__sigle {
+    margin-bottom: sp(3);
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    letter-spacing: $tracking-status;
+
+    @include type(sigle);
+  }
+
+  &__titre {
+    max-width: $article-header-width;
+    margin-inline: auto;
+
+    @include display-title(h1);
+  }
+
+  &__sous-titre {
+    margin-top: sp(4);
+    color: $color-ink-2;
+
+    @include type(lead);
+  }
+
+  &__sous-titre-debut {
+    display: none;
+
+    @include mq(md) {
+      display: inline;
+    }
+  }
+
+  // Sous md, la suite ouvre la phrase : elle prend la majuscule
+  &__sous-titre-suite {
+    display: inline-block;
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
+
+    @include mq(md) {
+      display: inline;
+
+      &::first-letter {
+        text-transform: none;
+      }
+    }
+  }
+
+  // ---- Sections
+  &__section {
+    padding-top: sp(8);
+
+    @include mq(lg) {
+      padding-top: sp(18);
+    }
+  }
+
+  &__colonnes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: sp(4);
+
+    @include mq(lg) {
+      grid-template-columns: $aside-title-width minmax(0, 1fr);
+      gap: sp(16);
+    }
+  }
+
+  &__corps {
+    max-width: $reading-width;
+  }
+
+  &__intertitre {
+    @include display-title(h3);
+  }
+
+  &__phrase {
+    max-width: $reading-width;
+    font-weight: $weight-medium;
+    text-wrap: pretty;
+
+    @include type(accroche);
+
+    &--implantation {
+      margin-block: sp(3) sp(5);
+    }
+  }
+
+  &__texte {
+    margin-top: sp(4);
+    color: $color-ink-2;
+
+    @include type(body);
+  }
+
+  &__citation {
+    margin-top: sp(6);
+    padding-left: sp(4);
+    border-left: 2px solid $color-ink;
+
+    @include mq(lg) {
+      padding-left: sp(7);
+    }
+
+    blockquote {
+      font-weight: $weight-medium;
+      text-wrap: pretty;
+
+      @include type(citation);
+    }
+
+    figcaption {
+      margin-top: sp(3);
+      color: $color-ink-2;
+
+      @include type(label);
+    }
+  }
+
+  // ---- Chiffres
+  &__chiffres {
+    margin-top: sp(8);
+    padding-block: sp(6);
+    background: $color-surface-alt;
+
+    @include mq(lg) {
+      margin-top: sp(18);
+      padding-block: sp(12);
+    }
+  }
+
+  &__liste-chiffres {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: sp(4);
+
+    @include mq(lg) {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: sp(6);
+    }
+  }
+
+  // La valeur est lue après son libellé, mais dessinée au-dessus
+  &__chiffre {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: sp(1);
+
+    @include mq(lg) {
+      padding-left: sp(5);
+      border-left: 1px solid $color-line;
+    }
+  }
+
+  &__valeur {
+    font-family: $font-display;
+    font-weight: $weight-bold;
+
+    @include type(chiffre);
+  }
+
+  &__libelle {
+    color: $color-ink-2;
+
+    @include type(label);
+  }
+
+  // ---- Affiliation et tutelle
+  &__affiliation {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: sp(6);
+    scroll-margin-top: $header-height;
+
+    @include mq(md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  &__encadre {
+    display: flex;
+    flex-direction: column;
+    gap: sp(4);
+    padding: sp(5);
+    border: 1px solid $color-line;
+    border-radius: $radius-box;
+
+    @include mq(lg) {
+      padding: sp(7);
+    }
+  }
+
+  &__encadre &__texte {
+    margin-top: 0;
+  }
+
+  // Aucun logo fourni : le nom est écrit dans sa case
+  &__noms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: sp(4);
+
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: sp(18);
+      min-height: sp(18);
+      padding: sp(2) sp(3);
+      border: 1px solid $color-line;
+      border-radius: $radius-box;
+      text-align: center;
+      color: $color-ink-2;
+      font-weight: $weight-medium;
+
+      @include type(meta);
+    }
+  }
+
+  // ---- Autres pages de la rubrique
+  &__liens {
+    max-width: $reading-width;
+  }
+
+  &__lien {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: sp(3);
+    min-height: sp(12) + sp(1);
+    border-bottom: 1px solid $color-line;
+    font-weight: $weight-medium;
+    text-decoration: none;
+  }
+}

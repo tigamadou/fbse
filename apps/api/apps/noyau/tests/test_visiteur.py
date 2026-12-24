@@ -5,10 +5,11 @@ from apps.noyau.visiteur import adresse_visiteur
 
 
 def adresse(entete: str | None, distante: str = "10.0.0.2") -> str:
-    meta = {"REMOTE_ADDR": distante}
+    requete = RequestFactory().get("/")
+    requete.META["REMOTE_ADDR"] = distante
     if entete is not None:
-        meta["HTTP_X_FORWARDED_FOR"] = entete
-    return adresse_visiteur(RequestFactory().get("/", **meta))
+        requete.META["HTTP_X_FORWARDED_FOR"] = entete
+    return adresse_visiteur(requete)
 
 
 def test_derniere_valeur() -> None:

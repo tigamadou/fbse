@@ -55,6 +55,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/federation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Dates clés, chiffres et ligues. */
+        get: operations["lire_federation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/federation/bureau": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Mandat, membres, commissions et ligues. */
+        get: operations["lire_bureau_federation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/liens/{prefixe}/{code}": {
         parameters: {
             query?: never;
@@ -269,6 +303,12 @@ export interface components {
         };
         /** @enum {string} */
         BlocTableauTypeEnum: "tableau";
+        Bureau: {
+            mandat: components["schemas"]["Mandat"] | null;
+            membres: components["schemas"]["Membre"][];
+            commissions: components["schemas"]["Commission"][];
+            ligues: components["schemas"]["Ligue"][];
+        };
         /**
          * @description * `competition` - competition
          *     * `institution` - institution
@@ -277,9 +317,41 @@ export interface components {
          * @enum {string}
          */
         CategorieEnum: "competition" | "institution" | "selection" | "communaute";
+        ChiffreFederation: {
+            cle: "joueurs" | "teams" | "tournois" | "departements" | "lieux";
+            valeur: number;
+        };
         ColonneTableau: {
             titre: string;
             alignement: components["schemas"]["AlignementEnum"];
+        };
+        Commission: {
+            nom: string;
+            role: string;
+            description: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            presidence: string;
+            /** @description Nombre de membres */
+            membres: number;
+        };
+        DateCle: {
+            /** @description AAAA-MM */
+            mois: string;
+            titre: string;
+            texte: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
         };
         Declinaison: {
             largeur: number;
@@ -325,6 +397,14 @@ export interface components {
              */
             langue: components["schemas"]["LangueEnum"];
         };
+        Ligue: {
+            /** @description Nom du département */
+            departement: string;
+            etat: "active" | "en-creation";
+            role: "president" | "correspondant" | "";
+            /** @description Vide : personne */
+            responsable: string;
+        };
         ListeActualites: {
             vedette: components["schemas"]["ArticleResume"] | null;
             articles: components["schemas"]["ArticleResume"][];
@@ -333,8 +413,30 @@ export interface components {
             /** @description La vedette n'est pas comptée */
             total: number;
         };
+        Mandat: {
+            debut: number;
+            fin: number;
+        };
+        Membre: {
+            nom: string;
+            fonction: string;
+            presentation: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            image: components["schemas"]["Image"] | null;
+        };
         /** @enum {integer} */
         NiveauEnum: 2 | 3;
+        Presentation: {
+            dates: components["schemas"]["DateCle"][];
+            chiffres: components["schemas"]["ChiffreFederation"][];
+            ligues: components["schemas"]["Ligue"][];
+        };
         Sante: {
             statut: components["schemas"]["StatutEnum"];
             services: components["schemas"]["Services"];
@@ -467,6 +569,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErreurArticle"];
+                };
+            };
+        };
+    };
+    lire_federation: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Presentation"];
+                };
+            };
+        };
+    };
+    lire_bureau_federation: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Bureau"];
                 };
             };
         };

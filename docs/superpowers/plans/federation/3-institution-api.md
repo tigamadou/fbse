@@ -27,14 +27,14 @@ travail » ; elle fait autorité). Plan de la mission `federation`, lot 3 sur 15
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 6
+Statut : 🟡 en cours · Prochaine tâche : 7
 
 - [x] **Tâche 1** Modèles, migration et fabriques · `feature/federation-3-institution-api`
 - [x] **Tâche 2** Services d'écriture
 - [x] **Tâche 3** Route `federation`
 - [x] **Tâche 4** Routes `federation/bureau` et `etats/federation/bureau`
 - [x] **Tâche 5** Démonstration
-- [ ] **Tâche 6** Contrat OpenAPI et types générés
+- [x] **Tâche 6** Contrat OpenAPI et types générés
 - [ ] **Tâche 7** Vérification du lot
 
 > Reprise : (vide)

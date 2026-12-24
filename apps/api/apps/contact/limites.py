@@ -5,6 +5,7 @@ perdre passe avant la limite.
 """
 
 import logging
+from contextlib import suppress
 from hashlib import sha256
 from ipaddress import IPv6Address, ip_address, ip_network
 
@@ -55,10 +56,9 @@ def _compter(cle: str) -> int:
 
 def _rendre(cles: list[str]) -> None:
     for cle in cles:
-        try:
+        # ValueError : fenêtre déjà close
+        with suppress(ValueError):
             cache.decr(cle)
-        except ValueError:  # fenêtre déjà close
-            pass
 
 
 def reserver(ip: str, courriel: str) -> bool:

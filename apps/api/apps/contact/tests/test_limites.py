@@ -37,7 +37,7 @@ def test_des_reservations_simultanees_ne_depassent_pas_la_limite() -> None:
 def test_le_compteur_a_une_echeance(ip: str) -> None:
     reserver(ip, "a@fbse.test")
 
-    client = Redis.from_url(settings.CACHES["default"]["LOCATION"])
+    client = Redis.from_url(str(settings.CACHES["default"]["LOCATION"]))
     for cle in (limites._cle("ip", limites._visiteur(ip)), limites._cle("courriel", "a@fbse.test")):
         assert 0 < client.ttl(cache.make_key(cle)) <= DUREE
 

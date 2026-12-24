@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from celery.schedules import crontab
 from django.conf import settings
 from django.db import connection, transaction
 
@@ -101,4 +102,4 @@ def test_la_purge_est_planifiee_chaque_jour() -> None:
     celery_app.loader.import_default_modules()
 
     assert entree["task"] in celery_app.tasks
-    assert (entree["schedule"].hour, entree["schedule"].minute) == ({3}, {30})
+    assert entree["schedule"] == crontab(hour=3, minute=30)

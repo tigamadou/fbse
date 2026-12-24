@@ -83,9 +83,7 @@ def test_sans_media_la_ligne_est_absente(expedier) -> None:  # type: ignore[no-u
         ({}, "", "contact@fbse.bj"),
     ],
 )
-def test_le_destinataire_suit_l_objet_puis_les_replis(
-    lignes: dict[str, str], coordonnee: str, attendu: str
-) -> None:
+def test_le_destinataire_suit_l_objet_puis_les_replis(lignes: dict[str, str], coordonnee: str, attendu: str) -> None:
     for objet, courriel in lignes.items():
         regler_destinataire(objet, courriel)
     coordonnees(courriel=coordonnee)

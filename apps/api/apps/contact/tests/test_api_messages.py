@@ -154,9 +154,7 @@ def test_redis_injoignable_le_message_est_enregistre(client: Client) -> None:
     assert Message.objects.count() == 1
 
 
-def test_rien_de_la_saisie_dans_les_journaux(
-    client: Client, caplog: pytest.LogCaptureFixture, settings: Any
-) -> None:
+def test_rien_de_la_saisie_dans_les_journaux(client: Client, caplog: pytest.LogCaptureFixture, settings: Any) -> None:
     marques = {
         "objet": "signalement",
         "nom": "NomMarqueur",

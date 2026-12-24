@@ -5,7 +5,6 @@ from datetime import UTC, datetime
 import pytest
 from django.db import IntegrityError
 
-from apps.contact import services
 from apps.contact.models import Message
 from apps.contact.services import ALPHABET_REFERENCE, generer_reference
 from apps.contact.tests.fabriques import message
@@ -14,7 +13,7 @@ pytestmark = pytest.mark.django_db
 
 
 def tirages(monkeypatch: pytest.MonkeyPatch, lettres: Iterator[str]) -> None:
-    monkeypatch.setattr(services.secrets, "choice", lambda _: next(lettres))
+    monkeypatch.setattr("apps.contact.services.secrets.choice", lambda _: next(lettres))
 
 
 def test_le_message_est_enregistre_avec_la_date_de_l_accord() -> None:

@@ -13,7 +13,8 @@ DESTINATAIRES = {
     "signalement": "signalement@fbse.test",
 }
 
-# (question, question en anglais, réponse, réponse en anglais), dans l'ordre d'affichage. Aucune fonction absente du site.
+# (question, question en anglais, réponse, réponse en anglais), dans l'ordre d'affichage.
+# Aucune fonction absente du site.
 QUESTIONS = [
     (
         "Combien coûte l'inscription à un tournoi ?",

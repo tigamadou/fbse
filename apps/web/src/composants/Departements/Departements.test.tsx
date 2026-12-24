@@ -73,3 +73,14 @@ test('la carte est décorative', () => {
   expect(svg).not.toContain('<title');
   expect(svg.replace(/<[^>]*>/g, '')).toBe('');
 });
+
+test('place le contenu reçu avant la liste, dans sa colonne, et la carte à côté', () => {
+  const html = renderToStaticMarkup(
+    <Departements ligues={LIGUES} langue="fr">
+      <h2>Implantation</h2>
+    </Departements>,
+  );
+
+  expect(html).toContain('<div class="c-departements__colonne"><h2>Implantation</h2><ul ');
+  expect(html).toContain('</ul></div><svg ');
+});

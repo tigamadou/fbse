@@ -61,9 +61,11 @@
     background: $color-line-strong;
   }
 
-  // Sans ligue : ni pastille, ni texte appuyé
+  // Sans ligue : ni pastille, ni texte appuyé. Sous lg le texte fait 12 px, trop petit pour le gris clair
   &__ligne--sans &__etat {
-    color: $color-ink-3;
+    @include mq(lg) {
+      color: $color-ink-3;
+    }
   }
 
   // La carte est réservée aux grands écrans

@@ -34,7 +34,9 @@ async function saisieIntacte(page: Page): Promise<void> {
 }
 
 const envoyer = (page: Page) => page.getByRole('button', { name: 'Envoyer le message' }).click();
-const blocage = (page: Page) => page.getByRole('group', { name: 'Message non envoyé' });
+// La panne ne sait pas si le message est parti ; la limite, elle, sait qu'il ne l'est pas
+const panne = (page: Page) => page.getByRole('group', { name: 'Envoi non confirmé' });
+const limite = (page: Page) => page.getByRole('group', { name: 'Message non envoyé' });
 
 for (const [mode, javaScriptEnabled] of [
   ['avec JavaScript', true],
@@ -49,8 +51,8 @@ for (const [mode, javaScriptEnabled] of [
 
       await envoyer(page);
 
-      await expect(blocage(page)).toBeFocused();
-      await expect(blocage(page).getByRole('link', { name: SECOURS })).toHaveAttribute('href', `mailto:${SECOURS}`);
+      await expect(panne(page)).toBeFocused();
+      await expect(panne(page).getByRole('link', { name: SECOURS })).toHaveAttribute('href', `mailto:${SECOURS}`);
       await saisieIntacte(page);
       await expect(page.getByText('Message envoyé')).toHaveCount(0);
     });
@@ -59,13 +61,13 @@ for (const [mode, javaScriptEnabled] of [
       await ouvrir(page, 'panne', javaScriptEnabled);
       await saisir(page);
       await envoyer(page);
-      await expect(blocage(page)).toBeFocused();
+      await expect(panne(page)).toBeFocused();
       if (javaScriptEnabled) await page.locator('#champ-nom').focus();
       else await attendreBouton(page);
 
       await envoyer(page);
 
-      await expect(blocage(page)).toBeFocused();
+      await expect(panne(page)).toBeFocused();
       await saisieIntacte(page);
     });
 
@@ -75,8 +77,8 @@ for (const [mode, javaScriptEnabled] of [
 
       await envoyer(page);
 
-      await expect(blocage(page)).toBeFocused();
-      await expect(blocage(page)).toContainText('Trop de messages envoyés. Votre saisie est conservée');
+      await expect(limite(page)).toBeFocused();
+      await expect(limite(page)).toContainText('Trop de messages envoyés. Votre saisie est conservée');
       await expect(page.getByRole('link', { name: SECOURS })).toHaveCount(0);
       await saisieIntacte(page);
     });
@@ -119,7 +121,7 @@ test('l’état de panne est accessible et ne déborde pas', async ({ page }, in
   await ouvrir(page, 'panne', true);
   await saisir(page);
   await envoyer(page);
-  await expect(blocage(page)).toBeFocused();
+  await expect(panne(page)).toBeFocused();
 
   await verifierAccessibilite(page);
   const debordement = await page.evaluate(

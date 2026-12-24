@@ -46,7 +46,9 @@ const contact: Traduction<typeof fr> = {
     },
     blocage: {
       titre: 'Message not sent',
-      panne: 'Your message could not be sent. What you typed is kept: try again in a moment, or write to',
+      titrePanne: 'Sending not confirmed',
+      panne:
+        'We could not confirm that your message was sent. What you typed is kept. If you have not received an acknowledgement, try again in a moment, or write to',
       limite: 'Too many messages sent. What you typed is kept: try again in an hour.',
     },
   },

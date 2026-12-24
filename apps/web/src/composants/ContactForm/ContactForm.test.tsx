@@ -116,7 +116,7 @@ test('garde la saisie et propose l’adresse de secours en panne', async () => {
   render(formulaire(bloque('panne')));
   await envoyer();
 
-  const bloc = screen.getByRole('group', { name: textes.blocage.titre });
+  const bloc = screen.getByRole('group', { name: 'Envoi non confirmé' });
   expect(document.activeElement).toBe(bloc);
   expect(screen.getByRole('link', { name: SECOURS }).getAttribute('href')).toBe(`mailto:${SECOURS}`);
   expect(screen.queryByText(textes.succes.titre)).toBeNull();
@@ -127,14 +127,40 @@ test('garde la saisie et propose l’adresse de secours en panne', async () => {
 
   // Un second envoi remet le message sous les yeux
   await envoyer();
-  expect(document.activeElement).toBe(screen.getByRole('group', { name: textes.blocage.titre }));
+  expect(document.activeElement).toBe(screen.getByRole('group', { name: 'Envoi non confirmé' }));
+});
+
+// Seule la confirmation peut manquer : dire « non envoyé » pousserait à créer un doublon
+test.each([
+  [
+    'fr',
+    'Envoi non confirmé',
+    'L’envoi de votre message n’a pas été confirmé. Votre saisie est conservée. Si vous n’avez pas reçu d’accusé de réception, réessayez dans un instant, ou écrivez à',
+  ],
+  [
+    'en',
+    'Sending not confirmed',
+    'We could not confirm that your message was sent. What you typed is kept. If you have not received an acknowledgement, try again in a moment, or write to',
+  ],
+] as const)('en panne, l’envoi est dit non confirmé, pas échoué (%s)', async (langue, titre, texte) => {
+  render(formulaire(bloque('panne'), { langue }));
+  await envoyer();
+
+  expect(screen.getByRole('group', { name: titre }).textContent).toContain(texte);
+});
+
+test('en anglais, la limite garde son titre', async () => {
+  render(formulaire(bloque('limite'), { langue: 'en' }));
+  await envoyer();
+
+  expect(screen.getByRole('group', { name: 'Message not sent' })).toBeDefined();
 });
 
 test('la limite ne montre ni succès ni adresse de secours', async () => {
   render(formulaire(bloque('limite')));
   await envoyer();
 
-  expect(screen.getByRole('group', { name: textes.blocage.titre }).textContent).toContain(textes.blocage.limite);
+  expect(screen.getByRole('group', { name: 'Message non envoyé' }).textContent).toContain(textes.blocage.limite);
   expect(screen.queryByRole('link', { name: SECOURS })).toBeNull();
   expect(screen.queryByText(textes.succes.titre)).toBeNull();
   expect(champ('nom').value).toBe('Afi');
@@ -148,7 +174,8 @@ test('un refus montre le résumé et relie chaque message à son champ', async (
   expect(document.activeElement).toBe(resume);
   expect(champ('nom').getAttribute('aria-invalid')).toBe('true');
   expect(champ('nom').getAttribute('aria-describedby')).toBe('champ-nom-erreur');
-  expect(screen.queryByRole('group', { name: textes.blocage.titre })).toBeNull();
+  expect(screen.queryByRole('group', { name: 'Envoi non confirmé' })).toBeNull();
+  expect(screen.queryByRole('group', { name: 'Message non envoyé' })).toBeNull();
 });
 
 /** L'appel de l'action échoue entre le navigateur et le site : la promesse est rejetée. */
@@ -167,7 +194,7 @@ test('un appel qui échoue garde la saisie et donne l’adresse de secours, puis
 
   await envoyer();
 
-  expect(document.activeElement).toBe(screen.getByRole('group', { name: textes.blocage.titre }));
+  expect(document.activeElement).toBe(screen.getByRole('group', { name: 'Envoi non confirmé' }));
   expect(screen.getByRole('link', { name: SECOURS }).getAttribute('href')).toBe(`mailto:${SECOURS}`);
   expect(screen.queryByText(textes.succes.titre)).toBeNull();
   expect(champ<HTMLSelectElement>('objet').value).toBe('presse');

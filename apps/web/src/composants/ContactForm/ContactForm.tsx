@@ -1,18 +1,22 @@
 'use client';
 
-import { type ReactNode, useActionState, useEffect, useId, useRef, useState } from 'react';
+import { unstable_rethrow } from 'next/navigation';
+import { type ReactNode, useActionState, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { Button } from '@/composants/Button/Button';
 import { Field } from '@/composants/Field/Field';
+import { lireValeurs, refuser } from '@/composants/Form/etat';
 import { ResumeErreurs } from '@/composants/Form/ResumeErreurs';
 import { Succes } from '@/composants/Form/Succes';
 import { type Langue, localiser } from '@/i18n/langues';
-import { ETAT_CONTACT, type EtatContact, type Objet, OBJETS } from './etat';
+import { CHAMPS, ETAT_CONTACT, type EtatContact, type Objet, OBJETS } from './etat';
 import type { TextesContactForm } from './textes';
 import '@/composants/Form/form.scss';
 import './contact-form.scss';
 
+type Action = (precedent: EtatContact, donnees: FormData) => Promise<EtatContact>;
+
 type Proprietes = {
-  action: (precedent: EtatContact, donnees: FormData) => Promise<EtatContact>;
+  action: Action;
   langue: Langue;
   objetInitial: Objet;
   /** Écrite dans la configuration du site : elle s'affiche quand la base est injoignable. */
@@ -21,6 +25,31 @@ type Proprietes = {
   confidentialite?: string;
   textes: TextesContactForm;
 };
+
+/** Faux au rendu serveur et pendant l'hydratation, vrai ensuite. */
+const useHydrate = () =>
+  useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+
+/**
+ * L'appel de l'action peut échouer entre le navigateur et le site (coupure, 502, redéploiement) : sans ceci, la page
+ * d'erreur remplacerait le formulaire et la saisie serait perdue.
+ */
+const sansPerte =
+  (action: Action): Action =>
+  async (precedent, donnees) => {
+    try {
+      return await action(precedent, donnees);
+    } catch (erreur) {
+      // Une redirection ou un 404 demandés par le serveur restent l'affaire de Next
+      unstable_rethrow(erreur);
+      const valeurs = lireValeurs(donnees, CHAMPS);
+      return { ...ETAT_CONTACT, ...refuser(precedent, [], valeurs), blocage: 'panne' };
+    }
+  };
 
 /** Refus qui ne tient à aucun champ : il prend la place et le focus du résumé des erreurs. */
 function Blocage({ titre, children }: { titre: string; children: ReactNode }) {
@@ -50,11 +79,13 @@ function Blocage({ titre, children }: { titre: string; children: ReactNode }) {
 }
 
 /**
- * Formulaire de contact, utilisable sans JavaScript. Les champs propres à un objet sont tous rendus : la feuille de
- * style ne masque ceux des autres objets que si les scripts tournent.
+ * Formulaire de contact, utilisable sans JavaScript. Les champs propres à un objet sont tous rendus : ceux des autres
+ * objets ne sont masqués qu'une fois le composant hydraté.
  */
 export function ContactForm({ action, langue, objetInitial, courrielSecours, confidentialite, textes }: Proprietes) {
-  const [etat, envoyer, enAttente] = useActionState(action, ETAT_CONTACT);
+  const hydrate = useHydrate();
+  // Le rendu serveur garde l'action serveur elle-même : c'est elle que poste le formulaire sans JavaScript
+  const [etat, envoyer, enAttente] = useActionState(hydrate ? sansPerte(action) : action, ETAT_CONTACT);
   // L'objet choisi depuis le dernier envoi ; après un envoi, celui que rend l'action fait foi
   const [choisi, setChoisi] = useState<{ envoi: number; objet: string }>();
   const champs = useRef<HTMLDivElement>(null);
@@ -102,7 +133,7 @@ export function ContactForm({ action, langue, objetInitial, courrielSecours, con
 
   return (
     // La vérification et les messages viennent toujours du serveur
-    <form action={envoyer} noValidate className="c-form c-contact-form">
+    <form action={envoyer} noValidate className={`c-form c-contact-form${hydrate ? ' is-hydrate' : ''}`}>
       {etat.erreurs.length > 0 && (
         <ResumeErreurs key={`resume-${etat.envoi}`} titre={textes.titreResume} erreurs={etat.erreurs} focaliser />
       )}

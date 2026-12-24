@@ -1,4 +1,4 @@
-import { type APIRequestContext, expect, type Page, test } from '@playwright/test';
+import { type APIRequestContext, expect, type Page, type Route, test } from '@playwright/test';
 import { randomInt, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -184,6 +184,42 @@ test.describe('envois, sans Caddy', () => {
     });
   }
 
+  // Entre le navigateur et le site : réseau coupé, proxy en erreur, site en cours de redéploiement
+  for (const [panne, casser] of [
+    ['réseau coupé', (route: Route) => route.abort()],
+    ['502 du proxy', (route: Route) => route.fulfill({ status: 502, contentType: 'text/html', body: '<h1>502</h1>' })],
+  ] as const) {
+    test(`envoi interrompu (${panne}) : saisie gardée, adresse de secours, nouvel essai`, async ({ page }) => {
+      const saisie = visiteur();
+      await ouvrir(page, true);
+      await page.locator('#champ-objet').selectOption('presse');
+      await page.locator('#champ-media').fill('La Nation');
+      await saisir(page, saisie);
+      await page.evaluate(() => ((window as { marque?: boolean }).marque = true));
+      // Seul l'appel de l'action est coupé : il n'atteint ni le site ni la limite d'envoi
+      const appel = (route: Route) => (route.request().method() === 'POST' ? casser(route) : route.fallback());
+      await page.route('**/contact', appel);
+
+      await envoyer(page);
+
+      const blocage = page.getByRole('group', { name: 'Message non envoyé' });
+      await expect(blocage).toBeFocused({ timeout: 20_000 });
+      await expect(blocage.getByRole('link', { name: 'contact@fbse.bj' })).toBeVisible();
+      await expect(succes(page)).toHaveCount(0);
+      await expect(page.locator('#champ-objet')).toHaveValue('presse');
+      await expect(page.locator('#champ-media')).toHaveValue('La Nation');
+      await expect(page.locator('#champ-accord')).toBeChecked();
+      await saisieConservee(page, saisie);
+
+      await page.unroute('**/contact', appel);
+      await envoyer(page);
+
+      await reference(page);
+      // Aucun rechargement du document entre les deux essais
+      expect(await page.evaluate(() => (window as { marque?: boolean }).marque)).toBe(true);
+    });
+  }
+
   test('limite : le sixième envoi d’une même adresse IP est refusé, la saisie reste', async ({ page }, info) => {
     test.skip(info.project.name !== '375', 'la limite ne dépend pas de la largeur');
     test.slow();
@@ -256,6 +292,16 @@ test('les champs d’un autre objet sont masqués', async ({ page }) => {
   await expect(page.getByRole('textbox', { name: 'Page ou profil concerné (facultatif)' })).toBeVisible();
   await expect(numero).toHaveAttribute('href', 'tel:138');
   await expect(media).toBeHidden();
+});
+
+test('scripts jamais chargés : les champs de tous les objets et le 138 restent affichés', async ({ page }) => {
+  await page.route(/\/_next\/.*\.js/, (route) => route.abort());
+
+  await page.goto('/contact');
+
+  await expect(page.getByRole('textbox', { name: 'Média (objet Presse) (obligatoire)' })).toBeVisible();
+  await expect(page.locator('#champ-page_concernee')).toBeVisible();
+  await expect(page.getByRole('link', { name: '138' })).toBeVisible();
 });
 
 test('?objet=partenariat préremplit', async ({ page }) => {

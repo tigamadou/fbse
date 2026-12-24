@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { notFound } from 'next/navigation';
+import { Component, type ReactNode } from 'react';
 import { renderToString } from 'react-dom/server';
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { accepter, refuser } from '@/composants/Form/etat';
 import { ContactForm } from './ContactForm';
 import { ETAT_CONTACT, type EtatContact, type Objet, OBJETS } from './etat';
@@ -62,7 +64,8 @@ const champs = () => document.querySelector('[data-objet]')!;
 const envoyer = () =>
   act(async () => {
     fireEvent.submit(document.querySelector('form')!);
-    await reponses.at(-1);
+    // Un appel rejeté est l'affaire du composant, pas de l'attente
+    await reponses.at(-1)?.catch(() => {});
   });
 
 test('affiche les six objets et préremplit objetInitial', () => {
@@ -146,6 +149,67 @@ test('un refus montre le résumé et relie chaque message à son champ', async (
   expect(champ('nom').getAttribute('aria-invalid')).toBe('true');
   expect(champ('nom').getAttribute('aria-describedby')).toBe('champ-nom-erreur');
   expect(screen.queryByRole('group', { name: textes.blocage.titre })).toBeNull();
+});
+
+/** L'appel de l'action échoue entre le navigateur et le site : la promesse est rejetée. */
+test('un appel qui échoue garde la saisie et donne l’adresse de secours, puis se rejoue', async () => {
+  let coupe = true;
+  const appel: Action = async (precedent, donnees) => {
+    if (coupe) throw new TypeError('Failed to fetch');
+    return succes(precedent, donnees);
+  };
+  render(formulaire(appel));
+  fireEvent.change(champ('objet'), { target: { value: 'presse' } });
+  for (const nom of ['media', 'nom', 'courriel', 'message'] as const) {
+    fireEvent.change(champ(nom), { target: { value: SAISIE[nom] } });
+  }
+  fireEvent.click(champ('accord'));
+
+  await envoyer();
+
+  expect(document.activeElement).toBe(screen.getByRole('group', { name: textes.blocage.titre }));
+  expect(screen.getByRole('link', { name: SECOURS }).getAttribute('href')).toBe(`mailto:${SECOURS}`);
+  expect(screen.queryByText(textes.succes.titre)).toBeNull();
+  expect(champ<HTMLSelectElement>('objet').value).toBe('presse');
+  for (const nom of ['media', 'nom', 'courriel', 'message'] as const) expect(champ(nom).value).toBe(SAISIE[nom]);
+  expect(champ('accord').checked).toBe(true);
+
+  coupe = false;
+  await envoyer();
+
+  expect(screen.getByRole('group', { name: textes.succes.titre })).toBeDefined();
+});
+
+class Limite extends Component<{ children: ReactNode }, { erreur?: { digest?: string } }> {
+  state: { erreur?: { digest?: string } } = {};
+  static getDerivedStateFromError(erreur: { digest?: string }) {
+    return { erreur };
+  }
+  render() {
+    return this.state.erreur ? <p>{this.state.erreur.digest}</p> : this.props.children;
+  }
+}
+
+test('une erreur de navigation de Next n’est pas prise pour une panne', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  render(<Limite>{formulaire(async () => notFound())}</Limite>);
+
+  await act(async () => {
+    fireEvent.submit(document.querySelector('form')!);
+  });
+
+  expect(screen.getByText('NEXT_HTTP_ERROR_FALLBACK;404')).toBeDefined();
+  vi.restoreAllMocks();
+});
+
+test('rien n’est masqué tant que le composant n’est pas hydraté', () => {
+  const hote = document.createElement('div');
+  hote.innerHTML = renderToString(formulaire(succes));
+  expect(hote.querySelector('form')!.className).not.toContain('is-hydrate');
+
+  render(formulaire(succes));
+
+  expect(document.querySelector('form')!.className).toContain('is-hydrate');
 });
 
 test('sans adresse de confidentialité, aucun lien', () => {

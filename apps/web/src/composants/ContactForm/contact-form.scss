@@ -60,13 +60,11 @@
   }
 }
 
-// Sans JavaScript, ou sans cette requête, tout reste affiché avec sa portée
-@media (scripting: enabled) {
-  .c-contact-form {
-    &__portee,
-    &__champs:not([data-objet='presse']) &__presse,
-    &__champs:not([data-objet='signalement']) &__signalement {
-      display: none;
-    }
+// Masqués une fois le composant hydraté seulement : sans script, chargé ou non, tout reste affiché avec sa portée
+.c-contact-form.is-hydrate {
+  .c-contact-form__portee,
+  .c-contact-form__champs:not([data-objet='presse']) .c-contact-form__presse,
+  .c-contact-form__champs:not([data-objet='signalement']) .c-contact-form__signalement {
+    display: none;
   }
 }

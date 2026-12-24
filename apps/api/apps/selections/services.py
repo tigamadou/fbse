@@ -123,6 +123,15 @@ def _etapes(nom: str, etapes: Sequence[object]) -> list[dict[str, str]]:
     return valides
 
 
+def _verrouiller(selection: Selection) -> None:
+    """Relit la ligne et la réserve jusqu'à la fin de la transaction.
+
+    Sans cela, un objet périmé ou deux écritures à la fois republieraient une sélection retirée, ou laisseraient la photo
+    d'équipe d'un joueur retenu.
+    """
+    selection.refresh_from_db(from_queryset=Selection.objects.select_for_update())
+
+
 def _marquer(joueurs: Q) -> None:
     """Un joueur entré en Jeunes est marqué mineur ; seul `enregistrer_joueur` lève le marqueur."""
     Joueur.objects.filter(joueurs).update(mineur=True)
@@ -144,7 +153,10 @@ def enregistrer_selection(donnees: DonneesSelection, selection: Selection | None
     if etapes_en and len(etapes_en) != len(etapes_fr):
         raise SelectionRefusee("etapes_en : autant d'étapes qu'en français")
 
-    selection = selection or Selection()
+    if selection is None:
+        selection = Selection()
+    else:
+        _verrouiller(selection)
     publiee = selection.publiee_le is not None
     if publiee and donnees.jeu.pk != selection.jeu_id:
         raise SelectionRefusee("jeu : figé après la première publication")
@@ -180,6 +192,7 @@ def enregistrer_effectif(selection: Selection, lignes: Sequence[DonneesLigne]) -
     if sum(ligne.capitaine for ligne in lignes) > 1:
         raise SelectionRefusee("capitaine : un seul au plus")
 
+    _verrouiller(selection)
     # Lue avant l'écriture : sortir d'une sélection Jeunes ne doit pas changer la réponse
     regle = RegleMineurs.charger()
     sortants = Joueur.objects.filter(effectifs__selection=selection).exclude(pk__in=identifiants)
@@ -261,25 +274,28 @@ def enregistrer_resultat(donnees: DonneesResultat, resultat: Resultat | None = N
     return resultat
 
 
+@transaction.atomic
 def publier(selection: Selection, code: str | None = None) -> Selection:
     """Rend la sélection visible et lui donne un lien court, `code` s'il est choisi.
 
     Un code refusé (`CodeDejaPris`, `CodeInvalide`) ne publie rien.
     """
+    _verrouiller(selection)
     cible = str(selection.pk)
-    with transaction.atomic():
-        if code is not None:
-            creer_lien(PREFIXE, cible, code)
-        elif not Lien.objects.filter(prefixe=PREFIXE, cible=cible).exists():
-            creer_lien(PREFIXE, cible)
-        selection.etat = Selection.Etat.PUBLIEE
-        selection.publiee_le = selection.publiee_le or timezone.now()
-        selection.save(update_fields=["etat", "publiee_le"])
+    if code is not None:
+        creer_lien(PREFIXE, cible, code)
+    elif not Lien.objects.filter(prefixe=PREFIXE, cible=cible).exists():
+        creer_lien(PREFIXE, cible)
+    selection.etat = Selection.Etat.PUBLIEE
+    selection.publiee_le = selection.publiee_le or timezone.now()
+    selection.save(update_fields=["etat", "publiee_le"])
     return selection
 
 
+@transaction.atomic
 def retirer(selection: Selection) -> Selection:
     """Sort une sélection publiée du site ; elle reste en base et ses liens répondent « supprimé »."""
+    _verrouiller(selection)
     if selection.etat != Selection.Etat.PUBLIEE:
         raise SelectionRefusee("etat : seule une sélection publiée peut être retirée")
     selection.etat = Selection.Etat.RETIREE

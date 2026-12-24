@@ -20,7 +20,7 @@ elle fait autorité). Plan de la mission `federation`, lot 11-selections, sur 15
 
 - **Mission** : `federation` · **Issue** : à créer
 - **Branche** : `feature/federation-11-selections` · **Base** : `feature/federation` · **Profil** : complet
-- **Dépendances** : `2-socle-web`, `5-selections-api` (lots qui doivent être fusionnés dans la base avant de démarrer).
+- **Dépendances** : `2-outils-web`, `5-selections-api` (lots qui doivent être fusionnés dans la base avant de démarrer).
 - Toutes les commandes `make` se lancent dans le worktree du lot.
 - En exécution automatisée, un commit par tâche est autorisé sur la branche du lot ; message d'une ligne, Conventional
   Commits en français, sans numéro d'issue, sans trailer, **jamais de mention de co-auteur IA**. Sinon, aucun commit

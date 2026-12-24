@@ -8,8 +8,8 @@ le porteur fusionne.
 
 | Lot | Attend | Profil | Tâches | Plan |
 |---|---|---|---|---|
-| `1-socle-api` |  | api | 6 | [plan](1-socle-api.md) |
-| `2-socle-web` |  | web | 5 | [plan](2-socle-web.md) |
+| `1-courriel-api` |  | api | 6 | [plan](1-courriel-api.md) |
+| `2-outils-web` |  | web | 5 | [plan](2-outils-web.md) |
 | `3-institution-api` |  | api | 7 | [plan](3-institution-api.md) |
 | `4-textes-api` |  | api | 6 | [plan](4-textes-api.md) |
 | `5-selections-api` |  | api | 9 | [plan](5-selections-api.md) |

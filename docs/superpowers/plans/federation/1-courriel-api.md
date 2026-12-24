@@ -19,7 +19,7 @@ fait autorité). Plan de la mission `federation`, lot 1 sur 15.
 ## Exécution
 
 - **Mission** : `federation` · **Issue** : à créer
-- **Branche** : `feature/federation-1-socle-api` · **Base** : `feature/federation` · **Profil** : `api`
+- **Branche** : `feature/federation-1-courriel-api` · **Base** : `feature/federation` · **Profil** : `api`
 - **Dépendances** : aucune.
 - **Action à risque** : la tâche 5 modifie `compose.apps.yml`. Elle exige que les exceptions « Beat dans la commande
   du worker » et « réseau de Mailpit pour e2e » figurent dans le brief de l'agent (accord du porteur, spec § 15). Sinon : faire les tâches 1 à 4, ne pas
@@ -34,7 +34,7 @@ fait autorité). Plan de la mission `federation`, lot 1 sur 15.
 
 Statut : ⬜ à faire · Prochaine tâche : 1
 
-- [ ] **Tâche 1** Adresse du visiteur · `feature/federation-1-socle-api`
+- [ ] **Tâche 1** Adresse du visiteur · `feature/federation-1-courriel-api`
   - [ ] Tests, `apps/noyau/visiteur.py`
 - [ ] **Tâche 2** Adresse de réponse, champs de reprise, migration
   - [ ] Modèle, migration, service
@@ -58,7 +58,7 @@ de tâche : cocher ce qui est fini et noter ici `> Reprise :` l'étape en cours,
 - `apps/api/apps/noyau/**`
 - `apps/api/config/**`
 - `compose.apps.yml` (commande du service `worker`, réseau et `AGENT_LOT` du service `e2e` ; sous exceptions)
-- `docs/superpowers/plans/federation/1-socle-api.md` (ce plan : Avancement)
+- `docs/superpowers/plans/federation/1-courriel-api.md` (ce plan : Avancement)
 
 ## Fichiers en lecture seule
 
@@ -312,11 +312,11 @@ Service `e2e`, seconde exception : les tests navigateur du lot 14 lisent les e-m
 
 - [ ] **Étape 1** : vérifier que les deux exceptions figurent dans le brief.
 - [ ] **Étape 2** : modifier, puis `make up` ; `make ps` : `worker` sain.
-- [ ] **Étape 3** : `docker compose -p fbse-ag-1-socle-api -f compose.apps.yml -f compose.agent.yml logs --tail 100
+- [ ] **Étape 3** : `docker compose -p fbse-ag-1-courriel-api -f compose.apps.yml -f compose.agent.yml logs --tail 100
   worker` montre `beat: Starting...` ; après un passage à un multiple de cinq minutes (relire les journaux plus tard,
   sans attente dans un script), `Sending due task courriel-reprise` et la tâche réussie. `git status` ne montre aucun
   `celerybeat-schedule*`. Si les variables de `.agent.env` manquent à la commande `docker`, lire les journaux avec
-  `docker logs fbse-ag-1-socle-api-worker-1 --tail 100`.
+  `docker logs fbse-ag-1-courriel-api-worker-1 --tail 100`.
 - [ ] **Étape 4** : cocher ; commit.
 
 ---
@@ -330,7 +330,7 @@ Service `e2e`, seconde exception : les tests navigateur du lot 14 lisent les e-m
 - [ ] `make coverage-diff BASE=feature/federation` : 100 % du code modifié (suite complète, une seule fois).
 - [ ] `make check-generated` (aucun changement attendu) et `make migrations-check`.
 - [ ] e2e : sans objet (aucune UI ni route) ; la CI de la PR lance la suite entière.
-- [ ] Périmètre : `make devteam-perimetre LOT=1-socle-api PLAN=docs/superpowers/plans/federation/1-socle-api.md
+- [ ] Périmètre : `make devteam-perimetre LOT=1-courriel-api PLAN=docs/superpowers/plans/federation/1-courriel-api.md
   BASE=origin/feature/federation` ; attendu : « Périmètre OK ».
 - [ ] Rapport final : `Statut: DONE|PARTIAL|BLOCKED`, tâches, commits, commandes et résultats, points à signaler, dont
   pour le lot 7 : limiter par `adresse_visiteur`, jamais par `get_ident` de DRF (qui prend tout l'en-tête) ; traiter

@@ -19,7 +19,7 @@ autorité). Plan de la mission `federation`, lot `7-contact-api` sur 15.
 
 - **Mission** : `federation` · **Issue** : à créer
 - **Branche** : `feature/federation-7-contact-api` · **Base** : `feature/federation` · **Profil** : api
-- **Dépendances** : `1-socle-api` (fusionné dans la base avant de démarrer).
+- **Dépendances** : `1-courriel-api` (fusionné dans la base avant de démarrer).
 - Toutes les commandes `make` se lancent dans le worktree du lot.
 - Un commit par tâche sur la branche du lot ; une ligne, Conventional Commits en français, sans numéro d'issue, sans
   trailer, **jamais de mention de co-auteur IA**. Jamais de commit sur `develop`, `main` ou `feature/federation`, jamais

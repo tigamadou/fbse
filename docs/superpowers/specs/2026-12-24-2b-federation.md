@@ -341,8 +341,8 @@ Mission devteam `federation`, branche `feature/federation`, partie de `develop`.
 [docs/superpowers/plans/federation/](../plans/federation/README.md). Quinze lots.
 
 ```
-1-socle-api ───────── 7-contact-api ──────┬─ 14-contact ─────────────────┐
-2-socle-web ──────────────────────────────┤                              │
+1-courriel-api ───────── 7-contact-api ──────┬─ 14-contact ─────────────────┐
+2-outils-web ──────────────────────────────┤                              │
 3-institution-api ────────────────────────┼─ 8-presentation, 9-bureau ───┤
 4-textes-api ─────────────────────────────┼─ 10-textes ──────────────────┼─ 15-ouverture
 5-selections-api ─────────────────────────┼─ 11-selections ── 12-fiche ──┤
@@ -359,8 +359,8 @@ Chemins relatifs à `apps/web/` sauf mention. Tout lot possède aussi, pour chac
 
 | Lot | Attend | Profil | Contenu | Fichiers exclusifs, en plus de la règle commune |
 |---|---|---|---|---|
-| `1-socle-api` | | api | Tâches périodiques, reprise des e-mails, adresse de réponse, adresse IP du visiteur | `apps/api/apps/courriel/**`, `apps/api/apps/noyau/**`, `apps/api/config/**`, `compose.apps.yml` |
-| `2-socle-web` | | web | Tokens de la mission, registre des fiches, envoi de formulaire non intercepté par le proxy, adresse de secours, mois, mention de langue sans contenu, balises de partage sans date | `src/styles/**`, `src/proxy.ts`, `src/proxy.test.ts`, `src/fiches/**`, `src/config/site*.ts`, `src/i18n/{formats,metadonnees}*.ts`, `src/composants/LangNotice/**`, `docs/composants/c-lang-notice.md` |
+| `1-courriel-api` | | api | Tâches périodiques, reprise des e-mails, adresse de réponse, adresse IP du visiteur | `apps/api/apps/courriel/**`, `apps/api/apps/noyau/**`, `apps/api/config/**`, `compose.apps.yml` |
+| `2-outils-web` | | web | Tokens de la mission, registre des fiches, envoi de formulaire non intercepté par le proxy, adresse de secours, mois, mention de langue sans contenu, balises de partage sans date | `src/styles/**`, `src/proxy.ts`, `src/proxy.test.ts`, `src/fiches/**`, `src/config/site*.ts`, `src/i18n/{formats,metadonnees}*.ts`, `src/composants/LangNotice/**`, `docs/composants/c-lang-notice.md` |
 | `3-institution-api` | | api | App `federation` : dates clés, membres, commissions, ligues, mandat | `apps/api/apps/federation/**` |
 | `4-textes-api` | | api | App `textes` : documents, contrôle des fichiers, liste filtrée | `apps/api/apps/textes/**` |
 | `5-selections-api` | | api | Apps `joueurs` et `selections`, règle des mineurs, lien court `s` | `apps/api/apps/{joueurs,selections}/**` |

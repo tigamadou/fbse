@@ -17,7 +17,7 @@ condition sur la méthode dans `proxy.ts`, un champ dans `config/site.ts`.
 ## Exécution
 
 - **Mission** : `federation` · **Issue** : à créer
-- **Branche** : `feature/federation-2-socle-web` · **Base** : `feature/federation` · **Profil** : web
+- **Branche** : `feature/federation-2-outils-web` · **Base** : `feature/federation` · **Profil** : web
 - **Dépendances** : aucune.
 - Toutes les commandes `make` se lancent dans le worktree du lot.
 - En exécution automatisée, un commit par tâche est autorisé sur la branche du lot ; message d'une ligne, au format
@@ -29,7 +29,7 @@ condition sur la méthode dans `proxy.ts`, un champ dans `config/site.ts`.
 
 Statut : ⬜ à faire · Prochaine tâche : 1
 
-- [ ] **Tâche 1** Tokens de la mission · `feature/federation-2-socle-web`
+- [ ] **Tâche 1** Tokens de la mission · `feature/federation-2-outils-web`
 - [ ] **Tâche 2** Registre des fiches et envoi de formulaire dans le proxy
 - [ ] **Tâche 3** Adresse de secours
 - [ ] **Tâche 4** Mois, mention de langue et balises de partage
@@ -52,7 +52,7 @@ de tâche : cocher ce qui est fini et noter ici `> Reprise :` l'étape en cours,
 - `apps/web/src/i18n/metadonnees*.ts`
 - `apps/web/src/composants/LangNotice/**`
 - `docs/composants/c-lang-notice.md`
-- `docs/superpowers/plans/federation/2-socle-web.md` (ce plan : Avancement)
+- `docs/superpowers/plans/federation/2-outils-web.md` (ce plan : Avancement)
 
 ## Fichiers en lecture seule
 
@@ -291,7 +291,7 @@ mention, sans `div` vide ; langues égales et sans enfant : rien.
 - [ ] `make check-generated` et `make migrations-check` : sans objet (ni API, ni modèle), attendus verts.
 - [ ] `make poids` vert, plafonds inchangés.
 - [ ] `make e2e ARGS="tests/demo/c-form.spec.ts"`, avec le jeton e2e du superviseur : envoi avec et sans JavaScript.
-- [ ] Périmètre : `make devteam-perimetre LOT=2-socle-web PLAN=docs/superpowers/plans/federation/2-socle-web.md BASE=origin/feature/federation` ;
+- [ ] Périmètre : `make devteam-perimetre LOT=2-outils-web PLAN=docs/superpowers/plans/federation/2-outils-web.md BASE=origin/feature/federation` ;
   attendu : « Périmètre OK » (une ligne `HORS PÉRIMÈTRE` est corrigée ou signalée, jamais le plan modifié pour la faire
   disparaître).
 - [ ] Rapport final : `Statut: DONE|PARTIAL|BLOCKED`, tâches, commits, commandes et résultats, points à signaler.

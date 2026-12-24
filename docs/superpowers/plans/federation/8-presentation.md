@@ -19,7 +19,7 @@ elle fait autorité). Plan de la mission `federation`, lot 8-presentation, sur 1
 
 - **Mission** : `federation` · **Issue** : à créer
 - **Branche** : `feature/federation-8-presentation` · **Base** : `feature/federation` · **Profil** : complet
-- **Dépendances** : `2-socle-web` et `3-institution-api` fusionnés dans la base.
+- **Dépendances** : `2-outils-web` et `3-institution-api` fusionnés dans la base.
 - **Accord requis** : le téléchargement des contours (tâche 3) est une action à risque, autorisée par le porteur au
   lancement. Sans accord écrit dans l'issue : faire les tâches 1 et 2, puis passer l'issue `etat:bloque`.
 - Toutes les commandes `make` se lancent dans le worktree du lot.

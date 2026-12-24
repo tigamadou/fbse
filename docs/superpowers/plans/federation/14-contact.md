@@ -19,7 +19,7 @@ mission `federation`, lot `14-contact` sur 15.
 
 - **Mission** : `federation` · **Issue** : à créer
 - **Branche** : `feature/federation-14-contact` · **Base** : `feature/federation` · **Profil** : complet
-- **Dépendances** : `2-socle-web` et `7-contact-api` (donc `1-socle-api`) fusionnés dans la base avant de démarrer.
+- **Dépendances** : `2-outils-web` et `7-contact-api` (donc `1-courriel-api`) fusionnés dans la base avant de démarrer.
 - Toutes les commandes `make` se lancent dans le worktree du lot.
 - En exécution automatisée, un commit par tâche est autorisé sur la branche du lot ; message d'une ligne, au format
   Conventional Commits en français, sans numéro d'issue, sans trailer, **jamais de mention de co-auteur IA**. Sinon,

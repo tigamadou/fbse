@@ -19,7 +19,7 @@ elle fait autorité). Plan de la mission `federation`, lot 13-partenaires, sur 1
 
 - **Mission** : `federation` · **Issue** : à créer
 - **Branche** : `feature/federation-13-partenaires` · **Base** : `feature/federation` · **Profil** : complet
-- **Dépendances** : `2-socle-web` et `6-partenaires-api` fusionnés dans la base.
+- **Dépendances** : `2-outils-web` et `6-partenaires-api` fusionnés dans la base.
 - Toutes les commandes `make` se lancent dans le worktree du lot.
 - Un commit par tâche autorisé sur la branche du lot : Conventional Commits en français, une ligne, sans numéro
   d'issue, sans trailer, jamais de co-auteur IA. Jamais de `--force` ni de `--no-verify`.

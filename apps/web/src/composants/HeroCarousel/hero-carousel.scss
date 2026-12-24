@@ -201,6 +201,7 @@ $largeur-grand-compteur: $largeur-boutons + $hero-counter-reserve;
 
   &__onglets {
     display: flex;
+
     // Sous 1024 px, sa largeur minimale est celle des zones de 44 px : avec une police de repli plus large, c'est le
     // compteur qui passe à la ligne
     flex: 1;

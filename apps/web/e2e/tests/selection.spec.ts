@@ -187,6 +187,70 @@ test('équipe avec une mineure : sa ligne n’a que pseudo et statut, et rien ne
   expect(await page.locator('main').textContent()).not.toMatch(RETENU);
 });
 
+// Les deux fiches où la démonstration retient une photo d'équipe ; Dossou_FC a aussi un portrait et un résultat
+const AVEC_MINEURS = [
+  {
+    slug: JEUNES,
+    titres: { fr: 'EA FC 27 — Jeunes', en: 'EA FC 27 — Youth' },
+    pseudos: /Dossou_FC|Mini_Striker|Kiki229/,
+  },
+  {
+    slug: FEMININE,
+    titres: { fr: 'Clash Royale — Féminin', en: 'Clash Royale — Women' },
+    pseudos: /Reine_CR|Ablawa|\bLys\b/,
+  },
+];
+
+for (const { slug, titres, pseudos } of AVEC_MINEURS) {
+  for (const { prefixe, langue } of [
+    { prefixe: '', langue: 'fr' as const },
+    { prefixe: '/en', langue: 'en' as const },
+  ]) {
+    test(`mineurs, ${slug} en ${langue} : ni photo, ni pseudo dans les aperçus, ni explication`, async ({ page }) => {
+      await page.goto(`${prefixe}${adresse(slug)}`);
+      // La page reprise par le client, pas seulement le rendu du serveur
+      await attendreHydratation(declencheur(page));
+      const contenu = (selecteur: string) => page.locator(selecteur).getAttribute('content');
+      const main = page.locator('main');
+
+      await expect(page.locator('h1')).toHaveText(titres[langue]);
+      await expect(joueurs(page)).toHaveCount(3);
+      expect(await contenu('meta[property="og:image"]')).toMatch(/\/partage\/defaut\.jpg$/);
+      expect(await contenu('meta[name="twitter:image"]')).toMatch(/\/partage\/defaut\.jpg$/);
+      expect(await contenu('meta[property="og:image:alt"]')).toBe(titres[langue]);
+      for (const balise of ['name="description"', 'property="og:description"']) {
+        expect(await contenu(`meta[${balise}]`), balise).toContain(titres[langue]);
+      }
+      // Toutes les balises et le titre du document, pas seulement les descriptions
+      const apercus = await page
+        .locator('meta[content]')
+        .evaluateAll((balises) => balises.map((b) => b.getAttribute('content')).join('\n'));
+      expect(`${await page.title()}\n${apercus}`).not.toMatch(pseudos);
+      expect(apercus).not.toMatch(RETENU);
+      await expect(page.locator('link[rel="preload"][as="image"]')).toHaveCount(0);
+
+      await expect(page.locator('.p-selection__photo')).toHaveCount(0);
+      // Aucun portrait n'est publiable sur ces deux fiches : la seule image possible serait retenue
+      await expect(main.locator('img, picture')).toHaveCount(0);
+      const libelles = await main
+        .locator('[alt], [aria-label], [title]')
+        .evaluateAll((elements) =>
+          elements.flatMap((e) => ['alt', 'aria-label', 'title'].map((nom) => e.getAttribute(nom) ?? '')).join('\n'),
+        );
+      expect(libelles).not.toMatch(/photo/i);
+      expect(`${await main.textContent()}\n${libelles}`).not.toMatch(RETENU);
+
+      if (slug === JEUNES) {
+        // Le résultat est bien publié, sans le nom de son joueur
+        const palmares = page.locator('.c-palmares__ligne');
+        await expect(palmares).toHaveCount(1);
+        await expect(palmares).toContainText('EA FC');
+        expect(await palmares.textContent()).not.toMatch(pseudos);
+      }
+    });
+  }
+}
+
 test('sans photo d’équipe : aucun cadre en tête, aucun débordement', async ({ page }) => {
   await page.goto(adresse(SANS_PHOTO));
 

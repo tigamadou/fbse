@@ -226,7 +226,7 @@ test.describe('envois, sans Caddy', () => {
 
       await envoyer(page);
 
-      const blocage = page.getByRole('group', { name: 'Message non envoyé' });
+      const blocage = page.getByRole('group', { name: 'Envoi non confirmé' });
       await expect(blocage).toBeFocused({ timeout: 20_000 });
       await expect(blocage.getByRole('link', { name: 'contact@fbse.bj' })).toBeVisible();
       await expect(succes(page)).toHaveCount(0);
@@ -241,6 +241,46 @@ test.describe('envois, sans Caddy', () => {
       await reference(page);
       // Aucun rechargement du document entre les deux essais
       expect(await page.evaluate(() => (window as { marque?: boolean }).marque)).toBe(true);
+    });
+  }
+
+  for (const { langue, adresse, bouton, titre, texte } of [
+    {
+      langue: 'fr',
+      adresse: '/contact',
+      bouton: 'Envoyer le message',
+      titre: 'Envoi non confirmé',
+      texte: 'L’envoi de votre message n’a pas été confirmé.',
+    },
+    {
+      langue: 'en',
+      adresse: '/en/contact',
+      bouton: 'Send message',
+      titre: 'Sending not confirmed',
+      texte: 'We could not confirm that your message was sent.',
+    },
+  ]) {
+    test(`état de panne en ${langue} : envoi non confirmé, sans débordement`, async ({ page }, info) => {
+      await ouvrir(page, true, adresse);
+      await saisir(page, visiteur());
+      await page.route('**/contact', (route) =>
+        route.request().method() === 'POST' ? route.abort() : route.fallback(),
+      );
+
+      await page.getByRole('button', { name: bouton }).click();
+
+      const blocage = page.getByRole('group', { name: titre });
+      await expect(blocage).toBeFocused({ timeout: 20_000 });
+      await expect(blocage).toContainText(texte);
+      await verifierAccessibilite(page);
+      const debordement = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(debordement).toBe(0);
+      await page.screenshot({
+        path: `resultats/captures/contact-panne-${langue}-${info.project.name}.png`,
+        style: 'nextjs-portal { display: none }',
+      });
     });
   }
 

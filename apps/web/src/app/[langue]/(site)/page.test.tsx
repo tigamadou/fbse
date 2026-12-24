@@ -374,6 +374,8 @@ test('cartes des tournois : photo déclinée, statut, et carte sans jeu ni image
   expect(html).toContain('En cours');
   expect(html).toContain('À venir');
   expect(html.match(/<img /g)).toHaveLength(1);
+  // Demandée à l'approche, et lisible sans JavaScript
+  expect(html).toMatch(/<noscript><img [^>]*><\/noscript><span class="c-photo__attente"><\/span>/);
 });
 
 test('une image de tournoi sans déclinaison garde son adresse', async () => {

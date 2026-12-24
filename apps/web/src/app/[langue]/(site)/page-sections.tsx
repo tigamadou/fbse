@@ -157,6 +157,7 @@ export function Tournois({ donnees, langue }: Proprietes<'tournois'>): ReactNode
             <Card
               type="tournoi"
               avecPhoto
+              aLApproche
               niveau={3}
               langue={langue}
               langueTitre={tournoi.langue}

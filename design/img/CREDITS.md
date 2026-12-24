@@ -12,3 +12,8 @@ Les images d'actualités, compétitions et communautés réutilisent ces fichier
 
 Les visuels de jeux du kit d'origine appartiennent aux éditeurs : ils restent hors du dépôt. Les images des jeux sont
 envoyées depuis l'administration et stockées dans S3.
+
+## Contours des départements
+
+Natural Earth 1:10m, Admin 1 – States, Provinces (version 5.1.2), https://www.naturalearthdata.com : domaine public.
+Contours simplifiés, versionnés en tracés SVG dans `apps/web/src/composants/Departements/contours.ts`.

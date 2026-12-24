@@ -28,7 +28,7 @@ d'écriture, une lecture, un sérialiseur et ses routes, sur le modèle de `apps
 
 ## Avancement
 
-Statut : 🟦 en cours · Prochaine tâche : 4
+Statut : ✅ terminé · PR de lot ouverte
 
 - [x] **Tâche 1** Modèle, migration et service d'écriture · `feature/federation-6-partenaires-api`
   - [x] Tests en échec
@@ -39,7 +39,7 @@ Statut : 🟦 en cours · Prochaine tâche : 4
 - [x] **Tâche 3** Quatorze partenaires de démonstration
   - [x] Tests en échec
   - [x] `demo.py`
-- [ ] **Tâche 4** Vérification du lot
+- [x] **Tâche 4** Vérification du lot
 
 > Reprise : (vide)
 

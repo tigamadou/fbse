@@ -12,7 +12,8 @@ TeamHeader(p: { team: FicheTeam; langue: Langue; lien: LienCourt | null }) // co
 Élément pleine largeur avec son propre `.l-container` : la page le pose directement dans `<main>`, sans conteneur.
 
 - **Logo** décoratif ; sans image, le tag en blanc sur fond sombre.
-- **Nom** : casse conservée ; le tag est à côté, hors du `h1`.
+- **Nom** : casse conservée ; le tag, hors du `h1`, est dessous, puis à la suite du nom à partir de 768 px (un nom long
+  le renvoie à la ligne).
 - **Informations** : jeux, « Ville, Département », club affilié (sans lien), « Créée en » au mois près. Une donnée absente
   disparaît avec son libellé.
 - **Partage** : `c-share-panel` ; `lien: null` : pas de bouton. Sur toute la largeur en mobile, à droite à partir de

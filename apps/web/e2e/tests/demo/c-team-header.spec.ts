@@ -57,3 +57,24 @@ test.describe('sans JavaScript', () => {
     await expect(partager(page)).toHaveAttribute('href', '/qr/e/demo');
   });
 });
+
+for (const prefixe of ['', '/en']) {
+  test(`le tag à la suite du nom à partir de 768 px (${prefixe || '/fr'})`, async ({ page }) => {
+    await page.goto(`${prefixe}${ADRESSE}`);
+    const nom = await boite(exemple(page).locator('h1'));
+    const tag = await boite(exemple(page).locator('.c-team-header__tag'));
+
+    if (page.viewportSize()!.width < 768) {
+      expect(tag.y).toBeGreaterThanOrEqual(nom.y + nom.height - 1);
+    } else {
+      expect(tag.x).toBeGreaterThanOrEqual(nom.x + nom.width);
+      expect(tag.y).toBeGreaterThan(nom.y);
+      expect(tag.y + tag.height).toBeLessThanOrEqual(nom.y + nom.height + 1);
+    }
+
+    // Un nom long renvoie le tag à la ligne
+    const long = exemple(page, 'long');
+    const nomLong = await boite(long.locator('h1'));
+    expect((await boite(long.locator('.c-team-header__tag'))).y).toBeGreaterThanOrEqual(nomLong.y + nomLong.height - 1);
+  });
+}

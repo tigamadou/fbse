@@ -71,12 +71,18 @@
     grid-area: nom;
     min-width: 0;
 
+    // Le tag à la suite du nom, sur la même ligne de base (17a) ; un nom long le renvoie à la ligne
     @include mq(md) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
       align-self: end;
+      gap: sp(1) sp(3);
     }
   }
 
   &__titre {
+    min-width: 0;
     margin: 0;
     overflow-wrap: anywhere;
 
@@ -91,6 +97,10 @@
     color: $color-ink-3;
 
     @include type(label);
+
+    @include mq(md) {
+      margin: 0;
+    }
   }
 
   &__infos {

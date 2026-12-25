@@ -1,6 +1,7 @@
 // Page « Bureau et organisation », avec les données de « make e2e-fixtures ». Aucun nom de personne n'est figé.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { verifierAccessibilite } from '../outils/accessibilite';
+import { attendreHydratation } from '../outils/hydratation';
 
 const ADRESSE = '/federation/bureau';
 
@@ -104,11 +105,14 @@ test('les blocs sont séparés du même écart, organigramme compris', async ({ 
 test('un responsable au nom long ne coupe pas le nom du département', async ({ page }) => {
   await page.goto(ADRESSE);
   await expect(ligues(page)).toHaveCount(12);
+  // Un texte changé avant l'hydratation diffère de celui du serveur : React remplacerait toute la page, nom long compris
+  await attendreHydratation(ligues(page).last());
   // Les données de démonstration n'ont pas de nom long : posé dans la page, le temps de mesurer la mise en page
-  await page.locator('.p-bureau__etat').evaluateAll((etats) => {
-    for (const etat of etats)
-      etat.textContent = 'En création · Correspondant : Prénom-Composé Nom-de-Famille-Particulièrement-Long';
-  });
+  const nomLong = 'En création · Correspondant : Prénom-Composé Nom-de-Famille-Particulièrement-Long';
+  const etats = page.locator('.p-bureau__etat');
+  await etats.evaluateAll((tous, nom) => {
+    for (const etat of tous) etat.textContent = nom;
+  }, nomLong);
 
   // Une étendue de texte a un rectangle par ligne qu'elle occupe
   const lignes = await page.locator('.p-bureau__departement').evaluateAll((noms) =>
@@ -118,6 +122,9 @@ test('un responsable au nom long ne coupe pas le nom du département', async ({ 
       return `${nom.textContent} : ${texte.getClientRects().length}`;
     }),
   );
+  expect(lignes).toHaveLength(12);
   expect(lignes.filter((ligne) => !ligne.endsWith(' : 1'))).toEqual([]);
   expect(await debordement(page)).toBe(0);
+  // Les mesures ont bien porté sur le nom long
+  expect(await etats.allTextContents()).toEqual(Array(12).fill(nomLong));
 });

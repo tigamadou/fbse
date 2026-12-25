@@ -1,0 +1,257 @@
+@use 'abstracts' as *;
+
+.c-legal-layout {
+  // Portés par la feuille imprimée seule
+  &__sigle,
+  &__adresse {
+    display: none;
+  }
+
+  // ---- En-tête
+
+  &__entete {
+    border-bottom: 1px solid $color-line;
+
+    > .l-container {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: sp(3);
+      padding-block: sp(5) sp(6);
+
+      > * {
+        max-width: 100%;
+        min-width: 0;
+      }
+    }
+  }
+
+  &__tete {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-self: stretch;
+    gap: sp(3);
+    margin-top: sp(2);
+
+    > * {
+      min-width: 0;
+    }
+
+    @include mq(md) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: sp(6);
+    }
+  }
+
+  &__titre {
+    overflow-wrap: anywhere;
+
+    @include display-title(h1);
+  }
+
+  &__maj {
+    justify-self: start;
+    padding: sp(1) sp(3);
+    border-radius: $radius-chip;
+    background: $color-surface-alt;
+    font-weight: $weight-medium;
+
+    @include type(label);
+  }
+
+  // La place du bouton est réservée : pas de saut quand il apparaît
+  &__actions {
+    display: flex;
+    min-height: $control-md;
+
+    @include mq(md) {
+      grid-area: 1 / 2 / span 2;
+      align-self: end;
+    }
+
+    // Sans JavaScript, il n'y aura pas de bouton
+    @media (scripting: none) {
+      display: none;
+    }
+  }
+
+  &__imprimer {
+    flex: 1;
+  }
+
+  // La bordure tient à l'impression, qui n'imprime pas les fonds
+  &__provisoire {
+    align-self: stretch;
+    padding: sp(3) sp(4);
+    border: 1px solid $color-ink;
+    border-radius: $radius-box;
+    background: $color-surface-alt;
+    color: $color-ink;
+    font-weight: $weight-medium;
+  }
+
+  &__traduction {
+    color: $color-ink-2;
+
+    @include type(label);
+  }
+
+  // ---- Corps
+
+  &__corps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: sp(6);
+    padding-block: sp(5) sp(12);
+
+    @include mq(lg) {
+      grid-template-columns: $toc-width minmax(0, 1fr);
+      gap: sp(12);
+      padding-block: sp(10) sp(18);
+    }
+
+    @include mq(xl) {
+      gap: sp(20);
+    }
+  }
+
+  &__colonne {
+    max-width: rem($reading-width);
+    min-width: 0;
+
+    // Le corps se cale sur la colonne, pas au milieu
+    .c-article-body {
+      margin-inline: 0;
+    }
+  }
+
+  &__texte {
+    display: flex;
+    flex-direction: column;
+    gap: sp(8);
+  }
+
+  &__introduction {
+    overflow-wrap: anywhere;
+    color: $color-ink-2;
+
+    @include type(article);
+  }
+
+  &__article {
+    display: flex;
+    flex-direction: column;
+    gap: sp(3);
+    padding-top: sp(6);
+    border-top: 1px solid $color-line;
+    scroll-margin-top: sp(4);
+  }
+
+  &__titre-article {
+    overflow-wrap: anywhere;
+
+    @include display-title(article-h2);
+  }
+
+  &__numero {
+    margin-right: sp(2);
+    color: $color-ink-3;
+  }
+
+  &__contact {
+    margin-top: sp(8);
+    padding: sp(5);
+    border-radius: $radius-box;
+    background: $color-surface-alt;
+    color: $color-ink-2;
+
+    a {
+      color: $color-ink;
+      font-weight: $weight-medium;
+    }
+  }
+
+  // ---- Sommaire : replié sur petit écran, en colonne qui reste à l'écran sur grand écran
+
+  &__sommaire {
+    min-width: 0;
+
+    @include mq(lg) {
+      position: sticky;
+      top: sp(6);
+      max-height: calc(100vh - #{sp(12)});
+      overflow-y: auto;
+    }
+  }
+
+  &__repli {
+    border-bottom: 1px solid $color-line;
+
+    @include mq(lg) {
+      display: none;
+    }
+  }
+
+  &__resume {
+    min-height: $tap-target;
+    padding-block: sp(3);
+    font-weight: $weight-bold;
+    cursor: pointer;
+  }
+
+  &__fixe {
+    display: none;
+
+    @include mq(lg) {
+      display: block;
+    }
+  }
+
+  &__sommaire-titre {
+    margin-bottom: sp(2);
+
+    @include kicker;
+  }
+
+  &__liste {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__entree {
+    display: flex;
+    align-items: center;
+    gap: sp(2);
+    min-height: $tap-target;
+    padding: sp(2) sp(3);
+    border-left: 2px solid transparent;
+    border-radius: $radius-button;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+
+    @include type(label);
+
+    > span {
+      min-width: 0;
+    }
+
+    // Le cadre défile : l'anneau reste à l'intérieur
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    // Fond, liseré et graisse : jamais la couleur seule
+    &[aria-current] {
+      background: $color-surface-alt;
+      border-left-color: $color-ink;
+      font-weight: $weight-medium;
+    }
+  }
+
+  &__rang {
+    flex: none;
+    min-width: sp(5);
+    color: $color-ink-3;
+  }
+}

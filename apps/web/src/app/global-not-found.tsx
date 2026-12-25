@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
-import { Button } from '@/composants/Button/Button';
+import { Introuvable } from '@/composants/Introuvable/Introuvable';
 import { SiteFooter } from '@/composants/SiteFooter/SiteFooter';
 import { SiteHeader } from '@/composants/SiteHeader/SiteHeader';
 import { SkipLink } from '@/composants/SiteHeader/SkipLink';
@@ -9,9 +9,8 @@ import erreursEn from '@/i18n/dictionnaires/erreurs.en';
 import erreursFr from '@/i18n/dictionnaires/erreurs.fr';
 import habillageEn from '@/i18n/dictionnaires/habillage.en';
 import habillageFr from '@/i18n/dictionnaires/habillage.fr';
-import { LANGUE_DEFAUT, type Langue, estLangue, localiser } from '@/i18n/langues';
+import { LANGUE_DEFAUT, type Langue, estLangue } from '@/i18n/langues';
 import { ENTETE_LANGUE } from '@/proxy';
-import './[langue]/(site)/erreurs.scss';
 import './globals.scss';
 
 /** La langue de l'adresse, posée par le proxy. */
@@ -30,9 +29,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * 404 des adresses sans page. Next ne rend alors aucune mise en page : le document est entier ici, habillage compris,
  * et il est lisible sans JavaScript.
  */
-export default async function Introuvable() {
+export default async function Introuvable404() {
   const langue = await lireLangue();
-  const t = textes(langue);
   const { evitement } = choisir(langue, { fr: habillageFr, en: habillageEn });
 
   return (
@@ -41,13 +39,7 @@ export default async function Introuvable() {
         <SkipLink libelle={evitement} />
         <SiteHeader langue={langue} />
         <div id="contenu" tabIndex={-1}>
-          <main className="l-section">
-            <div className="l-container">
-              <h1 className="p-erreur__titre">{t.titre}</h1>
-              <p className="p-erreur__message">{t.message}</p>
-              <Button href={localiser(langue, '/')}>{t.accueil}</Button>
-            </div>
-          </main>
+          <Introuvable langue={langue} />
         </div>
         <SiteFooter langue={langue} />
       </body>

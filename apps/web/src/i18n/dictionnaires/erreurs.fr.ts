@@ -1,8 +1,19 @@
 const erreurs = {
   introuvable: {
     titre: 'Page introuvable',
-    message: 'Cette page n’existe pas ou n’est plus en ligne.',
-    accueil: 'Retour à l’accueil',
+    message: 'Vérifiez l’adresse, ou repartez de l’une de ces pages.',
+    code: 'Erreur 404',
+    grandTitre: 'Cette page n’existe pas ou a été déplacée',
+    navigation: 'Pages utiles',
+    raccourcis: {
+      tournois: 'Compétitions',
+      joueurs: 'Joueurs',
+      communautes: 'Communautés',
+      federation: 'La Fédération',
+      actualites: 'Actualités',
+      selections: 'Équipes nationales',
+      contact: 'Contact',
+    },
   },
   erreur: {
     titre: 'Une erreur est survenue',

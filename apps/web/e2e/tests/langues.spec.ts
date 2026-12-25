@@ -61,8 +61,31 @@ test('les pages de la fédération ont canonique et hreflang', async ({ page }) 
   }
 });
 
-test('un fichier inconnu répond 404', async ({ request }) => {
-  expect((await request.get('/inconnu.png')).status()).toBe(404);
+test('un fichier inconnu répond la 404 du site, en français, dès le serveur', async ({ request }) => {
+  const reponse = await request.get('/inconnu.png');
+  const corps = await reponse.text();
+
+  expect(reponse.status()).toBe(404);
+  expect(reponse.headers()['content-type']).toContain('text/html');
+  expect(corps).toContain('<html lang="fr"');
+  expect(corps).toContain('Cette page n’existe pas ou a été déplacée');
+});
+
+test('les fichiers existants répondent toujours', async ({ request }) => {
+  for (const adresse of [
+    '/icon.svg',
+    '/contact/qr.svg',
+    '/qr/d/otk3.svg',
+    '/fonts/Geist-Regular.woff2',
+    '/accueil/presentation-480.webp',
+    '/partage/defaut.jpg',
+    '/demo/photo-1-480.svg',
+  ]) {
+    const reponse = await request.get(adresse, { maxRedirects: 0 });
+
+    expect(reponse.status(), adresse).toBe(200);
+    expect(reponse.headers()['content-type'], adresse).not.toContain('text/html');
+  }
 });
 
 test('le titre principal et les sections sont traduits', async ({ page }) => {

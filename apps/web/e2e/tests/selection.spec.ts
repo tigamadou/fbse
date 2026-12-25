@@ -10,8 +10,13 @@ const JEUNES = 'ea-fc-27-jeunes';
 const FEMININE = 'clash-royale-feminin';
 const SANS_PHOTO = 'ea-fc-27-open';
 const ABSENTES = [
-  { cas: 'inconnue', slug: 'selection-qui-n-existe-pas', statut: 404, titre: 'Page introuvable' },
-  { cas: 'brouillon', slug: 'efootball-open', statut: 404, titre: 'Page introuvable' },
+  {
+    cas: 'inconnue',
+    slug: 'selection-qui-n-existe-pas',
+    statut: 404,
+    titre: 'Cette page n’existe pas ou a été déplacée',
+  },
+  { cas: 'brouillon', slug: 'efootball-open', statut: 404, titre: 'Cette page n’existe pas ou a été déplacée' },
   { cas: 'retirée', slug: 'efootball-feminin', statut: 410, titre: "Ce contenu n'existe plus" },
 ];
 const RETENU = /retenu|masqué|mineur|confidentiel|withheld|hidden|minor/i;

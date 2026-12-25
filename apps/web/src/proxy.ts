@@ -18,6 +18,9 @@ const ABSENTES: Record<Exclude<Etat, 'present'>, { page: string; status: number 
   indisponible: { page: 'indisponible', status: 503 },
 };
 
+// Les fichiers servis à la racine ; proxy.test.ts échoue si « public/ » ou « src/app/ » en gagne un autre
+const FICHIERS_RACINE = ['/icon.svg'];
+
 /** Le français n'a pas de préfixe : « /x » est servi par la route « /fr/x », et « /fr/x » redirige vers « /x ». */
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
@@ -53,6 +56,9 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     if (!envoi) etat = await lireEtat(cible.api);
   } else if (cible && (!envoi || cible.etat === 'introuvable')) {
     etat = cible.etat;
+  } else if (/^\/[^/]*\.[a-z0-9]+$/i.test(pathname) && !FICHIERS_RACINE.includes(pathname)) {
+    // Seule sur son segment, « /inconnu.png » serait prise pour [langue], sans document à rendre
+    etat = 'introuvable';
   }
   if (etat !== 'present') {
     const { page, status } = ABSENTES[etat];

@@ -10,9 +10,19 @@ const TITRE = "La sélection Tekken dévoilée pour les Championnats d'Afrique";
 const NON_TRADUIT = 'ligue-du-littoral-la-sixieme-journee-en-resume';
 const SANS_PHOTO = 'girls-level-up-lance-un-tournoi-feminin-mensuel';
 const ABSENTS = [
-  { cas: 'inconnu', slug: 'article-qui-n-existe-pas', statut: 404, titre: 'Page introuvable' },
-  { cas: 'brouillon', slug: 'projet-de-calendrier-2027', statut: 404, titre: 'Page introuvable' },
-  { cas: 'daté dans le futur', slug: 'finale-nationale-le-programme', statut: 404, titre: 'Page introuvable' },
+  { cas: 'inconnu', slug: 'article-qui-n-existe-pas', statut: 404, titre: 'Cette page n’existe pas ou a été déplacée' },
+  {
+    cas: 'brouillon',
+    slug: 'projet-de-calendrier-2027',
+    statut: 404,
+    titre: 'Cette page n’existe pas ou a été déplacée',
+  },
+  {
+    cas: 'daté dans le futur',
+    slug: 'finale-nationale-le-programme',
+    statut: 404,
+    titre: 'Cette page n’existe pas ou a été déplacée',
+  },
   { cas: 'retiré', slug: 'ancien-appel-aux-benevoles', statut: 410, titre: "Ce contenu n'existe plus" },
 ];
 

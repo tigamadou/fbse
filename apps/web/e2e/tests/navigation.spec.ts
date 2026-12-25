@@ -232,7 +232,10 @@ for (const { prefixe, libelle, colonne } of [
 
   test(`le pied de page mène aux jeux, seuls dans leur colonne (${prefixe || '/'})`, async ({ page }) => {
     await page.goto(prefixe || '/');
-    const liens = page.getByRole('contentinfo').getByRole('navigation', { name: colonne, exact: true }).getByRole('link');
+    const liens = page
+      .getByRole('contentinfo')
+      .getByRole('navigation', { name: colonne, exact: true })
+      .getByRole('link');
 
     await expect(liens).toHaveCount(1);
     await expect(liens).toHaveAttribute('href', `${prefixe}/jeux`);

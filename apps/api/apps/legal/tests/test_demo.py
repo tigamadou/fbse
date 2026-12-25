@@ -49,20 +49,23 @@ def forme(article: dict[str, Any]) -> tuple[object, ...]:
     return article["cle"], blocs
 
 
-def test_anglais_fidele_a_la_structure() -> None:
-    francais, anglais = lire(FRANCAIS), lire(ANGLAIS)
+@pytest.mark.parametrize("suffixe", ["", "-0.2"], ids=["0.1", "0.2"])
+def test_anglais_fidele_a_la_structure(suffixe: str) -> None:
+    source_fr = (CONTENUS / f"fr{suffixe}.md").read_text(encoding="utf-8")
+    source_en = (CONTENUS / f"en{suffixe}.md").read_text(encoding="utf-8")
+    francais, anglais = lire(source_fr), lire(source_en)
 
     assert [[forme(article) for article in texte.articles] for texte in anglais] == [
         [forme(article) for article in texte.articles] for texte in francais
     ]
     # Le préambule du fichier français cite la mention : seuls les documents comptent
-    documents = FRANCAIS[FRANCAIS.index("\n## ") :]
+    documents = source_fr[source_fr.index("\n## ") :]
     manques = [
         len(re.findall(r"\[à\s+compléter\s*:", documents)),
-        len(re.findall(r"\[to\s+be\s+completed:", ANGLAIS)),
+        len(re.findall(r"\[to\s+be\s+completed:", source_en)),
     ]
     assert manques[0] == manques[1] > 0
-    assert "à compléter" not in ANGLAIS
+    assert "à compléter" not in source_en
 
 
 def test_charger_deux_fois() -> None:

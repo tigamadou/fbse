@@ -31,9 +31,9 @@ mission `joueurs-teams`, lot `5-textes-legaux` sur 7.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Textes 0.2 en français et en anglais · `feature/joueurs-teams-5-textes-legaux`
+- [x] **Tâche 1** Textes 0.2 en français et en anglais · `feature/joueurs-teams-5-textes-legaux`
 - [ ] **Tâche 2** Publication de la 0.2 et test navigateur
 - [ ] **Tâche 3** Vérification du lot
 

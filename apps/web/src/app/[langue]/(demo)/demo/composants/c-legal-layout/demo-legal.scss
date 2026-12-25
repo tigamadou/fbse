@@ -1,0 +1,22 @@
+@use 'abstracts' as *;
+
+.c-demo-legal {
+  &__etats {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: sp(4);
+  }
+
+  &__etat {
+    display: flex;
+    align-items: center;
+    min-width: $tap-target;
+    min-height: $tap-target;
+
+    @include type(label);
+
+    &[aria-current] {
+      font-weight: $weight-bold;
+    }
+  }
+}

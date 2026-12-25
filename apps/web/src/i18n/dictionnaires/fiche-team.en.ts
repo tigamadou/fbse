@@ -16,6 +16,29 @@ const ficheTeam: Traduction<typeof fr> = {
   absents: (ecrit, n) => `${ecrit} ${n > 1 ? 'people are' : 'person is'} not listed in this history.`,
   joueur: 'Player',
   legende: 'Player history',
+  demo: {
+    effectif: {
+      titre: 'Team roster',
+      cas: {
+        complet: 'Full roster',
+        sansLiens: 'Profiles not open yet',
+        masques: 'With members not shown',
+        tousMasques: 'No member to show',
+        long: 'Long username',
+      },
+    },
+    historique: {
+      titre: 'Player history',
+      cas: {
+        team: 'On a team page',
+        joueur: 'On a player profile',
+        sansLiens: 'Pages not open yet',
+        long: 'Long names',
+        avecAbsents: 'With people not shown',
+        tousAbsents: 'No one to show',
+      },
+    },
+  },
 };
 
 export default ficheTeam;

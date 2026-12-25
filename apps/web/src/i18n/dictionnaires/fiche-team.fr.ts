@@ -15,6 +15,29 @@ const ficheTeam = {
     `${ecrit} ${n > 1 ? 'personnes ne figurent' : 'personne ne figure'} pas dans cet historique.`,
   joueur: 'Joueur',
   legende: 'Historique des passages',
+  demo: {
+    effectif: {
+      titre: 'Effectif d’une team',
+      cas: {
+        complet: 'Effectif complet',
+        sansLiens: 'Profils pas encore ouverts',
+        masques: 'Avec des membres non affichés',
+        tousMasques: 'Aucun membre affichable',
+        long: 'Pseudo long',
+      },
+    },
+    historique: {
+      titre: 'Historique des passages',
+      cas: {
+        team: 'Sur la page d’une team',
+        joueur: 'Sur le profil d’un joueur',
+        sansLiens: 'Pages pas encore ouvertes',
+        long: 'Noms longs',
+        avecAbsents: 'Avec des personnes non affichées',
+        tousAbsents: 'Personne à afficher',
+      },
+    },
+  },
 };
 
 export default ficheTeam;

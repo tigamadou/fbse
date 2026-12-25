@@ -21,3 +21,6 @@ export type FicheJoueur = {
   passages: (RoleTenu & Periode & { team: TeamCitee })[];
   lien: { prefixe: string; code: string };
 };
+
+/** Adresse déjà localisée d'un profil ou d'une team ; `undefined` tant que la page n'est pas ouverte : aucun lien. */
+export type Adresse = (slug: string) => string | undefined;

@@ -206,7 +206,7 @@ Chemins relatifs à `apps/web/` sauf mention. Tout lot possède aussi, pour chac
 | Lot | Attend | Profil | Contenu | Fichiers exclusifs, en plus de la règle commune |
 |---|---|---|---|---|
 | `1-legal-api` | | api | App `legal` : versions, services, lecture, état, textes provisoires en français et en anglais | `apps/api/apps/legal/**`, `apps/api/openapi.yaml`, `src/api/schema.d.ts` |
-| `2-page-404` | | complet | `c-404` (`Introuvable`), les deux 404 du site, adresses à extension | `src/app/global-not-found*`, `src/app/[langue]/(site)/{not-found.tsx,error.tsx,erreurs.scss,erreurs.test.tsx}`, `src/proxy*.ts`, `src/i18n/dictionnaires/erreurs.*`, `e2e/tests/{erreurs,langues,fiches,article,selection,liens}.spec.ts` |
+| `2-page-404` | | complet | `c-404` (`Introuvable`), les deux 404 du site, adresses à extension | `src/app/global-not-found*`, `src/app/[langue]/(site)/{not-found.tsx,error.tsx,erreurs.scss,erreurs.test.tsx}`, `src/proxy*.ts`, `src/i18n/dictionnaires/erreurs.*`, `e2e/tests/{erreurs,langues,fiches,article,selection,liens}.spec.ts`, et depuis la racine du dépôt `scripts/poids-production.py`, `scripts/tests/poids-faux-site.py`, `scripts/tests/poids.bats` |
 | `3-gabarit-legal` | | complet | `c-legal-layout` (`LegalLayout`), sommaire, impression, types | `src/api/legal*.ts`, `src/i18n/dictionnaires/legal.*`, `src/composants/{SiteHeader,SiteFooter}/*.scss`, `src/styles/**` |
 | `4-ouverture-legale` | 1, 2, 3 | complet | Les quatre pages, lecture de l'API, registre des fiches, ouverture, poids | `src/app/[langue]/(site)/(legal)/**`, `src/api/legal*.ts`, `src/fiches/**`, `src/config/navigation*.ts`, `src/composants/{SiteHeader,SiteFooter}/**`, `src/composants/LegalLayout/**`, `src/composants/ContactForm/**`, `src/i18n/dictionnaires/legal.*`, `e2e/outils/adresses.json`, `e2e/tests/{legal,navigation,habillage,contact}.spec.ts`, `poids/{mentions-legales,cgu,confidentialite,protection-des-mineurs}.json`, `docs/superpowers/specs/README.md` |
 
@@ -276,3 +276,4 @@ export function raccourcis(langue: Langue): { cle: ClePage; href: string }[];   
 - **Gris des numéros d'article et de « Erreur 404 »** : `$color-ink-3`, plus foncé que la maquette, pour un contraste d'au moins 4,5:1.
 - **Titre anglais** : « Protection of minors », libellé déjà employé par le pied de page.
 - **Fichiers à la racine** : `/icon.svg` est le seul ; un test échoue si un autre apparaît sans être déclaré au proxy.
+- **h1 de la 404** : les scripts de poids changent avec la page, dans le lot 2.

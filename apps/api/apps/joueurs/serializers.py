@@ -13,7 +13,7 @@ from apps.federation.models import Departement
 from apps.images.models import Image
 from apps.images.serializers import ImageSerializer
 from apps.jeux.models import Jeu
-from apps.joueurs.lecture import FicheLue
+from apps.joueurs.lecture import Annuaire, FicheLue, LigneLue
 from apps.joueurs.liens import PREFIXE
 from apps.joueurs.models import Joueur
 from apps.teams.models import Passage, Team
@@ -124,6 +124,60 @@ class FicheJoueurSerializer(serializers.Serializer[Any]):
             "gamertags": GamertagSerializer(joueur.gamertags, many=True).data,
             "passages": PassageJoueurSerializer(instance.passages, many=True).data,
             "lien": {"prefixe": PREFIXE, "code": instance.code_court},
+        }
+
+
+class LigneJoueurSerializer(serializers.Serializer[Any]):
+    slug = serializers.CharField()
+    pseudo = serializers.CharField()
+    image = ImageSerializer(allow_null=True)
+    departement = DepartementCiteSerializer(allow_null=True)
+    teams = TeamCiteeSerializer(many=True)
+    jeux = JeuCiteSerializer(many=True)
+
+    def to_representation(self, instance: LigneLue) -> dict[str, Any]:
+        joueur = instance.joueur
+        return {
+            "slug": joueur.slug,
+            "pseudo": joueur.pseudo,
+            "image": image_servie(joueur.image),
+            "departement": departement_cite(joueur.departement),
+            "teams": TeamCiteeSerializer(instance.teams, many=True).data,
+            "jeux": jeux_cites(joueur),
+        }
+
+
+class FiltresJoueursSerializer(serializers.Serializer[Any]):
+    jeux = JeuCiteSerializer(many=True)
+    departements = DepartementCiteSerializer(many=True)
+    teams = TeamCiteeSerializer(many=True)
+
+    def to_representation(self, instance: Annuaire) -> dict[str, Any]:
+        return {
+            "jeux": JeuCiteSerializer(instance.jeux, many=True).data,
+            "departements": [departement_cite(cle) for cle in instance.departements],
+            "teams": TeamCiteeSerializer(instance.teams, many=True).data,
+        }
+
+
+class AnnuaireJoueursSerializer(serializers.Serializer[Any]):
+    base = serializers.IntegerField(help_text="Sans recherche ni filtre")
+    total = serializers.IntegerField(help_text="Après recherche, filtres et lettre")
+    page = serializers.IntegerField()
+    par_page = serializers.IntegerField()
+    joueurs = LigneJoueurSerializer(many=True)
+    lettres = serializers.ListField(child=serializers.CharField())
+    filtres = FiltresJoueursSerializer()
+
+    def to_representation(self, instance: Annuaire) -> dict[str, Any]:
+        return {
+            "base": instance.base,
+            "total": instance.total,
+            "page": instance.page,
+            "par_page": instance.par_page,
+            "joueurs": LigneJoueurSerializer(instance.joueurs, many=True).data,
+            "lettres": instance.lettres,
+            "filtres": FiltresJoueursSerializer(instance).data,
         }
 
 

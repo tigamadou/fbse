@@ -1,15 +1,41 @@
 from django.http import HttpRequest, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_safe
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.joueurs.lecture import affichables, lire_fiche
-from apps.joueurs.serializers import ErreurFicheSerializer, FicheJoueurSerializer
+from apps.joueurs.lecture import affichables, annuaire, lire_fiche
+from apps.joueurs.serializers import AnnuaireJoueursSerializer, ErreurFicheSerializer, FicheJoueurSerializer
 from apps.selections.lecture import instantane
+
+
+class ListeJoueursView(APIView):
+    """Une page de l'annuaire, ses lettres et les choix des filtres."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        operation_id="lister_joueurs",
+        parameters=[
+            OpenApiParameter("q", str, description="Parties du pseudo, sans accents ni casse"),
+            OpenApiParameter("jeu", str, description="Adresse d'un jeu actif ; ignorée si elle est inconnue"),
+            OpenApiParameter("departement", str, description="Ignoré s'il est inconnu"),
+            OpenApiParameter("team", str, description="Adresse d'une team proposée ; ignorée sinon"),
+            OpenApiParameter("lettre", str, description="Initiale de A à Z, ou # ; ignorée sinon"),
+            OpenApiParameter("sens", str, description="desc, sinon croissant"),
+            OpenApiParameter("page", str, description="Ramenée dans les bornes"),
+        ],
+        responses={200: AnnuaireJoueursSerializer},
+    )
+    def get(self, request: Request) -> Response:
+        noms = ("q", "jeu", "departement", "team", "lettre", "sens", "page")
+        criteres = {nom: request.query_params.get(nom, "") for nom in noms}
+        with instantane():
+            return Response(AnnuaireJoueursSerializer(annuaire(**criteres)).data)
 
 
 class FicheJoueurView(APIView):

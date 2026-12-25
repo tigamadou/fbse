@@ -38,7 +38,7 @@ Statut : 🟡 en cours · Prochaine tâche : 4
 - [ ] **Tâche 4** Démonstration
 - [ ] **Tâche 5** Vérification du lot
 
-> Reprise : (vide)
+> Reprise : tâche 4 écrite et commitée, ses tests verts ; `make test-cible T=apps/api` échoue sur un seul test hors des > fichiers du lot, `apps/api/apps/chiffres/tests/test_chargement.py` (comptes de la démonstration : `[6, 8, 4, …]` devient > `[7, 13, 5, …]`). Prochaine étape : accord pour ce fichier, corriger, relancer `make test-cible T=apps/api`, cocher la > tâche 4, puis tâche 5 (`coverage-diff` pas encore joué) et PR.
 
 Statuts : ⬜ à faire · 🟡 en cours · ✅ terminé. Cocher une case **seulement après tests verts**. Interruption en cours
 de tâche : cocher ce qui est fini et noter ici `> Reprise :` l'étape en cours, les fichiers touchés et la prochaine

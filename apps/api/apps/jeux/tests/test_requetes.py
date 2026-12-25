@@ -19,9 +19,7 @@ pytestmark = pytest.mark.django_db
 
 def jeu_illustre(slug: str) -> Jeu:
     reglement = creer_document(famille="reglement-sportif", publie=True)
-    jeu = creer_jeu(
-        slug=slug, logo=creer_image(), banniere=creer_image(), image=creer_image(), reglement=reglement
-    )
+    jeu = creer_jeu(slug=slug, logo=creer_image(), banniere=creer_image(), image=creer_image(), reglement=reglement)
     creer_lien("g", str(jeu.pk))
     return jeu
 

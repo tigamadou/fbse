@@ -13,17 +13,17 @@ pytestmark = pytest.mark.django_db
 def test_la_demonstration_se_charge_sans_les_jeux_au_prealable() -> None:
     charger()
 
-    assert Tournoi.objects.count() == 8
+    assert Tournoi.objects.count() == 13
 
 
-def test_la_demonstration_montre_six_tournois_plus_un_brouillon_et_un_termine() -> None:
+def test_la_demonstration_montre_chaque_statut_attendu() -> None:
     charger()
 
     assert Counter(Tournoi.objects.values_list("statut", flat=True)) == {
         "en-cours": 1,
-        "inscriptions-ouvertes": 3,
-        "a-venir": 2,
-        "termine": 1,
+        "inscriptions-ouvertes": 4,
+        "a-venir": 3,
+        "termine": 4,
         "brouillon": 1,
     }
 
@@ -47,7 +47,7 @@ def test_les_tournois_affichables_ont_une_photo_et_les_jeux_aucune() -> None:
     sans_photo = set(Tournoi.objects.filter(image__isnull=True).values_list("statut", flat=True))
 
     assert sans_photo == {"termine", "brouillon"}
-    assert Tournoi.objects.filter(image__isnull=False).count() == 6
+    assert Tournoi.objects.filter(image__isnull=False).count() == 8
     assert not Jeu.objects.filter(image__isnull=False).exists()
 
 
@@ -55,8 +55,8 @@ def test_la_demonstration_se_relance_sans_doublon() -> None:
     charger()
     charger()
 
-    assert Tournoi.objects.count() == 8
-    assert TournoiJeu.objects.count() == 9
+    assert Tournoi.objects.count() == 13
+    assert TournoiJeu.objects.count() == 14
     premier = Tournoi.objects.get(slug="nuit-des-combattants").premier_jeu
     assert premier is not None
     assert premier.code == "SF6"

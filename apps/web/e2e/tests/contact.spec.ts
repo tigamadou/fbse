@@ -376,7 +376,9 @@ test('?objet=partenariat préremplit', async ({ page }) => {
 });
 
 test('le QR se lit et mène à /contact', async ({ page }) => {
-  await page.goto('/contact');
+  await ouvrir(page, true);
+  // Hydratée, la page masque les champs des autres objets et le QR remonte : une capture prise à cheval le manque
+  await expect(page.locator('form')).toHaveClass(/\bis-hydrate\b/);
 
   // Le badge de développement de Next, fixe en bas de fenêtre, peut recouvrir le code
   const image = await page.locator('.p-contact__qr .c-qr').screenshot({ style: 'nextjs-portal { display: none }' });

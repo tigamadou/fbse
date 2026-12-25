@@ -289,3 +289,141 @@ dont la base légale de la publication ; traduction anglaise ; formalités aupr�
 
 Découpage des composants (`c-directory`, `c-profile-header`, `c-history-table` du kit sont des suggestions), réemploi de `c-card`, `c-table` et
 `c-search-box`, place de la `RegleMineurs` dans le code, noms des paramètres d'adresse, forme exacte des réponses de l'API.
+
+## 18. Organisation du travail
+
+Mission devteam `joueurs-teams`, branche `feature/joueurs-teams`, partie de `develop`. Plans :
+[docs/superpowers/plans/joueurs-teams/](../plans/joueurs-teams/README.md). Sept lots.
+
+```
+1-base-modeles ── 2-base-api ──┬─ 6-jeux-selections ─┐
+3-annuaires ───────────────────┼─────────────────────┼─ 7-ouverture-base
+4-fiches ──────────────────────┘                     │
+5-textes-legaux ─────────────────────────────────────┘
+```
+
+Le lot 6 attend le 2 ; le lot 7 attend tous les autres. Les lots 1, 3, 4 et 5 démarrent ensemble.
+
+### Lots
+
+Chemins relatifs à `apps/web/` sauf mention `api:` (`apps/api/apps/`). Tout lot possède aussi, pour chacun de ses composants `c-x` : son
+dossier `src/composants/<X>/`, sa démonstration `src/app/[langue]/(demo)/demo/composants/c-x/`, son test
+`e2e/tests/demo/c-x.spec.ts` et sa fiche `docs/composants/c-x.md` (racine du dépôt).
+
+| Lot | Attend | Profil | Contenu | Fichiers exclusifs, en plus de la règle commune |
+|---|---|---|---|---|
+| `1-base-modeles` | | api | Joueur enrichi, app `teams` (team, passage), services, règle d'affichage, liens courts `j` et `e`, démonstration des joueurs, teams et passages | `api:joueurs/**`, `api:teams/**`, `api:selections/**` |
+| `2-base-api` | 1 | complet | Routes des joueurs et des teams, états ; champs ajoutés aux jeux et sélections ; chiffres calculés ; fichiers générés | `api:joueurs/**`, `api:teams/**`, `api:{jeux,selections,accueil,federation,chiffres}/**`, `apps/api/openapi.yaml`, `src/api/schema.d.ts`, `src/api/{jeux,fiche-jeu,selections,accueil,presentation}*.ts` et tests des pages qui s'en servent (jeux d'essai seulement), `e2e/tests/{accueil,federation}.spec.ts` |
+| `3-annuaires` | | complet | `c-directory-filters`, `c-alphabet-index`, `c-view-switch`, `c-player-directory`, `c-team-directory` ; carte team de `c-card` ; types et textes des annuaires | `src/api/annuaires*.ts`, `src/i18n/dictionnaires/{annuaires,cartes}.*`, `src/composants/{Card,Table}/**` et leur démonstration |
+| `4-fiches` | | complet | `c-profile-header`, `c-team-header`, `c-roster`, `c-history-table`, `c-gamertags`, `c-share-card` ; types et textes des fiches ; textes de partage `j` et `e` | `src/api/{fiche-joueur,fiche-team}*.ts`, `src/i18n/dictionnaires/{fiche-joueur,fiche-team,partage}.*`, `src/composants/SharePanel/textes.test.ts`, `src/styles/**` |
+| `5-textes-legaux` | | complet | Version 0.2 des deux documents du § 13 | `api:legal/**`, `e2e/tests/legal.spec.ts` |
+| `6-jeux-selections` | 2 | complet | Joueurs et teams sur la liste et la page des jeux (`c-team-list`, nouveau), liens des effectifs des sélections | `src/app/[langue]/(site)/{jeux,selections}/**`, `src/composants/GameCard/**`, `src/api/{jeux,fiche-jeu,selections}*.ts`, `src/i18n/dictionnaires/{jeux,fiche-jeu,fiche-selection}.*`, `e2e/tests/{jeux,jeu,selection,selections}.spec.ts` |
+| `7-ouverture-base` | 1 à 6 | complet | Les quatre pages, lecture de l'API, registre des fiches, ouverture, poids | `src/app/[langue]/(site)/{joueurs,teams}/**`, `src/app/[langue]/(site)/page.test.tsx`, `src/api/{annuaires,fiche-joueur,fiche-team}*.ts`, `src/i18n/dictionnaires/{annuaires,fiche-joueur,fiche-team,cartes}.*`, `src/fiches/**`, `src/config/**`, `src/proxy.test.ts`, composants des lots 3, 4 et 6, `src/composants/{SiteHeader,SiteFooter,Introuvable}/**`, `src/styles/**` (token manquant), `e2e/outils/adresses.json`, `e2e/tests/{joueurs,joueur,teams,team,accueil,navigation,habillage,fiches,liens,partage,qr,erreurs,jeu,selection}.spec.ts`, `poids/{joueurs,joueur,teams,team}.json`, `docs/superpowers/specs/README.md` |
+
+### Contrats entre lots
+
+Noms et signatures fixés : un lot ne les change pas sans arbitrage.
+
+```python
+# 1 : apps/selections/mineurs.py ; RegleMineurs reste le seul endroit qui décide, et retient aussi un joueur masqué
+# 1 : apps/joueurs/lecture.py
+def affichables() -> QuerySet[Joueur]: ...                       # employé par toute lecture publique
+# 1 : apps/joueurs/services.py ; Joueur.jeux est ordonné ; Joueur.depuis est une date
+def enregistrer_joueur(donnees: DonneesJoueur, joueur: Joueur | None = None) -> Joueur: ...   # crée aussi le lien « j »
+# 1 : apps/teams/models.py : Team (jeux ordonnés, association facultative) ; Passage(team, joueur, role, jeu?, capitaine, entree, sortie?)
+#     entree et sortie : premier jour du mois ; Passage.Role : "joueur", "manager", "entraineur" ; related_name "passages" des deux côtés
+# 1 : apps/teams/services.py
+def enregistrer_team(donnees: DonneesTeam, team: Team | None = None) -> Team: ...             # crée aussi le lien « e »
+def enregistrer_passage(donnees: DonneesPassage, passage: Passage | None = None) -> Passage: ...
+def supprimer_passage(passage: Passage) -> None: ...             # une erreur de saisie ; un départ pose une sortie
+```
+
+```ts
+type JeuCite = { slug: string; nom: string; code: string };      // nom : nom court
+type TeamCitee = { slug: string; nom: string; tag: string };
+type DepartementCite = { cle: string; nom: string };             // cle : celle de l'app federation
+type Mois = string;                                              // AAAA-MM
+
+// 2 : GET /api/v1/joueurs?q=&jeu=&departement=&team=&lettre=&sens=&page=   (jeu, team : slug ; lettre : A à Z ou « # »)
+type AnnuaireJoueurs = { base: number; total: number; page: number; par_page: number; joueurs: LigneJoueur[]; lettres: string[];
+  filtres: { jeux: JeuCite[]; departements: DepartementCite[]; teams: TeamCitee[] } };
+type LigneJoueur = { slug: string; pseudo: string; image: ImageServie | null; departement: DepartementCite | null;
+  teams: TeamCitee[]; jeux: JeuCite[] };
+// 2 : GET /api/v1/teams?q=&jeu=&ville=&departement=&club=&tri=&sens=&page=   (club : affilie | non-affilie ; tri : nom | anciennete)
+type AnnuaireTeams = { base: number; total: number; page: number; par_page: number; teams: LigneTeam[];
+  filtres: { jeux: JeuCite[]; villes: string[]; departements: DepartementCite[] } };
+type LigneTeam = TeamCitee & { logo: ImageServie | null; ville: string; departement: DepartementCite; jeux: JeuCite[];
+  membres: number; creation: Mois | null };
+// base : sans recherche ni filtre ; total : avec ; page : ramenée dans les bornes ; lettres : selon les autres critères ;
+// filtres : toujours ceux de toute la base ; valeur inconnue : ignorée
+
+// 2 : GET /api/v1/joueurs/{slug} et /api/v1/teams/{slug} ; 404 { detail }
+type RoleTenu = { role: 'joueur' | 'manager' | 'entraineur'; capitaine: boolean; jeu: JeuCite | null };
+type Periode = { entree: Mois; sortie: Mois | null };
+type FicheJoueur = { slug: string; pseudo: string; image: ImageServie | null; departement: DepartementCite | null; jeux: JeuCite[];
+  depuis: Mois; teams: TeamCitee[]; gamertags: { plateforme: string; identifiant: string }[];
+  passages: (RoleTenu & Periode & { team: TeamCitee })[]; lien: { prefixe: string; code: string } };
+type FicheTeam = TeamCitee & { logo: ImageServie | null; ville: string; departement: DepartementCite; jeux: JeuCite[];
+  creation: Mois | null; club: { nom: string; sigle: string } | null;
+  membres: number; non_affiches: number;                         // personnes de l'effectif actuel, puis celles retenues
+  effectif: { joueur: JoueurCite; roles: RoleTenu[]; depuis: Mois }[];
+  passages: (RoleTenu & Periode & { joueur: JoueurCite })[]; absents_historique: number;   // personnes, jamais des passages
+  lien: { prefixe: string; code: string } };
+type JoueurCite = { slug: string; pseudo: string; image: ImageServie | null };
+// 2 : états /api/v1/etats/{joueurs,teams} (204) et /api/v1/etats/{joueurs,teams}/{slug} (204 ou 404), sans corps
+// 2 : champs ajoutés ailleurs ; consommés par 6
+//   JeuResume.joueurs: number ; FicheJeu.chiffres.{joueurs,teams}: number
+//   FicheJeu.teams: (TeamCitee & { logo: ImageServie | null; ville: string; membres: number })[]
+//   Selection.effectif[].joueur: string | null    // slug du profil ; null pour TOUS dès qu'un seul joueur est retenu
+
+// 3 et 4 : composants serveur, sauf nécessité ; adresse(slug) rend undefined quand la page n'est pas ouverte : aucun lien
+type Adresse = (slug: string) => string | undefined;
+type Liste = { langue: Langue; chemin: string; parametres: Parametres };       // comme c-table et c-filter-chips
+// 3
+export function DirectoryFilters(p: Liste & { recherche: { valeur: string; libelle: string };
+  filtres: { parametre: string; libelle: string; tous: string; valeur: string; choix: { valeur: string; libelle: string }[] }[];
+  tris?: { valeur: string; libelle: string }[] }): ReactNode;
+export function AlphabetIndex(p: Liste & { lettres: string[]; courante: string }): ReactNode;
+export function ViewSwitch(p: Liste & { vue: Vue; defaut: Vue }): ReactNode;   // type Vue = 'tableau' | 'cartes' ; paramètre « vue »
+export function PlayerDirectory(p: Liste & { joueurs: LigneJoueur[]; vue: Vue; tri: Tri; adresse: Adresse }): ReactNode;
+export function TeamDirectory(p: Liste & { teams: LigneTeam[]; vue: Vue; tri: Tri; adresse: Adresse }): ReactNode;
+// 4 ; les en-têtes portent le h1 ; lien null : aucun partage
+export function ProfileHeader(p: { joueur: FicheJoueur; langue: Langue; lien: LienCourt | null; adresseTeam: Adresse }): ReactNode;
+export function TeamHeader(p: { team: FicheTeam; langue: Langue; lien: LienCourt | null }): ReactNode;
+export function Roster(p: { team: FicheTeam; langue: Langue; adresse: Adresse }): ReactNode;   // sans carte si aucun membre affichable
+export function HistoryTable(p: { langue: Langue; adresse: Adresse; absents?: number } &
+  ({ de: 'joueur'; passages: FicheJoueur['passages'] } | { de: 'team'; passages: FicheTeam['passages'] })): ReactNode;
+export function Gamertags(p: { gamertags: FicheJoueur['gamertags']; langue: Langue }): ReactNode;
+export function ShareCard(p: { lien: LienCourt; langue: Langue }): ReactNode;   // QR, lien, plein écran
+// 6
+export function TeamList(p: { teams: FicheJeu['teams']; langue: Langue; adresse: Adresse }): ReactNode;
+// 7
+export async function lireAnnuaireJoueurs(criteres: CriteresJoueurs): Promise<{ etat: 'ok'; annuaire: AnnuaireJoueurs } | { etat: 'indisponible' }>;
+export async function lireAnnuaireTeams(criteres: CriteresTeams): Promise<{ etat: 'ok'; annuaire: AnnuaireTeams } | { etat: 'indisponible' }>;
+export async function lireFicheJoueur(slug: string): Promise<{ etat: 'ok'; joueur: FicheJoueur } | { etat: 'introuvable' | 'indisponible' }>;
+export async function lireFicheTeam(slug: string): Promise<{ etat: 'ok'; team: FicheTeam } | { etat: 'introuvable' | 'indisponible' }>;
+```
+
+Paramètres d'adresse du site : `q`, `jeu`, `departement`, `team`, `ville`, `club`, `lettre`, `tri`, `sens`, `vue`, `page`. Titres des blocs et mise en
+page : au lot 7, avec les textes des dictionnaires des lots 3 et 4.
+
+### Table de contrôle
+
+| Producteur | Consommateur | Fichier ou interface | Verdict |
+|---|---|---|---|
+| 1 | 2 | Modèles, services, `affichables`, démonstration ; dossiers `joueurs`, `teams`, `selections` | Successifs |
+| 2 | 6, 7 | Forme JSON, états, fichiers générés | Le 2 seul régénère ; fusionné avant |
+| 2 | 6 | `src/api/{jeux,fiche-jeu,selections}*.ts`, tests des pages | Successifs ; le 2 n'y adapte que les types et jeux d'essai |
+| 2 | 3, 4 | Types des annuaires et des fiches | Écrits à la main d'après ce contrat ; le 7 prouve qu'ils correspondent au schéma |
+| 3 | 4 | `JeuCite`, `TeamCitee`, `DepartementCite` | Chacun les déclare dans ses fichiers : la structure est la même |
+| 3 | 4, 6 | `Card`, `Table`, `cartes.*` | Au 3 seul, qui n'en casse pas les emplois existants |
+| 4 | 3, 6 | `src/styles/**` | Au 4 seul ; un token manquant ailleurs se signale |
+| 2, 6 | 7 | `accueil.spec.ts`, `jeu.spec.ts`, `selection.spec.ts` | Successifs ; le 7 y ajoute les liens ouverts |
+| 3, 4, 6 | 7 | Composants, types, dictionnaires | Successifs ; le 7 ne retouche un composant que pour un défaut vu sur les vraies pages |
+| 5 | 7 | Documents légaux | Aucun fichier commun |
+
+### Arbitrages
+
+- **Fiche introuvable** : 404 seulement, jamais 410 : un 410 dirait qu'un joueur a existé. Le fournisseur de liens répond « non publié », jamais
+  « supprimé », pour un joueur retenu ou absent.
+- **Tests navigateur complets** : laissés à la CI de chaque PR ; en local, chaque lot joue les fichiers qu'il touche.

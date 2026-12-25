@@ -15,7 +15,9 @@ test.each([
   [en, ['Legal notice', 'Terms of use', 'Privacy policy', 'Protection of minors']],
 ])('porte les quatre titres longs', (textes, titres) => {
   expect(
-    (['mentions-legales', 'cgu', 'confidentialite', 'protection-des-mineurs'] as const).map((cle) => textes.titres[cle]),
+    (['mentions-legales', 'cgu', 'confidentialite', 'protection-des-mineurs'] as const).map(
+      (cle) => textes.titres[cle],
+    ),
   ).toEqual(titres);
 });
 

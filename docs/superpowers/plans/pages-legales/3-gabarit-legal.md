@@ -31,10 +31,10 @@ lot 3-gabarit-legal, sur 4 lots.
 
 ## Avancement
 
-Statut : 🟦 en cours · Prochaine tâche : 2
+Statut : 🟦 en cours · Prochaine tâche : 3
 
 - [x] **Tâche 1** Types, dictionnaires, date et token · `feature/pages-legales-3-gabarit-legal`
-- [ ] **Tâche 2** `Sommaire` et marque de l'article en cours
+- [x] **Tâche 2** `Sommaire` et marque de l'article en cours
 - [ ] **Tâche 3** `BoutonImpression`
 - [ ] **Tâche 4** `LegalLayout` et sa mise en page à l'écran
 - [ ] **Tâche 5** Démonstration et fiche

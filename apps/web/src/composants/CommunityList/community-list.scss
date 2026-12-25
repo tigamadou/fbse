@@ -1,0 +1,40 @@
+@use 'abstracts' as *;
+
+.c-community-list {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__ligne {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: sp(3);
+    min-height: $control-lg;
+    padding-block: sp(2);
+    border-bottom: 1px solid $color-line;
+    color: $color-ink;
+    text-decoration: none;
+  }
+
+  // Redit : « a:hover » du socle l'emporterait sur la seule classe
+  a.c-community-list__ligne:hover {
+    background: $color-surface-alt;
+    color: $color-ink;
+  }
+
+  &__nom {
+    min-width: 0;
+    font-weight: $weight-medium;
+    overflow-wrap: anywhere;
+  }
+
+  &__membres {
+    flex: none;
+    color: $color-ink-2;
+    white-space: nowrap;
+
+    @include type(meta);
+  }
+}

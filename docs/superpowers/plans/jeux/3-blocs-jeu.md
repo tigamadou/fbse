@@ -30,12 +30,12 @@ mission `jeux`, lot 3-blocs-jeu, sur 4 lots.
 
 ## Avancement
 
-Statut : 🟨 en cours · Prochaine tâche : 4
+Statut : 🟨 en cours · Prochaine tâche : 5
 
 - [x] **Tâche 1** Types, dictionnaires et textes de partage · `feature/jeux-3-blocs-jeu`
 - [x] **Tâche 2** Tokens et variante claire de `c-stat-tile`
 - [x] **Tâche 3** `c-tournament-list`
-- [ ] **Tâche 4** `c-community-list`
+- [x] **Tâche 4** `c-community-list`
 - [ ] **Tâche 5** `c-game-header`
 - [ ] **Tâche 6** Vérification du lot
 

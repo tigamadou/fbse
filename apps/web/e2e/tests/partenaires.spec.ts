@@ -2,6 +2,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { verifierAccessibilite } from '../outils/accessibilite';
 import { ADRESSES_DISPONIBLES } from '../outils/adresses';
+import { attendreHydratation } from '../outils/hydratation';
 
 const ADRESSE = '/partenaires';
 
@@ -83,15 +84,21 @@ test('sous /en, au plus une mention, présente si un texte porte lang="fr"', asy
 test('un partenaire au nom long ne sort pas de sa carte', async ({ page }) => {
   await page.goto(ADRESSE);
   await expect(cartes(page)).not.toHaveCount(0);
+  const noms = page.locator('.c-partner-grid__nom');
+  // Un texte changé avant l'hydratation diffère de celui du serveur : React remplacerait toute la page, nom long compris
+  await attendreHydratation(noms.last());
   // Les données de démonstration n'ont pas de nom long : posé dans la page, le temps de mesurer la mise en page
-  await page.locator('.c-partner-grid__nom').evaluateAll((noms) => {
-    for (const nom of noms) nom.textContent = 'Anticonstitutionnellementesportivement00';
-  });
+  const nomLong = 'Anticonstitutionnellementesportivement00';
+  await noms.evaluateAll((tous, texte) => {
+    for (const nom of tous) nom.textContent = texte;
+  }, nomLong);
 
   for (const carte of await cartes(page).all()) {
     expect(await carte.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
   }
   expect(await debordement(page)).toBe(0);
+  // Les mesures ont bien porté sur le nom long
+  expect(await noms.allTextContents()).toEqual(Array(await noms.count()).fill(nomLong));
 });
 
 test.describe('sans JavaScript', () => {

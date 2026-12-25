@@ -1,0 +1,20 @@
+const ficheTeam = {
+  blocs: { effectif: 'Effectif actuel', historique: 'Historique des passages' },
+  jeux: 'Jeux',
+  club: (nom: string) => `Club affilié\u00a0: ${nom}`,
+  creee: (mois: string) => `Créée en ${mois}`,
+  depuis: (mois: string) => `Depuis ${mois}`,
+  /** `total` et `caches` sont les nombres `n` et `k` déjà écrits dans la langue. */
+  membres: (total: string, n: number, caches: string, k: number) => {
+    const base = `${total} ${n > 1 ? 'membres' : 'membre'}`;
+    if (k === 0) return base;
+    if (k >= n) return n > 1 ? `${base}, tous non affichés` : `${base}, non affiché`;
+    return `${base}, dont ${caches} non ${k > 1 ? 'affichés' : 'affiché'}`;
+  },
+  absents: (ecrit: string, n: number) =>
+    `${ecrit} ${n > 1 ? 'personnes ne figurent' : 'personne ne figure'} pas dans cet historique.`,
+  joueur: 'Joueur',
+  legende: 'Historique des passages',
+};
+
+export default ficheTeam;

@@ -21,7 +21,7 @@ travail » ; elle fait autorité). Maquettes : écrans 3a, 3b, 3c (`design/sourc
 
 ## Exécution
 
-- **Mission** : `joueurs-teams` · **Issue** : à créer
+- **Mission** : `joueurs-teams` · **Issue** : #284
 - **Branche** : `feature/joueurs-teams-4-fiches` · **Base** : `feature/joueurs-teams` · **Profil** : complet
 - **Dépendances** : aucune (les types sont écrits à la main d'après le § 18).
 - Toutes les commandes `make` se lancent dans le worktree du lot.
@@ -30,9 +30,9 @@ travail » ; elle fait autorité). Maquettes : écrans 3a, 3b, 3c (`design/sourc
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟦 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Types, dictionnaires et textes de partage · `feature/joueurs-teams-4-fiches`
+- [x] **Tâche 1** Types, dictionnaires et textes de partage · `feature/joueurs-teams-4-fiches`
 - [ ] **Tâche 2** Tokens des fiches
 - [ ] **Tâche 3** `c-history-table` et libellés de rôle
 - [ ] **Tâche 4** `c-roster`

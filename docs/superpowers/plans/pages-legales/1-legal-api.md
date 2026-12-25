@@ -32,16 +32,16 @@ travail » ; elle fait autorité). Textes : `docs/superpowers/specs/2026-12-24-2
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 6
+Statut : ✅ terminé · Prochaine tâche : aucune
 
 - [x] **Tâche 1** Modèle, immuabilité en base et brouillons · `feature/pages-legales-1-legal-api`
 - [x] **Tâche 2** Publication, concurrence et chargement d'un texte
 - [x] **Tâche 3** Lecture, route d'état et contrat OpenAPI
 - [x] **Tâche 4** Lecteur de rédaction et textes français
 - [x] **Tâche 5** Traduction anglaise et démonstration
-- [ ] **Tâche 6** Vérification du lot
+- [x] **Tâche 6** Vérification du lot
 
-> Reprise : tâche 6 faite sauf deux contrôles rouges pour une même cause hors périmètre : `apps/selections/tests/test_schema.py::test_le_schema_ne_dit_rien_de_la_retenue` refuse « mineur » dans tout le schéma, or la clé contractuelle `protection-des-mineurs` y figure. Une fois ce test ajusté (arbitrage, issue #236) : relancer `make test-cible T=apps/api` et `make coverage-diff BASE=origin/feature/pages-legales`, puis cocher.
+> Reprise : (vide)
 
 Statuts : ⬜ à faire · 🟡 en cours · ✅ terminé. Cocher une case **seulement après tests verts**. Interruption en cours
 de tâche : cocher ce qui est fini et noter ici `> Reprise :` l'étape en cours, les fichiers touchés et la prochaine

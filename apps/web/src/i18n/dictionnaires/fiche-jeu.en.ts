@@ -44,7 +44,12 @@ const ficheJeu: Traduction<typeof fr> = {
     },
     tournois: {
       titre: 'Tournament list',
-      cas: { aVenir: 'Upcoming, with links', passes: 'Past, without links', long: 'Long names, no venue' },
+      cas: {
+        aVenir: 'Upcoming, with links',
+        passes: 'Past, without links',
+        long: 'Long names, no venue',
+        lieuLong: 'One date, long venue',
+      },
     },
     communautes: { titre: 'Community list', cas: { liens: 'With links', sansLiens: 'No link, long name' } },
     donnees: {
@@ -55,6 +60,7 @@ const ficheJeu: Traduction<typeof fr> = {
       tournoi: 'Demo open',
       tournoiLong: 'Abomey-Calavi National Inter-Club Esports Championship — Grand Final',
       lieu: 'Fictional hall, Cotonou',
+      lieuLong: 'Great multipurpose hall of the fictional sports complex of Abomey-Calavi, Godomey',
       communaute: 'Demo community',
       communauteLongue: 'Association of fighting game players of the Abomey-Calavi commune',
     },

@@ -40,7 +40,12 @@ const ficheJeu = {
     },
     tournois: {
       titre: 'Liste de tournois',
-      cas: { aVenir: 'À venir, avec liens', passes: 'Passés, sans lien', long: 'Noms longs, sans lieu' },
+      cas: {
+        aVenir: 'À venir, avec liens',
+        passes: 'Passés, sans lien',
+        long: 'Noms longs, sans lieu',
+        lieuLong: 'Une date, lieu long',
+      },
     },
     communautes: { titre: 'Liste de communautés', cas: { liens: 'Avec liens', sansLiens: 'Sans lien, nom long' } },
     donnees: {
@@ -51,6 +56,7 @@ const ficheJeu = {
       tournoi: 'Open de démonstration',
       tournoiLong: 'Championnat national interclubs de sports électroniques d’Abomey-Calavi — Grande finale',
       lieu: 'Salle fictive, Cotonou',
+      lieuLong: 'Grande salle polyvalente du complexe sportif fictif d’Abomey-Calavi, Godomey',
       communaute: 'Communauté de démonstration',
       communauteLongue: 'Association des joueuses et joueurs de jeux de combat de la commune d’Abomey-Calavi',
     },

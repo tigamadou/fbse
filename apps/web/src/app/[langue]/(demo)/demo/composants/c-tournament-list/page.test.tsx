@@ -15,12 +15,12 @@ afterEach(() => {
 test.each([
   ['fr', 'Liste de tournois', 'Open de démonstration 1'],
   ['en', 'Tournament list', 'Demo open 1'],
-])('montre ses trois cas en %s', async (langue, titre, tournoi) => {
+])('montre ses quatre cas en %s', async (langue, titre, tournoi) => {
   const html = renderToStaticMarkup(await Demo({ params: params(langue) }));
 
   expect(html).toContain(`>${titre}</h1>`);
-  for (const cas of ['a-venir', 'passes', 'long']) expect(html).toContain(`data-cas="${cas}"`);
-  expect(html.match(/<ul role="list"/g)).toHaveLength(3);
+  for (const cas of ['a-venir', 'passes', 'long', 'lieu-long']) expect(html).toContain(`data-cas="${cas}"`);
+  expect(html.match(/<ul role="list"/g)).toHaveLength(4);
   expect(html.match(/<a class="c-tournament-list__ligne"/g)).toHaveLength(3);
   expect(html).toContain(tournoi);
   expect(html).not.toContain('lang=');

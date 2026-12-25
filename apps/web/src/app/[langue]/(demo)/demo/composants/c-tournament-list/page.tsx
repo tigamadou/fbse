@@ -80,6 +80,16 @@ export default async function DemoTournois({ params }: Proprietes) {
           />
         </div>
       </Exemple>
+      <Exemple titre={tournois.cas.lieuLong}>
+        <div data-cas="lieu-long">
+          <TournamentList
+            type="a-venir"
+            langue={langue}
+            tournois={[annonce(1, '2026-12-05', { lieu: donnees.lieuLong })]}
+            adresses={[]}
+          />
+        </div>
+      </Exemple>
     </PageDemo>
   );
 }

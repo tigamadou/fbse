@@ -31,10 +31,10 @@ test('montre le nom, la mention, l’éditeur, le genre, le format, les platefor
   expect(html).toMatch(
     /<h3 class="c-game-card__titre"><a class="c-game-card__lien" href="\/jeux\/tekken-8">Tekken 8<\/a><\/h3>/,
   );
-  expect(texte(html)).toContain('Bandai Namco · Combat');
+  expect(texte(html)).toContain('Bandai Namco\u00a0· Combat');
   expect(html).toContain('aria-label="Format et plateformes"');
   expect(html).toContain('>1v1</li>');
-  expect(html).toContain('>PS5 · PC</li>');
+  expect(html).toContain('>PS5\u00a0· PC</li>');
   expect(texte(html)).toContain('38 tournois');
   expect(texte(html)).toContain('Officiel');
 });
@@ -85,7 +85,7 @@ test('sans éditeur ni genre, sans format ni plateformes : ni ligne, ni liste', 
 });
 
 test.each([
-  [{ format: '' }, 'PS5 · PC'],
+  [{ format: '' }, 'PS5\u00a0· PC'],
   [{ plateformes: [] }, '1v1'],
 ])('format ou plateformes seuls : %o', (champs, attendu) => {
   const html = rendre(champs);
@@ -115,4 +115,8 @@ test('un genre resté en français est marqué sur une page anglaise, lui seul',
   expect(html).toContain('<span lang="fr">Combat</span>');
   expect(html.match(/lang="/g)).toHaveLength(1);
   expect(rendre()).not.toContain('lang="');
+});
+
+test('le point séparateur ne peut pas commencer une ligne', () => {
+  expect(rendre()).not.toContain(' ·');
 });

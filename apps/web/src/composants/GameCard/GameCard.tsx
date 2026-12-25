@@ -19,6 +19,9 @@ type Proprietes = {
   prioritaire?: boolean;
 };
 
+/** Espace insécable : le point ne commence jamais une ligne */
+const SEPARATEUR = '\u00a0· ';
+
 /** Carte d'un jeu reconnu : logo ou code, nom, éditeur, genre, format, plateformes et nombre de tournois. */
 export function GameCard({ jeu, langue, href, niveau = 3, prioritaire }: Proprietes): ReactNode {
   const textes = choisir(langue, { fr: jeuxFr, en: jeuxEn });
@@ -26,7 +29,7 @@ export function GameCard({ jeu, langue, href, niveau = 3, prioritaire }: Proprie
   const Titre = `h${niveau}` as const;
   const caracteristiques = [
     { cle: 'format', texte: format },
-    { cle: 'plateformes', texte: plateformes.join(' · ') },
+    { cle: 'plateformes', texte: plateformes.join(SEPARATEUR) },
   ].filter(({ texte }) => texte);
   const mot = new Intl.PluralRules(langue).select(tournois) === 'one' ? textes.tournoi : textes.tournois;
 
@@ -46,7 +49,7 @@ export function GameCard({ jeu, langue, href, niveau = 3, prioritaire }: Proprie
         {(editeur || genre) && (
           <p className="c-game-card__origine">
             {editeur}
-            {editeur && genre && ' · '}
+            {editeur && genre && SEPARATEUR}
             {genre && <span lang={jeu.langue === langue ? undefined : jeu.langue}>{genre}</span>}
           </p>
         )}

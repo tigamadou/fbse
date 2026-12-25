@@ -53,3 +53,38 @@ test.describe('sans JavaScript', () => {
     await expect(page.locator('[data-cas="a-venir"]').getByRole('link')).toHaveCount(3);
   });
 });
+
+test('à partir de 768 px, une ligne sans lieu n’a qu’une rangée : nom et statut à la même hauteur', async ({
+  page,
+}) => {
+  test.skip(page.viewportSize()!.width < 768, 'grand écran seulement');
+  await page.goto(ADRESSE);
+  const toutes = lignes(page, 'long');
+  await expect(toutes).toHaveCount(2);
+
+  for (const ligne of await toutes.all()) {
+    const milieu = async (classe: string) => {
+      const { y, height } = await boite(ligne.locator(`.c-tournament-list__${classe}`));
+      return y + height / 2;
+    };
+
+    expect(Math.abs((await milieu('nom')) - (await milieu('statut')))).toBeLessThanOrEqual(1);
+  }
+});
+
+test('sous 768 px, une période n’a pas de point et le lieu prend sa propre ligne', async ({ page }) => {
+  test.skip(page.viewportSize()!.width >= 768, 'petit écran seulement');
+  await page.goto(ADRESSE);
+  const point = (rang: number) =>
+    lignes(page, 'a-venir')
+      .nth(rang)
+      .locator('.c-tournament-list__date')
+      .evaluate((e) => getComputedStyle(e, '::after').content);
+  const periode = lignes(page, 'a-venir').nth(2);
+  const date = await boite(periode.locator('.c-tournament-list__date'));
+  const lieu = await boite(periode.locator('.c-tournament-list__lieu'));
+
+  expect(await point(0)).toBe('"·"');
+  expect(await point(2)).toBe('none');
+  expect(lieu.y).toBeGreaterThanOrEqual(date.y + date.height);
+});

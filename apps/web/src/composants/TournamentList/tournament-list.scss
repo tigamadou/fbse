@@ -66,7 +66,8 @@
       flex-basis: 100%;
     }
 
-    .c-tournament-list__date:has(+ .c-tournament-list__lieu)::after {
+    // Le point sépare une date seule de son lieu
+    .c-tournament-list__date:not(:has(time + time)):has(+ .c-tournament-list__lieu)::after {
       content: '·';
       margin-left: sp(2);
 
@@ -75,7 +76,17 @@
       }
     }
 
+    // Deux dates : pas de point, il resterait seul en fin de ligne ; le lieu prend la sienne
+    .c-tournament-list__date:has(time + time) {
+      flex-basis: 100%;
+    }
+
     @include mq(md) {
+      // Sans lieu : une seule rangée, sinon une date sur deux lignes décale le nom
+      .c-tournament-list__ligne:not(:has(.c-tournament-list__lieu)) {
+        grid-template-areas: 'date nom statut';
+      }
+
       .c-tournament-list__nom {
         grid-area: nom;
       }

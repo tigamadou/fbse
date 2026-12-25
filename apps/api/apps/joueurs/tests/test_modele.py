@@ -49,8 +49,9 @@ def test_la_base_refuse(champs: dict[str, object], contrainte: str) -> None:
 
 def test_un_jeu_ne_figure_qu_une_fois() -> None:
     joueur, jeu = creer_joueur(), creer_jeu()
-    JeuDuJoueur.objects.create(joueur=joueur, jeu=jeu, ordre=0)
+    ligne = JeuDuJoueur.objects.create(joueur=joueur, jeu=jeu, ordre=0)
 
+    assert str(ligne) == f"{joueur.pseudo} : {jeu.nom}"
     with pytest.raises(IntegrityError, match="joueurs_jeu_une_fois"), transaction.atomic():
         JeuDuJoueur.objects.create(joueur=joueur, jeu=jeu, ordre=1)
 

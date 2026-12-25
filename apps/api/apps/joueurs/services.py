@@ -14,7 +14,9 @@ from apps.actualites.blocs import ArticleRefuse, verifier_sans_balise
 from apps.federation.models import Departement
 from apps.images.models import Image
 from apps.jeux.models import Jeu
+from apps.joueurs.liens import PREFIXE, code_souhaite
 from apps.joueurs.models import JeuDuJoueur, Joueur
+from apps.liens.services import CodeDejaPris, creer_lien
 
 PSEUDO_MAX = 40
 GAMERTAGS_MAX, PLATEFORME_MAX, IDENTIFIANT_MAX = 6, 30, 40
@@ -87,6 +89,17 @@ def _slug_libre(pseudo: str) -> str:
     return slug
 
 
+def creer_lien_court(prefixe: str, cible: str, souhaite: str | None) -> None:
+    """Le code `souhaite` s'il est libre, sinon un code tiré au sort."""
+    if souhaite is not None:
+        try:
+            creer_lien(prefixe, cible, souhaite)
+            return
+        except CodeDejaPris:
+            pass
+    creer_lien(prefixe, cible)
+
+
 def _verrouiller(joueur: Joueur) -> None:
     """Relit la ligne et la réserve : sans cela, enregistrer un objet périmé recréerait un joueur supprimé."""
     try:
@@ -97,7 +110,7 @@ def _verrouiller(joueur: Joueur) -> None:
 
 @transaction.atomic
 def enregistrer_joueur(donnees: DonneesJoueur, joueur: Joueur | None = None) -> Joueur:
-    """Crée ou remplace un joueur et la liste de ses jeux. Son adresse est fixée à la création."""
+    """Crée ou remplace un joueur et la liste de ses jeux. Son adresse est fixée à la création, comme son lien court."""
     pseudo = _texte("pseudo", donnees.pseudo, PSEUDO_MAX)
     if donnees.departement and donnees.departement not in Departement.values:
         raise JoueurRefuse("departement : inconnu")
@@ -129,4 +142,6 @@ def enregistrer_joueur(donnees: DonneesJoueur, joueur: Joueur | None = None) -> 
     JeuDuJoueur.objects.bulk_create(
         [JeuDuJoueur(joueur=joueur, jeu=jeu, ordre=ordre) for ordre, jeu in enumerate(donnees.jeux)]
     )
+    if creation:
+        creer_lien_court(PREFIXE, str(joueur.pk), code_souhaite(joueur.slug))
     return joueur

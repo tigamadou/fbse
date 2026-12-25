@@ -1,6 +1,5 @@
 @use 'abstracts' as *;
 @use 'annuaire' as *;
-
 @include annuaire('.c-player-directory');
 
 .c-player-directory {

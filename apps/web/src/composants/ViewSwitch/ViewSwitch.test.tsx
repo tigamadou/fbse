@@ -3,13 +3,13 @@ import { expect, test } from 'vitest';
 import { ViewSwitch } from './ViewSwitch';
 
 const rendre = renderToStaticMarkup;
-const proprietes = {
+const proprietes: Parameters<typeof ViewSwitch>[0] = {
   langue: 'fr',
   chemin: '/demo',
   parametres: { jeu: ['a', 'b'], page: '3', vue: 'cartes' },
   vue: 'cartes',
   defaut: 'tableau',
-} as const;
+};
 
 const liens = (html: string) =>
   [...html.matchAll(/<a ([^>]*)>([^<]*)<\/a>/g)].map(([, attributs, texte]) => ({

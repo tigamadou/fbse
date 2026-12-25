@@ -26,7 +26,11 @@ const PAR_PAGE = 2;
 const textesDe = { fr: annuairesFr, en: annuairesEn };
 
 /** Ce que fera l'API : sans accents ni casse */
-const plier = (texte: string) => texte.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+const plier = (texte: string) =>
+  texte
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
 const initiale = ({ pseudo }: LigneJoueur) => {
   const lettre = plier(pseudo).charAt(0).toUpperCase();
   return /[A-Z]/.test(lettre) ? lettre : '#';

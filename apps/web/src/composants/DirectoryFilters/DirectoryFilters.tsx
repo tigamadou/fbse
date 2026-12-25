@@ -41,14 +41,7 @@ function courant(parametres: Parametres, tris: ChoixTri[]): ChoixTri {
 }
 
 /** Recherche, filtres et tri d'un annuaire : chaque état est un formulaire GET ou un lien. */
-export function DirectoryFilters({
-  langue,
-  chemin,
-  parametres,
-  recherche,
-  filtres,
-  tris,
-}: Proprietes): ReactNode {
+export function DirectoryFilters({ langue, chemin, parametres, recherche, filtres, tris }: Proprietes): ReactNode {
   const id = useId();
   const textes = choisir(langue, { fr: annuairesFr, en: annuairesEn });
   const action = localiser(langue, chemin);

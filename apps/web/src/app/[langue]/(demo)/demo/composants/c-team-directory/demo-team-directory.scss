@@ -1,0 +1,8 @@
+@use 'abstracts' as *;
+
+.p-demo-teams {
+  display: flex;
+  flex-direction: column;
+  gap: sp(4);
+  min-width: 0;
+}

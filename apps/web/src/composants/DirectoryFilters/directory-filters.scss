@@ -3,7 +3,7 @@
 // Les volets « Filtres » et « Trier » sont des « popover » : ouverts sans JavaScript, remis dans le flux sur grand écran
 %feuille {
   position: fixed;
-  inset: auto 0 0 0;
+  inset: auto 0 0;
   width: 100%;
   max-width: 100%;
   max-height: calc(100dvh - #{sp(16)});

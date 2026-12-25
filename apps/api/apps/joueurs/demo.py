@@ -44,6 +44,7 @@ def charger() -> None:
         donnees = DonneesJoueur(
             pseudo=pseudo,
             mineur=pseudo in MINEURS,
+            masque=False,
             image=None if numero is None else photo_demo(numero),
         )
         enregistrer_joueur(donnees, Joueur.objects.filter(slug=slugify(pseudo)).first())

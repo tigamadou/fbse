@@ -60,6 +60,13 @@ class RegleMineurs:
             return None
         return selection.image
 
+    def profils_liables(self, selection: Selection) -> bool:
+        """Faux dès qu'un joueur de l'effectif est retenu : un seul pseudo sans lien le désignerait.
+
+        `selection.effectif` se précharge avec ses joueurs.
+        """
+        return not any(self.est_retenu(ligne.joueur) for ligne in selection.effectif.all())
+
     def joueur_du_resultat(self, resultat: Resultat) -> str | None:
         joueur = resultat.joueur
         if joueur is None or self.est_retenu(joueur) or resultat.selection.categorie == Selection.Categorie.JEUNES:

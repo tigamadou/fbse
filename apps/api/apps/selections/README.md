@@ -13,7 +13,9 @@ sélections :
 
 - sa ligne d'effectif ne montre que son pseudo et titulaire ou remplaçant ;
 - un résultat est attribué à la sélection, jamais à lui ; aucun résultat d'une sélection Jeunes ne nomme un joueur ;
-- la photo d'équipe de ses sélections est retenue, comme celle de toute sélection Jeunes.
+- la photo d'équipe de ses sélections est retenue, comme celle de toute sélection Jeunes ;
+- aucune ligne d'effectif de ses sélections ne mène à un profil (`profils_liables`) : un seul pseudo sans lien le
+  désignerait.
 
 La réponse ne dit jamais qu'une information est retenue.
 

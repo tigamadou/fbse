@@ -23,7 +23,8 @@ class ListeJeuxView(APIView):
     @extend_schema(operation_id="lister_jeux", parameters=[PARAMETRE_LANGUE], responses={200: ListeJeuxSerializer})
     def get(self, request: Request) -> Response:
         langue = lire_langue(request)
-        return Response(ListeJeuxSerializer({"jeux": lister()}, context={"langue": langue}).data)
+        with instantane():
+            return Response(ListeJeuxSerializer({"jeux": lister()}, context={"langue": langue}).data)
 
 
 class FicheJeuView(APIView):

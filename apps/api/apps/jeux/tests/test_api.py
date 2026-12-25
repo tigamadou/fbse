@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Any
 
 import pytest
@@ -10,7 +10,11 @@ from apps.communautes.tests.fabriques import creer_communaute
 from apps.jeux.models import Jeu
 from apps.jeux.services import DonneesJeu, activer, desactiver, enregistrer_jeu
 from apps.jeux.tests.fabriques import creer_jeu
+from apps.joueurs.models import JeuDuJoueur, Joueur
+from apps.joueurs.tests.fabriques import creer_joueur
 from apps.selections.tests.fabriques import creer_image
+from apps.teams.models import Team
+from apps.teams.tests.fabriques import creer_passage, creer_team
 from apps.textes.services import DonneesDocument, enregistrer_document, publier, retirer
 from apps.textes.tests.fabriques import creer_document
 from apps.tournois.models import Tournoi
@@ -71,6 +75,7 @@ def test_la_liste_donne_la_carte_d_un_jeu(client: Client) -> None:
         "format": "1v1",
         "plateformes": ["PS5", "PC"],
         "tournois": 0,
+        "joueurs": 0,
     }
 
 
@@ -162,7 +167,8 @@ def test_la_fiche_complete_d_un_jeu(client: Client) -> None:
             "adresse": reglement.adresse,
         },
         "lien": {"prefixe": "g", "code": "tk8"},
-        "chiffres": {"tournois": 1, "communautes": 1},
+        "chiffres": {"tournois": 1, "joueurs": 0, "teams": 0, "communautes": 1},
+        "teams": [],
         "a_venir": [
             {
                 "slug": "prochain",
@@ -207,7 +213,8 @@ def test_la_fiche_d_un_jeu_nu(client: Client) -> None:
         "image": None,
         "reglement": None,
         "lien": {"prefixe": "g", "code": ""},
-        "chiffres": {"tournois": 0, "communautes": 0},
+        "chiffres": {"tournois": 0, "joueurs": 0, "teams": 0, "communautes": 0},
+        "teams": [],
         "a_venir": [],
         "passes": [],
         "communautes": [],
@@ -292,6 +299,56 @@ def test_un_reglement_change_de_famille_n_est_plus_servi(client: Client) -> None
     enregistrer_document(donnees, document=reglement)
 
     assert lire(client, "jeux/tekken-8")["reglement"] is None
+
+
+# Joueurs et teams
+
+
+def inscrire(jeu: Jeu, **champs: object) -> Joueur:
+    joueur = creer_joueur(**champs)
+    JeuDuJoueur.objects.create(joueur=joueur, jeu=jeu, ordre=0)
+    return joueur
+
+
+def test_les_joueurs_d_un_jeu_en_liste_et_en_fiche(client: Client) -> None:
+    jeu, autre = tekken(), creer_jeu(slug="autre", ordre=1)
+    inscrire(jeu)
+    inscrire(jeu)
+    inscrire(autre)
+    inscrire(jeu, mineur=True)
+    inscrire(jeu, masque=True)
+
+    assert [j["joueurs"] for j in liste(client)] == [2, 1]
+    assert lire(client, "jeux/tekken-8")["chiffres"]["joueurs"] == 2
+
+
+def test_quatre_teams_au_plus_les_plus_nombreuses_d_abord(client: Client) -> None:
+    jeu = tekken()
+    logo = creer_image()
+    effectifs = [("zou", "Zou", 1), ("elan-2", "Élan", 2), ("elan-1", "elan", 2), ("grande", "Grande", 3), ("abo", "Abo", 1)]
+    for rang, (slug, nom, nombre) in enumerate(effectifs):
+        team = creer_team([jeu], slug=slug, nom=nom, tag=f"E{rang}", ville="Parakou")
+        for _ in range(nombre):
+            creer_passage(team)
+    Team.objects.filter(slug="grande").update(logo=logo)
+    creer_passage(Team.objects.get(slug="grande"), creer_joueur(mineur=True))
+    creer_passage(Team.objects.get(slug="zou"), sortie=date(2025, 2, 1))
+    creer_team([jeu], slug="sans-membre")
+    creer_passage(creer_team([creer_jeu()], slug="autre-jeu"))
+
+    fiche = lire(client, "jeux/tekken-8")
+
+    assert fiche["chiffres"]["teams"] == 6
+    assert [(t["slug"], t["membres"]) for t in fiche["teams"]] == [
+        ("grande", 4),
+        ("elan-1", 2),
+        ("elan-2", 2),
+        ("abo", 1),
+    ]
+    grande = fiche["teams"][0]
+    assert grande.pop("logo")["adresse"] == logo.adresse
+    assert grande == {"slug": "grande", "nom": "Grande", "tag": "E3", "ville": "Parakou", "membres": 4}
+    assert fiche["teams"][1]["logo"] is None
 
 
 # Langue

@@ -4,8 +4,9 @@ import pytest
 from django.test import Client
 from django.utils import timezone
 
+from apps.joueurs.tests.fabriques import creer_joueur
 from apps.selections.tests.donnees import ETAPE_EN, ETAPE_FR, image_json, selection_complete
-from apps.selections.tests.fabriques import creer_selection
+from apps.selections.tests.fabriques import creer_ligne, creer_selection
 
 pytestmark = pytest.mark.django_db
 
@@ -51,6 +52,7 @@ def test_fiche_forme_exacte(client: Client) -> None:
                 "selections": 4,
                 "rang": 1,
                 "image": image_json(donnees.portrait),
+                "joueur": donnees.selection.effectif.get().joueur.slug,
             }
         ],
         "staff": [{"nom": "Prénom Nom", "role": "Sélectionneur", "langue": "fr"}],
@@ -151,3 +153,14 @@ def test_pas_de_cache(client: Client, chemin: str) -> None:
 @pytest.mark.parametrize("chemin", CHEMINS)
 def test_post_405(client: Client, chemin: str) -> None:
     assert client.post(f"/api/v1/{chemin}").status_code == 405
+
+
+@pytest.mark.parametrize("champs", [{"mineur": True}, {"masque": True}], ids=["marque", "masque"])
+def test_aucun_lien_des_qu_un_joueur_est_retenu(client: Client, champs: dict[str, object]) -> None:
+    selection = creer_selection(slug="une")
+    creer_ligne(selection)
+    creer_ligne(selection, creer_joueur(**champs))
+
+    effectif = client.get("/api/v1/selections/une").json()["effectif"]
+
+    assert [ligne["joueur"] for ligne in effectif] == [None, None]

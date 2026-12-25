@@ -10,6 +10,7 @@ from apps.associations.tests.fabriques import creer_association
 from apps.chiffres.models import ChiffreCle
 from apps.communautes.tests.fabriques import creer_communaute
 from apps.images.demo import photo_demo
+from apps.jeux.services import desactiver
 from apps.jeux.tests.fabriques import creer_jeu
 from apps.partenaires.tests.fabriques import creer_partenaire
 from apps.tournois.models import Tournoi
@@ -232,3 +233,16 @@ def test_l_image_d_un_tournoi_est_decrite_ou_nulle(client: Client) -> None:
         },
         None,
     ]
+
+
+def test_un_jeu_desactive_quitte_les_jeux_et_garde_ses_tournois_et_communautes(client: Client) -> None:
+    jeu = creer_jeu(nom="Tekken 8", code="TK8")
+    creer_tournoi([jeu])
+    creer_communaute(jeu=jeu)
+
+    desactiver(jeu)
+
+    accueil = lire(client)
+    assert accueil["jeux"] == []
+    assert [tournoi["code"] for tournoi in accueil["tournois"]] == ["TK8"]
+    assert [communaute["jeu"] for communaute in accueil["communautes"]] == ["Tekken 8"]

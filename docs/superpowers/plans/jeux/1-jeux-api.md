@@ -30,13 +30,13 @@ fait autorité). Plan de la mission `jeux`, lot `1-jeux-api` sur 4.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé
 
-- [ ] **Tâche 1** Modèle, adresse figée par la base et fabrique · `feature/jeux-1-jeux-api`
-- [ ] **Tâche 2** Services, lien court « g » et ouverture des jeux existants
-- [ ] **Tâche 3** Lecture, routes d'état et contrat OpenAPI
-- [ ] **Tâche 4** Démonstration
-- [ ] **Tâche 5** Vérification du lot
+- [x] **Tâche 1** Modèle, adresse figée par la base et fabrique · `feature/jeux-1-jeux-api`
+- [x] **Tâche 2** Services, lien court « g » et ouverture des jeux existants
+- [x] **Tâche 3** Lecture, routes d'état et contrat OpenAPI
+- [x] **Tâche 4** Démonstration
+- [x] **Tâche 5** Vérification du lot
 
 > Reprise : (vide)
 
@@ -179,7 +179,7 @@ def creer_jeu(**champs: object) -> Jeu:
     return Jeu.objects.create(**valeurs)
 ```
 
-- [ ] **Étape 1** : écrire les tests, les voir échouer.
+- [x] **Étape 1** : écrire les tests, les voir échouer.
   - `test_un_jeu_actif_de_la_fabrique_est_ouvert` et `creer_jeu(actif=False).ouvert_le is None`.
   - `nom_affiche` : avec et sans nom complet.
   - Contraintes : `pegi=13` refusé (`jeux_pegi_connu`), `pegi=None` et `12` acceptés ; `plateformes="PS5"` refusé
@@ -187,8 +187,8 @@ def creer_jeu(**champs: object) -> Jeu:
   - Jeu ouvert : `Jeu.objects.filter(pk=…).update(slug="autre")`, `update(ouvert_le=None)` et `delete()` lèvent
     `IntegrityError` (chacun dans `transaction.atomic()`) ; `update(nom="Autre")` passe.
   - Jeu jamais ouvert : adresse modifiable, suppression permise.
-- [ ] **Étape 2** : modèle, migration, fabrique.
-- [ ] **Étape 3** : `make test-cible T=apps/api/apps` (la fabrique sert à d'autres apps), `make migrations-check` ;
+- [x] **Étape 2** : modèle, migration, fabrique.
+- [x] **Étape 3** : `make test-cible T=apps/api/apps` (la fabrique sert à d'autres apps), `make migrations-check` ;
   cocher ; commit `feat(jeux): ajoute la fiche d'un jeu et fige son adresse à l'ouverture`.
 
 ---
@@ -322,7 +322,7 @@ def ouvrir(apps, schema_editor):
 operations = [migrations.RunPython(ouvrir, migrations.RunPython.noop)]
 ```
 
-- [ ] **Étape 1** : écrire les tests, les voir échouer.
+- [x] **Étape 1** : écrire les tests, les voir échouer.
   - `test_services` : enregistrement complet relu ; nouveau jeu inactif et jamais ouvert ; refus paramétrés (chaque
     règle 1 à 7 et 10, dont 601 caractères, `\n`, `<b>`, 7 plateformes, `"PS5"` à la place d'une liste, `pegi=True`,
     `pegi=13`, règlement d'une autre famille, anglais sans français), aucune ligne écrite ; règlement en brouillon
@@ -345,8 +345,8 @@ operations = [migrations.RunPython(ouvrir, migrations.RunPython.noop)]
     `loader.graph.leaf_nodes()` avec un nouvel exécuteur.
   - `accueil/tests/test_sections.py` : un jeu désactivé par `desactiver` disparaît de `jeux` et ses tournois et
     communautés restent affichés avec son code ou son nom.
-- [ ] **Étape 2** : implémenter.
-- [ ] **Étape 3** : `make test-cible T="apps/api/apps/jeux apps/api/apps/accueil apps/api/apps/liens"`,
+- [x] **Étape 2** : implémenter.
+- [x] **Étape 3** : `make test-cible T="apps/api/apps/jeux apps/api/apps/accueil apps/api/apps/liens"`,
   `make migrations-check` ; cocher ; commit `feat(jeux): enregistre, active et désactive les jeux avec leur lien court`.
 
 ---
@@ -432,7 +432,7 @@ urlpatterns = [
 ]
 ```
 
-- [ ] **Étape 1** : écrire les tests, les voir échouer. Jeux ouverts par `creer_jeu` / les services, tournois et
+- [x] **Étape 1** : écrire les tests, les voir échouer. Jeux ouverts par `creer_jeu` / les services, tournois et
   communautés par leurs fabriques, règlement par `textes.tests.fabriques.creer_document`.
   - Liste : zéro, un et sept jeux actifs ; ordre ; inactif et désactivé absents ; nom complet ; `tournois` à 0 ; en
     cours et terminés comptés, brouillon, à venir, inscriptions et annulé non ; un tournoi à deux jeux compte 1 pour
@@ -454,9 +454,9 @@ urlpatterns = [
     la liste.
   - `test_schema` : `pegi`, `statut`, `reglement.format`, `reglement.langue_fichier` décrits en ligne avec leurs
     valeurs ; `Sante.statut` reste `#/components/schemas/StatutEnum`.
-- [ ] **Étape 2** : implémenter ; `make generate` ; relire le diff des deux fichiers générés (aucun composant existant
+- [x] **Étape 2** : implémenter ; `make generate` ; relire le diff des deux fichiers générés (aucun composant existant
   renommé ; types conformes au contrat du § 14). Tout écart avec ce contrat se signale dans l'issue.
-- [ ] **Étape 3** : `make test-cible T=apps/api/apps/jeux`, `make typecheck` ; cocher ; commit
+- [x] **Étape 3** : `make test-cible T=apps/api/apps/jeux`, `make typecheck` ; cocher ; commit
   `feat(api): sert la liste des jeux et leur page`.
 
 ---
@@ -538,7 +538,7 @@ Les deux tournois à venir commencent après J+35, dernier annoncé d'aujourd'hu
 **Communauté ajoutée** : `("tekken-parakou", "Tekken Parakou", "TKP", "TK8", "Parakou", 86, [Plateforme.WHATSAPP])`,
 sous les 96 membres de la quatrième : l'accueil ne change pas.
 
-- [ ] **Étape 1** : adapter et compléter les tests, les voir échouer.
+- [x] **Étape 1** : adapter et compléter les tests, les voir échouer.
   - `jeux/tests/test_demo.py` : codes actifs dans l'ordre `["TK8", "SF6", "FC27", "eFB", "CR", "MLBB"]` ; sept jeux en
     tout, le septième inactif et ouvert ; aucune image, logo, bannière ; `Image` vide ; PEGI `{"TK8": 12}` seulement ;
     présentation de Tekken 8 exacte ; `/g/tk8` mène à `/jeux/tekken-8` ; `charger()` seul ne crée aucun `Document` ;
@@ -556,8 +556,8 @@ sous les 96 membres de la quatrième : l'accueil ne change pas.
     tournois égaux à `open-national-tekken-8-etape-3`, `nuit-des-combattants`, `coupe-du-benin-ea-fc-27`,
     `championnat-national-mlbb-saison-1`, `clash-royale-parakou-cup`, `efootball-ligue-atlantique` ; communautés
     `tekken-cotonou`, `clash-porto-novo`, `mlbb-parakou`, `fc-abomey-gamers` ; jeux, les six slugs.
-- [ ] **Étape 2** : implémenter.
-- [ ] **Étape 3** : `make test-cible T=apps/api` (les démonstrations des sélections et des actualités chargent aussi les
+- [x] **Étape 2** : implémenter.
+- [x] **Étape 3** : `make test-cible T=apps/api` (les démonstrations des sélections et des actualités chargent aussi les
   jeux) ; `make demo` deux fois sur la pile du lot ; cocher ; commit
   `feat(jeux): complète la démonstration des jeux, de leurs tournois et communautés`.
 
@@ -567,13 +567,13 @@ sous les 96 membres de la quatrième : l'accueil ne change pas.
 
 **Fichiers :** aucun nouveau (corrections éventuelles dans les fichiers du lot).
 
-- [ ] `make lint` et `make typecheck` verts.
-- [ ] Tests du lot et de leurs consommateurs : `make test-cible T=apps/api`.
-- [ ] `make coverage-diff BASE=feature/jeux` : 100 % du code modifié (après les tests, pas en même temps).
-- [ ] `make check-generated` et `make migrations-check`.
-- [ ] e2e : sans objet pour le profil `api` ; la CI de la PR les joue avec la nouvelle démonstration.
-- [ ] Périmètre :
+- [x] `make lint` et `make typecheck` verts.
+- [x] Tests du lot et de leurs consommateurs : `make test-cible T=apps/api`.
+- [x] `make coverage-diff BASE=feature/jeux` : 100 % du code modifié (après les tests, pas en même temps).
+- [x] `make check-generated` et `make migrations-check`.
+- [x] e2e : sans objet pour le profil `api` ; la CI de la PR les joue avec la nouvelle démonstration.
+- [x] Périmètre :
   `make devteam-perimetre LOT=1-jeux-api PLAN=docs/superpowers/plans/jeux/1-jeux-api.md BASE=origin/feature/jeux` ;
   attendu : « Périmètre OK » (une ligne `HORS PÉRIMÈTRE` est corrigée ou signalée, jamais le plan modifié pour la faire
   disparaître).
-- [ ] Rapport final : `Statut: DONE|PARTIAL|BLOCKED`, tâches, commits, commandes et résultats, points à signaler.
+- [x] Rapport final : `Statut: DONE|PARTIAL|BLOCKED`, tâches, commits, commandes et résultats, points à signaler.

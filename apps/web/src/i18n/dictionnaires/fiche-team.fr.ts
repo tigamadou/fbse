@@ -16,6 +16,13 @@ const ficheTeam = {
   joueur: 'Joueur',
   legende: 'Historique des passages',
   demo: {
+    enTete: {
+      titre: 'En-tête d’une team',
+      cas: { complet: 'Team complète', logo: 'Avec un logo', minimal: 'Sans jeu, club ni date', long: 'Textes longs' },
+      nomLong: 'Association fictive des joueuses et joueurs du littoral 2026',
+      villeLongue: 'Ville fictive au nom particulièrement long de Test-sur-Lagune',
+      clubLong: 'Union sportive et culturelle fictive des jeunes du littoral',
+    },
     effectif: {
       titre: 'Effectif d’une team',
       cas: {

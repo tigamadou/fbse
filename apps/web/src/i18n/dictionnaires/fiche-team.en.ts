@@ -17,6 +17,13 @@ const ficheTeam: Traduction<typeof fr> = {
   joueur: 'Player',
   legende: 'Player history',
   demo: {
+    enTete: {
+      titre: 'Team header',
+      cas: { complet: 'Full team', logo: 'With a logo', minimal: 'No game, club or date', long: 'Long texts' },
+      nomLong: 'Fictitious association of players from the coastal region 2026',
+      villeLongue: 'Fictitious town with a particularly long name, Test-on-Lagoon',
+      clubLong: 'Fictitious sports and cultural union of the coastal youth',
+    },
     effectif: {
       titre: 'Team roster',
       cas: {

@@ -51,3 +51,4 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
   démonstration et sans session ouverte. À prévoir avant de mesurer une telle page.
 - Mise en production (spec 8) : informations institutionnelles à confirmer par le porteur (spec 2b, § 14). La spec 6b est
   obligatoire avant toute mise en ligne : avant elle, aucun écran ne montre les signalements reçus.
+- 3b à 4c : chaque spec ajoute son bloc à la grille de `/jeux/<adresse>` (`p-jeu__blocs`) et son chiffre à la bande (`p-jeu__chiffres`).

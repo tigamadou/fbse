@@ -88,3 +88,17 @@ test('sous 768 px, une période n’a pas de point et le lieu prend sa propre li
   expect(await point(2)).toBe('none');
   expect(lieu.y).toBeGreaterThanOrEqual(date.y + date.height);
 });
+
+test('sous 768 px, le point d’une date seule ne reste pas en fin de ligne devant un lieu long', async ({ page }) => {
+  test.skip(page.viewportSize()!.width >= 768, 'petit écran seulement');
+  await page.goto(ADRESSE);
+  const ligne = lignes(page, 'lieu-long');
+  const date = await boite(ligne.locator('.c-tournament-list__date'));
+  const lieu = await boite(ligne.locator('.c-tournament-list__lieu'));
+
+  // Le lieu est bien long : il prend plusieurs lignes
+  expect(lieu.height).toBeGreaterThan(date.height * 1.5);
+  // Il commence à côté de la date, donc après le point, et non à la ligne suivante
+  expect(lieu.y).toBeLessThan(date.y + date.height);
+  expect(lieu.x).toBeGreaterThan(date.x + date.width);
+});

@@ -76,6 +76,12 @@
       }
     }
 
+    // Un lieu long se coupe à côté de la date : à la ligne suivante, il laisserait le point seul
+    .c-tournament-list__date:not(:has(time + time)) + .c-tournament-list__lieu {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
     // Deux dates : pas de point, il resterait seul en fin de ligne ; le lieu prend la sienne
     .c-tournament-list__date:has(time + time) {
       flex-basis: 100%;

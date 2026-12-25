@@ -15,7 +15,7 @@ Types de `@/api/fiche-jeu`. Ni titre de bloc ni « Voir tout » : ils sont à la
 - **Ordre** : celui reçu.
 - **Liens** : `adresses[i]` va avec `tournois[i]`, déjà localisée ; absente, la ligne n'a pas de lien.
 - **Dates** : au jour près (`formaterEcheance`), sans décalage de fuseau ; sur plusieurs jours, les deux dates.
-- **À venir** : nom, date, lieu (omis s'il est vide) et statut. Sous 768 px, date et lieu sur une rangée (pour une période de
+- **À venir** : nom, date, lieu (omis s'il est vide) et statut. Sous 768 px, date et lieu sur une rangée, un lieu long se coupant à côté de la date (pour une période de
   plusieurs jours, le lieu a la sienne) ; à partir de
   768 px, la date en colonne à gauche.
 - **Passés** : date et nom, sans lieu ni statut ; une colonne, deux à partir de 768 px, quatre à partir de 1024 px.

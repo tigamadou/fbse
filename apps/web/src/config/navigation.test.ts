@@ -69,8 +69,9 @@ test.each([
 });
 
 describe('pages disponibles', () => {
-  test('les actualités, la fédération et les pages légales sont livrées', () => {
+  test('les jeux, les actualités, la fédération et les pages légales sont livrés', () => {
     expect(Object.values(PAGES).flatMap(({ cle, disponible }) => (disponible ? [cle] : []))).toEqual([
+      'jeux',
       'federation',
       'bureau',
       'textes',

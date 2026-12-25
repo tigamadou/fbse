@@ -275,6 +275,15 @@ test('les titres des sections sont traduits sous /en', async () => {
 });
 
 test.each([
+  ['fr', 'href="/jeux/tekken"'],
+  ['en', 'href="/en/jeux/tekken"'],
+])('les panneaux des jeux mènent à leur page (%s)', async (langue, adresse) => {
+  servir(complet());
+
+  expect(await rendrePage(langue)).toContain(adresse);
+});
+
+test.each([
   ['actualites', 'Actualités'],
   ['tournois', 'Compétitions à venir'],
   ['jeux', 'Les jeux officiels'],

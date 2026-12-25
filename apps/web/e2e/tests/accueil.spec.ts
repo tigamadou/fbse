@@ -567,3 +567,42 @@ test.describe('sans JavaScript', () => {
     });
   }
 });
+
+const lireJeuxAccueil = async (request: APIRequestContext, langue: string): Promise<string[]> => {
+  const donnees: { jeux: { slug: string }[] } = await (await request.get(`/api/v1/accueil?langue=${langue}`)).json();
+  return donnees.jeux.map(({ slug }) => slug);
+};
+
+test('en perspective, seul le panneau actif porte un lien, qui mène à la page du jeu', async ({ page, request }) => {
+  const [premier] = await lireJeuxAccueil(request, 'fr');
+  await page.goto('/');
+  const section = page.locator('.c-games-coverflow.is-perspective');
+  await section.scrollIntoViewIfNeeded();
+  const liens = section.locator('.c-games-coverflow__piste a');
+
+  await expect(liens).toHaveCount(1);
+  await expect(liens).toHaveAttribute('href', `/jeux/${premier}`);
+  await attendreHydratation(liens);
+  await liens.click();
+
+  await expect(page).toHaveURL(`/jeux/${premier}`);
+});
+
+test.describe('sans JavaScript, les jeux', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('chaque panneau mène à la page de son jeu, en FR et en EN', async ({ page, request }) => {
+    for (const [prefixe, langue] of [
+      ['', 'fr'],
+      ['/en', 'en'],
+    ] as const) {
+      const jeux = await lireJeuxAccueil(request, langue);
+      await page.goto(prefixe || '/');
+      const liens = page.locator('.c-games-coverflow__piste a');
+
+      expect(await liens.evaluateAll((a) => a.map((lien) => lien.getAttribute('href')))).toEqual(
+        jeux.map((slug) => `${prefixe}/jeux/${slug}`),
+      );
+    }
+  });
+});

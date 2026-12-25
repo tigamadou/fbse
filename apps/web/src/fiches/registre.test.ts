@@ -28,6 +28,11 @@ test.each([
   ['/selections/x.png', INTROUVABLE],
   ['/selections/..', INTROUVABLE],
   [`/selections/${'a'.repeat(201)}`, INTROUVABLE],
+  ['/jeux', { api: '/api/v1/etats/jeux' }],
+  ['/jeux/tekken-8', { api: '/api/v1/etats/jeux/tekken-8' }],
+  ['/jeux/..', INTROUVABLE],
+  ['/jeux/x.png', INTROUVABLE],
+  [`/jeux/${'a'.repeat(201)}`, INTROUVABLE],
   ['/partenaires', { api: '/api/v1/etats/partenaires' }],
   ['/contact', { api: '/api/v1/etats/contact' }],
   ['/mentions-legales', { api: '/api/v1/etats/legal/mentions-legales' }],
@@ -59,6 +64,9 @@ test.each([
   '/demo/fiche',
   '/demo/fiche/otk3/x',
   '/demo/composants',
+  '/jeux/',
+  '/jeux/a/b',
+  '/jeux-x',
 ])('%s n’est pas une fiche', (chemin) => {
   expect(cibleFiche(chemin)).toBeNull();
 });

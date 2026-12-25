@@ -31,11 +31,11 @@ mission `joueurs-teams`, lot `5-textes-legaux` sur 7.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 3
+Statut : ✅ terminé
 
 - [x] **Tâche 1** Textes 0.2 en français et en anglais · `feature/joueurs-teams-5-textes-legaux`
 - [x] **Tâche 2** Publication de la 0.2 et test navigateur
-- [ ] **Tâche 3** Vérification du lot
+- [x] **Tâche 3** Vérification du lot
 
 > Reprise : (vide)
 

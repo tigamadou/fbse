@@ -30,10 +30,10 @@ fait autorité). Plan de la mission `jeux`, lot `1-jeux-api` sur 4.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 2
+Statut : 🟡 en cours · Prochaine tâche : 3
 
 - [x] **Tâche 1** Modèle, adresse figée par la base et fabrique · `feature/jeux-1-jeux-api`
-- [ ] **Tâche 2** Services, lien court « g » et ouverture des jeux existants
+- [x] **Tâche 2** Services, lien court « g » et ouverture des jeux existants
 - [ ] **Tâche 3** Lecture, routes d'état et contrat OpenAPI
 - [ ] **Tâche 4** Démonstration
 - [ ] **Tâche 5** Vérification du lot

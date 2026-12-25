@@ -17,7 +17,7 @@ from apps.images.models import Image
 from apps.jeux.models import Jeu
 from apps.joueurs.liens import code_souhaite
 from apps.joueurs.models import JeuDuJoueur, Joueur
-from apps.joueurs.services import contrainte, creer_lien_court
+from apps.joueurs.services import creer_lien_court, motif_du_refus
 from apps.teams.liens import PREFIXE
 from apps.teams.models import JeuDeLaTeam, Passage, Team
 
@@ -128,10 +128,7 @@ def enregistrer_team(donnees: DonneesTeam, team: Team | None = None) -> Team:
         with transaction.atomic():
             team.save()
     except IntegrityError as erreur:
-        refus = REFUS_TEAM.get(contrainte(erreur))
-        if refus is None:
-            raise
-        raise TeamRefusee(refus) from erreur
+        raise TeamRefusee(motif_du_refus(erreur, REFUS_TEAM)) from erreur
 
     if not nouvelle:
         JeuDeLaTeam.objects.filter(team=team).delete()
@@ -195,10 +192,7 @@ def enregistrer_passage(donnees: DonneesPassage, passage: Passage | None = None)
         with transaction.atomic():
             passage.save()
     except IntegrityError as erreur:
-        refus = REFUS_PASSAGE.get(contrainte(erreur))
-        if refus is None:
-            raise
-        raise PassageRefuse(refus) from erreur
+        raise PassageRefuse(motif_du_refus(erreur, REFUS_PASSAGE)) from erreur
 
     if jeu is not None:
         _ajouter_au_joueur(joueur, jeu)

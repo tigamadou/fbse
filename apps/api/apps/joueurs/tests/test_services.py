@@ -2,12 +2,13 @@ from datetime import date, timedelta
 from typing import Any
 
 import pytest
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from apps.jeux.models import Jeu
 from apps.jeux.tests.fabriques import creer_jeu
 from apps.joueurs.models import JeuDuJoueur, Joueur
-from apps.joueurs.services import DonneesJoueur, JoueurRefuse, enregistrer_joueur
+from apps.joueurs.services import DonneesJoueur, JoueurRefuse, enregistrer_joueur, motif_du_refus
 from apps.joueurs.tests.concurrence import avant_insertion
 from apps.joueurs.tests.fabriques import creer_joueur
 
@@ -150,3 +151,13 @@ def test_l_adresse_prise_au_meme_instant_est_un_refus() -> None:
         enregistrer_joueur(donnees())
 
     assert Joueur.objects.count() == 1
+
+
+def test_seule_une_contrainte_prevue_devient_un_refus() -> None:
+    with pytest.raises(IntegrityError) as violation, transaction.atomic():
+        creer_joueur(departement="paris")
+
+    assert motif_du_refus(violation.value, {"joueurs_departement_connu": "refus"}) == "refus"
+    with pytest.raises(IntegrityError) as relancee:
+        motif_du_refus(violation.value, {"autre": "refus"})
+    assert relancee.value is violation.value

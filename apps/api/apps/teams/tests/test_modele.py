@@ -55,6 +55,7 @@ def test_les_jeux_d_une_team() -> None:
 
     assert [ligne.jeu for ligne in team.jeux.all()] == [second, premier]
     assert str(team) == team.nom
+    assert str(team.jeux.all()[0]) == f"{team.nom} : {second.nom}"
     with pytest.raises(IntegrityError, match="teams_jeu_une_fois"), transaction.atomic():
         JeuDeLaTeam.objects.create(team=team, jeu=premier, ordre=2)
 

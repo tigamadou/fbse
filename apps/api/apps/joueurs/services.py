@@ -1,6 +1,6 @@
 """Seule porte d'écriture des joueurs : tout est validé avant d'écrire."""
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 from typing import cast
@@ -21,6 +21,7 @@ from apps.liens.services import CodeDejaPris, creer_lien
 PSEUDO_MAX = 40
 GAMERTAGS_MAX, PLATEFORME_MAX, IDENTIFIANT_MAX = 6, 30, 40
 LONGUEURS_GAMERTAG = {"plateforme": PLATEFORME_MAX, "identifiant": IDENTIFIANT_MAX}
+REFUS = {"joueurs_joueur_slug_key": "pseudo : adresse prise au même instant, recommencer"}
 
 
 class JoueurRefuse(Exception):
@@ -45,6 +46,14 @@ class DonneesJoueur:
 def contrainte(erreur: IntegrityError) -> str:
     """Nom de la contrainte violée."""
     return cast(psycopg.Error, erreur.__cause__).diag.constraint_name or ""
+
+
+def motif_du_refus(erreur: IntegrityError, motifs: Mapping[str, str]) -> str:
+    """Le refus prévu pour la contrainte violée ; toute autre erreur repart telle quelle."""
+    motif = motifs.get(contrainte(erreur))
+    if motif is None:
+        raise erreur
+    return motif
 
 
 def _texte(champ: str, valeur: str, maximum: int) -> str:
@@ -131,9 +140,7 @@ def enregistrer_joueur(donnees: DonneesJoueur, joueur: Joueur | None = None) -> 
         with transaction.atomic():
             joueur.save()
     except IntegrityError as erreur:
-        if contrainte(erreur) != "joueurs_joueur_slug_key":
-            raise
-        raise JoueurRefuse("pseudo : adresse prise au même instant, recommencer") from erreur
+        raise JoueurRefuse(motif_du_refus(erreur, REFUS)) from erreur
 
     if not creation:
         JeuDuJoueur.objects.filter(joueur=joueur).delete()

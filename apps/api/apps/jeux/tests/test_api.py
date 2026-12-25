@@ -2,6 +2,7 @@ from datetime import timedelta
 from typing import Any
 
 import pytest
+from django.db import OperationalError, connection
 from django.test import Client
 from django.utils import timezone
 
@@ -355,6 +356,18 @@ def test_l_etat_d_un_jeu_sans_page(client: Client, slug: str) -> None:
     tekken(actif=False)
 
     assert client.get(f"/api/v1/etats/jeux/{slug}").status_code == 404
+
+
+@pytest.mark.parametrize("adresse", ["/api/v1/etats/jeux", "/api/v1/etats/jeux/tekken-8"])
+def test_etat_base_en_panne(adresse: str) -> None:
+    def panne(*_: object) -> None:
+        raise OperationalError("base indisponible")
+
+    with connection.execute_wrapper(panne):
+        reponse = Client(raise_request_exception=False).get(adresse)
+
+    # Le proxy du site en fait un 503
+    assert reponse.status_code == 500
 
 
 @pytest.mark.parametrize("adresse", ROUTES)

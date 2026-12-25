@@ -136,3 +136,10 @@
     }
   }
 }
+
+// Impression : la feuille ne porte que le contenu
+@media print {
+  .c-site-footer {
+    display: none;
+  }
+}

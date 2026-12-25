@@ -22,7 +22,7 @@ export function Introuvable({ langue }: { langue: Langue }) {
             {raccourcis(langue).map(({ cle, href }) => (
               <li key={cle}>
                 <a className="c-404__raccourci" href={href}>
-                  {t.raccourcis[cle as keyof typeof t.raccourcis]}
+                  {t.raccourcis[cle]}
                   <span className="c-404__fleche" aria-hidden="true">
                     →
                   </span>

@@ -77,6 +77,13 @@ const annuaires = {
   demo: {
     vue: { titre: 'Bascule de vue', exemple: 'Tableau par défaut', aide: 'La bascule est visible à partir de 768 px.' },
     index: { titre: 'Index alphabétique', exemple: 'Des lettres sans résultat' },
+    filtres: {
+      titre: 'Filtres d’annuaire',
+      exemple: 'Recherche, filtres et tri',
+      combat: 'Jeu de combat',
+      football: 'Jeu de football',
+      teamLongue: '[GNPN] Les Gardiens des Nuits de Porto-Novo et de la vallée',
+    },
   },
 };
 

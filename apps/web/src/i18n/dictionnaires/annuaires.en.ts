@@ -79,6 +79,13 @@ const annuaires: Traduction<typeof fr> = {
   demo: {
     vue: { titre: 'View switch', exemple: 'Table by default', aide: 'The switch is visible from 768 px.' },
     index: { titre: 'Alphabetical index', exemple: 'Some letters without results' },
+    filtres: {
+      titre: 'Directory filters',
+      exemple: 'Search, filters and sorting',
+      combat: 'Fighting game',
+      football: 'Football game',
+      teamLongue: '[GNPN] The Keepers of the Nights of Porto-Novo and of the valley',
+    },
   },
 };
 

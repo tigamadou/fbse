@@ -59,6 +59,11 @@
     @include type(label);
   }
 
+  // « version 0.1 » ne se coupe pas
+  &__numero-version {
+    white-space: nowrap;
+  }
+
   // La place du bouton est réservée : pas de saut quand il apparaît
   &__actions {
     display: flex;
@@ -176,8 +181,10 @@
 
   &__sommaire {
     min-width: 0;
+    max-width: rem($reading-width);
 
     @include mq(lg) {
+      max-width: none;
       position: sticky;
       top: sp(6);
       max-height: calc(100vh - #{sp(12)});
@@ -232,7 +239,7 @@
 
     @include type(label);
 
-    > span {
+    span + span {
       min-width: 0;
     }
 

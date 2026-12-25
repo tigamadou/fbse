@@ -1,6 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import Demo, { generateMetadata } from './page';  vi.mock('next/navigation', async (original) => ({ ...(await original<typeof import('next/navigation')>()), usePathname: () => '/demo/composants/c-legal-layout', }));
+import Demo, { generateMetadata } from './page';
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<typeof import('next/navigation')>()),
+  usePathname: () => '/demo/composants/c-legal-layout',
+}));
 
 const proprietes = (langue: string, etat?: string | string[]) => ({
   params: Promise.resolve({ langue }),

@@ -52,7 +52,8 @@ export function LegalLayout({ langue, version, documents, adresse, contact }: Pr
             <h1 className="c-legal-layout__titre">{titre}</h1>
             <p className="c-legal-layout__maj">
               {t.misAJour} <time dateTime={version.mis_a_jour_le}>{formaterJour(version.mis_a_jour_le, langue)}</time>
-              {` · ${t.version(version.numero)}`}
+              {' · '}
+              <span className="c-legal-layout__numero-version">{t.version(version.numero)}</span>
             </p>
             <div className="c-legal-layout__actions">
               <BoutonImpression libelle={t.imprimer} />

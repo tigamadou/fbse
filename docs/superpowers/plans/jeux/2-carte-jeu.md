@@ -28,9 +28,9 @@ mission `jeux`, lot 2-carte-jeu, sur 4 lots.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ⬜ en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Types et dictionnaires · `feature/jeux-2-carte-jeu`
+- [x] **Tâche 1** Types et dictionnaires · `feature/jeux-2-carte-jeu`
 - [ ] **Tâche 2** `GameCard` et sa feuille de style
 - [ ] **Tâche 3** Démonstration et fiche
 - [ ] **Tâche 4** Tests navigateur et contrôle visuel

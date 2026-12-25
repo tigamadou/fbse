@@ -44,6 +44,9 @@ $qr-paysage: 60dvh; // part de la hauteur, en paysage et sur grand écran
   &__titre {
     @include display-title(h2);
 
+    // Un pseudo ou un nom garde sa casse
+    text-transform: none;
+
     @media (orientation: landscape) {
       @include type(h3);
     }

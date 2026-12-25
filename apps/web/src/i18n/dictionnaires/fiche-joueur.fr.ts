@@ -7,6 +7,17 @@ const ficheJoueur = {
   colonnes: { team: 'Team', role: 'Rôle', entree: 'Entrée', sortie: 'Sortie' },
   actuel: 'Actuel',
   legende: 'Passages en team',
+  demo: {
+    gamertags: {
+      titre: 'Gamertags d’un joueur',
+      cas: { complet: 'Six identifiants', long: 'Textes longs', vide: 'Aucun identifiant (rien n’est affiché)' },
+    },
+    partage: {
+      titre: 'Carte de partage',
+      cas: { joueur: 'Profil d’un joueur', codeLong: 'Code long' },
+      fictif: 'Ce lien est fictif : son plein écran répond 404.',
+    },
+  },
 };
 
 export default ficheJoueur;

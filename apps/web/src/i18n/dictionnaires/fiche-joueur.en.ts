@@ -10,6 +10,17 @@ const ficheJoueur: Traduction<typeof fr> = {
   colonnes: { team: 'Team', role: 'Role', entree: 'Joined', sortie: 'Left' },
   actuel: 'Current',
   legende: 'Team history',
+  demo: {
+    gamertags: {
+      titre: 'Player gamertags',
+      cas: { complet: 'Six usernames', long: 'Long texts', vide: 'No username (nothing is shown)' },
+    },
+    partage: {
+      titre: 'Share card',
+      cas: { joueur: 'Player profile', codeLong: 'Long code' },
+      fictif: 'This link is fictitious: its full screen page answers 404.',
+    },
+  },
 };
 
 export default ficheJoueur;

@@ -64,5 +64,29 @@ def test_enumerations_en_ligne(composants: Any, composant: str, champ: str, vale
     assert composants[composant]["properties"][champ] == {"oneOf": [{"type": "string", "enum": valeurs}]}
 
 
+def _mentionne_la_retenue(schema: Any) -> bool:
+    texte = json.dumps(schema, ensure_ascii=False, default=str).lower()
+    # Seule exception : la clé du document légal (spec 2c, § 13), valeur exacte, sans lien avec la retenue.
+    return "mineur" in texte.replace('"protection-des-mineurs"', "")
+
+
 def test_le_schema_ne_dit_rien_de_la_retenue(schema: Any) -> None:
-    assert "mineur" not in json.dumps(schema, ensure_ascii=False, default=str).lower()
+    assert not _mentionne_la_retenue(schema)
+
+
+def test_la_cle_du_document_legal_est_admise() -> None:
+    assert not _mentionne_la_retenue({"enum": ["protection-des-mineurs"]})
+
+
+@pytest.mark.parametrize(
+    "schema_fautif",
+    [
+        {"properties": {"mineur": {"type": "boolean"}}},
+        {"description": "retenu car mineur"},
+        {"description": "voir protection-des-mineurs pour ce joueur"},
+        {"description": "protection-des-mineurs : joueur retenu"},
+        {"description": "joueur retenu, voir protection-des-mineurs"},
+    ],
+)
+def test_toute_autre_mention_de_la_retenue_est_refusee(schema_fautif: Any) -> None:
+    assert _mentionne_la_retenue(schema_fautif)

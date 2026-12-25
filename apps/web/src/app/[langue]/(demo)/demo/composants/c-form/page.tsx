@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Exemple, PageDemo } from '@/composants/Demo/Demo';
+import { Blocage } from '@/composants/Form/Blocage';
 import { ResumeErreurs } from '@/composants/Form/ResumeErreurs';
 import { Succes } from '@/composants/Form/Succes';
 import { choisir } from '@/i18n/dictionnaire';
@@ -26,7 +27,7 @@ export default async function DemoFormulaire({ params }: Proprietes) {
   if (!estLangue(langue)) notFound();
   const textes = choisir(langue, { fr: formulairesFr, en: formulairesEn });
   const { titre, exemples, long } = textes.demo.form;
-  const { titreResume, titreSucces } = textes.formulaire;
+  const { titreResume, titreSucces, titrePanne, panne } = textes.formulaire;
 
   return (
     <PageDemo titre={titre} langue={langue}>
@@ -41,6 +42,11 @@ export default async function DemoFormulaire({ params }: Proprietes) {
             { champ: 'piece', message: long.erreur },
           ]}
         />
+      </Exemple>
+      <Exemple titre={exemples.panne}>
+        <Blocage titre={titrePanne}>
+          <p>{panne}</p>
+        </Blocage>
       </Exemple>
       <Exemple titre={exemples.succes}>
         <Succes titre={titreSucces}>

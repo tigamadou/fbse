@@ -1,9 +1,10 @@
 'use client';
 
-import { unstable_rethrow } from 'next/navigation';
-import { type ReactNode, useActionState, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Button } from '@/composants/Button/Button';
 import { Field } from '@/composants/Field/Field';
+import { Blocage } from '@/composants/Form/Blocage';
+import { useEnvoi } from '@/composants/Form/envoi';
 import { lireValeurs, refuser } from '@/composants/Form/etat';
 import { ResumeErreurs } from '@/composants/Form/ResumeErreurs';
 import { Succes } from '@/composants/Form/Succes';
@@ -26,66 +27,19 @@ type Proprietes = {
   textes: TextesContactForm;
 };
 
-/** Faux au rendu serveur et pendant l'hydratation, vrai ensuite. */
-const useHydrate = () =>
-  useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
-
-/**
- * L'appel de l'action peut échouer entre le navigateur et le site (coupure, 502, redéploiement) : sans ceci, la page
- * d'erreur remplacerait le formulaire et la saisie serait perdue.
- */
-const sansPerte =
-  (action: Action): Action =>
-  async (precedent, donnees) => {
-    try {
-      return await action(precedent, donnees);
-    } catch (erreur) {
-      // Une redirection ou un 404 demandés par le serveur restent l'affaire de Next
-      unstable_rethrow(erreur);
-      const valeurs = lireValeurs(donnees, CHAMPS);
-      return { ...ETAT_CONTACT, ...refuser(precedent, [], valeurs), blocage: 'panne' };
-    }
-  };
-
-/** Refus qui ne tient à aucun champ : il prend la place et le focus du résumé des erreurs. */
-function Blocage({ titre, children }: { titre: string; children: ReactNode }) {
-  const idTitre = useId();
-  const bloc = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    bloc.current?.focus();
-  }, []);
-
-  return (
-    // autoFocus : l'attribut du HTML serveur est le seul moyen de donner le focus sans JavaScript
-    <div
-      className="c-form__resume c-contact-form__blocage"
-      ref={bloc}
-      tabIndex={-1}
-      role="group"
-      aria-labelledby={idTitre}
-      autoFocus
-    >
-      <h2 className="c-form__titre-resume" id={idTitre}>
-        {titre}
-      </h2>
-      {children}
-    </div>
-  );
-}
+/** L'appel a échoué entre le navigateur et le site : l'envoi n'est pas confirmé. */
+const enPanne = (precedent: EtatContact, donnees: FormData): EtatContact => ({
+  ...ETAT_CONTACT,
+  ...refuser(precedent, [], lireValeurs(donnees, CHAMPS)),
+  blocage: 'panne',
+});
 
 /**
  * Formulaire de contact, utilisable sans JavaScript. Les champs propres à un objet sont tous rendus : ceux des autres
  * objets ne sont masqués qu'une fois le composant hydraté.
  */
 export function ContactForm({ action, langue, objetInitial, courrielSecours, confidentialite, textes }: Proprietes) {
-  const hydrate = useHydrate();
-  // Le rendu serveur garde l'action serveur elle-même : c'est elle que poste le formulaire sans JavaScript
-  const [etat, envoyer, enAttente] = useActionState(hydrate ? sansPerte(action) : action, ETAT_CONTACT);
+  const { etat, envoyer, enAttente, hydrate } = useEnvoi(action, ETAT_CONTACT, enPanne);
   // L'objet choisi depuis le dernier envoi ; après un envoi, celui que rend l'action fait foi
   const [choisi, setChoisi] = useState<{ envoi: number; objet: string }>();
   const champs = useRef<HTMLDivElement>(null);
@@ -141,6 +95,7 @@ export function ContactForm({ action, langue, objetInitial, courrielSecours, con
         <Blocage
           key={`blocage-${etat.envoi}`}
           titre={etat.blocage === 'panne' ? textes.blocage.titrePanne : textes.blocage.titre}
+          focaliser
         >
           <p>{textes.blocage[etat.blocage]}</p>
           {etat.blocage === 'panne' && <a href={`mailto:${courrielSecours}`}>{courrielSecours}</a>}

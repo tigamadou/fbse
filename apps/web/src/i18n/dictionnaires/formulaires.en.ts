@@ -8,6 +8,9 @@ const formulaires: Traduction<typeof fr> = {
     titreSucces: 'Message sent',
     texteSucces: 'Thank you. This is a demo: nothing was saved or sent.',
     nouveau: 'New message',
+    titrePanne: 'Sending not confirmed',
+    panne:
+      'We did not get a reply from the site. What you typed is kept, except the password and the attachment. Try again in a moment.',
     envoyer: 'Send message',
   },
   erreurs: {
@@ -87,6 +90,7 @@ const formulaires: Traduction<typeof fr> = {
       exemples: {
         formulaire: 'Contact form',
         resume: 'Error summary, long text',
+        panne: 'Sending not confirmed',
         succes: 'Accepted submission, long text',
       },
       libelles: {

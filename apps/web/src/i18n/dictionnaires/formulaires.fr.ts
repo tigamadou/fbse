@@ -5,6 +5,9 @@ const formulaires = {
     titreSucces: 'Message envoyé',
     texteSucces: 'Merci. Ceci est une démonstration : rien n’a été enregistré ni transmis.',
     nouveau: 'Nouveau message',
+    titrePanne: 'Envoi non confirmé',
+    panne:
+      'La réponse du site ne nous est pas parvenue. Votre saisie est conservée, sauf le mot de passe et la pièce jointe. Réessayez dans un instant.',
     envoyer: 'Envoyer le message',
   },
   erreurs: {
@@ -84,6 +87,7 @@ const formulaires = {
       exemples: {
         formulaire: 'Formulaire de contact',
         resume: 'Résumé des erreurs, texte long',
+        panne: 'Envoi non confirmé',
         succes: 'Envoi accepté, texte long',
       },
       libelles: {

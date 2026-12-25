@@ -5,7 +5,7 @@ import { Form } from '@/composants/Form/Form';
 import { type Langue, localiser } from '@/i18n/langues';
 import { envoyerDemo } from './actions';
 import type { TextesDemo } from './textes';
-import { LONGUEUR_EMAIL, MODES, SUJETS } from './validation';
+import { CONSERVABLES, LONGUEUR_EMAIL, MODES, SUJETS } from './validation';
 
 export function FormulaireDemo({ langue, textes }: { langue: Langue; textes: TextesDemo }) {
   const { champ, formulaire } = textes;
@@ -16,6 +16,7 @@ export function FormulaireDemo({ langue, textes }: { langue: Langue; textes: Tex
   return (
     <Form
       action={envoyerDemo}
+      conservables={CONSERVABLES}
       textes={formulaire}
       succes={
         <>

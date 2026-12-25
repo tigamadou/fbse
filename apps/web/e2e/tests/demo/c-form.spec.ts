@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page, type Route, test } from '@playwright/test';
 import { verifierAccessibilite } from '../../outils/accessibilite';
 import { verifierDemo } from '../../outils/demo';
 import { attendreHydratation } from '../../outils/hydratation';
@@ -157,3 +157,50 @@ test('en anglais, le refus reste en anglais sous /en', async ({ page }) => {
   await expect(resume.getByRole('link', { name: 'Invalid email address' })).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`/en${ADRESSE}$`));
 });
+
+// Entre le navigateur et le site : réseau coupé, proxy en erreur, site en cours de redéploiement
+for (const [panne, casser] of [
+  ['réseau coupé', (route: Route) => route.abort()],
+  ['502 du proxy', (route: Route) => route.fulfill({ status: 502, contentType: 'text/html', body: '<h1>502</h1>' })],
+] as const) {
+  test(`envoi interrompu (${panne}) : saisie gardée, puis nouvel essai`, async ({ page }, info) => {
+    await ouvrirHydratee(page);
+    await saisirIncomplet(page);
+    await corriger(page);
+    await page.evaluate(() => ((window as { marque?: boolean }).marque = true));
+    // Seul l'appel de l'action est coupé
+    const appel = (route: Route) => (route.request().method() === 'POST' ? casser(route) : route.fallback());
+    await page.route(`**${ADRESSE}`, appel);
+
+    await envoyer(page);
+
+    const blocage = essai(page).getByRole('group', { name: 'Envoi non confirmé' });
+    await expect(blocage).toBeFocused();
+    await expect(essai(page).getByRole('group', { name: 'Message envoyé' })).toHaveCount(0);
+    await expect(page.locator('#champ-sujet')).toHaveValue('presse');
+    await expect(page.locator('#champ-nom')).toHaveValue('Afi');
+    await expect(page.locator('#champ-email')).toHaveValue('afi@example.org');
+    await expect(page.locator('#champ-message')).toHaveValue(MESSAGE);
+    await expect(page.getByRole('radio', { name: 'Sur place' })).toBeChecked();
+    await expect(page.locator('#champ-alertes')).not.toBeChecked();
+    await expect(page.locator('#champ-consentement')).toBeChecked();
+    await expect(page.locator('#champ-motDePasse')).toHaveValue('');
+    await verifierAccessibilite(page);
+    const debordement = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(debordement).toBe(0);
+    await page.screenshot({
+      path: `resultats/captures/c-form-panne-${info.project.name}.png`,
+      style: 'nextjs-portal { display: none }',
+    });
+
+    await page.unroute(`**${ADRESSE}`, appel);
+    await page.locator('#champ-motDePasse').fill(SECRET);
+    await envoyer(page);
+
+    await expect(essai(page).getByRole('group', { name: 'Message envoyé' })).toBeFocused();
+    // Aucun rechargement du document entre les deux essais
+    expect(await page.evaluate(() => (window as { marque?: boolean }).marque)).toBe(true);
+  });
+}

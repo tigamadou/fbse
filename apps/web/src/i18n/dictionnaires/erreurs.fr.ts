@@ -2,7 +2,6 @@ const erreurs = {
   introuvable: {
     titre: 'Page introuvable',
     message: 'Vérifiez l’adresse, ou repartez de l’une de ces pages.',
-    accueil: 'Retour à l’accueil',
     code: 'Erreur 404',
     grandTitre: 'Cette page n’existe pas ou a été déplacée',
     navigation: 'Pages utiles',

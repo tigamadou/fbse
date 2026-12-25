@@ -3,7 +3,12 @@ import { verifierAccessibilite } from '../outils/accessibilite';
 import { attendreHydratation } from '../outils/hydratation';
 
 const FICHES = [
-  { code: 'zzzz', statut: 404, fr: 'Page introuvable', en: 'Page not found' },
+  {
+    code: 'zzzz',
+    statut: 404,
+    fr: 'Cette page n’existe pas ou a été déplacée',
+    en: 'This page does not exist or has been moved',
+  },
   { code: 'retire', statut: 410, fr: "Ce contenu n'existe plus", en: 'This content no longer exists' },
   { code: 'panne', statut: 503, fr: 'Page momentanément indisponible', en: 'Page temporarily unavailable' },
 ];
@@ -100,7 +105,9 @@ test.describe('sans JavaScript', () => {
     const reponse = await page.goto('/demo/fiche/prive');
 
     expect(reponse?.status()).toBe(404);
-    await expect(page.getByRole('heading', { level: 1, name: 'Page introuvable' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Cette page n’existe pas ou a été déplacée' }),
+    ).toBeVisible();
     expect(await reponse!.text()).not.toContain('Open National');
   });
 

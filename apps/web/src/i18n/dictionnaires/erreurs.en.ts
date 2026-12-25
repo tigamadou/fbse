@@ -5,7 +5,6 @@ const erreurs: Traduction<typeof erreursFr> = {
   introuvable: {
     titre: 'Page not found',
     message: 'Check the address, or start again from one of these pages.',
-    accueil: 'Back to home',
     code: 'Error 404',
     grandTitre: 'This page does not exist or has been moved',
     navigation: 'Useful pages',

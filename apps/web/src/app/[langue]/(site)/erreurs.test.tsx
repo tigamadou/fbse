@@ -25,16 +25,16 @@ afterEach(() => {
 });
 
 test.each([
-  ['/en/inconnu', 'Page not found', 'Back to home', '/en'],
-  ['/fr/inconnu', 'Page introuvable', 'Retour à l’accueil', '/'],
-  ['/inconnu', 'Page introuvable', 'Retour à l’accueil', '/'],
-])('404 sur %s', (chemin, titre, accueil, adresse) => {
+  ['/en/inconnu', 'Page not found', 'This page does not exist or has been moved'],
+  ['/fr/inconnu', 'Page introuvable', 'Cette page n’existe pas ou a été déplacée'],
+  ['/inconnu', 'Page introuvable', 'Cette page n’existe pas ou a été déplacée'],
+])('404 sur %s', (chemin, titre, h1) => {
   next.chemin = chemin;
 
   const rendu = render(<Introuvable />);
 
-  expect(rendu.getByRole('heading', { level: 1 }).textContent).toBe(titre);
-  expect(rendu.getByRole('link', { name: accueil }).getAttribute('href')).toBe(adresse);
+  expect(rendu.getByRole('heading', { level: 1 }).textContent).toBe(h1);
+  expect(rendu.queryByRole('link', { name: /Retour à l’accueil|Back to home/ })).toBeNull();
   expect(rendu.getByRole('main')).toBeTruthy();
   expect(document.title).toBe(`${titre} — FBSE`);
 });

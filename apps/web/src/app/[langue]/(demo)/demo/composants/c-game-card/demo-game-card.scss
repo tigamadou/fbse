@@ -1,0 +1,13 @@
+// demo-game-card.scss : la grille de la page des jeux (lot 4)
+@use 'abstracts' as *;
+
+.p-demo-game-card[role='list'] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: sp(2);
+
+  @include mq(lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: sp(4);
+  }
+}

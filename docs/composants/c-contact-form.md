@@ -17,8 +17,8 @@
 ```
 
 Composant client. L'action est une action serveur `(precedent: EtatContact, donnees) => Promise<EtatContact>` ; les
-textes, des chaînes seules, se préparent côté serveur (`textes.ts`). Il reprend le montage de `c-form` sans l'employer,
-qui ne sait ni afficher une référence ni un message sans champ.
+textes, des chaînes seules, se préparent côté serveur (`textes.ts`). Il reprend le montage de `c-form` et son envoi
+(`useEnvoi`, `Blocage`) sans l'employer, car `c-form` n'affiche ni référence, ni limite, ni adresse de secours.
 
 - **Champs** : objet, média (Presse), page ou profil concerné (Signalement), nom, e-mail, message, accord. Leurs noms
   sont les clés de l'API, qui seule valide.

@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { notFound } from 'next/navigation';
+import { Component, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { Field } from '@/composants/Field/Field';
 import { accepter, type ErreurChamp, type EtatFormulaire, lireValeurs, refuser } from './etat';
 import { Form } from './Form';
@@ -10,7 +12,13 @@ import { Succes } from './Succes';
 
 afterEach(cleanup);
 
-const textes = { envoyer: 'Envoyer', titreResume: 'Corrigez les champs suivants', titreSucces: 'Message envoyé' };
+const textes = {
+  envoyer: 'Envoyer',
+  titreResume: 'Corrigez les champs suivants',
+  titreSucces: 'Message envoyé',
+  titrePanne: 'Envoi non confirmé',
+  panne: 'Votre saisie est conservée.',
+};
 const mentions = { obligatoire: 'obligatoire', facultatif: 'facultatif' };
 const options = [
   { valeur: 'a', libelle: 'Premier' },
@@ -35,7 +43,7 @@ function monter(action: Action) {
     return reponse;
   };
   return render(
-    <Form action={suivie} textes={textes} succes={<a href="#nouveau">Nouveau message</a>}>
+    <Form action={suivie} conservables={conservables} textes={textes} succes={<a href="#nouveau">Nouveau message</a>}>
       {({ valeur, erreur }) => (
         <>
           <Field type="texte" nom="nom" libelle="Nom" textes={mentions} valeur={valeur('nom')} erreur={erreur('nom')} />
@@ -85,7 +93,8 @@ const soumettre = () => fireEvent.submit(document.querySelector('form') as HTMLF
 const envoyer = () =>
   act(async () => {
     soumettre();
-    await reponses.at(-1);
+    // Un appel rejeté est l'affaire du composant, pas de l'attente
+    await reponses.at(-1)?.catch(() => {});
   });
 const resume = () => screen.getByRole('group', { name: textes.titreResume });
 
@@ -195,4 +204,83 @@ test('le HTML serveur du résumé et du succès porte autofocus, seulement à la
   expect(resumeHtml.toLowerCase()).toContain('autofocus=""');
   expect(succesHtml.toLowerCase()).toContain('autofocus=""');
   expect(renderToStaticMarkup(<ResumeErreurs titre="T" erreurs={erreurs} />).toLowerCase()).not.toContain('autofocus');
+});
+
+/** L'appel de l'action échoue entre le navigateur et le site : la promesse est rejetée. */
+test('un appel qui échoue garde la saisie, prend le focus, puis se rejoue', async () => {
+  let coupe = true;
+  monter(async (precedent) => {
+    if (coupe) throw new TypeError('Failed to fetch');
+    return accepter(precedent);
+  });
+  fireEvent.change(champ('champ-nom'), { target: { value: 'Afi' } });
+  fireEvent.change(champ('champ-message'), { target: { value: 'Bonjour' } });
+  fireEvent.change(champ('champ-sujet'), { target: { value: 'b' } });
+  fireEvent.click(champ('champ-mode-1'));
+  fireEvent.click(champ('champ-accord'));
+  fireEvent.click(champ('champ-alertes'));
+  fireEvent.change(champ('champ-motDePasse'), { target: { value: 'secret-factice' } });
+  await envoyer();
+
+  const panne = () => screen.getByRole('group', { name: textes.titrePanne });
+  expect(document.activeElement).toBe(panne());
+  expect(panne().textContent).toContain(textes.panne);
+  expect(screen.queryByText(textes.titreResume)).toBeNull();
+  expect(champ('champ-nom').value).toBe('Afi');
+  expect(champ<HTMLTextAreaElement>('champ-message').value).toBe('Bonjour');
+  expect(champ<HTMLSelectElement>('champ-sujet').value).toBe('b');
+  expect(champ('champ-mode-1').checked).toBe(true);
+  expect(champ('champ-accord').checked).toBe(true);
+  expect(champ('champ-alertes').checked).toBe(false);
+  // Hors de la liste blanche, comme après un refus
+  expect(champ('champ-motDePasse').value).toBe('');
+
+  // Une seconde panne remet le message sous les yeux
+  champ('champ-nom').focus();
+  await envoyer();
+  expect(document.activeElement).toBe(panne());
+
+  coupe = false;
+  await envoyer();
+  expect(document.activeElement).toBe(screen.getByRole('group', { name: textes.titreSucces }));
+});
+
+test('un refus après une panne montre le résumé, plus la panne', async () => {
+  let coupe = true;
+  monter(async (precedent, donnees) => {
+    if (coupe) throw new TypeError('Failed to fetch');
+    return refus(precedent, donnees);
+  });
+  await envoyer();
+  coupe = false;
+  await envoyer();
+
+  expect(document.activeElement).toBe(resume());
+  expect(screen.queryByText(textes.titrePanne)).toBeNull();
+});
+
+class Limite extends Component<{ children: ReactNode }, { erreur?: { digest?: string } }> {
+  state: { erreur?: { digest?: string } } = {};
+  static getDerivedStateFromError(erreur: { digest?: string }) {
+    return { erreur };
+  }
+  render() {
+    return this.state.erreur ? <p>{this.state.erreur.digest}</p> : this.props.children;
+  }
+}
+
+test('une erreur de navigation de Next n’est pas prise pour une panne', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  render(
+    <Limite>
+      <Form action={async () => notFound()} conservables={conservables} textes={textes} succes="">
+        {() => null}
+      </Form>
+    </Limite>,
+  );
+
+  await act(async () => void soumettre());
+
+  expect(screen.getByText('NEXT_HTTP_ERROR_FALLBACK;404')).toBeDefined();
+  vi.restoreAllMocks();
 });

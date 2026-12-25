@@ -66,10 +66,6 @@
   &__reference {
     font-family: $font-mono;
   }
-
-  &__blocage a {
-    overflow-wrap: anywhere;
-  }
 }
 
 // Masqués une fois le composant hydraté seulement : sans script, chargé ou non, tout reste affiché avec sa portée

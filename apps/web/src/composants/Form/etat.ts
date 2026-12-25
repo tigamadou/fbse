@@ -6,6 +6,8 @@ export type EtatFormulaire = {
   envoi: number;
   erreurs: ErreurChamp[];
   valeurs: Record<string, string>;
+  /** Posé par le navigateur : l'appel de l'action a échoué, l'envoi n'est pas confirmé. */
+  panne?: boolean;
 };
 
 export const ETAT_INITIAL: EtatFormulaire = { statut: 'initial', envoi: 0, erreurs: [], valeurs: {} };

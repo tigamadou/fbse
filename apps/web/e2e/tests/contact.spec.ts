@@ -441,6 +441,8 @@ test('les zones tactiles atteignent 44 px', async ({ page }) => {
   );
 
   expect(await zonesTropPetites(await cibles.all())).toEqual([]);
+  // La zone agrandie du lien de la politique n'écarte pas les lignes du libellé
+  expect((await page.locator('label[for="champ-accord"] a').boundingBox())!.height).toBeLessThan(30);
 });
 
 for (const [mode, javaScriptEnabled] of [

@@ -154,6 +154,8 @@ for (const document of DOCUMENTS) {
             gabarit(page, 'contact').locator('a'),
           ]),
         ).toEqual([]);
+        // La zone agrandie n'écarte pas les lignes : la boîte du lien garde la hauteur du texte
+        expect((await gabarit(page, 'contact').locator('a').boundingBox())!.height).toBeLessThan(30);
       });
 
       test('à l’impression : le document seul, avec son adresse', async ({ page }, info) => {

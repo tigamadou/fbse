@@ -1,3 +1,4 @@
+import { api } from './client';
 import type { Langue } from '@/i18n/langues';
 import type { ImageServie } from './images';
 
@@ -29,3 +30,32 @@ export type FicheJeu = {
   passes: TournoiPasse[];
   communautes: { slug: string; nom: string; membres: number }[];
 };
+
+export type LectureFicheJeu = { etat: 'ok'; jeu: FicheJeu } | { etat: 'introuvable' | 'indisponible' };
+
+/** Écrit la cause avant de rendre « indisponible ». */
+function indisponible(chemin: string, cause: unknown): { etat: 'indisponible' } {
+  const debut = `Jeux indisponibles : ${chemin} :`;
+  if (typeof cause === 'number') console.error(`${debut} statut ${cause}`);
+  else console.error(debut, cause);
+  return { etat: 'indisponible' };
+}
+
+/** La page d'un jeu ouvert, désactivé compris, pour le code exécuté sur le serveur. */
+export async function lireFicheJeu(slug: string, langue: Langue): Promise<LectureFicheJeu> {
+  // Vérifié avant l'appel : un segment « .. » atteindrait une autre route de l'API
+  if (!/^[A-Za-z0-9_-]{1,200}$/.test(slug)) return { etat: 'introuvable' };
+
+  const chemin = `/api/v1/jeux/${slug}`;
+  const client = api();
+  try {
+    const { data, response } = await client.GET('/api/v1/jeux/{slug}', {
+      params: { path: { slug }, query: { langue } },
+      signal: AbortSignal.timeout(3000),
+    });
+    if (response.status === 404) return { etat: 'introuvable' };
+    return response.status === 200 && data ? { etat: 'ok', jeu: data } : indisponible(chemin, response.status);
+  } catch (erreur) {
+    return indisponible(chemin, erreur);
+  }
+}

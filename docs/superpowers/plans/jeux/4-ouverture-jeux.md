@@ -28,9 +28,9 @@ la mission `jeux`, lot `4-ouverture-jeux`, 4e de 4 lots.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Lectures `lireJeux` et `lireFicheJeu` · `feature/jeux-4-ouverture-jeux`
+- [x] **Tâche 1** Lectures `lireJeux` et `lireFicheJeu` · `feature/jeux-4-ouverture-jeux`
 - [ ] **Tâche 2** La page `/jeux`
 - [ ] **Tâche 3** La page `/jeux/<adresse>`
 - [ ] **Tâche 4** Registre des fiches

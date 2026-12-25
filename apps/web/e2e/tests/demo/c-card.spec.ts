@@ -159,3 +159,24 @@ test('sans lien, la carte n’a aucun arrêt clavier', async ({ page }) => {
   await expect(cartes).toHaveCount(2);
   await expect(cartes.locator('a, button, [tabindex]')).toHaveCount(0);
 });
+
+test('un tag de cinq lettres tient sur une ligne dans la vignette', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const vignette = page.locator('[data-cas="membres"] span.c-card__vignette');
+
+  await expect(vignette).toHaveText('WWWWW');
+  expect(
+    await vignette.evaluate((element) => {
+      const texte = document.createRange();
+      texte.selectNodeContents(element);
+      const lignes = texte.getClientRects();
+      return { lignes: lignes.length, deborde: lignes[0]!.width > element.clientWidth };
+    }),
+  ).toEqual({ lignes: 1, deborde: false });
+});
+
+test('le logo d’une team se voit en entier', async ({ page }) => {
+  await page.goto(ADRESSE);
+
+  await expect(page.locator('.c-card--team img.c-card__vignette').first()).toHaveCSS('object-fit', 'contain');
+});

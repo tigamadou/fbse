@@ -51,6 +51,9 @@ export default async function DemoCarte({ params }: Proprietes) {
           <Card {...team} {...effectif} nom="Cotonou Titans" tag="CTN" />
           <Card {...team} {...effectif} nom="Akpakpa FC" tag="AKP" joueurs={1} podiums={1} image={image} />
         </div>
+        <div className="p-demo-card__grille" data-cas="membres">
+          <Card {...team} jeu={textes.combat} ville="Cotonou" membres={12} nom="Wassangari Warriors" tag="WWWWW" />
+        </div>
       </Exemple>
       <Exemple titre={textes.tournois}>
         <div className="p-demo-card__grille">

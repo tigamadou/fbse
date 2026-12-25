@@ -7,7 +7,9 @@ il n'y a aucune route d'écriture.
 
 Jusqu'à ce que l'accord du responsable légal soit géré (spec 5a), un joueur est traité comme mineur s'il est marqué
 `Joueur.mineur`, **ou** s'il figure dans l'effectif d'une sélection Jeunes, quel que soit l'état de celle-ci (brouillon et
-retirée comprises). La règle vaut alors pour toutes ses sélections :
+retirée comprises). Un joueur masqué (`Joueur.masque`, demande de retrait) est traité de même (spec 3b, § 5), et
+`joueurs.lecture.affichables()` écarte par cette règle tous les joueurs retenus. La règle vaut alors pour toutes ses
+sélections :
 
 - sa ligne d'effectif ne montre que son pseudo et titulaire ou remplaçant ;
 - un résultat est attribué à la sélection, jamais à lui ; aucun résultat d'une sélection Jeunes ne nomme un joueur ;

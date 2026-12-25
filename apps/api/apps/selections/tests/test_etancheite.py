@@ -23,7 +23,7 @@ from apps.selections.tests.fabriques import (
 pytestmark = pytest.mark.django_db
 
 RANG, NOMBRE = 987, 654
-PSEUDOS = ("Cachette", "Poussin")
+PSEUDOS = ("Cachette", "Poussin", "Retiree")
 
 
 def equipe(categorie: str, joueur: Joueur, code: str) -> Selection:
@@ -40,8 +40,9 @@ def equipe(categorie: str, joueur: Joueur, code: str) -> Selection:
 def retenus() -> tuple[list[Selection], list[Image]]:
     marque = creer_joueur(pseudo=PSEUDOS[0], slug="adresse-secrete-1", mineur=True, image=creer_image())
     jeune = creer_joueur(pseudo=PSEUDOS[1], slug="adresse-secrete-2", image=creer_image())
-    selections = [equipe("open", marque, "aa1"), equipe("jeunes", jeune, "bb2")]
-    images = [marque.image, jeune.image, *(selection.image for selection in selections)]
+    masque = creer_joueur(pseudo=PSEUDOS[2], slug="adresse-secrete-3", masque=True, image=creer_image())
+    selections = [equipe("open", marque, "aa1"), equipe("jeunes", jeune, "bb2"), equipe("open", masque, "cc3")]
+    images = [marque.image, jeune.image, masque.image, *(selection.image for selection in selections)]
     return selections, [image for image in images if image is not None]
 
 
@@ -60,12 +61,12 @@ def adresses(selections: list[Selection]) -> list[str]:
     liste = ["selections", "selections?jeu=AA1", "selections?categorie=jeunes", "selections?jeu=BB2&categorie=jeunes"]
     for selection in selections:
         liste += [f"selections/{selection.slug}", f"etats/selections/{selection.slug}"]
-    return [*liste, "etats/selections", "liens/s/aa1", "liens/s/bb2"]
+    return [*liste, "etats/selections", "liens/s/aa1", "liens/s/bb2", "liens/s/cc3"]
 
 
 def test_aucune_route_ne_laisse_passer(client: Client) -> None:
     selections, images = retenus()
-    assert len(images) == 4
+    assert len(images) == 6
     vus: set[str] = set()
 
     for adresse in adresses(selections):

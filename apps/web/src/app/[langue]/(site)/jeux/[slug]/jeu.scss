@@ -1,0 +1,86 @@
+@use 'abstracts' as *;
+
+.p-jeu {
+  padding-bottom: sp(10);
+  overflow-wrap: anywhere;
+
+  // La bande des chiffres ; un seul chiffre la prend entière
+  &__chiffres {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    margin-bottom: sp(8);
+    border-block: 1px solid $color-line;
+
+    > * + * {
+      border-left: 1px solid $color-line;
+    }
+  }
+
+  &__blocs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: sp(10);
+
+    @include mq(lg) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: sp(12);
+
+      > :last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+
+  &__bloc {
+    min-width: 0;
+  }
+
+  // La rangée des tournois passés suit la grille, quand elle est là
+  &__blocs + .l-container &__passes {
+    margin-top: sp(10);
+  }
+
+  &__tete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 sp(4);
+    min-height: $tap-target;
+    margin-bottom: sp(2);
+  }
+
+  &__titre {
+    min-width: 0;
+
+    @include display-title(h3);
+  }
+
+  &__tout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: sp(1);
+    min-width: $tap-target;
+    min-height: $tap-target;
+    text-decoration: none;
+
+    @include type(label);
+  }
+
+  &__presentation {
+    max-width: $intro-max;
+    color: $color-ink-2;
+  }
+
+  &__titre-panne {
+    padding-top: sp(8);
+
+    @include display-title(h1);
+  }
+
+  @include mq(md) {
+    padding-bottom: sp(14);
+  }
+}

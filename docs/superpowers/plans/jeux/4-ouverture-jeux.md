@@ -28,11 +28,11 @@ la mission `jeux`, lot `4-ouverture-jeux`, 4e de 4 lots.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 3
+Statut : 🟡 en cours · Prochaine tâche : 4
 
 - [x] **Tâche 1** Lectures `lireJeux` et `lireFicheJeu` · `feature/jeux-4-ouverture-jeux`
 - [x] **Tâche 2** La page `/jeux`
-- [ ] **Tâche 3** La page `/jeux/<adresse>`
+- [x] **Tâche 3** La page `/jeux/<adresse>`
 - [ ] **Tâche 4** Registre des fiches
 - [ ] **Tâche 5** Ouverture de « Jeux » et tests unitaires existants
 - [ ] **Tâche 6** Parcours de bout en bout des deux pages

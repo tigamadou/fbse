@@ -30,11 +30,11 @@ def test_charger(client: Client) -> None:
         assert version.mis_a_jour_le == date(2026, 12, 24)
         assert version.introduction_en
         assert version.articles_en
-    assert client.get("/api/v1/legal/cgu?langue=en").json()["langue"] == "en"
-    servis = [client.get(f"/api/v1/legal/{cle}").json() for cle in Version.Cle.values]
-    assert [(servi["introduction"], servi["articles"]) for servi in servis] == [
-        (texte.introduction, texte.articles) for texte in lire(FRANCAIS)
-    ]
+    for langue, source in (("fr", FRANCAIS), ("en", ANGLAIS)):
+        servis = [client.get(f"/api/v1/legal/{cle}?langue={langue}").json() for cle in Version.Cle.values]
+        assert [(servi["langue"], servi["introduction"], servi["articles"]) for servi in servis] == [
+            (langue, texte.introduction, texte.articles) for texte in lire(source)
+        ]
 
 
 def forme(article: dict[str, Any]) -> tuple[object, ...]:

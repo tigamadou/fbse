@@ -24,8 +24,8 @@ CHANGEMENTS: dict[str, dict[str, Any]] = {
             },
             {"texte": "formulaire de contact", "lien": "/contact"},
             {
-                "texte": ". Une photo retirée peut rester accessible à qui en a gardé l'adresse ; la demande peut aussi "
-                "porter sur sa suppression. Des règles plus strictes s'appliquent aux mineurs : voir la page "
+                "texte": ". Une photo retirée peut rester accessible à qui en a gardé l'adresse ; la demande peut "
+                "aussi porter sur sa suppression. Des règles plus strictes s'appliquent aux mineurs : voir la page "
             },
             {"texte": "Protection des mineurs", "lien": "/protection-des-mineurs"},
             {"texte": "."},
@@ -35,8 +35,8 @@ CHANGEMENTS: dict[str, dict[str, Any]] = {
             "site montre d'eux, et comment signaler un problème."
         ),
         "mineurs": (
-            "Un joueur mineur n'a pas de profil public et n'apparaît pas dans l'annuaire des joueurs. Sur la page de sa "
-            "team, il est compté dans l'effectif sans être nommé."
+            "Un joueur mineur n'a pas de profil public et n'apparaît pas dans l'annuaire des joueurs. Sur la page de "
+            "sa team, il est compté dans l'effectif sans être nommé."
         ),
     },
     "en": {
@@ -85,9 +85,7 @@ def test_seules_les_modifications_du_paragraphe_13(langue: str) -> None:
     # Avant le dernier point, les personnes des actualités
     personnes[1]["elements"].insert(-1, [{"texte": changements["point"]}])
     personnes[2] = {"type": "paragraphe", "texte": changements["paragraphe"]}
-    corps(mineurs, "ce-que-le-site-publie").append(
-        {"type": "paragraphe", "texte": [{"texte": changements["mineurs"]}]}
-    )
+    corps(mineurs, "ce-que-le-site-publie").append({"type": "paragraphe", "texte": [{"texte": changements["mineurs"]}]})
 
     assert textes(f"{langue}-0.2") == [
         confidentialite,

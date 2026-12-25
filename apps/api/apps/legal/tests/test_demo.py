@@ -72,9 +72,7 @@ def publier_la_0_1() -> None:
 
 
 def etat() -> list[tuple[str, str, date, bool, bool]]:
-    return sorted(
-        (v.document, v.numero, v.mis_a_jour_le, v.publiee, v.provisoire) for v in Version.objects.all()
-    )
+    return sorted((v.document, v.numero, v.mis_a_jour_le, v.publiee, v.provisoire) for v in Version.objects.all())
 
 
 ANCIENNES = [(cle, "0.1", date(2026, 12, 24), True, True) for cle in Version.Cle.values]

@@ -28,10 +28,10 @@ mission `jeux`, lot 2-carte-jeu, sur 4 lots.
 
 ## Avancement
 
-Statut : ⬜ en cours · Prochaine tâche : 2
+Statut : ⬜ en cours · Prochaine tâche : 3
 
 - [x] **Tâche 1** Types et dictionnaires · `feature/jeux-2-carte-jeu`
-- [ ] **Tâche 2** `GameCard` et sa feuille de style
+- [x] **Tâche 2** `GameCard` et sa feuille de style
 - [ ] **Tâche 3** Démonstration et fiche
 - [ ] **Tâche 4** Tests navigateur et contrôle visuel
 - [ ] **Tâche 5** Vérification du lot

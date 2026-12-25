@@ -6,6 +6,7 @@
 
   @include mq(md) {
     display: block;
+    width: fit-content;
   }
 
   ul {

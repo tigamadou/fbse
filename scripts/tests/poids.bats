@@ -400,8 +400,8 @@ refuse() { # <chemin>… : en échec, chacun nommé
 @test "une 404 sans rendu serveur échoue" {
   production vide-rendue-par-le-navigateur
   [ "$status" -eq 1 ]
-  ecart /inconnu "h1 « Page introuvable » absent du HTML servi"
-  ecart /en/inconnu "h1 « Page not found » absent du HTML servi"
+  ecart /inconnu "h1 « Cette page n’existe pas ou a été déplacée » absent du HTML servi"
+  ecart /en/inconnu "h1 « This page does not exist or has been moved » absent du HTML servi"
 }
 
 @test "une 404 sans la langue, le titre, l'en-tête, le pied ou le statut échoue" {

@@ -94,9 +94,9 @@ class GamertagSerializer(serializers.Serializer[Any]):
     identifiant = serializers.CharField()
 
 
-def jeux_cites(joueur: Joueur) -> list[Any]:
-    """`joueur.jeux` se précharge avec `jeu`."""
-    return [JeuCiteSerializer(ligne.jeu).data for ligne in joueur.jeux.all()]
+def jeux_cites(porteur: Joueur | Team) -> list[Any]:
+    """`porteur.jeux` se précharge avec `jeu`."""
+    return [JeuCiteSerializer(ligne.jeu).data for ligne in porteur.jeux.all()]
 
 
 class FicheJoueurSerializer(serializers.Serializer[Any]):

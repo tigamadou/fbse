@@ -80,7 +80,8 @@ App Django `legal`. Quatre documents, liste fixe : `mentions-legales`, `cgu`, `c
 - **Le site montre la dernière version publiée.** Les précédentes restent en base ; la 5a s'en servira pour savoir ce que
   chaque personne a accepté.
 - **Clé d'article** : en ASCII, unique dans la version, identique dans les deux langues. Elle sert d'ancre (`#vos-droits`) :
-  un lien vers un article survit à une renumérotation. Le numéro affiché vient de l'ordre.
+  un lien vers un article survit à une renumérotation. Le numéro affiché vient de l'ordre. La clé « contenu » est
+  réservée et refusée : `id="contenu"` est la cible du lien d'évitement du site.
 - **Corps** : le format par blocs des actualités, limité aux paragraphes et aux listes. Même validation, même rendu
   (`c-article-body`) ; l'éditeur de la 6a servira aux deux.
 - **Anglais complet ou absent** : mêmes clés d'articles dans le même ordre, sinon refus.

@@ -210,3 +210,60 @@ for (const { prefixe, titre } of [
     }
   });
 }
+
+for (const { prefixe, libelle, colonne } of [
+  { prefixe: '', libelle: 'Jeux', colonne: 'Base' },
+  { prefixe: '/en', libelle: 'Games', colonne: 'Directory' },
+]) {
+  test(`l’en-tête mène aux jeux, puis la rubrique reste allumée sur un jeu (${prefixe || '/'})`, async ({ page }) => {
+    await page.goto(prefixe || '/');
+    const lien = page.getByRole('banner').getByRole('link', { name: libelle, exact: true });
+
+    await montrerNavigation(page);
+    await lien.click();
+    await expect(page).toHaveURL(`${prefixe}/jeux`);
+    await montrerNavigation(page);
+    await expect(lien).toHaveAttribute('aria-current', 'page');
+
+    await page.goto(`${prefixe}/jeux/tekken-8`);
+    await montrerNavigation(page);
+    await expect(lien).toHaveAttribute('aria-current', 'true');
+  });
+
+  test(`le pied de page mène aux jeux, seuls dans leur colonne (${prefixe || '/'})`, async ({ page }) => {
+    await page.goto(prefixe || '/');
+    const liens = page
+      .getByRole('contentinfo')
+      .getByRole('navigation', { name: colonne, exact: true })
+      .getByRole('link');
+
+    await expect(liens).toHaveCount(1);
+    await expect(liens).toHaveAttribute('href', `${prefixe}/jeux`);
+    await liens.click();
+    await expect(page).toHaveURL(`${prefixe}/jeux`);
+  });
+
+  test(`sur ${prefixe}/jeux, l’en-tête tient sur une ligne autour de son seuil`, async ({ page }) => {
+    test.skip(page.viewportSize()!.width !== 1024, 'largeurs imposées : une fois suffit');
+    await page.goto(`${prefixe}/jeux`);
+    const entete = page.getByRole('banner');
+    const barre = entete.locator('.c-site-header__barre');
+
+    for (const width of [1024, 1279, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      const large = width >= 1280;
+
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+        `à ${width}`,
+      ).toBe(0);
+      expect((await barre.boundingBox())!.height, `à ${width}`).toBe(large ? 72 : 56);
+      await expect(entete.getByRole('button', { name: 'Menu' })).toBeVisible({ visible: !large });
+      const rubriques = entete.locator('.c-site-header__nav a');
+      await expect(rubriques).toHaveCount(3);
+      if (!large) continue;
+      const hauteurs = await rubriques.evaluateAll((a) => a.map((e) => Math.round(e.getBoundingClientRect().y)));
+      expect(new Set(hauteurs).size).toBe(1);
+    }
+  });
+}

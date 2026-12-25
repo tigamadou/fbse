@@ -57,4 +57,31 @@
 
     @include type(label);
   }
+
+  // Fond clair : ni fond, ni bordure, ni équerres ; les traits de la bande sont à la page
+  &--clair {
+    padding: sp(4) sp(5);
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: $color-ink;
+
+    @include mq(lg) {
+      padding: sp(5) sp(6);
+    }
+
+    &::before,
+    &::after {
+      content: none;
+    }
+
+    .c-stat-tile__valeur {
+      @include type(stat-clair);
+    }
+
+    .c-stat-tile__libelle {
+      font-weight: $weight-regular;
+      color: $color-ink-2;
+    }
+  }
 }

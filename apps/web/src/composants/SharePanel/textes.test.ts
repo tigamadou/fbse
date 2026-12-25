@@ -26,3 +26,10 @@ test.each([
 ] as const)('préfixe a : ses textes (%s)', (langue, titre, invitation) => {
   expect(textesDuPrefixe(textesPartage(langue), 'a')).toEqual({ titre, invitation });
 });
+
+test.each([
+  ['fr', 'Partager le jeu', 'Scannez pour voir le jeu'],
+  ['en', 'Share the game', 'Scan to view the game'],
+] as const)('préfixe g : ses textes (%s)', (langue, titre, invitation) => {
+  expect(textesDuPrefixe(textesPartage(langue), 'g')).toEqual({ titre, invitation });
+});

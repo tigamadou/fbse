@@ -32,3 +32,26 @@ def test_les_donnees_de_demonstration_remplissent_l_accueil(client: Client) -> N
         "Opérateur mobile (démo)",
         "Équipementier (démo)",
     ]
+    # Les tournois, communautés et jeux ajoutés pour les pages des jeux ne changent rien ici
+    assert [tournoi["slug"] for tournoi in accueil["tournois"]] == [
+        "open-national-tekken-8-etape-3",
+        "nuit-des-combattants",
+        "coupe-du-benin-ea-fc-27",
+        "championnat-national-mlbb-saison-1",
+        "clash-royale-parakou-cup",
+        "efootball-ligue-atlantique",
+    ]
+    assert [communaute["slug"] for communaute in accueil["communautes"]] == [
+        "tekken-cotonou",
+        "clash-porto-novo",
+        "mlbb-parakou",
+        "fc-abomey-gamers",
+    ]
+    assert [jeu["slug"] for jeu in accueil["jeux"]] == [
+        "tekken-8",
+        "street-fighter-6",
+        "ea-fc-27",
+        "efootball",
+        "clash-royale",
+        "mlbb",
+    ]

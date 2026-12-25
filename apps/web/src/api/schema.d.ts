@@ -140,6 +140,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/jeux": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Les jeux actifs, dans l'ordre choisi. */
+        get: operations["lister_jeux"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jeux/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Toute la page d'un jeu en un appel, qu'il soit actif ou non. */
+        get: operations["lire_jeu"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/legal/{document}": {
         parameters: {
             query?: never;
@@ -544,6 +578,9 @@ export interface components {
         ErreurArticle: {
             detail: string;
         };
+        ErreurJeu: {
+            detail: string;
+        };
         ErreurLien: {
             detail: string;
         };
@@ -577,6 +614,36 @@ export interface components {
             titre: string;
             texte: string;
         };
+        FicheJeu: {
+            slug: string;
+            /** @description Nom complet, sinon nom */
+            nom: string;
+            code: string;
+            actif: boolean;
+            editeur: string;
+            genre: string;
+            presentation: string;
+            /**
+             * @description Langue servie du genre et de la présentation
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            format: string;
+            plateformes: string[];
+            pegi: (3 | 7 | 12 | 16 | 18) | null;
+            logo: components["schemas"]["Image"] | null;
+            banniere: components["schemas"]["Image"] | null;
+            /** @description Aperçu de partage */
+            image: components["schemas"]["Image"] | null;
+            reglement: components["schemas"]["JeuReglement"] | null;
+            lien: components["schemas"]["JeuLien"];
+            chiffres: components["schemas"]["JeuChiffres"];
+            a_venir: components["schemas"]["JeuTournoiAnnonce"][];
+            passes: components["schemas"]["JeuTournoiPasse"][];
+            communautes: components["schemas"]["JeuCommunaute"][];
+        };
         Image: {
             adresse: string;
             largeur: number;
@@ -584,9 +651,84 @@ export interface components {
             partage: string;
             declinaisons: components["schemas"]["Declinaison"][];
         };
+        JeuChiffres: {
+            /** @description En cours et terminés */
+            tournois: number;
+            communautes: number;
+        };
+        JeuCommunaute: {
+            slug: string;
+            nom: string;
+            membres: number;
+        };
+        JeuLien: {
+            prefixe: string;
+            /** @description Vide : aucun lien */
+            code: string;
+        };
+        JeuReglement: {
+            format: "PDF" | "XLSX";
+            /** @description En octets */
+            taille: number;
+            langue_fichier: "fr" | "en";
+            /** @description Téléchargement du fichier */
+            adresse: string;
+        };
+        JeuResume: {
+            slug: string;
+            /** @description Nom complet, sinon nom */
+            nom: string;
+            code: string;
+            editeur: string;
+            genre: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            format: string;
+            plateformes: string[];
+            logo: components["schemas"]["Image"] | null;
+            /** @description Tournois en cours et terminés */
+            tournois: number;
+        };
         JeuSelection: {
             nom: string;
             code: string;
+        };
+        JeuTournoiAnnonce: {
+            slug: string;
+            nom: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** Format: date */
+            debut: string;
+            /** Format: date */
+            fin: string;
+            lieu: string;
+            readonly statut: "en-cours" | "a-venir";
+        };
+        JeuTournoiPasse: {
+            slug: string;
+            nom: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** Format: date */
+            debut: string;
+            /** Format: date */
+            fin: string;
         };
         /**
          * @description * `fr` - fr
@@ -642,6 +784,9 @@ export interface components {
             par_page: number;
             /** @description La vedette n'est pas comptée */
             total: number;
+        };
+        ListeJeux: {
+            jeux: components["schemas"]["JeuResume"][];
         };
         Mandat: {
             debut: number;
@@ -1087,6 +1232,60 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Textes"];
+                };
+            };
+        };
+    };
+    lister_jeux: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListeJeux"];
+                };
+            };
+        };
+    };
+    lire_jeu: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FicheJeu"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurJeu"];
                 };
             };
         };

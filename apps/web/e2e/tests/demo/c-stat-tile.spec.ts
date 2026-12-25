@@ -76,3 +76,23 @@ test('un grand nombre et un libellé long ne débordent pas', async ({ page }) =
     0,
   );
 });
+
+test('la tuile claire : ni fond, ni bordure, ni équerres, texte sombre', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(ADRESSE);
+  const tuile = page.locator('[data-cas="clair"] .c-stat-tile').first();
+
+  await expect(tuile).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(tuile).toHaveCSS('border-top-width', '0px');
+  await expect(tuile).toHaveCSS('color', 'rgb(20, 20, 20)');
+  expect(await tuile.evaluate((e) => getComputedStyle(e, '::before').content)).toBe('none');
+  await expect(tuile.locator('.c-stat-tile__valeur [aria-hidden="true"]')).toHaveText('38');
+});
+
+test('la tuile sombre garde sa bordure et ses équerres', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const tuile = page.locator('[data-cas="valeurs"] .c-stat-tile').first();
+
+  await expect(tuile).toHaveCSS('border-top-width', '1px');
+  expect(await tuile.evaluate((e) => getComputedStyle(e, '::before').content)).toBe('""');
+});

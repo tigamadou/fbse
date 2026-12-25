@@ -5,6 +5,8 @@ import { StatTile } from '@/composants/StatTile/StatTile';
 import { choisir } from '@/i18n/dictionnaire';
 import accueilCartesEn from '@/i18n/dictionnaires/accueil-cartes.en';
 import accueilCartesFr from '@/i18n/dictionnaires/accueil-cartes.fr';
+import ficheJeuEn from '@/i18n/dictionnaires/fiche-jeu.en';
+import ficheJeuFr from '@/i18n/dictionnaires/fiche-jeu.fr';
 import { estLangue } from '@/i18n/langues';
 import { metadonnees } from '@/i18n/metadonnees';
 import './demo-stat-tile.scss';
@@ -31,6 +33,7 @@ export default async function DemoChiffre({ params }: Proprietes) {
   const { langue } = await params;
   if (!estLangue(langue)) notFound();
   const textes = choisir(langue, { fr: accueilCartesFr, en: accueilCartesEn }).demo.chiffre;
+  const jeu = choisir(langue, { fr: ficheJeuFr, en: ficheJeuEn });
 
   return (
     <PageDemo titre={textes.titre} langue={langue}>
@@ -51,6 +54,12 @@ export default async function DemoChiffre({ params }: Proprietes) {
       <Exemple titre={textes.bas} sombre>
         <div className="p-demo-stat-tile__bas" data-cas="bas">
           <StatTile valeur={4812} libelle={textes.joueurs} langue={langue} />
+        </div>
+      </Exemple>
+      <Exemple titre={jeu.demo.tuileClaire}>
+        <div className="p-demo-stat-tile__grille" data-cas="clair">
+          <StatTile valeur={38} libelle={jeu.chiffres.tournois(38)} langue={langue} ton="clair" />
+          <StatTile valeur={9} libelle={jeu.chiffres.communautes(9)} langue={langue} ton="clair" />
         </div>
       </Exemple>
     </PageDemo>

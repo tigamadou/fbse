@@ -42,7 +42,7 @@ export const PAGES: Record<ClePage, Page> = {
   circuits: page('circuits', 'competitions'),
   resultats: page('resultats', 'competitions'),
   classements: page('classements', 'competitions'),
-  jeux: page('jeux', 'base'),
+  jeux: { ...page('jeux', 'base'), disponible: true },
   joueurs: page('joueurs', 'base'),
   teams: page('teams', 'base'),
   lieux: page('lieux', 'base'),

@@ -245,6 +245,65 @@ paths:
               schema:
                 $ref: '#/components/schemas/Textes'
           description: ''
+  /api/v1/jeux:
+    get:
+      operationId: lister_jeux
+      description: Les jeux actifs, dans l'ordre choisi.
+      parameters:
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      tags:
+      - jeux
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListeJeux'
+          description: ''
+  /api/v1/jeux/{slug}:
+    get:
+      operationId: lire_jeu
+      description: Toute la page d'un jeu en un appel, qu'il soit actif ou non.
+      parameters:
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - jeux
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FicheJeu'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurJeu'
+          description: ''
   /api/v1/legal/{document}:
     get:
       operationId: lire_version_legale
@@ -1191,6 +1250,13 @@ components:
           type: string
       required:
       - detail
+    ErreurJeu:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
     ErreurLien:
       type: object
       properties:
@@ -1270,6 +1336,102 @@ components:
       required:
       - texte
       - titre
+    FicheJeu:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+          description: Nom complet, sinon nom
+        code:
+          type: string
+        actif:
+          type: boolean
+        editeur:
+          type: string
+        genre:
+          type: string
+        presentation:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue servie du genre et de la présentation
+
+            * `fr` - fr
+            * `en` - en
+        format:
+          type: string
+        plateformes:
+          type: array
+          items:
+            type: string
+        pegi:
+          nullable: true
+          oneOf:
+          - type: integer
+            enum:
+            - 3
+            - 7
+            - 12
+            - 16
+            - 18
+        logo:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+        banniere:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+        image:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+          description: Aperçu de partage
+        reglement:
+          allOf:
+          - $ref: '#/components/schemas/JeuReglement'
+          nullable: true
+        lien:
+          $ref: '#/components/schemas/JeuLien'
+        chiffres:
+          $ref: '#/components/schemas/JeuChiffres'
+        a_venir:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuTournoiAnnonce'
+        passes:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuTournoiPasse'
+        communautes:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuCommunaute'
+      required:
+      - a_venir
+      - actif
+      - banniere
+      - chiffres
+      - code
+      - communautes
+      - editeur
+      - format
+      - genre
+      - image
+      - langue
+      - lien
+      - logo
+      - nom
+      - passes
+      - pegi
+      - plateformes
+      - presentation
+      - reglement
+      - slug
     Image:
       type: object
       properties:
@@ -1291,6 +1453,113 @@ components:
       - hauteur
       - largeur
       - partage
+    JeuChiffres:
+      type: object
+      properties:
+        tournois:
+          type: integer
+          description: En cours et terminés
+        communautes:
+          type: integer
+      required:
+      - communautes
+      - tournois
+    JeuCommunaute:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        membres:
+          type: integer
+      required:
+      - membres
+      - nom
+      - slug
+    JeuLien:
+      type: object
+      properties:
+        prefixe:
+          type: string
+        code:
+          type: string
+          description: 'Vide : aucun lien'
+      required:
+      - code
+      - prefixe
+    JeuReglement:
+      type: object
+      properties:
+        format:
+          anyOf:
+          - type: string
+            enum:
+            - PDF
+            - XLSX
+        taille:
+          type: integer
+          description: En octets
+        langue_fichier:
+          anyOf:
+          - type: string
+            enum:
+            - fr
+            - en
+        adresse:
+          type: string
+          description: Téléchargement du fichier
+      required:
+      - adresse
+      - format
+      - langue_fichier
+      - taille
+    JeuResume:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+          description: Nom complet, sinon nom
+        code:
+          type: string
+        editeur:
+          type: string
+        genre:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+        format:
+          type: string
+        plateformes:
+          type: array
+          items:
+            type: string
+        logo:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+        tournois:
+          type: integer
+          description: Tournois en cours et terminés
+      required:
+      - code
+      - editeur
+      - format
+      - genre
+      - langue
+      - logo
+      - nom
+      - plateformes
+      - slug
+      - tournois
     JeuSelection:
       type: object
       properties:
@@ -1301,6 +1570,73 @@ components:
       required:
       - code
       - nom
+    JeuTournoiAnnonce:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+        debut:
+          type: string
+          format: date
+        fin:
+          type: string
+          format: date
+        lieu:
+          type: string
+        statut:
+          oneOf:
+          - type: string
+            enum:
+            - en-cours
+          - type: string
+            enum:
+            - a-venir
+          readOnly: true
+      required:
+      - debut
+      - fin
+      - langue
+      - lieu
+      - nom
+      - slug
+      - statut
+    JeuTournoiPasse:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+        debut:
+          type: string
+          format: date
+        fin:
+          type: string
+          format: date
+      required:
+      - debut
+      - fin
+      - langue
+      - nom
+      - slug
     LangueEnum:
       enum:
       - fr
@@ -1449,6 +1785,15 @@ components:
       - par_page
       - total
       - vedette
+    ListeJeux:
+      type: object
+      properties:
+        jeux:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuResume'
+      required:
+      - jeux
     Mandat:
       type: object
       properties:

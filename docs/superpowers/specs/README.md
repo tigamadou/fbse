@@ -10,7 +10,7 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
 | [2a. Accueil et actualités](2026-12-23-2a-accueil-actualites.md) | Accueil, liste d'actualités, article | L1 | 1 | Validée |
 | [2b. Fédération](2026-12-24-2b-federation.md) | Présentation, bureau, textes officiels, sélections, partenaires, contact | L4 | 2a | Validée |
 | 2c. Pages légales et 404 | [Quatre documents légaux, page 404 complète](2026-12-24-2c-pages-legales-404.md) | L6 | 1 | Validée |
-| 3a. Jeux | Liste et page jeu | L3 | 2a | À écrire |
+| [3a. Jeux](2026-12-25-3a-jeux.md) | Liste et page jeu | L3 | 2a | Validée |
 | 3b. Joueurs et teams | Annuaires, profil joueur, page team | L3 | 3a | À écrire |
 | 3c. Lieux et communautés | Annuaires et fiches, associations | L3 | 3a | À écrire |
 | 4a. Tournois | Annuaire, calendrier, page tournoi | L2 | 3b, 3c | À écrire |
@@ -51,3 +51,4 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
   démonstration et sans session ouverte. À prévoir avant de mesurer une telle page.
 - Mise en production (spec 8) : informations institutionnelles à confirmer par le porteur (spec 2b, § 14). La spec 6b est
   obligatoire avant toute mise en ligne : avant elle, aucun écran ne montre les signalements reçus.
+- 3b à 4c : chaque spec ajoute son bloc à la grille de `/jeux/<adresse>` (`p-jeu__blocs`) et son chiffre à la bande (`p-jeu__chiffres`).

@@ -147,6 +147,12 @@ $type-scale: (
     desktop: 64px,
     lh: 1,
   ),
+  // valeur d'un chiffre sur fond clair
+  'stat-clair': (
+    mobile: 22px,
+    desktop: 30px,
+    lh: 1.2,
+  ),
   // nom du jeu actif
   'jeu': (
     mobile: 42px,
@@ -433,6 +439,16 @@ $toc-width: 280px; // colonne du sommaire des pages légales
 
 // Largeur de la ligne de match elle-même (et non de l'écran) sous laquelle l'heure prend sa propre ligne
 $match-row-narrow: 320px;
+
+// ---- Page jeu
+$game-banner-height: (
+  'base': 72px,
+  'md': 120px,
+);
+$game-logo-size: (
+  'base': 80px,
+  'md': 128px,
+);
 
 // ---- Côtés des QR
 $qr-size-min: 120px; // en dessous, un téléphone peine à lire le code

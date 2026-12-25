@@ -13,3 +13,17 @@ test.each(['fr', 'en'] as const)('la valeur finale est dans le HTML serveur, lue
       '</span> <span class="c-stat-tile__libelle">joueurs</span></p>',
   );
 });
+
+test('« sombre » est le rendu par défaut', () => {
+  const rendre = (ton?: 'sombre') =>
+    renderToStaticMarkup(<StatTile valeur={38} libelle="tournois" langue="fr" ton={ton} />);
+
+  expect(rendre('sombre')).toBe(rendre());
+});
+
+test('« clair » ajoute sa classe, valeur finale comprise', () => {
+  const html = renderToStaticMarkup(<StatTile valeur={38} libelle="tournois" langue="fr" ton="clair" />);
+
+  expect(html).toContain('<p class="c-stat-tile c-stat-tile--clair">');
+  expect(html).toContain('<span class="u-sr-only">38</span><span aria-hidden="true">38</span>');
+});

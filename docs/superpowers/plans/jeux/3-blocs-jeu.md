@@ -30,16 +30,16 @@ mission `jeux`, lot 3-blocs-jeu, sur 4 lots.
 
 ## Avancement
 
-Statut : 🟨 en cours · Prochaine tâche : 6
+Statut : ✅ fait · Prochaine tâche : aucune
 
 - [x] **Tâche 1** Types, dictionnaires et textes de partage · `feature/jeux-3-blocs-jeu`
 - [x] **Tâche 2** Tokens et variante claire de `c-stat-tile`
 - [x] **Tâche 3** `c-tournament-list`
 - [x] **Tâche 4** `c-community-list`
 - [x] **Tâche 5** `c-game-header`
-- [ ] **Tâche 6** Vérification du lot
+- [x] **Tâche 6** Vérification du lot
 
-> Reprise : (vide)
+> Reprise : rien à reprendre. `make e2e` complet laissé à la CI (jeton e2e tenu par le lot 2) ; les e2e des quatre composants du lot sont verts.
 
 ## Fichiers du lot (exclusifs)
 

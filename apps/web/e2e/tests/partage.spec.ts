@@ -287,3 +287,27 @@ test('préfixe s : l’invitation de la page du QR, en FR et en EN', async ({ pa
     await expect(page.getByText(invitation)).toBeVisible();
   }
 });
+
+test('la page d’un jeu : « Partager le jeu », le QR mène au lien court', async ({ page }) => {
+  for (const { prefixe, titre, invitation } of [
+    { prefixe: '', titre: 'Partager le jeu', invitation: 'Scannez pour voir le jeu' },
+    { prefixe: '/en', titre: 'Share the game', invitation: 'Scan to view the game' },
+  ]) {
+    await page.goto(`${prefixe}/jeux/tekken-8`);
+    const bouton = page.locator('.c-game-header__actions .c-share-panel__declencheur');
+    await expect(bouton).toHaveAttribute('aria-haspopup', 'dialog');
+    await bouton.click();
+    const panneau = dialogue(page);
+    await expect(panneau).toHaveAccessibleName(titre);
+    await panneau.evaluate(async (e) => {
+      await Promise.all(e.getAnimations().map((a) => a.finished));
+    });
+
+    const image = await panneau.locator('.c-qr').screenshot({ style: 'nextjs-portal { display: none }' });
+    const [resultat] = await readBarcodes(image, { formats: ['QRCode'], tryHarder: true });
+    expect(resultat?.text).toMatch(/\/g\/tk8$/);
+
+    await page.goto(`${prefixe}/qr/g/tk8`);
+    await expect(page.getByText(invitation)).toBeVisible();
+  }
+});

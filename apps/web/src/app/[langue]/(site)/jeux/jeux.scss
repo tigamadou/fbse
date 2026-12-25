@@ -19,7 +19,8 @@
   }
 
   // Le « sizes » de GameCard dépend de cette grille. Les cartes d'une rangée ont la même hauteur
-  &__grille {
+  // L'attribut : sans lui, la remise à zéro des « ul[role='list'] » l'emporterait sur les marges
+  &__grille[role='list'] {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: sp(2);

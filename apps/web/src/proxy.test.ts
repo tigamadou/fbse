@@ -46,15 +46,12 @@ test.each([
   '/accueil/presentation-480.webp',
   '/partage/defaut.jpg',
   '/demo/photo-1-480.svg',
-])(
-  'laisse passer %s',
-  async (chemin) => {
-    const reponse = await passer(chemin);
+])('laisse passer %s', async (chemin) => {
+  const reponse = await passer(chemin);
 
-    expect(reponse.headers.get('x-middleware-next')).toBe('1');
-    expect(reponse.headers.get('location')).toBeNull();
-  },
-);
+  expect(reponse.headers.get('x-middleware-next')).toBe('1');
+  expect(reponse.headers.get('location')).toBeNull();
+});
 
 describe('adresse à extension sans fichier', () => {
   test.each(['/inconnu.png', '/inconnu.PNG', '/icon.png', '/favicon.ico', '/robots.txt', '/.env', '/en.png'])(

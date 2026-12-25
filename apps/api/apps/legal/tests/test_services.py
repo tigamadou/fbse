@@ -121,6 +121,25 @@ def test_anglais_complet_accepte() -> None:
     assert version.articles_en == ANGLAIS
 
 
+@pytest.mark.parametrize(
+    ("introduction", "corrige", "refus"),
+    [
+        ("<b>Introduction.</b>", {}, r"^introduction_en : "),
+        ("Introduction.", {"titre": " "}, r"^objet : titre \(en\) obligatoire$"),
+        ("Introduction.", {"corps": [LIEN_INTERDIT]}, r"^objet : Corps \(en\), bloc 1 : lien interdit$"),
+        ("Introduction.", {"corps": [{"type": "intertitre", "niveau": 2, "texte": "T"}]}, r"^objet : "),
+    ],
+    ids=["introduction-html", "titre-vide", "lien-interdit", "bloc-interdit"],
+)
+def test_anglais_controle_comme_le_francais(introduction: str, corrige: dict[str, Any], refus: str) -> None:
+    anglais = [article(titre="Purpose") | corrige]
+
+    with pytest.raises(VersionRefusee, match=refus):
+        creer_version(introduction_en=introduction, articles_en=anglais)
+
+    assert not Version.objects.exists()
+
+
 def test_date_du_jour_au_fuseau_du_projet(monkeypatch: pytest.MonkeyPatch) -> None:
     # 23 h 30 UTC : déjà le 1er janvier à Porto-Novo
     monkeypatch.setattr(timezone, "now", lambda: datetime(2025, 12, 31, 23, 30, tzinfo=UTC))

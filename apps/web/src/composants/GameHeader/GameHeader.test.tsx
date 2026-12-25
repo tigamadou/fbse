@@ -187,12 +187,12 @@ describe('partage', () => {
 describe('mention de contenu non traduit', () => {
   const mentions = (html: string) => html.match(/class="c-lang-notice"/g)?.length ?? 0;
 
-  test.each([
+  test.each<[string, Partial<FicheJeu>]>([
     ['genre', { presentation: '' }],
     ['présentation seule', { genre: '' }],
     ['tournoi à venir', { langue: 'en', a_venir: [tournoi('fr')] }],
     ['tournoi passé', { langue: 'en', passes: [tournoi('fr')] }],
-  ] as const)('une seule : %s', (_cas, partiel) => {
+  ])('une seule : %s', (_cas, partiel) => {
     expect(mentions(rendre(partiel, 'en'))).toBe(1);
   });
 

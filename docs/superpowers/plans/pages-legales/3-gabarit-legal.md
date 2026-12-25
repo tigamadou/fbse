@@ -31,7 +31,7 @@ lot 3-gabarit-legal, sur 4 lots.
 
 ## Avancement
 
-Statut : 🟦 en cours · Prochaine tâche : 8
+Statut : ✅ terminé · Prochaine tâche : aucune
 
 - [x] **Tâche 1** Types, dictionnaires, date et token · `feature/pages-legales-3-gabarit-legal`
 - [x] **Tâche 2** `Sommaire` et marque de l'article en cours
@@ -40,7 +40,7 @@ Statut : 🟦 en cours · Prochaine tâche : 8
 - [x] **Tâche 5** Démonstration et fiche
 - [x] **Tâche 6** Tests navigateur à l'écran et contrôle visuel
 - [x] **Tâche 7** Impression
-- [ ] **Tâche 8** Vérification du lot
+- [x] **Tâche 8** Vérification du lot
 
 > Reprise : (vide)
 

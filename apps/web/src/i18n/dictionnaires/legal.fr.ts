@@ -19,6 +19,16 @@ const legal = {
   sommaire: 'Sommaire',
   compte: (nombre: number) => `${nombre} article${nombre > 1 ? 's' : ''}`,
   article: 'Art.',
+  page: {
+    fil: 'Fil d’Ariane',
+    descriptions: {
+      'mentions-legales': 'Éditeur, hébergeur et propriété intellectuelle du site de la FBSE.',
+      cgu: 'Les règles d’utilisation du site de la FBSE.',
+      confidentialite: 'Les données personnelles que le site de la FBSE utilise et comment exercer vos droits.',
+      'protection-des-mineurs': 'Ce que le site de la FBSE montre des joueurs mineurs et comment signaler un problème.',
+    } satisfies Record<CleLegale, string>,
+    panne: { titre: 'Document indisponible', explication: 'Le service ne répond pas. Réessayez dans un instant.' },
+  },
   contact: {
     avant: 'Une question sur ce document ? Utilisez le ',
     lien: 'formulaire de contact',

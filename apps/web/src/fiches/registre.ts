@@ -1,3 +1,5 @@
+import type { CleLegale } from '@/api/legal';
+
 /**
  * Adresses dont le proxy lit l'état avant tout rendu. Une spec qui livre une fiche ajoute son entrée ici, et sa route
  * `/api/v1/etats/…` à l'API (204 : présent ; 404 : introuvable ; 410 : supprimé ; sans corps).
@@ -12,6 +14,8 @@ type Fiche = {
   identifiant?: RegExp;
   cible: (identifiant: string) => Cible;
 };
+
+const LEGAUX: CleLegale[] = ['mentions-legales', 'cgu', 'confidentialite', 'protection-des-mineurs'];
 
 const FICHES: Fiche[] = [
   { motif: /^\/actualites$/, cible: () => ({ api: '/api/v1/etats/actualites' }) },
@@ -30,6 +34,10 @@ const FICHES: Fiche[] = [
   },
   { motif: /^\/partenaires$/, cible: () => ({ api: '/api/v1/etats/partenaires' }) },
   { motif: /^\/contact$/, cible: () => ({ api: '/api/v1/etats/contact' }) },
+  ...LEGAUX.map((document): Fiche => ({
+    motif: new RegExp(`^/${document}$`),
+    cible: () => ({ api: `/api/v1/etats/legal/${document}` }),
+  })),
   // L'API ne peut pas être arrêtée depuis les tests navigateur
   { motif: /^\/demo\/fiche\/panne$/, cible: () => ({ etat: 'indisponible' }) },
   {

@@ -30,7 +30,8 @@ qui ne sait ni afficher une référence ni un message sans champ.
 - **États** : initial, en cours, refusé (résumé des erreurs), panne ou limite (bloc avant les champs, saisie gardée ;
   la panne donne l'adresse de secours), accepté (référence et adresse saisie).
 - **Champ piège** `site_web` : hors de l'écran, du clavier et des lecteurs d'écran.
-- **Confidentialité** : sans adresse, la mention reste en texte, sans lien.
+- **Confidentialité** : sans adresse, la mention reste en texte, sans lien. Avec, le lien s’ouvre dans un nouvel onglet
+  (la saisie reste en place) et sa zone tactile fait 44 px.
 
 ## Démonstration
 

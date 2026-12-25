@@ -39,9 +39,6 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
 - Limite acceptée : une erreur imprévue pendant le rendu serveur (bogue) répond encore 500 à corps vide sans
   JavaScript. À revoir avec la mise en production (spec 8). Une API qui tombe entre la lecture de l'état et celle de la
   page n'en fait pas partie : la page traite ce cas avec `c-error-state`, sans lever d'erreur.
-- Adresse inconnue finissant par une extension (`/inconnu.png`, en français et à un seul segment) : 404 sans contenu rendu
-  par le serveur ; avec JavaScript, la 404 anglaise de Next s'affiche, sans habillage. Les adresses de fiche ne sont
-  pas concernées.
 - Toute spec qui collecte une donnée ou ouvre un service publie une nouvelle version des documents légaux concernés (spec 2c, § 9).
 - 6b : seuls les membres de la commission de discipline lisent les signalements ; les textes légaux le promettent.
 - Mise en production (spec 8) : aucune version légale provisoire, aucun « à compléter » (spec 2c, § 11).

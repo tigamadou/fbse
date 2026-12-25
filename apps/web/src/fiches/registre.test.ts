@@ -30,6 +30,10 @@ test.each([
   [`/selections/${'a'.repeat(201)}`, INTROUVABLE],
   ['/partenaires', { api: '/api/v1/etats/partenaires' }],
   ['/contact', { api: '/api/v1/etats/contact' }],
+  ['/mentions-legales', { api: '/api/v1/etats/legal/mentions-legales' }],
+  ['/cgu', { api: '/api/v1/etats/legal/cgu' }],
+  ['/confidentialite', { api: '/api/v1/etats/legal/confidentialite' }],
+  ['/protection-des-mineurs', { api: '/api/v1/etats/legal/protection-des-mineurs' }],
 ])('%s est une fiche', (chemin, cible) => {
   expect(cibleFiche(chemin)).toEqual(cible);
 });
@@ -41,6 +45,11 @@ test.each([
   '/federation/textes/x',
   '/partenaires/x',
   '/contact/x',
+  '/cgu/x',
+  '/cgu-x',
+  '/x/cgu',
+  '/legal/cgu',
+  '/mentions-legales/',
   '/selections/',
   '/selections/a/b',
   '/actualites/',

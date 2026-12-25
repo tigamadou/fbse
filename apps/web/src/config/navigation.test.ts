@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -7,7 +7,14 @@ import { NAVIGATION, PAGES, PIED } from './navigation';
 const SITE = path.join(import.meta.dirname, '../app/[langue]/(site)');
 // Lue au lancement du test, sans import : la construction du site ne dépend pas de e2e/
 const ADRESSES_E2E = path.join(import.meta.dirname, '../../e2e/outils/adresses.json');
-const aUnePage = (racine: string, chemin: string) => existsSync(path.join(racine, chemin, 'page.tsx'));
+/** Un dossier « (x) » groupe des routes sans paraître dans l'adresse. */
+const aUnePage = (racine: string, chemin: string) =>
+  [
+    racine,
+    ...readdirSync(racine)
+      .filter((nom) => nom.startsWith('('))
+      .map((nom) => path.join(racine, nom)),
+  ].some((dossier) => existsSync(path.join(dossier, chemin, 'page.tsx')));
 
 test('le registre suit les adresses du § 4', () => {
   expect(Object.fromEntries(Object.entries(PAGES).map(([cle, page]) => [cle, [page.chemin, page.rubrique]]))).toEqual({
@@ -62,7 +69,7 @@ test.each([
 });
 
 describe('pages disponibles', () => {
-  test('les actualités et la fédération sont livrées', () => {
+  test('les actualités, la fédération et les pages légales sont livrées', () => {
     expect(Object.values(PAGES).flatMap(({ cle, disponible }) => (disponible ? [cle] : []))).toEqual([
       'federation',
       'bureau',
@@ -71,6 +78,10 @@ describe('pages disponibles', () => {
       'partenaires',
       'contact',
       'actualites',
+      'mentions-legales',
+      'cgu',
+      'confidentialite',
+      'protection-des-mineurs',
     ]);
   });
 
@@ -81,6 +92,9 @@ describe('pages disponibles', () => {
 
     expect(aUnePage(racine, '/presente')).toBe(true);
     expect(aUnePage(racine, '/absente')).toBe(false);
+    mkdirSync(path.join(racine, '(groupe)/groupee'), { recursive: true });
+    writeFileSync(path.join(racine, '(groupe)/groupee/page.tsx'), '');
+    expect(aUnePage(racine, '/groupee')).toBe(true);
     rmSync(racine, { recursive: true });
   });
 

@@ -197,7 +197,13 @@ export function ContactForm({ action, langue, objetInitial, courrielSecours, con
           libelle={
             <>
               {accord.avant}
-              {confidentialite ? <a href={confidentialite}>{accord.lien}</a> : accord.lien}
+              {confidentialite ? (
+                <a href={confidentialite} target="_blank" rel="noopener">
+                  {accord.lien}
+                </a>
+              ) : (
+                accord.lien
+              )}
               {accord.apres}
             </>
           }

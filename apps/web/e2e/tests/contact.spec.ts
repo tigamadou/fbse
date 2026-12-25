@@ -66,9 +66,15 @@ async function emails(request: APIRequestContext, reference: string, auteur: str
 
 // ---- Le formulaire
 
-async function ouvrir(page: Page, hydrate: boolean, adresse = '/contact'): Promise<void> {
-  await page.goto(adresse);
-  if (hydrate) await attendreHydratation(page.locator('form'));
+/** Ouvre la page et rend sa réponse ; `hydrate` : attend que le formulaire ait repris la main. */
+async function ouvrir(page: Page, hydrate: boolean, adresse = '/contact') {
+  const reponse = await page.goto(adresse);
+  if (hydrate) {
+    const formulaire = page.locator('form');
+    await attendreHydratation(formulaire);
+    await expect(formulaire).toHaveClass(/\bis-hydrate\b/);
+  }
+  return reponse;
 }
 
 async function saisir(page: Page, saisie: Visiteur): Promise<void> {
@@ -377,8 +383,7 @@ test('?objet=partenariat préremplit', async ({ page }) => {
 
 test('le QR se lit et mène à /contact', async ({ page }) => {
   await ouvrir(page, true);
-  // Hydratée, la page masque les champs des autres objets et le QR remonte : une capture prise à cheval le manque
-  await expect(page.locator('form')).toHaveClass(/\bis-hydrate\b/);
+  // « ouvrir » a attendu le masquage des champs des autres objets : pendant celui-ci, le QR remonte
 
   // Le badge de développement de Next, fixe en bas de fenêtre, peut recouvrir le code
   const image = await page.locator('.p-contact__qr .c-qr').screenshot({ style: 'nextjs-portal { display: none }' });
@@ -436,14 +441,46 @@ test('les zones tactiles atteignent 44 px', async ({ page }) => {
   );
 
   expect(await zonesTropPetites(await cibles.all())).toEqual([]);
+  // La zone agrandie du lien de la politique n'écarte pas les lignes du libellé
+  expect((await page.locator('label[for="champ-accord"] a').boundingBox())!.height).toBeLessThan(30);
 });
+
+for (const [mode, javaScriptEnabled] of [
+  ['avec JavaScript', true],
+  ['sans JavaScript', false],
+] as const) {
+  test.describe(`lien de la politique, ${mode}`, () => {
+    test.use({ javaScriptEnabled });
+
+    for (const prefixe of ['', '/en']) {
+      test(`la politique s’ouvre depuis le formulaire sans perdre la saisie (${prefixe || '/'})`, async ({
+        page,
+        context,
+      }) => {
+        await ouvrir(page, javaScriptEnabled, `${prefixe}/contact`);
+        const saisie = visiteur();
+        await saisir(page, saisie);
+
+        const attente = context.waitForEvent('page');
+        await page.locator('label[for="champ-accord"] a').click();
+        const politique = await attente;
+
+        await expect(politique).toHaveURL(`${prefixe}/confidentialite`);
+        await expect(politique.getByRole('heading', { level: 1 })).toBeVisible();
+        await expect(page).toHaveURL(`${prefixe}/contact`);
+        await saisieConservee(page, saisie);
+        await expect(page.locator('#champ-accord')).toBeChecked();
+      });
+    }
+  });
+}
 
 for (const [prefixe, langue] of [
   ['', 'fr'],
   ['/en', 'en'],
 ] as const) {
   test(`page conforme en ${langue}`, async ({ page }, info) => {
-    const reponse = await page.goto(`${prefixe}/contact`);
+    const reponse = await ouvrir(page, true, `${prefixe}/contact`);
 
     expect(reponse?.status()).toBe(200);
     await expect(page.locator('html')).toHaveAttribute('lang', langue);

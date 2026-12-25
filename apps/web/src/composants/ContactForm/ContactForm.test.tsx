@@ -268,3 +268,11 @@ test('le champ piège est hors du parcours clavier', () => {
   expect(piege.getAttribute('autocomplete')).toBe('off');
   expect(piege.closest('[aria-hidden="true"]')).not.toBeNull();
 });
+
+test('le lien de la politique s’ouvre dans un nouvel onglet, sans perdre la saisie', () => {
+  render(formulaire(succes, { confidentialite: '/confidentialite' }));
+
+  const lien = screen.getByRole('link', { name: textes.accord.lien });
+  expect(lien.getAttribute('target')).toBe('_blank');
+  expect(lien.getAttribute('rel')).toBe('noopener');
+});

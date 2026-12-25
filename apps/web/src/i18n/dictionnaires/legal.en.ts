@@ -18,6 +18,16 @@ const legal: Traduction<typeof fr> = {
   sommaire: 'Contents',
   compte: (nombre: number) => `${nombre} article${nombre > 1 ? 's' : ''}`,
   article: 'Art.',
+  page: {
+    fil: 'Breadcrumb',
+    descriptions: {
+      'mentions-legales': 'Publisher, host and intellectual property of the FBSE website.',
+      cgu: 'The rules for using the FBSE website.',
+      confidentialite: 'The personal data the FBSE website uses and how to exercise your rights.',
+      'protection-des-mineurs': 'What the FBSE website shows about underage players and how to report a problem.',
+    },
+    panne: { titre: 'Document unavailable', explication: 'The service is not responding. Please try again shortly.' },
+  },
   contact: {
     avant: 'A question about this document? Use the ',
     lien: 'contact form',

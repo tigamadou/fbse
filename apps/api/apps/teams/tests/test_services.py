@@ -185,3 +185,20 @@ def test_l_adresse_prise_au_meme_instant_est_un_refus() -> None:
 
     assert [team.tag for team in Team.objects.all()] == ["AI2"]
     assert Lien.objects.count() == 1
+
+
+@pytest.mark.parametrize(
+    ("nom", "racine"),
+    [
+        # slugify allonge : « Ⅷ » devient « viii »
+        ("Ⅷ" * 60, ("viii" * 18)[:70]),
+        # La coupe tombe sur un tiret
+        ("Ⅷ" * 17 + "a b", "viii" * 17 + "a"),
+    ],
+    ids=["allongee", "coupee-sur-un-tiret"],
+)
+def test_une_adresse_trop_longue_est_coupee_avant_son_numero(nom: str, racine: str) -> None:
+    premiere = enregistrer_team(donnees(nom=nom, tag="AA"))
+    seconde = enregistrer_team(donnees(nom=nom, tag="BB"))
+
+    assert (premiere.slug, seconde.slug) == (racine, f"{racine}-2")

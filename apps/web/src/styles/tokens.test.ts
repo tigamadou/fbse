@@ -134,6 +134,11 @@ describe('tokens', () => {
     ['$faq-width', '820px'],
     ['$contact-aside-width', '440px'],
     ['$toc-width', '280px'],
+    ['$tournament-date-width', '144px'],
+    ["map.get($game-banner-height, 'base')", '72px'],
+    ["map.get($game-banner-height, 'md')", '120px'],
+    ["map.get($game-logo-size, 'base')", '80px'],
+    ["map.get($game-logo-size, 'md')", '128px'],
     [
       '$gradient-hero-mobile',
       'linear-gradient(0deg, rgb(20 20 20 / 97%) 0%, rgb(20 20 20 / 55%) 50%, rgb(20 20 20 / 15%) 100%)',
@@ -186,6 +191,7 @@ describe('tokens', () => {
     ['sigle-bandeau', '44px', '84px', '1'],
     ['accroche', '21px', '30px', '1.35'],
     ['chiffre', '24px', '40px', '1'],
+    ['stat-clair', '22px', '30px', '1.2'],
     ['doc-ext', '8px', '9px', '1'],
   ])("ajoute %s à l'échelle typographique", (cle, mobile, desktop, lh) => {
     expect([valeur(echelle(cle, 'mobile')), valeur(echelle(cle, 'desktop')), valeur(echelle(cle, 'lh'))]).toEqual([

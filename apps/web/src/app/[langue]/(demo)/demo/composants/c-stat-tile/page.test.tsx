@@ -21,7 +21,10 @@ test.each([
   expect(html).toContain(`>${titre}</h1>`);
   expect(html).toContain(`>${exemple}</h2>`);
   // Chaque exemple est là
-  expect(html.match(/class="c-stat-tile[ "]/g)).toHaveLength(9);
+  expect(html.match(/class="c-stat-tile[ "]/g)).toHaveLength(11);
+  const clair = html.slice(html.indexOf('data-cas="clair"'));
+  expect(clair.match(/c-stat-tile--clair/g)).toHaveLength(2);
+  expect(html.match(/c-demo__exemple--sombre/g)).toHaveLength(3);
 });
 
 test('ses métadonnées sont non indexées et canoniques', async () => {

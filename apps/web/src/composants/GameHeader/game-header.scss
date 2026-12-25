@@ -1,0 +1,179 @@
+@use 'sass:map';
+@use 'abstracts' as *;
+
+.c-game-header {
+  &__banniere {
+    height: map.get($game-banner-height, 'base');
+    background: $color-surface-alt;
+
+    @include mq(md) {
+      height: map.get($game-banner-height, 'md');
+    }
+  }
+
+  &__image {
+    max-width: $container-max;
+    height: 100%;
+    margin-inline: auto;
+
+    .c-photo {
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__contenu {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: sp(3);
+    padding-bottom: sp(5);
+
+    @include mq(md) {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+
+      // Le logo et le texte partent du bas de la bannière : seul le logo remonte dessus
+      align-items: start;
+      gap: sp(4) sp(7);
+      padding-bottom: sp(8);
+    }
+
+    // À 1024 px, des boutons à droite couperaient un long nom en plein mot
+    @include mq(nav) {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+  }
+
+  &__logo {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: map.get($game-logo-size, 'base');
+    height: map.get($game-logo-size, 'base');
+    margin-top: -(sp(8));
+    overflow: hidden;
+    border: 1px solid $color-line;
+    border-radius: $radius-card;
+    background: $color-surface;
+
+    @include mq(md) {
+      width: map.get($game-logo-size, 'md');
+      height: map.get($game-logo-size, 'md');
+      margin-top: -(sp(12));
+    }
+
+    .c-photo {
+      height: 100%;
+      object-fit: contain;
+    }
+  }
+
+  &__code {
+    color: $color-ink-2;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    text-align: center;
+    overflow-wrap: anywhere;
+
+    @include type(jeu-code);
+  }
+
+  &__texte {
+    display: flex;
+    flex-direction: column;
+    gap: sp(2);
+    min-width: 0;
+    max-width: 100%;
+
+    @include mq(md) {
+      padding-top: sp(3);
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  &__mentions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: sp(2);
+
+    > span {
+      display: inline-flex;
+      align-items: center;
+      min-height: sp(6);
+      padding-inline: sp(2);
+      border: 1px solid $color-line;
+      border-radius: $radius-chip;
+      font-weight: $weight-medium;
+
+      @include type(meta);
+    }
+
+    > .c-game-header__pegi {
+      border-color: $color-ink;
+      font-weight: $weight-bold;
+    }
+  }
+
+  &__titre {
+    margin: 0;
+    overflow-wrap: anywhere;
+
+    @include display-title(h1);
+  }
+
+  &__infos {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: sp(2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: $color-ink-2;
+    overflow-wrap: anywhere;
+
+    li:not(:last-child)::after {
+      content: '·';
+      margin-left: sp(2);
+    }
+
+    @include mq(md) {
+      column-gap: sp(6);
+
+      li:not(:last-child)::after {
+        content: none;
+      }
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-self: stretch;
+    gap: sp(2);
+
+    > * {
+      flex: 1 1 auto;
+    }
+
+    @include mq(md) {
+      grid-column: 1 / -1;
+
+      > * {
+        flex: none;
+      }
+    }
+
+    // À 1024 px, des boutons à droite couperaient un long nom en plein mot
+    @include mq(nav) {
+      grid-column: auto;
+      align-self: end;
+      justify-content: flex-end;
+    }
+  }
+}

@@ -2,11 +2,14 @@ from datetime import date
 from typing import Any
 
 import pytest
+from django.db import connection
 from django.test import Client
-from pytest_django import DjangoAssertNumQueries
+from django.test.utils import CaptureQueriesContext
 
 from apps.chiffres.tests.fabriques import creer_chiffre
 from apps.federation.tests.fabriques import creer_date_cle, creer_ligue
+from apps.joueurs.tests.fabriques import creer_joueur
+from apps.teams.tests.fabriques import creer_team
 
 pytestmark = pytest.mark.django_db
 
@@ -44,8 +47,11 @@ def test_en_anglais_une_date_a_moitie_traduite_reste_en_francais(client: Client)
 
 
 def test_les_chiffres_suivent_l_ordre_de_la_spec_sans_les_matchs(client: Client) -> None:
-    for cle, valeur in (("lieux", 5), ("matchs", 4), ("tournois", 3), ("teams", 2), ("joueurs", 1)):
+    for cle, valeur in (("lieux", 5), ("matchs", 4), ("tournois", 3)):
         creer_chiffre(cle=cle, valeur=valeur)
+    creer_team()
+    creer_team()
+    creer_joueur()
     creer_ligue(etat="active")
     creer_ligue(etat="en-creation")
 
@@ -62,6 +68,24 @@ def test_un_chiffre_nul_ou_absent_est_masque(client: Client) -> None:
     creer_chiffre(cle="joueurs", valeur=0)
 
     assert lire(client)["chiffres"] == []
+
+
+def test_les_joueurs_et_les_teams_saisis_sont_ignores(client: Client) -> None:
+    creer_chiffre(cle="joueurs", valeur=4812)
+    creer_chiffre(cle="teams", valeur=386)
+
+    assert lire(client)["chiffres"] == []
+
+
+def test_les_joueurs_affichables_et_toutes_les_teams_sont_comptes(client: Client) -> None:
+    creer_chiffre(cle="joueurs", valeur=4812)
+    creer_joueur()
+    creer_joueur(mineur=True)
+    creer_joueur(masque=True)
+    creer_team()
+    creer_team()
+
+    assert lire(client)["chiffres"] == [{"cle": "joueurs", "valeur": 1}, {"cle": "teams", "valeur": 2}]
 
 
 def test_les_ligues_sont_servies_par_nom_de_departement(client: Client) -> None:
@@ -83,20 +107,26 @@ def test_pas_de_cache(client: Client, requete: str) -> None:
     assert "no-store" in client.get(f"{ADRESSE}{requete}")["Cache-Control"]
 
 
-def test_le_nombre_de_requetes_ne_depend_pas_du_volume(
-    client: Client, django_assert_num_queries: DjangoAssertNumQueries
-) -> None:
-    creer_date_cle()
-    creer_ligue()
-    with django_assert_num_queries(3):
+def requetes(client: Client) -> int:
+    with CaptureQueriesContext(connection) as capture:
         lire(client)
+    return len(capture)
 
-    for _ in range(5):
+
+def test_le_nombre_de_requetes_ne_depend_pas_du_volume(client: Client) -> None:
+    def remplir() -> None:
         creer_date_cle()
         creer_ligue()
+        creer_joueur()
+        creer_team()
 
-    with django_assert_num_queries(3):
-        lire(client)
+    remplir()
+    avec_un = requetes(client)
+
+    for _ in range(4):
+        remplir()
+
+    assert requetes(client) == avec_un <= 10
 
 
 def test_la_route_est_en_lecture_seule(client: Client) -> None:

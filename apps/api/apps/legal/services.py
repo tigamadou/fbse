@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
 
 from apps.actualites.blocs import CARACTERES_MAX, ArticleRefuse, valider_blocs, verifier_sans_balise
@@ -173,3 +173,37 @@ def supprimer(version: Version) -> None:
     """Supprime un brouillon."""
     _verrouiller_brouillon(version)
     version.delete()
+
+
+def _reserver_document(document: str) -> None:
+    """Verrou du document jusqu'à la fin de la transaction : un verrou de ligne ne suffit pas, avant la première
+    publication il n'y a aucune ligne à verrouiller."""
+    with connection.cursor() as curseur:
+        curseur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", [f"legal:{document}"])
+
+
+@transaction.atomic
+def publier(version: Version) -> Version:
+    """Publie la version ; déjà publiée, rien ne change."""
+    _verrouiller(version)
+    if not version.publiee:
+        _reserver_document(version.document)
+        # Après le verrou : une publication simultanée est alors terminée et visible
+        _verifier_superieur(version.document, version.majeur, version.mineur)
+        version.publiee = True
+        version.save(update_fields=["publiee"])
+    return version
+
+
+@transaction.atomic
+def publier_texte(donnees: DonneesVersion) -> Version:
+    """Crée et publie la version ; rejouée à l'identique, ne fait rien."""
+    champs = _champs(donnees)
+    version = Version.objects.filter(
+        document=champs["document"], majeur=champs["majeur"], mineur=champs["mineur"]
+    ).first()
+    if version is None or not version.publiee:
+        return publier(enregistrer_version(donnees, version))
+    if any(getattr(version, nom) != valeur for nom, valeur in champs.items()):
+        raise VersionRefusee(f"{version} est déjà publiée avec un autre contenu : publier un nouveau numéro")
+    return version

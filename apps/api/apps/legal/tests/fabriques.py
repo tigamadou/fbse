@@ -2,7 +2,7 @@ from datetime import date
 from typing import Any
 
 from apps.legal.models import Version
-from apps.legal.services import DonneesVersion, enregistrer_version
+from apps.legal.services import DonneesVersion, enregistrer_version, publier
 
 
 def paragraphe(texte: str = "Texte.") -> dict[str, Any]:
@@ -24,5 +24,6 @@ def donnees(**champs: Any) -> DonneesVersion:
     return DonneesVersion(**(defauts | champs))
 
 
-def creer_version(**champs: Any) -> Version:
-    return enregistrer_version(donnees(**champs))
+def creer_version(*, publiee: bool = False, **champs: Any) -> Version:
+    version = enregistrer_version(donnees(**champs))
+    return publier(version) if publiee else version

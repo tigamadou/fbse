@@ -74,10 +74,21 @@ describe('adresse à extension sans fichier', () => {
     }
   });
 
+  const entrees = (dossier: string) => readdir(path.join(process.cwd(), dossier), { withFileTypes: true });
+
   const fichiers = async (dossier: string) =>
-    (await readdir(path.join(process.cwd(), dossier), { withFileTypes: true }))
+    (await entrees(dossier))
       .filter((entree) => entree.isFile() && !entree.name.startsWith('.'))
       .map((entree) => entree.name);
+
+  /** Dossiers servis à la racine : ceux de « src/app/ », groupes « (x) » traversés. */
+  const dossiersRacine = async (dossier: string): Promise<string[]> => {
+    const noms = (await entrees(dossier)).filter((entree) => entree.isDirectory()).map((entree) => entree.name);
+    const sous = await Promise.all(
+      noms.map((nom) => (nom.startsWith('(') ? dossiersRacine(`${dossier}/${nom}`) : [nom])),
+    );
+    return sous.flat();
+  };
 
   test('aucun fichier servi à la racine ne devient une 404', async () => {
     const application = await fichiers('src/app');
@@ -90,6 +101,10 @@ describe('adresse à extension sans fichier', () => {
     // Un fichier de métadonnées généré (robots.ts, sitemap.ts…) est servi sous un autre nom : le déclarer au proxy
     const generes = /^(robots|sitemap|manifest|icon|apple-icon|opengraph-image|twitter-image)\d*\.(ts|tsx|js)$/;
     expect(application.filter((nom) => generes.test(nom))).toEqual([]);
+    // Un gestionnaire de route (« robots.txt/route.ts ») sert l'adresse que porte le nom de son dossier
+    for (const nom of (await dossiersRacine('src/app')).filter((dossier) => /\.[a-z0-9]+$/i.test(dossier))) {
+      expect((await passer(`/${nom}`)).headers.get('x-middleware-next'), nom).toBe('1');
+    }
   });
 });
 

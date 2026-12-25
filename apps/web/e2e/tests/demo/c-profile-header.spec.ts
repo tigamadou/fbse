@@ -88,3 +88,12 @@ for (const prefixe of ['', '/en']) {
     expect((await boite(enTete.locator('.c-profile-header__jeux'))).y).toBeGreaterThan(depuis);
   });
 }
+
+test('l’avatar en retrait du bord du bandeau à partir de 768 px', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const bandeau = await boite(exemple(page).locator('.c-profile-header__bandeau'));
+  const avatar = await boite(exemple(page).locator('.c-profile-header__avatar'));
+
+  // Sous 768 px, le bandeau va d'un bord à l'autre : l'écart est la seule gouttière
+  expect(avatar.x - bandeau.x).toBe(page.viewportSize()!.width >= 768 ? 24 : 20);
+});

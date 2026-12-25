@@ -67,6 +67,9 @@
       width: map.get($profile-avatar-size, 'md');
       height: map.get($profile-avatar-size, 'md');
       margin-top: -(sp(14));
+
+      // En retrait dans le bandeau (3a)
+      margin-left: sp(6);
     }
 
     .c-photo {

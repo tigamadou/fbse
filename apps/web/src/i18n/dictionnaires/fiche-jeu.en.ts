@@ -1,7 +1,8 @@
 import type { Traduction } from '../dictionnaire';
 import type fr from './fiche-jeu.fr';
 
-const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs : un);
+// En anglais, le singulier vaut pour 1 seulement : « 0 members »
+const pluriel = (n: number, un: string, plusieurs: string) => (n === 1 ? un : plusieurs);
 
 const ficheJeu: Traduction<typeof fr> = {
   titreOfficiel: 'Official FBSE title',

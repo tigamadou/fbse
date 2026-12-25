@@ -13,6 +13,13 @@ test('le dictionnaire fiche-jeu a les mêmes clés en fr et en en', () => {
 
 describe('accords', () => {
   test.each([
+    ['fr', fr, ['0 membre', 'tournoi organisé', 'communauté']],
+    ['en', en, ['0 members', 'tournaments held', 'communities']],
+  ])('à 0 (%s)', (_langue, t, attendus) => {
+    expect([t.membres('0', 0), t.chiffres.tournois(0), t.chiffres.communautes(0)]).toEqual(attendus);
+  });
+
+  test.each([
     ['fr', fr, ['tournoi organisé', 'tournois organisés'], ['communauté', 'communautés'], ['1 membre', '2 membres']],
     ['en', en, ['tournament held', 'tournaments held'], ['community', 'communities'], ['1 member', '2 members']],
   ])('à 1 et à 2 (%s)', (_langue, t, tournois, communautes, membres) => {

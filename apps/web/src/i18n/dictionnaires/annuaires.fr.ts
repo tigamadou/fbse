@@ -76,6 +76,7 @@ const annuaires = {
   },
   demo: {
     vue: { titre: 'Bascule de vue', exemple: 'Tableau par défaut', aide: 'La bascule est visible à partir de 768 px.' },
+    index: { titre: 'Index alphabétique', exemple: 'Des lettres sans résultat' },
   },
 };
 

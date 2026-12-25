@@ -133,6 +133,7 @@ describe('tokens', () => {
     ['$filter-logo-rest', 'grayscale(1)'],
     ['$faq-width', '820px'],
     ['$contact-aside-width', '440px'],
+    ['$toc-width', '280px'],
     [
       '$gradient-hero-mobile',
       'linear-gradient(0deg, rgb(20 20 20 / 97%) 0%, rgb(20 20 20 / 55%) 50%, rgb(20 20 20 / 15%) 100%)',

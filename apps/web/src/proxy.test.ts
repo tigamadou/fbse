@@ -12,7 +12,7 @@ const passer = (chemin: string, headers?: Record<string, string>, method?: strin
 const reecriture = async (chemin: string) => (await passer(chemin)).headers.get('x-middleware-rewrite');
 
 test.each([
-  ['/jeux?a=1', '/fr/jeux?a=1'],
+  ['/joueurs?a=1', '/fr/joueurs?a=1'],
   ['/', '/fr'],
   ['/?a=1', '/fr?a=1'],
   ['/english', '/fr/english'],
@@ -36,7 +36,7 @@ test.each([
 
 test.each([
   '/en',
-  '/en/jeux',
+  '/en/joueurs',
   '/en?a=1',
   '/en/inconnu.png',
   '/icon.svg',
@@ -166,11 +166,14 @@ describe('porte des démonstrations', () => {
     expect(await reecriture(`${prefixe}/demo/composants`)).toBe(`${SITE}/fr${prefixe}/demo/composants`);
   });
 
-  test.each(['/', '/demonstration', '/en/demos', '/jeux/demo', '/qr/t/demo.svg'])('ne ferme pas %s', async (chemin) => {
-    vi.stubEnv('FBSE_ENV', 'production');
+  test.each(['/', '/demonstration', '/en/demos', '/joueurs/demo', '/qr/t/demo.svg'])(
+    'ne ferme pas %s',
+    async (chemin) => {
+      vi.stubEnv('FBSE_ENV', 'production');
 
-    expect((await passer(chemin)).status).toBe(200);
-  });
+      expect((await passer(chemin)).status).toBe(200);
+    },
+  );
 });
 
 describe('matcher', () => {
@@ -282,7 +285,7 @@ describe('fiches', () => {
     expect(reponse.headers.get('x-middleware-request-x-fbse-chemin')).toBe(attendu);
   });
 
-  test.each(['/jeux', '/en/jeux', '/demo/fiche/otk3', '/en/demo/fiche/zzzz'])(
+  test.each(['/joueurs', '/en/joueurs', '/demo/fiche/otk3', '/en/demo/fiche/zzzz'])(
     'efface x-fbse-chemin envoyé par le client (%s)',
     async (chemin) => {
       const reponse = await passer(chemin, { 'x-fbse-chemin': '/ailleurs' });
@@ -335,10 +338,25 @@ describe('fiches', () => {
     '/partenaires',
     '/contact',
     '/en/contact',
+    '/jeux',
+    '/en/jeux',
+    '/jeux/x',
   ])('API injoignable : %s répond 503', async (chemin) => {
     vi.stubEnv('API_URL', 'http://127.0.0.1:1');
 
     expect((await passer(chemin)).status).toBe(503);
+  });
+
+  test.each([
+    ['/jeux/x', '/fr/_fiche-introuvable'],
+    ['/en/jeux/x', '/en/_fiche-introuvable'],
+  ])('un jeu inconnu ou jamais activé répond 404 : %s', async (chemin, cible) => {
+    statuts['/api/v1/etats/jeux/x'] = 404;
+
+    const reponse = await passer(chemin);
+
+    expect(reponse.status).toBe(404);
+    expect(reponse.headers.get('x-middleware-rewrite')).toBe(`${SITE}${cible}`);
   });
 
   test.each(['/federation', '/en/federation'])('%s répond 200 en panne', async (chemin) => {
@@ -354,6 +372,8 @@ describe('fiches', () => {
     ['/selections/x', '/api/v1/etats/selections/x'],
     ['/partenaires', '/api/v1/etats/partenaires'],
     ['/contact', '/api/v1/etats/contact'],
+    ['/jeux', '/api/v1/etats/jeux'],
+    ['/jeux/x', '/api/v1/etats/jeux/x'],
   ])('GET sur %s lit %s', async (chemin, route) => {
     statuts[route] = 410;
 
@@ -462,9 +482,12 @@ describe('fiches', () => {
     expect(demandes).toEqual([]);
   });
 
-  test.each(['/', '/federation', '/en/federation', '/jeux'])('aucune demande pour %s', async (chemin) => {
-    await passer(chemin);
+  test.each(['/', '/federation', '/en/federation', '/joueurs', '/en/joueurs'])(
+    'aucune demande pour %s',
+    async (chemin) => {
+      await passer(chemin);
 
-    expect(demandes).toEqual([]);
-  });
+      expect(demandes).toEqual([]);
+    },
+  );
 });

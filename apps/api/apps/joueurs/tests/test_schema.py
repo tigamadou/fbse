@@ -1,0 +1,49 @@
+from typing import Any
+
+import pytest
+from drf_spectacular.generators import SchemaGenerator
+
+ROLE_TENU = ["role", "capitaine", "jeu"]
+FICHE = ["slug", "pseudo", "image", "departement", "jeux", "depuis", "teams", "gamertags", "passages", "lien"]
+
+
+@pytest.fixture(scope="module")
+def composants() -> Any:
+    generateur = SchemaGenerator()  # type: ignore[no-untyped-call]
+    return generateur.get_schema(request=None, public=True)["components"]["schemas"]  # type: ignore[no-untyped-call]
+
+
+@pytest.mark.parametrize(
+    ("composant", "cles"),
+    [
+        ("JeuCite", ["slug", "nom", "code"]),
+        ("TeamCitee", ["slug", "nom", "tag"]),
+        ("DepartementCite", ["cle", "nom"]),
+        ("LienFiche", ["prefixe", "code"]),
+        ("PassageJoueur", [*ROLE_TENU, "entree", "sortie", "team"]),
+        ("Gamertag", ["plateforme", "identifiant"]),
+        ("FicheJoueur", FICHE),
+        ("ErreurFiche", ["detail"]),
+    ],
+)
+def test_champs_obligatoires(composants: Any, composant: str, cles: list[str]) -> None:
+    assert sorted(composants[composant]["required"]) == sorted(cles)
+
+
+@pytest.mark.parametrize(
+    ("composant", "champ"),
+    [
+        ("FicheJoueur", "image"),
+        ("FicheJoueur", "departement"),
+        ("PassageJoueur", "jeu"),
+        ("PassageJoueur", "sortie"),
+    ],
+)
+def test_champs_annulables(composants: Any, composant: str, champ: str) -> None:
+    assert composants[composant]["properties"][champ]["nullable"] is True
+
+
+def test_le_role_est_decrit_en_ligne(composants: Any) -> None:
+    assert composants["PassageJoueur"]["properties"]["role"] == {
+        "oneOf": [{"type": "string", "enum": ["joueur", "manager", "entraineur"]}]
+    }

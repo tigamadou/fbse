@@ -1,0 +1,131 @@
+@use 'abstracts' as *;
+
+.c-tournament-list {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+
+  &__element {
+    min-width: 0;
+  }
+
+  &__ligne {
+    min-height: sp(14);
+    color: $color-ink;
+    text-decoration: none;
+  }
+
+  // Redit : « a:hover » du socle l'emporterait sur la seule classe
+  a.c-tournament-list__ligne:hover {
+    background: $color-surface-alt;
+    color: $color-ink;
+  }
+
+  &__nom {
+    min-width: 0;
+    font-weight: $weight-medium;
+  }
+
+  &__date,
+  &__lieu {
+    color: $color-ink-2;
+
+    @include type(meta);
+  }
+
+  // Une date ne se coupe pas : une période passe à la ligne entre ses deux jours
+  time {
+    white-space: nowrap;
+  }
+
+  &--a-venir {
+    .c-tournament-list__ligne {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: center;
+      align-items: baseline;
+      gap: sp(1) sp(2);
+      padding-block: sp(3);
+      border-bottom: 1px solid $color-line;
+
+      @include mq(md) {
+        display: grid;
+        grid-template-areas:
+          'date nom statut'
+          'date lieu statut';
+        grid-template-columns: $tournament-date-width minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0 sp(4);
+      }
+    }
+
+    .c-tournament-list__nom,
+    .c-tournament-list__statut {
+      flex-basis: 100%;
+    }
+
+    .c-tournament-list__date:has(+ .c-tournament-list__lieu)::after {
+      content: '·';
+      margin-left: sp(2);
+
+      @include mq(md) {
+        content: none;
+      }
+    }
+
+    @include mq(md) {
+      .c-tournament-list__nom {
+        grid-area: nom;
+      }
+
+      .c-tournament-list__date {
+        grid-area: date;
+        font-weight: $weight-bold;
+        color: $color-ink;
+      }
+
+      .c-tournament-list__lieu {
+        grid-area: lieu;
+      }
+
+      .c-tournament-list__statut {
+        grid-area: statut;
+      }
+    }
+  }
+
+  &--passes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: sp(3);
+
+    @include mq(md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include mq(lg) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .c-tournament-list__ligne {
+      display: flex;
+      flex-direction: column;
+      gap: sp(2);
+      height: 100%;
+      padding: sp(4);
+      border: 1px solid $color-line;
+      border-radius: $radius-box;
+    }
+
+    .c-tournament-list__nom {
+      font-weight: $weight-bold;
+    }
+
+    // La date se lit après le nom, et se voit au-dessus
+    .c-tournament-list__date {
+      order: -1;
+    }
+  }
+}

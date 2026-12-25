@@ -134,6 +134,7 @@ describe('tokens', () => {
     ['$faq-width', '820px'],
     ['$contact-aside-width', '440px'],
     ['$toc-width', '280px'],
+    ['$tournament-date-width', '144px'],
     ["map.get($game-banner-height, 'base')", '72px'],
     ["map.get($game-banner-height, 'md')", '120px'],
     ["map.get($game-logo-size, 'base')", '80px'],

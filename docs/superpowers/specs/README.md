@@ -9,7 +9,7 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
 | [1. Fondations](2026-12-23-1-fondations.md) | En-tête, pied de page, composants communs, langues, liens courts, QR, partage | L0 | plan 0 | Validée |
 | [2a. Accueil et actualités](2026-12-23-2a-accueil-actualites.md) | Accueil, liste d'actualités, article | L1 | 1 | Validée |
 | [2b. Fédération](2026-12-24-2b-federation.md) | Présentation, bureau, textes officiels, sélections, partenaires, contact | L4 | 2a | Validée |
-| 2c. Pages légales et 404 | Quatre documents légaux, page 404 complète | L6 | 1 | À écrire |
+| 2c. Pages légales et 404 | [Quatre documents légaux, page 404 complète](2026-12-24-2c-pages-legales-404.md) | L6 | 1 | Validée |
 | 3a. Jeux | Liste et page jeu | L3 | 2a | À écrire |
 | 3b. Joueurs et teams | Annuaires, profil joueur, page team | L3 | 3a | À écrire |
 | 3c. Lieux et communautés | Annuaires et fiches, associations | L3 | 3a | À écrire |
@@ -39,9 +39,9 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
 - Limite acceptée : une erreur imprévue pendant le rendu serveur (bogue) répond encore 500 à corps vide sans
   JavaScript. À revoir avec la mise en production (spec 8). Une API qui tombe entre la lecture de l'état et celle de la
   page n'en fait pas partie : la page traite ce cas avec `c-error-state`, sans lever d'erreur.
-- Adresse inconnue finissant par une extension (`/inconnu.png`, en français et à un seul segment) : 404 sans contenu rendu
-  par le serveur ; avec JavaScript, la 404 anglaise de Next s'affiche, sans habillage. Les adresses de fiche ne sont
-  pas concernées.
+- Toute spec qui collecte une donnée ou ouvre un service publie une nouvelle version des documents légaux concernés (spec 2c, § 9).
+- 6b : seuls les membres de la commission de discipline lisent les signalements ; les textes légaux le promettent.
+- Mise en production (spec 8) : aucune version légale provisoire, aucun « à compléter » (spec 2c, § 11).
 - `globalNotFound` est une option expérimentale de Next : à revérifier à chaque montée de version.
 - Toute nouvelle limite d'erreur pose son propre titre de document.
 - 4a : le déclencheur « Partager » est un `c-button` secondaire (bord sombre), la maquette 2a dessine un bord gris.

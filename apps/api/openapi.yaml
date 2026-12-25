@@ -245,6 +245,41 @@ paths:
               schema:
                 $ref: '#/components/schemas/Textes'
           description: ''
+  /api/v1/legal/{document}:
+    get:
+      operationId: lire_version_legale
+      description: Dernière version publiée d'un document légal.
+      parameters:
+      - in: path
+        name: document
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      tags:
+      - legal
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionLegale'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurVersion'
+          description: ''
   /api/v1/liens/{prefixe}/{code}:
     get:
       operationId: lire_lien
@@ -668,6 +703,22 @@ components:
       - slug
       - titre
       - tournoi
+    ArticleLegal:
+      type: object
+      properties:
+        cle:
+          type: string
+          description: Ancre de l'article, la même dans les deux langues
+        titre:
+          type: string
+        corps:
+          type: array
+          items:
+            $ref: '#/components/schemas/BlocLegal'
+      required:
+      - cle
+      - corps
+      - titre
     ArticleResume:
       type: object
       properties:
@@ -782,6 +833,15 @@ components:
       type: string
       enum:
       - intertitre
+    BlocLegal:
+      oneOf:
+      - $ref: '#/components/schemas/BlocParagraphe'
+      - $ref: '#/components/schemas/BlocListe'
+      discriminator:
+        propertyName: type
+        mapping:
+          paragraphe: '#/components/schemas/BlocParagraphe'
+          liste: '#/components/schemas/BlocListe'
     BlocListe:
       type: object
       properties:
@@ -1139,6 +1199,13 @@ components:
       required:
       - detail
     ErreurSelection:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
+    ErreurVersion:
       type: object
       properties:
         detail:
@@ -1917,3 +1984,43 @@ components:
       - lieu
       - nom
       - slug
+    VersionLegale:
+      type: object
+      properties:
+        document:
+          anyOf:
+          - type: string
+            enum:
+            - mentions-legales
+            - cgu
+            - confidentialite
+            - protection-des-mineurs
+        numero:
+          type: string
+        mis_a_jour_le:
+          type: string
+          format: date
+        provisoire:
+          type: boolean
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+        introduction:
+          type: string
+        articles:
+          type: array
+          items:
+            $ref: '#/components/schemas/ArticleLegal'
+      required:
+      - articles
+      - document
+      - introduction
+      - langue
+      - mis_a_jour_le
+      - numero
+      - provisoire

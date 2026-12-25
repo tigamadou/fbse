@@ -63,9 +63,10 @@ def bilingue(chemin, statut, francais, anglais):
     return ((chemin, statut, "fr", francais), (f"/en{chemin}", statut, "en", anglais))
 
 
+INTROUVABLE = ("Cette page n’existe pas ou a été déplacée", "This page does not exist or has been moved")
 ABSENTES = (
-    *bilingue("/inconnu", 404, "Page introuvable", "Page not found"),
-    *bilingue("/actualites/article-inconnu", 404, "Page introuvable", "Page not found"),
+    *bilingue("/inconnu", 404, *INTROUVABLE),
+    *bilingue("/actualites/article-inconnu", 404, *INTROUVABLE),
     *bilingue(RETIRE, 410, "Ce contenu n'existe plus", "This content no longer exists"),
 )
 TEMOINS = ((ARTICLE, "fr"), (f"/en{ARTICLE}", "en"))

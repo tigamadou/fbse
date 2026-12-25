@@ -1,0 +1,17 @@
+@use 'abstracts' as *;
+
+// Page en panne seulement : la page servie est celle du gabarit LegalLayout
+.p-legal {
+  padding-bottom: sp(10);
+  overflow-wrap: anywhere;
+
+  @include mq(lg) {
+    padding-bottom: sp(16);
+  }
+
+  &__titre {
+    padding-block: sp(2) sp(4);
+
+    @include display-title(h1);
+  }
+}

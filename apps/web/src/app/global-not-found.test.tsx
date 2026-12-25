@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
+import DuSite from './[langue]/(site)/not-found';
 import Introuvable, { generateMetadata } from './global-not-found';
 
 const requete = vi.hoisted(() => ({ entetes: new Headers(), chemin: '/inconnu' }));
@@ -20,10 +21,12 @@ const demander = (langue: string | null, chemin: string) => {
   requete.chemin = chemin;
 };
 
+const principal = (html: string) => /<main.*<\/main>/s.exec(html)![0];
+
 test.each([
-  ['fr', '/inconnu', 'Page introuvable', 'Retour à l’accueil', '/', 'Aller au contenu'],
-  ['en', '/en/inconnu', 'Page not found', 'Back to home', '/en', 'Skip to content'],
-])('document entier et habillé en %s', async (langue, chemin, titre, accueil, adresse, evitement) => {
+  ['fr', '/inconnu', 'Page introuvable', 'Cette page n’existe pas ou a été déplacée', '/', 'Aller au contenu'],
+  ['en', '/en/inconnu', 'Page not found', 'This page does not exist or has been moved', '/en', 'Skip to content'],
+])('document entier et habillé en %s', async (langue, chemin, titre, h1, accueil, evitement) => {
   demander(langue, chemin);
 
   const html = renderToStaticMarkup(await Introuvable());
@@ -32,9 +35,12 @@ test.each([
     new RegExp(`^<html lang="${langue}"><head></head><body><a class="c-skip-link" href="#contenu">${evitement}`),
   );
   expect(html).toContain('<header class="c-site-header">');
-  expect(html).toContain('<div id="contenu" tabindex="-1"><main class="l-section">');
-  expect(html).toContain(`<h1 class="p-erreur__titre">${titre}</h1>`);
-  expect(html).toMatch(new RegExp(`href="${adresse}" class="c-button[^"]*">${accueil}</a>`));
+  expect(html).toContain('<div id="contenu" tabindex="-1"><main class="c-404">');
+  expect(html).toContain(`<h1 class="c-404__titre">${h1}</h1>`);
+  expect(principal(html)).not.toMatch(/c-button|Retour à l’accueil|Back to home/);
+  expect(html).toContain(`<a class="c-site-header__sigle" href="${accueil}"`);
+  // Un seul rendu : la 404 du site a le même <main>
+  expect(principal(renderToStaticMarkup(<DuSite />))).toBe(principal(html));
   expect(html).toContain('<footer class="c-site-footer">');
   // FR / EN gardent l'adresse et les paramètres dès le rendu du serveur
   expect(html).toContain('href="/inconnu?a=1"');

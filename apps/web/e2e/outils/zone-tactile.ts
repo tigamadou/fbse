@@ -6,9 +6,14 @@ type Zone = { largeur: number; hauteur: number; ecartX: number; ecartY: number }
 /**
  * Étendue, en pixels, de la zone qui reçoit réellement le doigt autour du centre de l'élément. La boîte de l'élément ne
  * suffit pas : un pseudo-élément agrandit la zone au-delà du dessin, et un voisin peut en recouvrir une partie.
+ *
+ * L'indicateur du serveur de développement de Next (« nextjs-portal ») n'est pas un voisin : il n'existe pas une fois
+ * compilé, mais s'élargit sur le bas de l'écran pendant une compilation. Chaque sonde le masque dans le même
+ * « evaluate » que sa mesure, pour qu'il ne puisse pas apparaître entre les deux.
  */
 export function zoneTactile(cible: Locator): Promise<Zone> {
   return cible.evaluate((element) => {
+    document.querySelectorAll<HTMLElement>('nextjs-portal').forEach((p) => (p.style.display = 'none'));
     element.scrollIntoView({ block: 'center', inline: 'center' });
     const { x, y, width, height } = element.getBoundingClientRect();
     const [cx, cy] = [x + width / 2, y + height / 2];
@@ -35,6 +40,7 @@ export function zoneTactile(cible: Locator): Promise<Zone> {
  */
 function coinsRecouverts(cible: Locator, zone: Zone): Promise<string[]> {
   return cible.evaluate((element, { ecartX, ecartY }) => {
+    document.querySelectorAll<HTMLElement>('nextjs-portal').forEach((p) => (p.style.display = 'none'));
     element.scrollIntoView({ block: 'center', inline: 'center' });
     const { x, y, width, height } = element.getBoundingClientRect();
     const [cx, cy] = [x + width / 2 + ecartX, y + height / 2 + ecartY];

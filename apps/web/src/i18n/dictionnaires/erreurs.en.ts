@@ -4,8 +4,19 @@ import type erreursFr from './erreurs.fr';
 const erreurs: Traduction<typeof erreursFr> = {
   introuvable: {
     titre: 'Page not found',
-    message: 'This page does not exist or is no longer online.',
-    accueil: 'Back to home',
+    message: 'Check the address, or start again from one of these pages.',
+    code: 'Error 404',
+    grandTitre: 'This page does not exist or has been moved',
+    navigation: 'Useful pages',
+    raccourcis: {
+      tournois: 'Competitions',
+      joueurs: 'Players',
+      communautes: 'Communities',
+      federation: 'The Federation',
+      actualites: 'News',
+      selections: 'National teams',
+      contact: 'Contact',
+    },
   },
   erreur: {
     titre: 'Something went wrong',

@@ -37,6 +37,7 @@ test('inconnu et non publié donnent la 404 du site', async ({ request }) => {
 
     expect(reponse.status()).toBe(404);
     expect(reponse.headers()['content-type']).toContain('text/html');
+    expect(corps).toContain('c-404__titre');
     expect(corps).not.toContain('Open National');
     expect(corps).not.toContain('"detail"');
   }

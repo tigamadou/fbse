@@ -140,6 +140,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/legal/{document}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Dernière version publiée d'un document légal. */
+        get: operations["lire_version_legale"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/liens/{prefixe}/{code}": {
         parameters: {
             query?: never;
@@ -319,6 +336,12 @@ export interface components {
             lies: components["schemas"]["ArticleResume"][];
             lien: components["schemas"]["LienArticle"];
         };
+        ArticleLegal: {
+            /** @description Ancre de l'article, la même dans les deux langues */
+            cle: string;
+            titre: string;
+            corps: components["schemas"]["BlocLegal"][];
+        };
         ArticleResume: {
             slug: string;
             categorie: components["schemas"]["CategorieEnum"];
@@ -373,6 +396,7 @@ export interface components {
         };
         /** @enum {string} */
         BlocIntertitreTypeEnum: "intertitre";
+        BlocLegal: components["schemas"]["BlocParagraphe"] | components["schemas"]["BlocListe"];
         BlocListe: {
             /**
              * @description discriminator enum property added by openapi-typescript
@@ -524,6 +548,9 @@ export interface components {
             detail: string;
         };
         ErreurSelection: {
+            detail: string;
+        };
+        ErreurVersion: {
             detail: string;
         };
         ErreursEnvoi: {
@@ -819,6 +846,22 @@ export interface components {
              */
             langue: components["schemas"]["LangueEnum"];
         };
+        VersionLegale: {
+            document: "mentions-legales" | "cgu" | "confidentialite" | "protection-des-mineurs";
+            numero: string;
+            /** Format: date */
+            mis_a_jour_le: string;
+            provisoire: boolean;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            introduction: string;
+            articles: components["schemas"]["ArticleLegal"][];
+        };
     };
     responses: never;
     parameters: never;
@@ -1044,6 +1087,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Textes"];
+                };
+            };
+        };
+    };
+    lire_version_legale: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path: {
+                document: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionLegale"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurVersion"];
                 };
             };
         };

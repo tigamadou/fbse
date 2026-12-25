@@ -9,7 +9,7 @@ import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 DEFAUTS = set(sys.argv[2:])
-TITRES = {"fr": "Page introuvable", "en": "Page not found"}
+TITRES = {"fr": "Cette page n’existe pas ou a été déplacée", "en": "This page does not exist or has been moved"}
 SUPPRIMES = {"fr": "Ce contenu n&#x27;existe plus", "en": "This content no longer exists"}
 INDISPONIBLES = {"fr": "Page momentanément indisponible", "en": "Page temporarily unavailable"}
 RETIRE = "/actualites/ancien-appel-aux-benevoles"

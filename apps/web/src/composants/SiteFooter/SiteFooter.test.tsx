@@ -19,19 +19,27 @@ const reseaux = [
   { cle: 'tiktok', nom: 'TikTok', sigle: 'TT', adresse: null },
 ];
 
-test('registre réel : la seule colonne Fédération, avec sigle, présentation, tutelle, année et FR / EN', () => {
+test('registre réel : les colonnes Fédération et Légal, avec sigle, présentation, tutelle, année et FR / EN', () => {
   vi.setSystemTime(new Date('2026-06-01T12:00:00Z'));
   const html = renderToStaticMarkup(<SiteFooter langue="fr" />);
 
   const colonne = html.slice(html.indexOf('<nav'), html.indexOf('</nav>'));
 
-  expect(html.match(/<nav/g)).toHaveLength(1);
+  expect(html.match(/<nav/g)).toHaveLength(2);
   expect(colonne).toContain('>Fédération</h2>');
   expect(Array.from(colonne.matchAll(/href="([^"]+)"/g), (m) => m[1])).toEqual([
     '/federation',
     '/federation/bureau',
     '/federation/textes',
     '/contact',
+  ]);
+  const legal = html.slice(html.lastIndexOf('<nav'), html.lastIndexOf('</nav>'));
+  expect(legal).toContain('>Légal</h2>');
+  expect(Array.from(legal.matchAll(/href="([^"]+)"/g), (m) => m[1])).toEqual([
+    '/mentions-legales',
+    '/cgu',
+    '/confidentialite',
+    '/protection-des-mineurs',
   ]);
   expect(html).not.toContain('c-site-footer__reseaux');
   expect(html).toContain('>FBSE</p>');

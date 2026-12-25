@@ -74,6 +74,8 @@ const FEDERATION = [
   '/contact',
 ];
 
+const LEGALES = ['/mentions-legales', '/cgu', '/confidentialite', '/protection-des-mineurs'];
+
 const langue = (adresse: string) => (/^\/en(?=$|[/?])/.test(adresse) ? '/en' : '/');
 
 // Les statuts font l'essentiel de la durée du parcours : demandés par groupes, sans saturer le serveur
@@ -125,7 +127,9 @@ for (const depart of ['/', '/en']) {
     // Chaque parcours atteint aussi l'autre langue
     expect([...vus]).toEqual(expect.arrayContaining(['/', '/en']));
     const prefixe = depart === '/' ? '' : depart;
-    expect([...ouverts]).toEqual(expect.arrayContaining(FEDERATION.map((modele) => `${prefixe}${modele}`)));
+    expect([...ouverts]).toEqual(
+      expect.arrayContaining([...FEDERATION, ...LEGALES].map((modele) => `${prefixe}${modele}`)),
+    );
     // Les textes à télécharger sont bien contrôlés
     expect([...fichiers].filter((adresse) => adresse.startsWith('/media/'))).not.toEqual([]);
   });

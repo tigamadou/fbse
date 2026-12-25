@@ -174,3 +174,39 @@ for (const { chemin, nom } of SEPT_PAGES) {
     });
   }
 }
+
+const LEGALES = ['/mentions-legales', '/cgu', '/confidentialite', '/protection-des-mineurs'];
+
+for (const { prefixe, titre } of [
+  { prefixe: '', titre: 'Légal' },
+  { prefixe: '/en', titre: 'Legal' },
+]) {
+  test(`le pied de page mène aux quatre pages légales (${prefixe || '/'})`, async ({ page }) => {
+    const accueil = prefixe || '/';
+    await page.goto(accueil);
+    const colonne = page.getByRole('contentinfo').getByRole('navigation', { name: titre, exact: true });
+    const adresses = LEGALES.map((chemin) => `${prefixe}${chemin}`);
+
+    expect(await colonne.getByRole('link').evaluateAll((liens) => liens.map((a) => a.getAttribute('href')))).toEqual(
+      adresses,
+    );
+    for (const adresse of adresses) {
+      await colonne.locator(`a[href="${adresse}"]`).click();
+      await expect(page).toHaveURL(adresse);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await page.goBack();
+      await expect(page).toHaveURL(accueil);
+    }
+  });
+
+  test(`le sélecteur mène d’un document à l’autre (${prefixe || '/'})`, async ({ page }) => {
+    await page.goto(`${prefixe}/mentions-legales`);
+    const selecteur = page.locator('main .c-category-filter');
+
+    for (const chemin of [...LEGALES.slice(1), LEGALES[0]]) {
+      await selecteur.locator(`a[href="${prefixe}${chemin}"]`).click();
+      await expect(page).toHaveURL(`${prefixe}${chemin}`);
+      await expect(selecteur.locator('a[aria-current="true"]')).toHaveAttribute('href', `${prefixe}${chemin}`);
+    }
+  });
+}

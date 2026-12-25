@@ -53,6 +53,7 @@ de tâche : cocher ce qui est fini et noter ici `> Reprise :` l'étape en cours,
 - `apps/api/apps/communautes/tests/**`
 - `apps/api/apps/accueil/tests/**`
 - `apps/api/apps/selections/tests/**`
+- `apps/api/apps/chiffres/tests/test_chargement.py`
 - `apps/api/openapi.yaml` (généré : `make generate`)
 - `apps/web/src/api/schema.d.ts` (généré : `make generate`)
 - `docs/superpowers/plans/jeux/1-jeux-api.md` (ce plan : Avancement)

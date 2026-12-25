@@ -1,0 +1,99 @@
+@use 'abstracts' as *;
+
+.c-404 {
+  padding-block: sp(14) sp(12);
+  text-align: center;
+
+  @include mq(md) {
+    padding-block: sp(22);
+  }
+
+  &__contenu {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: sp(4);
+  }
+
+  &__sigle {
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    letter-spacing: $tracking-status;
+    color: $color-line-strong;
+
+    @include type(sigle);
+
+    &::before {
+      content: 'FBSE';
+    }
+  }
+
+  &__code {
+    @include kicker;
+
+    color: $color-ink-3;
+  }
+
+  &__titre {
+    max-width: $article-header-width;
+
+    @include display-title(h2);
+  }
+
+  &__message {
+    max-width: $intro-max;
+    color: $color-ink-2;
+  }
+
+  // Mobile : liste à filets ; dès 768 px : cartes sur deux colonnes, quatre dès 1024 px
+  &__navigation {
+    align-self: stretch;
+    width: 100%;
+    max-width: $article-header-width;
+    margin: sp(4) auto 0;
+  }
+
+  &__raccourcis {
+    display: grid;
+
+    @include mq(md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: sp(3);
+    }
+
+    @include mq(lg) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  &__raccourci {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: sp(3);
+    min-height: $control-lg;
+    border-bottom: 1px solid $color-line;
+    font-weight: $weight-medium;
+    text-align: left;
+    text-decoration: none;
+
+    &:hover {
+      border-color: $color-ink;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    @include mq(md) {
+      min-height: sp(16);
+      padding-inline: sp(4);
+      border: 1px solid $color-line;
+      border-radius: $radius-box;
+    }
+  }
+
+  &__fleche {
+    color: $color-ink-3;
+  }
+}

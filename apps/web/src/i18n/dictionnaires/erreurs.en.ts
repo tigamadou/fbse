@@ -4,7 +4,7 @@ import type erreursFr from './erreurs.fr';
 const erreurs: Traduction<typeof erreursFr> = {
   introuvable: {
     titre: 'Page not found',
-    message: 'This page does not exist or is no longer online.',
+    message: 'Check the address, or start again from one of these pages.',
     accueil: 'Back to home',
     code: 'Error 404',
     grandTitre: 'This page does not exist or has been moved',

@@ -84,6 +84,8 @@ def test_la_cle_du_document_legal_est_admise() -> None:
         {"properties": {"mineur": {"type": "boolean"}}},
         {"description": "retenu car mineur"},
         {"description": "voir protection-des-mineurs pour ce joueur"},
+        {"description": "protection-des-mineurs : joueur retenu"},
+        {"description": "joueur retenu, voir protection-des-mineurs"},
     ],
 )
 def test_toute_autre_mention_de_la_retenue_est_refusee(schema_fautif: Any) -> None:

@@ -28,7 +28,7 @@ la mission `jeux`, lot `4-ouverture-jeux`, 4e de 4 lots.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 7
+Statut : 🟡 en cours · Prochaine tâche : 8
 
 - [x] **Tâche 1** Lectures `lireJeux` et `lireFicheJeu` · `feature/jeux-4-ouverture-jeux`
 - [x] **Tâche 2** La page `/jeux`
@@ -36,7 +36,7 @@ Statut : 🟡 en cours · Prochaine tâche : 7
 - [x] **Tâche 4** Registre des fiches
 - [x] **Tâche 5** Ouverture de « Jeux » et tests unitaires existants
 - [x] **Tâche 6** Parcours de bout en bout des deux pages
-- [ ] **Tâche 7** Parcours de bout en bout de l'ouverture
+- [x] **Tâche 7** Parcours de bout en bout de l'ouverture
 - [ ] **Tâche 8** Poids, contrôle visuel, README des specs
 - [ ] **Tâche 9** Vérification du lot
 

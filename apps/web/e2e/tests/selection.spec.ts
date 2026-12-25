@@ -111,29 +111,34 @@ test('un nom long se coupe entre les mots, sans débordement', async ({ page }) 
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(adresse());
   const cibles = ['.p-selection__pseudo', '.p-selection__nom', '.p-selection__titre', '.p-selection__info'];
+  const nomLong = 'Représentation nationale interdépartementale extraordinairement nombreuse';
+  const sansEspace = 'PseudoSansEspace'.repeat(5);
+  const dernierPseudo = page.locator('.p-selection__pseudo').last();
+  // Un texte changé avant l'hydratation diffère de celui du serveur : React remplacerait toute la page, nom long compris
+  await attendreHydratation(dernierPseudo);
 
   for (const selecteur of cibles) {
     const coupes = await page
       .locator(selecteur)
       .first()
-      .evaluate((element) => {
-        element.textContent = 'Représentation nationale interdépartementale extraordinairement nombreuse';
+      .evaluate((element, nom) => {
+        element.textContent = nom;
         const texte = element.firstChild!;
         const etendue = document.createRange();
-        // Un mot coupé occupe plus d'une boîte
+        // Un mot coupé occupe plus d'une boîte ; un mot qui n'est pas affiché, aucune
         return [...texte.textContent!.matchAll(/\S+/g)].filter(({ 0: mot, index }) => {
           etendue.setStart(texte, index);
           etendue.setEnd(texte, index + mot.length);
-          return etendue.getClientRects().length > 1;
+          return etendue.getClientRects().length !== 1;
         }).length;
-      });
+      }, nomLong);
     expect(coupes, selecteur).toBe(0);
   }
-  await page
-    .locator('.p-selection__pseudo')
-    .last()
-    .evaluate((e) => (e.textContent = 'PseudoSansEspace'.repeat(5)));
+  await dernierPseudo.evaluate((e, pseudo) => (e.textContent = pseudo), sansEspace);
   expect(await debordement(page)).toBe(0);
+  // Les mesures ont bien porté sur les textes longs
+  for (const selecteur of cibles) expect(await page.locator(selecteur).first().textContent()).toBe(nomLong);
+  expect(await dernierPseudo.textContent()).toBe(sansEspace);
 });
 
 test('« Partager » ouvre le panneau, le QR mène au lien court, Échap rend le focus', async ({ page }) => {

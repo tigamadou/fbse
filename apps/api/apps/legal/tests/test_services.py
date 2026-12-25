@@ -232,3 +232,16 @@ def test_numero_inferieur_au_publie_refuse() -> None:
     creer_version(numero="1.10")
 
     assert Version.objects.count() == 2
+
+
+@pytest.mark.parametrize("langue", ["fr", "en"])
+def test_cle_contenu_reservee(langue: str) -> None:
+    # L'ancre d'un article est sa clé, et id="contenu" est déjà la cible du lien d'évitement
+    champs: dict[str, Any] = {"introduction_en": "Introduction.", "articles_en": [article("contenu")]}
+    if langue == "fr":
+        champs = {"articles_fr": [article("contenu")]}
+
+    with pytest.raises(VersionRefusee, match=rf"^Articles \({langue}\) : la clé « contenu » est réservée$"):
+        creer_version(**champs)
+
+    assert not Version.objects.exists()

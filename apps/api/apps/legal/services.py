@@ -20,6 +20,8 @@ ENTIER_MAX = 32767
 ARTICLES_MAX = 100
 CLE_MAX = 80
 TITRE_MAX = 160
+# id="contenu" est la cible du lien d'évitement du site, et l'ancre d'un article est sa clé
+CLE_RESERVEE = "contenu"
 BLOCS_PERMIS = ("paragraphe", "liste")
 
 
@@ -79,6 +81,8 @@ def _article(article: object, langue: Langue) -> dict[str, object]:
     cle = article["cle"]
     if not isinstance(cle, str) or len(cle) > CLE_MAX or not CLE_ARTICLE.fullmatch(cle):
         raise VersionRefusee(f"Articles ({langue}) : clé en minuscules, chiffres et tirets, {CLE_MAX} au plus")
+    if cle == CLE_RESERVEE:
+        raise VersionRefusee(f"Articles ({langue}) : la clé « {cle} » est réservée")
     titre = _texte_simple(f"{cle} : titre ({langue})", article["titre"], TITRE_MAX)
     if not titre:
         raise VersionRefusee(f"{cle} : titre ({langue}) obligatoire")

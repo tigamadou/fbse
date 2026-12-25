@@ -105,6 +105,11 @@ ARTICLE = DOCUMENT + "### Article (`a`)\n\n"
         ARTICLE + "[**Gras**](/contact)\n",
         ARTICLE + "Un paragraphe\n- puis une liste\n",
         ARTICLE + "- Un élément\nsans retrait\n",
+        ARTICLE + "- Un élément\n  - une sous-liste\n",
+        ARTICLE + "- Un élément\n  ## un titre\n",
+        "## Titre\n\nIntroduction : Intro :\n- une puce\n",
+        "## Titre\n\nIntroduction : Intro.\n## Autre\n",
+        "## Titre\n\nIntroduction : Intro.\n### Article (a)\n",
     ],
 )
 def test_refus(source: str) -> None:

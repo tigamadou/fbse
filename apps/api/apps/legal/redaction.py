@@ -53,12 +53,20 @@ def _segments(texte: str) -> list[dict[str, object]]:
     return [segment for segment in segments if segment["texte"]]
 
 
+def _verifier_lignes(lignes: list[str]) -> None:
+    """Refuse une ligne qui ouvrirait autre chose : recollée à la précédente, sa marque passerait pour du texte."""
+    for ligne in lignes:
+        if ligne.lstrip().startswith("- ") or AUTRE_SYNTAXE.match(ligne.lstrip()):
+            raise RedactionInvalide(f"Syntaxe non prise en charge : « {ligne} »")
+
+
 def _liste(lignes: list[str]) -> dict[str, object]:
     elements: list[str] = []
     for ligne in lignes:
         if ligne.startswith("- "):
             elements.append(ligne[2:].strip())
         elif ligne.startswith("  "):
+            _verifier_lignes([ligne])
             elements[-1] += f" {ligne.strip()}"
         else:
             raise RedactionInvalide(f"Ligne hors de la liste : « {ligne} »")
@@ -68,13 +76,12 @@ def _liste(lignes: list[str]) -> dict[str, object]:
 def _bloc(lignes: list[str]) -> dict[str, object]:
     if lignes[0].startswith("- "):
         return _liste(lignes)
-    for ligne in lignes:
-        if ligne.lstrip().startswith("- ") or AUTRE_SYNTAXE.match(ligne.lstrip()):
-            raise RedactionInvalide(f"Syntaxe non prise en charge : « {ligne} »")
+    _verifier_lignes(lignes)
     return {"type": "paragraphe", "texte": _segments(" ".join(ligne.strip() for ligne in lignes))}
 
 
 def _introduction(lignes: list[str]) -> str:
+    _verifier_lignes(lignes)
     texte = " ".join(ligne.strip() for ligne in lignes)
     entete = INTRODUCTION.match(texte)
     if entete is None:

@@ -32,10 +32,10 @@ lot 3-annuaires, sur 7 lots.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 2
+Statut : ⬜ à faire · Prochaine tâche : 3
 
 - [x] **Tâche 1** Types et textes des annuaires · `feature/joueurs-teams-3-annuaires`
-- [ ] **Tâche 2** `c-view-switch`
+- [x] **Tâche 2** `c-view-switch`
 - [ ] **Tâche 3** `c-alphabet-index`
 - [ ] **Tâche 4** `c-directory-filters`
 - [ ] **Tâche 5** `c-card` : membres et logo d'une team

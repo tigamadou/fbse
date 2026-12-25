@@ -76,6 +76,9 @@ const annuaires: Traduction<typeof fr> = {
     panne: { titre: 'Directory unavailable', explication: 'The team directory could not be loaded.' },
     description: 'Esports teams in Benin, listed by the Benin Esports Federation.',
   },
+  demo: {
+    vue: { titre: 'View switch', exemple: 'Table by default', aide: 'The switch is visible from 768 px.' },
+  },
 };
 
 export default annuaires;

@@ -74,6 +74,9 @@ const annuaires = {
     panne: { titre: 'Annuaire indisponible', explication: 'L’annuaire des teams n’a pas pu être chargé.' },
     description: 'Les teams d’esport au Bénin, à la Fédération Béninoise des Sports Électroniques.',
   },
+  demo: {
+    vue: { titre: 'Bascule de vue', exemple: 'Tableau par défaut', aide: 'La bascule est visible à partir de 768 px.' },
+  },
 };
 
 export default annuaires;

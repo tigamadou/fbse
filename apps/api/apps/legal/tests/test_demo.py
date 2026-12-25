@@ -28,7 +28,8 @@ def test_charger(client: Client) -> None:
     for version in versions.values():
         assert (version.numero, version.publiee, version.provisoire) == ("0.1", True, True)
         assert version.mis_a_jour_le == date(2026, 12, 24)
-        assert version.introduction_en and version.articles_en
+        assert version.introduction_en
+        assert version.articles_en
     assert client.get("/api/v1/legal/cgu?langue=en").json()["langue"] == "en"
     servis = [client.get(f"/api/v1/legal/{cle}").json() for cle in Version.Cle.values]
     assert [(servi["introduction"], servi["articles"]) for servi in servis] == [

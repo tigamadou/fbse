@@ -40,7 +40,8 @@ def test_la_plus_recente_remplace() -> None:
 
     derniere = derniere_publiee("cgu")
 
-    assert derniere is not None and derniere.numero == "1.10"
+    assert derniere is not None
+    assert derniere.numero == "1.10"
     assert Version.objects.filter(publiee=True).count() == 2
     assert derniere_publiee("confidentialite") is None
 
@@ -59,7 +60,8 @@ def test_publier_texte_rejouable() -> None:
     premiere = publier_texte(donnees())
     seconde = publier_texte(donnees())
 
-    assert premiere.publiee and premiere.pk == seconde.pk
+    assert premiere.publiee
+    assert premiere.pk == seconde.pk
     assert Version.objects.count() == 1
 
 
@@ -89,5 +91,6 @@ def test_publier_texte_reprend_un_brouillon() -> None:
 
     version = publier_texte(donnees(introduction_fr="Autre."))
 
-    assert version.pk == brouillon.pk and version.publiee
+    assert version.pk == brouillon.pk
+    assert version.publiee
     assert Version.objects.values_list("introduction_fr", flat=True).get() == "Autre."

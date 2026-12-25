@@ -20,9 +20,7 @@ DEUX = [article("objet"), article("acces", "Accès")]
 def test_enregistre_un_brouillon() -> None:
     lien = {"type": "paragraphe", "texte": [{"texte": "Voir", "gras": False, "lien": "/contact"}]}
 
-    version = creer_version(
-        introduction_fr="  Introduction.  ", articles_fr=[article(titre="  Objet ", corps=[lien])]
-    )
+    version = creer_version(introduction_fr="  Introduction.  ", articles_fr=[article(titre="  Objet ", corps=[lien])])
 
     version.refresh_from_db()
     assert (version.document, version.majeur, version.mineur, version.numero) == ("cgu", 1, 0, "1.0")
@@ -36,7 +34,8 @@ def test_enregistre_un_brouillon() -> None:
         }
     ]
     assert (version.introduction_en, version.articles_en) == ("", [])
-    assert version.provisoire and not version.publiee
+    assert version.provisoire
+    assert not version.publiee
     assert str(version) == "cgu 1.0"
 
 

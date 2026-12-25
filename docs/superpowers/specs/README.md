@@ -11,7 +11,7 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
 | [2b. Fédération](2026-12-24-2b-federation.md) | Présentation, bureau, textes officiels, sélections, partenaires, contact | L4 | 2a | Validée |
 | 2c. Pages légales et 404 | [Quatre documents légaux, page 404 complète](2026-12-24-2c-pages-legales-404.md) | L6 | 1 | Validée |
 | [3a. Jeux](2026-12-25-3a-jeux.md) | Liste et page jeu | L3 | 2a | Validée |
-| [3b. Joueurs et teams](2026-12-25-3b-joueurs-teams.md) | Annuaires, profil joueur, page team | L3 | 3a | À valider |
+| [3b. Joueurs et teams](2026-12-25-3b-joueurs-teams.md) | Annuaires, profil joueur, page team | L3 | 3a | Validée |
 | 3c. Lieux et communautés | Annuaires et fiches, associations | L3 | 3a | À écrire |
 | 4a. Tournois | Annuaire, calendrier, page tournoi | L2 | 3b, 3c | À écrire |
 | 4b. Brackets et matchs | Génération, scores, bracket, fiche match | L2 | 4a | À écrire |

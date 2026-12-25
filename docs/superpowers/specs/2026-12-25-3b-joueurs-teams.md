@@ -1,6 +1,6 @@
 # Spec 3b : Joueurs et teams
 
-Statut : à valider par le porteur.
+Statut : validée par le porteur le 25 décembre 2026.
 
 Complète la [conception d'ensemble](2026-12-23-plateforme-fbse-v1-design.md), qui fait foi pour l'architecture, et
 s'appuie sur les [Fondations](2026-12-23-1-fondations.md), la [2a](2026-12-23-2a-accueil-actualites.md), la

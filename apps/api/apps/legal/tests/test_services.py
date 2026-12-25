@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
@@ -175,7 +176,7 @@ def test_version_publiee_intouchable_en_base() -> None:
     avant = Version.objects.values().get()
     version.refresh_from_db()
     version.introduction_fr = "Autre."
-    ecritures = [
+    ecritures: list[Callable[[], object]] = [
         lambda: Version.objects.filter(pk=version.pk).update(introduction_fr="Autre."),
         lambda: Version.objects.filter(pk=version.pk).update(publiee=False),
         version.save,

@@ -38,6 +38,9 @@ def composants() -> Any:
         ("MembreEffectif", ["joueur", "roles", "depuis"]),
         ("PassageTeam", [*ROLE_TENU, "entree", "sortie", "joueur"]),
         ("FicheTeam", FICHE),
+        ("LigneTeam", ["slug", "nom", "tag", "logo", "ville", "departement", "jeux", "membres", "creation"]),
+        ("FiltresTeams", ["jeux", "villes", "departements"]),
+        ("AnnuaireTeams", ["base", "total", "page", "par_page", "teams", "filtres"]),
     ],
 )
 def test_champs_obligatoires(composants: Any, composant: str, cles: list[str]) -> None:
@@ -54,6 +57,8 @@ def test_champs_obligatoires(composants: Any, composant: str, cles: list[str]) -
         ("FicheTeam", "logo"),
         ("FicheTeam", "creation"),
         ("FicheTeam", "club"),
+        ("LigneTeam", "logo"),
+        ("LigneTeam", "creation"),
     ],
 )
 def test_champs_annulables(composants: Any, composant: str, champ: str) -> None:

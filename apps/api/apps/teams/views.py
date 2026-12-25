@@ -1,7 +1,7 @@
 from django.http import HttpRequest, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_safe
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -9,9 +9,36 @@ from rest_framework.views import APIView
 
 from apps.joueurs.serializers import ErreurFicheSerializer
 from apps.selections.lecture import instantane
-from apps.teams.lecture import lire_fiche
+from apps.teams.lecture import annuaire, lire_fiche
 from apps.teams.models import Team
-from apps.teams.serializers import FicheTeamSerializer
+from apps.teams.serializers import AnnuaireTeamsSerializer, FicheTeamSerializer
+
+
+class ListeTeamsView(APIView):
+    """Une page de l'annuaire et les choix des filtres."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        operation_id="lister_teams",
+        parameters=[
+            OpenApiParameter("q", str, description="Parties du nom ou du tag, sans accents ni casse"),
+            OpenApiParameter("jeu", str, description="Adresse d'un jeu actif ; ignorée si elle est inconnue"),
+            OpenApiParameter("ville", str, description="Une des villes proposées ; ignorée sinon"),
+            OpenApiParameter("departement", str, description="Ignoré s'il est inconnu"),
+            OpenApiParameter("club", str, description="affilie ou non-affilie ; ignoré sinon"),
+            OpenApiParameter("tri", str, description="anciennete, sinon nom"),
+            OpenApiParameter("sens", str, description="desc, sinon croissant"),
+            OpenApiParameter("page", str, description="Ramenée dans les bornes"),
+        ],
+        responses={200: AnnuaireTeamsSerializer},
+    )
+    def get(self, request: Request) -> Response:
+        noms = ("q", "jeu", "ville", "departement", "club", "tri", "sens", "page")
+        criteres = {nom: request.query_params.get(nom, "") for nom in noms}
+        with instantane():
+            return Response(AnnuaireTeamsSerializer(annuaire(**criteres)).data)
 
 
 class FicheTeamView(APIView):

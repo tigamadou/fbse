@@ -30,14 +30,14 @@ travail » ; elle fait autorité). Maquettes : écrans 3a, 3b, 3c (`design/sourc
 
 ## Avancement
 
-Statut : 🟦 en cours · Prochaine tâche : 6
+Statut : 🟦 en cours · Prochaine tâche : 7
 
 - [x] **Tâche 1** Types, dictionnaires et textes de partage · `feature/joueurs-teams-4-fiches`
 - [x] **Tâche 2** Tokens des fiches
 - [x] **Tâche 3** `c-history-table` et libellés de rôle
 - [x] **Tâche 4** `c-roster`
 - [x] **Tâche 5** `c-gamertags` et `c-share-card`
-- [ ] **Tâche 6** `c-profile-header`
+- [x] **Tâche 6** `c-profile-header`
 - [ ] **Tâche 7** `c-team-header`
 - [ ] **Tâche 8** Vérification du lot
 

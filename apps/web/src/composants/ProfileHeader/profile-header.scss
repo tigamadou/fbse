@@ -1,0 +1,177 @@
+@use 'sass:map';
+@use 'abstracts' as *;
+
+.c-profile-header {
+  &__contenu {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'bandeau bandeau'
+      'avatar actions'
+      'texte texte';
+    align-items: start;
+    column-gap: sp(3);
+    padding-bottom: sp(5);
+
+    @include mq(md) {
+      grid-template-areas:
+        'bandeau bandeau'
+        'avatar texte'
+        '. actions';
+      column-gap: sp(6);
+      padding-bottom: sp(8);
+    }
+
+    // Même seuil que c-game-header : plus étroit, des actions à droite couperaient un long pseudo
+    @include mq(nav) {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        'bandeau bandeau bandeau'
+        'avatar texte actions';
+    }
+  }
+
+  &__bandeau {
+    grid-area: bandeau;
+    height: map.get($profile-banner-height, 'base');
+    margin-inline: -$gutter-mobile;
+    background: $color-surface-alt;
+
+    @include mq(md) {
+      height: map.get($profile-banner-height, 'md');
+      margin-inline: 0;
+      border-radius: $radius-box;
+    }
+  }
+
+  &__avatar {
+    position: relative;
+    display: flex;
+    grid-area: avatar;
+    align-items: center;
+    justify-content: center;
+    width: map.get($profile-avatar-size, 'base');
+    height: map.get($profile-avatar-size, 'base');
+    margin-top: -(sp(11));
+    overflow: hidden;
+    border: sp(1) solid $color-surface;
+    border-radius: $radius-pill;
+    background: $color-surface-neutral;
+    color: $color-ink-2;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+
+    @include type(h3);
+
+    @include mq(md) {
+      width: map.get($profile-avatar-size, 'md');
+      height: map.get($profile-avatar-size, 'md');
+      margin-top: -(sp(14));
+    }
+
+    .c-photo {
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__texte {
+    display: flex;
+    flex-direction: column;
+    grid-area: texte;
+    gap: sp(2);
+    min-width: 0;
+    padding-top: sp(3);
+
+    p {
+      margin: 0;
+    }
+  }
+
+  &__pseudo {
+    margin: 0;
+    overflow-wrap: anywhere;
+
+    @include display-title(h1);
+
+    // Un pseudo garde sa casse
+    text-transform: none;
+  }
+
+  &__departement,
+  &__depuis {
+    color: $color-ink-2;
+    overflow-wrap: anywhere;
+
+    @include type(label);
+  }
+
+  &__teams,
+  &__jeux {
+    display: flex;
+    flex-wrap: wrap;
+    gap: sp(2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      min-width: 0;
+      max-width: 100%;
+    }
+  }
+
+  &__teams {
+    column-gap: sp(4);
+  }
+
+  &__team {
+    display: inline-flex;
+    align-items: center;
+    gap: sp(2);
+    min-height: $tap-target;
+    font-weight: $weight-medium;
+    overflow-wrap: anywhere;
+
+    @include type(label);
+  }
+
+  &__tag {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: $avatar-xs;
+    height: $avatar-xs;
+    padding-inline: sp(1);
+    border-radius: $radius-chip;
+    background: $color-dark-2;
+    color: $color-on-dark;
+    font-weight: $weight-bold;
+
+    @include type(meta);
+  }
+
+  &__jeux li {
+    padding: sp(1) sp(2);
+    border: 1px solid $color-line;
+    border-radius: $radius-chip;
+    overflow-wrap: anywhere;
+
+    @include type(meta);
+  }
+
+  &__actions {
+    grid-area: actions;
+    place-self: end end;
+
+    @include mq(md) {
+      justify-self: start;
+      margin-top: sp(3);
+    }
+
+    @include mq(nav) {
+      justify-self: end;
+    }
+  }
+}

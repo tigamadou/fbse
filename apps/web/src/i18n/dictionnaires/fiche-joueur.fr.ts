@@ -8,6 +8,16 @@ const ficheJoueur = {
   actuel: 'Actuel',
   legende: 'Passages en team',
   demo: {
+    enTete: {
+      titre: 'En-tête d’un profil',
+      cas: {
+        complet: 'Profil complet',
+        minimal: 'Pseudo seul',
+        sansPartage: 'Sans lien de partage',
+        long: 'Textes longs',
+      },
+      departementLong: 'Département fictif au nom particulièrement long',
+    },
     gamertags: {
       titre: 'Gamertags d’un joueur',
       cas: { complet: 'Six identifiants', long: 'Textes longs', vide: 'Aucun identifiant (rien n’est affiché)' },

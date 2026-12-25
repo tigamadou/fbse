@@ -11,6 +11,16 @@ const ficheJoueur: Traduction<typeof fr> = {
   actuel: 'Current',
   legende: 'Team history',
   demo: {
+    enTete: {
+      titre: 'Profile header',
+      cas: {
+        complet: 'Full profile',
+        minimal: 'Username only',
+        sansPartage: 'Without a share link',
+        long: 'Long texts',
+      },
+      departementLong: 'Fictitious department with a particularly long name',
+    },
     gamertags: {
       titre: 'Player gamertags',
       cas: { complet: 'Six usernames', long: 'Long texts', vide: 'No username (nothing is shown)' },

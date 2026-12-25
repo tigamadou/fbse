@@ -41,15 +41,15 @@ onglet (`target="_blank"`) et zone tactile de 44 px (tâche 5). Le test des zone
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé
 
-- [ ] **Tâche 1** Lecture `lireLegal` · `feature/pages-legales-4-ouverture-legale`
-- [ ] **Tâche 2** Les quatre pages
-- [ ] **Tâche 3** Registre des fiches
-- [ ] **Tâche 4** Ouverture des pages et tests existants
-- [ ] **Tâche 5** Parcours de bout en bout des vraies pages et du lien du contact
-- [ ] **Tâche 6** Poids, contrôle visuel, impression, README des specs
-- [ ] **Tâche 7** Vérification du lot
+- [x] **Tâche 1** Lecture `lireLegal` · `feature/pages-legales-4-ouverture-legale`
+- [x] **Tâche 2** Les quatre pages
+- [x] **Tâche 3** Registre des fiches
+- [x] **Tâche 4** Ouverture des pages et tests existants
+- [x] **Tâche 5** Parcours de bout en bout des vraies pages et du lien du contact
+- [x] **Tâche 6** Poids, contrôle visuel, impression, README des specs
+- [x] **Tâche 7** Vérification du lot (e2e par fichiers concernés ; l’e2e complet est celui de la CI)
 
 > Reprise : (vide)
 

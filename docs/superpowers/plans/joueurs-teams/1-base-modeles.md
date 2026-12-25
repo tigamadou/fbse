@@ -30,14 +30,14 @@ travail » ; elle fait autorité). Plan de la mission `joueurs-teams`, lot `1-ba
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 6
+Statut : 🟡 en cours · Prochaine tâche : 7
 
 - [x] **Tâche 1** Joueur enrichi et son service · `feature/joueurs-teams-1-base-modeles`
 - [x] **Tâche 2** Joueur masqué dans la règle et `affichables()`
 - [x] **Tâche 3** Lien court « j » et joueurs déjà en base
 - [x] **Tâche 4** App `teams` : modèles et contraintes de la base
 - [x] **Tâche 5** Services des teams et des passages, lien court « e »
-- [ ] **Tâche 6** Démonstration
+- [x] **Tâche 6** Démonstration
 - [ ] **Tâche 7** Vérification du lot
 
 > Reprise : (vide)

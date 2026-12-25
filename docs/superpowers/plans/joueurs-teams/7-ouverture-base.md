@@ -255,7 +255,8 @@ const lue = (servie: Servie): AnnuaireJoueurs => servie;
 const ecrite = (annuaire: AnnuaireJoueurs): Servie => annuaire;
 ```
 
-  et, pour les critères, `const requete = (c: CriteresJoueurs): paths['/api/v1/joueurs']['get']['parameters']['query'] => c;`
+  et, pour les critères, `const requete = ({ page, ...c }: CriteresJoueurs): paths['/api/v1/joueurs']['get']['parameters']['query'] => ({ ...c, page: page && String(page) });`
+  (le schéma déclare `page` en texte, comme les actualités : la lecture convertit de même)
   (de même pour les teams). Voir échouer : `make test-cible T="apps/web/src/api"`.
 - [ ] **Étape 2** : écrire les lectures sur le modèle de `selections.ts` (délai 3000 ms, motif de slug
   `^[A-Za-z0-9_-]{1,200}$` avant l'appel).
@@ -457,14 +458,13 @@ Sports Électroniques. » / « Profile of ${pseudo} at the Benin Esports Federat
 - Test : `(site)/teams/[slug]/page.test.tsx`
 
 **Interfaces :**
-- Consomme : `lireFicheTeam`, `lireLien` ; `TeamHeader`, `Roster`, `HistoryTable` (`de="team"`, `absents`), `ShareCard`
-  (lot 4).
+- Consomme : `lireFicheTeam`, `lireLien` ; `TeamHeader`, `Roster`, `HistoryTable` (`de="team"`, `absents`) (lot 4).
 - Produit : la route, classes `p-team__effectif`, `p-team__historique`.
 
 Structure : fil `Accueil / Teams / <nom>` ; `TeamHeader` ; « Effectif actuel » / « Current roster » avec le nombre
 (« 1 membre », « n membres », « n membres, dont k non affiché(s) » ; « 1 member », « n members », « n members, k not
-shown ») puis `Roster` ; « Historique des passages » / « Membership history » avec `HistoryTable` ; partage
-(`ShareCard`, spec § 10). Effectif absent si `membres === 0` ; historique absent si `passages` est vide **et**
+shown ») puis `Roster` ; « Historique des passages » / « Membership history » avec `HistoryTable`. Le
+partage est dans `TeamHeader` seul (spec § 9) : aucun bloc `ShareCard` ici. Effectif absent si `membres === 0` ; historique absent si `passages` est vide **et**
 `absents_historique === 0`. Le nombre et la phrase des absents ne sont écrits qu'une fois : lire `Roster` et
 `HistoryTable` avant de les ajouter dans la page.
 
@@ -472,7 +472,7 @@ Métadonnées : titre `${nom} [${tag}] — Teams` ; description « La page de la
 passages. » / « ${nom} team page: roster and history. » ; partage avec l'image du site, jamais le logo.
 
 - [ ] **Étape 1** : écrire `page.test.tsx` : mêmes cas que la tâche 5 (lien `/api/v1/liens/e/ctn`, registre `joueurs`),
-  plus : les combinaisons (membres, passages, absents, lien) donnent les `h2` exacts ; `membres: 8, non_affiches: 1` →
+  plus : les combinaisons (membres, passages, absents) donnent les `h2` exacts ; `membres: 8, non_affiches: 1` →
   « 8 membres, dont 1 non affiché » exactement une fois ; `non_affiches: 0` sans « dont » ; tous non affichés
   (`effectif: []`, `membres: 2`) : le nombre, aucune carte, l'historique réduit à sa phrase ; `membres: 0` sans passage :
   en-tête seul.
@@ -529,9 +529,9 @@ passages. » / « ${nom} team page: roster and history. » ; partage avec l'imag
 | `Introuvable.test.tsx`, `raccourcis.test.ts` | posent leur état : inchangés (les rejouer) |
 
 Raccourcis de la 404 ainsi obtenus : Joueurs, La Fédération, Actualités, Équipes nationales (Contact sort des quatre).
-Accueil : le bouton « Explorer la base » paraît dans le carrousel.
+Accueil : le bouton « Explorer la base » paraît dans la présentation, montrée quand aucun article n'est en vedette.
 
-- [ ] **Étape 1** : modifier ces tests ; ajouter à `page.test.tsx`, sans toucher au registre, « « Explorer la base » mène à
+- [ ] **Étape 1** : modifier ces tests ; ajouter à `page.test.tsx`, sans toucher au registre et **sans article au carrousel**, « « Explorer la base » mène à
   l'annuaire des joueurs » : `href="/joueurs"` et `/en/joueurs`. Voir échouer.
 - [ ] **Étape 2** : ouvrir les deux pages dans le registre ; compléter `adresses.json`.
 - [ ] **Étape 3** : `make test-cible T=apps/web`. Un échec dans `(site)/jeux/**` ou `(site)/selections/**` vient d'un test
@@ -637,7 +637,8 @@ Accueil : le bouton « Explorer la base » paraît dans le carrousel.
     `/teams`, `/teams/:slug` aux pages ouvertes exigées ; 44 px et fil d'Ariane sur les quatre pages. Si une page affiche
     un lien court `/j/…` ou `/e/…` en `<a>`, le parcours attend **302** pour ces seules adresses ;
   - `erreurs.spec.ts` : le premier raccourci de la 404 est `/joueurs` (`/en/joueurs`), toujours quatre, tous en 200 ;
-  - `accueil.spec.ts` : « Explorer la base » mène à `/joueurs`, FR et EN, sans JavaScript compris ;
+  - `accueil.spec.ts` : rejoué tel quel ; « Explorer la base » n'y paraît pas (la démonstration a cinq vedettes), sa preuve est
+    dans `page.test.tsx` (tâche 8) ;
   - `jeu.spec.ts` : remplacer l'assertion du lot 6 « aucun lien vers teams ou joueurs » par : « Voir tout » du bloc
     « Teams actives » = `/teams?jeu=tekken-8` (absent du jeu désactivé) ; chaque vignette mène à sa page en 200 ;
     l'annuaire filtré montre la puce du jeu et le total `chiffres.teams` ;

@@ -304,3 +304,12 @@ html.is-menu-ouvert {
     translate: none;
   }
 }
+
+// ---- Impression : la feuille ne porte que le contenu
+
+@media print {
+  .c-site-header,
+  .c-skip-link {
+    display: none;
+  }
+}

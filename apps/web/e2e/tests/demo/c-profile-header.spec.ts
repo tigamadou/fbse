@@ -62,3 +62,29 @@ test.describe('sans JavaScript', () => {
     await expect(partager(page)).toHaveAttribute('href', '/qr/j/demo');
   });
 });
+
+for (const prefixe of ['', '/en']) {
+  test(`département, teams et ancienneté en rangée à partir de 768 px (${prefixe || '/fr'})`, async ({ page }) => {
+    await page.goto(`${prefixe}${ADRESSE}`);
+    const enTete = exemple(page);
+    const centre = async (selecteur: string) => {
+      const { y, height } = await boite(enTete.locator(selecteur));
+      return y + height / 2;
+    };
+    const departement = await centre('.c-profile-header__departement');
+    const team = await centre('.c-profile-header__teams li >> nth=0');
+    const depuis = await centre('.c-profile-header__depuis');
+    const largeur = page.viewportSize()!.width;
+
+    if (largeur < 768) {
+      expect(team).toBeGreaterThan(departement + 10);
+      expect(depuis).toBeGreaterThan(team + 10);
+    } else {
+      expect(Math.abs(team - departement)).toBeLessThanOrEqual(1);
+      // À 768 px, la rangée passe à la ligne avec deux teams
+      if (largeur >= 1024) expect(Math.abs(depuis - departement)).toBeLessThanOrEqual(1);
+    }
+    // Les jeux gardent leur ligne
+    expect((await boite(enTete.locator('.c-profile-header__jeux'))).y).toBeGreaterThan(depuis);
+  });
+}

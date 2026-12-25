@@ -17,3 +17,4 @@ ProfileHeader(p: { joueur: FicheJoueur; langue: Langue; lien: LienCourt | null; 
 - **Teams** : tag en tuile décorative puis nom ; `adresseTeam(slug)` à `undefined` : aucun lien.
 - **Partage** : `c-share-panel` ; `lien: null` : pas de bouton. À droite de l'avatar en mobile, sous le texte à partir de
   768 px, à droite à partir de 1280 px.
+- **À partir de 768 px** : département, teams et ancienneté sur une rangée qui passe à la ligne ; les jeux dessous.

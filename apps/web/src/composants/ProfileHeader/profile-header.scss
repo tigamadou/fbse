@@ -98,6 +98,19 @@
     text-transform: none;
   }
 
+  // Une rangée qui passe à la ligne à partir de md, comme sur la maquette 3a
+  &__details {
+    display: flex;
+    flex-direction: column;
+    gap: sp(2);
+
+    @include mq(md) {
+      flex-flow: row wrap;
+      align-items: center;
+      column-gap: sp(5);
+    }
+  }
+
   &__departement,
   &__depuis {
     color: $color-ink-2;

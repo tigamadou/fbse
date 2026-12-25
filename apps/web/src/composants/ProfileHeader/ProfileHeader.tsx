@@ -34,38 +34,40 @@ export function ProfileHeader({ joueur, langue, lien, adresseTeam }: Proprietes)
         </div>
         <div className="c-profile-header__texte">
           <h1 className="c-profile-header__pseudo">{pseudo}</h1>
-          {departement && <p className="c-profile-header__departement">{departement.nom}</p>}
-          {teams.length > 0 && (
-            <ul role="list" className="c-profile-header__teams" aria-label={t.equipes}>
-              {teams.map(({ slug, nom, tag }) => {
-                const href = adresseTeam(slug);
-                const contenu = (
-                  <>
-                    <span className="c-profile-header__tag" aria-hidden="true">
-                      {tag}
-                    </span>
-                    <span>{nom}</span>
-                  </>
-                );
-                return (
-                  <li key={slug}>
-                    {href ? (
-                      <Link className="c-profile-header__team" href={href} prefetch={false}>
-                        {contenu}
-                      </Link>
-                    ) : (
-                      <span className="c-profile-header__team">{contenu}</span>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          <p className="c-profile-header__depuis">
-            {avant}
-            <time dateTime={depuis}>{formaterMois(depuis, langue)}</time>
-            {apres}
-          </p>
+          <div className="c-profile-header__details">
+            {departement && <p className="c-profile-header__departement">{departement.nom}</p>}
+            {teams.length > 0 && (
+              <ul role="list" className="c-profile-header__teams" aria-label={t.equipes}>
+                {teams.map(({ slug, nom, tag }) => {
+                  const href = adresseTeam(slug);
+                  const contenu = (
+                    <>
+                      <span className="c-profile-header__tag" aria-hidden="true">
+                        {tag}
+                      </span>
+                      <span>{nom}</span>
+                    </>
+                  );
+                  return (
+                    <li key={slug}>
+                      {href ? (
+                        <Link className="c-profile-header__team" href={href} prefetch={false}>
+                          {contenu}
+                        </Link>
+                      ) : (
+                        <span className="c-profile-header__team">{contenu}</span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            <p className="c-profile-header__depuis">
+              {avant}
+              <time dateTime={depuis}>{formaterMois(depuis, langue)}</time>
+              {apres}
+            </p>
+          </div>
           {jeux.length > 0 && (
             <ul role="list" className="c-profile-header__jeux" aria-label={t.jeux}>
               {jeux.map(({ slug, nom }) => (

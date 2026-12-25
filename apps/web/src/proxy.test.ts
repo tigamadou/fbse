@@ -1,5 +1,7 @@
+import { readdir } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import path from 'node:path';
 import { NextRequest } from 'next/server';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { config, proxy } from './proxy';
@@ -32,7 +34,19 @@ test.each([
   expect(reponse.headers.get('location')).toBe(`${SITE}${cible}`);
 });
 
-test.each(['/en', '/en/jeux', '/en?a=1', '/qr/t/otk3.svg', '/icon.png', '/fonts/Geist-Bold.woff2', '/inconnu.PNG'])(
+test.each([
+  '/en',
+  '/en/jeux',
+  '/en?a=1',
+  '/en/inconnu.png',
+  '/icon.svg',
+  '/qr/t/otk3.svg',
+  '/contact/qr.svg',
+  '/fonts/Geist-Bold.woff2',
+  '/accueil/presentation-480.webp',
+  '/partage/defaut.jpg',
+  '/demo/photo-1-480.svg',
+])(
   'laisse passer %s',
   async (chemin) => {
     const reponse = await passer(chemin);
@@ -41,6 +55,46 @@ test.each(['/en', '/en/jeux', '/en?a=1', '/qr/t/otk3.svg', '/icon.png', '/fonts/
     expect(reponse.headers.get('location')).toBeNull();
   },
 );
+
+describe('adresse à extension sans fichier', () => {
+  test.each(['/inconnu.png', '/inconnu.PNG', '/icon.png', '/favicon.ico', '/robots.txt', '/.env', '/en.png'])(
+    '%s répond la 404 du site, en français',
+    async (chemin) => {
+      const reponse = await passer(chemin);
+
+      expect(reponse.status).toBe(404);
+      expect(reponse.headers.get('x-middleware-rewrite')).toBe(`${SITE}/fr/_fiche-introuvable`);
+      expect(reponse.headers.get('x-middleware-request-x-fbse-langue')).toBe('fr');
+    },
+  );
+
+  test('garde les paramètres, en GET comme en POST', async () => {
+    for (const methode of ['GET', 'POST']) {
+      const reponse = await passer('/inconnu.png?a=1', undefined, methode);
+
+      expect(reponse.status).toBe(404);
+      expect(reponse.headers.get('x-middleware-rewrite')).toBe(`${SITE}/fr/_fiche-introuvable?a=1`);
+    }
+  });
+
+  const fichiers = async (dossier: string) =>
+    (await readdir(path.join(process.cwd(), dossier), { withFileTypes: true }))
+      .filter((entree) => entree.isFile() && !entree.name.startsWith('.'))
+      .map((entree) => entree.name);
+
+  test('aucun fichier servi à la racine ne devient une 404', async () => {
+    const application = await fichiers('src/app');
+    const statiques = [...(await fichiers('public')), ...application.filter((nom) => !/\.(tsx?|scss)$/.test(nom))];
+
+    expect(statiques).toContain('icon.svg');
+    for (const nom of statiques) {
+      expect((await passer(`/${nom}`)).headers.get('x-middleware-next'), nom).toBe('1');
+    }
+    // Un fichier de métadonnées généré (robots.ts, sitemap.ts…) est servi sous un autre nom : le déclarer au proxy
+    const generes = /^(robots|sitemap|manifest|icon|apple-icon|opengraph-image|twitter-image)\d*\.(ts|tsx|js)$/;
+    expect(application.filter((nom) => generes.test(nom))).toEqual([]);
+  });
+});
 
 describe('porte des démonstrations', () => {
   afterEach(() => {

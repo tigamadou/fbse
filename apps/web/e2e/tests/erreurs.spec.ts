@@ -21,6 +21,13 @@ const CAS = [
     titre: 'Page not found',
     h1: 'This page does not exist or has been moved',
   },
+  { adresse: '/inconnu.png', langue: 'fr', titre: 'Page introuvable', h1: 'Cette page n’existe pas ou a été déplacée' },
+  {
+    adresse: '/en/inconnu.png',
+    langue: 'en',
+    titre: 'Page not found',
+    h1: 'This page does not exist or has been moved',
+  },
 ];
 
 const raccourcisDe = (page: Page) => page.getByRole('main').getByRole('navigation').getByRole('link');
@@ -57,6 +64,24 @@ for (const { adresse, langue, titre, h1 } of CAS) {
       fullPage: true,
       style: 'nextjs-portal { display: none }',
     });
+  });
+}
+
+// Sans document propre, l'adresse à extension finissait en 404 anglaise de Next une fois la page reprise par React
+for (const { adresse, langue, h1 } of [
+  { adresse: '/inconnu.png', langue: 'fr', h1: 'Cette page n’existe pas ou a été déplacée' },
+  { adresse: '/en/inconnu.png', langue: 'en', h1: 'This page does not exist or has been moved' },
+]) {
+  test(`${adresse} reste la 404 du site après hydratation`, async ({ page }) => {
+    await page.goto(adresse);
+    await attendreHydratation(raccourcisDe(page).first());
+
+    await expect(page.locator('html')).toHaveAttribute('lang', langue);
+    await expect(page.getByRole('heading', { level: 1, name: h1 })).toBeVisible();
+    await expect(page.getByRole('banner')).toBeVisible();
+    const pied = page.getByRole('contentinfo');
+    await expect(pied.getByRole('link', { name: 'FR – Français' })).toHaveAttribute('href', '/inconnu.png');
+    await expect(pied.getByRole('link', { name: 'EN – English' })).toHaveAttribute('href', '/en/inconnu.png');
   });
 }
 
@@ -117,6 +142,8 @@ test.describe('sans JavaScript', () => {
       h1: 'This page does not exist or has been moved',
     },
     { adresse: '/en/d/zzzz', langue: 'en', titre: 'Page not found', h1: 'This page does not exist or has been moved' },
+    { adresse: '/inconnu.png', langue: 'fr', h1: 'Cette page n’existe pas ou a été déplacée' },
+    { adresse: '/en/inconnu.png', langue: 'en', h1: 'This page does not exist or has been moved' },
   ]) {
     test(`la 404 de ${adresse} est lisible et habillée`, async ({ page }) => {
       const reponse = await page.goto(adresse);

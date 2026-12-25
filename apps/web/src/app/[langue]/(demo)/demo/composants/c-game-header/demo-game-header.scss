@@ -1,0 +1,10 @@
+@use 'abstracts' as *;
+
+// L'en-tête porte son propre conteneur : on annule les marges de celui de la démonstration
+.p-demo-game-header {
+  margin-inline: -$gutter-mobile;
+
+  @include mq(md) {
+    margin-inline: -$gutter-desktop;
+  }
+}

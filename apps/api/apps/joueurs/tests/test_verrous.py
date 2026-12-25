@@ -25,7 +25,7 @@ def test_la_modification_attend_le_verrou() -> None:
             curseur.execute("SET lock_timeout = '500ms'")
 
         with pytest.raises(OperationalError, match="lock timeout"):
-            enregistrer_joueur(DonneesJoueur(pseudo=joueur.pseudo, mineur=True), joueur)
+            enregistrer_joueur(DonneesJoueur(pseudo=joueur.pseudo, mineur=True, masque=False), joueur)
     finally:
         autre.rollback()
         autre.close()

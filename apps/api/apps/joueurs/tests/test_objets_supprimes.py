@@ -27,7 +27,7 @@ def test_un_joueur_supprime_n_est_pas_recree(supprimer: Callable[[Joueur], None]
     supprimer(joueur)
 
     with pytest.raises(JoueurRefuse, match="joueur : n'existe plus"):
-        enregistrer_joueur(DonneesJoueur(pseudo="Ayaba", mineur=True), joueur)
+        enregistrer_joueur(DonneesJoueur(pseudo="Ayaba", mineur=True, masque=False), joueur)
 
     assert not Joueur.objects.exists()
     assert joueur.pseudo == "Sika"

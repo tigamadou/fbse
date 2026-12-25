@@ -166,3 +166,95 @@ test('sous 1024 px, le sommaire et la colonne ont la même largeur', async ({ pa
   const largeur = async (classe: string) => (await page.locator(`.c-legal-layout__${classe}`).boundingBox())!.width;
   expect(await largeur('sommaire')).toBe(await largeur('colonne'));
 });
+
+test('à l’écran, ni sigle ni adresse imprimée', async ({ page }) => {
+  await page.goto(ADRESSE);
+
+  await expect(page.locator('.c-legal-layout__sigle')).toBeHidden();
+  await expect(page.locator('.c-legal-layout__adresse')).toBeHidden();
+});
+
+test.describe('à l’impression', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ media: 'print' });
+  });
+
+  const gabarit = (page: Page, classe: string) => page.locator(`.c-legal-layout__${classe}`);
+
+  test('la feuille porte le sigle, le titre, la version, la date, le bandeau et l’adresse', async ({ page }, info) => {
+    for (const prefixe of ['', '/en']) {
+      await page.goto(`${prefixe}${ADRESSE}`);
+      for (const classe of ['sigle', 'titre', 'maj', 'provisoire', 'adresse']) {
+        await expect(gabarit(page, classe), classe).toBeVisible();
+      }
+      await expect(gabarit(page, 'sigle')).toHaveText('FBSE');
+      await expect(gabarit(page, 'maj')).toContainText('version 0.1');
+      await expect(gabarit(page, 'adresse')).toHaveText(`https://fbse.bj${prefixe}/protection-des-mineurs`);
+      await page.screenshot({
+        path: `resultats/captures/c-legal-layout-impression${prefixe.replace('/', '-')}-${info.project.name}.png`,
+        fullPage: true,
+      });
+    }
+
+    await page.goto(`${ADRESSE}?etat=validee`);
+    await expect(gabarit(page, 'titre')).toBeVisible();
+    await expect(gabarit(page, 'provisoire')).toHaveCount(0);
+  });
+
+  test('ni habillage, ni sélecteur, ni sommaire, ni bouton', async ({ page }) => {
+    await page.goto(ADRESSE);
+    await attendreHydratation(page.locator('.c-legal-layout__entree').first());
+
+    for (const selecteur of [
+      '.c-site-header',
+      '.c-site-footer',
+      '.c-skip-link',
+      '.c-breadcrumb',
+      '.c-category-filter',
+      '.c-legal-layout__sommaire',
+      '.c-legal-layout__actions',
+      '.c-legal-layout__contact',
+      '.c-demo-legal__etats',
+    ]) {
+      await expect(page.locator(selecteur), selecteur).toBeHidden();
+    }
+    await expect(gabarit(page, 'introduction')).toBeVisible();
+    await expect(gabarit(page, 'article').filter({ visible: true })).toHaveCount(5);
+  });
+
+  test('la date s’imprime sous le titre, à sa marge', async ({ page }) => {
+    await page.goto(ADRESSE);
+    const titre = (await gabarit(page, 'titre').boundingBox())!;
+    const date = (await gabarit(page, 'maj').boundingBox())!;
+
+    expect(date.x).toBe(titre.x);
+    expect(date.y).toBeGreaterThanOrEqual(titre.y + titre.height);
+  });
+
+  test('les mentions de langue s’impriment', async ({ page }) => {
+    await page.goto(`/en${ADRESSE}`);
+    await expect(gabarit(page, 'traduction')).toBeVisible();
+
+    await page.goto(`/en${ADRESSE}?etat=non-traduite`);
+    await expect(page.locator('.c-lang-notice')).toBeVisible();
+  });
+
+  test('un titre d’article n’est pas laissé seul en bas de page', async ({ page }) => {
+    await page.goto(LONGUE);
+    const style = (selecteur: string, propriete: 'breakAfter' | 'breakBefore') =>
+      page.locator(selecteur).evaluateAll((tous, cle) => tous.map((e) => getComputedStyle(e)[cle]), propriete);
+
+    expect(await style('.c-legal-layout__titre-article', 'breakAfter')).toEqual(Array(12).fill('avoid'));
+    expect(await style('.c-legal-layout__article .c-article-body > :first-child', 'breakBefore')).toEqual(
+      Array(12).fill('avoid'),
+    );
+  });
+
+  test('une page ordinaire du site s’imprime sans en-tête ni pied de page', async ({ page }) => {
+    await page.goto('/');
+
+    await expect(page.locator('.c-site-header')).toBeHidden();
+    await expect(page.locator('.c-site-footer')).toBeHidden();
+    await expect(page.locator('main')).toBeVisible();
+  });
+});

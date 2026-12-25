@@ -262,3 +262,65 @@
     color: $color-ink-3;
   }
 }
+
+// ---- Impression, à la fin : ces règles écrasent celles des points de rupture
+
+@media print {
+  .c-legal-layout {
+    orphans: 3;
+    widows: 3;
+
+    .c-breadcrumb,
+    .c-category-filter,
+    .c-legal-layout__sommaire,
+    .c-legal-layout__actions,
+    .c-legal-layout__contact {
+      display: none;
+    }
+
+    // La feuille a ses propres marges
+    .l-container {
+      padding-inline: 0;
+    }
+
+    .c-legal-layout__corps {
+      display: block;
+    }
+
+    .c-legal-layout__colonne {
+      max-width: none;
+    }
+
+    // Le bouton parti, sa colonne avec
+    .c-legal-layout__tete {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    // Un titre ne reste pas seul en bas de page
+    .c-legal-layout__titre-article {
+      break-after: avoid;
+      break-inside: avoid;
+    }
+
+    .c-article-body > :first-child {
+      break-before: avoid;
+    }
+
+    .c-legal-layout__sigle {
+      display: block;
+      font-family: $font-display;
+      font-weight: $weight-bold;
+      letter-spacing: $tracking-button;
+
+      @include type(logo);
+    }
+
+    .c-legal-layout__adresse {
+      display: block;
+      margin-top: sp(6);
+      overflow-wrap: anywhere;
+
+      @include type(label);
+    }
+  }
+}

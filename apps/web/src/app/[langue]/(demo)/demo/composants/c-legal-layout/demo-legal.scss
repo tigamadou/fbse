@@ -20,3 +20,10 @@
     }
   }
 }
+
+// Les liens d’état servent la démonstration, pas le document
+@media print {
+  .c-demo-legal__etats {
+    display: none;
+  }
+}

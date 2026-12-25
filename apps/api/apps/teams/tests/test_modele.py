@@ -32,7 +32,7 @@ def mois(numero: int) -> date:
         ({"creation": date(2025, 1, 2)}, "teams_creation_au_mois"),
     ],
 )
-def test_la_base_refuse_une_team(champs: dict[str, object], contrainte: str) -> None:
+def test_la_base_refuse_une_team(champs: dict[str, Any], contrainte: str) -> None:
     with pytest.raises(IntegrityError, match=contrainte), transaction.atomic():
         creer_team(**champs)
 
@@ -70,7 +70,7 @@ def test_les_jeux_d_une_team() -> None:
         ({"entree": mois(3), "sortie": mois(2)}, "teams_sortie_apres_entree"),
     ],
 )
-def test_la_base_refuse_un_passage(champs: dict[str, object], contrainte: str) -> None:
+def test_la_base_refuse_un_passage(champs: dict[str, Any], contrainte: str) -> None:
     with pytest.raises(IntegrityError, match=contrainte), transaction.atomic():
         creer_passage(**champs)
 
@@ -95,7 +95,8 @@ def test_un_seul_capitaine_actuel_par_team_et_par_jeu() -> None:
         creer_passage(team, **champs)
 
     creer_passage(team, **champs, sortie=mois(2))
-    creer_passage(team, **(champs | {"jeu": creer_jeu()}))
+    autre_jeu: dict[str, Any] = champs | {"jeu": creer_jeu()}
+    creer_passage(team, **autre_jeu)
     creer_passage(autre, **champs)
 
 
@@ -103,14 +104,15 @@ def test_un_seul_capitaine_actuel_par_team_et_par_jeu() -> None:
 Periode = tuple[int, int | None]
 
 
-def deux_passages(premier: Periode, second: Periode, au_role: str, **autre: object) -> None:
+def deux_passages(premier: Periode, second: Periode, au_role: str, **autre: Any) -> None:
     team, joueur, jeu = creer_team(), creer_joueur(), creer_jeu()
     commun: dict[str, Any] = {"team": team, "joueur": joueur, "role": au_role}
     if au_role == "joueur":
         commun["jeu"] = jeu
     for periode, champs in ((premier, {}), (second, autre)):
         entree, sortie = periode
-        creer_passage(**(commun | {"entree": mois(entree), "sortie": sortie and mois(sortie)} | champs))
+        valeurs: dict[str, Any] = commun | {"entree": mois(entree), "sortie": sortie and mois(sortie)} | champs
+        creer_passage(**valeurs)
 
 
 @pytest.mark.parametrize(

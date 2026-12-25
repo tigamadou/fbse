@@ -72,9 +72,7 @@ def _gamertags(valeur: object) -> list[dict[str, str]]:
         if not all(isinstance(texte, str) for texte in element.values()):
             raise JoueurRefuse("gamertags : des textes sont attendus")
         try:
-            gamertags.append(
-                {cle: _texte(cle, element[cle], maximum) for cle, maximum in LONGUEURS_GAMERTAG.items()}
-            )
+            gamertags.append({cle: _texte(cle, element[cle], maximum) for cle, maximum in LONGUEURS_GAMERTAG.items()})
         except JoueurRefuse as refus:
             raise JoueurRefuse(f"gamertags : {refus}") from refus
     return gamertags

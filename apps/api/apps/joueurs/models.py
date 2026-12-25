@@ -44,9 +44,7 @@ class JeuDuJoueur(models.Model):
     """La liste ordonnée des jeux d'un joueur."""
 
     joueur = models.ForeignKey(Joueur, on_delete=models.CASCADE, related_name="jeux")
-    jeu = models.ForeignKey(
-        "jeux.Jeu", verbose_name="jeu", on_delete=models.PROTECT, related_name="listes_joueurs"
-    )
+    jeu = models.ForeignKey("jeux.Jeu", verbose_name="jeu", on_delete=models.PROTECT, related_name="listes_joueurs")
     ordre = models.PositiveSmallIntegerField("ordre")
 
     class Meta:

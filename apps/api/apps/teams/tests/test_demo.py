@@ -93,9 +93,9 @@ def test_cotonou_titans() -> None:
 def test_une_seule_team_affiliee() -> None:
     demo.charger()
 
-    assert [(team.tag, team.association.slug) for team in Team.objects.exclude(association=None) if team.association] == [
-        ("CTN", "cotonou-esports-club")
-    ]
+    affiliees = Team.objects.exclude(association=None).values_list("tag", "association__slug")
+
+    assert list(affiliees) == [("CTN", "cotonou-esports-club")]
     assert Association.objects.count() == 6
 
 

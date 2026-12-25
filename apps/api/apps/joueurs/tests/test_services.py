@@ -134,7 +134,7 @@ def test_refuse(champs: dict[str, object], champ: str) -> None:
 def test_le_meme_jeu_deux_fois_est_refuse() -> None:
     jeu = creer_jeu()
 
-    with pytest.raises(JoueurRefuse, match="^jeux : "):
+    with pytest.raises(JoueurRefuse, match=r"^jeux : "):
         enregistrer_joueur(donnees(jeux=[jeu, jeu]))
 
     assert not Joueur.objects.exists()

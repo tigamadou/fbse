@@ -171,9 +171,13 @@
     background: $color-surface-alt;
     color: $color-ink-2;
 
+    // Zone tactile de 44 px sans écarter les lignes
     a {
+      display: inline-block;
+      margin-block: calc((1lh - #{$tap-target}) / 2);
       color: $color-ink;
       font-weight: $weight-medium;
+      line-height: $tap-target;
     }
   }
 

@@ -43,6 +43,13 @@
     font-weight: $weight-regular;
   }
 
+  // Zone tactile de 44 px sans écarter les lignes, comme le numéro du signalement
+  .c-field__ligne a {
+    display: inline-block;
+    margin-block: calc((1lh - #{$tap-target}) / 2);
+    line-height: $tap-target;
+  }
+
   &__piege {
     position: absolute;
     left: -200vw;

@@ -1,4 +1,4 @@
-"""Les communautés de la maquette."""
+"""Les communautés des maquettes."""
 
 from apps.communautes.models import Communaute
 from apps.jeux import demo as demo_jeux
@@ -12,6 +12,7 @@ COMMUNAUTES = [
     ("mlbb-parakou", "MLBB Parakou", "MLP", "MLBB", "Parakou", 148, [Plateforme.TELEGRAM, Plateforme.TIKTOK]),
     ("fc-abomey-gamers", "FC Abomey Gamers", "FCA", "FC27", "Abomey", 96, [Plateforme.WHATSAPP]),
     ("clash-porto-novo", "Clash Porto-Novo", "CRP", "CR", "Porto-Novo", 204, [Plateforme.DISCORD, Plateforme.WHATSAPP]),
+    ("tekken-parakou", "Tekken Parakou", "TKP", "TK8", "Parakou", 86, [Plateforme.WHATSAPP]),
 ]
 
 

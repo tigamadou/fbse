@@ -32,13 +32,13 @@ travail » ; elle fait autorité). Textes : `docs/superpowers/specs/2026-12-24-2
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 5
+Statut : ⬜ à faire · Prochaine tâche : 6
 
 - [x] **Tâche 1** Modèle, immuabilité en base et brouillons · `feature/pages-legales-1-legal-api`
 - [x] **Tâche 2** Publication, concurrence et chargement d'un texte
 - [x] **Tâche 3** Lecture, route d'état et contrat OpenAPI
 - [x] **Tâche 4** Lecteur de rédaction et textes français
-- [ ] **Tâche 5** Traduction anglaise et démonstration
+- [x] **Tâche 5** Traduction anglaise et démonstration
 - [ ] **Tâche 6** Vérification du lot
 
 > Reprise : (vide)

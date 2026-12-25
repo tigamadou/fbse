@@ -40,6 +40,16 @@ test('l’outil de zone tactile refuse une cible dont un coin est recouvert', as
   }
 });
 
+// En développement, l’indicateur de Next s’élargit sur le bas gauche de l’écran à chaque compilation
+test('l’outil de zone tactile ignore l’indicateur de développement de Next', async ({ page }) => {
+  const fixe = 'position:fixed;left:100px;top:100px;width:44px;height:44px';
+  await page.setContent(
+    `<button style="${fixe};padding:0;border:0">cible</button><nextjs-portal style="${fixe};display:block"></nextjs-portal>`,
+  );
+
+  expect(await zonesTropPetites([page.getByRole('button', { name: 'cible' })])).toEqual([]);
+});
+
 test('aucune erreur d’hydratation, paramètres gardés d’une langue à l’autre', async ({ page }) => {
   const erreurs: string[] = [];
   page.on('console', (message) => {

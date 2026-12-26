@@ -9,10 +9,15 @@ type Fiche = {
   nom: string;
   membres: number;
   non_affiches: number;
-  effectif: unknown[];
-  passages: unknown[];
+  effectif: { joueur: { nom: string | null } }[];
+  passages: { joueur: { nom: string | null } }[];
   absents_historique: number;
 };
+
+// Constantes de démonstration (apps/api/apps/joueurs/demo.py)
+const C1 = 'Rodrigue Ahouansou';
+const C3 = 'Marie-Bénédicte Oluwaféyisayo Houéfa Hounkpatin-Tossavi N\'Tcha-Kpodjinou';
+const NOMS_121 = [`${'W'.repeat(60)} ${'W'.repeat(60)}`, 'Wawa-'.repeat(24)];
 
 const lireFiche = async (request: APIRequestContext, slug: string): Promise<Fiche> =>
   (await request.get(`/api/v1/teams/${slug}`)).json();
@@ -26,6 +31,15 @@ const BLOCS = {
   fr: ['Effectif actuel', 'Historique des passages'],
   en: ['Current roster', 'Player history'],
 };
+/** Les noms de la page sont ceux de l'API, dans l'effectif puis dans l'historique. */
+async function verifierNoms(page: Page, { effectif, passages }: Fiche): Promise<void> {
+  const publies = (lignes: Fiche['passages']) => lignes.flatMap(({ joueur }) => (joueur.nom ? [joueur.nom] : []));
+  expect(publies(effectif)).toContain(C1);
+  await expect(page.locator('.c-roster__nom')).toHaveText(publies(effectif));
+  await expect(page.locator('.c-history-table__nom-joueur')).toHaveText(publies(passages));
+  await expect(page.locator('.c-history-table').getByRole('link', { name: 'Kpakpato', exact: true })).toBeVisible();
+}
+
 const capturer = (page: Page, nom: string) =>
   page.screenshot({ path: `resultats/captures/${nom}.png`, fullPage: true, style: 'nextjs-portal { display: none }' });
 
@@ -54,6 +68,7 @@ for (const { prefixe, langue, accueil, nombre, actuel } of [
     );
     await expect(page.locator('.c-history-table__ligne')).toHaveCount(fiche.passages.length);
     await expect(page.locator('.c-history-table__actuel').first()).toHaveText(actuel);
+    await verifierNoms(page, fiche);
     await verifierAccessibilite(page);
     expect(await debordement(page)).toBe(0);
     await page.evaluate(() => document.fonts.ready);
@@ -90,6 +105,8 @@ test('des noms de 80 caractères, avec et sans espace, n’élargissent pas la p
       '.c-team-header__titre',
       '.c-team-header__infos li',
       '.c-roster__pseudo',
+      '.c-roster__nom',
+      '.c-history-table__nom-joueur',
       '.c-roster__role',
       '.c-history-table__nom a',
       '.c-history-table__role',
@@ -105,7 +122,27 @@ test('des noms de 80 caractères, avec et sans espace, n’élargissent pas la p
     expect(await debordement(page), nom).toBe(0);
     await capturer(page, `team-long-${nom}-${info.project.name}`);
   }
+  for (const long of NOMS_121) {
+    await page
+      .locator('.c-roster__nom, .c-history-table__nom-joueur')
+      .evaluateAll((elements, texte) => elements.forEach((e) => (e.textContent = texte)), long);
+
+    expect(await debordement(page), long.slice(0, 5)).toBe(0);
+  }
 });
+
+for (const prefixe of ['', '/en']) {
+  test(`${prefixe}/teams/akpakpa-fight-club : un nom composé très long ne fait rien déborder`, async ({
+    page,
+  }, info) => {
+    await page.goto(`${prefixe}/teams/akpakpa-fight-club`);
+
+    await expect(page.locator('.c-roster__nom', { hasText: C3 })).toBeVisible();
+    expect(await debordement(page)).toBe(0);
+    await page.evaluate(() => document.fonts.ready);
+    await capturer(page, `team-nom-long${prefixe ? '-en' : ''}-${info.project.name}`);
+  });
+}
 
 test.describe('sans JavaScript', () => {
   test.use({ javaScriptEnabled: false });
@@ -119,6 +156,7 @@ test.describe('sans JavaScript', () => {
     await expect(titresDesBlocs(page)).toHaveText(BLOCS.fr);
     await expect(page.locator('.c-roster__carte')).toHaveCount(fiche.effectif.length);
     await expect(page.locator('.c-history-table__ligne')).toHaveCount(fiche.passages.length);
+    await verifierNoms(page, fiche);
     await page.locator('.c-team-header__actions .c-share-panel__declencheur').click();
     await expect(page).toHaveURL(/\/qr\/e\/ctn$/);
   });

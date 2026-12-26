@@ -133,3 +133,16 @@ test('un jeu inconnu répond 404, en HEAD comme en GET, habillé', async ({ page
     await expect(page.getByRole('contentinfo')).toBeVisible();
   }
 });
+
+test('un joueur ou une team inconnus répondent 404, en HEAD comme en GET, habillés', async ({ page, request }) => {
+  for (const adresse of ['/joueurs/inconnu', '/en/joueurs/inconnu', '/teams/inconnu', '/en/teams/inconnu']) {
+    expect((await request.head(adresse)).status(), adresse).toBe(404);
+
+    const reponse = await page.goto(adresse);
+
+    expect(reponse?.status(), adresse).toBe(404);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('banner')).toBeVisible();
+    await expect(page.getByRole('contentinfo')).toBeVisible();
+  }
+});

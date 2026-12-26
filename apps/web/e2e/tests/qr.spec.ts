@@ -183,3 +183,54 @@ test.describe('plein écran', () => {
     });
   });
 });
+
+// Le plein écran d'un profil (3c) et d'une team
+for (const { prefixe, langue, fr, en, nom } of [
+  {
+    prefixe: 'j',
+    langue: 'joueur',
+    nom: 'Kpakpato',
+    fr: ['Profil joueur · Littoral', 'Scannez pour voir ce profil'],
+    en: ['Player profile · Littoral', 'Scan to view this profile'],
+  },
+  {
+    prefixe: 'e',
+    langue: 'team',
+    nom: 'Cotonou Titans',
+    fr: ['Scannez pour voir la team'],
+    en: ['Scan to view the team'],
+  },
+] as const) {
+  const code = prefixe === 'j' ? 'kpakpato' : 'ctn';
+
+  test(`le plein écran d’un lien « ${prefixe} » (${langue}), son QR et ses fichiers`, async ({
+    page,
+    request,
+  }, info) => {
+    for (const [chemin, locale, textes, fermer] of [
+      ['', 'fr', fr, 'Fermer'],
+      ['/en', 'en', en, 'Close'],
+    ] as const) {
+      const reponse = await page.goto(`${chemin}/qr/${prefixe}/${code}`);
+
+      expect(reponse?.status()).toBe(200);
+      await expect(page.locator('html')).toHaveAttribute('lang', locale);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(nom);
+      for (const texte of textes) await expect(page.getByText(texte)).toBeVisible();
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+      await expect(page.getByRole('link', { name: fermer })).toBeVisible();
+      await verifierAccessibilite(page);
+      expect(await depassement(page, 'scrollWidth', 'clientWidth')).toBe(0);
+      await page.screenshot({
+        path: `resultats/captures/qr-${langue}-${locale}-${info.project.name}.png`,
+        fullPage: true,
+        style: SANS_BADGE,
+      });
+    }
+
+    expect(new URL(await lireImage(page.locator('.c-qr'))).pathname).toBe(`/${prefixe}/${code}`);
+    for (const extension of ['png', 'svg']) {
+      expect((await request.get(`/qr/${prefixe}/${code}.${extension}`)).status(), extension).toBe(200);
+    }
+  });
+}

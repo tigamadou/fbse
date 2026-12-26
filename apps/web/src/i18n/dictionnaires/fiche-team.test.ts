@@ -21,12 +21,12 @@ test('textes composés (fr, en)', () => {
 });
 
 test.each([
-  [1, 0, '1 membre', '1 member'],
-  [8, 0, '8 membres', '8 members'],
-  [8, 1, '8 membres, dont 1 non affiché', '8 members, 1 not shown'],
-  [8, 2, '8 membres, dont 2 non affichés', '8 members, 2 not shown'],
-  [1, 1, '1 membre, non affiché', '1 member, not shown'],
-  [3, 3, '3 membres, tous non affichés', '3 members, none of them shown'],
+  [1, 0, '1\u00a0membre', '1\u00a0member'],
+  [8, 0, '8\u00a0membres', '8\u00a0members'],
+  [8, 1, '8\u00a0membres, dont 1\u00a0non affiché', '8\u00a0members, 1\u00a0not shown'],
+  [8, 2, '8\u00a0membres, dont 2\u00a0non affichés', '8\u00a0members, 2\u00a0not shown'],
+  [1, 1, '1\u00a0membre, non affiché', '1\u00a0member, not shown'],
+  [3, 3, '3\u00a0membres, tous non affichés', '3\u00a0members, none of them shown'],
 ])('%s membres dont %s cachés', (n, k, francais, anglais) => {
   expect(fr.membres(String(n), n, String(k), k)).toBe(francais);
   expect(en.membres(String(n), n, String(k), k)).toBe(anglais);
@@ -34,11 +34,11 @@ test.each([
 
 test('absents de l’historique, au singulier et au pluriel', () => {
   expect([fr.absents('1', 1), fr.absents('3', 3)]).toEqual([
-    '1 personne ne figure pas dans cet historique.',
-    '3 personnes ne figurent pas dans cet historique.',
+    '1\u00a0personne ne figure pas dans cet historique.',
+    '3\u00a0personnes ne figurent pas dans cet historique.',
   ]);
   expect([en.absents('1', 1), en.absents('3', 3)]).toEqual([
-    '1 person is not listed in this history.',
-    '3 people are not listed in this history.',
+    '1\u00a0person is not listed in this history.',
+    '3\u00a0people are not listed in this history.',
   ]);
 });

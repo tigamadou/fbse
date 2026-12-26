@@ -1,4 +1,14 @@
 const ficheTeam = {
+  filAriane: 'Fil d’Ariane',
+  accueil: 'Accueil',
+  annuaire: 'Teams',
+  titrePage: (nom: string, tag: string) => `${nom} [${tag}] — Teams`,
+  description: (nom: string) => `La page de la team ${nom}\u00a0: effectif et historique des passages.`,
+  panne: {
+    titre: 'Team',
+    indisponible: 'Page de la team indisponible',
+    explication: 'La page de cette team n’a pas pu être chargée.',
+  },
   blocs: { effectif: 'Effectif actuel', historique: 'Historique des passages' },
   jeux: 'Jeux',
   club: (nom: string) => `Club affilié\u00a0: ${nom}`,
@@ -6,13 +16,13 @@ const ficheTeam = {
   depuis: (mois: string) => `Depuis ${mois}`,
   /** `total` et `caches` sont les nombres `n` et `k` déjà écrits dans la langue. */
   membres: (total: string, n: number, caches: string, k: number) => {
-    const base = `${total} ${n > 1 ? 'membres' : 'membre'}`;
+    const base = `${total}\u00a0${n > 1 ? 'membres' : 'membre'}`;
     if (k === 0) return base;
     if (k >= n) return n > 1 ? `${base}, tous non affichés` : `${base}, non affiché`;
-    return `${base}, dont ${caches} non ${k > 1 ? 'affichés' : 'affiché'}`;
+    return `${base}, dont ${caches}\u00a0non ${k > 1 ? 'affichés' : 'affiché'}`;
   },
   absents: (ecrit: string, n: number) =>
-    `${ecrit} ${n > 1 ? 'personnes ne figurent' : 'personne ne figure'} pas dans cet historique.`,
+    `${ecrit}\u00a0${n > 1 ? 'personnes ne figurent' : 'personne ne figure'} pas dans cet historique.`,
   joueur: 'Joueur',
   legende: 'Historique des passages',
   demo: {

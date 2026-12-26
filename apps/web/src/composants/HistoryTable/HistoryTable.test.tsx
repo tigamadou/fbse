@@ -54,13 +54,13 @@ test('des absents seuls : la phrase, aucun tableau', () => {
 
   expect(page.querySelector('table')).toBeNull();
   expect(page.querySelector('.c-history-table__absents')?.textContent).toBe(
-    '3 personnes ne figurent pas dans cet historique.',
+    '3\u00a0personnes ne figurent pas dans cet historique.',
   );
 });
 
 test('des passages et un absent : le tableau puis la phrase ; sans absent, pas de phrase', () => {
   expect(textes(rendre([passage('Alpha')], { absents: 1, langue: 'en' }), '.c-history-table__absents')).toEqual([
-    '1 person is not listed in this history.',
+    '1\u00a0person is not listed in this history.',
   ]);
   expect(rendre([passage('Alpha')])).not.toContain('__absents');
 });

@@ -29,7 +29,9 @@ export function TeamList({ teams, langue, adresse }: Proprietes): ReactNode {
       {teams.map(({ slug, nom, tag, logo, ville, membres }) => {
         const href = adresse(slug);
         // Sous un logo, le tag passe dans le détail : il n'est jamais perdu
-        const detail = [...(logo ? [tag] : []), ville, t.membres(formaterNombre(membres, langue), membres)];
+        // Le nombre ne se sépare pas de son mot au passage à la ligne
+        const compte = t.membres(formaterNombre(membres, langue), membres).replace(' ', '\u00a0');
+        const detail = [...(logo ? [tag] : []), ville, compte];
         // Les espaces séparent les morceaux dans le nom accessible du lien
         const contenu = (
           <>

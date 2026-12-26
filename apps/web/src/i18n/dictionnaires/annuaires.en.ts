@@ -39,6 +39,7 @@ const annuaires: Traduction<typeof fr> = {
     titre: 'Alphabetical index',
     autres: 'Other characters',
     retirer: (lettre: string) => `Remove letter ${lettre}`,
+    puce: (lettre: string) => `Letter ${lettre}`,
   },
   colonnes: {
     pseudo: 'Nickname',

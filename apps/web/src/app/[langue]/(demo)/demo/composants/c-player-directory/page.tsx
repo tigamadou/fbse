@@ -81,6 +81,14 @@ export default async function DemoAnnuaireJoueurs({ params, searchParams }: Prop
     jeu && { parametre: 'jeu', valeur: jeu.slug, libelle: jeu.nom },
     departement && { parametre: 'departement', valeur: departement.cle, libelle: departement.nom },
     team && { parametre: 'team', valeur: team.slug, libelle: `[${team.tag}] ${team.nom}` },
+    // Sous 1024 px, la rangée de l'index repart du début : sans puce, rien ne dirait quelle lettre filtre
+    lettre
+      ? {
+          parametre: 'lettre',
+          valeur: lettre,
+          libelle: lettre === '#' ? textes.index.autres : textes.index.puce(lettre),
+        }
+      : undefined,
   ].filter((puce) => puce !== undefined);
 
   return (

@@ -37,6 +37,7 @@ const annuaires = {
     titre: 'Index alphabétique',
     autres: 'Autres caractères',
     retirer: (lettre: string) => `Retirer la lettre ${lettre}`,
+    puce: (lettre: string) => `Lettre ${lettre}`,
   },
   colonnes: {
     pseudo: 'Pseudo',

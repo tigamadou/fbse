@@ -92,3 +92,16 @@ test('une langue inconnue répond 404', async () => {
   await expect(Demo(proprietes('de'))).rejects.toMatchObject(introuvable);
   await expect(generateMetadata(proprietes('de'))).rejects.toMatchObject(introuvable);
 });
+
+test.each([
+  ['fr', 'K', 'Lettre K', '/demo/composants/c-player-directory?jeu=combat'],
+  ['fr', '#', 'Autres caractères', '/demo/composants/c-player-directory?jeu=combat'],
+  ['en', 'K', 'Letter K', '/en/demo/composants/c-player-directory?jeu=combat'],
+])('en %s, la lettre choisie (%s) a sa puce, qui la retire', async (langue, lettre, libelle, adresse) => {
+  const html = await rendre({ jeu: 'combat', lettre, page: '2' }, langue);
+  const puces = /<ul role="list" class="c-filter-chips".*?<\/ul>/.exec(html)![0];
+
+  expect(puces).toMatch(
+    new RegExp(`href="${adresse.replace('?', '\\?')}"><span class="c-filter-chips__puce">(?:(?!</a>).)*${libelle}`),
+  );
+});

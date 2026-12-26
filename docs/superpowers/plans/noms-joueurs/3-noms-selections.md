@@ -26,11 +26,11 @@ mission `noms-joueurs`, lot 3 sur 4.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 3
+Statut : ✅ terminé
 
 - [x] **Tâche 1** Le nom dans l'effectif · `feature/noms-joueurs-3-noms-selections`
 - [x] **Tâche 2** Style, parcours de bout en bout et contrôle visuel
-- [ ] **Tâche 3** Vérification du lot
+- [x] **Tâche 3** Vérification du lot
 
 > Reprise : (vide)
 

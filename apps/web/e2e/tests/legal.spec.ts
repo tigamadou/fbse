@@ -5,7 +5,14 @@ import { zonesTropPetites } from '../outils/zone-tactile';
 
 // Les quatre pages légales, avec les textes que publie l'API : aucun texte légal n'est recopié ici
 
-const DOCUMENTS = ['mentions-legales', 'cgu', 'confidentialite', 'protection-des-mineurs'];
+// Numéro et date attendus de chaque document
+const VERSIONS: Record<string, [string, string]> = {
+  'mentions-legales': ['0.1', '2026-12-24'],
+  cgu: ['0.1', '2026-12-24'],
+  confidentialite: ['0.2', '2026-12-25'],
+  'protection-des-mineurs': ['0.2', '2026-12-25'],
+};
+const DOCUMENTS = Object.keys(VERSIONS);
 const LANGUES = [
   { langue: 'fr', prefixe: '' },
   { langue: 'en', prefixe: '/en' },
@@ -80,9 +87,10 @@ for (const document of DOCUMENTS) {
           position = trouve + attendu.length;
         }
 
-        expect(version.numero).toBe('0.1');
+        const [numero, date] = VERSIONS[document];
+        expect([version.numero, version.mis_a_jour_le]).toEqual([numero, date]);
         expect(version.provisoire).toBe(true);
-        await expect(gabarit(page, 'numero-version')).toHaveText('version 0.1');
+        await expect(gabarit(page, 'numero-version')).toHaveText(`version ${numero}`);
         await expect(gabarit(page, 'maj').locator('time')).toHaveAttribute('datetime', version.mis_a_jour_le);
         await expect(gabarit(page, 'maj').locator('time')).toBeVisible();
         await expect(gabarit(page, 'provisoire')).toBeVisible();

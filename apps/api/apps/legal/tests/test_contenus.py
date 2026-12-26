@@ -97,8 +97,8 @@ def test_seules_les_modifications_du_paragraphe_13(langue: str) -> None:
 CHANGEMENTS_0_3: dict[str, dict[str, str]] = {
     "fr": {
         "equipes": (
-            "pour les joueurs des équipes nationales, leur pseudo et, selon les cas, leur nom, leur photo, leur rôle de "
-            "capitaine, leur rang national, leur nombre de sélections et leurs résultats ;"
+            "pour les joueurs des équipes nationales, leur pseudo et, selon les cas, leur nom, leur photo, leur rôle "
+            "de capitaine, leur rang national, leur nombre de sélections et leurs résultats ;"
         ),
         "annuaire": (
             "pour les joueurs de l'annuaire, leur pseudo et, selon les cas, leur nom, leur photo, leur département, "
@@ -112,8 +112,8 @@ CHANGEMENTS_0_3: dict[str, dict[str, str]] = {
     },
     "en": {
         "equipes": (
-            "for national team players, their gamer tag and, depending on the case, their name, their photo, their role "
-            "as captain, their national ranking, their number of selections and their results;"
+            "for national team players, their gamer tag and, depending on the case, their name, their photo, their "
+            "role as captain, their national ranking, their number of selections and their results;"
         ),
         "annuaire": (
             "for players in the directory, their gamer tag and, depending on the case, their name, their photo, their "

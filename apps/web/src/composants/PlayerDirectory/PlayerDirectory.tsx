@@ -28,9 +28,16 @@ export function PlayerDirectory({ langue, chemin, parametres, joueurs, vue, tri,
   if (joueurs.length === 0) return null;
   const textes = choisir(langue, { fr: annuairesFr, en: annuairesEn });
 
-  const identite = ({ slug, pseudo, image }: LigneJoueur) => {
+  const identite = ({ slug, pseudo, nom, image }: LigneJoueur) => {
     const photo = vignette(image, '36px');
     const href = adresse(slug);
+    const lien = href ? (
+      <a className="c-player-directory__lien" href={href}>
+        {pseudo}
+      </a>
+    ) : (
+      <span>{pseudo}</span>
+    );
     return (
       <span className="c-player-directory__identite">
         {photo ? (
@@ -49,12 +56,12 @@ export function PlayerDirectory({ langue, chemin, parametres, joueurs, vue, tri,
             {initiales(pseudo)}
           </span>
         )}
-        {href ? (
-          <a className="c-player-directory__lien" href={href}>
-            {pseudo}
-          </a>
+        {nom ? (
+          <span className="c-player-directory__qui">
+            {lien} <span className="c-player-directory__nom">{nom}</span>
+          </span>
         ) : (
-          <span>{pseudo}</span>
+          lien
         )}
       </span>
     );
@@ -89,7 +96,7 @@ export function PlayerDirectory({ langue, chemin, parametres, joueurs, vue, tri,
   return (
     <div className={`c-player-directory c-player-directory--${vue}`}>
       <ul role="list" className="c-player-directory__liste">
-        {joueurs.map(({ slug, pseudo, image, departement, teams, jeux }) => (
+        {joueurs.map(({ slug, pseudo, nom, image, departement, teams, jeux }) => (
           <li key={slug}>
             <Card
               type="joueur"
@@ -97,6 +104,7 @@ export function PlayerDirectory({ langue, chemin, parametres, joueurs, vue, tri,
               langue={langue}
               href={adresse(slug)}
               pseudo={pseudo}
+              nom={nom ?? undefined}
               departement={departement?.nom}
               team={teams.map(nommer).join(', ')}
               jeux={jeux.map(({ nom }) => nom)}

@@ -18,6 +18,26 @@
     @include type(meta);
   }
 
+  &__qui {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  // Le nom touche le lien : au pixel commun, le lien garde le doigt, et ses 44 px
+  &__qui &__lien {
+    position: relative;
+  }
+
+  // La cellule est en graisse forte : le nom reste en graisse normale
+  &__nom {
+    color: $color-ink-2;
+    font-weight: $weight-regular;
+
+    @include type(meta);
+  }
+
   &__team {
     display: block;
   }

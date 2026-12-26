@@ -149,3 +149,28 @@ test('sous /en, en-têtes et textes anglais', () => {
   expect(html).toContain('Player directory');
   expect(html).toContain('href="/en/demo?tri=pseudo&sens=desc"');
 });
+
+const nomme = joueur({ nom: 'Rodrigue Ahouansou' });
+const AVEC_LIEN =
+  '<span class="c-player-directory__qui"><a class="c-player-directory__lien" href="/joueurs/kpakpato">Kpakpato</a> <span class="c-player-directory__nom">Rodrigue Ahouansou</span></span>';
+
+test('un joueur nommé porte son nom sous le pseudo, hors du lien, dans la carte et dans le tableau', () => {
+  const html = rendre({ joueurs: [nomme] });
+
+  expect(liste(html)).toContain('<p class="c-card__nom">Rodrigue Ahouansou</p>');
+  expect(tableau(html)).toContain(AVEC_LIEN);
+});
+
+test('sans lien, le nom suit le pseudo de la même façon', () => {
+  expect(tableau(rendre({ joueurs: [nomme], adresse: () => undefined }))).toContain(
+    '<span class="c-player-directory__qui"><span>Kpakpato</span> <span class="c-player-directory__nom">Rodrigue Ahouansou</span></span>',
+  );
+});
+
+test('sans nom, ni conteneur ni ligne', () => {
+  const html = rendre();
+
+  for (const classe of ['c-player-directory__qui', 'c-player-directory__nom', 'c-card__nom']) {
+    expect(html).not.toContain(classe);
+  }
+});

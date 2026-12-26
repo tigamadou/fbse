@@ -348,3 +348,10 @@ test('langue inconnue : 404', async () => {
   await expect(rendre({}, 'de')).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
   await expect(generateMetadata(proprietes({}, 'de'))).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
 });
+
+test.each([
+  ['fr', 'Pseudo ou nom'],
+  ['en', 'Nickname or name'],
+])('en %s, le champ de recherche s’appelle « %s »', async (langue, libelle) => {
+  expect(await rendre({}, langue)).toContain(libelle);
+});

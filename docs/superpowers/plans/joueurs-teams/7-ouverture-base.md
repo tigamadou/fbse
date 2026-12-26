@@ -28,16 +28,16 @@ Plan de la mission `joueurs-teams`, lot `7-ouverture-base`, 7e de 7 lots.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 9
 
-- [ ] **Tâche 1** Les quatre lectures de l'API et la preuve des types · `feature/joueurs-teams-7-ouverture-base`
-- [ ] **Tâche 2** Lecture et validation des paramètres d'adresse
-- [ ] **Tâche 3** La page `/joueurs`
-- [ ] **Tâche 4** La page `/teams`
-- [ ] **Tâche 5** La page `/joueurs/<adresse>`
-- [ ] **Tâche 6** La page `/teams/<adresse>`
-- [ ] **Tâche 7** Registre des fiches
-- [ ] **Tâche 8** Ouverture et tests unitaires existants
+- [x] **Tâche 1** Les quatre lectures de l'API et la preuve des types · `feature/joueurs-teams-7-ouverture-base`
+- [x] **Tâche 2** Lecture et validation des paramètres d'adresse
+- [x] **Tâche 3** La page `/joueurs`
+- [x] **Tâche 4** La page `/teams`
+- [x] **Tâche 5** La page `/joueurs/<adresse>`
+- [x] **Tâche 6** La page `/teams/<adresse>`
+- [x] **Tâche 7** Registre des fiches
+- [x] **Tâche 8** Ouverture et tests unitaires existants
 - [ ] **Tâche 9** Parcours de bout en bout des annuaires
 - [ ] **Tâche 10** Parcours de bout en bout des fiches, de la protection et des liens courts
 - [ ] **Tâche 11** Parcours de bout en bout de l'ouverture

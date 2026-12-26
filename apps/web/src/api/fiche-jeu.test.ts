@@ -54,7 +54,7 @@ const FICHE: FicheJeu = {
   image: null,
   reglement: null,
   lien: { prefixe: 'g', code: 'tk8' },
-  chiffres: { tournois: 5, communautes: 2 },
+  chiffres: { tournois: 5, joueurs: 14, teams: 3, communautes: 2 },
   a_venir: [
     {
       slug: 'open',
@@ -68,6 +68,7 @@ const FICHE: FicheJeu = {
   ],
   passes: [{ slug: 'coupe', nom: 'Coupe', langue: 'fr', debut: '2026-01-10', fin: '2026-01-11' }],
   communautes: [{ slug: 'tekken-parakou', nom: 'Tekken Parakou', membres: 12 }],
+  teams: [{ slug: 'cotonou-titans', nom: 'Cotonou Titans', tag: 'CTN', logo: null, ville: 'Cotonou', membres: 8 }],
 };
 const CHEMIN = '/api/v1/jeux/tekken-8';
 

@@ -1,0 +1,90 @@
+@use 'abstracts' as *;
+
+// Mise en page commune aux annuaires des joueurs et des teams (`c-team-directory` l'emploie aussi) : sous 768 px une
+// liste de lignes, au-delà des cartes ou un tableau, jamais les deux.
+@mixin annuaire($bloc) {
+  #{$bloc} {
+    min-width: 0;
+
+    &__liste {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    // La carte remplit sa case : les cartes d'une même rangée ont la même hauteur
+    &__liste > li {
+      display: grid;
+    }
+
+    &__liste .c-card {
+      min-height: sp(16);
+      padding-inline: 0;
+      border-width: 0 0 1px;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    &__tableau {
+      display: none;
+    }
+
+    &__lien {
+      display: inline-flex;
+      align-items: center;
+      min-width: $tap-target;
+      min-height: $tap-target;
+      text-decoration: none;
+    }
+
+    // Peu de colonnes : le tableau tient dès 768 px, sans la largeur minimale de « c-table »
+    &__tableau .c-table__tableau {
+      min-width: 0;
+    }
+
+    // Un nom sans espace se coupe plutôt que d'élargir le tableau
+    &__tableau .c-table__cellule {
+      overflow-wrap: anywhere;
+    }
+
+    &__identite {
+      display: flex;
+      align-items: center;
+      gap: sp(3);
+      min-width: 0;
+    }
+
+    @include mq(md) {
+      &--cartes &__liste {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: sp(3);
+      }
+
+      &--cartes &__liste .c-card {
+        padding-inline: sp(4);
+        border-width: 1px;
+        border-radius: $radius-card;
+        box-shadow: $shadow-card;
+      }
+
+      &--tableau &__liste {
+        display: none;
+      }
+
+      &__tableau {
+        display: block;
+      }
+    }
+
+    @include mq(lg) {
+      &--cartes &__liste {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @include mq(xl) {
+      &--cartes &__liste {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+  }
+}

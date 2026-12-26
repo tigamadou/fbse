@@ -14,6 +14,10 @@ from django.test import Client
 from apps.communautes.models import Communaute
 from apps.communautes.tests.fabriques import creer_communaute
 from apps.jeux.tests.fabriques import creer_jeu
+from apps.joueurs.models import JeuDuJoueur
+from apps.joueurs.tests.fabriques import creer_joueur
+from apps.teams.models import Team
+from apps.teams.tests.fabriques import creer_passage, creer_team
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -53,3 +57,26 @@ def test_une_communaute_creee_pendant_la_lecture_reste_hors_de_la_page(client: C
     assert reponse["chiffres"]["communautes"] == 0
     assert reponse["communautes"] == []
     assert Communaute.objects.count() == 1
+
+
+def test_une_team_creee_pendant_la_lecture_reste_hors_de_la_page(client: Client) -> None:
+    jeu = creer_jeu(slug="tekken-8")
+
+    def ajouter() -> None:
+        creer_passage(creer_team([jeu]))
+
+    reponse = lire_pendant(client, "jeux/tekken-8", "teams_team", ajouter)
+
+    assert (reponse["chiffres"]["teams"], reponse["teams"]) == (0, [])
+    assert Team.objects.count() == 1
+
+
+def test_un_joueur_inscrit_pendant_la_lecture_de_la_liste_n_est_pas_compte(client: Client) -> None:
+    jeu = creer_jeu()
+
+    def ajouter() -> None:
+        JeuDuJoueur.objects.create(joueur=creer_joueur(), jeu=jeu, ordre=0)
+
+    reponse = lire_pendant(client, "jeux", "joueurs_joueur", ajouter)
+
+    assert [j["joueurs"] for j in reponse["jeux"]] == [0]

@@ -11,6 +11,8 @@ const jeux: Traduction<typeof fr> = {
   caracteristiques: 'Format and platforms',
   tournoi: 'tournament',
   tournois: 'tournaments',
+  joueur: 'player',
+  joueurs: 'players',
   vide: {
     titre: 'No official game yet.',
     explication: 'The federation will list the titles it recognises here.',

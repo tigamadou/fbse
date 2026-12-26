@@ -63,7 +63,9 @@ const modele = (adresse: string) =>
     .split('?')[0]!
     .replace(/\/actualites\/[^/]+$/, '/actualites/:slug')
     .replace(/\/selections\/[^/]+$/, '/selections/:slug')
-    .replace(/\/jeux\/[^/]+$/, '/jeux/:slug');
+    .replace(/\/jeux\/[^/]+$/, '/jeux/:slug')
+    .replace(/\/joueurs\/[^/]+$/, '/joueurs/:slug')
+    .replace(/\/teams\/[^/]+$/, '/teams/:slug');
 
 const FEDERATION = [
   '/federation',
@@ -79,6 +81,8 @@ const LEGALES = ['/mentions-legales', '/cgu', '/confidentialite', '/protection-d
 
 const JEUX = ['/jeux', '/jeux/:slug'];
 
+const BASE = ['/joueurs', '/joueurs/:slug', '/teams', '/teams/:slug'];
+
 const langue = (adresse: string) => (/^\/en(?=$|[/?])/.test(adresse) ? '/en' : '/');
 
 // Les statuts font l'essentiel de la durée du parcours : demandés par groupes, sans saturer le serveur
@@ -88,8 +92,9 @@ const SIMULTANEES = 4;
 // l'autre langue comprise, et n'ouvre que les pages de la sienne
 for (const depart of ['/', '/en']) {
   test(`aucun lien affiché ne mène ailleurs qu’en 200, pages ouvertes depuis ${depart}`, async ({ page, request }) => {
-    // Jusqu'à 27,5 s mesurées en CI depuis l'ouverture des pages de la fédération, pour un délai de 30 s
-    test.slow();
+    // L’annuaire des joueurs et celui des teams ajoutent leurs filtres, leurs lettres et leurs fiches : de 29 à 35 s
+    // mesurées seul, jusqu’à 78 s avec d’autres parcours (serveur de développement), pour 90 s avec « test.slow »
+    test.setTimeout(180_000);
     const aVoir = [depart];
     const vus = new Set<string>();
     const ouverts = new Set<string>();
@@ -131,7 +136,7 @@ for (const depart of ['/', '/en']) {
     expect([...vus]).toEqual(expect.arrayContaining(['/', '/en']));
     const prefixe = depart === '/' ? '' : depart;
     expect([...ouverts]).toEqual(
-      expect.arrayContaining([...FEDERATION, ...LEGALES, ...JEUX].map((modele) => `${prefixe}${modele}`)),
+      expect.arrayContaining([...FEDERATION, ...LEGALES, ...JEUX, ...BASE].map((modele) => `${prefixe}${modele}`)),
     );
     // Les textes à télécharger sont bien contrôlés
     expect([...fichiers].filter((adresse) => adresse.startsWith('/media/'))).not.toEqual([]);
@@ -163,7 +168,14 @@ test.describe('sans JavaScript', () => {
   });
 });
 
-for (const adresse of ['/federation', '/en/federation', '/jeux', '/en/jeux']) {
+for (const adresse of [
+  '/federation',
+  '/jeux',
+  '/joueurs',
+  '/joueurs/kpakpato',
+  '/teams',
+  '/teams/cotonou-titans',
+].flatMap((chemin) => [chemin, `/en${chemin}`])) {
   test(`${adresse} : les liens de l’en-tête, du menu et du pied atteignent 44 px`, async ({ page }) => {
     await page.goto(adresse);
     await page.evaluate(() => document.fonts.ready);
@@ -191,6 +203,10 @@ for (const chemin of [
   '/contact',
   '/actualites',
   '/jeux',
+  '/joueurs',
+  '/joueurs/kpakpato',
+  '/teams',
+  '/teams/cotonou-titans',
 ]) {
   for (const adresse of [chemin, `/en${chemin}`]) {
     test(`${adresse} : chaque lien du fil d’Ariane est touchable sur 44 × 44 px`, async ({ page }) => {

@@ -1,0 +1,125 @@
+// Page d'une team, avec les données de « make e2e-fixtures » (apps/api/apps/teams/demo.py).
+import { type APIRequestContext, expect, type Page, test } from '@playwright/test';
+import { verifierAccessibilite } from '../outils/accessibilite';
+import { attendreHydratation } from '../outils/hydratation';
+import { zonesTropPetites } from '../outils/zone-tactile';
+
+type Fiche = {
+  slug: string;
+  nom: string;
+  membres: number;
+  non_affiches: number;
+  effectif: unknown[];
+  passages: unknown[];
+  absents_historique: number;
+};
+
+const lireFiche = async (request: APIRequestContext, slug: string): Promise<Fiche> =>
+  (await request.get(`/api/v1/teams/${slug}`)).json();
+
+const debordement = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+const titresDesBlocs = (page: Page) => page.locator('.p-team__blocs h2');
+const attendus = ({ membres, passages, absents_historique }: Fiche, titres: string[]) =>
+  titres.filter((_titre, rang) => [membres > 0, passages.length > 0 || absents_historique > 0][rang]);
+const BLOCS = {
+  fr: ['Effectif actuel', 'Historique des passages'],
+  en: ['Current roster', 'Player history'],
+};
+const capturer = (page: Page, nom: string) =>
+  page.screenshot({ path: `resultats/captures/${nom}.png`, fullPage: true, style: 'nextjs-portal { display: none }' });
+
+for (const { prefixe, langue, accueil, nombre, actuel } of [
+  { prefixe: '', langue: 'fr', accueil: 'Accueil', nombre: '8 membres, dont 1 non affiché', actuel: 'Actuel' },
+  { prefixe: '/en', langue: 'en', accueil: 'Home', nombre: '8 members, 1 not shown', actuel: 'Current' },
+] as const) {
+  test(`${prefixe}/teams/cotonou-titans : effectif et historique, accessible, sans débordement`, async ({
+    page,
+    request,
+  }, info) => {
+    const fiche = await lireFiche(request, 'cotonou-titans');
+    const reponse = await page.goto(`${prefixe}/teams/cotonou-titans`);
+
+    expect(reponse?.status()).toBe(200);
+    await expect(page.locator('html')).toHaveAttribute('lang', langue);
+    await expect(page.locator('h1')).toHaveText(['Cotonou Titans']);
+    await expect(page.locator('.c-breadcrumb__etape')).toContainText([accueil, 'Teams', 'Cotonou Titans']);
+    await expect(titresDesBlocs(page)).toHaveText(BLOCS[langue]);
+    await expect(page.locator('.c-roster__nombre')).toHaveText(nombre);
+    await expect(page.locator('.c-roster__carte')).toHaveCount(fiche.effectif.length);
+    // Le manager et le capitaine sont dits
+    await expect(page.locator('.c-roster__role', { hasText: 'Manager' })).toHaveCount(1);
+    await expect(page.locator('.c-roster__role', { hasText: langue === 'fr' ? 'capitaine' : 'captain' })).toHaveCount(
+      1,
+    );
+    await expect(page.locator('.c-history-table__ligne')).toHaveCount(fiche.passages.length);
+    await expect(page.locator('.c-history-table__actuel').first()).toHaveText(actuel);
+    await verifierAccessibilite(page);
+    expect(await debordement(page)).toBe(0);
+    await page.evaluate(() => document.fonts.ready);
+    const cibles = page.locator(
+      '.c-team-header__actions .c-share-panel__declencheur, .c-roster__carte, .c-breadcrumb__lien',
+    );
+    expect(await zonesTropPetites(await cibles.all())).toEqual([]);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await capturer(page, `team-${langue}-${info.project.name}`);
+  });
+}
+
+test('sans membre, ou parti puis revenu : ni bloc ni titre vide', async ({ page, request }, info) => {
+  for (const slug of ['demo-sans-effectif', 'porto-novo-vaillants', 'oueme-kings', 'abomey-royals']) {
+    const fiche = await lireFiche(request, slug);
+    const reponse = await page.goto(`/teams/${slug}`);
+
+    expect(reponse?.status(), slug).toBe(200);
+    await expect(page.locator('h1')).toHaveText(fiche.nom);
+    await expect(titresDesBlocs(page)).toHaveText(attendus(fiche, BLOCS.fr));
+    await expect(page.locator('.c-roster__carte')).toHaveCount(fiche.effectif.length);
+    await expect(page.locator('.c-history-table__ligne')).toHaveCount(fiche.passages.length);
+    await expect(page.locator('.p-team__blocs :is(section, div, ul):empty')).toHaveCount(0);
+    expect(await debordement(page), slug).toBe(0);
+    await capturer(page, `team-${slug}-fr-${info.project.name}`);
+  }
+});
+
+test('des noms de 80 caractères, avec et sans espace, n’élargissent pas la page', async ({ page }, info) => {
+  await page.goto('/teams/cotonou-titans');
+  await attendreHydratation(page.locator('.c-team-header__actions .c-share-panel__declencheur'));
+  const textes = page.locator(
+    [
+      '.c-team-header__titre',
+      '.c-team-header__infos li',
+      '.c-roster__pseudo',
+      '.c-roster__role',
+      '.c-history-table__nom a',
+      '.c-history-table__role',
+    ].join(', '),
+  );
+
+  for (const [nom, long] of [
+    ['colle', 'W'.repeat(80)],
+    ['espaces', 'Wawa '.repeat(16)],
+  ]) {
+    await textes.evaluateAll((elements, texte) => elements.forEach((e) => (e.textContent = texte!)), long);
+
+    expect(await debordement(page), nom).toBe(0);
+    await capturer(page, `team-long-${nom}-${info.project.name}`);
+  }
+});
+
+test.describe('sans JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('le lien court mène à la page, lisible en entier', async ({ page, request }) => {
+    const fiche = await lireFiche(request, 'cotonou-titans');
+    await page.goto('/e/ctn');
+
+    await expect(page).toHaveURL(/\/teams\/cotonou-titans$/);
+    await expect(page.locator('h1')).toHaveText('Cotonou Titans');
+    await expect(titresDesBlocs(page)).toHaveText(BLOCS.fr);
+    await expect(page.locator('.c-roster__carte')).toHaveCount(fiche.effectif.length);
+    await expect(page.locator('.c-history-table__ligne')).toHaveCount(fiche.passages.length);
+    await page.locator('.c-team-header__actions .c-share-panel__declencheur').click();
+    await expect(page).toHaveURL(/\/qr\/e\/ctn$/);
+  });
+});

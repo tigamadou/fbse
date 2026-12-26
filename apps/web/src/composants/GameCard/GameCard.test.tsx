@@ -17,6 +17,7 @@ const jeu = (champs: Partial<JeuResume> = {}): JeuResume => ({
   plateformes: ['PS5', 'PC'],
   logo,
   tournois: 38,
+  joueurs: 612,
   ...champs,
 });
 
@@ -119,4 +120,41 @@ test('un genre resté en français est marqué sur une page anglaise, lui seul',
 
 test('le point séparateur ne peut pas commencer une ligne', () => {
   expect(rendre()).not.toContain(' ·');
+});
+
+test('les deux comptes, côte à côte dans le même conteneur', () => {
+  expect(rendre()).toContain(
+    '<div class="c-game-card__chiffres"><p class="c-game-card__tournois"><b>38</b> tournois</p>' +
+      '<p class="c-game-card__joueurs"><b>612</b> joueurs</p></div>',
+  );
+});
+
+test.each([
+  ['fr', 0, null],
+  ['fr', 1, '1 joueur'],
+  ['fr', 2, '2 joueurs'],
+  ['en', 0, null],
+  ['en', 1, '1 player'],
+  ['en', 2, '2 players'],
+  ['en', 1234, '1,234 players'],
+] as const)('accorde les joueurs en %s pour %i', (langue, joueurs, attendu) => {
+  const html = rendre({ joueurs, langue }, { langue });
+
+  if (attendu === null) expect(html).not.toContain('c-game-card__joueurs');
+  else expect(texte(html.match(/<p class="c-game-card__joueurs">.*?<\/p>/)![0])).toBe(attendu);
+});
+
+test.each([
+  [{ tournois: 0 }, 'joueurs', 'tournois'],
+  [{ joueurs: 0 }, 'tournois', 'joueurs'],
+])('un seul compte non nul : %o', (champs, present, absent) => {
+  const html = rendre(champs);
+
+  expect(html).toContain('c-game-card__chiffres');
+  expect(html).toContain(`c-game-card__${present}`);
+  expect(html).not.toContain(`c-game-card__${absent}`);
+});
+
+test('les deux comptes à zéro : pas de conteneur', () => {
+  expect(rendre({ tournois: 0, joueurs: 0 })).not.toContain('c-game-card__chiffres');
 });

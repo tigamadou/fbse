@@ -11,6 +11,7 @@ from apps.federation.lecture import bureau, presentation
 from apps.federation.models import Membre
 from apps.federation.serializers import BureauSerializer, PresentationSerializer
 from apps.noyau.traduction import PARAMETRE_LANGUE, lire_langue
+from apps.selections.lecture import instantane
 
 
 class PresentationView(APIView):
@@ -24,7 +25,8 @@ class PresentationView(APIView):
     )
     def get(self, request: Request) -> Response:
         langue = lire_langue(request)
-        return Response(PresentationSerializer(presentation(), context={"langue": langue}).data)
+        with instantane():
+            return Response(PresentationSerializer(presentation(), context={"langue": langue}).data)
 
 
 class BureauView(APIView):

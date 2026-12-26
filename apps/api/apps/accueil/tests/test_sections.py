@@ -12,7 +12,9 @@ from apps.communautes.tests.fabriques import creer_communaute
 from apps.images.demo import photo_demo
 from apps.jeux.services import desactiver
 from apps.jeux.tests.fabriques import creer_jeu
+from apps.joueurs.tests.fabriques import creer_joueur
 from apps.partenaires.tests.fabriques import creer_partenaire
+from apps.teams.tests.fabriques import creer_team
 from apps.tournois.models import Tournoi
 from apps.tournois.tests.fabriques import creer_tournoi
 
@@ -41,14 +43,35 @@ def test_les_sections_vides_sont_des_listes_vides(client: Client) -> None:
 
 
 def test_les_chiffres_suivent_l_ordre_fixe_et_masquent_les_nuls(client: Client) -> None:
-    for cle, valeur in [("tournois", 3), ("matchs", 0), ("joueurs", 1), ("teams", 2)]:
+    for cle, valeur in [("tournois", 3), ("matchs", 0)]:
         chiffre(ChiffreCle.Cle(cle), valeur)
+    creer_joueur()
+    creer_team()
+    creer_team()
 
     assert lire(client)["chiffres"] == [
         {"cle": "joueurs", "valeur": 1},
         {"cle": "teams", "valeur": 2},
         {"cle": "tournois", "valeur": 3},
     ]
+
+
+def test_les_joueurs_et_les_teams_saisis_sont_ignores(client: Client) -> None:
+    chiffre(ChiffreCle.Cle.JOUEURS, 4812)
+    chiffre(ChiffreCle.Cle.TEAMS, 386)
+
+    assert lire(client)["chiffres"] == []
+
+
+def test_les_joueurs_affichables_et_toutes_les_teams_sont_comptes(client: Client) -> None:
+    chiffre(ChiffreCle.Cle.JOUEURS, 4812)
+    creer_joueur()
+    creer_joueur(mineur=True)
+    creer_joueur(masque=True)
+    creer_team()
+    creer_team()
+
+    assert lire(client)["chiffres"] == [{"cle": "joueurs", "valeur": 1}, {"cle": "teams", "valeur": 2}]
 
 
 def test_les_tournois_en_cours_passent_devant_puis_par_date(client: Client) -> None:

@@ -1,0 +1,24 @@
+@use 'abstracts' as *;
+@use 'annuaire' as *;
+@include annuaire('.c-player-directory');
+
+.c-player-directory {
+  &__avatar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: $avatar-sm;
+    height: $avatar-sm;
+    border-radius: 50%;
+    background: $color-surface-neutral;
+    object-fit: cover;
+    color: $color-ink-2;
+
+    @include type(meta);
+  }
+
+  &__team {
+    display: block;
+  }
+}

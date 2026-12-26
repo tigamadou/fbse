@@ -132,6 +132,40 @@ test('la place du bouton est réservée', async ({ page }) => {
   expect((await place.boundingBox())!.height).toBe(44);
 });
 
+// Scripts annulés : la page reste celle du serveur, `scripting` toujours actif
+for (const adresse of [ADRESSE, `/en${ADRESSE}`, LONGUE, `/en${LONGUE}`]) {
+  test(`à l’hydratation, rien ne bouge autour du bouton d’impression : ${adresse}`, async ({ page }) => {
+    const mesurer = async () => {
+      await page.evaluate(() => document.fonts.ready);
+      const boites = ['titre', 'maj', 'actions', petit(page) ? 'resume' : 'corps'].map(async (classe) => [
+        classe,
+        await page.locator(`.c-legal-layout__${classe}`).boundingBox(),
+      ]);
+      return Object.fromEntries(await Promise.all(boites));
+    };
+    const scripts = (url: URL) => url.pathname.endsWith('.js');
+
+    let annules = 0;
+    await page.route(scripts, (route) => {
+      annules += 1;
+      return route.abort();
+    });
+    await page.goto(adresse);
+    // La mesure « avant » n'a de sens que sur la page non hydratée : des scripts annulés (sûr à tout instant), et le
+    // gabarit encore là (une hydratation plus tardive échapperait à ce seul contrôle)
+    expect(annules).toBeGreaterThan(0);
+    await expect(page.locator('.c-legal-layout__place')).toHaveCount(1);
+    const avant = await mesurer();
+
+    await page.unroute(scripts);
+    await page.goto(adresse);
+    await attendreHydratation(page.locator('.c-legal-layout__entree').first());
+    await expect(page.locator('.c-legal-layout__actions').getByRole('button')).toBeVisible();
+
+    expect(await mesurer()).toEqual(avant);
+  });
+}
+
 test.describe('sans JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
@@ -145,6 +179,8 @@ test.describe('sans JavaScript', () => {
     await expect(page).toHaveURL(/#affichage-public$/);
     await expect(page.locator('#affichage-public h2')).toBeInViewport();
     await expect(page.getByRole('button', { name: 'Imprimer ou enregistrer en PDF' })).toHaveCount(0);
+    // Ni place vide
+    await expect(page.locator('.c-legal-layout__actions')).toBeHidden();
     await expect(page.locator('[aria-current="location"]')).toHaveCount(0);
   });
 });
@@ -152,6 +188,8 @@ test.describe('sans JavaScript', () => {
 test('les titres du sommaire s’alignent, sous un numéro à un ou deux chiffres', async ({ page }) => {
   await page.goto(LONGUE);
   await ouvrirSommaire(page);
+  // « evaluateAll » n'attend pas : une liste vide doit être dite comme telle
+  await expect(entrees(page)).toHaveCount(12);
 
   const abscisses = await entrees(page).evaluateAll((liens) =>
     liens.map((lien) => Math.round(lien.lastElementChild!.getBoundingClientRect().x)),

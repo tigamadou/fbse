@@ -199,6 +199,7 @@ test('le schéma généré respecte les contrats', () => {
       selections: number | null;
       rang: number | null;
       image: Image | null;
+      joueur: string | null;
     }[];
     staff: { nom: string; role: string; langue: Langue }[];
     echeances: Echeance[];

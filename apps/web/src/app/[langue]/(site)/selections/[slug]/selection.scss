@@ -79,6 +79,17 @@
   @include type(titre-carte-sm);
 }
 
+// Positionné : sans cela, le rôle qui le suit prend le pixel de leur bord commun quand celui-ci est fractionnaire
+.p-selection__profil {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: $tap-target;
+  max-width: 100%;
+  min-height: $tap-target;
+  text-decoration: underline;
+}
+
 .p-selection__role {
   color: $color-ink-2;
 

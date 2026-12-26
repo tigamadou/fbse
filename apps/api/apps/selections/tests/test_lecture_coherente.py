@@ -75,7 +75,7 @@ def test_un_resultat_de_mineur_ajoute_pendant_la_lecture_ne_le_nomme_pas(client:
     selection = creer_selection(slug="equipe")
 
     def ajouter() -> None:
-        joueur = enregistrer_joueur(DonneesJoueur(pseudo="Cachette", mineur=True))
+        joueur = enregistrer_joueur(DonneesJoueur(pseudo="Cachette", mineur=True, masque=False))
         mois = timezone.localdate()
         donnees = DonneesResultat(selection=selection, joueur=joueur, rang=1, competition_fr="Mondial", mois=mois)
         enregistrer_resultat(donnees)

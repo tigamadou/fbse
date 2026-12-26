@@ -31,8 +31,16 @@ const SELECTION: Selection = {
   image: IMAGE,
   prochaine: ECHEANCE,
   effectif: [
-    { pseudo: 'Zangbéto', statut: 'titulaire', capitaine: true, selections: 4, rang: 1, image: null },
-    { pseudo: 'Sèna', statut: 'remplacant', capitaine: false, selections: 1, rang: 5, image: null },
+    {
+      pseudo: 'Zangbéto',
+      statut: 'titulaire',
+      capitaine: true,
+      selections: 4,
+      rang: 1,
+      image: null,
+      joueur: 'zangbeto',
+    },
+    { pseudo: 'Sèna', statut: 'remplacant', capitaine: false, selections: 1, rang: 5, image: null, joueur: 'sena' },
   ],
   staff: [{ nom: 'Prénom Nom', role: 'Sélectionneur', langue: 'fr' }],
   echeances: [{ ...ECHEANCE, nom: 'Stage de préparation', type: 'preparation' }, ECHEANCE],
@@ -221,7 +229,7 @@ test('contenu traduit : ni mention ni lang', async () => {
 });
 
 test('sélection Jeunes aux valeurs nulles : aucun mot d’information retenue', async () => {
-  const sans = { capitaine: false, selections: null, rang: null, image: null };
+  const sans = { capitaine: false, selections: null, rang: null, image: null, joueur: null };
   servir({
     categorie: 'jeunes',
     image: null,
@@ -301,4 +309,31 @@ test('une langue inconnue répond 404', async () => {
   await expect(PageSelection(proprietes('de'))).rejects.toMatchObject(introuvable);
   await expect(generateMetadata(proprietes('de'))).rejects.toMatchObject(introuvable);
   expect(demandes).toEqual([]);
+});
+
+/** Ouvre ou ferme la page des joueurs, quel que soit le registre ; rendu après le test par « restoreAllMocks ». */
+const ouvrirJoueurs = (ouverte: boolean) => vi.spyOn(PAGES.joueurs, 'disponible', 'get').mockReturnValue(ouverte);
+const profils = (html: string) =>
+  [...html.matchAll(/<a class="p-selection__profil" href="([^"]*)"/g)].map(([, adresse]) => adresse);
+
+test('page des joueurs fermée : l’effectif n’a aucun lien', async () => {
+  ouvrirJoueurs(false);
+
+  expect(await rendre()).not.toContain('p-selection__profil');
+});
+
+test.each([
+  ['fr', ''],
+  ['en', '/en'],
+])('page des joueurs ouverte (%s) : chaque pseudo mène au profil', async (langue, prefixe) => {
+  ouvrirJoueurs(true);
+
+  expect(profils(await rendre(langue))).toEqual([`${prefixe}/joueurs/zangbeto`, `${prefixe}/joueurs/sena`]);
+});
+
+test('page des joueurs ouverte, slugs retenus par l’API : aucun lien', async () => {
+  ouvrirJoueurs(true);
+  servir({ effectif: SELECTION.effectif.map((membre) => ({ ...membre, joueur: null })) });
+
+  expect(profils(await rendre())).toEqual([]);
 });

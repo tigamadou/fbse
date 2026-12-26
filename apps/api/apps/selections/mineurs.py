@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from django.db.models import Q
+from django.db.models import Q, QuerySet
 
 from apps.images.models import Image
 from apps.joueurs.models import Joueur
@@ -22,16 +22,24 @@ class LignePublique:
 
 
 class RegleMineurs:
-    """Seul endroit qui décide qui est traité comme mineur et ce qui est retenu."""
+    """Seul endroit qui décide qui est traité comme mineur et ce qui est retenu.
+
+    Un joueur masqué est traité comme un mineur ; `joueurs.lecture.affichables()` s'en sert.
+    """
 
     def __init__(self, mineurs: frozenset[int]) -> None:
         self._mineurs = mineurs
 
+    @staticmethod
+    def retenus() -> QuerySet[Joueur]:
+        """Joueurs marqués mineurs ou masqués, ou inscrits dans une sélection Jeunes quel que soit son état."""
+        jeunes = Q(effectifs__selection__categorie=Selection.Categorie.JEUNES)
+        return Joueur.objects.filter(Q(mineur=True) | Q(masque=True) | jeunes)
+
     @classmethod
     def charger(cls) -> RegleMineurs:
-        """Joueurs marqués, ou inscrits dans une sélection Jeunes quel que soit son état. Une requête."""
-        jeunes = Q(effectifs__selection__categorie=Selection.Categorie.JEUNES)
-        return cls(frozenset(Joueur.objects.filter(Q(mineur=True) | jeunes).values_list("pk", flat=True)))
+        """Une requête."""
+        return cls(frozenset(cls.retenus().values_list("pk", flat=True)))
 
     def est_retenu(self, joueur: Joueur) -> bool:
         return joueur.pk in self._mineurs
@@ -51,6 +59,13 @@ class RegleMineurs:
         if any(self.est_retenu(ligne.joueur) for ligne in selection.effectif.all()):
             return None
         return selection.image
+
+    def profils_liables(self, selection: Selection) -> bool:
+        """Faux dès qu'un joueur de l'effectif est retenu : un seul pseudo sans lien le désignerait.
+
+        `selection.effectif` se précharge avec ses joueurs.
+        """
+        return not any(self.est_retenu(ligne.joueur) for ligne in selection.effectif.all())
 
     def joueur_du_resultat(self, resultat: Resultat) -> str | None:
         joueur = resultat.joueur

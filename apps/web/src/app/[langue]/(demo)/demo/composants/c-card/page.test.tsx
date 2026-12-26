@@ -37,6 +37,14 @@ test('ses métadonnées sont non indexées et canoniques', async () => {
   });
 });
 
+test('montre une team à nombre de membres et au tag de cinq lettres', async () => {
+  const html = renderToStaticMarkup(await DemoCarte({ params: params('fr') }));
+
+  expect(html).toContain('data-cas="membres"');
+  expect(html).toContain('>WWWWW</span>');
+  expect(html).toContain('12\u00a0membres');
+});
+
 test('une langue inconnue répond 404', async () => {
   const introuvable = { digest: 'NEXT_HTTP_ERROR_FALLBACK;404' };
 

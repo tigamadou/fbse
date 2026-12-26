@@ -10,23 +10,27 @@ type Fiche = {
   nom: string;
   presentation: string;
   lien: { prefixe: string; code: string };
-  chiffres: { tournois: number; communautes: number };
+  chiffres: { tournois: number; joueurs: number; teams: number; communautes: number };
   a_venir: unknown[];
   passes: unknown[];
   communautes: unknown[];
+  teams: { nom: string; membres: number }[];
 };
 
 const COMPLET = 'tekken-8';
 const RETIRE = 'duel-des-lagunes';
 const TITRES = {
-  fr: ['Chiffres', 'À propos', 'Tournois à venir', 'Communautés', 'Tournois passés'],
-  en: ['Key figures', 'About', 'Upcoming tournaments', 'Communities', 'Past tournaments'],
+  fr: ['Chiffres', 'À propos', 'Tournois à venir', 'Teams actives', 'Communautés', 'Tournois passés'],
+  en: ['Key figures', 'About', 'Upcoming tournaments', 'Active teams', 'Communities', 'Past tournaments'],
 };
 
 const lireFiche = async (request: APIRequestContext, slug: string): Promise<Fiche> =>
   (await request.get(`/api/v1/jeux/${slug}?langue=fr`)).json();
 const lireActifs = async (request: APIRequestContext): Promise<{ slug: string }[]> =>
   (await (await request.get('/api/v1/jeux?langue=fr')).json()).jeux;
+/** Les valeurs de la bande, dans l'ordre des tuiles : un chiffre nul n'en a pas. */
+const valeurs = ({ chiffres }: Fiche) =>
+  [chiffres.tournois, chiffres.joueurs, chiffres.teams, chiffres.communautes].filter((n) => n > 0).map(String);
 const titresDesBlocs = (page: Page) => page.locator('main > :not(header) h2');
 const debordement = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -67,12 +71,26 @@ for (const { prefixe, langue, pegi } of [
     expect(fichier.headers()['content-type']).toContain('application/pdf');
 
     await expect(titresDesBlocs(page)).toHaveText(TITRES[langue]);
-    await expect(page.locator('.c-stat-tile__valeur .u-sr-only')).toHaveText(['5', '2']);
+    const fiche = await lireFiche(request, COMPLET);
+    expect(valeurs(fiche)).toHaveLength(4);
+    await expect(page.locator('.c-stat-tile__valeur .u-sr-only')).toHaveText(valeurs(fiche));
+    expect(fiche.teams.length).toBeGreaterThan(0);
+    expect(fiche.teams.length).toBeLessThanOrEqual(4);
+    await expect(page.locator('.p-jeu__teams .c-team-list__nom')).toHaveText(fiche.teams.map(({ nom }) => nom));
     await expect(page.locator('.p-jeu__a-venir .c-tournament-list__ligne')).toHaveCount(3);
     await expect(page.locator('.p-jeu__communautes .c-community-list__ligne')).toHaveCount(2);
     await expect(page.locator('.p-jeu__passes .c-tournament-list__ligne')).toHaveCount(4);
     // Les pages des tournois et des communautés ne sont pas ouvertes : ni « Voir tout », ni lien
-    await expect(page.locator('main a[href*="/tournois"], main a[href*="/communautes"]')).toHaveCount(0);
+    const fermees = ['tournois', 'communautes'].map((page) => `main a[href*="/${page}"]`);
+    await expect(page.locator(fermees.join(', '))).toHaveCount(0);
+    await expect(page.locator('.p-jeu__teams .p-jeu__tout')).toHaveAttribute('href', `${prefixe}/teams?jeu=${COMPLET}`);
+    const vignettes = page.locator('.p-jeu__teams a.c-team-list__ligne');
+    await expect(vignettes).toHaveCount(fiche.teams.length);
+    for (const vignette of await vignettes.all()) {
+      const href = (await vignette.getAttribute('href'))!;
+      expect(href.startsWith(`${prefixe}/teams/`), href).toBe(true);
+      expect((await request.get(href, { maxRedirects: 0 })).status(), href).toBe(200);
+    }
 
     await attendreChiffres(page);
     await verifierAccessibilite(page);
@@ -106,37 +124,53 @@ const rangeesIncompletes = (page: Page, selecteur: string) =>
     });
   });
 
-const BLOCS = ['p-jeu__a-propos', 'p-jeu__a-venir', 'p-jeu__communautes'];
+const BLOCS = ['p-jeu__a-propos', 'p-jeu__a-venir', 'p-jeu__teams', 'p-jeu__communautes'];
+
+/**
+ * Mesure chaque sous-ensemble non vide des enfants d'une boîte, sur un seul chargement : ils sont retirés puis remis
+ * dans le DOM, après l'hydratation (avant elle, React les remettrait).
+ */
+async function chaqueSousEnsemble(
+  page: Page,
+  selecteur: string,
+  nombre: number,
+  mesurer: (rangs: number[]) => Promise<void>,
+): Promise<void> {
+  await page.goto(`/jeux/${COMPLET}`);
+  const boite = page.locator(selecteur);
+  await expect(boite.locator('> *')).toHaveCount(nombre);
+  await attendreHydratation(boite);
+  const enfants = await boite.evaluateHandle((element) => Array.from(element.children));
+
+  for (let masque = 1; masque < 2 ** nombre; masque += 1) {
+    const rangs = Array.from({ length: nombre }, (_, rang) => rang).filter((rang) => masque & (1 << rang));
+    await boite.evaluate(
+      (element, { tous, gardes }) => element.replaceChildren(...tous.filter((_enfant, rang) => gardes.includes(rang))),
+      { tous: enfants, gardes: rangs },
+    );
+    await expect(boite.locator('> *')).toHaveCount(rangs.length);
+    await mesurer(rangs);
+  }
+}
 
 test('aucun trou, quels que soient les blocs présents', async ({ page }) => {
-  for (let masque = 1; masque < 2 ** BLOCS.length; masque += 1) {
-    const gardes = BLOCS.filter((_bloc, rang) => masque & (1 << rang));
-    await page.goto(`/jeux/${COMPLET}`);
-    // Retiré avant l’hydratation, un bloc serait remis par React
-    await attendreHydratation(page.locator('.p-jeu__blocs'));
-    await page.locator('.p-jeu__blocs > section').evaluateAll((sections, classes) => {
-      for (const section of sections) {
-        if (!classes.some((classe) => section.classList.contains(classe))) section.remove();
-      }
-    }, gardes);
-    await expect(page.locator('.p-jeu__blocs > section')).toHaveCount(gardes.length);
+  await chaqueSousEnsemble(page, '.p-jeu__blocs', BLOCS.length, async (rangs) => {
+    const gardes = rangs.map((rang) => BLOCS[rang]).join(' ');
 
-    expect(await rangeesIncompletes(page, '.p-jeu__blocs'), gardes.join(' ')).toEqual([]);
-  }
+    expect(await rangeesIncompletes(page, '.p-jeu__blocs'), gardes).toEqual([]);
+  });
 });
 
-test('un seul chiffre prend la bande entière', async ({ page }) => {
-  await page.goto(`/jeux/${COMPLET}`);
-  await expect(page.locator('.p-jeu__chiffres > p')).toHaveCount(2);
-  await attendreHydratation(page.locator('.p-jeu__chiffres'));
-  expect(await rangeesIncompletes(page, '.p-jeu__chiffres')).toEqual([]);
+test('aucun trou dans la bande des chiffres, quelles que soient les tuiles présentes', async ({ page }) => {
+  const etroit = page.viewportSize()!.width < 768;
 
-  await page
-    .locator('.p-jeu__chiffres > p')
-    .last()
-    .evaluate((tuile) => tuile.remove());
-
-  expect(await rangeesIncompletes(page, '.p-jeu__chiffres')).toEqual([]);
+  await chaqueSousEnsemble(page, '.p-jeu__chiffres', 4, async (rangs) => {
+    expect(await rangeesIncompletes(page, '.p-jeu__chiffres'), rangs.join(' ')).toEqual([]);
+    const hauts = await page
+      .locator('.p-jeu__chiffres > p')
+      .evaluateAll((tuiles) => tuiles.map((tuile) => Math.round(tuile.getBoundingClientRect().y)));
+    expect(new Set(hauts).size, rangs.join(' ')).toBe(etroit ? Math.ceil(rangs.length / 2) : 1);
+  });
 });
 
 test('chaque autre jeu actif : un titre par bloc présent, aucun bloc vide', async ({ page, request }, info) => {
@@ -146,9 +180,10 @@ test('chaque autre jeu actif : un titre par bloc présent, aucun bloc vide', asy
   for (const { slug } of autres) {
     const fiche = await lireFiche(request, slug);
     const presents = [
-      fiche.chiffres.tournois + fiche.chiffres.communautes,
+      valeurs(fiche).length,
       fiche.presentation,
       fiche.a_venir.length,
+      fiche.teams.length,
       fiche.communautes.length,
       fiche.passes.length,
     ];
@@ -180,6 +215,8 @@ test('un jeu désactivé quitte la liste et l’accueil, sa page et son lien cou
   expect(reponse?.status()).toBe(200);
   await expect(page.getByText('Ce jeu ne fait plus partie des titres officiels.')).toBeVisible();
   await expect(page.getByText('Titre officiel FBSE')).toHaveCount(0);
+  // L'annuaire filtré n'a pas de jeu désactivé
+  await expect(page.locator('.p-jeu__teams .p-jeu__tout')).toHaveCount(0);
   await verifierAccessibilite(page);
   expect(await debordement(page)).toBe(0);
   await capturer(page, `jeu-${RETIRE}-fr-${info.project.name}`);
@@ -206,6 +243,16 @@ test('le lien court, le QR et les adresses absentes', async ({ request }) => {
   }
 });
 
+test('« Voir tout » des teams mène à l’annuaire filtré sur le jeu', async ({ page, request }) => {
+  const fiche = await lireFiche(request, COMPLET);
+  await page.goto(`/jeux/${COMPLET}`);
+  await page.locator('.p-jeu__teams .p-jeu__tout').click();
+
+  await expect(page).toHaveURL(`/teams?jeu=${COMPLET}`);
+  await expect(page.locator('.c-filter-chips__puce')).toHaveText(/Tekken 8/);
+  await expect(page.locator('.p-teams__total')).toHaveText(new RegExp(`^${fiche.chiffres.teams}\\s`));
+});
+
 test('sans visuel, l’aperçu de partage est l’image du site', async ({ page }) => {
   await page.goto(`/jeux/${COMPLET}`);
 
@@ -215,11 +262,13 @@ test('sans visuel, l’aperçu de partage est l’image du site', async ({ page 
 test.describe('sans JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('le contenu se lit, les chiffres sont à leur valeur, le partage mène au QR', async ({ page }) => {
+  test('le contenu se lit, les chiffres sont à leur valeur, le partage mène au QR', async ({ page, request }) => {
+    const fiche = await lireFiche(request, COMPLET);
     await page.goto(`/jeux/${COMPLET}`);
 
     await expect(titresDesBlocs(page)).toHaveText(TITRES.fr);
-    await expect(page.locator('.c-stat-tile__valeur [aria-hidden="true"]')).toHaveText(['5', '2']);
+    await expect(page.locator('.c-stat-tile__valeur [aria-hidden="true"]')).toHaveText(valeurs(fiche));
+    await expect(page.locator('.c-team-list__nom')).toHaveText(fiche.teams.map(({ nom }) => nom));
     await page.locator('.c-game-header__actions .c-share-panel__declencheur').click();
 
     await expect(page).toHaveURL(/\/qr\/g\/tk8$/);

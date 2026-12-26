@@ -1,0 +1,37 @@
+@use 'abstracts' as *;
+
+.p-team {
+  padding-bottom: sp(10);
+  overflow-wrap: anywhere;
+
+  &__fil {
+    padding-block: sp(2) 0;
+  }
+
+  &__blocs {
+    display: flex;
+    flex-direction: column;
+    gap: sp(10);
+  }
+
+  &__effectif,
+  &__historique {
+    min-width: 0;
+  }
+
+  &__titre {
+    margin-bottom: sp(2);
+
+    @include display-title(h3);
+  }
+
+  &__titre-panne {
+    padding-top: sp(8);
+
+    @include display-title(h1);
+  }
+
+  @include mq(md) {
+    padding-bottom: sp(14);
+  }
+}

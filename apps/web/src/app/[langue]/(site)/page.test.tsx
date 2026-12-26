@@ -427,6 +427,18 @@ test('les rangées de logos sont nommées ; un partenaire sans lien n’est pas 
   expect(liens(partenaires)).toEqual(['https://example.org/comite', '/contact?objet=partenariat']);
 });
 
+test.each([
+  ['fr', '/joueurs'],
+  ['en', '/en/joueurs'],
+])('« Explorer la base » mène à l’annuaire des joueurs (%s)', async (langue, adresse) => {
+  servir({ ...complet(), carrousel: [] });
+
+  const html = await rendrePage(langue);
+
+  const texte = langue === 'fr' ? 'Explorer la base' : 'Explore the database';
+  expect(html).toMatch(new RegExp(`<a [^>]*href="${adresse}"[^>]*>(?:<[^>]*>)*${texte}`));
+});
+
 describe('liens selon le registre', () => {
   const ouvrir = (...cles: ClePage[]) => {
     for (const page of Object.values(PAGES)) page.disponible = cles.includes(page.cle);

@@ -19,6 +19,7 @@ const jeu = (rang: number, champs: Partial<JeuResume> = {}): JeuResume => ({
   plateformes: ['PC'],
   logo: null,
   tournois: 0,
+  joueurs: 0,
   ...champs,
 });
 
@@ -95,6 +96,12 @@ test.each([
   vi.spyOn(PAGES.jeux, 'disponible', 'get').mockReturnValue(true);
 
   expect(await rendre(langue)).toContain(`<a class="c-game-card__lien" href="${adresse}">`);
+});
+
+test('la carte compte les joueurs reçus', async () => {
+  reponse.jeux = [jeu(1, { joueurs: 3 })];
+
+  expect(await rendre()).toContain('<b>3</b> joueurs');
 });
 
 test('registre fermé : aucun lien de jeu', async () => {

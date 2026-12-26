@@ -149,10 +149,12 @@ def recolle(texte: Texte) -> str:
     return mots(" ".join(morceaux))
 
 
-def test_aucun_mot_perdu() -> None:
-    sources = re.split(r"^(?=## )", FRANCAIS, flags=re.MULTILINE)[1:]
+@pytest.mark.parametrize("nom", ["fr", "fr-0.2"])
+def test_aucun_mot_perdu(nom: str) -> None:
+    source = (CONTENUS / f"{nom}.md").read_text(encoding="utf-8")
+    sources = re.split(r"^(?=## )", source, flags=re.MULTILINE)[1:]
 
-    assert [recolle(texte) for texte in lire(FRANCAIS)] == [depouille(source) for source in sources]
+    assert [recolle(texte) for texte in lire(source)] == [depouille(document) for document in sources]
 
 
 def test_structure_francaise() -> None:

@@ -33,6 +33,7 @@ describe('tokens', () => {
     ['$avatar-lg', '64px'],
     ['$focus-ring-on-dark', '2px solid #fff'],
     ['$match-row-narrow', '320px'],
+    ['$profile-aside-width', '320px'],
     ['$tracking-title', '0.01em'],
     ['$tracking-status', '0.06em'],
     ['$tracking-kicker', '0.08em'],
@@ -131,6 +132,13 @@ describe('tokens', () => {
     ["map.get($partner-logo-height, 'officiels')", '72px'],
     ["map.get($partner-logo-height, 'locaux')", '64px'],
     ['$filter-logo-rest', 'grayscale(1)'],
+    ["map.get($profile-banner-height, 'base')", '96px'],
+    ["map.get($profile-banner-height, 'md')", '140px'],
+    ["map.get($profile-avatar-size, 'base')", '88px'],
+    ["map.get($profile-avatar-size, 'md')", '136px'],
+    ["map.get($team-logo-size, 'base')", '72px'],
+    ["map.get($team-logo-size, 'md')", '136px'],
+    ['$color-green-text', '#00653d'],
     ['$faq-width', '820px'],
     ['$contact-aside-width', '440px'],
     ['$toc-width', '280px'],
@@ -224,6 +232,20 @@ describe('tokens', () => {
     });
 
     expect(1.05 / (0.2126 * r + 0.7152 * v + 0.0722 * b + 0.05)).toBeGreaterThanOrEqual(3);
+  });
+
+  test.each(['$color-surface', '$color-surface-alt'])('« Actuel » contraste à 4,5:1 au moins sur %s', (fond) => {
+    const luminance = (token: string) => {
+      const hexa = (valeur(token) ?? '').slice(1);
+      const long = hexa.length === 3 ? [...hexa].map((c) => c + c).join('') : hexa;
+      const [r = 0, v = 0, b = 0] = [0, 2, 4].map((i) => {
+        const canal = parseInt(long.slice(i, i + 2), 16) / 255;
+        return canal <= 0.04045 ? canal / 12.92 : ((canal + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * v + 0.0722 * b;
+    };
+
+    expect((luminance(fond) + 0.05) / (luminance('$color-green-text') + 0.05)).toBeGreaterThanOrEqual(4.5);
   });
 
   test("l'en-tête passe à sa grande hauteur à nav", () => {

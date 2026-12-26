@@ -1,0 +1,76 @@
+from typing import Any
+
+import pytest
+from drf_spectacular.generators import SchemaGenerator
+
+ROLE_TENU = ["role", "capitaine", "jeu"]
+FICHE = [
+    "slug",
+    "nom",
+    "tag",
+    "logo",
+    "ville",
+    "departement",
+    "jeux",
+    "creation",
+    "club",
+    "membres",
+    "non_affiches",
+    "effectif",
+    "passages",
+    "absents_historique",
+    "lien",
+]
+
+
+@pytest.fixture(scope="module")
+def composants() -> Any:
+    generateur = SchemaGenerator()  # type: ignore[no-untyped-call]
+    return generateur.get_schema(request=None, public=True)["components"]["schemas"]  # type: ignore[no-untyped-call]
+
+
+@pytest.mark.parametrize(
+    ("composant", "cles"),
+    [
+        ("JoueurCite", ["slug", "pseudo", "image"]),
+        ("ClubCite", ["nom", "sigle"]),
+        ("RoleTenu", ROLE_TENU),
+        ("MembreEffectif", ["joueur", "roles", "depuis"]),
+        ("PassageTeam", [*ROLE_TENU, "entree", "sortie", "joueur"]),
+        ("FicheTeam", FICHE),
+        ("LigneTeam", ["slug", "nom", "tag", "logo", "ville", "departement", "jeux", "membres", "creation"]),
+        ("FiltresTeams", ["jeux", "villes", "departements"]),
+        ("AnnuaireTeams", ["base", "total", "page", "par_page", "teams", "filtres"]),
+    ],
+)
+def test_champs_obligatoires(composants: Any, composant: str, cles: list[str]) -> None:
+    assert sorted(composants[composant]["required"]) == sorted(cles)
+
+
+@pytest.mark.parametrize(
+    ("composant", "champ"),
+    [
+        ("JoueurCite", "image"),
+        ("RoleTenu", "jeu"),
+        ("PassageTeam", "jeu"),
+        ("PassageTeam", "sortie"),
+        ("FicheTeam", "logo"),
+        ("FicheTeam", "creation"),
+        ("FicheTeam", "club"),
+        ("LigneTeam", "logo"),
+        ("LigneTeam", "creation"),
+    ],
+)
+def test_champs_annulables(composants: Any, composant: str, champ: str) -> None:
+    assert composants[composant]["properties"][champ]["nullable"] is True
+
+
+def test_le_departement_d_une_team_n_est_pas_annulable(composants: Any) -> None:
+    assert "nullable" not in composants["FicheTeam"]["properties"]["departement"]
+
+
+@pytest.mark.parametrize("composant", ["RoleTenu", "PassageTeam"])
+def test_le_role_est_decrit_en_ligne(composants: Any, composant: str) -> None:
+    assert composants[composant]["properties"]["role"] == {
+        "oneOf": [{"type": "string", "enum": ["joueur", "manager", "entraineur"]}]
+    }

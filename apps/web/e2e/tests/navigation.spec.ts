@@ -230,16 +230,17 @@ for (const { prefixe, libelle, colonne } of [
     await expect(lien).toHaveAttribute('aria-current', 'true');
   });
 
-  test(`le pied de page mène aux jeux, seuls dans leur colonne (${prefixe || '/'})`, async ({ page }) => {
+  test(`le pied de page « Base » porte les joueurs, les teams et les jeux (${prefixe || '/'})`, async ({ page }) => {
     await page.goto(prefixe || '/');
     const liens = page
       .getByRole('contentinfo')
       .getByRole('navigation', { name: colonne, exact: true })
       .getByRole('link');
 
-    await expect(liens).toHaveCount(1);
-    await expect(liens).toHaveAttribute('href', `${prefixe}/jeux`);
-    await liens.click();
+    expect(await liens.evaluateAll((tous) => tous.map((a) => a.getAttribute('href')))).toEqual(
+      ['/joueurs', '/teams', '/jeux'].map((chemin) => `${prefixe}${chemin}`),
+    );
+    await liens.last().click();
     await expect(page).toHaveURL(`${prefixe}/jeux`);
   });
 
@@ -260,10 +261,32 @@ for (const { prefixe, libelle, colonne } of [
       expect((await barre.boundingBox())!.height, `à ${width}`).toBe(large ? 72 : 56);
       await expect(entete.getByRole('button', { name: 'Menu' })).toBeVisible({ visible: !large });
       const rubriques = entete.locator('.c-site-header__nav a');
-      await expect(rubriques).toHaveCount(3);
+      await expect(rubriques).toHaveCount(5);
       if (!large) continue;
       const hauteurs = await rubriques.evaluateAll((a) => a.map((e) => Math.round(e.getBoundingClientRect().y)));
       expect(new Set(hauteurs).size).toBe(1);
     }
+  });
+}
+
+for (const { prefixe, libelle, rubrique, fiche } of [
+  { prefixe: '', libelle: 'Joueurs', rubrique: 'joueurs', fiche: 'kpakpato' },
+  { prefixe: '/en', libelle: 'Players', rubrique: 'joueurs', fiche: 'kpakpato' },
+  { prefixe: '', libelle: 'Teams', rubrique: 'teams', fiche: 'cotonou-titans' },
+  { prefixe: '/en', libelle: 'Teams', rubrique: 'teams', fiche: 'cotonou-titans' },
+]) {
+  test(`l’en-tête mène à ${prefixe}/${rubrique}, puis la rubrique reste allumée sur une fiche`, async ({ page }) => {
+    await page.goto(prefixe || '/');
+    const lien = page.getByRole('banner').getByRole('link', { name: libelle, exact: true });
+
+    await montrerNavigation(page);
+    await lien.click();
+    await expect(page).toHaveURL(`${prefixe}/${rubrique}`);
+    await montrerNavigation(page);
+    await expect(lien).toHaveAttribute('aria-current', 'page');
+
+    await page.goto(`${prefixe}/${rubrique}/${fiche}`);
+    await montrerNavigation(page);
+    await expect(lien).toHaveAttribute('aria-current', 'true');
   });
 }

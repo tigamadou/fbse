@@ -1,0 +1,30 @@
+@use 'abstracts' as *;
+
+.c-gamertags {
+  margin: 0;
+
+  @include type(label);
+
+  &__ligne {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: sp(1) sp(3);
+    padding-block: sp(1);
+  }
+
+  dt,
+  dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  dt {
+    color: $color-ink-2;
+  }
+
+  dd {
+    font-family: $font-mono;
+  }
+}

@@ -1,0 +1,87 @@
+@use 'abstracts' as *;
+
+.c-team-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: sp(2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    min-width: 0;
+  }
+
+  &__ligne {
+    display: flex;
+    align-items: center;
+    gap: sp(3);
+    height: 100%;
+    padding: sp(3);
+    border: 1px solid $color-line;
+    border-radius: $radius-box;
+    color: $color-ink;
+    text-decoration: none;
+  }
+
+  // Redit : « a:hover » du socle l'emporterait sur la seule classe
+  a.c-team-list__ligne:hover {
+    background: $color-surface-alt;
+    color: $color-ink;
+  }
+
+  &__sigle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: $avatar-sm;
+    height: $avatar-sm;
+    padding-inline: sp(1);
+    border-radius: $radius-button;
+    background: $color-dark;
+    color: $color-on-dark;
+    font-weight: $weight-bold;
+
+    @include type(meta);
+
+    // Le logo entier, quelles que soient ses proportions
+    &--logo {
+      width: $avatar-sm;
+      padding: 0;
+      background: none;
+
+      .c-photo {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+    }
+  }
+
+  &__texte {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__nom {
+    font-weight: $weight-bold;
+  }
+
+  &__detail {
+    color: $color-ink-2;
+
+    @include type(meta);
+  }
+
+  @include mq(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    > li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+}

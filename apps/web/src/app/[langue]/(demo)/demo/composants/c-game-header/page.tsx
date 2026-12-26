@@ -45,10 +45,11 @@ export default async function DemoEnTete({ params }: Proprietes) {
     // Aucun règlement réel : le bouton télécharge une image de démonstration
     reglement: { format: 'PDF', taille: 1_200_000, langue_fichier: 'fr', adresse: '/demo/photo-1-480.svg' },
     lien: { prefixe: 'g', code: 'demo' },
-    chiffres: { tournois: 0, communautes: 0 },
+    chiffres: { tournois: 0, joueurs: 0, teams: 0, communautes: 0 },
     a_venir: [],
     passes: [],
     communautes: [],
+    teams: [],
   };
   const cas: { repere: string; titre: string; jeu: Partial<FicheJeu> }[] = [
     { repere: 'complet', titre: enTete.cas.complet, jeu: {} },

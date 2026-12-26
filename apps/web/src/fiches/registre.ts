@@ -38,6 +38,18 @@ const FICHES: Fiche[] = [
     identifiant: /^[A-Za-z0-9_-]{1,200}$/,
     cible: (slug) => ({ api: `/api/v1/etats/jeux/${slug}` }),
   },
+  { motif: /^\/joueurs$/, cible: () => ({ api: '/api/v1/etats/joueurs' }) },
+  {
+    motif: /^\/joueurs\/([^/]+)$/,
+    identifiant: /^[A-Za-z0-9_-]{1,200}$/,
+    cible: (slug) => ({ api: `/api/v1/etats/joueurs/${slug}` }),
+  },
+  { motif: /^\/teams$/, cible: () => ({ api: '/api/v1/etats/teams' }) },
+  {
+    motif: /^\/teams\/([^/]+)$/,
+    identifiant: /^[A-Za-z0-9_-]{1,200}$/,
+    cible: (slug) => ({ api: `/api/v1/etats/teams/${slug}` }),
+  },
   { motif: /^\/partenaires$/, cible: () => ({ api: '/api/v1/etats/partenaires' }) },
   { motif: /^\/contact$/, cible: () => ({ api: '/api/v1/etats/contact' }) },
   ...LEGAUX.map((document): Fiche => ({

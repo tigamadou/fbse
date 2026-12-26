@@ -122,6 +122,8 @@ def test_la_recherche_par_nom_ou_tag(client: Client) -> None:
     assert slugs(lire(client, q="etoi")) == ["etoiles"]
     assert slugs(lire(client, q="lio")) == ["lions"]
     assert slugs(lire(client, q="edz zou")) == ["etoiles"]
+    # Accent saisi qui ne peut correspondre qu'au tag
+    assert slugs(lire(client, q="édz")) == ["etoiles"]
     for signe in ("%", "_", "\\", "'", '"', "％", "z" * 300):
         assert lire(client, q=signe)["total"] == 0
     assert lire(client, q="\x00")["total"] == 2

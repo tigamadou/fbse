@@ -115,7 +115,7 @@ def annuaire(*, q: str, jeu: str, ville: str, departement: str, club: str, tri: 
 
     selection = Team.objects.all()
     for mot in mots(q):
-        selection = selection.filter(Q(nom__unaccent__icontains=mot) | Q(tag__icontains=mot))
+        selection = selection.filter(Q(nom__unaccent__icontains=mot) | Q(tag__unaccent__icontains=mot))
     jeu_choisi = next((actif for actif in jeux if actif.slug == jeu), None)
     if jeu_choisi is not None:
         selection = selection.filter(jeux__jeu=jeu_choisi)

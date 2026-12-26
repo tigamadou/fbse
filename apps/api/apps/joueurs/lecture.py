@@ -6,7 +6,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from django.contrib.postgres.lookups import Unaccent
-from django.db.models import F, Prefetch, QuerySet
+from django.db.models import F, Prefetch, Q, QuerySet
 from django.db.models.functions import Lower, Substr, Upper
 
 from apps.federation.models import Departement
@@ -111,7 +111,7 @@ def annuaire(*, q: str, jeu: str, departement: str, team: str, lettre: str, sens
     teams = _teams_proposees()
     selection = affichables()
     for mot in mots(q):
-        selection = selection.filter(pseudo__unaccent__icontains=mot)
+        selection = selection.filter( Q(pseudo__unaccent__icontains=mot) | Q(prenom__unaccent__icontains=mot) | Q(nom__unaccent__icontains=mot) )
     jeu_choisi = next((actif for actif in jeux if actif.slug == jeu), None)
     if jeu_choisi is not None:
         selection = selection.filter(jeux__jeu=jeu_choisi)

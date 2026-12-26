@@ -46,11 +46,11 @@ function exemples(langue: Langue): { cas: 'grille' | 'logos' | 'limites'; lien: 
     plateformes: ['PS5', 'PC'],
     logo: null,
     tournois: 38,
-    joueurs: 0,
+    joueurs: 612,
     ...champs,
   });
   const mobile = { plateformes: ['Mobile'] };
-  const vide = { editeur: '', genre: '', format: '', plateformes: [], tournois: 0 };
+  const vide = { editeur: '', genre: '', format: '', plateformes: [], tournois: 0, joueurs: 0 };
 
   return [
     {
@@ -58,7 +58,7 @@ function exemples(langue: Langue): { cas: 'grille' | 'logos' | 'limites'; lien: 
       lien: true,
       jeux: [
         jeu({ slug: 'tekken-8', nom: 'Tekken 8', code: 'TK8' }),
-        jeu({ slug: 'street-fighter-6', nom: 'Street Fighter 6', code: 'SF6', editeur: 'Capcom', tournois: 21 }),
+        jeu({ slug: 'street-fighter-6', nom: 'Street Fighter 6', code: 'SF6', editeur: 'Capcom', tournois: 21, joueurs: 287 }),
         jeu({
           slug: 'ea-fc-27',
           nom: 'EA FC 27',
@@ -67,6 +67,7 @@ function exemples(langue: Langue): { cas: 'grille' | 'logos' | 'limites'; lien: 
           genre: football,
           plateformes: ['PS5'],
           tournois: 44,
+          joueurs: 1104,
         }),
         jeu({
           ...mobile,
@@ -76,6 +77,7 @@ function exemples(langue: Langue): { cas: 'grille' | 'logos' | 'limites'; lien: 
           editeur: 'Konami',
           genre: football,
           tournois: 29,
+          joueurs: 1392,
         }),
         jeu({
           ...mobile,
@@ -85,6 +87,7 @@ function exemples(langue: Langue): { cas: 'grille' | 'logos' | 'limites'; lien: 
           editeur: 'Supercell',
           genre: strategie,
           tournois: 17,
+          joueurs: 846,
         }),
         jeu({
           ...mobile,
@@ -95,6 +98,7 @@ function exemples(langue: Langue): { cas: 'grille' | 'logos' | 'limites'; lien: 
           genre: 'MOBA',
           format: '5v5',
           tournois: 12,
+          joueurs: 571,
         }),
       ],
     },
@@ -112,7 +116,7 @@ function exemples(langue: Langue): { cas: 'grille' | 'logos' | 'limites'; lien: 
       jeux: [
         jeu({ ...vide, slug: 'vide', nom: 'eFootball', code: 'eFB' }),
         // Genre resté en français : la page anglaise le marque
-        jeu({ slug: 'un-tournoi', nom: 'Tekken 8', code: 'TK8', genre: 'Combat', langue: 'fr', tournois: 1 }),
+        jeu({ slug: 'un-tournoi', nom: 'Tekken 8', code: 'TK8', genre: 'Combat', langue: 'fr', tournois: 1, joueurs: 1 }),
         jeu({
           slug: 'long',
           nom: MOT,
@@ -120,6 +124,7 @@ function exemples(langue: Langue): { cas: 'grille' | 'logos' | 'limites'; lien: 
           editeur: MOT,
           plateformes: Array<string>(6).fill(MOT),
           tournois: 1234567,
+          joueurs: 1234567,
         }),
       ],
     },

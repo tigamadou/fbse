@@ -8,6 +8,8 @@ const jeux = {
   caracteristiques: 'Format et plateformes',
   tournoi: 'tournoi',
   tournois: 'tournois',
+  joueur: 'joueur',
+  joueurs: 'joueurs',
   vide: {
     titre: 'Aucun jeu officiel pour le moment.',
     explication: 'La fédération publiera ici les titres qu’elle reconnaît.',

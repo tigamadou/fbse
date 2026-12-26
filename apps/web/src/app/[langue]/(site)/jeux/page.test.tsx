@@ -98,6 +98,12 @@ test.each([
   expect(await rendre(langue)).toContain(`<a class="c-game-card__lien" href="${adresse}">`);
 });
 
+test('la carte compte les joueurs reçus', async () => {
+  reponse.jeux = [jeu(1, { joueurs: 3 })];
+
+  expect(await rendre()).toContain('<b>3</b> joueurs');
+});
+
 test('registre fermé : aucun lien de jeu', async () => {
   vi.spyOn(PAGES.jeux, 'disponible', 'get').mockReturnValue(false);
 

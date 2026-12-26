@@ -183,11 +183,7 @@ export default async function PageSelection(proprietes: Proprietes) {
         ]}
       />
       <EnTete selection={selection} langue={langue} lien={lien.etat === 'ok' ? lien.lien : null} />
-      <Effectif
-        effectif={effectif}
-        langue={langue}
-        adresse={(slug) => adresseDisponible('joueurs', langue, slug)}
-      />
+      <Effectif effectif={effectif} langue={langue} adresse={(slug) => adresseDisponible('joueurs', langue, slug)} />
       <Colonnes selection={selection} langue={langue} />
       {methode && (
         <div className="p-selection__methode">

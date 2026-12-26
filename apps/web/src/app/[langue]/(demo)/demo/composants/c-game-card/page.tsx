@@ -58,7 +58,14 @@ function exemples(langue: Langue): { cas: 'grille' | 'logos' | 'limites'; lien: 
       lien: true,
       jeux: [
         jeu({ slug: 'tekken-8', nom: 'Tekken 8', code: 'TK8' }),
-        jeu({ slug: 'street-fighter-6', nom: 'Street Fighter 6', code: 'SF6', editeur: 'Capcom', tournois: 21, joueurs: 287 }),
+        jeu({
+          slug: 'street-fighter-6',
+          nom: 'Street Fighter 6',
+          code: 'SF6',
+          editeur: 'Capcom',
+          tournois: 21,
+          joueurs: 287,
+        }),
         jeu({
           slug: 'ea-fc-27',
           nom: 'EA FC 27',
@@ -116,7 +123,15 @@ function exemples(langue: Langue): { cas: 'grille' | 'logos' | 'limites'; lien: 
       jeux: [
         jeu({ ...vide, slug: 'vide', nom: 'eFootball', code: 'eFB' }),
         // Genre resté en français : la page anglaise le marque
-        jeu({ slug: 'un-tournoi', nom: 'Tekken 8', code: 'TK8', genre: 'Combat', langue: 'fr', tournois: 1, joueurs: 1 }),
+        jeu({
+          slug: 'un-tournoi',
+          nom: 'Tekken 8',
+          code: 'TK8',
+          genre: 'Combat',
+          langue: 'fr',
+          tournois: 1,
+          joueurs: 1,
+        }),
         jeu({
           slug: 'long',
           nom: MOT,

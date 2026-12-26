@@ -192,8 +192,7 @@ const LIBELLES = {
     communautes: ['community', 'communities'],
   },
 };
-const libellesDe = (html: string) =>
-  [...html.matchAll(/c-stat-tile__libelle">([^<]*)/g)].map(([, libelle]) => libelle);
+const libellesDe = (html: string) => [...html.matchAll(/c-stat-tile__libelle">([^<]*)/g)].map(([, libelle]) => libelle);
 /** Les quinze sous-ensembles non vides des quatre chiffres. */
 const SOUS_ENSEMBLES = Array.from({ length: 2 ** CHIFFRES.length - 1 }, (_, masque) => ({
   presents: CHIFFRES.filter((_cle, rang) => (masque + 1) & (1 << rang)),

@@ -13,6 +13,8 @@ const ficheJeu: Traduction<typeof fr> = {
   chiffres: {
     titre: 'Key figures',
     tournois: (n) => pluriel(n, 'tournament held', 'tournaments held'),
+    joueurs: (n) => pluriel(n, 'player', 'players'),
+    teams: (n) => pluriel(n, 'team', 'teams'),
     communautes: (n) => pluriel(n, 'community', 'communities'),
   },
   aPropos: 'About',

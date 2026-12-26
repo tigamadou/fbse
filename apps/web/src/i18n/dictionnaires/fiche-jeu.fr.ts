@@ -9,6 +9,8 @@ const ficheJeu = {
   chiffres: {
     titre: 'Chiffres',
     tournois: (n: number) => pluriel(n, 'tournoi organisé', 'tournois organisés'),
+    joueurs: (n: number) => pluriel(n, 'joueur', 'joueurs'),
+    teams: (n: number) => pluriel(n, 'team', 'teams'),
     communautes: (n: number) => pluriel(n, 'communauté', 'communautés'),
   },
   aPropos: 'À propos',

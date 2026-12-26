@@ -28,10 +28,10 @@ elle fait autorité). Plan de la mission `joueurs-teams`, lot `6-jeux-selections
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 2
+Statut : 🟡 en cours · Prochaine tâche : 3
 
 - [x] **Tâche 1** Composant `c-team-list` · `feature/joueurs-teams-6-jeux-selections`
-- [ ] **Tâche 2** Page d'un jeu : chiffres et bloc « Teams actives »
+- [x] **Tâche 2** Page d'un jeu : chiffres et bloc « Teams actives »
 - [ ] **Tâche 3** Nombre de joueurs sur la carte d'un jeu
 - [ ] **Tâche 4** Liens de l'effectif d'une sélection
 - [ ] **Tâche 5** Parcours de bout en bout et contrôle visuel

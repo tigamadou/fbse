@@ -4,16 +4,41 @@
   padding-bottom: sp(10);
   overflow-wrap: anywhere;
 
-  // La bande des chiffres ; un seul chiffre la prend entière
+  // La bande des chiffres : deux colonnes puis une rangée ; un chiffre resté seul prend la largeur
   &__chiffres {
     display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-bottom: sp(8);
     border-block: 1px solid $color-line;
 
-    > * + * {
+    > :last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+
+    > :nth-child(even) {
       border-left: 1px solid $color-line;
+    }
+
+    > :nth-child(n + 3) {
+      border-top: 1px solid $color-line;
+    }
+
+    @include mq(md) {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+
+      > :last-child:nth-child(odd) {
+        grid-column: auto;
+      }
+
+      > * + * {
+        border-left: 1px solid $color-line;
+      }
+
+      > :nth-child(n + 3) {
+        border-top: 0;
+      }
     }
   }
 

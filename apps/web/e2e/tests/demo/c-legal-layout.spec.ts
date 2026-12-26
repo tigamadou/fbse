@@ -132,6 +132,32 @@ test('la place du bouton est réservée', async ({ page }) => {
   expect((await place.boundingBox())!.height).toBe(44);
 });
 
+// Scripts annulés : la page reste celle du serveur, `scripting` toujours actif
+for (const adresse of [ADRESSE, `/en${ADRESSE}`, LONGUE, `/en${LONGUE}`]) {
+  test(`à l’hydratation, rien ne bouge autour du bouton d’impression : ${adresse}`, async ({ page }) => {
+    const mesurer = async () => {
+      await page.evaluate(() => document.fonts.ready);
+      const boites = ['titre', 'maj', 'actions', petit(page) ? 'resume' : 'corps'].map(async (classe) => [
+        classe,
+        await page.locator(`.c-legal-layout__${classe}`).boundingBox(),
+      ]);
+      return Object.fromEntries(await Promise.all(boites));
+    };
+    const scripts = (url: URL) => url.pathname.endsWith('.js');
+
+    await page.route(scripts, (route) => route.abort());
+    await page.goto(adresse);
+    const avant = await mesurer();
+
+    await page.unroute(scripts);
+    await page.goto(adresse);
+    await attendreHydratation(page.locator('.c-legal-layout__entree').first());
+    await expect(page.locator('.c-legal-layout__actions').getByRole('button')).toBeVisible();
+
+    expect(await mesurer()).toEqual(avant);
+  });
+}
+
 test.describe('sans JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
@@ -152,6 +178,8 @@ test.describe('sans JavaScript', () => {
 test('les titres du sommaire s’alignent, sous un numéro à un ou deux chiffres', async ({ page }) => {
   await page.goto(LONGUE);
   await ouvrirSommaire(page);
+  // « evaluateAll » n'attend pas : une liste vide doit être dite comme telle
+  await expect(entrees(page)).toHaveCount(12);
 
   const abscisses = await entrees(page).evaluateAll((liens) =>
     liens.map((lien) => Math.round(lien.lastElementChild!.getBoundingClientRect().x)),

@@ -39,6 +39,8 @@ Deux composants clients : `Sommaire` et `BoutonImpression`, qui reçoivent leurs
   colonne qui reste à l'écran au-delà. L'ancre d'un article est sa clé (`#vos-droits`). L'article en cours porte
   `aria-current="location"` (règle dans `courant.ts`), avec fond, liseré et graisse.
 - **Sans JavaScript** : contenu, sélecteur et sommaire fonctionnent ; ni marque, ni bouton d'impression.
+- **Bouton d'impression** : le serveur ne rend pas de bouton, mais un gabarit invisible du même dessin
+  (`c-legal-layout__place`) : sa place, largeur comprise, est tenue avant l'hydratation, rien ne bouge quand il apparaît.
 - **Impression** : le bouton ouvre la fenêtre du navigateur. La feuille porte le sigle, le titre, la version, la date,
   le bandeau, les mentions de langue, le texte et l'adresse ; ni habillage, ni fil d'Ariane, ni sélecteur, ni
   sommaire, ni bouton, ni encadré de contact. Un titre d'article n'est pas laissé seul en bas de page. L'en-tête et le

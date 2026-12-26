@@ -437,3 +437,6 @@ page : au lot 7, avec les textes des dictionnaires des lots 3 et 4.
 - **Jeux et sélections** restent un seul lot (une tâche isolée), comme joueurs et teams au lot 7 (registre, menu et parcours communs).
 - **Textes légaux** : aucune phrase existante n'est fausse. Pour la relecture juridique : dire le traitement d'un joueur masqué sur les sélections, la durée de
   conservation, et l'annuaire dans l'objet des CGU.
+- **Index alphabétique** (arbitrage du lead dev sur #283, à soumettre au porteur) : sur deux colonnes à partir de `lg`, pour garder des cibles de 44 px ;
+  écart à la maquette 15a.
+- **Tests navigateur en CI** (arbitrage du lead dev, #308, à soumettre au porteur) : répartis en sept jobs ; le délai de 20 minutes par job est inchangé.

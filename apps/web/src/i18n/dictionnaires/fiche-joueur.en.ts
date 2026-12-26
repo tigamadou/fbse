@@ -14,7 +14,7 @@ const ficheJoueur: Traduction<typeof fr> = {
   accueil: 'Home',
   annuaire: 'Players',
   titrePage: (pseudo) => `${pseudo} — Players`,
-  description: (pseudo) => `Profile of ${pseudo} at the Benin Esports Federation.`,
+  description: (pseudo, nom) => `Profile of ${pseudo}${nom ? ` (${nom})` : ''} at the Benin Esports Federation.`,
   panne: { titre: 'Profile', indisponible: 'Profile unavailable', explication: 'This profile could not be loaded.' },
   demo: {
     enTete: {

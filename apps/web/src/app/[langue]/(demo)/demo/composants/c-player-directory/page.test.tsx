@@ -52,6 +52,7 @@ test('le tri, la page et la vue viennent de l’adresse', async () => {
 
 test.each([
   [{ q: 'seNA' }, ['Sèna']],
+  [{ q: 'rodrigue kpak' }, ['Kpakpato']],
   [{ jeu: 'football' }, ['Ayaba', 'Sèna']],
   [{ departement: 'oueme' }, ['Sèna', 'Zangbéto le Gardien de Porto-Novo']],
   [{ team: 'titans' }, ['Kpakpato', 'Sèna']],

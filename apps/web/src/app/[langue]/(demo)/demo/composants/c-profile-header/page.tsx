@@ -18,6 +18,7 @@ type Proprietes = { params: Promise<{ langue: string }> };
 const JOUEUR: FicheJoueur = {
   slug: 'demo',
   pseudo: 'Nova_Test',
+  nom: 'Afi Houessou',
   image: imageDemo(3),
   departement: { cle: 'littoral', nom: 'Littoral' },
   jeux: [
@@ -34,8 +35,12 @@ const JOUEUR: FicheJoueur = {
   lien: { prefixe: 'j', code: 'demo' },
 };
 
+// Nom inventé de 121 caractères : deux parties de 60, séparées par une espace
+const NOM_LONG = `${'Aïna-'.repeat(12)} ${'Houéfa'.repeat(10)}`;
+
 const LONG: Partial<FicheJoueur> = {
   pseudo: 'Pseudonyme_Fictif_Sans_Aucune_Espace_40c',
+  nom: NOM_LONG,
   teams: [
     { slug: 'demo', nom: 'Association fictive des joueuses et joueurs du littoral', tag: 'AFJJL' },
     { slug: 'demo-2', nom: 'CollectifFictifSansAucuneEspaceDesComètesDeGrandPopo', tag: 'CFCGP' },
@@ -66,9 +71,9 @@ export default async function DemoEnTeteProfil({ params }: Proprietes) {
     {
       repere: 'minimal',
       titre: enTete.cas.minimal,
-      joueur: { image: null, departement: null, teams: [], jeux: [] },
+      joueur: { nom: null, image: null, departement: null, teams: [], jeux: [] },
     },
-    { repere: 'sans-partage', titre: enTete.cas.sansPartage, joueur: {} },
+    { repere: 'sans-partage', titre: enTete.cas.sansPartage, joueur: { nom: null } },
     {
       repere: 'long',
       titre: enTete.cas.long,

@@ -29,9 +29,15 @@ export function HistoryTable(proprietes: Proprietes): ReactNode {
       ? proprietes.passages.map(({ team, ...passage }) => ({
           ...passage,
           slug: team.slug,
-          nom: `[${team.tag}] ${team.nom}`,
+          libelle: `[${team.tag}] ${team.nom}`,
+          nomJoueur: null,
         }))
-      : proprietes.passages.map(({ joueur, ...passage }) => ({ ...passage, slug: joueur.slug, nom: joueur.pseudo }));
+      : proprietes.passages.map(({ joueur, ...passage }) => ({
+          ...passage,
+          slug: joueur.slug,
+          libelle: joueur.pseudo,
+          nomJoueur: joueur.nom,
+        }));
   if (lignes.length === 0 && absents === 0) return null;
 
   const { colonnes } = joueur;
@@ -66,10 +72,16 @@ export function HistoryTable(proprietes: Proprietes): ReactNode {
                   <th className="c-history-table__nom" role="rowheader" scope="row">
                     {href ? (
                       <Link href={href} prefetch={false}>
-                        {ligne.nom}
+                        {ligne.libelle}
                       </Link>
                     ) : (
-                      <span>{ligne.nom}</span>
+                      <span>{ligne.libelle}</span>
+                    )}
+                    {ligne.nomJoueur && (
+                      <>
+                        {' '}
+                        <span className="c-history-table__nom-joueur">{ligne.nomJoueur}</span>
+                      </>
                     )}
                   </th>
                   <td className="c-history-table__role" role="cell">

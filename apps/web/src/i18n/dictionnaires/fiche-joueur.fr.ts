@@ -11,7 +11,8 @@ const ficheJoueur = {
   accueil: 'Accueil',
   annuaire: 'Joueurs',
   titrePage: (pseudo: string) => `${pseudo} — Joueurs`,
-  description: (pseudo: string) => `Profil de ${pseudo} à la Fédération Béninoise des Sports Électroniques.`,
+  description: (pseudo: string, nom: string | null) =>
+    `Profil de ${pseudo}${nom ? ` (${nom})` : ''} à la Fédération Béninoise des Sports Électroniques.`,
   panne: {
     titre: 'Profil',
     indisponible: 'Profil indisponible',

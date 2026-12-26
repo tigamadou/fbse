@@ -1,6 +1,6 @@
 // Profil d'un joueur et protection des joueurs, avec les données de « make e2e-fixtures »
 // (apps/api/apps/joueurs/demo.py et teams/demo.py).
-import { type APIRequestContext, expect, type Page, test } from '@playwright/test';
+import { type APIRequestContext, expect, type Locator, type Page, test } from '@playwright/test';
 import { verifierAccessibilite } from '../outils/accessibilite';
 import { attendreHydratation } from '../outils/hydratation';
 import { zonesTropPetites } from '../outils/zone-tactile';
@@ -13,6 +13,11 @@ type Fiche = {
   passages: { team: { slug: string }; sortie: string | null }[];
 };
 
+// Constantes de démonstration (apps/api/apps/joueurs/demo.py)
+const C1 = 'Rodrigue Ahouansou';
+const C3 = "Marie-Bénédicte Oluwaféyisayo Houéfa Hounkpatin-Tossavi N'Tcha-Kpodjinou";
+const NOMS_121 = [`${'W'.repeat(60)} ${'W'.repeat(60)}`, 'Wawa-'.repeat(24)];
+
 /**
  * Les joueurs de démonstration jamais montrés, et la team où chacun est membre. L'adresse est celle que l'API tire du
  * pseudo : le souligné est gardé.
@@ -23,7 +28,7 @@ const NON_AFFICHABLES = [
   // Mineure
   { slug: 'lys', pseudo: 'Lys', team: 'girls-level-up' },
   // Masqué
-  { slug: 'masque_demo', pseudo: 'Masque_Demo', team: 'oueme-kings' },
+  { slug: 'masque_demo', pseudo: 'Masque_Demo', nom: 'Vodounon', team: 'oueme-kings' },
   // D'âge inconnu pour la démonstration : mineur par précaution
   { slug: 'sans_age', pseudo: 'Sans_Age', team: 'abomey-royals' },
 ];
@@ -113,6 +118,7 @@ test('des noms de 80 caractères, avec et sans espace, n’élargissent pas la p
   const textes = page.locator(
     [
       '.c-profile-header__pseudo',
+      '.c-profile-header__nom',
       '.c-profile-header__departement',
       '.c-profile-header__team > span:last-child',
       '.c-profile-header__jeux li',
@@ -131,6 +137,11 @@ test('des noms de 80 caractères, avec et sans espace, n’élargissent pas la p
 
     expect(await debordement(page), nom).toBe(0);
     await capturer(page, `joueur-long-${nom}-${info.project.name}`);
+  }
+  for (const long of NOMS_121) {
+    await page.locator('.c-profile-header__nom').evaluate((e, texte) => (e.textContent = texte), long);
+
+    expect(await debordement(page), long.slice(0, 5)).toBe(0);
   }
 });
 
@@ -154,7 +165,7 @@ test('un bloc absent ne laisse aucune colonne vide', async ({ page }) => {
   }
 });
 
-for (const { slug, pseudo, team } of NON_AFFICHABLES) {
+for (const { slug, pseudo, nom, team } of NON_AFFICHABLES) {
   test(`${slug} n’est montré nulle part`, async ({ page, request }) => {
     // Ses adresses : celles d'un joueur inconnu, jamais « supprimé »
     // Un code de lien n’admet pas le souligné et le vrai code est tiré au sort : seul « lys » a des adresses courtes à
@@ -179,8 +190,9 @@ for (const { slug, pseudo, team } of NON_AFFICHABLES) {
     await page.goto(`/joueurs?q=${pseudo}`);
     await expect(page.locator('.c-empty-state__titre')).toContainText('Aucun joueur trouvé');
 
-    // Le corps entier, données de React comprises : ni pseudo, ni adresse
-    const trace = new RegExp(`(?<![\\p{L}\\p{N}_])(${pseudo}|${slug})(?![\\p{L}\\p{N}_])`, 'iu');
+    // Le corps entier, données de React comprises : ni pseudo, ni adresse, ni nom (les mineurs n'en ont pas)
+    const cherches = [pseudo, slug, ...(nom ? [nom] : [])].join('|');
+    const trace = new RegExp(`(?<![\\p{L}\\p{N}_])(${cherches})(?![\\p{L}\\p{N}_])`, 'iu');
     const equipes: { slug: string }[] = (await (await request.get('/api/v1/teams?page=1')).json()).teams.concat(
       (await (await request.get('/api/v1/teams?page=2')).json()).teams,
     );
@@ -191,9 +203,88 @@ for (const { slug, pseudo, team } of NON_AFFICHABLES) {
       expect(reponse.status(), adresse).toBe(200);
       expect(await reponse.text(), adresse).not.toMatch(trace);
     }
-    for (const adresse of ['/teams', '/teams?page=2', '/joueurs', '/joueurs?page=2']) {
+    for (const adresse of [
+      '/teams',
+      '/teams?page=2',
+      '/joueurs',
+      '/joueurs?page=2',
+      '/en/joueurs',
+      '/en/joueurs?page=2',
+    ]) {
       expect(await (await request.get(adresse)).text(), adresse).not.toMatch(trace);
     }
+  });
+}
+
+/** Ordonnée de la ligne de base : le haut d'un témoin en ligne, de taille nulle, posé en fin d'élément. */
+const ligneDeBase = (cible: Locator) =>
+  cible.evaluate((element) => {
+    const temoin = document.createElement('span');
+    temoin.style.display = 'inline-block';
+    element.append(temoin);
+    const { top } = temoin.getBoundingClientRect();
+    temoin.remove();
+    return top;
+  });
+
+for (const prefixe of ['', '/en']) {
+  test(`${prefixe}/joueurs/kpakpato : le nom accompagne le pseudo et la description`, async ({ page }) => {
+    await page.goto(`${prefixe}/joueurs/kpakpato`);
+    await attendreHydratation(page.locator('.c-profile-header__actions .c-share-panel__declencheur'));
+    const pseudo = page.locator('h1');
+    const nom = page.locator('.c-profile-header__nom');
+    await expect(pseudo).toHaveText(['Kpakpato']);
+    await expect(nom).toHaveText(C1);
+    const [titre, place] = [(await pseudo.boundingBox())!, (await nom.boundingBox())!];
+
+    if (page.viewportSize()!.width >= 768) {
+      expect(Math.abs((await ligneDeBase(pseudo)) - (await ligneDeBase(nom)))).toBeLessThanOrEqual(1);
+      expect(place.x).toBeGreaterThanOrEqual(titre.x + titre.width);
+    } else {
+      const departement = page.locator('.c-profile-header__departement');
+      expect(place.y).toBeGreaterThanOrEqual(titre.y + titre.height - 1);
+      expect(Math.abs((await ligneDeBase(nom)) - (await ligneDeBase(departement)))).toBeLessThanOrEqual(1);
+    }
+    for (const meta of ['meta[name="description"]', 'meta[property="og:description"]']) {
+      await expect(page.locator(meta)).toHaveAttribute('content', new RegExp(`Kpakpato \\(${C1}\\)`));
+    }
+  });
+}
+
+test('le titre de l’onglet, le fil et le partage gardent le seul pseudo', async ({ page, request }) => {
+  await page.goto('/joueurs/kpakpato');
+  // Témoin : la page porte bien le nom
+  await expect(page.locator('.c-profile-header__nom')).toHaveText(C1);
+
+  expect(await page.title()).not.toContain('Ahouansou');
+  for (const selecteur of ['.c-breadcrumb', '.c-share-card', '.c-profile-header__actions dialog']) {
+    await expect(page.locator(selecteur), selecteur).toHaveCount(1);
+    await expect(page.locator(selecteur), selecteur).not.toContainText('Ahouansou');
+  }
+  const pleinEcran = await request.get('/qr/j/kpakpato');
+  expect(pleinEcran.status()).toBe(200);
+  expect(await pleinEcran.text()).not.toContain('Ahouansou');
+});
+
+test('un joueur sans nom : aucun élément, et la description sans parenthèses', async ({ page }) => {
+  await page.goto('/joueurs/mawuena');
+
+  await expect(page.locator('h1')).toHaveText('Mawuena');
+  await expect(page.locator('.c-profile-header__nom')).toHaveCount(0);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    'Profil de Mawuena à la Fédération Béninoise des Sports Électroniques.',
+  );
+});
+
+for (const prefixe of ['', '/en']) {
+  test(`${prefixe}/joueurs/ayaba : un nom composé très long passe à la ligne`, async ({ page }, info) => {
+    await page.goto(`${prefixe}/joueurs/ayaba`);
+
+    await expect(page.locator('.c-profile-header__nom')).toHaveText(C3);
+    expect(await debordement(page)).toBe(0);
+    await page.evaluate(() => document.fonts.ready);
+    await capturer(page, `joueur-nom-long${prefixe ? '-en' : ''}-${info.project.name}`);
   });
 }
 
@@ -206,6 +297,8 @@ test.describe('sans JavaScript', () => {
 
     await expect(page).toHaveURL(/\/joueurs\/kpakpato$/);
     await expect(page.locator('h1')).toHaveText('Kpakpato');
+    await expect(page.locator('.c-profile-header__nom')).toHaveText(C1);
+    await expect(page.locator('.c-profile-header__nom')).toBeVisible();
     await expect(titresDesBlocs(page)).toHaveText(attendus(fiche, BLOCS.fr));
     await expect(page.locator('.c-history-table__ligne')).toHaveCount(fiche.passages.length);
     await expect(page.locator('.c-share-card .c-qr')).toBeVisible();

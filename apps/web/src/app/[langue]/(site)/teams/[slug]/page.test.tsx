@@ -7,7 +7,7 @@ import { PAGES } from '@/config/navigation';
 import PageTeam, { generateMetadata } from './page';
 
 const JEU = { slug: 'tekken-8', nom: 'Tekken 8', code: 'TK8' };
-const JOUEUR = { slug: 'kpakpato', pseudo: 'Kpakpato', image: null };
+const JOUEUR = { slug: 'kpakpato', pseudo: 'Kpakpato', nom: null, image: null };
 const ROLE = { role: 'joueur' as const, capitaine: false, jeu: JEU };
 const FICHE: FicheTeam = {
   slug: 'cotonou-titans',
@@ -241,4 +241,19 @@ test.each([
 
 test('langue inconnue : 404', async () => {
   await expect(rendre('de')).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
+});
+
+test('le nom d’un joueur est dans l’effectif et l’historique, ni dans le fil ni dans les métadonnées', async () => {
+  const joueur = { ...JOUEUR, nom: 'Rodrigue Ahouansou' };
+  servir({
+    effectif: [{ joueur, roles: [ROLE], depuis: '2026-01' }],
+    passages: [{ ...ROLE, joueur, entree: '2026-01', sortie: null }],
+  });
+
+  const html = await rendre();
+
+  expect(html).toContain('<span class="c-roster__nom">Rodrigue Ahouansou</span>');
+  expect(html).toContain('<span class="c-history-table__nom-joueur">Rodrigue Ahouansou</span>');
+  expect(compte(html, 'Ahouansou')).toBe(2);
+  expect(JSON.stringify(await generateMetadata(proprietes()))).not.toContain('Ahouansou');
 });

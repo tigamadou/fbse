@@ -14,6 +14,10 @@ type Annuaire = {
   filtres: { jeux: { slug: string; nom: string }[] };
 };
 
+// Constantes de démonstration (apps/api/apps/joueurs/demo.py)
+const C1 = 'Rodrigue Ahouansou';
+const C4 = 'Romaric Houessou';
+const NOMS_121 = [`${'W'.repeat(60)} ${'W'.repeat(60)}`, 'Wawa-'.repeat(24)];
 const PAR_PAGE = 20;
 const CHEMIN = '/joueurs';
 
@@ -23,6 +27,9 @@ const pseudos = ({ joueurs }: Annuaire) => joueurs.map(({ pseudo }) => pseudo);
 /** Les noms affichés : ceux des cartes sous 768 px, ceux du tableau ou des cartes au-delà, jamais les deux. */
 const noms = (page: Page) =>
   page.locator('.c-player-directory .c-card__lien:visible, .c-player-directory__lien:visible');
+/** Les noms de personne affichés, comme « noms » pour les pseudos. */
+const nomsPublies = (page: Page) =>
+  page.locator('.c-player-directory .c-card__nom:visible, .c-player-directory__nom:visible');
 const total = (page: Page) => page.locator('.p-joueurs__total');
 const puces = (page: Page) => page.locator('.c-filter-chips__puce');
 const parametres = (page: Page) => Object.fromEntries(new URL(page.url()).searchParams);
@@ -299,8 +306,93 @@ test('seuls la recherche et les filtres retirent la page de l’index', async ({
   }
 });
 
+test('homonymes : les deux pseudos, dans l’ordre alphabétique, chacun avec le nom', async ({ page }) => {
+  await page.goto(`${CHEMIN}?q=${encodeURIComponent(C4)}`);
+
+  await expect(noms(page)).toHaveText(['Akpovi', 'Coffi_FC']);
+  await expect(nomsPublies(page)).toHaveText([C4, C4]);
+});
+
+test('un joueur sans nom : ni ligne, ni signe à sa place, en tableau comme en cartes', async ({ page }) => {
+  for (const vue of ['tableau', 'cartes']) {
+    await page.goto(`${CHEMIN}?q=Mawuena&vue=${vue}`);
+
+    await expect(noms(page)).toHaveText(['Mawuena']);
+    await expect(page.locator('.c-player-directory__nom, .c-player-directory__qui, .c-card__nom')).toHaveCount(0);
+    await expect(page.locator('.c-player-directory__liste .c-card__titre')).toHaveText('Mawuena');
+    if (vue === 'tableau') await expect(page.locator('.c-player-directory__identite')).toHaveText('MAMawuena');
+  }
+});
+
+test('le nom d’un joueur masqué répond comme un nom inconnu', async ({ page, request }) => {
+  const reponses = [];
+  for (const q of ['Gildas Vodounon', 'Zzzz Inconnu']) {
+    const { total: trouves, lettres, joueurs } = await lire(request, `?q=${encodeURIComponent(q)}`);
+    reponses.push({ trouves, lettres, joueurs });
+    await page.goto(`${CHEMIN}?q=${encodeURIComponent(q)}`);
+    // La page répète la saisie : seul l'état vide se compare
+    await expect(page.locator('.c-empty-state__titre')).toHaveText(`Aucun joueur trouvé pour « ${q} »`);
+    await expect(page.locator('.c-player-directory')).toHaveCount(0);
+  }
+
+  expect(reponses[0]).toEqual({ trouves: 0, lettres: [], joueurs: [] });
+  expect(reponses[1]).toEqual(reponses[0]);
+});
+
+for (const prefixe of ['', '/en']) {
+  test(`${prefixe}${CHEMIN} : un nom très long ne fait rien déborder`, async ({ page }, info) => {
+    // Deux vues, deux noms de 121 caractères chacune
+    test.slow();
+    for (const vue of ['tableau', 'cartes']) {
+      await page.goto(`${prefixe}${CHEMIN}?q=Ayaba&vue=${vue}`);
+      await attendreHydratation(page.getByRole('searchbox'));
+      await expect(nomsPublies(page).first()).toBeVisible();
+      const cadre = page.getByRole('region').filter({ has: page.locator('table') });
+      const verifier = async (cas: string) => {
+        expect(await debordement(page), cas).toBe(0);
+        if (vue === 'tableau' && largeur(page) >= 768) {
+          expect(await cadre.evaluate((e) => e.scrollWidth - e.clientWidth), cas).toBe(0);
+        }
+      };
+      await verifier(vue);
+      await page.screenshot({
+        path: `resultats/captures/joueurs-nom-long-${vue}${prefixe ? '-en' : ''}-${info.project.name}.png`,
+        fullPage: true,
+        style: 'nextjs-portal { display: none }',
+      });
+      for (const long of NOMS_121) {
+        await page
+          .locator('.c-player-directory__nom, .c-card__nom')
+          .evaluateAll((elements, texte) => elements.forEach((e) => (e.textContent = texte)), long);
+
+        await verifier(`${vue} : ${long.slice(0, 5)}`);
+      }
+    }
+  });
+}
+
 test.describe('sans JavaScript', () => {
   test.use({ javaScriptEnabled: false });
+
+  test('la recherche trouve par le nom', async ({ page, request }) => {
+    for (const q of ['ahouansou', 'Rodrigue Ahou', 'kpakpato rodrigue']) {
+      const attendu = await lire(request, `?q=${encodeURIComponent(q)}`);
+      expect(pseudos(attendu), q).toContain('Kpakpato');
+      await page.goto(CHEMIN);
+      await page.getByRole('searchbox', { name: 'Pseudo ou nom' }).fill(q);
+      await page.getByRole('button', { name: 'Rechercher' }).click();
+
+      await expect(page).toHaveURL(/q=/);
+      await expect(noms(page)).toHaveText(pseudos(attendu));
+      await expect(nomsPublies(page).filter({ hasText: C1 })).toBeVisible();
+    }
+  });
+
+  test('en anglais, le champ s’appelle « Nickname or name »', async ({ page }) => {
+    await page.goto(`/en${CHEMIN}`);
+
+    await expect(page.getByRole('searchbox', { name: 'Nickname or name' })).toBeVisible();
+  });
 
   test('recherche et filtres par envoi, lettre, tri, vue et pages par leurs liens', async ({ page }) => {
     await page.goto(CHEMIN);
@@ -334,4 +426,33 @@ test.describe('sans JavaScript', () => {
     await expect(page).toHaveURL(/page=2/);
     expect(parametres(page)).toEqual({ sens: 'desc', page: '2' });
   });
+});
+
+// Le nom ne se détache pas du pseudo, et un nom très long ne prend pas la place des autres colonnes
+test('en tableau, le nom suit le pseudo et ne coupe aucun mot des départements ni leur en-tête', async ({ page }) => {
+  test.skip(largeur(page) < 768, 'Le tableau n’existe qu’à partir de 768 px');
+  await page.goto(CHEMIN);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await expect(nomsPublies(page).first()).toBeVisible();
+
+  const ecarts = await page.locator('.c-player-directory__qui').evaluateAll((blocs) =>
+    blocs.map((bloc) => {
+      const texte = document.createRange();
+      texte.selectNodeContents(bloc.firstElementChild!);
+      return bloc.lastElementChild!.getBoundingClientRect().top - texte.getBoundingClientRect().bottom;
+    }),
+  );
+  expect(Math.max(...ecarts)).toBeLessThanOrEqual(4);
+  const coupes = await page
+    .locator('.c-player-directory__tableau :is(td, thead th):nth-child(2)')
+    .evaluateAll((cellules) =>
+      cellules
+        .filter((cellule) => {
+          const texte = document.createRange();
+          texte.selectNodeContents(cellule);
+          return !/\s|-/.test(cellule.textContent!) && texte.getClientRects().length > 1;
+        })
+        .map((cellule) => cellule.textContent),
+    );
+  expect(coupes).toEqual([]);
 });

@@ -196,3 +196,19 @@ for (const { prefixe, langue, appliquer } of [
     expect(await places()).toEqual(avant);
   });
 }
+
+test('le nom est sous le pseudo, hors du lien, et la recherche l’annonce', async ({ page }) => {
+  for (const vue of ['tableau', 'cartes']) {
+    await page.goto(`${ADRESSE}?vue=${vue}&lettre=K`);
+    const enTableau = vue === 'tableau' && largeur(page) >= 768;
+    const cadre = enTableau ? tableau(page) : liste(page);
+    const nom = cadre.getByText('Rodrigue Ahouansou', { exact: true });
+    const lien = cadre.getByRole('link', { name: 'Kpakpato', exact: true });
+
+    await expect(nom).toBeVisible();
+    const dessus = (await (enTableau ? lien : cadre.locator('.c-card__titre').first()).boundingBox())!;
+    expect((await nom.boundingBox())!.y).toBeGreaterThanOrEqual(dessus.y + dessus.height - 1);
+    await expect(page.getByRole('link', { name: 'Kpakpato', exact: true })).toHaveCount(1);
+    await expect(page.getByRole('searchbox', { name: 'Pseudo ou nom' })).toBeVisible();
+  }
+});

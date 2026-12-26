@@ -16,29 +16,33 @@ type Proprietes = { params: Promise<{ langue: string }> };
 const JEU = { slug: 'jeu-a', nom: 'Jeu de combat', code: 'JC' };
 const JOUEUR: FicheTeam['effectif'][number]['roles'][number] = { role: 'joueur', capitaine: false, jeu: JEU };
 
+// Nom inventé de 121 caractères : deux parties de 60, séparées par une espace
+const NOM_LONG = `${'Aïna-'.repeat(12)} ${'Houéfa'.repeat(10)}`;
+
 const membre = (
   pseudo: string,
+  nom: string | null,
   partiel: Partial<FicheTeam['effectif'][number]> = {},
 ): FicheTeam['effectif'][number] => ({
-  joueur: { slug: pseudo, pseudo, image: null },
+  joueur: { slug: pseudo, pseudo, nom, image: null },
   roles: [JOUEUR],
   depuis: '2026-01',
   ...partiel,
 });
 
 const EFFECTIF = [
-  membre('Nova_Test', {
-    joueur: { slug: 'nova', pseudo: 'Nova_Test', image: imageDemo(3) },
+  membre('Nova_Test', 'Afi Houessou', {
+    joueur: { slug: 'nova', pseudo: 'Nova_Test', nom: 'Afi Houessou', image: imageDemo(3) },
     roles: [{ ...JOUEUR, capitaine: true }],
   }),
-  membre('Orbite', { depuis: '2025-04' }),
-  membre('Quartz', {
+  membre('Orbite', 'Koffi Adjovi', { depuis: '2025-04' }),
+  membre('Quartz', null, {
     roles: [
       { role: 'manager', capitaine: false, jeu: null },
       { role: 'entraineur', capitaine: false, jeu: JEU },
     ],
   }),
-  membre('Sirius', { depuis: '2025-09' }),
+  membre('Sirius', 'Sèna Gbaguidi', { depuis: '2025-09' }),
 ];
 
 const TEAM: FicheTeam = {
@@ -85,7 +89,7 @@ export default async function DemoEffectif({ params }: Proprietes) {
     {
       repere: 'long',
       titre: effectif.cas.long,
-      team: { membres: 1, effectif: [membre('Pseudonyme_Fictif_Sans_Aucune_Espace_40c')] },
+      team: { membres: 1, effectif: [membre('Pseudonyme_Fictif_Sans_Aucune_Espace_40c', NOM_LONG)] },
     },
   ];
 

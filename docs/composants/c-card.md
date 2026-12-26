@@ -19,10 +19,11 @@ sont exportés. `href` est reçu déjà localisé.
 
 | Carte | Obligatoire | Facultatif | Repli sans image |
 | --- | --- | --- | --- |
-| `joueur` | `pseudo` | `departement`, `team`, `jeux` | initiales (`initiales.ts`) |
+| `joueur` | `pseudo` | `nom`, `departement`, `team`, `jeux` | initiales (`initiales.ts`) |
 | `team` | `nom`, `tag` | `jeu`, `ville`, `membres`, `joueurs`, `podiums` | `tag` |
 | `tournoi` | `titre`, `code`, `statut` | `label`, `date`, `lieu`, `inscrits`, `places`, `avecPhoto` | `code` |
 
+- **Joueur** : `nom` s'écrit sous le titre, hors du lien, en gris ; sans lui, aucune ligne.
 - **Team** : `membres` compte joueurs et encadrement (« 8 membres »), en tête de la ligne d'effectif. Un logo se voit en
   entier ; `vignette(image, sizes)` (`vignette.ts`) fait l'`image` d'une carte depuis une image de l'API.
 - **Un seul lien**, sur le nom, étendu à toute la carte : elle est cliquable sans JavaScript.

@@ -90,6 +90,14 @@
     }
   }
 
+  &__nom {
+    color: $color-ink-2;
+    font-weight: $weight-regular;
+    overflow-wrap: anywhere;
+
+    @include type(meta);
+  }
+
   &__role {
     color: $color-ink-2;
 

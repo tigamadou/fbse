@@ -15,11 +15,15 @@ type Proprietes = { params: Promise<{ langue: string }> };
 // Personnes, teams et jeux entièrement fictifs
 const JEU = { slug: 'jeu-a', nom: 'Jeu de combat', code: 'JC' };
 
+// Nom inventé de 121 caractères : deux parties de 60, séparées par une espace
+const NOM_LONG = `${'Aïna-'.repeat(12)} ${'Houéfa'.repeat(10)}`;
+
 const passage = (
   pseudo: string,
+  nom: string | null,
   partiel: Partial<FicheTeam['passages'][number]> = {},
 ): FicheTeam['passages'][number] => ({
-  joueur: { slug: pseudo, pseudo, image: null },
+  joueur: { slug: pseudo, pseudo, nom, image: null },
   role: 'joueur',
   capitaine: false,
   jeu: JEU,
@@ -29,9 +33,9 @@ const passage = (
 });
 
 const EFFECTIF = [
-  passage('Nova_Test', { capitaine: true }),
-  passage('Orbite', { entree: '2025-04', sortie: '2025-12' }),
-  passage('Quartz', { role: 'manager', jeu: null, entree: '2025-01' }),
+  passage('Nova_Test', 'Afi Houessou', { capitaine: true }),
+  passage('Orbite', 'Koffi Adjovi', { entree: '2025-04', sortie: '2025-12' }),
+  passage('Quartz', null, { role: 'manager', jeu: null, entree: '2025-01' }),
 ];
 
 const PARCOURS: FicheJoueur['passages'] = [
@@ -89,7 +93,7 @@ export default async function DemoHistorique({ params }: Proprietes) {
         <div data-cas="long">
           <HistoryTable
             de="team"
-            passages={[passage('Pseudonyme_Fictif_Sans_Aucune_Espace_40c', { capitaine: true })]}
+            passages={[passage('Pseudonyme_Fictif_Sans_Aucune_Espace_40c', NOM_LONG, { capitaine: true })]}
             langue={langue}
             adresse={adresse}
           />

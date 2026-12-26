@@ -12,7 +12,9 @@ ProfileHeader(p: { joueur: FicheJoueur; langue: Langue; lien: LienCourt | null; 
 Élément pleine largeur avec son propre `.l-container` : la page le pose directement dans `<main>`, sans conteneur.
 
 - **Bandeau** neutre ; l'avatar le chevauche (photo décorative, sinon initiales).
-- **Pseudo** : casse conservée.
+- **Pseudo** : casse conservée. Il est seul dans le `h1`.
+- **Nom** : en gris, hors du titre. Dès 768 px, à droite du pseudo, sur la même ligne de base ; à 375 px, dessous, sur la
+  ligne du département, séparé par « · ». Un nom long passe à la ligne ; sans nom, ni élément ni séparateur.
 - **Données absentes** : département, teams et jeux disparaissent sans laisser de libellé ni de séparateur.
 - **Teams** : tag en tuile décorative puis nom ; `adresseTeam(slug)` à `undefined` : aucun lien.
 - **Partage** : `c-share-panel` ; `lien: null` : pas de bouton. À droite de l'avatar en mobile, sous le texte à partir de

@@ -64,9 +64,10 @@ export default async function DemoAnnuaireJoueurs({ params, searchParams }: Prop
   const tri = lireTri(parametres, ['pseudo'], { colonne: 'pseudo', sens: 'asc' });
 
   // L'index suit les autres critères, pas la lettre choisie
+  const mots = plier(q).split(/\s+/);
   const criblee = JOUEURS.filter(
     (j) =>
-      plier(j.pseudo).includes(plier(q)) &&
+      mots.every((mot) => plier(`${j.pseudo} ${j.nom ?? ''}`).includes(mot)) &&
       (!jeu || j.jeux.includes(jeu)) &&
       (!departement || j.departement === departement) &&
       (!team || j.teams.includes(team)),

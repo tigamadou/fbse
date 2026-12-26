@@ -46,7 +46,7 @@ export async function generateMetadata(proprietes: Proprietes): Promise<Metadata
     langue,
     chemin: `/joueurs/${joueur.slug}`,
     titre: t.titrePage(joueur.pseudo),
-    description: t.description(joueur.pseudo),
+    description: t.description(joueur.pseudo, joueur.nom),
     // L'image du site, jamais la photo d'un joueur
     partage: { image: null, description: joueur.pseudo, langueContenu: langue },
   });

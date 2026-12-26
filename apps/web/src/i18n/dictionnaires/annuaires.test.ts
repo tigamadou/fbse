@@ -47,3 +47,7 @@ test('écrit les phrases à paramètre', () => {
   expect([fr.index.retirer('A'), en.index.retirer('A')]).toEqual(['Retirer la lettre A', 'Remove letter A']);
   expect(fr.filtres.tousClubs).toBe('Club affilié\u00a0: tous');
 });
+
+test('la recherche des joueurs s’annonce par le pseudo ou le nom', () => {
+  expect([fr.recherche.joueurs, en.recherche.joueurs]).toEqual(['Pseudo ou nom', 'Nickname or name']);
+});

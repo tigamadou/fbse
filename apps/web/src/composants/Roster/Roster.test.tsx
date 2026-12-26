@@ -9,7 +9,7 @@ type Membre = FicheTeam['effectif'][number];
 const JEU = { slug: 'jeu', nom: 'Jeu fictif', code: 'JF' };
 
 const membre = (pseudo: string, partiel: Partial<Membre> = {}): Membre => ({
-  joueur: { slug: pseudo.toLowerCase(), pseudo, image: null },
+  joueur: { slug: pseudo.toLowerCase(), pseudo, nom: null, image: null },
   roles: [{ role: 'joueur', capitaine: false, jeu: JEU }],
   depuis: '2026-01',
   ...partiel,
@@ -81,7 +81,7 @@ test('l’ordre reçu est conservé, sans titre', () => {
 test('photo décorative, ou initiales, toujours cachées des lecteurs d’écran', () => {
   const image = { adresse: '/p.webp', largeur: 100, hauteur: 100, partage: '/p.jpg', declinaisons: [] };
   const html = rendre({
-    effectif: [membre('Alpha', { joueur: { slug: 'a', pseudo: 'Alpha', image } }), membre('Nova_Test')],
+    effectif: [membre('Alpha', { joueur: { slug: 'a', pseudo: 'Alpha', nom: null, image } }), membre('Nova_Test')],
   });
   const avatars = [...lire(html).querySelectorAll('.c-roster__avatar')];
 
@@ -135,4 +135,34 @@ test('lien à l’adresse reçue ; sans adresse, aucun lien', () => {
 
   expect(sans.querySelector('a')).toBeNull();
   expect(sans.querySelector('.c-roster__pseudo')?.textContent).toBe('Alpha');
+});
+
+const nomme = (adresse?: () => string | undefined) =>
+  lire(
+    rendre(
+      { effectif: [membre('Alpha', { joueur: { slug: 'a', pseudo: 'Alpha', nom: 'Afi Houessou', image: null } })] },
+      'fr',
+      adresse,
+    ),
+  );
+
+test.each([
+  ['avec lien', undefined],
+  ['sans lien', () => undefined],
+])('le nom suit le pseudo, hors du lien (%s)', (_cas, adresse) => {
+  const page = nomme(adresse);
+  const pseudo = page.querySelector('.c-roster__pseudo')!;
+
+  expect(pseudo.textContent).toBe('Alpha');
+  expect(pseudo.nextElementSibling?.className).toBe('c-roster__nom');
+  expect(pseudo.nextElementSibling?.textContent).toBe('Afi Houessou');
+  expect(page.querySelector('.c-roster__texte')?.textContent).toContain('Alpha Afi Houessou');
+  expect(page.querySelector('a .c-roster__nom')).toBeNull();
+});
+
+test('sans nom, aucun élément ni espace ajoutée', () => {
+  const page = lire(rendre());
+
+  expect(page.querySelector('.c-roster__nom')).toBeNull();
+  expect(page.querySelector('.c-roster__texte')?.textContent).not.toContain('Alpha ');
 });

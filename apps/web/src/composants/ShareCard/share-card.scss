@@ -1,0 +1,27 @@
+@use 'abstracts' as *;
+
+.c-share-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: sp(3);
+
+  // Sélecteur plus précis que « .c-qr », dont la largeur vient d'une variable posée en ligne
+  &__qr .c-qr {
+    width: rem($qr-size-mobile);
+
+    @include mq(md) {
+      width: rem($qr-size-panel);
+    }
+  }
+
+  &__lien {
+    max-width: 100%;
+    margin: 0;
+    font-family: $font-mono;
+    overflow-wrap: anywhere;
+    text-align: center;
+
+    @include type(label);
+  }
+}

@@ -1,0 +1,104 @@
+@use 'abstracts' as *;
+
+.c-roster {
+  &__nombre {
+    margin: 0 0 sp(2);
+    color: $color-ink-3;
+
+    @include type(label);
+  }
+
+  &__liste {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @include mq(md) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: sp(3);
+    }
+
+    @include mq(lg) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  &__carte {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: sp(3);
+    min-height: $control-lg;
+    padding-block: sp(2);
+    border-bottom: 1px solid $color-line;
+
+    @include mq(md) {
+      padding: sp(3);
+      border: 1px solid $color-line;
+      border-radius: $radius-box;
+    }
+  }
+
+  &__avatar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: $avatar-sm;
+    height: $avatar-sm;
+    overflow: hidden;
+    border-radius: $radius-pill;
+    background: $color-surface-neutral;
+    color: $color-ink-2;
+    font-weight: $weight-bold;
+
+    @include type(meta);
+
+    @include mq(md) {
+      width: $avatar-md;
+      height: $avatar-md;
+    }
+
+    .c-photo {
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__texte {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__pseudo {
+    font-weight: $weight-bold;
+
+    @include type(label);
+  }
+
+  // Le lien s'étend à toute la carte
+  a.c-roster__pseudo {
+    text-decoration: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+  }
+
+  &__role {
+    color: $color-ink-2;
+
+    @include type(meta);
+  }
+
+  &__depuis {
+    color: $color-ink-3;
+
+    @include type(meta);
+  }
+}

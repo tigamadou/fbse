@@ -33,3 +33,12 @@ test.each([
 ] as const)('préfixe g : ses textes (%s)', (langue, titre, invitation) => {
   expect(textesDuPrefixe(textesPartage(langue), 'g')).toEqual({ titre, invitation });
 });
+
+test.each([
+  ['fr', 'j', 'Partager ce profil', 'Scannez pour voir ce profil'],
+  ['en', 'j', 'Share this profile', 'Scan to view this profile'],
+  ['fr', 'e', 'Partager la team', 'Scannez pour voir la team'],
+  ['en', 'e', 'Share the team', 'Scan to view the team'],
+] as const)('fiches (%s, préfixe %s) : ses textes', (langue, prefixe, titre, invitation) => {
+  expect(textesDuPrefixe(textesPartage(langue), prefixe)).toEqual({ titre, invitation });
+});

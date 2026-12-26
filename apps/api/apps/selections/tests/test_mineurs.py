@@ -23,11 +23,12 @@ def en_jeunes(joueur: Joueur, **champs: object) -> Joueur:
     "origine",
     [
         lambda: creer_joueur(mineur=True),
+        lambda: creer_joueur(masque=True),
         lambda: en_jeunes(creer_joueur()),
         lambda: en_jeunes(creer_joueur(), etat="brouillon", publiee_le=None),
         lambda: en_jeunes(creer_joueur(), etat="retiree"),
     ],
-    ids=["marque", "jeunes-publiee", "jeunes-brouillon", "jeunes-retiree"],
+    ids=["marque", "masque", "jeunes-publiee", "jeunes-brouillon", "jeunes-retiree"],
 )
 def test_est_retenu(origine: Callable[[], Joueur]) -> None:
     joueur, adulte = origine(), creer_joueur()
@@ -131,3 +132,17 @@ def test_une_seule_requete_pour_charger(django_assert_num_queries: DjangoAssertN
     with CaptureQueriesContext(connection) as requetes:
         regle.est_retenu(creer_joueur())
     assert all("effectif" not in requete["sql"] for requete in requetes)
+
+
+def test_un_joueur_masque_est_traite_comme_un_mineur() -> None:
+    selection = creer_selection(image=creer_image())
+    creer_ligne(selection)
+    masque = creer_joueur(pseudo="Sika", image=creer_image(), masque=True)
+    ligne = creer_ligne(selection, masque, capitaine=True, nombre_selections=654, rang=987)
+    resultat = creer_resultat(selection, joueur=masque)
+
+    regle = RegleMineurs.charger()
+
+    assert regle.ligne(ligne) == LignePublique("Sika", "titulaire", False, None, None, None)
+    assert regle.photo(selection) is None
+    assert regle.joueur_du_resultat(resultat) is None

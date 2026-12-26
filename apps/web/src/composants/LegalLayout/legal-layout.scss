@@ -64,7 +64,7 @@
     white-space: nowrap;
   }
 
-  // La place du bouton est réservée : pas de saut quand il apparaît
+  // La place du bouton est tenue dès le rendu serveur : pas de saut quand il apparaît
   &__actions {
     display: flex;
     min-height: $control-md;
@@ -80,8 +80,13 @@
     }
   }
 
-  &__imprimer {
+  &__imprimer,
+  &__place {
     flex: 1;
+  }
+
+  &__place {
+    visibility: hidden;
   }
 
   // La bordure tient à l'impression, qui n'imprime pas les fonds

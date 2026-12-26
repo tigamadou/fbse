@@ -11,8 +11,12 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-test('rien au rendu serveur : sans JavaScript, pas de bouton mort', () => {
-  expect(renderToStaticMarkup(<BoutonImpression libelle={libelle} />)).toBe('');
+test('au rendu serveur, sa place est tenue sans bouton : pas de bouton mort', () => {
+  const html = renderToStaticMarkup(<BoutonImpression libelle={libelle} />);
+
+  expect(html).toBe(
+    `<span class="c-button c-button--secondaire c-button--44 c-legal-layout__place" aria-hidden="true">${libelle}</span>`,
+  );
 });
 
 test('dans le navigateur, un bouton secondaire nommé', () => {

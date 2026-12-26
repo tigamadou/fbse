@@ -1,31 +1,163 @@
-import pytest
+from datetime import date, timedelta
+from typing import Any
 
-from apps.joueurs.models import Joueur
-from apps.joueurs.services import DonneesJoueur, JoueurRefuse, enregistrer_joueur
+import pytest
+from django.db import IntegrityError, transaction
+from django.utils import timezone
+
+from apps.jeux.models import Jeu
+from apps.jeux.tests.fabriques import creer_jeu
+from apps.joueurs.models import JeuDuJoueur, Joueur
+from apps.joueurs.services import DonneesJoueur, JoueurRefuse, enregistrer_joueur, motif_du_refus
+from apps.joueurs.tests.concurrence import avant_insertion
+from apps.joueurs.tests.fabriques import creer_joueur
 
 pytestmark = pytest.mark.django_db
 
 
+def donnees(**champs: Any) -> DonneesJoueur:
+    valeurs: dict[str, Any] = {"pseudo": "Sika", "mineur": False, "masque": False}
+    return DonneesJoueur(**(valeurs | champs))
+
+
+def jeux_de(joueur: Joueur) -> list[Jeu]:
+    return [ligne.jeu for ligne in joueur.jeux.all()]
+
+
 def test_slug_unique_et_fige() -> None:
-    premier = enregistrer_joueur(DonneesJoueur(pseudo="  Sèna ", mineur=False))
-    second = enregistrer_joueur(DonneesJoueur(pseudo="Sèna", mineur=True))
-    troisieme = enregistrer_joueur(DonneesJoueur(pseudo="Sena", mineur=False))
+    premier = enregistrer_joueur(donnees(pseudo="  Sèna "))
+    second = enregistrer_joueur(donnees(pseudo="Sèna", mineur=True))
+    troisieme = enregistrer_joueur(donnees(pseudo="Sena"))
 
     assert (premier.pseudo, premier.slug, second.slug, troisieme.slug) == ("Sèna", "sena", "sena-2", "sena-3")
 
-    renomme = enregistrer_joueur(DonneesJoueur(pseudo="Ayaba", mineur=True), premier)
+    renomme = enregistrer_joueur(donnees(pseudo="Ayaba", mineur=True), premier)
 
     renomme.refresh_from_db()
     assert (renomme.pseudo, renomme.slug, renomme.mineur) == ("Ayaba", "sena", True)
 
 
 def test_pseudo_sans_lettre_latine() -> None:
-    assert enregistrer_joueur(DonneesJoueur(pseudo="★★", mineur=False)).slug == "joueur"
+    assert enregistrer_joueur(donnees(pseudo="★★")).slug == "joueur"
 
 
-@pytest.mark.parametrize("pseudo", ["", "   ", "x" * 41, "<b>Sika</b>", "Si\x00ka"])
-def test_refuse(pseudo: str) -> None:
-    with pytest.raises(JoueurRefuse, match="pseudo"):
-        enregistrer_joueur(DonneesJoueur(pseudo=pseudo, mineur=False))
+def test_enregistrement_complet() -> None:
+    premier, second = creer_jeu(ordre=1), creer_jeu(ordre=2)
+
+    cree = enregistrer_joueur(
+        donnees(
+            masque=True,
+            departement="zou",
+            jeux=[second, premier],
+            gamertags=[
+                {"plateforme": " Steam ", "identifiant": " sika "},
+                {"identifiant": "i" * 40, "plateforme": "p" * 30},
+            ],
+            depuis=date(2025, 3, 1),
+        )
+    )
+
+    joueur = Joueur.objects.get(pk=cree.pk)
+    assert (joueur.masque, joueur.departement, joueur.depuis) == (True, "zou", date(2025, 3, 1))
+    assert jeux_de(joueur) == [second, premier]
+    assert joueur.gamertags == [
+        {"plateforme": "Steam", "identifiant": "sika"},
+        {"plateforme": "p" * 30, "identifiant": "i" * 40},
+    ]
+
+
+def test_sans_date_un_joueur_est_date_du_jour() -> None:
+    assert enregistrer_joueur(donnees()).depuis == timezone.localdate()
+
+
+def test_la_reecriture_remplace_la_liste_des_jeux() -> None:
+    premier, second = creer_jeu(), creer_jeu()
+    joueur = enregistrer_joueur(donnees(jeux=[premier, second]))
+
+    enregistrer_joueur(donnees(jeux=[second, premier]), joueur)
+    assert jeux_de(joueur) == [second, premier]
+
+    enregistrer_joueur(donnees(), joueur)
+    assert jeux_de(joueur) == []
+
+
+def test_un_jeu_desactive_est_accepte() -> None:
+    jeu = creer_jeu(actif=False)
+
+    assert jeux_de(enregistrer_joueur(donnees(jeux=[jeu]))) == [jeu]
+
+
+def test_la_date_est_gardee_si_elle_n_est_pas_donnee() -> None:
+    ancienne = timezone.localdate() - timedelta(days=40)
+    joueur = creer_joueur(depuis=ancienne)
+
+    enregistrer_joueur(donnees(), joueur)
+
+    joueur.refresh_from_db()
+    assert joueur.depuis == ancienne
+
+
+def gamertag(**champs: object) -> dict[str, object]:
+    return {"plateforme": "Steam", "identifiant": "sika"} | champs
+
+
+@pytest.mark.parametrize(
+    ("champs", "champ"),
+    [
+        ({"departement": "paris"}, "departement"),
+        ({"gamertags": [gamertag()] * 7}, "gamertags"),
+        ({"gamertags": "Steam"}, "gamertags"),
+        ({"gamertags": ["Steam"]}, "gamertags"),
+        ({"gamertags": [gamertag(lien="x")]}, "gamertags"),
+        ({"gamertags": [{"plateforme": "Steam"}]}, "gamertags"),
+        ({"gamertags": [gamertag(identifiant=229)]}, "gamertags"),
+        ({"gamertags": [gamertag(plateforme="  ")]}, "gamertags"),
+        ({"gamertags": [gamertag(identifiant="")]}, "gamertags"),
+        ({"gamertags": [gamertag(plateforme="p" * 31)]}, "gamertags"),
+        ({"gamertags": [gamertag(identifiant="i" * 41)]}, "gamertags"),
+        ({"gamertags": [gamertag(identifiant="<b>sika</b>")]}, "gamertags"),
+        ({"gamertags": [gamertag(plateforme="Ste\nam")]}, "gamertags"),
+        ({"depuis": timezone.localdate() + timedelta(days=1)}, "depuis"),
+        ({"pseudo": ""}, "pseudo"),
+        ({"pseudo": "   "}, "pseudo"),
+        ({"pseudo": "x" * 41}, "pseudo"),
+        ({"pseudo": "<b>Sika</b>"}, "pseudo"),
+        ({"pseudo": "Si\x00ka"}, "pseudo"),
+    ],
+)
+def test_refuse(champs: dict[str, object], champ: str) -> None:
+    with pytest.raises(JoueurRefuse, match=f"^{champ} : "):
+        enregistrer_joueur(donnees(**champs))
 
     assert not Joueur.objects.exists()
+
+
+def test_le_meme_jeu_deux_fois_est_refuse() -> None:
+    jeu = creer_jeu()
+
+    with pytest.raises(JoueurRefuse, match=r"^jeux : "):
+        enregistrer_joueur(donnees(jeux=[jeu, jeu]))
+
+    assert not Joueur.objects.exists()
+    assert not JeuDuJoueur.objects.exists()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_l_adresse_prise_au_meme_instant_est_un_refus() -> None:
+    def concurrent() -> None:
+        enregistrer_joueur(donnees())
+
+    with avant_insertion("joueurs_joueur", concurrent), pytest.raises(JoueurRefuse, match="adresse prise"):
+        enregistrer_joueur(donnees())
+
+    assert Joueur.objects.count() == 1
+
+
+def test_seule_une_contrainte_prevue_devient_un_refus() -> None:
+    with pytest.raises(IntegrityError) as violation, transaction.atomic():
+        creer_joueur(departement="paris")
+
+    assert motif_du_refus(violation.value, {"joueurs_departement_connu": "refus"}) == "refus"
+    with pytest.raises(IntegrityError) as relancee:
+        motif_du_refus(violation.value, {"autre": "refus"})
+    assert relancee.value is violation.value

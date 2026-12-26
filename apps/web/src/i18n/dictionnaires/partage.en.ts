@@ -8,6 +8,8 @@ const partage: Traduction<typeof fr> = {
     a: { titre: 'Share the article', invitation: 'Scan to read the article' },
     s: { titre: 'Share the national team', invitation: 'Scan to view the national team' },
     g: { titre: 'Share the game', invitation: 'Scan to view the game' },
+    j: { titre: 'Share this profile', invitation: 'Scan to view this profile' },
+    e: { titre: 'Share the team', invitation: 'Scan to view the team' },
   },
   bouton: 'Share',
   fermer: 'Close',

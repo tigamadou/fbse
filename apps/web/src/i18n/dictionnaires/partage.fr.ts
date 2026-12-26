@@ -6,6 +6,8 @@ const partage = {
     a: { titre: "Partager l'article", invitation: "Scannez pour lire l'article" },
     s: { titre: 'Partager la sélection', invitation: 'Scannez pour voir la sélection' },
     g: { titre: 'Partager le jeu', invitation: 'Scannez pour voir le jeu' },
+    j: { titre: 'Partager ce profil', invitation: 'Scannez pour voir ce profil' },
+    e: { titre: 'Partager la team', invitation: 'Scannez pour voir la team' },
   },
   bouton: 'Partager',
   fermer: 'Fermer',

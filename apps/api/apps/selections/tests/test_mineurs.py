@@ -146,3 +146,33 @@ def test_un_joueur_masque_est_traite_comme_un_mineur() -> None:
     assert regle.ligne(ligne) == LignePublique("Sika", "titulaire", False, None, None, None)
     assert regle.photo(selection) is None
     assert regle.joueur_du_resultat(resultat) is None
+
+
+def test_des_profils_liables_sans_effectif() -> None:
+    selection = creer_selection()
+
+    assert RegleMineurs.charger().profils_liables(selection)
+
+
+def test_des_profils_liables_quand_tous_sont_affichables() -> None:
+    selection = creer_selection()
+    creer_ligne(selection)
+    creer_ligne(selection)
+
+    assert RegleMineurs.charger().profils_liables(selection)
+
+
+@pytest.mark.parametrize("champs", [{"mineur": True}, {"masque": True}], ids=["marque", "masque"])
+def test_un_seul_retenu_interdit_tous_les_liens(champs: dict[str, object]) -> None:
+    selection = creer_selection()
+    creer_ligne(selection)
+    creer_ligne(selection, creer_joueur(**champs))
+
+    assert not RegleMineurs.charger().profils_liables(selection)
+
+
+def test_une_selection_jeunes_n_a_aucun_lien() -> None:
+    selection = creer_selection(categorie="jeunes")
+    creer_ligne(selection)
+
+    assert not RegleMineurs.charger().profils_liables(selection)

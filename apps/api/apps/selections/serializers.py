@@ -127,6 +127,7 @@ class LigneSelectionSerializer(serializers.Serializer[Any]):
     selections = serializers.IntegerField(allow_null=True)
     rang = serializers.IntegerField(allow_null=True)
     image = ImageSerializer(allow_null=True)
+    joueur = serializers.CharField(allow_null=True, help_text="Adresse du profil")
 
     def to_representation(self, instance: Effectif) -> dict[str, Any]:
         ligne = self.context["regle"].ligne(instance)
@@ -137,6 +138,7 @@ class LigneSelectionSerializer(serializers.Serializer[Any]):
             "selections": ligne.selections,
             "rang": ligne.rang,
             "image": _image(ligne.image),
+            "joueur": instance.joueur.slug if self.context["profils_liables"] else None,
         }
 
 
@@ -183,9 +185,13 @@ class SelectionSerializer(SelectionResumeSerializer):
                 "etapes": getattr(instance, f"etapes_{servie}"),
                 "langue": servie,
             }
+        # Jugé une fois pour toute la sélection
+        liables = {"profils_liables": self.context["regle"].profils_liables(instance)}
         resultats = instance.resultats.select_related("selection__jeu", "joueur").order_by("-mois", "rang", "pk")
         return super().to_representation(instance) | {
-            "effectif": LigneSelectionSerializer(instance.effectif.all(), many=True, context=self.context).data,
+            "effectif": LigneSelectionSerializer(
+                instance.effectif.all(), many=True, context={**self.context, **liables}
+            ).data,
             "staff": StaffSelectionSerializer(instance.staff.all(), many=True, context=self.context).data,
             "echeances": EcheanceSerializer(echeances_de(instance), many=True, context=self.context).data,
             "palmares": ResultatSerializer(resultats, many=True, context=self.context).data,

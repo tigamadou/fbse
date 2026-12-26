@@ -7,6 +7,7 @@ from django.db.models.functions import Lower
 
 from apps.actualites.models import Article
 from apps.associations.models import Association
+from apps.chiffres.lecture import valeurs
 from apps.chiffres.models import ChiffreCle
 from apps.communautes.models import Communaute
 from apps.jeux.models import Jeu
@@ -35,8 +36,9 @@ class Accueil:
 
 
 def _chiffres() -> list[ChiffreCle]:
-    ordre = ChiffreCle.Cle.values
-    return sorted(ChiffreCle.objects.filter(valeur__gt=0), key=lambda chiffre: ordre.index(chiffre.cle))
+    """Dans l'ordre des clés, les nuls omis ; non enregistrés."""
+    connues = valeurs()
+    return [ChiffreCle(cle=cle, valeur=connues[cle]) for cle in ChiffreCle.Cle.values if connues.get(cle)]
 
 
 def _tournois() -> list[Tournoi]:
@@ -48,7 +50,10 @@ def _tournois() -> list[Tournoi]:
 
 
 def composer() -> Accueil:
-    """Chaque relation lue par le sérialiseur est chargée ici : le nombre de requêtes ne dépend pas du volume."""
+    """Chaque relation lue par le sérialiseur est chargée ici : le nombre de requêtes ne dépend pas du volume.
+
+    À lire dans un instantané.
+    """
     articles = Article.objects.visibles().select_related("image")
     carrousel = list(articles.filter(vedette=True)[:CARROUSEL])
     # Seul ce que le carrousel montre est écarté : une vedette de trop reste dans les actualités

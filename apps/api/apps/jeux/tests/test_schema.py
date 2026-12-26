@@ -3,7 +3,7 @@ from typing import Any
 import pytest
 from drf_spectacular.generators import SchemaGenerator
 
-RESUME = ["slug", "nom", "code", "editeur", "genre", "langue", "format", "plateformes", "logo", "tournois"]
+RESUME = ["slug", "nom", "code", "editeur", "genre", "langue", "format", "plateformes", "logo", "tournois", "joueurs"]
 FICHE = [
     "slug",
     "nom",
@@ -25,6 +25,7 @@ FICHE = [
     "a_venir",
     "passes",
     "communautes",
+    "teams",
 ]
 PASSE = ["slug", "nom", "langue", "debut", "fin"]
 
@@ -43,7 +44,8 @@ def composants() -> Any:
         ("FicheJeu", FICHE),
         ("JeuReglement", ["format", "taille", "langue_fichier", "adresse"]),
         ("JeuLien", ["prefixe", "code"]),
-        ("JeuChiffres", ["tournois", "communautes"]),
+        ("JeuChiffres", ["tournois", "joueurs", "teams", "communautes"]),
+        ("JeuTeam", ["slug", "nom", "tag", "logo", "ville", "membres"]),
         ("JeuTournoiPasse", PASSE),
         ("JeuTournoiAnnonce", [*PASSE, "lieu", "statut"]),
         ("JeuCommunaute", ["slug", "nom", "membres"]),
@@ -63,6 +65,7 @@ def test_champs_obligatoires(composants: Any, composant: str, cles: list[str]) -
         ("FicheJeu", "image"),
         ("FicheJeu", "reglement"),
         ("FicheJeu", "pegi"),
+        ("JeuTeam", "logo"),
     ],
 )
 def test_champs_annulables(composants: Any, composant: str, champ: str) -> None:

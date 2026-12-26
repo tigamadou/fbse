@@ -13,7 +13,10 @@ from apps.communautes.tests.fabriques import creer_communaute
 from apps.images.demo import photo_demo
 from apps.images.models import Image
 from apps.jeux.tests.fabriques import creer_jeu
+from apps.joueurs.models import JeuDuJoueur
+from apps.joueurs.tests.fabriques import creer_joueur
 from apps.partenaires.tests.fabriques import creer_partenaire
+from apps.teams.tests.fabriques import creer_team
 from apps.tournois.tests.fabriques import creer_tournoi
 
 pytestmark = pytest.mark.django_db
@@ -29,7 +32,9 @@ def remplir_un_de_chaque(images: list[Image]) -> None:
     article("Vedette", vedette=True, il_y_a=timedelta(hours=1), image=images[0])
     article("Actualité", il_y_a=timedelta(hours=2), image=images[1])
     jeu = creer_jeu(image=images[0])
-    chiffre(ChiffreCle.Cle.JOUEURS, 1)
+    joueur = creer_joueur()
+    JeuDuJoueur.objects.create(joueur=joueur, jeu=jeu, ordre=0)
+    creer_team([jeu])
     creer_tournoi(jeux=[jeu], image=images[0])
     creer_communaute(jeu=jeu, image=images[0])
     creer_association(image=images[0])
@@ -43,8 +48,12 @@ def completer(images: list[Image]) -> None:
     for rang in range(2, 7):
         article(f"Actualité {rang}", il_y_a=timedelta(days=10 + rang), image=images[rang % 5])
     jeux = [creer_jeu(image=images[rang % 5]) for rang in range(1, 6)]
-    for cle in ChiffreCle.Cle.values[1:]:
+    # « joueurs » et « teams » sont calculés
+    for cle in ChiffreCle.Cle.values[2:]:
         chiffre(ChiffreCle.Cle(cle), 1)
+    for rang in range(5):
+        creer_joueur()
+        creer_team([jeux[rang]])
     for rang in range(5):
         creer_tournoi(jeux=[jeux[rang], jeux[(rang + 1) % 5]], image=images[rang])
         creer_association(image=images[rang])

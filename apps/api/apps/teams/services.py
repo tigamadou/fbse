@@ -22,6 +22,8 @@ from apps.teams.liens import PREFIXE
 from apps.teams.models import JeuDeLaTeam, Passage, Team
 
 NOM_MAX = VILLE_MAX = 60
+# Le champ en compte 80 : la marge reçoit le numéro des homonymes
+RACINE_MAX = 70
 FORME_TAG_SAISI = re.compile(r"[A-Za-z0-9]{2,5}")
 
 REFUS_TEAM = {
@@ -85,7 +87,8 @@ def _mois_courant() -> date:
 
 
 def _slug_libre(nom: str) -> str:
-    racine = slugify(nom) or "team"
+    # Coupée après slugify, qui peut allonger un texte
+    racine = slugify(nom)[:RACINE_MAX].rstrip("-") or "team"
     slug, numero = racine, 1
     while Team.objects.filter(slug=slug).exists():
         numero += 1

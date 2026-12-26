@@ -93,11 +93,14 @@ def test_ligne_de_mineur_indiscernable(client: Client) -> None:
     premiere, seconde = creer_selection(slug="une"), creer_selection(slug="deux")
     creer_ligne(premiere, mineur, capitaine=True, nombre_selections=NOMBRE, rang=RANG)
     creer_ligne(seconde, creer_joueur(pseudo="Sika", slug="b"))
+    # Sans lien elle aussi : un retenu la suit dans l'effectif
+    creer_ligne(seconde, creer_joueur(mineur=True))
 
     une = client.get("/api/v1/selections/une").json()["effectif"]
     deux = client.get("/api/v1/selections/deux").json()["effectif"]
 
-    assert une == deux
+    assert une == deux[:1]
+    assert une[0]["joueur"] is None
 
 
 def test_marquer_un_joueur_retient_des_la_requete_suivante(client: Client) -> None:

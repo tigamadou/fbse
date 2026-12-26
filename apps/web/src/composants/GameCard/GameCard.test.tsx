@@ -17,6 +17,7 @@ const jeu = (champs: Partial<JeuResume> = {}): JeuResume => ({
   plateformes: ['PS5', 'PC'],
   logo,
   tournois: 38,
+  joueurs: 0,
   ...champs,
 });
 

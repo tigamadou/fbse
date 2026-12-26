@@ -46,6 +46,7 @@ function exemples(langue: Langue): { cas: 'grille' | 'logos' | 'limites'; lien: 
     plateformes: ['PS5', 'PC'],
     logo: null,
     tournois: 38,
+    joueurs: 0,
     ...champs,
   });
   const mobile = { plateformes: ['Mobile'] };

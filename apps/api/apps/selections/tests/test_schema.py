@@ -27,7 +27,7 @@ def composants(schema: Any) -> Any:
         ("Selection", FICHE),
         ("Echeance", ["nom", "lieu", "langue", "debut", "precision", "type", "selections"]),
         ("Resultat", ["rang", "competition", "langue", "mois", "jeu", "categorie", "joueur"]),
-        ("LigneSelection", ["pseudo", "statut", "capitaine", "selections", "rang", "image"]),
+        ("LigneSelection", ["pseudo", "statut", "capitaine", "selections", "rang", "image", "joueur"]),
     ],
 )
 def test_champs_obligatoires(composants: Any, composant: str, cles: list[str]) -> None:
@@ -44,6 +44,7 @@ def test_champs_obligatoires(composants: Any, composant: str, cles: list[str]) -
         ("LigneSelection", "selections"),
         ("LigneSelection", "image"),
         ("Resultat", "joueur"),
+        ("LigneSelection", "joueur"),
     ],
 )
 def test_champs_annulables(composants: Any, composant: str, champ: str) -> None:

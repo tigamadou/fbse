@@ -6,8 +6,10 @@ from apps.images.models import Image
 from apps.jeux.demo import charger
 from apps.jeux.models import Jeu
 from apps.jeux.services import desactiver
+from apps.joueurs.lecture import affichables
 from apps.liens.models import Lien
 from apps.selections.tests.fabriques import creer_image
+from apps.teams.models import Team
 from apps.textes.models import Document
 from apps.textes.tests.fabriques import creer_document
 
@@ -104,7 +106,13 @@ def test_le_jeu_de_donnees_complet_rattache_les_annexes(client: Client) -> None:
     annexes = dict(Jeu.objects.exclude(reglement=None).values_list("slug", "reglement__titre_fr"))
     assert annexes == {"tekken-8": "Annexe 1 — Tekken 8", "ea-fc-27": "Annexe 2 — EA FC 27"}
     fiche = client.get("/api/v1/jeux/tekken-8").json()
-    assert fiche["chiffres"] == {"tournois": 5, "communautes": 2}
+    tekken = Jeu.objects.get(slug="tekken-8")
+    joueurs = affichables().filter(jeux__jeu=tekken).count()
+    teams = Team.objects.filter(jeux__jeu=tekken).count()
+    assert joueurs > 0
+    assert fiche["chiffres"] == {"tournois": 5, "joueurs": joueurs, "teams": teams, "communautes": 2}
+    [resume] = [jeu for jeu in client.get("/api/v1/jeux").json()["jeux"] if jeu["slug"] == "tekken-8"]
+    assert resume["joueurs"] == joueurs
     assert [tournoi["slug"] for tournoi in fiche["a_venir"]] == [
         "open-national-tekken-8-etape-3",
         "nuit-des-combattants",

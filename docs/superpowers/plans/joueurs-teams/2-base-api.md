@@ -30,17 +30,17 @@ travail » ; elle fait autorité). Plan de la mission `joueurs-teams`, lot `2-ba
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé
 
-- [ ] **Tâche 1** Fiche d'un joueur et états des joueurs · `feature/joueurs-teams-2-base-api`
-- [ ] **Tâche 2** Fiche d'une team et états des teams
-- [ ] **Tâche 3** Annuaire des joueurs
-- [ ] **Tâche 4** Annuaire des teams
-- [ ] **Tâche 5** Jeux et sélections : champs ajoutés
-- [ ] **Tâche 6** Chiffres « joueurs » et « teams » calculés
-- [ ] **Tâche 7** Preuve d'étanchéité sur toutes les routes
-- [ ] **Tâche 8** Fichiers générés et site
-- [ ] **Tâche 9** Vérification du lot
+- [x] **Tâche 1** Fiche d'un joueur et états des joueurs · `feature/joueurs-teams-2-base-api`
+- [x] **Tâche 2** Fiche d'une team et états des teams
+- [x] **Tâche 3** Annuaire des joueurs
+- [x] **Tâche 4** Annuaire des teams
+- [x] **Tâche 5** Jeux et sélections : champs ajoutés
+- [x] **Tâche 6** Chiffres « joueurs » et « teams » calculés
+- [x] **Tâche 7** Preuve d'étanchéité sur toutes les routes
+- [x] **Tâche 8** Fichiers générés et site
+- [x] **Tâche 9** Vérification du lot
 
 > Reprise : (vide)
 

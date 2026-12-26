@@ -53,6 +53,21 @@ test('mise en page', async ({ page }) => {
   }
 });
 
+test('les joueurs et les teams des chiffres sont ceux de la base', async ({ page, request }) => {
+  const donnees: { chiffres: { cle: string; valeur: number }[] } = await (
+    await request.get('/api/v1/federation')
+  ).json();
+  const valeurs = Object.fromEntries(donnees.chiffres.map(({ cle, valeur }) => [cle, valeur]));
+  // Ceux de la démonstration : les joueurs affichables et toutes les teams
+  expect([valeurs.joueurs, valeurs.teams]).toEqual([35, 13]);
+
+  await page.goto('/federation');
+
+  // Les deux premiers chiffres
+  await expect(chiffres(page).nth(0).locator('.p-federation__valeur')).toHaveText('35');
+  await expect(chiffres(page).nth(1).locator('.p-federation__valeur')).toHaveText('13');
+});
+
 test('la phrase compte les ligues actives', async ({ page }) => {
   await page.goto('/federation');
   const phrase = await page.locator('.p-federation__phrase--implantation').innerText();

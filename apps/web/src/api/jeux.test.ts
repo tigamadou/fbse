@@ -48,6 +48,7 @@ const JEU: JeuResume = {
   plateformes: ['PS5', 'PC'],
   logo: null,
   tournois: 0,
+  joueurs: 0,
 };
 const LISTE: ListeJeux = { jeux: [JEU] };
 const CHEMIN = '/api/v1/jeux';

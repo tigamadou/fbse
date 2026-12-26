@@ -41,10 +41,11 @@ const fiche = (partiel: Partial<FicheJeu> = {}): FicheJeu => ({
   image: null,
   reglement: { format: 'PDF', taille: 1_200_000, langue_fichier: 'fr', adresse: '/reglement.pdf' },
   lien: { prefixe: 'g', code: 'jf' },
-  chiffres: { tournois: 0, communautes: 0 },
+  chiffres: { tournois: 0, joueurs: 0, teams: 0, communautes: 0 },
   a_venir: [],
   passes: [],
   communautes: [],
+  teams: [],
   ...partiel,
 });
 

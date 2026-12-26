@@ -15,6 +15,7 @@ export type JeuResume = {
   plateformes: string[];
   logo: ImageServie | null;
   tournois: number;
+  joueurs: number;
 };
 
 export type ListeJeux = { jeux: JeuResume[] };

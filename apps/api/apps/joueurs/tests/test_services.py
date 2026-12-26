@@ -161,3 +161,20 @@ def test_seule_une_contrainte_prevue_devient_un_refus() -> None:
     with pytest.raises(IntegrityError) as relancee:
         motif_du_refus(violation.value, {"autre": "refus"})
     assert relancee.value is violation.value
+
+
+@pytest.mark.parametrize(
+    ("pseudo", "racine"),
+    [
+        # slugify allonge : « Ⅷ » devient « viii »
+        ("Ⅷ" * 40, ("viii" * 13)[:50]),
+        # La coupe tombe sur un tiret
+        ("Ⅷ" * 12 + "a b", "viii" * 12 + "a"),
+    ],
+    ids=["allongee", "coupee-sur-un-tiret"],
+)
+def test_une_adresse_trop_longue_est_coupee_avant_son_numero(pseudo: str, racine: str) -> None:
+    premier = enregistrer_joueur(donnees(pseudo=pseudo))
+    second = enregistrer_joueur(donnees(pseudo=pseudo))
+
+    assert (premier.slug, second.slug) == (racine, f"{racine}-2")

@@ -7,6 +7,7 @@ from rest_framework.views import APIView
 from apps.accueil.serializers import AccueilSerializer
 from apps.accueil.services import composer
 from apps.noyau.traduction import PARAMETRE_LANGUE, lire_langue
+from apps.selections.lecture import instantane
 
 
 class AccueilView(APIView):
@@ -18,4 +19,5 @@ class AccueilView(APIView):
     @extend_schema(operation_id="accueil", parameters=[PARAMETRE_LANGUE], responses={200: AccueilSerializer})
     def get(self, request: Request) -> Response:
         langue = lire_langue(request)
-        return Response(AccueilSerializer(composer(), context={"langue": langue}).data)
+        with instantane():
+            return Response(AccueilSerializer(composer(), context={"langue": langue}).data)

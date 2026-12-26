@@ -12,10 +12,11 @@ from rest_framework import serializers
 from apps.actualites.serializers import LANGUES
 from apps.images.models import Image
 from apps.images.serializers import ImageSerializer
-from apps.jeux.lecture import Fiche
+from apps.jeux.lecture import Carte, Fiche
 from apps.jeux.liens import PREFIXE
-from apps.jeux.models import AGES_PEGI, Jeu
+from apps.jeux.models import AGES_PEGI
 from apps.noyau.traduction import langue_servie, traduit
+from apps.teams.models import Team
 from apps.textes.models import Document
 from apps.textes.serializers import FormatField, LangueFichierField
 from apps.tournois.models import Tournoi
@@ -43,21 +44,23 @@ class JeuResumeSerializer(serializers.Serializer[Any]):
     plateformes = serializers.ListField(child=serializers.CharField())
     logo = ImageSerializer(allow_null=True)
     tournois = serializers.IntegerField(help_text="Tournois en cours et terminés")
+    joueurs = serializers.IntegerField(help_text="Joueurs qui ont ce jeu dans leur liste")
 
-    def to_representation(self, instance: Jeu) -> dict[str, Any]:
-        servie = langue_servie(instance, ["genre"], self.context["langue"])
+    def to_representation(self, instance: Carte) -> dict[str, Any]:
+        jeu = instance.jeu
+        servie = langue_servie(jeu, ["genre"], self.context["langue"])
         return {
-            "slug": instance.slug,
-            "nom": instance.nom_affiche,
-            "code": instance.code,
-            "editeur": instance.editeur,
-            "genre": traduit(instance, "genre", servie),
+            "slug": jeu.slug,
+            "nom": jeu.nom_affiche,
+            "code": jeu.code,
+            "editeur": jeu.editeur,
+            "genre": traduit(jeu, "genre", servie),
             "langue": servie,
-            "format": instance.format,
-            "plateformes": instance.plateformes,
-            "logo": _image(instance.logo),
-            # Posé par l'annotation de `lecture.lister`
-            "tournois": instance.__dict__["nombre_tournois"],
+            "format": jeu.format,
+            "plateformes": jeu.plateformes,
+            "logo": _image(jeu.logo),
+            "tournois": instance.tournois,
+            "joueurs": instance.joueurs,
         }
 
 
@@ -87,7 +90,29 @@ class JeuLienSerializer(serializers.Serializer[Any]):
 
 class JeuChiffresSerializer(serializers.Serializer[Any]):
     tournois = serializers.IntegerField(help_text="En cours et terminés")
+    joueurs = serializers.IntegerField()
+    teams = serializers.IntegerField()
     communautes = serializers.IntegerField()
+
+
+class JeuTeamSerializer(serializers.Serializer[Any]):
+    slug = serializers.CharField()
+    nom = serializers.CharField()
+    tag = serializers.CharField()
+    logo = ImageSerializer(allow_null=True)
+    ville = serializers.CharField()
+    membres = serializers.IntegerField(help_text="Personnes de l'effectif actuel")
+
+    def to_representation(self, instance: tuple[Team, int]) -> dict[str, Any]:
+        team, membres = instance
+        return {
+            "slug": team.slug,
+            "nom": team.nom,
+            "tag": team.tag,
+            "logo": _image(team.logo),
+            "ville": team.ville,
+            "membres": membres,
+        }
 
 
 class JeuTournoiPasseSerializer(serializers.Serializer[Any]):
@@ -150,6 +175,7 @@ class FicheJeuSerializer(serializers.Serializer[Any]):
     a_venir = JeuTournoiAnnonceSerializer(many=True)
     passes = JeuTournoiPasseSerializer(many=True)
     communautes = JeuCommunauteSerializer(many=True)
+    teams = JeuTeamSerializer(many=True)
 
     def to_representation(self, instance: Fiche) -> dict[str, Any]:
         jeu, reglement = instance.jeu, instance.reglement
@@ -171,10 +197,16 @@ class FicheJeuSerializer(serializers.Serializer[Any]):
             "image": _image(jeu.image),
             "reglement": None if reglement is None else JeuReglementSerializer(reglement).data,
             "lien": {"prefixe": PREFIXE, "code": instance.code_court},
-            "chiffres": {"tournois": instance.tournois, "communautes": instance.total_communautes},
+            "chiffres": {
+                "tournois": instance.tournois,
+                "joueurs": instance.joueurs,
+                "teams": instance.total_teams,
+                "communautes": instance.total_communautes,
+            },
             "a_venir": JeuTournoiAnnonceSerializer(instance.a_venir, many=True, context=self.context).data,
             "passes": JeuTournoiPasseSerializer(instance.passes, many=True, context=self.context).data,
             "communautes": JeuCommunauteSerializer(instance.communautes, many=True).data,
+            "teams": JeuTeamSerializer(instance.teams, many=True).data,
         }
 
 

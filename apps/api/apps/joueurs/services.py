@@ -19,6 +19,8 @@ from apps.joueurs.models import JeuDuJoueur, Joueur
 from apps.liens.services import CodeDejaPris, creer_lien
 
 PSEUDO_MAX = 40
+# Le champ en compte 60 : la marge reçoit le numéro des homonymes
+RACINE_MAX = 50
 GAMERTAGS_MAX, PLATEFORME_MAX, IDENTIFIANT_MAX = 6, 30, 40
 LONGUEURS_GAMERTAG = {"plateforme": PLATEFORME_MAX, "identifiant": IDENTIFIANT_MAX}
 REFUS = {"joueurs_joueur_slug_key": "pseudo : adresse prise au même instant, recommencer"}
@@ -88,7 +90,8 @@ def _gamertags(valeur: object) -> list[dict[str, str]]:
 
 
 def _slug_libre(pseudo: str) -> str:
-    racine = slugify(pseudo) or "joueur"
+    # Coupée après slugify, qui peut allonger un texte
+    racine = slugify(pseudo)[:RACINE_MAX].rstrip("-") or "joueur"
     slug, numero = racine, 1
     while Joueur.objects.filter(slug=slug).exists():
         numero += 1

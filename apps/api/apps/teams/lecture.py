@@ -107,9 +107,7 @@ class Annuaire:
     departements: list[str]
 
 
-def annuaire(
-    *, q: str, jeu: str, ville: str, departement: str, club: str, tri: str, sens: str, page: str
-) -> Annuaire:
+def annuaire(*, q: str, jeu: str, ville: str, departement: str, club: str, tri: str, sens: str, page: str) -> Annuaire:
     """Une page de l'annuaire. Les choix des filtres sont ceux de toute la base ; une valeur inconnue est ignorée."""
     jeux = list(Jeu.objects.filter(actif=True).order_by("ordre", "nom", "pk"))
     presentes = set(Team.objects.values_list("ville", flat=True))

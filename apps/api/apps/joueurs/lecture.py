@@ -133,7 +133,7 @@ def annuaire(*, q: str, jeu: str, departement: str, team: str, lettre: str, sens
 
     total = selection.count()
     page_servie = page_bornee(page, total, PAR_PAGE)
-    tri = [Lower(Unaccent("pseudo")), F("slug")]
+    tri: list[F | Lower] = [Lower(Unaccent("pseudo")), F("slug")]
     ordre = [critere.desc() if sens == "desc" else critere.asc() for critere in tri]
     actuels = Passage.objects.filter(sortie=None).select_related("team")
     debut = (page_servie - 1) * PAR_PAGE

@@ -190,7 +190,7 @@ class SelectionSerializer(SelectionResumeSerializer):
         resultats = instance.resultats.select_related("selection__jeu", "joueur").order_by("-mois", "rang", "pk")
         return super().to_representation(instance) | {
             "effectif": LigneSelectionSerializer(
-                instance.effectif.all(), many=True, context=self.context | liables
+                instance.effectif.all(), many=True, context={**self.context, **liables}
             ).data,
             "staff": StaffSelectionSerializer(instance.staff.all(), many=True, context=self.context).data,
             "echeances": EcheanceSerializer(echeances_de(instance), many=True, context=self.context).data,

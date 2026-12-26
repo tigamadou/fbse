@@ -144,7 +144,8 @@ def test_a_entree_egale_les_teams_suivent_le_nom_puis_l_adresse(client: Client) 
 
 
 def retenu(cas: str) -> None:
-    champs: dict[str, object] = {"mineur": {"mineur": True}, "masque": {"masque": True}}.get(cas, {})
+    tous: dict[str, dict[str, object]] = {"mineur": {"mineur": True}, "masque": {"masque": True}}
+    champs = tous.get(cas, {})
     joueur = creer_joueur(slug="retenu", **champs)
     if cas == "jeunes":
         creer_ligne(creer_selection(categorie=Selection.Categorie.JEUNES, etat=Selection.Etat.BROUILLON), joueur)

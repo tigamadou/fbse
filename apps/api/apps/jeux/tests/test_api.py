@@ -325,7 +325,8 @@ def test_les_joueurs_d_un_jeu_en_liste_et_en_fiche(client: Client) -> None:
 def test_quatre_teams_au_plus_les_plus_nombreuses_d_abord(client: Client) -> None:
     jeu = tekken()
     logo = creer_image()
-    effectifs = [("zou", "Zou", 1), ("elan-2", "Élan", 2), ("elan-1", "elan", 2), ("grande", "Grande", 3), ("abo", "Abo", 1)]
+    effectifs = [("zou", "Zou", 1), ("elan-2", "Élan", 2), ("elan-1", "elan", 2)]
+    effectifs += [("grande", "Grande", 3), ("abo", "Abo", 1)]
     for rang, (slug, nom, nombre) in enumerate(effectifs):
         team = creer_team([jeu], slug=slug, nom=nom, tag=f"E{rang}", ville="Parakou")
         for _ in range(nombre):

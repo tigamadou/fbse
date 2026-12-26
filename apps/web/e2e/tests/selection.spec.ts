@@ -20,12 +20,27 @@ const ABSENTES = [
   { cas: 'retirée', slug: 'efootball-feminin', statut: 410, titre: "Ce contenu n'existe plus" },
 ];
 const RETENU = /retenu|masqué|mineur|confidentiel|withheld|hidden|minor/i;
+// Majeures, avec un nom enregistré, que leur sélection ne montre pas : leur coéquipière est mineure
+const RETENUES = ['reine_cr', 'ablawa'];
 
 const adresse = (slug = COMPLETE) => `/selections/${slug}`;
 const boite = async (cible: Locator) => (await cible.boundingBox())!;
 const joueurs = (page: Page) => page.locator('.p-selection__joueur');
 const joueur = (page: Page, pseudo: string) => joueurs(page).filter({ has: page.getByText(pseudo, { exact: true }) });
 const morceaux = (ligne: Locator) => ligne.locator('.p-selection__identite > span').allTextContents();
+const nomsAffiches = (page: Page) => page.locator('.p-selection__nom-joueur');
+const taille = (cible: Locator) => cible.evaluate((e) => Number.parseFloat(getComputedStyle(e).fontSize));
+/** Les mots d'un élément qui ne tiennent pas en une seule boîte : coupés, ou pas affichés. */
+const motsCoupes = (cible: Locator) =>
+  cible.evaluate((element) => {
+    const texte = element.firstChild!;
+    const etendue = document.createRange();
+    return [...texte.textContent!.matchAll(/\S+/g)].filter(({ 0: mot, index }) => {
+      etendue.setStart(texte, index);
+      etendue.setEnd(texte, index + mot.length);
+      return etendue.getClientRects().length !== 1;
+    }).length;
+  });
 const declencheur = (page: Page) => page.locator('.p-selection__partager .c-share-panel__declencheur');
 const debordement = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -65,12 +80,14 @@ test('tous les blocs de 26a sont là, à toutes les largeurs', async ({ page }) 
   await expect(joueurs(page)).toHaveCount(5);
   expect(await morceaux(joueur(page, 'Kpakpato'))).toEqual([
     'Kpakpato',
+    'Rodrigue Ahouansou',
     'Titulaire · capitaine',
     '3 sélections · 2e national',
   ]);
   await expect(page.locator('.p-selection__membre')).toHaveCount(3);
   await expect(page.locator('.c-echeances__ligne')).toHaveCount(3);
   await expect(page.locator('.c-palmares__ligne')).toHaveCount(3);
+  await expect(page.locator('.c-palmares__ligne').filter({ hasText: 'Ahouansou' })).toHaveCount(0);
   await expect(page.locator('.c-method-block__etape')).toHaveCount(3);
   for (const titre of ['Effectif', 'Staff', 'Calendrier international', 'Palmarès', 'Méthode de sélection']) {
     await expect(page.getByRole('heading', { level: 2, name: titre })).toBeVisible();
@@ -112,6 +129,94 @@ for (const prefixe of ['', '/en']) {
   });
 }
 
+for (const { prefixe, langue } of [
+  { prefixe: '', langue: 'fr' },
+  { prefixe: '/en', langue: 'en' },
+]) {
+  test(`effectif affichable : les noms de l’API sous les pseudos (${langue})`, async ({ page, request }) => {
+    const { effectif } = (await (await request.get(`/api/v1/selections/${COMPLETE}?langue=${langue}`)).json()) as {
+      effectif: { pseudo: string; nom: string | null }[];
+    };
+    const noms = effectif.flatMap(({ nom }) => (nom === null ? [] : [nom]));
+    expect(noms.length).toBeGreaterThan(0);
+
+    await page.goto(`${prefixe}${adresse()}`);
+
+    expect(await nomsAffiches(page).allTextContents()).toEqual(noms);
+    expect(await page.locator('.p-selection__profil').allTextContents()).toEqual(effectif.map(({ pseudo }) => pseudo));
+    for (const ligne of await joueurs(page)
+      .filter({ has: nomsAffiches(page) })
+      .all()) {
+      const [pseudo, nom] = [ligne.locator('.p-selection__pseudo'), ligne.locator('.p-selection__nom-joueur')];
+      expect((await boite(nom)).y).toBeGreaterThan((await boite(pseudo)).y);
+      expect(await taille(nom)).toBeLessThan(await taille(pseudo));
+    }
+  });
+
+  test(`un joueur retenu : aucun nom, HTML brut compris (${langue})`, async ({ page, request }) => {
+    const noms: string[] = [];
+    for (const slug of RETENUES) {
+      const { nom } = await (await request.get(`/api/v1/joueurs/${slug}?langue=${langue}`)).json();
+      // Sans nom publié sur leur profil, le contrôle qui suit ne prouverait rien
+      expect(nom, slug).toEqual(expect.stringContaining(' '));
+      noms.push(nom as string, (nom as string).split(' ').at(-1)!);
+    }
+    const { effectif } = await (await request.get(`/api/v1/selections/${FEMININE}?langue=${langue}`)).json();
+    expect(effectif.map(({ nom }: { nom: string | null }) => nom)).toEqual([null, null, null]);
+
+    const html = await (await request.get(`${prefixe}${adresse(FEMININE)}`)).text();
+    for (const interdit of [...noms, 'nom-joueur']) expect(html).not.toContain(interdit);
+
+    await page.goto(`${prefixe}${adresse(FEMININE)}`);
+    await expect(joueurs(page)).toHaveCount(effectif.length);
+    await expect(nomsAffiches(page)).toHaveCount(0);
+    await page.screenshot({
+      path: `resultats/captures/selection-sans-nom-${langue}-${test.info().project.name}.png`,
+      fullPage: true,
+      style: 'nextjs-portal { display: none }',
+    });
+  });
+
+  test(`la sélection Jeunes : aucun nom (${langue})`, async ({ page, request }) => {
+    const { effectif } = await (await request.get(`/api/v1/selections/${JEUNES}?langue=${langue}`)).json();
+    expect(effectif.map(({ nom }: { nom: string | null }) => nom)).toEqual([null, null, null]);
+
+    expect(await (await request.get(`${prefixe}${adresse(JEUNES)}`)).text()).not.toContain('nom-joueur');
+
+    await page.goto(`${prefixe}${adresse(JEUNES)}`);
+    await expect(joueurs(page)).toHaveCount(effectif.length);
+    await expect(nomsAffiches(page)).toHaveCount(0);
+  });
+}
+
+test('un nom de joueur très long reste dans sa carte', async ({ page }, info) => {
+  await page.goto(adresse());
+  const premier = nomsAffiches(page).first();
+  const dernier = nomsAffiches(page).last();
+  const long = 'Marie Ahouéfa Bernadette Houénoukpo Akplogan Dossou Gbènoukpo';
+  const sansEspace = 'NomSansEspace'.repeat(8);
+  await attendreHydratation(premier);
+
+  await premier.evaluate((e, nom) => (e.textContent = nom), long);
+  await dernier.evaluate((e, nom) => (e.textContent = nom), sansEspace);
+
+  expect(await debordement(page)).toBe(0);
+  for (const nom of [premier, dernier]) {
+    const [texte, carte] = [await boite(nom), await boite(nom.locator('xpath=ancestor::li'))];
+    expect(texte.x).toBeGreaterThanOrEqual(carte.x);
+    expect(texte.x + texte.width).toBeLessThanOrEqual(carte.x + carte.width);
+    expect(texte.y + texte.height).toBeLessThanOrEqual(carte.y + carte.height);
+  }
+  expect(await motsCoupes(premier)).toBe(0);
+  expect(await premier.textContent()).toBe(long);
+  expect(await dernier.textContent()).toBe(sansEspace);
+  await page.screenshot({
+    path: `resultats/captures/selection-nom-long-${info.project.name}.png`,
+    fullPage: true,
+    style: 'nextjs-portal { display: none }',
+  });
+});
+
 test('mise en page selon la largeur', async ({ page }) => {
   await page.goto(adresse());
   const largeur = page.viewportSize()!.width;
@@ -152,20 +257,9 @@ test('un nom long se coupe entre les mots, sans débordement', async ({ page }) 
   await attendreHydratation(dernierPseudo);
 
   for (const selecteur of cibles) {
-    const coupes = await page
-      .locator(selecteur)
-      .first()
-      .evaluate((element, nom) => {
-        element.textContent = nom;
-        const texte = element.firstChild!;
-        const etendue = document.createRange();
-        // Un mot coupé occupe plus d'une boîte ; un mot qui n'est pas affiché, aucune
-        return [...texte.textContent!.matchAll(/\S+/g)].filter(({ 0: mot, index }) => {
-          etendue.setStart(texte, index);
-          etendue.setEnd(texte, index + mot.length);
-          return etendue.getClientRects().length !== 1;
-        }).length;
-      }, nomLong);
+    const cible = page.locator(selecteur).first();
+    await cible.evaluate((element, nom) => (element.textContent = nom), nomLong);
+    const coupes = await motsCoupes(cible);
     expect(coupes, selecteur).toBe(0);
   }
   await dernierPseudo.evaluate((e, pseudo) => (e.textContent = pseudo), sansEspace);
@@ -343,7 +437,7 @@ for (const agent of ['WhatsApp/2.23.20.0', 'facebookexternalhit/1.1', 'Twitterbo
 
     expect(balise('og:title')).toContain('Tekken 8');
     expect(balise('og:description')).toContain('saison 2026–2027');
-    expect(balise('og:description')).not.toMatch(/Zangbéto|Kpakpato|Ayaba|Mawuena|Sèna/);
+    expect(balise('og:description')).not.toMatch(/Zangbéto|Kpakpato|Ayaba|Mawuena|Sèna|Ahouansou/);
     expect(balise('og:image')).toMatch(/^https?:\/\//);
     expect(balise('twitter:card')).toBe('summary_large_image');
     expect(balise('article:published_time')).toBeUndefined();

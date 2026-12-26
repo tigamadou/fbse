@@ -75,26 +75,44 @@ test('tous les blocs de 26a sont là, à toutes les largeurs', async ({ page }) 
   for (const titre of ['Effectif', 'Staff', 'Calendrier international', 'Palmarès', 'Méthode de sélection']) {
     await expect(page.getByRole('heading', { level: 2, name: titre })).toBeVisible();
   }
-  await expect(page.locator('.p-selection__effectif a')).toHaveCount(0);
+  await expect(page.locator('.p-selection__effectif a')).toHaveCount(5);
 });
 
-test('l’effectif est prêt à mener aux profils, page des joueurs fermée', async ({ page, request }) => {
-  for (const { slug, retenus } of [
-    { slug: COMPLETE, retenus: false },
-    { slug: JEUNES, retenus: true },
-    { slug: FEMININE, retenus: true },
-  ]) {
-    const { effectif } = await (await request.get(`/api/v1/selections/${slug}?langue=fr`)).json();
-    expect(effectif.length).toBeGreaterThan(0);
-    for (const membre of effectif as { joueur: string | null }[]) {
-      expect(membre.joueur === null, slug).toBe(retenus);
+for (const prefixe of ['', '/en']) {
+  test(`l’effectif mène aux profils, sauf pour les joueurs retenus (${prefixe || '/fr'})`, async ({
+    page,
+    request,
+  }) => {
+    for (const { slug, retenus } of [
+      { slug: COMPLETE, retenus: false },
+      { slug: JEUNES, retenus: true },
+      { slug: FEMININE, retenus: true },
+    ]) {
+      const { effectif } = await (await request.get(`/api/v1/selections/${slug}?langue=fr`)).json();
+      expect(effectif.length).toBeGreaterThan(0);
+      for (const membre of effectif as { joueur: string | null }[]) {
+        expect(membre.joueur === null, slug).toBe(retenus);
+      }
+
+      await page.goto(`${prefixe}${adresse(slug)}`);
+      await expect(joueurs(page)).toHaveCount(effectif.length);
+      const liens = page.locator('.p-selection__effectif a');
+      const attendus = retenus
+        ? []
+        : (effectif as { joueur: string }[]).map(({ joueur }) => `${prefixe}/joueurs/${joueur}`);
+      expect(await liens.evaluateAll((tous) => tous.map((a) => a.getAttribute('href')))).toEqual(attendus);
+      for (const href of attendus) {
+        expect((await request.get(href, { maxRedirects: 0 })).status(), href).toBe(200);
+      }
+      // Le lien ouvert garde 44 px de haut, sans débordement
+      await page.evaluate(() => document.fonts.ready);
+      for (const lien of await liens.all()) {
+        expect((await boite(lien)).height).toBeGreaterThanOrEqual(44);
+      }
+      expect(await debordement(page)).toBe(0);
     }
-
-    await page.goto(adresse(slug));
-    await expect(joueurs(page)).toHaveCount(effectif.length);
-    await expect(page.locator('.p-selection__effectif a')).toHaveCount(0);
-  }
-});
+  });
+}
 
 test('mise en page selon la largeur', async ({ page }) => {
   await page.goto(adresse());

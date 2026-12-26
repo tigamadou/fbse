@@ -427,3 +427,32 @@ test.describe('sans JavaScript', () => {
     expect(parametres(page)).toEqual({ sens: 'desc', page: '2' });
   });
 });
+
+// Le nom ne se détache pas du pseudo, et un nom très long ne prend pas la place des autres colonnes
+test('en tableau, le nom suit le pseudo et ne coupe aucun mot des départements ni leur en-tête', async ({ page }) => {
+  test.skip(largeur(page) < 768, 'Le tableau n’existe qu’à partir de 768 px');
+  await page.goto(CHEMIN);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await expect(nomsPublies(page).first()).toBeVisible();
+
+  const ecarts = await page.locator('.c-player-directory__qui').evaluateAll((blocs) =>
+    blocs.map((bloc) => {
+      const texte = document.createRange();
+      texte.selectNodeContents(bloc.firstElementChild!);
+      return bloc.lastElementChild!.getBoundingClientRect().top - texte.getBoundingClientRect().bottom;
+    }),
+  );
+  expect(Math.max(...ecarts)).toBeLessThanOrEqual(4);
+  const coupes = await page
+    .locator('.c-player-directory__tableau :is(td, thead th):nth-child(2)')
+    .evaluateAll((cellules) =>
+      cellules
+        .filter((cellule) => {
+          const texte = document.createRange();
+          texte.selectNodeContents(cellule);
+          return !/\s|-/.test(cellule.textContent!) && texte.getClientRects().length > 1;
+        })
+        .map((cellule) => cellule.textContent),
+    );
+  expect(coupes).toEqual([]);
+});

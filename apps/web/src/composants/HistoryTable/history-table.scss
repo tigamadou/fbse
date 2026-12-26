@@ -116,6 +116,13 @@
     }
   }
 
+  // Le texte du lien descend au bas de sa zone de 44 px pour que le nom le suive
+  &__nom a:has(~ &__nom-joueur) {
+    @include mq(md) {
+      align-items: flex-end;
+    }
+  }
+
   // La cellule est en graisse moyenne : le nom reste en graisse normale
   &__nom-joueur {
     display: block;

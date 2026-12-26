@@ -25,9 +25,11 @@
     min-width: 0;
   }
 
-  // Le nom touche le lien : au pixel commun, le lien garde le doigt, et ses 44 px
+  // Le texte du lien descend au bas de sa zone de 44 px pour que le nom le suive ; au pixel commun, le lien garde le
+  // doigt
   &__qui &__lien {
     position: relative;
+    align-items: flex-end;
   }
 
   // La cellule est en graisse forte : le nom reste en graisse normale
@@ -36,9 +38,22 @@
     font-weight: $weight-regular;
 
     @include type(meta);
+
+    @include mq(md) {
+      max-width: $directory-name-width;
+    }
+
+    @include mq(lg) {
+      max-width: none;
+    }
   }
 
   &__team {
     display: block;
+  }
+
+  // Un en-tête ne se coupe pas au milieu d'un mot, même quand un long nom élargit la première colonne
+  &__tableau .c-table__entete {
+    overflow-wrap: normal;
   }
 }

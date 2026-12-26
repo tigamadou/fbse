@@ -111,9 +111,7 @@ const ligneDeBase = (cible: Locator) =>
 const separateurs = (cible: Locator) =>
   cible.evaluate((element) => ['::before', '::after'].map((pseudo) => getComputedStyle(element, pseudo).content));
 
-test('le nom accompagne le pseudo : à sa droite dès 768 px, dessous avec le département sinon', async ({
-  page,
-}) => {
+test('le nom accompagne le pseudo : à sa droite dès 768 px, dessous avec le département sinon', async ({ page }) => {
   await page.goto(ADRESSE);
   const enTete = exemple(page);
   // La page hydratée, le DOM peut être modifié sans écart d'hydratation

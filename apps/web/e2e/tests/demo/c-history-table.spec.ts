@@ -93,3 +93,18 @@ test('un nom de 121 caractères ne déborde pas', async ({ page }) => {
     0,
   );
 });
+
+test('le nom suit le pseudo sans s’en détacher', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const ecart = await exemple(page, 'team')
+    .locator('tbody th')
+    .first()
+    .evaluate((cellule) => {
+      const texte = document.createRange();
+      texte.selectNodeContents(cellule.querySelector('a')!);
+      const nom = cellule.querySelector('.c-history-table__nom-joueur')!;
+      return nom.getBoundingClientRect().top - texte.getBoundingClientRect().bottom;
+    });
+
+  expect(ecart).toBeLessThanOrEqual(4);
+});

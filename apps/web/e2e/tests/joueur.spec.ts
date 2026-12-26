@@ -15,7 +15,7 @@ type Fiche = {
 
 // Constantes de démonstration (apps/api/apps/joueurs/demo.py)
 const C1 = 'Rodrigue Ahouansou';
-const C3 = 'Marie-Bénédicte Oluwaféyisayo Houéfa Hounkpatin-Tossavi N\'Tcha-Kpodjinou';
+const C3 = "Marie-Bénédicte Oluwaféyisayo Houéfa Hounkpatin-Tossavi N'Tcha-Kpodjinou";
 const NOMS_121 = [`${'W'.repeat(60)} ${'W'.repeat(60)}`, 'Wawa-'.repeat(24)];
 
 /**
@@ -203,7 +203,14 @@ for (const { slug, pseudo, nom, team } of NON_AFFICHABLES) {
       expect(reponse.status(), adresse).toBe(200);
       expect(await reponse.text(), adresse).not.toMatch(trace);
     }
-    for (const adresse of ['/teams', '/teams?page=2', '/joueurs', '/joueurs?page=2', '/en/joueurs', '/en/joueurs?page=2']) {
+    for (const adresse of [
+      '/teams',
+      '/teams?page=2',
+      '/joueurs',
+      '/joueurs?page=2',
+      '/en/joueurs',
+      '/en/joueurs?page=2',
+    ]) {
       expect(await (await request.get(adresse)).text(), adresse).not.toMatch(trace);
     }
   });

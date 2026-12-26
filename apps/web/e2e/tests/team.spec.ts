@@ -16,7 +16,7 @@ type Fiche = {
 
 // Constantes de démonstration (apps/api/apps/joueurs/demo.py)
 const C1 = 'Rodrigue Ahouansou';
-const C3 = 'Marie-Bénédicte Oluwaféyisayo Houéfa Hounkpatin-Tossavi N\'Tcha-Kpodjinou';
+const C3 = "Marie-Bénédicte Oluwaféyisayo Houéfa Hounkpatin-Tossavi N'Tcha-Kpodjinou";
 const NOMS_121 = [`${'W'.repeat(60)} ${'W'.repeat(60)}`, 'Wawa-'.repeat(24)];
 
 const lireFiche = async (request: APIRequestContext, slug: string): Promise<Fiche> =>

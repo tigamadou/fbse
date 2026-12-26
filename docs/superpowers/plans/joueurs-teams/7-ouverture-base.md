@@ -56,6 +56,8 @@ Pages et ouverture :
 - `apps/web/src/app/[langue]/(site)/joueurs/**` [nouveau]
 - `apps/web/src/app/[langue]/(site)/teams/**` [nouveau]
 - `apps/web/src/app/[langue]/(site)/page.test.tsx`
+- `apps/web/src/app/[langue]/(site)/jeux/[slug]/page.test.tsx` (arbitrage du lead dev sur #287 : espace insécable
+  attendue dans « 8 membres » des teams)
 - `apps/web/src/api/annuaires*.ts` (types du lot 3, lectures ajoutées ici)
 - `apps/web/src/api/fiche-joueur*.ts` (types du lot 4, lecture ajoutée ici)
 - `apps/web/src/api/fiche-team*.ts` (idem)

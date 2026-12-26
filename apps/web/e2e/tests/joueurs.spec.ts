@@ -456,3 +456,44 @@ test('en tableau, le nom suit le pseudo et ne coupe aucun mot des départements 
     );
   expect(coupes).toEqual([]);
 });
+
+// Le texte du lien est au bas de sa zone de 44 px : l'avatar le suit, au lieu de se centrer sur la zone vide
+test('en tableau, le haut de l’avatar est en face du haut du pseudo, sur les seules lignes nommées', async ({
+  page,
+}) => {
+  test.skip(largeur(page) < 768, 'Le tableau n’existe qu’à partir de 768 px');
+  await page.goto(CHEMIN);
+  await attendreHydratation(page.getByRole('searchbox'));
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const nommees = page.locator('.c-player-directory__identite:has(.c-player-directory__qui)');
+  await expect(nommees.first()).toBeVisible();
+  const ecarts = () =>
+    nommees.evaluateAll((lignes) =>
+      lignes.map((ligne) => {
+        const texte = document.createRange();
+        texte.selectNodeContents(ligne.querySelector('.c-player-directory__lien')!);
+        const avatar = ligne.querySelector('.c-player-directory__avatar')!;
+        return Math.abs(avatar.getBoundingClientRect().top - texte.getBoundingClientRect().top);
+      }),
+    );
+
+  expect(Math.max(...(await ecarts()))).toBeLessThanOrEqual(4);
+  // Un nom sur plusieurs lignes ne déplace pas l'avatar
+  const nom = nommees.first().locator('.c-player-directory__nom');
+  await nom.evaluate((e) => (e.innerHTML = 'Marie-Bénédicte<br>Hounkpatin<br>Kpodjinou'));
+  expect(Math.max(...(await ecarts()))).toBeLessThanOrEqual(4);
+});
+
+test('en tableau, sans nom, l’avatar reste centré sur le pseudo', async ({ page }) => {
+  test.skip(largeur(page) < 768, 'Le tableau n’existe qu’à partir de 768 px');
+  await page.goto(`${CHEMIN}?q=Mawuena`);
+  const milieu = async (selecteur: string) => {
+    const { y, height } = (await page.locator(selecteur).boundingBox())!;
+    return y + height / 2;
+  };
+
+  expect(await milieu('.c-player-directory__tableau .c-player-directory__avatar')).toBeCloseTo(
+    await milieu('.c-player-directory__tableau .c-player-directory__lien'),
+    0,
+  );
+});

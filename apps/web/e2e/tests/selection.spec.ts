@@ -235,6 +235,42 @@ test('les pseudos restent alignés d’une carte à l’autre, avec ou sans nom'
   expect(Math.max(...bas) - Math.min(...bas), bas.join(' / ')).toBeLessThanOrEqual(1);
 });
 
+test('sous 768 px, le haut de l’avatar est en face du haut du pseudo, avec ou sans nom', async ({ page }) => {
+  test.skip(page.viewportSize()!.width >= 768, 'des cartes à partir de 768 px');
+  await page.goto(adresse());
+  await page.evaluate(() => document.fonts.ready);
+  const liees = joueurs(page).filter({ has: page.locator('.p-selection__profil') });
+  // Les deux sortes de lignes avec lien
+  expect(await liees.filter({ has: nomsAffiches(page) }).count()).toBeGreaterThan(0);
+  expect(await liees.filter({ hasNot: nomsAffiches(page) }).count()).toBeGreaterThan(0);
+
+  const ecarts = await liees.evaluateAll((lignes) =>
+    lignes.map((ligne) => {
+      const texte = document.createRange();
+      texte.selectNodeContents(ligne.querySelector('.p-selection__profil')!);
+      const avatar = ligne.querySelector('.p-selection__avatar')!;
+      return Math.abs(avatar.getBoundingClientRect().top - texte.getBoundingClientRect().top);
+    }),
+  );
+
+  expect(Math.max(...ecarts), ecarts.join(' / ')).toBeLessThanOrEqual(4);
+});
+
+test('l’avatar reste centré sur une ligne sans lien, et à sa place dans les cartes', async ({ page }) => {
+  const cartes = page.viewportSize()!.width >= 768;
+  await page.goto(adresse(cartes ? COMPLETE : JEUNES));
+  const [ligne, avatar] = [joueurs(page).first(), page.locator('.p-selection__avatar').first()];
+  const [cadre, rond] = [await boite(ligne), await boite(avatar)];
+
+  if (cartes) {
+    // En haut de la carte, sous son seul espacement
+    expect(rond.y - cadre.y).toBeLessThanOrEqual(18);
+  } else {
+    // Au filet bas près
+    expect(Math.abs(rond.y + rond.height / 2 - (cadre.y + cadre.height / 2))).toBeLessThanOrEqual(1);
+  }
+});
+
 test('un nom de joueur très long reste dans sa carte', async ({ page }, info) => {
   await page.goto(adresse());
   const premier = nomsAffiches(page).first();

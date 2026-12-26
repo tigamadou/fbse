@@ -212,3 +212,20 @@ test('le nom est sous le pseudo, hors du lien, et la recherche l’annonce', asy
     await expect(page.getByRole('searchbox', { name: 'Pseudo ou nom' })).toBeVisible();
   }
 });
+
+test('en tableau, le haut de l’avatar est en face du haut du pseudo nommé', async ({ page }) => {
+  test.skip(largeur(page) < 768, 'Le tableau n’existe qu’à partir de 768 px');
+  await page.goto(`${ADRESSE}?lettre=K`);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const ligne = tableau(page).locator('.c-player-directory__identite', { hasText: 'Rodrigue Ahouansou' });
+  await expect(ligne).toBeVisible();
+
+  const ecart = await ligne.evaluate((element) => {
+    const texte = document.createRange();
+    texte.selectNodeContents(element.querySelector('.c-player-directory__lien')!);
+    const avatar = element.querySelector('.c-player-directory__avatar')!;
+    return Math.abs(avatar.getBoundingClientRect().top - texte.getBoundingClientRect().top);
+  });
+
+  expect(ecart).toBeLessThanOrEqual(4);
+});

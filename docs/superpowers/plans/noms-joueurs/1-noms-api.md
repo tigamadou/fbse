@@ -33,7 +33,7 @@ touchés ici (spec, § 14, Arbitrages).
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 7
+Statut : ✅ terminé · Prochaine tâche : aucune
 
 - [x] **Tâche 1** Champs, contraintes, migration, service des joueurs · `feature/noms-joueurs-1-noms-api`
 - [x] **Tâche 2** Refus des sélections Jeunes
@@ -41,7 +41,7 @@ Statut : 🟡 en cours · Prochaine tâche : 7
 - [x] **Tâche 4** Champ `nom` des réponses et étanchéité
 - [x] **Tâche 5** Fichiers générés et jeux d'essai web
 - [x] **Tâche 6** Démonstration
-- [ ] **Tâche 7** Vérification du lot
+- [x] **Tâche 7** Vérification du lot
 
 > Reprise : (vide)
 

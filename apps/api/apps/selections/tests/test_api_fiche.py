@@ -7,6 +7,7 @@ from django.utils import timezone
 from apps.joueurs.tests.fabriques import creer_joueur
 from apps.selections.tests.donnees import ETAPE_EN, ETAPE_FR, image_json, selection_complete
 from apps.selections.tests.fabriques import creer_ligne, creer_selection
+from apps.teams.tests.donnees import CAS, creer_retenu
 
 pytestmark = pytest.mark.django_db
 
@@ -155,12 +156,14 @@ def test_post_405(client: Client, chemin: str) -> None:
     assert client.post(f"/api/v1/{chemin}").status_code == 405
 
 
-@pytest.mark.parametrize("champs", [{"mineur": True}, {"masque": True}], ids=["marque", "masque"])
-def test_aucun_lien_des_qu_un_joueur_est_retenu(client: Client, champs: dict[str, object]) -> None:
+@pytest.mark.parametrize("cas", CAS)
+def test_aucun_lien_des_qu_un_joueur_est_retenu(client: Client, cas: str) -> None:
     selection = creer_selection(slug="une")
-    creer_ligne(selection)
-    creer_ligne(selection, creer_joueur(**champs))
+    creer_ligne(selection, creer_joueur(slug="profil-affichable"))
+    creer_ligne(selection, creer_retenu(cas, slug="profil-retenu"))
 
-    effectif = client.get("/api/v1/selections/une").json()["effectif"]
+    reponse = client.get("/api/v1/selections/une")
 
-    assert [ligne["joueur"] for ligne in effectif] == [None, None]
+    assert [ligne["joueur"] for ligne in reponse.json()["effectif"]] == [None, None]
+    # Aucune adresse de profil, à quelque place que ce soit dans la réponse
+    assert b"profil-" not in reponse.content

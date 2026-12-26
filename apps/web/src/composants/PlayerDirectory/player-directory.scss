@@ -18,6 +18,15 @@
     @include type(meta);
   }
 
+  // Ligne nommée : l'avatar suit le texte du pseudo, au bas de sa zone de 44 px, au lieu de se centrer sur le bloc
+  &__identite:has(&__qui) {
+    align-items: flex-start;
+  }
+
+  &__identite:has(&__qui) &__avatar {
+    margin-top: sp(6);
+  }
+
   &__qui {
     display: flex;
     flex-direction: column;

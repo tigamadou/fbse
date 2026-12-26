@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { verifierAccessibilite } from '../../outils/accessibilite';
 import { verifierDemo } from '../../outils/demo';
+import { attendreHydratation } from '../../outils/hydratation';
 import { zonesTropPetites } from '../../outils/zone-tactile';
 
 const ADRESSE = '/demo/composants/c-player-directory';
@@ -142,3 +143,56 @@ test('à partir de 768 px, la bascule est sur la rangée de la recherche, à dro
   expect(bascule.y).toBe(recherche.y);
   expect(bascule.x).toBeGreaterThanOrEqual(recherche.x + recherche.width);
 });
+
+for (const { prefixe, langue, appliquer } of [
+  { prefixe: '', langue: 'fr', appliquer: 'Appliquer' },
+  { prefixe: '/en', langue: 'en', appliquer: 'Apply' },
+]) {
+  test(`dès 1024 px, « Appliquer » ne pousse rien, avant comme après l’hydratation, en ${langue}`, async ({
+    page,
+  }, info) => {
+    test.skip(largeur(page) < 1024, 'Sous 1024 px, les listes sont dans le volet');
+    let lacher = () => {};
+    const attente = new Promise<void>((resoudre) => (lacher = resoudre));
+    await page.route('**/*', async (route) => {
+      if (route.request().resourceType() === 'script') await attente;
+      await route.continue();
+    });
+    await page.goto(`${prefixe}${ADRESSE}`, { waitUntil: 'commit' });
+    const bouton = page.getByRole('button', { name: appliquer });
+    const listes = page.locator('.c-directory-filters__liste');
+    await expect(bouton).toBeVisible();
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    const places = () =>
+      page
+        .locator('.c-search-box, .c-directory-filters__liste, .c-view-switch, .c-directory-filters__lien')
+        .evaluateAll((elements) =>
+          elements.map((element) => {
+            const { x, y, width, height } = element.getBoundingClientRect();
+            return { classe: element.classList[0], x, y, droite: x + width, bas: y + height };
+          }),
+        );
+    const avant = await places();
+    await page.screenshot({ path: `resultats/captures/c-player-directory-avant-${langue}-${info.project.name}.png` });
+
+    // Visible sans JavaScript, il ne recouvre rien
+    const boite = (await bouton.boundingBox())!;
+    expect(
+      avant.filter(
+        (p) => boite.x < p.droite && boite.x + boite.width > p.x && boite.y < p.bas && boite.y + boite.height > p.y,
+      ),
+    ).toEqual([]);
+    // Maquette 16a : la recherche, les listes et la bascule sur une même rangée
+    if (largeur(page) >= 1440) {
+      const rangee = avant.filter((p) => p.classe !== 'c-directory-filters__lien');
+      expect(rangee.length).toBeGreaterThanOrEqual(5);
+      expect(new Set(rangee.map((p) => p.y)).size).toBe(1);
+    }
+
+    lacher();
+    await attendreHydratation(listes.first());
+
+    await expect(bouton).toHaveCount(0);
+    expect(await places()).toEqual(avant);
+  });
+}

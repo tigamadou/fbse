@@ -13,7 +13,9 @@
   l'autre et retire `page`. Le tri est fait de liens (`tri`, `sens`).
 - Avec JavaScript, une liste s'applique dès le choix (`FormulaireFiltres`), sans défilement, et une aide l'annonce. Le
   bouton « Appliquer », rendu par le serveur, envoie le formulaire tant que le JavaScript n'est pas là (absent, lent ou
-  en échec) ; ensuite il est invisible mais garde sa place, pour que rien ne bouge.
+  en échec) ; ensuite il est invisible mais garde sa place, pour que rien ne bouge. Dès
+  1024 px, avec un tri, cette place est au bout de la rangée « Trier par », hors du calcul de largeur : les listes restent
+  sur la rangée de la recherche.
 - « Filtres » (sous 1024 px) et « Trier » (sous 768 px) ouvrent un volet en bas de l'écran (`popover`), sans
   JavaScript. Au-delà, les listes et les liens sont dans la page. Sans `popover`, tout reste visible.
 - Un volet resté ouvert quand l’écran s’élargit se ferme (`FermerVolets`) : ses listes reprennent leur place.

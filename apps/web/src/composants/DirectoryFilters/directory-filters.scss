@@ -42,6 +42,7 @@
 }
 
 .c-directory-filters {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -126,6 +127,20 @@
 
     > * {
       flex: 1;
+    }
+  }
+
+  // Dès 1024 px, « Appliquer » ne prend aucune largeur à la rangée des listes : sa boîte s'efface, et il se pose au
+  // bout de la rangée « Trier par », libre à droite. Sans tri, pas de rangée libre : il reste à la suite des listes.
+  @include mq(lg) {
+    &:has(&__tri) &__actions {
+      display: contents;
+    }
+
+    &:has(&__tri) &__appliquer {
+      position: absolute;
+      right: 0;
+      bottom: 0;
     }
   }
 

@@ -189,6 +189,26 @@ for (const { prefixe, langue } of [
   });
 }
 
+test('le nom suit le pseudo de près, sous un lien qui garde sa zone tactile', async ({ page }) => {
+  await page.goto(adresse());
+  await page.evaluate(() => document.fonts.ready);
+  const lignes = await joueurs(page)
+    .filter({ has: nomsAffiches(page) })
+    .all();
+  expect(lignes.length).toBeGreaterThan(0);
+
+  for (const ligne of lignes) {
+    // Du bas du texte du lien, et non de sa zone de 44 px, au haut du nom
+    const ecart = await ligne.evaluate((element) => {
+      const texte = document.createRange();
+      texte.selectNodeContents(element.querySelector('.p-selection__profil')!);
+      const nom = element.querySelector('.p-selection__nom-joueur')!;
+      return nom.getBoundingClientRect().top - texte.getBoundingClientRect().bottom;
+    });
+    expect(ecart).toBeLessThanOrEqual(4);
+  }
+});
+
 test('un nom de joueur très long reste dans sa carte', async ({ page }, info) => {
   await page.goto(adresse());
   const premier = nomsAffiches(page).first();

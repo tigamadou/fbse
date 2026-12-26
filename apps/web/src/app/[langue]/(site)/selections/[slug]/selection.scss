@@ -85,11 +85,12 @@
   @include type(label);
 }
 
-// Positionné : sans cela, le rôle qui le suit prend le pixel de leur bord commun quand celui-ci est fractionnaire
+// Positionné : sans cela, le nom ou le rôle qui le suit prend le pixel de leur bord commun quand celui-ci est
+// fractionnaire. Texte au bas de la zone : le nom suit le pseudo de près, sans marge négative
 .p-selection__profil {
   position: relative;
   display: inline-flex;
-  align-items: center;
+  align-items: flex-end;
   min-width: $tap-target;
   max-width: 100%;
   min-height: $tap-target;

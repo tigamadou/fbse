@@ -4,12 +4,13 @@ import pytest
 from django.test import Client
 
 from apps.joueurs import demo
+from apps.joueurs.lecture import cle_de_tri
 from apps.joueurs.models import Joueur
 from apps.liens.models import Lien
 
 pytestmark = pytest.mark.django_db
 
-CHAMPS = ("pk", "pseudo", "slug", "mineur", "masque", "image_id", "departement", "gamertags", "depuis")
+CHAMPS = ("pk", "pseudo", "prenom", "nom", "slug", "mineur", "masque", "image_id", "departement", "gamertags", "depuis")
 
 
 def etat() -> list[object]:
@@ -71,3 +72,36 @@ def test_departement_et_jeux(pseudo: str, departement: str, jeux: list[str]) -> 
 
     assert joueur.departement == departement
     assert [ligne.jeu.slug for ligne in joueur.jeux.all()] == jeux
+
+
+SANS_NOM = {"Mawuena", "Dossou_FC", "Mini_Striker", "Kiki229", "Lys", "Sans_Age"}
+
+
+def nom_de(pseudo: str) -> str | None:
+    return Joueur.objects.get(pseudo=pseudo).nom_complet
+
+
+def test_les_joueurs_affichables_ont_un_nom() -> None:
+    demo.charger()
+
+    assert Joueur.objects.exclude(nom="").count() == 35
+    assert set(Joueur.objects.filter(nom="").values_list("pseudo", flat=True)) == SANS_NOM
+
+
+def test_les_cas_limites_des_noms() -> None:
+    demo.charger()
+
+    assert nom_de("Kpakpato") == "Rodrigue Ahouansou"
+    assert nom_de("Mawuena") is None
+    assert nom_de("Ayaba") == "Marie-Bénédicte Oluwaféyisayo Houéfa Hounkpatin-Tossavi N'Tcha-Kpodjinou"
+    assert nom_de("Akpovi") == nom_de("Coffi_FC") == "Romaric Houessou"
+    assert nom_de("Masque_Demo") == "Gildas Vodounon"
+
+
+def test_aucun_nom_ne_contient_un_pseudo() -> None:
+    demo.charger()
+    pseudos = [cle_de_tri(pseudo) for pseudo in Joueur.objects.values_list("pseudo", flat=True)]
+
+    for prenom, nom in Joueur.objects.exclude(nom="").values_list("prenom", "nom"):
+        for texte in (cle_de_tri(prenom), cle_de_tri(nom)):
+            assert not [pseudo for pseudo in pseudos if pseudo in texte], texte

@@ -117,3 +117,18 @@ test.describe('sans JavaScript', () => {
     await expect(page.getByRole('heading', { level: 1, name: SUPPRIME })).toBeVisible();
   });
 });
+
+test('les liens courts d’un joueur et d’une team mènent à leur page', async ({ request }) => {
+  for (const [adresse, page] of [
+    ['/j/kpakpato', '/joueurs/kpakpato'],
+    ['/J/KPAKPATO', '/joueurs/kpakpato'],
+    ['/e/ctn', '/teams/cotonou-titans'],
+    ['/E/CTN', '/teams/cotonou-titans'],
+  ] as const) {
+    for (const reponse of [await request.get(adresse, sansRedirection), await request.head(adresse, sansRedirection)]) {
+      expect(reponse.status(), adresse).toBe(302);
+      expect(reponse.headers()['cache-control'], adresse).toBe('no-store');
+      expect(reponse.headers()['location'], adresse).toMatch(new RegExp(`${page}$`));
+    }
+  }
+});

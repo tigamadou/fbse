@@ -42,7 +42,7 @@ test('avec adresse, sans logo : toute la ligne est un lien', () => {
   expect(rendre([team()])).toContain(
     '<a class="c-team-list__ligne" href="/teams/cotonou-titans"><span class="c-team-list__sigle">CTN</span> ' +
       '<span class="c-team-list__texte"><span class="c-team-list__nom">Cotonou Titans</span> ' +
-      '<span class="c-team-list__detail">Cotonou\u00a0· 8 membres</span></span></a>',
+      '<span class="c-team-list__detail">Cotonou\u00a0· 8\u00a0membres</span></span></a>',
   );
 });
 
@@ -66,7 +66,7 @@ test('avec logo : image décorative et différée, le tag passe dans le détail'
   const html = rendre([team({ logo: LOGO })]);
 
   expect(html).toMatch(/<span class="c-team-list__sigle[^"]*"><img[^>]*loading="lazy"[^>]*alt=""/);
-  expect(html).toContain('<span class="c-team-list__detail">CTN\u00a0· Cotonou\u00a0· 8 membres</span>');
+  expect(html).toContain('<span class="c-team-list__detail">CTN\u00a0· Cotonou\u00a0· 8\u00a0membres</span>');
 });
 
 test.each([
@@ -77,5 +77,5 @@ test.each([
   ['en', 8, 'members'],
   ['en', 1200, 'members'],
 ] as const)('le nombre de membres (%s, %d)', (langue, membres, mot) => {
-  expect(rendre([team({ membres })], langue)).toContain(`· ${formaterNombre(membres, langue)} ${mot}</span>`);
+  expect(rendre([team({ membres })], langue)).toContain(`· ${formaterNombre(membres, langue)}\u00a0${mot}</span>`);
 });

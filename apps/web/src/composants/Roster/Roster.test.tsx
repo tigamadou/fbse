@@ -53,17 +53,17 @@ test('aucun membre : rien', () => {
 });
 
 test.each<[number, number, Langue, string]>([
-  [1, 0, 'fr', '1 membre'],
-  [8, 2, 'fr', '8 membres, dont 2 non affichés'],
-  [8, 2, 'en', '8 members, 2 not shown'],
-  [1200, 0, 'en', '1,200 members'],
+  [1, 0, 'fr', '1\u00a0membre'],
+  [8, 2, 'fr', '8\u00a0membres, dont 2\u00a0non affichés'],
+  [8, 2, 'en', '8\u00a0members, 2\u00a0not shown'],
+  [1200, 0, 'en', '1,200\u00a0members'],
 ])('%s membres dont %s non affichés (%s)', (membres, non_affiches, langue, attendu) => {
   expect(nombre(rendre({ membres, non_affiches }, langue))).toBe(attendu);
 });
 
 test.each([
-  [3, '3 membres, tous non affichés'],
-  [1, '1 membre, non affiché'],
+  [3, '3\u00a0membres, tous non affichés'],
+  [1, '1\u00a0membre, non affiché'],
 ])('%s membres tous retenus : la phrase, aucune liste', (n, attendu) => {
   const html = rendre({ membres: n, non_affiches: n, effectif: [] });
 

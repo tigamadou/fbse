@@ -311,3 +311,44 @@ test('la page d’un jeu : « Partager le jeu », le QR mène au lien court', as
     await expect(page.getByText(invitation)).toBeVisible();
   }
 });
+
+for (const { nom, adresse, entete, court, plein, titres } of [
+  {
+    nom: 'le profil d’un joueur',
+    adresse: '/joueurs/kpakpato',
+    entete: '.c-profile-header__actions',
+    court: /\/j\/kpakpato$/,
+    plein: '/qr/j/kpakpato',
+    titres: ['Partager ce profil', 'Share this profile'],
+  },
+  {
+    nom: 'la page d’une team',
+    adresse: '/teams/cotonou-titans',
+    entete: '.c-team-header__actions',
+    court: /\/e\/ctn$/,
+    plein: '/qr/e/ctn',
+    titres: ['Partager la team', 'Share the team'],
+  },
+]) {
+  test(`depuis ${nom} : le panneau, son QR et le plein écran, en FR et en EN`, async ({ page }) => {
+    for (const [rang, prefixe] of ['', '/en'].entries()) {
+      await page.goto(`${prefixe}${adresse}`);
+      const bouton = page.locator(`${entete} .c-share-panel__declencheur`);
+      await expect(bouton).toHaveAttribute('aria-haspopup', 'dialog');
+      await bouton.click();
+      const panneau = dialogue(page);
+      await expect(panneau).toHaveAccessibleName(titres[rang]!);
+      await panneau.evaluate(async (e) => {
+        await Promise.all(e.getAnimations().map((a) => a.finished));
+      });
+
+      const image = await panneau.locator('.c-qr').screenshot({ style: 'nextjs-portal { display: none }' });
+      const [resultat] = await readBarcodes(image, { formats: ['QRCode'], tryHarder: true });
+      expect(resultat?.text).toMatch(court);
+
+      await panneau.locator(`a[href="${prefixe}${plein}"]`).click();
+      await expect(page).toHaveURL(new RegExp(`${prefixe}${plein}$`));
+      await expect(page.locator('.c-qr')).toBeVisible();
+    }
+  });
+}

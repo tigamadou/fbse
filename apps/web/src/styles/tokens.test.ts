@@ -33,6 +33,7 @@ describe('tokens', () => {
     ['$avatar-lg', '64px'],
     ['$focus-ring-on-dark', '2px solid #fff'],
     ['$match-row-narrow', '320px'],
+    ['$profile-aside-width', '320px'],
     ['$tracking-title', '0.01em'],
     ['$tracking-status', '0.06em'],
     ['$tracking-kicker', '0.08em'],

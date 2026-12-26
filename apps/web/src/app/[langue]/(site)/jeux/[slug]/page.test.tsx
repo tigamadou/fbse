@@ -225,7 +225,7 @@ test('les listes reçoivent les données de la fiche', async () => {
   expect(html).toContain('c-community-list');
   expect(html).toContain('86 membres');
   expect(html).toContain('c-team-list');
-  expect(html).toContain('8 membres');
+  expect(html).toContain('8\u00a0membres');
 });
 
 test('registre fermé : aucun « Voir tout », aucun lien de tournoi ni de communauté', async () => {

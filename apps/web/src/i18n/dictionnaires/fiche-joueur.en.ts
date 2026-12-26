@@ -10,6 +10,12 @@ const ficheJoueur: Traduction<typeof fr> = {
   colonnes: { team: 'Team', role: 'Role', entree: 'Joined', sortie: 'Left' },
   actuel: 'Current',
   legende: 'Team history',
+  filAriane: 'Breadcrumb',
+  accueil: 'Home',
+  annuaire: 'Players',
+  titrePage: (pseudo) => `${pseudo} — Players`,
+  description: (pseudo) => `Profile of ${pseudo} at the Benin Esports Federation.`,
+  panne: { titre: 'Profile', indisponible: 'Profile unavailable', explication: 'This profile could not be loaded.' },
   demo: {
     enTete: {
       titre: 'Profile header',

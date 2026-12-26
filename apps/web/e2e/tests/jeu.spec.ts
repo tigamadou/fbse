@@ -80,9 +80,17 @@ for (const { prefixe, langue, pegi } of [
     await expect(page.locator('.p-jeu__a-venir .c-tournament-list__ligne')).toHaveCount(3);
     await expect(page.locator('.p-jeu__communautes .c-community-list__ligne')).toHaveCount(2);
     await expect(page.locator('.p-jeu__passes .c-tournament-list__ligne')).toHaveCount(4);
-    // Les pages des tournois, des communautés, des teams et des joueurs ne sont pas ouvertes : ni « Voir tout », ni lien
-    const fermees = ['tournois', 'communautes', 'teams', 'joueurs'].map((page) => `main a[href*="/${page}"]`);
+    // Les pages des tournois et des communautés ne sont pas ouvertes : ni « Voir tout », ni lien
+    const fermees = ['tournois', 'communautes'].map((page) => `main a[href*="/${page}"]`);
     await expect(page.locator(fermees.join(', '))).toHaveCount(0);
+    await expect(page.locator('.p-jeu__teams .p-jeu__tout')).toHaveAttribute('href', `${prefixe}/teams?jeu=${COMPLET}`);
+    const vignettes = page.locator('.p-jeu__teams a.c-team-list__ligne');
+    await expect(vignettes).toHaveCount(fiche.teams.length);
+    for (const vignette of await vignettes.all()) {
+      const href = (await vignette.getAttribute('href'))!;
+      expect(href.startsWith(`${prefixe}/teams/`), href).toBe(true);
+      expect((await request.get(href, { maxRedirects: 0 })).status(), href).toBe(200);
+    }
 
     await attendreChiffres(page);
     await verifierAccessibilite(page);
@@ -207,6 +215,8 @@ test('un jeu désactivé quitte la liste et l’accueil, sa page et son lien cou
   expect(reponse?.status()).toBe(200);
   await expect(page.getByText('Ce jeu ne fait plus partie des titres officiels.')).toBeVisible();
   await expect(page.getByText('Titre officiel FBSE')).toHaveCount(0);
+  // L'annuaire filtré n'a pas de jeu désactivé
+  await expect(page.locator('.p-jeu__teams .p-jeu__tout')).toHaveCount(0);
   await verifierAccessibilite(page);
   expect(await debordement(page)).toBe(0);
   await capturer(page, `jeu-${RETIRE}-fr-${info.project.name}`);
@@ -231,6 +241,16 @@ test('le lien court, le QR et les adresses absentes', async ({ request }) => {
   for (const adresse of ['/jeux/inconnu', '/en/jeux/inconnu', '/g/zzzz']) {
     expect((await request.get(adresse, { maxRedirects: 0 })).status(), adresse).toBe(404);
   }
+});
+
+test('« Voir tout » des teams mène à l’annuaire filtré sur le jeu', async ({ page, request }) => {
+  const fiche = await lireFiche(request, COMPLET);
+  await page.goto(`/jeux/${COMPLET}`);
+  await page.locator('.p-jeu__teams .p-jeu__tout').click();
+
+  await expect(page).toHaveURL(`/teams?jeu=${COMPLET}`);
+  await expect(page.locator('.c-filter-chips__puce')).toHaveText(/Tekken 8/);
+  await expect(page.locator('.p-teams__total')).toHaveText(new RegExp(`^${fiche.chiffres.teams}\\s`));
 });
 
 test('sans visuel, l’aperçu de partage est l’image du site', async ({ page }) => {

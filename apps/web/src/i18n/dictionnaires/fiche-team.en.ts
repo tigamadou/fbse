@@ -2,18 +2,24 @@ import type { Traduction } from '../dictionnaire';
 import type fr from './fiche-team.fr';
 
 const ficheTeam: Traduction<typeof fr> = {
+  filAriane: 'Breadcrumb',
+  accueil: 'Home',
+  annuaire: 'Teams',
+  titrePage: (nom, tag) => `${nom} [${tag}] — Teams`,
+  description: (nom) => `${nom} team page: roster and history.`,
+  panne: { titre: 'Team', indisponible: 'Team page unavailable', explication: 'This team page could not be loaded.' },
   blocs: { effectif: 'Current roster', historique: 'Player history' },
   jeux: 'Games',
   club: (nom) => `Affiliated club: ${nom}`,
   creee: (mois) => `Founded ${mois}`,
   depuis: (mois) => `Since ${mois}`,
   membres: (total, n, caches, k) => {
-    const base = `${total} ${n > 1 ? 'members' : 'member'}`;
+    const base = `${total}\u00a0${n > 1 ? 'members' : 'member'}`;
     if (k === 0) return base;
     if (k >= n) return n > 1 ? `${base}, none of them shown` : `${base}, not shown`;
-    return `${base}, ${caches} not shown`;
+    return `${base}, ${caches}\u00a0not shown`;
   },
-  absents: (ecrit, n) => `${ecrit} ${n > 1 ? 'people are' : 'person is'} not listed in this history.`,
+  absents: (ecrit, n) => `${ecrit}\u00a0${n > 1 ? 'people are' : 'person is'} not listed in this history.`,
   joueur: 'Player',
   legende: 'Player history',
   demo: {

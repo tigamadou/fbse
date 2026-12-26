@@ -7,6 +7,16 @@ const ficheJoueur = {
   colonnes: { team: 'Team', role: 'Rôle', entree: 'Entrée', sortie: 'Sortie' },
   actuel: 'Actuel',
   legende: 'Passages en team',
+  filAriane: 'Fil d’Ariane',
+  accueil: 'Accueil',
+  annuaire: 'Joueurs',
+  titrePage: (pseudo: string) => `${pseudo} — Joueurs`,
+  description: (pseudo: string) => `Profil de ${pseudo} à la Fédération Béninoise des Sports Électroniques.`,
+  panne: {
+    titre: 'Profil',
+    indisponible: 'Profil indisponible',
+    explication: 'Ce profil n’a pas pu être chargé.',
+  },
   demo: {
     enTete: {
       titre: 'En-tête d’un profil',

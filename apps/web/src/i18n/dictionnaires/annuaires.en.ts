@@ -53,6 +53,10 @@ const annuaires: Traduction<typeof fr> = {
     creation: 'Founded',
   },
   absent: { team: 'No team', departement: 'Unknown department', jeux: 'No game', creation: 'Unknown date' },
+  accueil: 'Home',
+  filAriane: 'Breadcrumb',
+  citation: (texte: string) => `“${texte}”`,
+  modifier: 'Change the search or the filters.',
   effacer: 'Clear all',
   resultats: (nombre: string, n: number) => `${nombre}\u00a0${accorder(n, 'result', 'results')}`,
   joueurs: {

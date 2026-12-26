@@ -98,8 +98,11 @@
 
     @include type(label);
 
+    // Échelle « h3 » à partir de md : 24 px à la largeur de la maquette (17a)
     @include mq(md) {
       margin: 0;
+
+      @include type(h3);
     }
   }
 

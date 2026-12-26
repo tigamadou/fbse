@@ -31,9 +31,9 @@ elle fait autorité). Règles des versions : `docs/superpowers/specs/2026-12-24-
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Textes 0.3 en français et en anglais · `feature/noms-joueurs-4-confidentialite`
+- [x] **Tâche 1** Textes 0.3 en français et en anglais · `feature/noms-joueurs-4-confidentialite`
 - [ ] **Tâche 2** Édition 0.3 dans le chargement et test navigateur
 - [ ] **Tâche 3** Vérification du lot
 

@@ -85,10 +85,12 @@ test('une liste nommée par filtre, « tous » en tête, avec la valeur appliqu�
   expect(listes).toContain('<option value="">Toutes les villes</option><option value="Cotonou">Cotonou</option>');
 });
 
-test('sans JavaScript, un bouton « Appliquer » envoie le formulaire', () => {
+test('le serveur rend « Appliquer » : il envoie les listes tant que le JavaScript n’est pas là', () => {
   const { listes } = rendre();
 
-  expect(listes).toMatch(/<noscript><button type="submit" class="c-button[^"]*">Appliquer<\/button><\/noscript>/);
+  expect(listes).not.toContain('<noscript>');
+  expect(listes).toMatch(/<button type="submit" class="[^"]*c-directory-filters__appliquer">Appliquer<\/button>/);
+  expect(listes).not.toContain('data-monte');
 });
 
 test('les listes sont dans un volet ouvert et fermé par des boutons', () => {

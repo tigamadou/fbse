@@ -161,3 +161,44 @@ test('un volet de tri resté ouvert se ferme quand l’écran s’élargit', asy
   await expect(page.locator('.c-directory-filters__tri:popover-open')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Pseudo, Z à A' })).toBeVisible();
 });
+
+test.describe('tant que le JavaScript n’est pas là', () => {
+  const appliquer = (page: Page) => page.getByRole('button', { name: 'Appliquer' });
+
+  test('s’il ne charge pas, « Appliquer » envoie les filtres', async ({ page }) => {
+    await page.route('**/*', (route) =>
+      route.request().resourceType() === 'script' ? route.abort() : route.continue(),
+    );
+    await page.goto(ADRESSE);
+    await montrerLesListes(page);
+
+    await jeu(page).selectOption('combat');
+    await appliquer(page).click();
+
+    await expect(page).toHaveURL(/jeu=combat/);
+  });
+
+  test('quand il arrive, « Appliquer » s’efface sans rien déplacer', async ({ page }) => {
+    let lacher = () => {};
+    const attente = new Promise<void>((resoudre) => (lacher = resoudre));
+    await page.route('**/*', async (route) => {
+      if (route.request().resourceType() === 'script') await attente;
+      await route.continue();
+    });
+    await page.goto(ADRESSE, { waitUntil: 'commit' });
+    await montrerLesListes(page);
+    await expect(appliquer(page)).toBeVisible();
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    const places = () =>
+      page
+        .locator('.c-directory-filters__liste, .c-directory-filters__lien, .c-directory-filters__fermer')
+        .evaluateAll((elements) => elements.map((e) => JSON.stringify(e.getBoundingClientRect())));
+    const avant = await places();
+
+    lacher();
+    await attendreHydratation(listes(page).first());
+
+    await expect(appliquer(page)).toHaveCount(0);
+    expect(await places()).toEqual(avant);
+  });
+});

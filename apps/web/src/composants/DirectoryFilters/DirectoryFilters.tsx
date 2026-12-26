@@ -108,18 +108,21 @@ export function DirectoryFilters({ langue, chemin, parametres, recherche, filtre
                   </select>
                 </div>
               ))}
-              <noscript>
-                <Button type="submit">{textes.filtres.appliquer}</Button>
-              </noscript>
+              <div className="c-directory-filters__actions">
+                <Button
+                  variante="secondaire"
+                  className="c-directory-filters__fermer"
+                  popoverTarget={idVolet}
+                  popoverTargetAction="hide"
+                >
+                  {textes.filtres.fermer}
+                </Button>
+                {/* Seul moyen d'envoyer les listes tant que le JavaScript n'est pas là ; ensuite la feuille le cache */}
+                <Button type="submit" className="c-directory-filters__appliquer">
+                  {textes.filtres.appliquer}
+                </Button>
+              </div>
             </FormulaireFiltres>
-            <Button
-              variante="secondaire"
-              className="c-directory-filters__fermer"
-              popoverTarget={idVolet}
-              popoverTargetAction="hide"
-            >
-              {textes.filtres.fermer}
-            </Button>
           </div>
         </>
       )}

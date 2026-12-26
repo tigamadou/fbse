@@ -102,3 +102,11 @@ test('l’aide n’est annoncée qu’une fois la page reprise : elle serait fau
 
   expect(rendu.getByText('Aussitôt.').id).toBe('aide');
 });
+
+test('une fois la page reprise, le formulaire le dit : « Appliquer » s’efface', () => {
+  expect(renderToStaticMarkup(formulaire({ jeu: '' }))).not.toContain('data-monte');
+
+  const rendu = render(formulaire({ jeu: '' }));
+
+  expect(rendu.container.querySelector('form')!.hasAttribute('data-monte')).toBe(true);
+});

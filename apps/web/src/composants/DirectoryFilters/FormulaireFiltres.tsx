@@ -56,6 +56,7 @@ export function FormulaireFiltres({ action, valeurs, aide, idAide, children }: P
       action={action}
       method="get"
       onChange={appliquer}
+      data-monte={monte || undefined}
     >
       {children}
       {/* Fausse sans JavaScript : elle n'arrive qu'une fois la page reprise */}

@@ -120,6 +120,20 @@
     max-width: 100%;
   }
 
+  &__actions {
+    display: flex;
+    gap: sp(3);
+
+    > * {
+      flex: 1;
+    }
+  }
+
+  // La page reprise, « Appliquer » ne sert plus : il se tait mais garde sa place, pour que rien ne bouge
+  &__formulaire[data-monte] &__appliquer {
+    visibility: hidden;
+  }
+
   &__liste {
     width: 100%;
     min-width: 0;

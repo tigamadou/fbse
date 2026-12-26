@@ -222,7 +222,7 @@ def test_nom_refuse(champs: dict[str, object], message: str) -> None:
 def test_marquer_mineur_un_joueur_nomme_demande_de_retirer_le_nom() -> None:
     joueur = enregistrer_joueur(donnees(prenom="Rodrigue", nom="Ahouansou"))
 
-    with pytest.raises(JoueurRefuse, match="^nom : un joueur marqué mineur n'a ni prénom ni nom$"):
+    with pytest.raises(JoueurRefuse, match=r"^nom : un joueur marqué mineur n'a ni prénom ni nom$"):
         enregistrer_joueur(donnees(mineur=True, prenom="Rodrigue", nom="Ahouansou"), joueur)
 
     joueur.refresh_from_db()

@@ -415,11 +415,16 @@ def test_le_refus_precede_toute_ecriture(porte: str) -> None:
     joueur = creer_ligne(selection, nomme()).joueur
     creer_ligne(selection, creer_joueur(mineur=True))
 
-    with CaptureQueriesContext(connection) as requetes, pytest.raises(SelectionRefusee):
+    lignes, champs = [ligne(joueur)], donnees(jeu=selection.jeu, categorie="jeunes")
+
+    def ecrire() -> None:
         if porte == "effectif":
-            enregistrer_effectif(selection, [ligne(joueur)])
+            enregistrer_effectif(selection, lignes)
         else:
-            enregistrer_selection(donnees(jeu=selection.jeu, categorie="jeunes"), selection)
+            enregistrer_selection(champs, selection)
+
+    with CaptureQueriesContext(connection) as requetes, pytest.raises(SelectionRefusee):
+        ecrire()
 
     assert requetes.captured_queries
     assert aucune_ecriture(requetes)

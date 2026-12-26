@@ -191,7 +191,7 @@ def test_un_nom_ajoute_entre_temps_est_vu(passee_entre_temps: bool) -> None:
     joueur = creer_joueur(pseudo="Kpakpato")
     Joueur.objects.filter(pk=joueur.pk).update(prenom="Prenomsecret", nom="Nomsecret")
 
-    with pytest.raises(SelectionRefusee, match="^joueur : Kpakpato : retirer le nom"):
+    with pytest.raises(SelectionRefusee, match=r"^joueur : Kpakpato : retirer le nom"):
         enregistrer_effectif(perimee, [DonneesLigne(joueur=joueur, statut="titulaire")])
 
     assert not relire(selection).effectif.exists()

@@ -46,12 +46,12 @@ class Joueur(models.Model):
             ),
         ]
 
+    def __str__(self) -> str:
+        return self.pseudo
+
     @property
     def nom_complet(self) -> str | None:
         return f"{self.prenom} {self.nom}" if self.nom else None
-
-    def __str__(self) -> str:
-        return self.pseudo
 
 
 class JeuDuJoueur(models.Model):

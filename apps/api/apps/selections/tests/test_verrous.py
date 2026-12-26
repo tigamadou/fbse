@@ -15,6 +15,7 @@ from django.db import OperationalError, connection, models
 from apps.selections.models import Selection
 from apps.selections.services import (
     DonneesEcheance,
+    DonneesLigne,
     DonneesResultat,
     DonneesSelection,
     DonneesStaff,
@@ -26,7 +27,7 @@ from apps.selections.services import (
     publier,
     retirer,
 )
-from apps.selections.tests.fabriques import creer_echeance, creer_resultat, creer_selection
+from apps.selections.tests.fabriques import creer_echeance, creer_ligne, creer_resultat, creer_selection
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -116,3 +117,24 @@ def test_l_ecriture_d_une_ligne_attend_son_verrou[M: models.Model](
         ecriture(objet)
 
     assert type(objet)._default_manager.values().get(pk=objet.pk) == avant
+
+
+@pytest.mark.parametrize("porte", ["effectif", "categorie"])
+def test_l_ecriture_jeunes_attend_le_verrou_des_joueurs(porte: str) -> None:
+    categorie = "jeunes" if porte == "effectif" else "open"
+    selection = creer_selection(categorie=categorie, publiee_le=None, etat="brouillon")
+    joueur = creer_ligne(selection).joueur
+
+    def ecrire() -> None:
+        if porte == "effectif":
+            enregistrer_effectif(selection, [DonneesLigne(joueur=joueur, statut="titulaire")])
+        else:
+            donnees = DonneesSelection(jeu=selection.jeu, categorie="jeunes", saison="2028")
+            enregistrer_selection(donnees, selection)
+
+    with tenue(joueur), pytest.raises(OperationalError, match="lock timeout"):
+        ecrire()
+
+    selection.refresh_from_db()
+    joueur.refresh_from_db()
+    assert (selection.categorie, selection.saison, joueur.mineur) == (categorie, "2026–2027", False)

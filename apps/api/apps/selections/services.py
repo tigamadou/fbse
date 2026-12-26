@@ -143,6 +143,19 @@ def _reserver(objet: models.Model) -> None:
         raise SelectionRefusee(f"{objet._meta.model_name} : n'existe plus")
 
 
+def _refuser_les_nommes(joueurs: Q) -> None:
+    """Un joueur nommé n'entre pas en Jeunes : son nom se retire d'abord.
+
+    Les joueurs restent réservés jusqu'à la fin de la transaction, aucun nom ne s'écrit avant le marquage.
+    """
+    # La sous-requête évite de réserver les lignes d'effectif
+    cibles = Joueur.objects.filter(pk__in=Joueur.objects.filter(joueurs).values("pk"))
+    reserves = cibles.select_for_update().order_by("pk")
+    pseudos = sorted(joueur.pseudo for joueur in reserves if joueur.nom_complet)
+    if pseudos:
+        raise SelectionRefusee(f"joueur : {', '.join(pseudos)} : retirer le nom avant une sélection Jeunes")
+
+
 def _marquer(joueurs: Q) -> None:
     """Un joueur entré en Jeunes est marqué mineur ; seul `enregistrer_joueur` lève le marqueur."""
     Joueur.objects.filter(joueurs).update(mineur=True)
@@ -178,6 +191,9 @@ def enregistrer_selection(donnees: DonneesSelection, selection: Selection | None
     if autres.filter(Q(jeu=donnees.jeu, categorie=categorie) | Q(slug=slug)).exists():
         raise SelectionRefusee("categorie : ce jeu a déjà une sélection dans cette catégorie")
 
+    if categorie == Selection.Categorie.JEUNES and selection.pk is not None:
+        _refuser_les_nommes(Q(effectifs__selection=selection))
+
     selection.jeu, selection.categorie, selection.saison = donnees.jeu, categorie, saison
     selection.image, selection.slug = donnees.image, slug
     selection.accroche_fr, selection.accroche_en = accroche_fr, accroche_en
@@ -204,6 +220,8 @@ def enregistrer_effectif(selection: Selection, lignes: Sequence[DonneesLigne]) -
         raise SelectionRefusee("capitaine : un seul au plus")
 
     _verrouiller(selection)
+    if selection.categorie == Selection.Categorie.JEUNES:
+        _refuser_les_nommes(Q(pk__in=identifiants))
     # Lue avant l'écriture : sortir d'une sélection Jeunes ne doit pas changer la réponse
     regle = RegleMineurs.charger()
     sortants = Joueur.objects.filter(effectifs__selection=selection).exclude(pk__in=identifiants)

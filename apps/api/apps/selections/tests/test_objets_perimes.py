@@ -7,6 +7,7 @@ from typing import Any
 import pytest
 from django.db import models
 
+from apps.joueurs.models import Joueur
 from apps.joueurs.tests.fabriques import creer_joueur
 from apps.selections.models import Echeance, Resultat, Selection
 from apps.selections.services import (
@@ -178,3 +179,19 @@ def test_une_selection_supprimee_est_refusee(
         ecrire(selection)
 
     assert not Selection.objects.exists()
+
+
+@pytest.mark.parametrize("passee_entre_temps", [False, True], ids=["deja-jeunes", "passee-entre-temps"])
+def test_un_nom_ajoute_entre_temps_est_vu(passee_entre_temps: bool) -> None:
+    selection = brouillon()
+    perimee = relire(selection)
+    enregistrer_selection(donnees(selection, categorie="jeunes"), selection)
+    if not passee_entre_temps:
+        perimee = relire(selection)
+    joueur = creer_joueur(pseudo="Kpakpato")
+    Joueur.objects.filter(pk=joueur.pk).update(prenom="Prenomsecret", nom="Nomsecret")
+
+    with pytest.raises(SelectionRefusee, match="^joueur : Kpakpato : retirer le nom"):
+        enregistrer_effectif(perimee, [DonneesLigne(joueur=joueur, statut="titulaire")])
+
+    assert not relire(selection).effectif.exists()

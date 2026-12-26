@@ -64,6 +64,10 @@ for (const prefixe of ['', '/en']) {
     const nom = await boite(exemple(page).locator('h1'));
     const tag = await boite(exemple(page).locator('.c-team-header__tag'));
 
+    // 14 px sur mobile ; à partir de 768 px l'échelle « h3 » : 20 px, puis 24 px dès 1024 (17a)
+    const largeur = page.viewportSize()!.width;
+    const corps = largeur < 768 ? '14px' : largeur < 1024 ? '20px' : '24px';
+    await expect(exemple(page).locator('.c-team-header__tag')).toHaveCSS('font-size', corps);
     if (page.viewportSize()!.width < 768) {
       expect(tag.y).toBeGreaterThanOrEqual(nom.y + nom.height - 1);
     } else {

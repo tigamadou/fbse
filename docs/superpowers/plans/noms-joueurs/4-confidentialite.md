@@ -31,11 +31,11 @@ elle fait autorité). Règles des versions : `docs/superpowers/specs/2026-12-24-
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé · Prochaine tâche : aucune
 
-- [ ] **Tâche 1** Textes 0.3 en français et en anglais · `feature/noms-joueurs-4-confidentialite`
-- [ ] **Tâche 2** Édition 0.3 dans le chargement et test navigateur
-- [ ] **Tâche 3** Vérification du lot
+- [x] **Tâche 1** Textes 0.3 en français et en anglais · `feature/noms-joueurs-4-confidentialite`
+- [x] **Tâche 2** Édition 0.3 dans le chargement et test navigateur
+- [x] **Tâche 3** Vérification du lot
 
 > Reprise : (vide)
 

@@ -1,4 +1,4 @@
-"""La version 0.2 (spec 3b, § 13) : la 0.1, à quatre modifications près."""
+"""Les nouvelles versions : la précédente, aux seules modifications de sa spec près."""
 
 from copy import deepcopy
 from pathlib import Path
@@ -91,3 +91,54 @@ def test_seules_les_modifications_du_paragraphe_13(langue: str) -> None:
         confidentialite,
         Texte(mineurs.titre, changements["introduction"], mineurs.articles),
     ]
+
+
+# Spec 3b bis, § 9 : les deux points sur les joueurs et la première phrase du dernier paragraphe
+CHANGEMENTS_0_3: dict[str, dict[str, str]] = {
+    "fr": {
+        "equipes": (
+            "pour les joueurs des équipes nationales, leur pseudo et, selon les cas, leur nom, leur photo, leur rôle "
+            "de capitaine, leur rang national, leur nombre de sélections et leurs résultats ;"
+        ),
+        "annuaire": (
+            "pour les joueurs de l'annuaire, leur pseudo et, selon les cas, leur nom, leur photo, leur département, "
+            "leurs jeux, leurs identifiants de jeu, leurs passages en team et le mois de leur entrée dans la base ;"
+        ),
+        "ancienne": "Les joueurs sont présentés sous leur pseudo, pas sous leur nom civil.",
+        "nouvelle": (
+            "Les joueurs majeurs peuvent être présentés sous leur pseudo et leur nom. Leurs coordonnées personnelles "
+            "ne sont pas publiées."
+        ),
+    },
+    "en": {
+        "equipes": (
+            "for national team players, their gamer tag and, depending on the case, their name, their photo, their "
+            "role as captain, their national ranking, their number of selections and their results;"
+        ),
+        "annuaire": (
+            "for players in the directory, their gamer tag and, depending on the case, their name, their photo, their "
+            "department, their games, their game IDs, their team history and the month they were added to the database;"
+        ),
+        "ancienne": "Players are presented under their gamer tag, not their legal name.",
+        "nouvelle": (
+            "Players who are adults may be presented under their gamer tag and their name. Their personal contact "
+            "details are not published."
+        ),
+    },
+}
+
+
+@pytest.mark.parametrize("langue", ["fr", "en"])
+def test_seules_les_modifications_de_la_0_3(langue: str) -> None:
+    changements = CHANGEMENTS_0_3[langue]
+    confidentialite = deepcopy(textes(f"{langue}-0.2")[0])
+    personnes = corps(confidentialite, "personnes-presentees")
+    # Les deux points avant le dernier, celui des actualités
+    points = personnes[1]["elements"]
+    points[-3] = [{"texte": changements["equipes"]}]
+    points[-2] = [{"texte": changements["annuaire"]}]
+    debut = personnes[2]["texte"][0]
+    assert debut["texte"].startswith(changements["ancienne"])
+    debut["texte"] = changements["nouvelle"] + debut["texte"].removeprefix(changements["ancienne"])
+
+    assert textes(f"{langue}-0.3") == [confidentialite]

@@ -15,4 +15,5 @@
   une aide l'annonce ; sans, un bouton « Appliquer » envoie le formulaire.
 - « Filtres » (sous 1024 px) et « Trier » (sous 768 px) ouvrent un volet en bas de l'écran (`popover`), sans
   JavaScript. Au-delà, les listes et les liens sont dans la page. Sans `popover`, tout reste visible.
+- Un volet resté ouvert quand l’écran s’élargit se ferme (`FermerVolets`) : ses listes reprennent leur place.
 - Sans filtre, ni bouton ni volet ; sans `tris`, ni bouton ni volet de tri.

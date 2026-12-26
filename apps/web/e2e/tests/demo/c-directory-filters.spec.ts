@@ -134,3 +134,30 @@ test.describe('sans JavaScript', () => {
     expect(parametres(page)).toEqual({ jeu: 'combat', tri: 'pseudo', sens: 'desc' });
   });
 });
+
+test('un volet de filtres resté ouvert ne recouvre pas la suite quand l’écran s’élargit', async ({ page }) => {
+  test.skip(page.viewportSize()!.width !== 768, 'Passage de 768 à 1024 px');
+  await page.goto(ADRESSE);
+  await attendreHydratation(listes(page).first());
+  await bouton(page).click();
+
+  await page.setViewportSize({ width: 1024, height: 800 });
+
+  await expect(page.locator('.c-directory-filters__volet:popover-open')).toHaveCount(0);
+  // Resté dans la couche supérieure, le volet poserait les listes en haut à gauche de la page
+  const recherche = (await page.getByRole('search').boundingBox())!;
+  const liste = (await listes(page).first().boundingBox())!;
+  expect(liste.y).toBeGreaterThanOrEqual(recherche.y);
+});
+
+test('un volet de tri resté ouvert se ferme quand l’écran s’élargit', async ({ page }) => {
+  test.skip(page.viewportSize()!.width !== 375, 'Passage de 375 à 768 px');
+  await page.goto(ADRESSE);
+  await attendreHydratation(listes(page).first());
+  await boutonTri(page).click();
+
+  await page.setViewportSize({ width: 768, height: 800 });
+
+  await expect(page.locator('.c-directory-filters__tri:popover-open')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Pseudo, Z à A' })).toBeVisible();
+});

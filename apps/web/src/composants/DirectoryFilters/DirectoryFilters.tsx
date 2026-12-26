@@ -8,6 +8,7 @@ import { Button } from '../Button/Button';
 import { adresseAvec, type Parametres, premiere } from '../FilterChips/adresse';
 import { SearchBox } from '../SearchBox/SearchBox';
 import { lireTri, type Sens, type Tri } from '../Table/tri';
+import { FermerVolets } from './FermerVolets';
 import { FormulaireFiltres } from './FormulaireFiltres';
 import './directory-filters.scss';
 
@@ -152,6 +153,7 @@ export function DirectoryFilters({ langue, chemin, parametres, recherche, filtre
           </div>
         </>
       )}
+      <FermerVolets />
     </div>
   );
 }

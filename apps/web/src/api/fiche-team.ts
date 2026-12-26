@@ -3,7 +3,7 @@ import { api } from './client';
 import type { DepartementCite, JeuCite, Mois, Periode, RoleTenu, TeamCitee } from './fiche-joueur';
 import type { ImageServie } from './images';
 
-export type JoueurCite = { slug: string; pseudo: string; image: ImageServie | null };
+export type JoueurCite = { slug: string; pseudo: string; nom: string | null; image: ImageServie | null };
 
 export type FicheTeam = TeamCitee & {
   logo: ImageServie | null;

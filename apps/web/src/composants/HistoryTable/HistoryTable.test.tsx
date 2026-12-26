@@ -9,7 +9,7 @@ import { HistoryTable } from './HistoryTable';
 type PassageTeam = FicheTeam['passages'][number];
 
 const passage = (pseudo: string, partiel: Partial<PassageTeam> = {}): PassageTeam => ({
-  joueur: { slug: pseudo.toLowerCase(), pseudo, image: null },
+  joueur: { slug: pseudo.toLowerCase(), pseudo, nom: null, image: null },
   role: 'joueur',
   capitaine: false,
   jeu: { slug: 'jeu', nom: 'Jeu fictif', code: 'JF' },

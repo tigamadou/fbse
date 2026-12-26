@@ -10,6 +10,7 @@ const image = { adresse: '/p.webp', largeur: 100, hauteur: 100, partage: '/p.jpg
 const fiche = (partiel: Partial<FicheJoueur> = {}): FicheJoueur => ({
   slug: 'nova',
   pseudo: 'Nova_Test',
+  nom: null,
   image: null,
   departement: { cle: 'littoral', nom: 'Littoral' },
   jeux: [

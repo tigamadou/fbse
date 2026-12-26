@@ -12,6 +12,8 @@ export type Mois = string;
 export type LigneJoueur = {
   slug: string;
   pseudo: string;
+  /** null : absent ou retenu, sans dire lequel. */
+  nom: string | null;
   image: ImageServie | null;
   departement: DepartementCite | null;
   teams: TeamCitee[];

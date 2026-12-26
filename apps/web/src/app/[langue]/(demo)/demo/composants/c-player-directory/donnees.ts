@@ -26,7 +26,7 @@ const joueur = (
   departement: DepartementCite | null,
   teams: TeamCitee[],
   jeux: JeuCite[],
-): LigneJoueur => ({ slug, pseudo, image: null, departement, teams, jeux });
+): LigneJoueur => ({ slug, pseudo, nom: null, image: null, departement, teams, jeux });
 
 export const JOUEURS: LigneJoueur[] = [
   joueur('ayaba', 'Ayaba', atlantique, [akpakpa], [football]),

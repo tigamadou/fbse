@@ -19,7 +19,7 @@ const passage = (
   pseudo: string,
   partiel: Partial<FicheTeam['passages'][number]> = {},
 ): FicheTeam['passages'][number] => ({
-  joueur: { slug: pseudo, pseudo, image: null },
+  joueur: { slug: pseudo, pseudo, nom: null, image: null },
   role: 'joueur',
   capitaine: false,
   jeu: JEU,

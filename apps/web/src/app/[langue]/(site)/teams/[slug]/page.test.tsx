@@ -7,7 +7,7 @@ import { PAGES } from '@/config/navigation';
 import PageTeam, { generateMetadata } from './page';
 
 const JEU = { slug: 'tekken-8', nom: 'Tekken 8', code: 'TK8' };
-const JOUEUR = { slug: 'kpakpato', pseudo: 'Kpakpato', image: null };
+const JOUEUR = { slug: 'kpakpato', pseudo: 'Kpakpato', nom: null, image: null };
 const ROLE = { role: 'joueur' as const, capitaine: false, jeu: JEU };
 const FICHE: FicheTeam = {
   slug: 'cotonou-titans',

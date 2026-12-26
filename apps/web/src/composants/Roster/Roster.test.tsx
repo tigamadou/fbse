@@ -9,7 +9,7 @@ type Membre = FicheTeam['effectif'][number];
 const JEU = { slug: 'jeu', nom: 'Jeu fictif', code: 'JF' };
 
 const membre = (pseudo: string, partiel: Partial<Membre> = {}): Membre => ({
-  joueur: { slug: pseudo.toLowerCase(), pseudo, image: null },
+  joueur: { slug: pseudo.toLowerCase(), pseudo, nom: null, image: null },
   roles: [{ role: 'joueur', capitaine: false, jeu: JEU }],
   depuis: '2026-01',
   ...partiel,
@@ -81,7 +81,7 @@ test('l’ordre reçu est conservé, sans titre', () => {
 test('photo décorative, ou initiales, toujours cachées des lecteurs d’écran', () => {
   const image = { adresse: '/p.webp', largeur: 100, hauteur: 100, partage: '/p.jpg', declinaisons: [] };
   const html = rendre({
-    effectif: [membre('Alpha', { joueur: { slug: 'a', pseudo: 'Alpha', image } }), membre('Nova_Test')],
+    effectif: [membre('Alpha', { joueur: { slug: 'a', pseudo: 'Alpha', nom: null, image } }), membre('Nova_Test')],
   });
   const avatars = [...lire(html).querySelectorAll('.c-roster__avatar')];
 

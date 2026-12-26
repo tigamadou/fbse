@@ -40,6 +40,7 @@ afterEach(() => {
 const FICHE: FicheJoueur = {
   slug: 'kpakpato',
   pseudo: 'Kpakpato',
+  nom: null,
   image: null,
   departement: null,
   jeux: [],
@@ -126,7 +127,7 @@ test('le schéma généré respecte le contrat', () => {
   type Servie = paths['/api/v1/joueurs/{slug}']['get']['responses'][200]['content']['application/json'];
   // Vérifié par « make typecheck », dans les deux sens : un schéma qui s'écarte ne compile plus
   const lue = (servie: Servie): FicheJoueur => servie;
-  const ecrite = (fiche: FicheJoueur): Omit<Servie, 'nom'> => fiche;
+  const ecrite = (fiche: FicheJoueur): Servie => fiche;
 
-  expect(ecrite(lue(FICHE as Servie))).toBe(FICHE);
+  expect(ecrite(lue(FICHE))).toBe(FICHE);
 });

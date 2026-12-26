@@ -13,6 +13,8 @@ export type Periode = { entree: Mois; sortie: Mois | null };
 export type FicheJoueur = {
   slug: string;
   pseudo: string;
+  /** null : absent ou retenu, sans dire lequel. */
+  nom: string | null;
   image: ImageServie | null;
   departement: DepartementCite | null;
   jeux: JeuCite[];

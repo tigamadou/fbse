@@ -19,6 +19,7 @@ let reponse: RequestListener;
 const joueur = (slug: string, pseudo: string): LigneJoueur => ({
   slug,
   pseudo,
+  nom: null,
   image: null,
   departement: null,
   teams: [],

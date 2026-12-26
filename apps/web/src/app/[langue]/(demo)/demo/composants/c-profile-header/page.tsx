@@ -18,6 +18,7 @@ type Proprietes = { params: Promise<{ langue: string }> };
 const JOUEUR: FicheJoueur = {
   slug: 'demo',
   pseudo: 'Nova_Test',
+  nom: null,
   image: imageDemo(3),
   departement: { cle: 'littoral', nom: 'Littoral' },
   jeux: [

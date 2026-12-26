@@ -6,6 +6,7 @@ import { PlayerDirectory } from './PlayerDirectory';
 const joueur = (partiel: Partial<LigneJoueur> = {}): LigneJoueur => ({
   slug: 'kpakpato',
   pseudo: 'Kpakpato',
+  nom: null,
   image: null,
   departement: { cle: 'littoral', nom: 'Littoral' },
   teams: [{ slug: 'ctn', nom: 'Cotonou Titans', tag: 'CTN' }],

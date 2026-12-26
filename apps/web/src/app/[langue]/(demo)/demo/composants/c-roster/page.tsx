@@ -20,7 +20,7 @@ const membre = (
   pseudo: string,
   partiel: Partial<FicheTeam['effectif'][number]> = {},
 ): FicheTeam['effectif'][number] => ({
-  joueur: { slug: pseudo, pseudo, image: null },
+  joueur: { slug: pseudo, pseudo, nom: null, image: null },
   roles: [JOUEUR],
   depuis: '2026-01',
   ...partiel,
@@ -28,7 +28,7 @@ const membre = (
 
 const EFFECTIF = [
   membre('Nova_Test', {
-    joueur: { slug: 'nova', pseudo: 'Nova_Test', image: imageDemo(3) },
+    joueur: { slug: 'nova', pseudo: 'Nova_Test', nom: null, image: imageDemo(3) },
     roles: [{ ...JOUEUR, capitaine: true }],
   }),
   membre('Orbite', { depuis: '2025-04' }),

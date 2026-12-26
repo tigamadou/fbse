@@ -11,6 +11,7 @@ const TEAM = { slug: 'cotonou-titans', nom: 'Cotonou Titans', tag: 'CTN' };
 const FICHE: FicheJoueur = {
   slug: 'kpakpato',
   pseudo: 'Kpakpato',
+  nom: null,
   image: null,
   departement: { cle: 'littoral', nom: 'Littoral' },
   jeux: [JEU],

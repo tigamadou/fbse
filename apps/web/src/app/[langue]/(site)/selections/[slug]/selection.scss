@@ -79,6 +79,12 @@
   @include type(titre-carte-sm);
 }
 
+.p-selection__nom-joueur {
+  color: $color-ink-2;
+
+  @include type(label);
+}
+
 // Positionné : sans cela, le rôle qui le suit prend le pixel de leur bord commun quand celui-ci est fractionnaire
 .p-selection__profil {
   position: relative;

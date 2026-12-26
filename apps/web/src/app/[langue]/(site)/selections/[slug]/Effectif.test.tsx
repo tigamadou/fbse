@@ -65,6 +65,38 @@ test('même HTML pour deux joueurs sans information, à côté d’un coéquipie
   expect(premier!.replace('>B<', '>C<')).toBe(second);
 });
 
+test.each([
+  ['fr', 'Titulaire'],
+  ['en', 'Starter'],
+] as const)('le nom sous le pseudo, avant le rôle (%s)', (langue, statut) => {
+  const [ligne] = lignes(rendre([joueur('Kpakpato', { nom: 'Rodrigue Ahouansou' })], langue));
+
+  expect(textes(ligne!)).toEqual(['Kpakpato', 'Rodrigue Ahouansou', statut]);
+  expect(ligne).toContain('<span class="p-selection__nom-joueur">Rodrigue Ahouansou</span>');
+});
+
+test('le nom reste hors du lien', () => {
+  const [ligne] = lignes(rendre([joueur('Kpakpato', { nom: 'Rodrigue Ahouansou', joueur: 'kpakpato' })]));
+
+  expect(ligne).toContain('href="/joueurs/kpakpato">Kpakpato</a></span><span class="p-selection__nom-joueur">');
+});
+
+test('sans nom : aucun emplacement', () => {
+  expect(rendre([joueur('Zangbéto')])).toContain(
+    '<p class="p-selection__identite"><span class="p-selection__pseudo">Zangbéto</span>' +
+      '<span class="p-selection__role">Titulaire</span></p>',
+  );
+});
+
+test('deux joueurs du même nom : chacun le sien', () => {
+  const html = rendre([joueur('A', { nom: 'Prénom Nom' }), joueur('B', { nom: 'Prénom Nom' })]);
+
+  expect(lignes(html).map(textes)).toEqual([
+    ['A', 'Prénom Nom', 'Titulaire'],
+    ['B', 'Prénom Nom', 'Titulaire'],
+  ]);
+});
+
 test('zéro sélection est une valeur', () => {
   expect(rendre([joueur('Zangbéto', { selections: 0 })])).toContain(
     '<span class="p-selection__stats">0 sélection</span>',

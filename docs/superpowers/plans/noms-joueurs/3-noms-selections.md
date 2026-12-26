@@ -15,7 +15,7 @@ mission `noms-joueurs`, lot 3 sur 4.
 
 ## Exécution
 
-- **Mission** : `noms-joueurs` · **Issue** : (à renseigner)
+- **Mission** : `noms-joueurs` · **Issue** : #315
 - **Branche** : `feature/noms-joueurs-3-noms-selections` · **Base** : `feature/noms-joueurs` · **Profil** : complet
 - **Dépendances** : `1-noms-api`, fusionné dans la base avant de démarrer (contrat, schéma régénéré, démonstration).
 - Toutes les commandes `make` se lancent dans le worktree du lot.
@@ -26,9 +26,9 @@ mission `noms-joueurs`, lot 3 sur 4.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ⬜ à faire · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Le nom dans l'effectif · `feature/noms-joueurs-3-noms-selections`
+- [x] **Tâche 1** Le nom dans l'effectif · `feature/noms-joueurs-3-noms-selections`
 - [ ] **Tâche 2** Style, parcours de bout en bout et contrôle visuel
 - [ ] **Tâche 3** Vérification du lot
 

@@ -25,7 +25,7 @@ const FICHE: FicheJeu = {
   image: null,
   reglement: null,
   lien: { prefixe: 'g', code: 'tk8' },
-  chiffres: { tournois: 5, communautes: 2 },
+  chiffres: { tournois: 5, joueurs: 0, teams: 0, communautes: 2 },
   a_venir: [
     {
       slug: 'etape-3',
@@ -39,6 +39,7 @@ const FICHE: FicheJeu = {
   ],
   passes: [{ slug: 'etape-2', nom: 'Étape 2', langue: 'fr', debut: '2026-10-04', fin: '2026-10-04' }],
   communautes: [{ slug: 'tekken-parakou', nom: 'Tekken Parakou', membres: 86 }],
+  teams: [],
 };
 const LIEN = {
   prefixe: 'g',
@@ -140,7 +141,11 @@ test.each([404, 500])('lien court illisible (%i) : la page complète, sans parta
 });
 
 const BLOCS = [
-  { titre: 'Chiffres', classe: 'p-jeu__chiffres', vide: { chiffres: { tournois: 0, communautes: 0 } } },
+  {
+    titre: 'Chiffres',
+    classe: 'p-jeu__chiffres',
+    vide: { chiffres: { tournois: 0, joueurs: 0, teams: 0, communautes: 0 } },
+  },
   { titre: 'À propos', classe: 'p-jeu__a-propos', vide: { presentation: '' } },
   { titre: 'Tournois à venir', classe: 'p-jeu__a-venir', vide: { a_venir: [] } },
   { titre: 'Communautés', classe: 'p-jeu__communautes', vide: { communautes: [] } },
@@ -170,7 +175,7 @@ test.each([
 ])(
   'chiffres (%s, %i et %i) : une tuile claire par chiffre non nul',
   async (langue, tournois, communautes, libelles) => {
-    servir({ chiffres: { tournois, communautes } });
+    servir({ chiffres: { tournois, joueurs: 0, teams: 0, communautes } });
 
     const html = await rendre(langue);
 

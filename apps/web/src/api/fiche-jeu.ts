@@ -25,10 +25,11 @@ export type FicheJeu = {
   reglement: { format: 'PDF' | 'XLSX'; taille: number; langue_fichier: Langue; adresse: string } | null;
   /** Code vide : aucun lien. */
   lien: { prefixe: string; code: string };
-  chiffres: { tournois: number; communautes: number };
+  chiffres: { tournois: number; joueurs: number; teams: number; communautes: number };
   a_venir: TournoiAnnonce[];
   passes: TournoiPasse[];
   communautes: { slug: string; nom: string; membres: number }[];
+  teams: { slug: string; nom: string; tag: string; logo: ImageServie | null; ville: string; membres: number }[];
 };
 
 export type LectureFicheJeu = { etat: 'ok'; jeu: FicheJeu } | { etat: 'introuvable' | 'indisponible' };

@@ -174,6 +174,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/joueurs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Une page de l'annuaire, ses lettres et les choix des filtres. */
+        get: operations["lister_joueurs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/joueurs/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Tout le profil d'un joueur en un appel. */
+        get: operations["lire_joueur"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/legal/{document}": {
         parameters: {
             query?: never;
@@ -276,6 +310,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Une page de l'annuaire et les choix des filtres. */
+        get: operations["lister_teams"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Toute la page d'une team en un appel. */
+        get: operations["lire_team"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -344,6 +412,27 @@ export interface components {
          * @enum {string}
          */
         AlignementEnum: "gauche" | "droite";
+        AnnuaireJoueurs: {
+            /** @description Sans recherche ni filtre */
+            base: number;
+            /** @description Après recherche, filtres et lettre */
+            total: number;
+            page: number;
+            par_page: number;
+            joueurs: components["schemas"]["LigneJoueur"][];
+            lettres: string[];
+            filtres: components["schemas"]["FiltresJoueurs"];
+        };
+        AnnuaireTeams: {
+            /** @description Sans recherche ni filtre */
+            base: number;
+            /** @description Après recherche et filtres */
+            total: number;
+            page: number;
+            par_page: number;
+            teams: components["schemas"]["LigneTeam"][];
+            filtres: components["schemas"]["FiltresTeams"];
+        };
         Article: {
             slug: string;
             categorie: components["schemas"]["CategorieEnum"];
@@ -481,6 +570,10 @@ export interface components {
             cle: "joueurs" | "teams" | "tournois" | "departements" | "lieux";
             valeur: number;
         };
+        ClubCite: {
+            nom: string;
+            sigle: string;
+        };
         ColonneTableau: {
             titre: string;
             alignement: components["schemas"]["AlignementEnum"];
@@ -539,6 +632,10 @@ export interface components {
             largeur: number;
             adresse: string;
         };
+        DepartementCite: {
+            cle: string;
+            nom: string;
+        };
         Echeance: {
             nom: string;
             lieu: string;
@@ -576,6 +673,9 @@ export interface components {
             site_web?: string;
         };
         ErreurArticle: {
+            detail: string;
+        };
+        ErreurFiche: {
             detail: string;
         };
         ErreurJeu: {
@@ -643,6 +743,55 @@ export interface components {
             a_venir: components["schemas"]["JeuTournoiAnnonce"][];
             passes: components["schemas"]["JeuTournoiPasse"][];
             communautes: components["schemas"]["JeuCommunaute"][];
+            teams: components["schemas"]["JeuTeam"][];
+        };
+        FicheJoueur: {
+            slug: string;
+            pseudo: string;
+            image: components["schemas"]["Image"] | null;
+            departement: components["schemas"]["DepartementCite"] | null;
+            jeux: components["schemas"]["JeuCite"][];
+            /** @description AAAA-MM */
+            depuis: string;
+            teams: components["schemas"]["TeamCitee"][];
+            gamertags: components["schemas"]["Gamertag"][];
+            passages: components["schemas"]["PassageJoueur"][];
+            lien: components["schemas"]["LienFiche"];
+        };
+        FicheTeam: {
+            slug: string;
+            nom: string;
+            tag: string;
+            logo: components["schemas"]["Image"] | null;
+            ville: string;
+            departement: components["schemas"]["DepartementCite"];
+            jeux: components["schemas"]["JeuCite"][];
+            /** @description AAAA-MM */
+            creation: string | null;
+            club: components["schemas"]["ClubCite"] | null;
+            /** @description Personnes de l'effectif actuel */
+            membres: number;
+            /** @description Parmi elles, les personnes non affichées */
+            non_affiches: number;
+            effectif: components["schemas"]["MembreEffectif"][];
+            passages: components["schemas"]["PassageTeam"][];
+            /** @description Personnes absentes de l'historique */
+            absents_historique: number;
+            lien: components["schemas"]["LienFiche"];
+        };
+        FiltresJoueurs: {
+            jeux: components["schemas"]["JeuCite"][];
+            departements: components["schemas"]["DepartementCite"][];
+            teams: components["schemas"]["TeamCitee"][];
+        };
+        FiltresTeams: {
+            jeux: components["schemas"]["JeuCite"][];
+            villes: string[];
+            departements: components["schemas"]["DepartementCite"][];
+        };
+        Gamertag: {
+            plateforme: string;
+            identifiant: string;
         };
         Image: {
             adresse: string;
@@ -654,7 +803,14 @@ export interface components {
         JeuChiffres: {
             /** @description En cours et terminés */
             tournois: number;
+            joueurs: number;
+            teams: number;
             communautes: number;
+        };
+        JeuCite: {
+            slug: string;
+            nom: string;
+            code: string;
         };
         JeuCommunaute: {
             slug: string;
@@ -693,10 +849,21 @@ export interface components {
             logo: components["schemas"]["Image"] | null;
             /** @description Tournois en cours et terminés */
             tournois: number;
+            /** @description Joueurs qui ont ce jeu dans leur liste */
+            joueurs: number;
         };
         JeuSelection: {
             nom: string;
             code: string;
+        };
+        JeuTeam: {
+            slug: string;
+            nom: string;
+            tag: string;
+            logo: components["schemas"]["Image"] | null;
+            ville: string;
+            /** @description Personnes de l'effectif actuel */
+            membres: number;
         };
         JeuTournoiAnnonce: {
             slug: string;
@@ -730,6 +897,11 @@ export interface components {
             /** Format: date */
             fin: string;
         };
+        JoueurCite: {
+            slug: string;
+            pseudo: string;
+            image: components["schemas"]["Image"] | null;
+        };
         /**
          * @description * `fr` - fr
          *     * `en` - en
@@ -757,9 +929,22 @@ export interface components {
              */
             langue: components["schemas"]["LangueEnum"];
         };
+        LienFiche: {
+            prefixe: string;
+            /** @description Vide : aucun lien */
+            code: string;
+        };
         LienSelection: {
             prefixe: string;
             code: string;
+        };
+        LigneJoueur: {
+            slug: string;
+            pseudo: string;
+            image: components["schemas"]["Image"] | null;
+            departement: components["schemas"]["DepartementCite"] | null;
+            teams: components["schemas"]["TeamCitee"][];
+            jeux: components["schemas"]["JeuCite"][];
         };
         LigneSelection: {
             pseudo: string;
@@ -768,6 +953,21 @@ export interface components {
             selections: number | null;
             rang: number | null;
             image: components["schemas"]["Image"] | null;
+            /** @description Adresse du profil */
+            joueur: string | null;
+        };
+        LigneTeam: {
+            slug: string;
+            nom: string;
+            tag: string;
+            logo: components["schemas"]["Image"] | null;
+            ville: string;
+            departement: components["schemas"]["DepartementCite"];
+            jeux: components["schemas"]["JeuCite"][];
+            /** @description Personnes de l'effectif actuel */
+            membres: number;
+            /** @description AAAA-MM */
+            creation: string | null;
         };
         Ligue: {
             /** @description Nom du département */
@@ -805,6 +1005,12 @@ export interface components {
             langue: components["schemas"]["LangueEnum"];
             image: components["schemas"]["Image"] | null;
         };
+        MembreEffectif: {
+            joueur: components["schemas"]["JoueurCite"];
+            roles: components["schemas"]["RoleTenu"][];
+            /** @description AAAA-MM */
+            depuis: string;
+        };
         MethodeSelection: {
             accroche: string;
             etapes: components["schemas"]["EtapeSelection"][];
@@ -838,6 +1044,26 @@ export interface components {
         };
         Partenaires: {
             niveaux: components["schemas"]["NiveauPartenaires"][];
+        };
+        PassageJoueur: {
+            role: "joueur" | "manager" | "entraineur";
+            capitaine: boolean;
+            jeu: components["schemas"]["JeuCite"] | null;
+            /** @description AAAA-MM */
+            entree: string;
+            /** @description AAAA-MM ; vide : passage actuel */
+            sortie: string | null;
+            team: components["schemas"]["TeamCitee"];
+        };
+        PassageTeam: {
+            role: "joueur" | "manager" | "entraineur";
+            capitaine: boolean;
+            jeu: components["schemas"]["JeuCite"] | null;
+            /** @description AAAA-MM */
+            entree: string;
+            /** @description AAAA-MM ; vide : passage actuel */
+            sortie: string | null;
+            joueur: components["schemas"]["JoueurCite"];
         };
         Presentation: {
             dates: components["schemas"]["DateCle"][];
@@ -873,6 +1099,11 @@ export interface components {
             jeu: string;
             categorie: "open" | "feminin" | "jeunes";
             joueur: string | null;
+        };
+        RoleTenu: {
+            role: "joueur" | "manager" | "entraineur";
+            capitaine: boolean;
+            jeu: components["schemas"]["JeuCite"] | null;
         };
         Sante: {
             statut: components["schemas"]["StatutEnum"];
@@ -943,6 +1174,11 @@ export interface components {
          * @enum {string}
          */
         StatutEnum: "ok" | "degrade";
+        TeamCitee: {
+            slug: string;
+            nom: string;
+            tag: string;
+        };
         TexteOfficiel: {
             famille: "statuts" | "reglement-interieur" | "reglement-sportif" | "reglement-disciplinaire" | "politiques" | "assemblees";
             titre: string;
@@ -1290,6 +1526,69 @@ export interface operations {
             };
         };
     };
+    lister_joueurs: {
+        parameters: {
+            query?: {
+                /** @description Ignoré s'il est inconnu */
+                departement?: string;
+                /** @description Adresse d'un jeu actif ; ignorée si elle est inconnue */
+                jeu?: string;
+                /** @description Initiale de A à Z, ou # ; ignorée sinon */
+                lettre?: string;
+                /** @description Ramenée dans les bornes */
+                page?: string;
+                /** @description Parties du pseudo, sans accents ni casse */
+                q?: string;
+                /** @description desc, sinon croissant */
+                sens?: string;
+                /** @description Adresse d'une team proposée ; ignorée sinon */
+                team?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnuaireJoueurs"];
+                };
+            };
+        };
+    };
+    lire_joueur: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FicheJoueur"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurFiche"];
+                };
+            };
+        };
+    };
     lire_version_legale: {
         parameters: {
             query?: {
@@ -1474,6 +1773,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErreurSelection"];
+                };
+            };
+        };
+    };
+    lister_teams: {
+        parameters: {
+            query?: {
+                /** @description affilie ou non-affilie ; ignoré sinon */
+                club?: string;
+                /** @description Ignoré s'il est inconnu */
+                departement?: string;
+                /** @description Adresse d'un jeu actif ; ignorée si elle est inconnue */
+                jeu?: string;
+                /** @description Ramenée dans les bornes */
+                page?: string;
+                /** @description Parties du nom ou du tag, sans accents ni casse */
+                q?: string;
+                /** @description desc, sinon croissant */
+                sens?: string;
+                /** @description anciennete, sinon nom */
+                tri?: string;
+                /** @description Une des villes proposées ; ignorée sinon */
+                ville?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnuaireTeams"];
+                };
+            };
+        };
+    };
+    lire_team: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FicheTeam"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurFiche"];
                 };
             };
         };

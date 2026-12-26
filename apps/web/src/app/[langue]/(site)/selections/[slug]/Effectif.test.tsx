@@ -13,6 +13,7 @@ const joueur = (pseudo: string, autres: Partial<Joueur> = {}): Joueur => ({
   selections: null,
   rang: null,
   image: null,
+  joueur: null,
   ...autres,
 });
 const rendre = (effectif: Joueur[], langue: 'fr' | 'en' = 'fr') =>

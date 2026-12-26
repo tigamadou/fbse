@@ -19,6 +19,7 @@ const jeu = (rang: number, champs: Partial<JeuResume> = {}): JeuResume => ({
   plateformes: ['PC'],
   logo: null,
   tournois: 0,
+  joueurs: 0,
   ...champs,
 });
 

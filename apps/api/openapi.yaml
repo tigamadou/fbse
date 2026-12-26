@@ -304,6 +304,84 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErreurJeu'
           description: ''
+  /api/v1/joueurs:
+    get:
+      operationId: lister_joueurs
+      description: Une page de l'annuaire, ses lettres et les choix des filtres.
+      parameters:
+      - in: query
+        name: departement
+        schema:
+          type: string
+        description: Ignoré s'il est inconnu
+      - in: query
+        name: jeu
+        schema:
+          type: string
+        description: Adresse d'un jeu actif ; ignorée si elle est inconnue
+      - in: query
+        name: lettre
+        schema:
+          type: string
+        description: 'Initiale de A à Z, ou # ; ignorée sinon'
+      - in: query
+        name: page
+        schema:
+          type: string
+        description: Ramenée dans les bornes
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Parties du pseudo, sans accents ni casse
+      - in: query
+        name: sens
+        schema:
+          type: string
+        description: desc, sinon croissant
+      - in: query
+        name: team
+        schema:
+          type: string
+        description: Adresse d'une team proposée ; ignorée sinon
+      tags:
+      - joueurs
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnuaireJoueurs'
+          description: ''
+  /api/v1/joueurs/{slug}:
+    get:
+      operationId: lire_joueur
+      description: Tout le profil d'un joueur en un appel.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - joueurs
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FicheJoueur'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurFiche'
+          description: ''
   /api/v1/legal/{document}:
     get:
       operationId: lire_version_legale
@@ -507,6 +585,89 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErreurSelection'
           description: ''
+  /api/v1/teams:
+    get:
+      operationId: lister_teams
+      description: Une page de l'annuaire et les choix des filtres.
+      parameters:
+      - in: query
+        name: club
+        schema:
+          type: string
+        description: affilie ou non-affilie ; ignoré sinon
+      - in: query
+        name: departement
+        schema:
+          type: string
+        description: Ignoré s'il est inconnu
+      - in: query
+        name: jeu
+        schema:
+          type: string
+        description: Adresse d'un jeu actif ; ignorée si elle est inconnue
+      - in: query
+        name: page
+        schema:
+          type: string
+        description: Ramenée dans les bornes
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Parties du nom ou du tag, sans accents ni casse
+      - in: query
+        name: sens
+        schema:
+          type: string
+        description: desc, sinon croissant
+      - in: query
+        name: tri
+        schema:
+          type: string
+        description: anciennete, sinon nom
+      - in: query
+        name: ville
+        schema:
+          type: string
+        description: Une des villes proposées ; ignorée sinon
+      tags:
+      - teams
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnuaireTeams'
+          description: ''
+  /api/v1/teams/{slug}:
+    get:
+      operationId: lire_team
+      description: Toute la page d'une team en un appel.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - teams
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FicheTeam'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurFiche'
+          description: ''
 components:
   schemas:
     Accueil:
@@ -694,6 +855,63 @@ components:
       description: |-
         * `gauche` - gauche
         * `droite` - droite
+    AnnuaireJoueurs:
+      type: object
+      properties:
+        base:
+          type: integer
+          description: Sans recherche ni filtre
+        total:
+          type: integer
+          description: Après recherche, filtres et lettre
+        page:
+          type: integer
+        par_page:
+          type: integer
+        joueurs:
+          type: array
+          items:
+            $ref: '#/components/schemas/LigneJoueur'
+        lettres:
+          type: array
+          items:
+            type: string
+        filtres:
+          $ref: '#/components/schemas/FiltresJoueurs'
+      required:
+      - base
+      - filtres
+      - joueurs
+      - lettres
+      - page
+      - par_page
+      - total
+    AnnuaireTeams:
+      type: object
+      properties:
+        base:
+          type: integer
+          description: Sans recherche ni filtre
+        total:
+          type: integer
+          description: Après recherche et filtres
+        page:
+          type: integer
+        par_page:
+          type: integer
+        teams:
+          type: array
+          items:
+            $ref: '#/components/schemas/LigneTeam'
+        filtres:
+          $ref: '#/components/schemas/FiltresTeams'
+      required:
+      - base
+      - filtres
+      - page
+      - par_page
+      - teams
+      - total
     Article:
       type: object
       properties:
@@ -1022,6 +1240,16 @@ components:
       required:
       - cle
       - valeur
+    ClubCite:
+      type: object
+      properties:
+        nom:
+          type: string
+        sigle:
+          type: string
+      required:
+      - nom
+      - sigle
     ColonneTableau:
       type: object
       properties:
@@ -1146,6 +1374,16 @@ components:
       required:
       - adresse
       - largeur
+    DepartementCite:
+      type: object
+      properties:
+        cle:
+          type: string
+        nom:
+          type: string
+      required:
+      - cle
+      - nom
     Echeance:
       type: object
       properties:
@@ -1244,6 +1482,13 @@ components:
       - nom
       - objet
     ErreurArticle:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
+    ErreurFiche:
       type: object
       properties:
         detail:
@@ -1411,6 +1656,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/JeuCommunaute'
+        teams:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuTeam'
       required:
       - a_venir
       - actif
@@ -1432,6 +1681,166 @@ components:
       - presentation
       - reglement
       - slug
+      - teams
+    FicheJoueur:
+      type: object
+      properties:
+        slug:
+          type: string
+        pseudo:
+          type: string
+        image:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+        departement:
+          allOf:
+          - $ref: '#/components/schemas/DepartementCite'
+          nullable: true
+        jeux:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuCite'
+        depuis:
+          type: string
+          description: AAAA-MM
+        teams:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeamCitee'
+        gamertags:
+          type: array
+          items:
+            $ref: '#/components/schemas/Gamertag'
+        passages:
+          type: array
+          items:
+            $ref: '#/components/schemas/PassageJoueur'
+        lien:
+          $ref: '#/components/schemas/LienFiche'
+      required:
+      - departement
+      - depuis
+      - gamertags
+      - image
+      - jeux
+      - lien
+      - passages
+      - pseudo
+      - slug
+      - teams
+    FicheTeam:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        tag:
+          type: string
+        logo:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+        ville:
+          type: string
+        departement:
+          $ref: '#/components/schemas/DepartementCite'
+        jeux:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuCite'
+        creation:
+          type: string
+          nullable: true
+          description: AAAA-MM
+        club:
+          allOf:
+          - $ref: '#/components/schemas/ClubCite'
+          nullable: true
+        membres:
+          type: integer
+          description: Personnes de l'effectif actuel
+        non_affiches:
+          type: integer
+          description: Parmi elles, les personnes non affichées
+        effectif:
+          type: array
+          items:
+            $ref: '#/components/schemas/MembreEffectif'
+        passages:
+          type: array
+          items:
+            $ref: '#/components/schemas/PassageTeam'
+        absents_historique:
+          type: integer
+          description: Personnes absentes de l'historique
+        lien:
+          $ref: '#/components/schemas/LienFiche'
+      required:
+      - absents_historique
+      - club
+      - creation
+      - departement
+      - effectif
+      - jeux
+      - lien
+      - logo
+      - membres
+      - nom
+      - non_affiches
+      - passages
+      - slug
+      - tag
+      - ville
+    FiltresJoueurs:
+      type: object
+      properties:
+        jeux:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuCite'
+        departements:
+          type: array
+          items:
+            $ref: '#/components/schemas/DepartementCite'
+        teams:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeamCitee'
+      required:
+      - departements
+      - jeux
+      - teams
+    FiltresTeams:
+      type: object
+      properties:
+        jeux:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuCite'
+        villes:
+          type: array
+          items:
+            type: string
+        departements:
+          type: array
+          items:
+            $ref: '#/components/schemas/DepartementCite'
+      required:
+      - departements
+      - jeux
+      - villes
+    Gamertag:
+      type: object
+      properties:
+        plateforme:
+          type: string
+        identifiant:
+          type: string
+      required:
+      - identifiant
+      - plateforme
     Image:
       type: object
       properties:
@@ -1459,11 +1868,30 @@ components:
         tournois:
           type: integer
           description: En cours et terminés
+        joueurs:
+          type: integer
+        teams:
+          type: integer
         communautes:
           type: integer
       required:
       - communautes
+      - joueurs
+      - teams
       - tournois
+    JeuCite:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        code:
+          type: string
+      required:
+      - code
+      - nom
+      - slug
     JeuCommunaute:
       type: object
       properties:
@@ -1549,11 +1977,15 @@ components:
         tournois:
           type: integer
           description: Tournois en cours et terminés
+        joueurs:
+          type: integer
+          description: Joueurs qui ont ce jeu dans leur liste
       required:
       - code
       - editeur
       - format
       - genre
+      - joueurs
       - langue
       - logo
       - nom
@@ -1570,6 +2002,31 @@ components:
       required:
       - code
       - nom
+    JeuTeam:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        tag:
+          type: string
+        logo:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+        ville:
+          type: string
+        membres:
+          type: integer
+          description: Personnes de l'effectif actuel
+      required:
+      - logo
+      - membres
+      - nom
+      - slug
+      - tag
+      - ville
     JeuTournoiAnnonce:
       type: object
       properties:
@@ -1637,6 +2094,21 @@ components:
       - langue
       - nom
       - slug
+    JoueurCite:
+      type: object
+      properties:
+        slug:
+          type: string
+        pseudo:
+          type: string
+        image:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+      required:
+      - image
+      - pseudo
+      - slug
     LangueEnum:
       enum:
       - fr
@@ -1688,6 +2160,17 @@ components:
       - prefixe
       - surtitre
       - titre
+    LienFiche:
+      type: object
+      properties:
+        prefixe:
+          type: string
+        code:
+          type: string
+          description: 'Vide : aucun lien'
+      required:
+      - code
+      - prefixe
     LienSelection:
       type: object
       properties:
@@ -1698,6 +2181,36 @@ components:
       required:
       - code
       - prefixe
+    LigneJoueur:
+      type: object
+      properties:
+        slug:
+          type: string
+        pseudo:
+          type: string
+        image:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+        departement:
+          allOf:
+          - $ref: '#/components/schemas/DepartementCite'
+          nullable: true
+        teams:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeamCitee'
+        jeux:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuCite'
+      required:
+      - departement
+      - image
+      - jeux
+      - pseudo
+      - slug
+      - teams
     LigneSelection:
       type: object
       properties:
@@ -1721,13 +2234,56 @@ components:
           allOf:
           - $ref: '#/components/schemas/Image'
           nullable: true
+        joueur:
+          type: string
+          nullable: true
+          description: Adresse du profil
       required:
       - capitaine
       - image
+      - joueur
       - pseudo
       - rang
       - selections
       - statut
+    LigneTeam:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        tag:
+          type: string
+        logo:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+        ville:
+          type: string
+        departement:
+          $ref: '#/components/schemas/DepartementCite'
+        jeux:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuCite'
+        membres:
+          type: integer
+          description: Personnes de l'effectif actuel
+        creation:
+          type: string
+          nullable: true
+          description: AAAA-MM
+      required:
+      - creation
+      - departement
+      - jeux
+      - logo
+      - membres
+      - nom
+      - slug
+      - tag
+      - ville
     Ligue:
       type: object
       properties:
@@ -1831,6 +2387,22 @@ components:
       - langue
       - nom
       - presentation
+    MembreEffectif:
+      type: object
+      properties:
+        joueur:
+          $ref: '#/components/schemas/JoueurCite'
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoleTenu'
+        depuis:
+          type: string
+          description: AAAA-MM
+      required:
+      - depuis
+      - joueur
+      - roles
     MethodeSelection:
       type: object
       properties:
@@ -1919,6 +2491,70 @@ components:
             $ref: '#/components/schemas/NiveauPartenaires'
       required:
       - niveaux
+    PassageJoueur:
+      type: object
+      properties:
+        role:
+          oneOf:
+          - type: string
+            enum:
+            - joueur
+            - manager
+            - entraineur
+        capitaine:
+          type: boolean
+        jeu:
+          allOf:
+          - $ref: '#/components/schemas/JeuCite'
+          nullable: true
+        entree:
+          type: string
+          description: AAAA-MM
+        sortie:
+          type: string
+          nullable: true
+          description: 'AAAA-MM ; vide : passage actuel'
+        team:
+          $ref: '#/components/schemas/TeamCitee'
+      required:
+      - capitaine
+      - entree
+      - jeu
+      - role
+      - sortie
+      - team
+    PassageTeam:
+      type: object
+      properties:
+        role:
+          oneOf:
+          - type: string
+            enum:
+            - joueur
+            - manager
+            - entraineur
+        capitaine:
+          type: boolean
+        jeu:
+          allOf:
+          - $ref: '#/components/schemas/JeuCite'
+          nullable: true
+        entree:
+          type: string
+          description: AAAA-MM
+        sortie:
+          type: string
+          nullable: true
+          description: 'AAAA-MM ; vide : passage actuel'
+        joueur:
+          $ref: '#/components/schemas/JoueurCite'
+      required:
+      - capitaine
+      - entree
+      - jeu
+      - joueur
+      - role
+      - sortie
     Presentation:
       type: object
       properties:
@@ -2002,6 +2638,26 @@ components:
       - langue
       - mois
       - rang
+    RoleTenu:
+      type: object
+      properties:
+        role:
+          oneOf:
+          - type: string
+            enum:
+            - joueur
+            - manager
+            - entraineur
+        capitaine:
+          type: boolean
+        jeu:
+          allOf:
+          - $ref: '#/components/schemas/JeuCite'
+          nullable: true
+      required:
+      - capitaine
+      - jeu
+      - role
     Sante:
       type: object
       properties:
@@ -2205,6 +2861,19 @@ components:
       description: |-
         * `ok` - ok
         * `degrade` - degrade
+    TeamCitee:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        tag:
+          type: string
+      required:
+      - nom
+      - slug
+      - tag
     TexteOfficiel:
       type: object
       properties:

@@ -1,6 +1,6 @@
 # Spec 3b bis : noms des joueurs
 
-État : **à valider**. Dépend de la 3b. Complète la 3b et la 2b, et les remplace sur un seul sujet : le nom des joueurs.
+État : **validée** par le porteur. Dépend de la 3b. Complète la 3b et la 2b, et les remplace sur un seul sujet : le nom des joueurs.
 Les choix marqués **[décidé]** viennent du porteur ; les autres sont des propositions.
 
 ## 1. But
@@ -154,3 +154,62 @@ Base légale de la publication des noms et façon d'en informer les joueurs, ave
 ## 13. Laissé au constructeur
 
 Noms des champs en base, place du calcul de « Prénom Nom », styles exacts dans les tokens existants, choix des noms de démonstration.
+
+## 14. Organisation du travail
+
+Mission devteam `noms-joueurs`, branche `feature/noms-joueurs`, partie de `develop`. Plans :
+[docs/superpowers/plans/noms-joueurs/](../plans/noms-joueurs/README.md). Quatre lots.
+
+```
+1-noms-api ──┬─ 2-noms-fiches
+             └─ 3-noms-selections
+4-confidentialite
+```
+
+Les lots 1 et 4 démarrent ensemble ; les lots 2 et 3 attendent le 1.
+
+### Lots
+
+Chemins relatifs à `apps/web/` sauf mention `api:` (`apps/api/apps/`) ou `docs/`.
+
+| Lot | Attend | Profil | Contenu | Fichiers exclusifs |
+|---|---|---|---|---|
+| `1-noms-api` | | complet | Champs, contraintes, services, refus des sélections Jeunes, recherche, réponses de l'API, démonstration, fichiers générés | `api:{joueurs,teams,selections}/**`, `apps/api/openapi.yaml`, `src/api/schema.d.ts` ; jeux d'essai seulement : `src/api/selections.test.ts`, `src/app/[langue]/(site)/selections/**/*.test.tsx` |
+| `2-noms-fiches` | 1 | complet | Nom sur le profil, l'annuaire et les teams ; libellé de la recherche ; description du profil | `src/composants/{Card,PlayerDirectory,ProfileHeader,Roster,HistoryTable}/**`, leurs démonstrations, tests `e2e/tests/demo/` et fiches `docs/composants/` ; `src/api/{annuaires,fiche-joueur,fiche-team}*.ts`, `src/i18n/dictionnaires/{annuaires,cartes,fiche-joueur,fiche-team}.*`, `src/app/[langue]/(site)/{joueurs,teams}/**`, `src/styles/**`, `e2e/tests/{joueurs,joueur,teams,team}.spec.ts` |
+| `3-noms-selections` | 1 | complet | Nom dans l'effectif d'une sélection | `src/app/[langue]/(site)/selections/**`, `e2e/tests/{selection,selections}.spec.ts` |
+| `4-confidentialite` | | complet | Politique de confidentialité 0.3 | `api:legal/**`, `e2e/tests/legal.spec.ts` |
+
+### Contrats entre lots
+
+```python
+# 1 : apps/joueurs/models.py ; vides ensemble ou remplis ensemble ; vides si « mineur » (deux contraintes de la base)
+Joueur.prenom: str   # 60 caractères au plus
+Joueur.nom: str      # 60 caractères au plus
+Joueur.nom_complet   # propriété : « Prénom Nom », ou None
+# 1 : apps/joueurs/services.py : DonneesJoueur gagne prenom: str = "" et nom: str = ""
+# 1 : apps/selections/services.py : SelectionRefusee, message citant le pseudo, avant toute écriture
+# 1 : apps/selections/mineurs.py : RegleMineurs décide seule des noms d'une sélection ; même condition que profils_liables
+```
+
+```ts
+// 1 ; consommés par 2 et 3. null : absent ou retenu, sans dire lequel
+LigneJoueur.nom: string | null;            // GET /api/v1/joueurs
+FicheJoueur.nom: string | null;            // GET /api/v1/joueurs/{slug}
+JoueurCite.nom: string | null;             // GET /api/v1/teams/{slug} : effectif et passages
+Selection.effectif[].nom: string | null;   // GET /api/v1/selections/{slug} ; null pour TOUS dès qu'un joueur est retenu
+```
+
+### Table de contrôle
+
+| Producteur | Consommateur | Fichier ou interface | Verdict |
+|---|---|---|---|
+| 1 | 2 | Champ `nom` des joueurs et des teams ; types écrits à la main | Successifs ; le 2 ajoute `nom` à ses types |
+| 1 | 3 | Champ `nom` d'une ligne d'effectif ; type tiré du schéma ; tests des pages des sélections | Successifs ; le 1 n'y adapte que les jeux d'essai |
+| 1 | 2, 3 | Démonstration : « Rodrigue Ahouansou », joueur sans nom, nom très long, homonymes | Au 1 seul ; ses constantes sont citées par les tests navigateur |
+| 2 | 3 | `src/styles/**` | Au 2 seul ; un token manquant au 3 se signale |
+| 4 | tous | Documents légaux | Aucun fichier commun |
+
+### Arbitrages
+
+- **Palmarès, fil d'Ariane, lien court** : pseudo seul (§ 6) ; `joueur_du_resultat` ne change pas.
+- **Tests navigateur complets** : laissés à la CI de chaque PR ; en local, chaque lot joue les fichiers qu'il touche.

@@ -68,3 +68,28 @@ test.describe('sans JavaScript', () => {
     await expect(exemple(page, 'sans-liens').getByRole('link')).toHaveCount(0);
   });
 });
+
+test('le nom du joueur est sous son pseudo, hors du lien ; un joueur n’en voit aucun sur ses teams', async ({
+  page,
+}) => {
+  await page.goto(ADRESSE);
+  const ligne = exemple(page, 'team').locator('tbody tr').first();
+  const nom = ligne.locator('.c-history-table__nom-joueur');
+  await expect(nom).toHaveText('Afi Houessou');
+  await expect(nom).toHaveCSS('color', 'rgb(74, 74, 74)');
+  const lien = ligne.getByRole('link', { name: 'Nova_Test', exact: true });
+  const pseudo = await boite(lien);
+
+  expect((await boite(nom)).y).toBeGreaterThanOrEqual(pseudo.y + pseudo.height - 1);
+  await expect(exemple(page, 'joueur').locator('.c-history-table__nom-joueur')).toHaveCount(0);
+});
+
+test('un nom de 121 caractères ne déborde pas', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const nom = exemple(page, 'long').locator('.c-history-table__nom-joueur');
+
+  expect((await nom.textContent())!).toHaveLength(121);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
+    0,
+  );
+});

@@ -102,6 +102,8 @@
 
     a {
       @include mq(md) {
+        // Le nom du joueur le touche : au pixel commun, le lien garde le doigt, et ses 44 px
+        position: relative;
         display: inline-flex;
         align-items: center;
         min-width: $tap-target;
@@ -112,6 +114,16 @@
         }
       }
     }
+  }
+
+  // La cellule est en graisse moyenne : le nom reste en graisse normale
+  &__nom-joueur {
+    display: block;
+    color: $color-ink-2;
+    font-weight: $weight-regular;
+    overflow-wrap: anywhere;
+
+    @include type(meta);
   }
 
   &__role {

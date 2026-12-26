@@ -36,7 +36,7 @@ Statut : ⬜ à faire · Prochaine tâche : 1
 - [x] **Tâche 2** `Card` : nom sous le pseudo
 - [x] **Tâche 3** Annuaire : tableau, cartes, libellé de la recherche
 - [x] **Tâche 4** Profil : en-tête et description
-- [ ] **Tâche 5** Team : effectif et historique
+- [x] **Tâche 5** Team : effectif et historique
 - [ ] **Tâche 6** Preuves sur les vraies pages
 - [ ] **Tâche 7** Vérification du lot
 

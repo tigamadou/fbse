@@ -172,3 +172,26 @@ test('la sémantique est explicite, pour survivre au changement d’affichage', 
   expect(page.querySelector('tbody th')?.getAttribute('scope')).toBe('row');
   expect(page.querySelector('thead th')?.getAttribute('scope')).toBe('col');
 });
+
+const nomme = passage('Alpha', { joueur: { slug: 'alpha', pseudo: 'Alpha', nom: 'Afi Houessou', image: null } });
+
+test.each([
+  ['avec lien', adresse, '<a href="/x/alpha">Alpha</a>'],
+  ['sans lien', () => undefined, '<span>Alpha</span>'],
+])('le nom du joueur suit son pseudo dans l’en-tête de ligne, hors du lien (%s)', (_cas, versAdresse, pseudo) => {
+  expect(rendre([nomme], {}, versAdresse)).toContain(
+    `scope="row">${pseudo} <span class="c-history-table__nom-joueur">Afi Houessou</span></th>`,
+  );
+});
+
+test('sans nom, aucun élément ; deux passages du même joueur portent chacun son nom', () => {
+  expect(rendre([passage('Alpha')])).not.toContain('nom-joueur');
+  expect(textes(rendre([nomme, nomme]), '.c-history-table__nom-joueur')).toEqual(['Afi Houessou', 'Afi Houessou']);
+});
+
+test('sur un profil, la team garde son seul tag et nom : aucun nom de personne', () => {
+  const html = rendreJoueur();
+
+  expect(textes(html, '.c-history-table__nom')).toEqual(['[EQF] Équipe fictive']);
+  expect(html).not.toContain('nom-joueur');
+});

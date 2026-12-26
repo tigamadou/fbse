@@ -136,3 +136,33 @@ test('lien à l’adresse reçue ; sans adresse, aucun lien', () => {
   expect(sans.querySelector('a')).toBeNull();
   expect(sans.querySelector('.c-roster__pseudo')?.textContent).toBe('Alpha');
 });
+
+const nomme = (adresse?: () => string | undefined) =>
+  lire(
+    rendre(
+      { effectif: [membre('Alpha', { joueur: { slug: 'a', pseudo: 'Alpha', nom: 'Afi Houessou', image: null } })] },
+      'fr',
+      adresse,
+    ),
+  );
+
+test.each([
+  ['avec lien', undefined],
+  ['sans lien', () => undefined],
+])('le nom suit le pseudo, hors du lien (%s)', (_cas, adresse) => {
+  const page = nomme(adresse);
+  const pseudo = page.querySelector('.c-roster__pseudo')!;
+
+  expect(pseudo.textContent).toBe('Alpha');
+  expect(pseudo.nextElementSibling?.className).toBe('c-roster__nom');
+  expect(pseudo.nextElementSibling?.textContent).toBe('Afi Houessou');
+  expect(page.querySelector('.c-roster__texte')?.textContent).toContain('Alpha Afi Houessou');
+  expect(page.querySelector('a .c-roster__nom')).toBeNull();
+});
+
+test('sans nom, aucun élément ni espace ajoutée', () => {
+  const page = lire(rendre());
+
+  expect(page.querySelector('.c-roster__nom')).toBeNull();
+  expect(page.querySelector('.c-roster__texte')?.textContent).not.toContain('Alpha ');
+});

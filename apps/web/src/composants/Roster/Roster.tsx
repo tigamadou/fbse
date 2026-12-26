@@ -52,6 +52,12 @@ export function Roster({ team, langue, adresse }: Proprietes): ReactNode {
                   ) : (
                     <span className="c-roster__pseudo">{joueur.pseudo}</span>
                   )}
+                  {joueur.nom && (
+                    <>
+                      {' '}
+                      <span className="c-roster__nom">{joueur.nom}</span>
+                    </>
+                  )}
                   {roles.map((role, rang) => (
                     <span key={rang} className="c-roster__role">
                       {libelleRole(role, langue)}

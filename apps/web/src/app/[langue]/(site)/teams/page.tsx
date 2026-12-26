@@ -199,9 +199,7 @@ export default async function PageTeams({ params, searchParams }: Proprietes) {
             />
           </>
         )}
-        {annuaire && vide && (
-          <EmptyState titre={textes.teams.vide.titre} explication={textes.teams.vide.explication} />
-        )}
+        {annuaire && vide && <EmptyState titre={textes.teams.vide.titre} explication={textes.teams.vide.explication} />}
         {annuaire && !vide && <Resultats annuaire={annuaire} criteres={appliques} vue={vue} langue={langue} />}
       </div>
     </main>

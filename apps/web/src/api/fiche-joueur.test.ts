@@ -115,7 +115,7 @@ test.each([
   ['a/b', 'a/b'],
   ['vide', ''],
   ['201 caractères', 'a'.repeat(201)],
-])("aucune demande pour une adresse mal formée (%s)", async (_nom, adresse) => {
+])('aucune demande pour une adresse mal formée (%s)', async (_nom, adresse) => {
   const chemins = await api(json(200, FICHE));
 
   expect(await lireFicheJoueur(adresse)).toEqual({ etat: 'introuvable' });

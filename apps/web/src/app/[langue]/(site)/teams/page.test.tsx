@@ -86,8 +86,17 @@ const liens = (html: string) => [...html.matchAll(/ href="([^"]*)"/g)].map(([, h
 const total = (html: string) => /<p class="p-teams__total">(.*?)<\/p>/.exec(html)?.[1];
 const statut = (html: string) => /<p class="u-sr-only" role="status">(.*?)<\/p>/.exec(html)?.[1];
 const puces = (html: string) =>
-  [...html.matchAll(/<a class="c-filter-chips__lien" href="([^"]*)"><span class="c-filter-chips__(puce|tout)">(.*?)<\/a>/g)]
-    .map(([, href, , contenu]) => [contenu!.replace(/<span[^>]*>[^<]*<\/span>/g, '').replace(/<[^>]*>/g, '').trim(), href]);
+  [
+    ...html.matchAll(
+      /<a class="c-filter-chips__lien" href="([^"]*)"><span class="c-filter-chips__(puce|tout)">(.*?)<\/a>/g,
+    ),
+  ].map(([, href, , contenu]) => [
+    contenu!
+      .replace(/<span[^>]*>[^<]*<\/span>/g, '')
+      .replace(/<[^>]*>/g, '')
+      .trim(),
+    href,
+  ]);
 
 test('un titre, le fil et la demande de l’annuaire nu', async () => {
   const html = await rendre();
@@ -216,17 +225,20 @@ test('une page hors bornes montre celle que l’API rend', async () => {
   expect(liens(html).filter((href) => href.includes('999'))).toEqual([]);
 });
 
-test.each([{}, { q: 'a', ville: 'Cotonou', page: '3' }])('base vide avec %j : le titre et l’état vide seuls', async (p) => {
-  servir({ base: 0, total: 0, teams: [], filtres: { jeux: [], villes: [], departements: [] } });
+test.each([{}, { q: 'a', ville: 'Cotonou', page: '3' }])(
+  'base vide avec %j : le titre et l’état vide seuls',
+  async (p) => {
+    servir({ base: 0, total: 0, teams: [], filtres: { jeux: [], villes: [], departements: [] } });
 
-  const html = await rendre(p as Parametres);
+    const html = await rendre(p as Parametres);
 
-  expect(html).toContain('<h2 class="c-empty-state__titre">Aucune team pour le moment</h2>');
-  for (const absent of ['c-directory-filters', 'c-filter-chips', 'c-view-switch', 'c-pagination']) {
-    expect(html).not.toContain(absent);
-  }
-  expect(total(html)).toBeUndefined();
-});
+    expect(html).toContain('<h2 class="c-empty-state__titre">Aucune team pour le moment</h2>');
+    for (const absent of ['c-directory-filters', 'c-filter-chips', 'c-view-switch', 'c-pagination']) {
+      expect(html).not.toContain(absent);
+    }
+    expect(total(html)).toBeUndefined();
+  },
+);
 
 test.each([
   [{ q: 'zz' }, 'fr', 'Aucune team trouvée pour «\u00a0zz\u00a0»', '/teams', 'Tout effacer'],
@@ -282,11 +294,7 @@ test.each([
 });
 
 test.each([
-  [
-    'fr',
-    'Les teams d’esport au Bénin, à la Fédération Béninoise des Sports Électroniques.',
-    'https://fbse.bj/teams',
-  ],
+  ['fr', 'Les teams d’esport au Bénin, à la Fédération Béninoise des Sports Électroniques.', 'https://fbse.bj/teams'],
   ['en', 'Esports teams in Benin, listed by the Benin Esports Federation.', 'https://fbse.bj/en/teams'],
 ])('métadonnées en %s, sans demander l’annuaire nu', async (langue, description, canonique) => {
   expect(await generateMetadata(proprietes({}, langue))).toEqual({

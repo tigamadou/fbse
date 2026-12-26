@@ -182,21 +182,28 @@ test.each([
   expect(journal).toHaveBeenCalledTimes(2);
 });
 
-test.each(LECTURES)('$nom : API injoignable, « indisponible », sans la recherche', async ({ chemin, libelle, lire }) => {
-  vi.stubEnv('API_URL', 'http://127.0.0.1:1');
+test.each(LECTURES)(
+  '$nom : API injoignable, « indisponible », sans la recherche',
+  async ({ chemin, libelle, lire }) => {
+    vi.stubEnv('API_URL', 'http://127.0.0.1:1');
 
-  expect(await lire({ q: 'secret' })).toEqual({ etat: 'indisponible' });
-  expect(journal.mock.calls).toEqual([[`${libelle} indisponibles : ${chemin} :`, expect.any(Error)]]);
-  expect(String((journal.mock.calls[0]![1] as Error).cause)).not.toContain('secret');
-});
+    expect(await lire({ q: 'secret' })).toEqual({ etat: 'indisponible' });
+    expect(journal.mock.calls).toEqual([[`${libelle} indisponibles : ${chemin} :`, expect.any(Error)]]);
+    expect(String((journal.mock.calls[0]![1] as Error).cause)).not.toContain('secret');
+  },
+);
 
-test.each(LECTURES)('$nom : pas de réponse en trois secondes, « indisponible »', { timeout: 10_000 }, async ({ lire }) => {
-  await api(() => {});
-  const debut = performance.now();
+test.each(LECTURES)(
+  '$nom : pas de réponse en trois secondes, « indisponible »',
+  { timeout: 10_000 },
+  async ({ lire }) => {
+    await api(() => {});
+    const debut = performance.now();
 
-  expect(await lire({})).toEqual({ etat: 'indisponible' });
-  expect(performance.now() - debut).toBeGreaterThan(2900);
-});
+    expect(await lire({})).toEqual({ etat: 'indisponible' });
+    expect(performance.now() - debut).toBeGreaterThan(2900);
+  },
+);
 
 test('le schéma généré respecte les contrats', () => {
   type Joueurs = paths['/api/v1/joueurs']['get'];

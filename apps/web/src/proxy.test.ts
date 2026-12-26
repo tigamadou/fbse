@@ -514,12 +514,9 @@ describe('fiches', () => {
     expect(demandes).toEqual([]);
   });
 
-  test.each(['/', '/federation', '/en/federation', '/lieux', '/en/lieux'])(
-    'aucune demande pour %s',
-    async (chemin) => {
-      await passer(chemin);
+  test.each(['/', '/federation', '/en/federation', '/lieux', '/en/lieux'])('aucune demande pour %s', async (chemin) => {
+    await passer(chemin);
 
-      expect(demandes).toEqual([]);
-    },
-  );
+    expect(demandes).toEqual([]);
+  });
 });

@@ -187,37 +187,45 @@ test.each([
     'https://fbse.bj/en/joueurs/kpakpato',
     'en_GB',
   ],
-])('métadonnées en %s, avec l’image du site et jamais la photo', async (langue, titre, description, adresse, locale) => {
-  servir({ image: IMAGE });
+])(
+  'métadonnées en %s, avec l’image du site et jamais la photo',
+  async (langue, titre, description, adresse, locale) => {
+    servir({ image: IMAGE });
 
-  const balises = await generateMetadata(proprietes(langue));
+    const balises = await generateMetadata(proprietes(langue));
 
-  expect(balises).toEqual({
-    title: titre,
-    description,
-    alternates: {
-      canonical: adresse,
-      languages: {
-        fr: 'https://fbse.bj/joueurs/kpakpato',
-        en: 'https://fbse.bj/en/joueurs/kpakpato',
-        'x-default': 'https://fbse.bj/joueurs/kpakpato',
-      },
-    },
-    openGraph: {
-      siteName: 'FBSE',
-      url: adresse,
+    expect(balises).toEqual({
       title: titre,
       description,
-      locale,
-      type: 'website',
-      images: [
-        { url: 'https://fbse.bj/partage/defaut.jpg', width: 1200, height: 630, type: 'image/jpeg', alt: 'Kpakpato' },
-      ],
-    },
-    twitter: { card: 'summary_large_image', title: titre, description, images: ['https://fbse.bj/partage/defaut.jpg'] },
-  });
-  expect(JSON.stringify(balises)).not.toContain('photo-joueur');
-});
+      alternates: {
+        canonical: adresse,
+        languages: {
+          fr: 'https://fbse.bj/joueurs/kpakpato',
+          en: 'https://fbse.bj/en/joueurs/kpakpato',
+          'x-default': 'https://fbse.bj/joueurs/kpakpato',
+        },
+      },
+      openGraph: {
+        siteName: 'FBSE',
+        url: adresse,
+        title: titre,
+        description,
+        locale,
+        type: 'website',
+        images: [
+          { url: 'https://fbse.bj/partage/defaut.jpg', width: 1200, height: 630, type: 'image/jpeg', alt: 'Kpakpato' },
+        ],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: titre,
+        description,
+        images: ['https://fbse.bj/partage/defaut.jpg'],
+      },
+    });
+    expect(JSON.stringify(balises)).not.toContain('photo-joueur');
+  },
+);
 
 test('langue inconnue : 404', async () => {
   await expect(rendre('de')).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');

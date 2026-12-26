@@ -49,13 +49,17 @@ for (const { prefixe, langue, accueil, nombre, actuel } of [
     await expect(page.locator('.c-roster__carte')).toHaveCount(fiche.effectif.length);
     // Le manager et le capitaine sont dits
     await expect(page.locator('.c-roster__role', { hasText: 'Manager' })).toHaveCount(1);
-    await expect(page.locator('.c-roster__role', { hasText: langue === 'fr' ? 'capitaine' : 'captain' })).toHaveCount(1);
+    await expect(page.locator('.c-roster__role', { hasText: langue === 'fr' ? 'capitaine' : 'captain' })).toHaveCount(
+      1,
+    );
     await expect(page.locator('.c-history-table__ligne')).toHaveCount(fiche.passages.length);
     await expect(page.locator('.c-history-table__actuel').first()).toHaveText(actuel);
     await verifierAccessibilite(page);
     expect(await debordement(page)).toBe(0);
     await page.evaluate(() => document.fonts.ready);
-    const cibles = page.locator('.c-team-header__actions .c-share-panel__declencheur, .c-roster__carte, .c-breadcrumb__lien');
+    const cibles = page.locator(
+      '.c-team-header__actions .c-share-panel__declencheur, .c-roster__carte, .c-breadcrumb__lien',
+    );
     expect(await zonesTropPetites(await cibles.all())).toEqual([]);
     await page.evaluate(() => window.scrollTo(0, 0));
     await capturer(page, `team-${langue}-${info.project.name}`);

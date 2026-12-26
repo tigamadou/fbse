@@ -1,0 +1,52 @@
+@use 'abstracts' as *;
+
+// Une rangée qui défile sous 1024 px, deux colonnes au-delà. Aucun défilement animé.
+.c-alphabet-index {
+  min-width: 0;
+  max-width: 100%;
+
+  ul {
+    display: flex;
+    overflow-x: auto;
+
+    // Lues colonne par colonne, dans l'ordre du document : A à N, puis O à Z et « # »
+    @include mq(lg) {
+      display: grid;
+      grid-auto-flow: column;
+      grid-template-rows: repeat(14, $tap-target);
+      overflow-x: visible;
+    }
+  }
+
+  li {
+    flex: none;
+  }
+
+  &__lettre {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: $tap-target;
+    min-height: $tap-target;
+    border-radius: $radius-button;
+    font-weight: $weight-medium;
+    text-decoration: none;
+
+    @include type(label);
+
+    // Le contour reste dans la rangée, qui couperait ce qui en dépasse
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    &[aria-current='true'],
+    &[aria-current='true']:hover {
+      background: $color-ink;
+      color: $color-surface;
+    }
+
+    &.is-disabled {
+      color: $color-line-strong;
+    }
+  }
+}

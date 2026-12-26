@@ -78,6 +78,24 @@ test('tous les blocs de 26a sont là, à toutes les largeurs', async ({ page }) 
   await expect(page.locator('.p-selection__effectif a')).toHaveCount(0);
 });
 
+test('l’effectif est prêt à mener aux profils, page des joueurs fermée', async ({ page, request }) => {
+  for (const { slug, retenus } of [
+    { slug: COMPLETE, retenus: false },
+    { slug: JEUNES, retenus: true },
+    { slug: FEMININE, retenus: true },
+  ]) {
+    const { effectif } = await (await request.get(`/api/v1/selections/${slug}?langue=fr`)).json();
+    expect(effectif.length).toBeGreaterThan(0);
+    for (const membre of effectif as { joueur: string | null }[]) {
+      expect(membre.joueur === null, slug).toBe(retenus);
+    }
+
+    await page.goto(adresse(slug));
+    await expect(joueurs(page)).toHaveCount(effectif.length);
+    await expect(page.locator('.p-selection__effectif a')).toHaveCount(0);
+  }
+});
+
 test('mise en page selon la largeur', async ({ page }) => {
   await page.goto(adresse());
   const largeur = page.viewportSize()!.width;

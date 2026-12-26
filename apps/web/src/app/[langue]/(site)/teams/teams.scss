@@ -46,6 +46,17 @@
     padding-top: sp(3);
   }
 
+  // Le filet des filtres suffit : le tableau s'y colle (15a), sans en tracer un second
+  @include mq(lg) {
+    &__resultats:has(.c-team-directory--tableau) {
+      padding-top: 0;
+
+      .c-table__tableau {
+        border-top: 0;
+      }
+    }
+  }
+
   &__pagination {
     padding-top: sp(5);
   }

@@ -184,6 +184,21 @@ test('la bascule Cartes / Tableau, à partir de 768 px', async ({ page }) => {
   await expect(page.locator('.c-team-directory__tableau')).toBeVisible();
 });
 
+// Aucune colonne coupée au bord du cadre : à partir de 768 px, le tableau se lit sans défiler
+test('le tableau tient dans la largeur, et suit les filtres sans second filet', async ({ page }) => {
+  test.skip(largeur(page) < 768, 'Le tableau n’existe qu’à partir de 768 px');
+  for (const prefixe of ['', '/en']) {
+    await page.goto(`${prefixe}${CHEMIN}?vue=tableau`);
+    const cadre = page.getByRole('region').filter({ has: page.locator('table') });
+
+    expect(await cadre.evaluate((e) => e.scrollWidth - e.clientWidth), prefixe).toBe(0);
+    const barre = (await page.locator('main [class$="__barre"]').boundingBox())!;
+    if (largeur(page) >= 1024) {
+      expect((await cadre.boundingBox())!.y - (barre.y + barre.height), prefixe).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
 test('volet « Filtres » sous 1024 px, listes dans la page au-delà', async ({ page }) => {
   await page.goto(CHEMIN);
   const bouton = page.getByRole('button', { name: 'Filtres', exact: true });

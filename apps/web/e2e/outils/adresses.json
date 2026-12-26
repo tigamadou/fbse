@@ -1,6 +1,8 @@
 [
   "/actualites",
   "/jeux",
+  "/joueurs",
+  "/teams",
   "/federation",
   "/federation/bureau",
   "/federation/textes",

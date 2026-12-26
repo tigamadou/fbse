@@ -30,7 +30,7 @@ Plan de la mission `noms-joueurs`, lot 2 sur 4.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé
 
 - [x] **Tâche 1** Types `nom` et jeux d'essai · `feature/noms-joueurs-2-noms-fiches`
 - [x] **Tâche 2** `Card` : nom sous le pseudo
@@ -38,7 +38,7 @@ Statut : ⬜ à faire · Prochaine tâche : 1
 - [x] **Tâche 4** Profil : en-tête et description
 - [x] **Tâche 5** Team : effectif et historique
 - [x] **Tâche 6** Preuves sur les vraies pages
-- [ ] **Tâche 7** Vérification du lot
+- [x] **Tâche 7** Vérification du lot
 
 > Reprise : (vide)
 

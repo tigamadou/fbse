@@ -1,0 +1,152 @@
+@use 'abstracts' as *;
+
+// Sous md, le même tableau en grille : deux lignes par passage, aucun contenu doublé
+.c-history-table {
+  &__tableau,
+  tbody {
+    display: block;
+    width: 100%;
+
+    @include mq(md) {
+      display: table-row-group;
+    }
+  }
+
+  &__tableau {
+    border-top: 1px solid $color-line;
+
+    @include mq(md) {
+      display: table;
+    }
+  }
+
+  // Masqués à la vue seulement : les lecteurs d'écran gardent les en-têtes
+  &__tete {
+    @include visually-hidden;
+
+    @include mq(md) {
+      position: static !important;
+      display: table-header-group;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+
+    th {
+      height: $tap-target;
+      padding-inline: sp(3);
+      border-bottom: 1px solid $color-line;
+      color: $color-ink-3;
+      font-weight: $weight-medium;
+      letter-spacing: $tracking-button;
+      text-align: left;
+      text-transform: uppercase;
+
+      @include type(meta);
+    }
+  }
+
+  &__ligne {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'nom entree sortie'
+      'role entree sortie';
+    column-gap: sp(2);
+    align-content: center;
+    align-items: center;
+    min-height: $control-lg;
+    padding-block: sp(1);
+    border-bottom: 1px solid $color-line;
+
+    @include type(label);
+
+    @include mq(md) {
+      display: table-row;
+
+      &:nth-child(even) {
+        background: $color-surface-alt;
+      }
+    }
+  }
+
+  &__nom,
+  &__role,
+  &__entree,
+  &__sortie {
+    min-width: 0;
+    text-align: left;
+
+    @include mq(md) {
+      height: $control-lg;
+      padding: sp(1) sp(3);
+      vertical-align: middle;
+    }
+  }
+
+  &__nom {
+    grid-area: nom;
+    font-weight: $weight-medium;
+    overflow-wrap: anywhere;
+
+    // Sous md, le lien s'étend à toute la ligne : pseudo et rôle restent serrés
+    a::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+
+    a {
+      @include mq(md) {
+        display: inline-flex;
+        align-items: center;
+        min-width: $tap-target;
+        min-height: $tap-target;
+
+        &::after {
+          content: none;
+        }
+      }
+    }
+  }
+
+  &__role {
+    grid-area: role;
+    color: $color-ink-2;
+    overflow-wrap: anywhere;
+  }
+
+  &__entree {
+    grid-area: entree;
+    white-space: nowrap;
+  }
+
+  &__sortie {
+    grid-area: sortie;
+    white-space: nowrap;
+  }
+
+  &__fleche {
+    color: $color-ink-3;
+
+    @include mq(md) {
+      display: none;
+    }
+  }
+
+  &__actuel {
+    color: $color-green-text;
+    font-weight: $weight-medium;
+  }
+
+  &__absents {
+    margin: sp(3) 0 0;
+    color: $color-ink-2;
+
+    @include type(label);
+  }
+}

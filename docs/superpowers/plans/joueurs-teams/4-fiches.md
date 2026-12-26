@@ -21,7 +21,7 @@ travail » ; elle fait autorité). Maquettes : écrans 3a, 3b, 3c (`design/sourc
 
 ## Exécution
 
-- **Mission** : `joueurs-teams` · **Issue** : à créer
+- **Mission** : `joueurs-teams` · **Issue** : #284
 - **Branche** : `feature/joueurs-teams-4-fiches` · **Base** : `feature/joueurs-teams` · **Profil** : complet
 - **Dépendances** : aucune (les types sont écrits à la main d'après le § 18).
 - Toutes les commandes `make` se lancent dans le worktree du lot.
@@ -30,16 +30,16 @@ travail » ; elle fait autorité). Maquettes : écrans 3a, 3b, 3c (`design/sourc
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé · Prochaine tâche : aucune
 
-- [ ] **Tâche 1** Types, dictionnaires et textes de partage · `feature/joueurs-teams-4-fiches`
-- [ ] **Tâche 2** Tokens des fiches
-- [ ] **Tâche 3** `c-history-table` et libellés de rôle
-- [ ] **Tâche 4** `c-roster`
-- [ ] **Tâche 5** `c-gamertags` et `c-share-card`
-- [ ] **Tâche 6** `c-profile-header`
-- [ ] **Tâche 7** `c-team-header`
-- [ ] **Tâche 8** Vérification du lot
+- [x] **Tâche 1** Types, dictionnaires et textes de partage · `feature/joueurs-teams-4-fiches`
+- [x] **Tâche 2** Tokens des fiches
+- [x] **Tâche 3** `c-history-table` et libellés de rôle
+- [x] **Tâche 4** `c-roster`
+- [x] **Tâche 5** `c-gamertags` et `c-share-card`
+- [x] **Tâche 6** `c-profile-header`
+- [x] **Tâche 7** `c-team-header`
+- [x] **Tâche 8** Vérification du lot
 
 > Reprise : (vide)
 

@@ -1,0 +1,77 @@
+@use 'abstracts' as *;
+
+.p-joueur {
+  padding-bottom: sp(10);
+  overflow-wrap: anywhere;
+
+  &__fil {
+    padding-block: sp(2);
+  }
+
+  // Une colonne, puis les passages et la colonne de côté (3a)
+  &__blocs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: sp(10);
+
+    @include mq(lg) {
+      grid-template-columns: minmax(0, 1fr) $profile-aside-width;
+      align-items: start;
+      gap: sp(12);
+
+      // Sans passage ou sans colonne de côté, ce qui reste prend la largeur
+      > :only-child {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+
+  &__passages {
+    min-width: 0;
+  }
+
+  &__titre {
+    margin-bottom: sp(3);
+
+    @include display-title(h3);
+  }
+
+  &__cote {
+    display: flex;
+    flex-direction: column;
+    gap: sp(4);
+    min-width: 0;
+  }
+
+  &__encart {
+    display: flex;
+    flex-direction: column;
+    gap: sp(2);
+    padding: sp(5);
+    border: 1px solid $color-line;
+    border-radius: $radius-card;
+  }
+
+  &__surtitre,
+  &__intertitre {
+    font-weight: $weight-bold;
+
+    @include type(label);
+  }
+
+  &__surtitre {
+    color: $color-ink-3;
+    letter-spacing: $tracking-button;
+    text-transform: uppercase;
+  }
+
+  &__titre-panne {
+    padding-top: sp(8);
+
+    @include display-title(h1);
+  }
+
+  @include mq(md) {
+    padding-bottom: sp(14);
+  }
+}

@@ -1,6 +1,6 @@
 @use 'abstracts' as *;
 
-// Une rangée qui défile sous 1024 px, une colonne au-delà. Aucun défilement animé.
+// Une rangée qui défile sous 1024 px, deux colonnes au-delà. Aucun défilement animé.
 .c-alphabet-index {
   min-width: 0;
   max-width: 100%;
@@ -9,9 +9,11 @@
     display: flex;
     overflow-x: auto;
 
+    // Lues colonne par colonne, dans l'ordre du document : A à N, puis O à Z et « # »
     @include mq(lg) {
-      flex-direction: column;
-      align-items: center;
+      display: grid;
+      grid-auto-flow: column;
+      grid-template-rows: repeat(14, $tap-target);
       overflow-x: visible;
     }
   }

@@ -26,19 +26,46 @@ test('au clavier, atteindre Z le fait entrer dans l’écran', async ({ page }) 
   await page.keyboard.press('Tab');
 
   await expect(z).toBeFocused();
-  await expect(z).toBeInViewport({ ratio: 1 });
+  // À une fraction de pixel près : le défilement au focus s’arrête sur un pixel entier
+  await expect(z).toBeInViewport({ ratio: 0.99 });
 });
 
-test('à partir de 1024 px, les lettres sont empilées', async ({ page }) => {
+test('à partir de 1024 px, les lettres tiennent en deux colonnes lues de haut en bas', async ({ page }) => {
   test.skip(page.viewportSize()!.width < 1024, 'Rangée sous 1024 px');
   await page.goto(ADRESSE);
-  const hauteurs = await page
-    .locator('.c-alphabet-index__lettre')
-    .evaluateAll((lettres) => lettres.map((lettre) => lettre.getBoundingClientRect().y));
+  const lettres = await page.locator('.c-alphabet-index__lettre').evaluateAll((elements) =>
+    elements.map((element) => {
+      const { x, y } = element.getBoundingClientRect();
+      return { x, y };
+    }),
+  );
+  const hauteur = (await page.locator('.c-alphabet-index').boundingBox())!.height;
 
-  expect(hauteurs).toHaveLength(27);
-  expect(hauteurs).toEqual([...hauteurs].sort((a, b) => a - b));
-  expect(new Set(hauteurs).size).toBe(27);
+  expect(lettres).toHaveLength(27);
+  // De A à N, puis de O à Z et « # »
+  const [gauche, droite] = [lettres.slice(0, 14), lettres.slice(14)];
+  for (const colonne of [gauche, droite]) {
+    expect(new Set(colonne.map(({ x }) => x)).size).toBe(1);
+    expect(colonne.map(({ y }) => y)).toEqual(
+      gauche.slice(0, colonne.length).map((_, rang) => lettres[0]!.y + rang * 44),
+    );
+  }
+  expect(droite[0]!.x).toBeGreaterThanOrEqual(gauche[0]!.x + 44);
+  expect(hauteur).toBe(14 * 44);
+});
+
+test('à partir de 1024 px, la tabulation descend la première colonne puis la seconde', async ({ page }) => {
+  test.skip(page.viewportSize()!.width < 1024, 'Rangée sous 1024 px');
+  await page.goto(ADRESSE);
+  const parcourus: (string | null)[] = [];
+  await page.getByRole('link', { name: 'A', exact: true }).focus();
+
+  for (let rang = 0; rang < 15; rang += 1) {
+    parcourus.push(await page.locator(':focus').textContent());
+    await page.keyboard.press('Tab');
+  }
+
+  expect(parcourus.join('')).toBe('ABCDFGHKLMRSTZ#');
 });
 
 test('chaque lien offre au moins 44 × 44 px', async ({ page }) => {

@@ -1,0 +1,78 @@
+@use 'abstracts' as *;
+
+.p-joueurs {
+  padding-bottom: sp(8);
+  overflow-wrap: anywhere;
+
+  &__tete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: sp(4);
+    padding-block: sp(2) sp(4);
+  }
+
+  &__titre {
+    @include display-title(h1);
+  }
+
+  &__total {
+    color: $color-ink-2;
+    font-variant-numeric: tabular-nums;
+
+    @include type(label);
+  }
+
+  &__barre {
+    display: flex;
+    flex-direction: column;
+    gap: sp(3);
+    padding-bottom: sp(4);
+    border-bottom: 1px solid $color-line;
+  }
+
+  // La bascule sur la rangée de la recherche et des filtres, à droite
+  &__outils {
+    display: flex;
+    align-items: flex-start;
+    gap: sp(3);
+
+    .c-directory-filters {
+      flex: 1;
+    }
+  }
+
+  // L'index précède la liste : en rangée au-dessus d'elle, puis en colonne à sa droite
+  &__resultats {
+    display: flex;
+    flex-direction: column;
+    gap: sp(3);
+    padding-top: sp(3);
+
+    @include mq(lg) {
+      flex-direction: row-reverse;
+      align-items: flex-start;
+      gap: sp(4);
+
+      .c-alphabet-index {
+        flex: none;
+      }
+    }
+  }
+
+  &__liste {
+    min-width: 0;
+
+    @include mq(lg) {
+      flex: 1;
+    }
+  }
+
+  &__pagination {
+    padding-top: sp(5);
+  }
+
+  @include mq(md) {
+    padding-bottom: sp(14);
+  }
+}

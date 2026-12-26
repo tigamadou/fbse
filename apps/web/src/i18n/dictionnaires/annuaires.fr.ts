@@ -51,6 +51,10 @@ const annuaires = {
     creation: 'Création',
   },
   absent: { team: 'Aucune team', departement: 'Département inconnu', jeux: 'Aucun jeu', creation: 'Date inconnue' },
+  accueil: 'Accueil',
+  filAriane: 'Fil d’Ariane',
+  citation: (texte: string) => `«\u00a0${texte}\u00a0»`,
+  modifier: 'Modifiez la recherche ou les filtres.',
   effacer: 'Tout effacer',
   resultats: (nombre: string, n: number) => `${nombre}\u00a0${accorder(n, 'résultat', 'résultats')}`,
   joueurs: {

@@ -104,11 +104,9 @@ for (const prefixe of ['', '/en']) {
       for (const href of attendus) {
         expect((await request.get(href, { maxRedirects: 0 })).status(), href).toBe(200);
       }
-      // Le lien ouvert garde 44 px de haut, sans débordement
+      // Chaque lien ouvert garde sa zone tactile de 44 × 44 px, sans débordement
       await page.evaluate(() => document.fonts.ready);
-      for (const lien of await liens.all()) {
-        expect((await boite(lien)).height).toBeGreaterThanOrEqual(44);
-      }
+      expect(await zonesTropPetites(await liens.all()), slug).toEqual([]);
       expect(await debordement(page)).toBe(0);
     }
   });

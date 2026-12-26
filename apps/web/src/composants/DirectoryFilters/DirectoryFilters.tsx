@@ -132,8 +132,10 @@ export function DirectoryFilters({ langue, chemin, parametres, recherche, filtre
             {textes.tri.bouton(triCourant.libelle)}
           </Button>
           <div id={idTri} popover="auto" className="c-directory-filters__tri">
-            <p className="c-directory-filters__titre-tri">{textes.tri.titre}</p>
-            <ul role="list" className="c-directory-filters__choix">
+            <p id={`${idTri}-titre`} className="c-directory-filters__titre-tri">
+              {textes.tri.titre}
+            </p>
+            <ul role="list" className="c-directory-filters__choix" aria-labelledby={`${idTri}-titre`}>
               {tris.map(({ valeur, libelle }) => (
                 <li key={valeur}>
                   <a

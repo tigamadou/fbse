@@ -157,3 +157,11 @@ test('sous /en, les adresses sont préfixées et les textes anglais', () => {
   expect(html).toContain('>Sort by<');
   expect(html).toContain('href="/en/demo?q=sena');
 });
+
+test('le titre « Trier par » nomme la liste des liens', () => {
+  const { html } = rendre();
+  const titre = /<p id="([^"]+)" class="c-directory-filters__titre-tri">Trier par<\/p>/.exec(html)?.[1];
+
+  expect(titre).toBeTruthy();
+  expect(html).toContain(`<ul role="list" class="c-directory-filters__choix" aria-labelledby="${titre}">`);
+});

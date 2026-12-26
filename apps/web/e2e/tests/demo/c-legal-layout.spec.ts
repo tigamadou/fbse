@@ -145,8 +145,16 @@ for (const adresse of [ADRESSE, `/en${ADRESSE}`, LONGUE, `/en${LONGUE}`]) {
     };
     const scripts = (url: URL) => url.pathname.endsWith('.js');
 
-    await page.route(scripts, (route) => route.abort());
+    let annules = 0;
+    await page.route(scripts, (route) => {
+      annules += 1;
+      return route.abort();
+    });
     await page.goto(adresse);
+    // La mesure « avant » n'a de sens que sur la page non hydratée : des scripts annulés (sûr à tout instant), et le
+    // gabarit encore là (une hydratation plus tardive échapperait à ce seul contrôle)
+    expect(annules).toBeGreaterThan(0);
+    await expect(page.locator('.c-legal-layout__place')).toHaveCount(1);
     const avant = await mesurer();
 
     await page.unroute(scripts);
@@ -171,6 +179,8 @@ test.describe('sans JavaScript', () => {
     await expect(page).toHaveURL(/#affichage-public$/);
     await expect(page.locator('#affichage-public h2')).toBeInViewport();
     await expect(page.getByRole('button', { name: 'Imprimer ou enregistrer en PDF' })).toHaveCount(0);
+    // Ni place vide
+    await expect(page.locator('.c-legal-layout__actions')).toBeHidden();
     await expect(page.locator('[aria-current="location"]')).toHaveCount(0);
   });
 });

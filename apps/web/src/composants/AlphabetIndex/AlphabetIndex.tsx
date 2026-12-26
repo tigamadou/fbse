@@ -28,10 +28,9 @@ export function AlphabetIndex({
           const choisie = lettre === courante;
           if (!choisie && !lettres.includes(lettre)) {
             return (
-              <li key={lettre}>
-                <span className="c-alphabet-index__lettre is-disabled" aria-hidden="true">
-                  {lettre}
-                </span>
+              // Masqué en entier : sinon les lecteurs d'écran annoncent des éléments vides
+              <li key={lettre} aria-hidden="true">
+                <span className="c-alphabet-index__lettre is-disabled">{lettre}</span>
               </li>
             );
           }

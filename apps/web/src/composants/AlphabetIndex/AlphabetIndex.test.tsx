@@ -12,15 +12,17 @@ const proprietes = {
 } as const;
 
 const entrees = (html: string) =>
-  [...html.matchAll(/<li[^>]*><(a|span) ([^>]*)>([^<]*)<\/\1><\/li>/g)].map(([, balise, attributs, texte]) => ({
-    balise,
-    texte,
-    href: /href="([^"]*)"/.exec(attributs!)?.[1]?.replaceAll('&amp;', '&'),
-    nom: /aria-label="([^"]*)"/.exec(attributs!)?.[1],
-    courant: attributs!.includes('aria-current="true"'),
-    masque: attributs!.includes('aria-hidden="true"'),
-    inactif: attributs!.includes('c-alphabet-index__lettre is-disabled'),
-  }));
+  [...html.matchAll(/<li([^>]*)><(a|span) ([^>]*)>([^<]*)<\/\2><\/li>/g)].map(
+    ([, element, balise, attributs, texte]) => ({
+      balise,
+      texte,
+      href: /href="([^"]*)"/.exec(attributs!)?.[1]?.replaceAll('&amp;', '&'),
+      nom: /aria-label="([^"]*)"/.exec(attributs!)?.[1],
+      courant: attributs!.includes('aria-current="true"'),
+      masque: element!.includes('aria-hidden="true"'),
+      inactif: attributs!.includes('c-alphabet-index__lettre is-disabled'),
+    }),
+  );
 
 const rendreLettres = (changements: Partial<Parameters<typeof AlphabetIndex>[0]> = {}) =>
   entrees(rendre(<AlphabetIndex {...proprietes} lettres={['A', '#']} {...changements} />));

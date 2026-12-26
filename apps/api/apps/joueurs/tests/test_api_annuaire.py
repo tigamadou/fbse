@@ -273,7 +273,7 @@ def test_le_nombre_de_requetes_ne_depend_pas_du_volume(client: Client) -> None:
 
 
 def nomme(pseudo: str, prenom: str, nom: str, **champs: object) -> Joueur:
-    return joueur(pseudo, prenom=prenom, nom=nom, **champs)
+    return joueur(pseudo, (), prenom=prenom, nom=nom, **champs)
 
 
 @pytest.mark.parametrize("q", ["ahouansou", "AHOUANSOU", "Rodrigue Ahou", "kpakpato rodrigue"])

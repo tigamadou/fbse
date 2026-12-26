@@ -13,6 +13,7 @@ const ficheJeu = {
   },
   aPropos: 'À propos',
   aVenir: 'Tournois à venir',
+  teams: 'Teams actives',
   communautes: 'Communautés',
   passes: 'Tournois passés',
   voirTout: 'Voir tout',
@@ -48,6 +49,7 @@ const ficheJeu = {
       },
     },
     communautes: { titre: 'Liste de communautés', cas: { liens: 'Avec liens', sansLiens: 'Sans lien, nom long' } },
+    teams: { titre: 'Liste de teams', cas: { liens: 'Avec liens', sansLiens: 'Sans lien', long: 'Noms longs, logo' } },
     donnees: {
       nom: 'Jeu de démonstration',
       nomLong: 'Championnat interplanétaire des combattants — édition anniversaire collector',
@@ -59,6 +61,10 @@ const ficheJeu = {
       lieuLong: 'Grande salle polyvalente du complexe sportif fictif d’Abomey-Calavi, Godomey',
       communaute: 'Communauté de démonstration',
       communauteLongue: 'Association des joueuses et joueurs de jeux de combat de la commune d’Abomey-Calavi',
+      team: 'Team de démonstration',
+      teamLongue: 'Association sportive des combattants virtuels d’Abomey-Calavi et de Godomey',
+      ville: 'Ville fictive',
+      villeLongue: 'Commune fictive d’Abomey-Calavi, arrondissement de Godomey',
     },
   },
 };

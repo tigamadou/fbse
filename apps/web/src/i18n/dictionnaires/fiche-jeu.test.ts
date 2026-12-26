@@ -67,3 +67,7 @@ test.each([
     image: t.image('Tekken 8'),
   }).toEqual(attendus);
 });
+
+test('le titre du bloc des teams', () => {
+  expect([fr.teams, en.teams]).toEqual(['Teams actives', 'Active teams']);
+});

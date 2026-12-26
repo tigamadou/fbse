@@ -17,6 +17,7 @@ const ficheJeu: Traduction<typeof fr> = {
   },
   aPropos: 'About',
   aVenir: 'Upcoming tournaments',
+  teams: 'Active teams',
   communautes: 'Communities',
   passes: 'Past tournaments',
   voirTout: 'See all',
@@ -52,6 +53,7 @@ const ficheJeu: Traduction<typeof fr> = {
       },
     },
     communautes: { titre: 'Community list', cas: { liens: 'With links', sansLiens: 'No link, long name' } },
+    teams: { titre: 'Team list', cas: { liens: 'With links', sansLiens: 'No link', long: 'Long names, logo' } },
     donnees: {
       nom: 'Demo game',
       nomLong: 'Interplanetary fighting championship — collector anniversary edition',
@@ -63,6 +65,10 @@ const ficheJeu: Traduction<typeof fr> = {
       lieuLong: 'Great multipurpose hall of the fictional sports complex of Abomey-Calavi, Godomey',
       communaute: 'Demo community',
       communauteLongue: 'Association of fighting game players of the Abomey-Calavi commune',
+      team: 'Demo team',
+      teamLongue: 'Sports association of the virtual fighters of Abomey-Calavi and Godomey',
+      ville: 'Fictional town',
+      villeLongue: 'Fictional commune of Abomey-Calavi, district of Godomey',
     },
   },
 };

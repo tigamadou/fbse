@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import type { Selection } from '@/api/selections';
 import { composition, Effectif } from './Effectif';
 
@@ -16,8 +16,9 @@ const joueur = (pseudo: string, autres: Partial<Joueur> = {}): Joueur => ({
   joueur: null,
   ...autres,
 });
-const rendre = (effectif: Joueur[], langue: 'fr' | 'en' = 'fr') =>
-  renderToStaticMarkup(<Effectif effectif={effectif} langue={langue} />);
+const profil = (slug: string): string | undefined => `/joueurs/${slug}`;
+const rendre = (effectif: Joueur[], langue: 'fr' | 'en' = 'fr', adresse = profil) =>
+  renderToStaticMarkup(<Effectif effectif={effectif} langue={langue} adresse={adresse} />);
 const lignes = (html: string) => html.match(/<li .*?<\/li>/g)!;
 const textes = (ligne: string) => ligne.split(/<[^>]+>/).filter(Boolean);
 
@@ -69,7 +70,30 @@ test('zéro sélection est une valeur', () => {
   );
 });
 
-test('aucun lien, et deux pseudos identiques restent deux joueurs', () => {
+test('un slug et une adresse : le pseudo seul mène au profil', () => {
+  const [ligne] = lignes(rendre([joueur('Zangbéto', { joueur: 'zangbeto', selections: 4 })]));
+
+  expect(ligne).toContain(
+    '<span class="p-selection__pseudo"><a class="p-selection__profil" href="/joueurs/zangbeto">Zangbéto</a></span>',
+  );
+  expect(ligne!.match(/<a /g)).toHaveLength(1);
+});
+
+test('sans slug : aucun lien, et l’adresse n’est pas demandée', () => {
+  const adresse = vi.fn(profil);
+
+  const html = rendre([joueur('Zangbéto')], 'fr', adresse);
+
+  expect(html).toContain('<span class="p-selection__pseudo">Zangbéto</span>');
+  expect(html).not.toContain('<a');
+  expect(adresse).not.toHaveBeenCalled();
+});
+
+test('un slug sans page ouverte : aucun lien', () => {
+  expect(rendre([joueur('Zangbéto', { joueur: 'zangbeto' })], 'fr', () => undefined)).not.toContain('<a');
+});
+
+test('deux pseudos identiques sans slug restent deux joueurs, sans lien', () => {
   const html = rendre([joueur('Sika'), joueur('Sika')]);
 
   expect(html).not.toContain('<a');

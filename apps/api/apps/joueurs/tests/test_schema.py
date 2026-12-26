@@ -4,7 +4,7 @@ import pytest
 from drf_spectacular.generators import SchemaGenerator
 
 ROLE_TENU = ["role", "capitaine", "jeu"]
-FICHE = ["slug", "pseudo", "image", "departement", "jeux", "depuis", "teams", "gamertags", "passages", "lien"]
+FICHE = ["slug", "pseudo", "nom", "image", "departement", "jeux", "depuis", "teams", "gamertags", "passages", "lien"]
 
 
 @pytest.fixture(scope="module")
@@ -24,7 +24,7 @@ def composants() -> Any:
         ("Gamertag", ["plateforme", "identifiant"]),
         ("FicheJoueur", FICHE),
         ("ErreurFiche", ["detail"]),
-        ("LigneJoueur", ["slug", "pseudo", "image", "departement", "teams", "jeux"]),
+        ("LigneJoueur", ["slug", "pseudo", "nom", "image", "departement", "teams", "jeux"]),
         ("FiltresJoueurs", ["jeux", "departements", "teams"]),
         ("AnnuaireJoueurs", ["base", "total", "page", "par_page", "joueurs", "lettres", "filtres"]),
     ],
@@ -36,6 +36,8 @@ def test_champs_obligatoires(composants: Any, composant: str, cles: list[str]) -
 @pytest.mark.parametrize(
     ("composant", "champ"),
     [
+        ("FicheJoueur", "nom"),
+        ("LigneJoueur", "nom"),
         ("FicheJoueur", "image"),
         ("FicheJoueur", "departement"),
         ("PassageJoueur", "jeu"),

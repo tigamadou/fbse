@@ -56,7 +56,8 @@ def test_une_base_vide(client: Client) -> None:
 def test_une_ligne_complete(client: Client) -> None:
     jeu = creer_jeu(slug="tekken-8", nom="Tekken 8", code="TK8")
     image = creer_image()
-    sena = joueur("Sèna", (jeu,), slug="sena", image=image, departement="oueme")
+    noms = {"prenom": "Prisca", "nom": "Adjovi"}
+    sena = joueur("Sèna", (jeu,), slug="sena", image=image, departement="oueme", **noms)
     ancienne, actuelle = creer_team(), creer_team(nom="Cotonou Titans", slug="titans", tag="CTN")
     membre(ancienne, sena, date(2025, 1, 1))
     membre(actuelle, sena)
@@ -69,6 +70,7 @@ def test_une_ligne_complete(client: Client) -> None:
         {
             "slug": "sena",
             "pseudo": "Sèna",
+            "nom": "Prisca Adjovi",
             "image": ImageSerializer(image).data,
             "departement": {"cle": "oueme", "nom": "Ouémé"},
             "teams": [citee],
@@ -310,3 +312,9 @@ def test_chercher_le_nom_d_un_joueur_cache_repond_comme_un_inconnu(client: Clien
     for q in ("Vodounon", "Gildas", "Gildas Vodounon"):
         reponse = client.get(f"/api/v1/joueurs?{urlencode({'q': q})}")
         assert (reponse.status_code, reponse.content) == (inconnu.status_code, inconnu.content), q
+
+
+def test_une_ligne_sans_nom(client: Client) -> None:
+    joueur("Sika")
+
+    assert lire(client)["joueurs"][0]["nom"] is None

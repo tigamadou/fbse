@@ -41,7 +41,14 @@ def test_la_fiche_complete(client: Client) -> None:
     image = creer_image()
     gamertags = [{"plateforme": "Steam", "identifiant": "sena"}, {"plateforme": "PSN", "identifiant": "Sena_1"}]
     joueur = creer_joueur(
-        pseudo="Sèna", slug="sena", image=image, departement="oueme", gamertags=gamertags, depuis=date(2024, 3, 17)
+        pseudo="Sèna",
+        prenom="Prisca",
+        nom="Adjovi",
+        slug="sena",
+        image=image,
+        departement="oueme",
+        gamertags=gamertags,
+        depuis=date(2024, 3, 17),
     )
     jouer(joueur, "tekken-8", "efootball")
     desactiver(joueur.jeux.get(ordre=0).jeu)
@@ -55,6 +62,7 @@ def test_la_fiche_complete(client: Client) -> None:
     assert lire(client, "sena") == {
         "slug": "sena",
         "pseudo": "Sèna",
+        "nom": "Prisca Adjovi",
         "image": ImageSerializer(image).data,
         "departement": {"cle": "oueme", "nom": "Ouémé"},
         "jeux": [cite, {"slug": "efootball", "nom": "efootball", "code": "efootbal"}],
@@ -74,6 +82,7 @@ def test_la_fiche_nue(client: Client) -> None:
     assert lire(client, "nado") == {
         "slug": "nado",
         "pseudo": "Nado",
+        "nom": None,
         "image": None,
         "departement": None,
         "jeux": [],
@@ -193,7 +202,8 @@ def test_le_nombre_de_requetes_ne_depend_pas_du_volume(client: Client) -> None:
     mesures = []
     for nombre in (1, 5):
         gamertags = [{"plateforme": "PSN", "identifiant": str(rang)} for rang in range(nombre)]
-        joueur = creer_joueur(slug=f"avec-{nombre}", image=creer_image(), gamertags=gamertags)
+        noms = {"prenom": "Hermann", "nom": "Zannou"}
+        joueur = creer_joueur(slug=f"avec-{nombre}", image=creer_image(), gamertags=gamertags, **noms)
         for rang in range(nombre):
             jeu = creer_jeu()
             JeuDuJoueur.objects.create(joueur=joueur, jeu=jeu, ordre=rang)

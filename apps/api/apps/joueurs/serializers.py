@@ -102,6 +102,7 @@ def jeux_cites(porteur: Joueur | Team) -> list[Any]:
 class FicheJoueurSerializer(serializers.Serializer[Any]):
     slug = serializers.CharField()
     pseudo = serializers.CharField()
+    nom = serializers.CharField(allow_null=True)
     image = ImageSerializer(allow_null=True)
     departement = DepartementCiteSerializer(allow_null=True)
     jeux = JeuCiteSerializer(many=True)
@@ -116,6 +117,7 @@ class FicheJoueurSerializer(serializers.Serializer[Any]):
         return {
             "slug": joueur.slug,
             "pseudo": joueur.pseudo,
+            "nom": joueur.nom_complet,
             "image": image_servie(joueur.image),
             "departement": departement_cite(joueur.departement),
             "jeux": jeux_cites(joueur),
@@ -130,6 +132,7 @@ class FicheJoueurSerializer(serializers.Serializer[Any]):
 class LigneJoueurSerializer(serializers.Serializer[Any]):
     slug = serializers.CharField()
     pseudo = serializers.CharField()
+    nom = serializers.CharField(allow_null=True)
     image = ImageSerializer(allow_null=True)
     departement = DepartementCiteSerializer(allow_null=True)
     teams = TeamCiteeSerializer(many=True)
@@ -140,6 +143,7 @@ class LigneJoueurSerializer(serializers.Serializer[Any]):
         return {
             "slug": joueur.slug,
             "pseudo": joueur.pseudo,
+            "nom": joueur.nom_complet,
             "image": image_servie(joueur.image),
             "departement": departement_cite(joueur.departement),
             "teams": TeamCiteeSerializer(instance.teams, many=True).data,

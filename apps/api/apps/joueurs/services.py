@@ -78,8 +78,7 @@ def _texte(champ: str, valeur: str, maximum: int) -> str:
 def _noms(prenom: str, nom: str, mineur: bool) -> tuple[str, str]:
     """Les deux ou aucun ; aucun pour un joueur marqué mineur."""
     prenom, nom = (
-        _texte(champ, valeur, NOM_MAX) if valeur.strip() else ""
-        for champ, valeur in (("prenom", prenom), ("nom", nom))
+        _texte(champ, valeur, NOM_MAX) if valeur.strip() else "" for champ, valeur in (("prenom", prenom), ("nom", nom))
     )
     if nom and not prenom:
         raise JoueurRefuse("prenom : obligatoire avec un nom")

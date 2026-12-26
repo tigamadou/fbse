@@ -43,11 +43,11 @@ def test_la_fiche_complete(client: Client) -> None:
         association=club,
         logo=logo,
     )
-    joueur = creer_joueur(pseudo="Sèna", slug="sena", image=photo)
+    joueur = creer_joueur(pseudo="Sèna", slug="sena", image=photo, prenom="Prisca", nom="Adjovi")
     passer(team, joueur, date(2024, 1, 1), role="joueur", jeu=jeu, capitaine=True)
     creer_lien("e", str(team.pk), "ctn")
 
-    cite = {"slug": "sena", "pseudo": "Sèna", "image": ImageSerializer(photo).data}
+    cite = {"slug": "sena", "pseudo": "Sèna", "nom": "Prisca Adjovi", "image": ImageSerializer(photo).data}
     tekken = {"slug": "tekken-8", "nom": "Tekken 8", "code": "TK8"}
     tenu = {"role": "joueur", "capitaine": True, "jeu": tekken}
     assert lire(client, "cotonou-titans") == {
@@ -120,6 +120,7 @@ def test_un_depart_puis_un_retour(client: Client) -> None:
 
     assert fiche["membres"] == 1
     assert [membre["depuis"] for membre in fiche["effectif"]] == ["2024-01"]
+    assert [ligne["joueur"]["nom"] for ligne in [*fiche["effectif"], *fiche["passages"]]] == [None] * 3
     assert [(p["entree"], p["sortie"]) for p in fiche["passages"]] == [("2024-01", None), ("2022-01", "2023-01")]
 
 
@@ -196,7 +197,8 @@ def test_le_nombre_de_requetes_ne_depend_pas_du_volume(client: Client) -> None:
         jeux = [creer_jeu() for _ in range(nombre)]
         team = creer_team(jeux, slug=f"avec-{nombre}", logo=creer_image())
         for jeu in jeux:
-            passer(team, creer_joueur(image=creer_image()), date(2024, 1, 1), role="joueur", jeu=jeu)
+            nomme = creer_joueur(image=creer_image(), prenom="Hermann", nom="Zannou")
+            passer(team, nomme, date(2024, 1, 1), role="joueur", jeu=jeu)
             passer(team, creer_joueur(mineur=True), date(2024, 1, 1))
         mesures.append(requetes(client, team.slug))
 

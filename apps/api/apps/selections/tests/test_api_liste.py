@@ -53,6 +53,17 @@ def test_liste_forme_exacte(client: Client) -> None:
     }
 
 
+def test_la_liste_ne_porte_aucun_nom_de_joueur(client: Client) -> None:
+    selection_complete()
+
+    reponse = client.get("/api/v1/selections")
+
+    assert b"Rodrigue" not in reponse.content
+    assert b"Ahouansou" not in reponse.content
+    assert "nom" not in reponse.json()["palmares"][0]
+    assert "effectif" not in reponse.json()["selections"][0]
+
+
 def test_liste_vide(client: Client) -> None:
     assert client.get("/api/v1/selections").json() == {"jeux": [], "selections": [], "palmares": [], "echeances": []}
 

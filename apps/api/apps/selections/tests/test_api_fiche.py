@@ -4,6 +4,7 @@ import pytest
 from django.test import Client
 from django.utils import timezone
 
+from apps.joueurs.models import Joueur
 from apps.joueurs.tests.fabriques import creer_joueur
 from apps.selections.tests.donnees import ETAPE_EN, ETAPE_FR, image_json, selection_complete
 from apps.selections.tests.fabriques import creer_ligne, creer_selection
@@ -48,6 +49,7 @@ def test_fiche_forme_exacte(client: Client) -> None:
         "effectif": [
             {
                 "pseudo": "Kpakpato",
+                "nom": "Rodrigue Ahouansou",
                 "statut": "titulaire",
                 "capitaine": True,
                 "selections": 4,
@@ -167,3 +169,39 @@ def test_aucun_lien_des_qu_un_joueur_est_retenu(client: Client, cas: str) -> Non
     assert [ligne["joueur"] for ligne in reponse.json()["effectif"]] == [None, None]
     # Aucune adresse de profil, à quelque place que ce soit dans la réponse
     assert b"profil-" not in reponse.content
+
+
+def noms(client: Client) -> list[str | None]:
+    return [ligne["nom"] for ligne in client.get("/api/v1/selections/une").json()["effectif"]]
+
+
+def test_une_ligne_sans_nom_n_en_donne_pas(client: Client) -> None:
+    selection = creer_selection(slug="une")
+    creer_ligne(selection, creer_joueur(prenom="Arnaud", nom="Kpadonou"))
+    creer_ligne(selection, creer_joueur())
+
+    assert noms(client) == ["Arnaud Kpadonou", None]
+
+
+@pytest.mark.parametrize("cas", CAS)
+def test_aucun_nom_des_qu_un_joueur_est_retenu(client: Client, cas: str) -> None:
+    selection = creer_selection(slug="une")
+    creer_ligne(selection, creer_joueur(prenom="Prenomvoisin", nom="Nomvoisin"))
+    creer_ligne(selection, creer_retenu(cas))
+
+    reponse = client.get("/api/v1/selections/une")
+
+    assert [ligne["nom"] for ligne in reponse.json()["effectif"]] == [None, None]
+    assert b"voisin" not in reponse.content
+
+
+def test_les_noms_reviennent_quand_le_joueur_redevient_affichable(client: Client) -> None:
+    selection = creer_selection(slug="une")
+    creer_ligne(selection, creer_joueur(prenom="Arnaud", nom="Kpadonou"))
+    masque = creer_ligne(selection, creer_joueur(prenom="Gildas", nom="Vodounon", masque=True)).joueur
+
+    assert noms(client) == [None, None]
+
+    Joueur.objects.filter(pk=masque.pk).update(masque=False)
+
+    assert noms(client) == ["Arnaud Kpadonou", "Gildas Vodounon"]

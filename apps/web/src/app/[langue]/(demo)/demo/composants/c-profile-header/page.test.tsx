@@ -21,6 +21,9 @@ test.each([
   expect(html).toContain(`>${titre}</h1>`);
   for (const cas of ['complet', 'minimal', 'sans-partage', 'long']) expect(html).toContain(`data-cas="${cas}"`);
   expect(html.match(/<header class="c-profile-header"/g)).toHaveLength(4);
+  // Deux cas nommés, deux sans nom
+  expect(html.match(/c-profile-header__nom/g)).toHaveLength(2);
+  expect(html).toContain('>Afi Houessou</p>');
   expect(html.match(/c-profile-header__actions/g)).toHaveLength(3);
 });
 

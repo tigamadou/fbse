@@ -143,3 +143,23 @@ test('ni profil non réclamé, ni résultat, ni onglet', () => {
   expect(page.body.textContent).not.toMatch(/réclam|tournoi|podium|match|victoire/i);
   expect(page.querySelector('[role="tab"], [role="tablist"]')).toBeNull();
 });
+
+test('le nom suit le pseudo, hors du titre', () => {
+  const page = lire(rendre({ nom: 'Afi Houessou' }));
+  const titre = page.querySelector('h1')!;
+
+  expect(titre.textContent).toBe('Nova_Test');
+  expect(titre.nextElementSibling?.className).toBe('c-profile-header__nom');
+  expect(titre.nextElementSibling?.textContent).toBe('Afi Houessou');
+  expect(titre.nextElementSibling?.nextElementSibling?.className).toBe('c-profile-header__details');
+});
+
+test('sans nom, aucun élément', () => {
+  expect(lire(rendre()).querySelector('.c-profile-header__nom')).toBeNull();
+});
+
+test('les initiales restent celles du pseudo, nom ou pas', () => {
+  const avatar = lire(rendre({ nom: 'Afi Houessou' })).querySelector('.c-profile-header__avatar')!;
+
+  expect(avatar.textContent).toBe('NT');
+});

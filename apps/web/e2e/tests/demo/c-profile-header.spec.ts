@@ -97,3 +97,51 @@ test('l’avatar en retrait du bord du bandeau à partir de 768 px', async ({ pa
   // Sous 768 px, le bandeau va d'un bord à l'autre : l'écart est la seule gouttière
   expect(avatar.x - bandeau.x).toBe(page.viewportSize()!.width >= 768 ? 24 : 20);
 });
+
+/** Ordonnée de la ligne de base : le haut d'un témoin en ligne, de taille nulle, posé en fin d'élément. */
+const ligneDeBase = (cible: Locator) =>
+  cible.evaluate((element) => {
+    const temoin = document.createElement('span');
+    temoin.style.display = 'inline-block';
+    element.append(temoin);
+    const { top } = temoin.getBoundingClientRect();
+    temoin.remove();
+    return top;
+  });
+const separateurs = (cible: Locator) =>
+  cible.evaluate((element) => ['::before', '::after'].map((pseudo) => getComputedStyle(element, pseudo).content));
+
+test('le nom accompagne le pseudo : à sa droite dès 768 px, dessous avec le département sinon', async ({
+  page,
+}) => {
+  await page.goto(ADRESSE);
+  const enTete = exemple(page);
+  // La page hydratée, le DOM peut être modifié sans écart d'hydratation
+  await attendreHydratation(partager(page));
+  const pseudo = enTete.locator('h1');
+  const nom = enTete.locator('.c-profile-header__nom');
+  const departement = enTete.locator('.c-profile-header__departement');
+  await expect(nom).toHaveText('Afi Houessou');
+  await expect(nom).toHaveCSS('color', 'rgb(74, 74, 74)');
+  const titre = await boite(pseudo);
+  const place = await boite(nom);
+
+  if (page.viewportSize()!.width >= 768) {
+    expect(Math.abs((await ligneDeBase(pseudo)) - (await ligneDeBase(nom)))).toBeLessThanOrEqual(1);
+    expect(place.x).toBeGreaterThanOrEqual(titre.x + titre.width);
+    expect((await separateurs(nom))[1]).toBe('none');
+  } else {
+    expect(place.y).toBeGreaterThanOrEqual(titre.y + titre.height - 1);
+    expect(Math.abs((await ligneDeBase(nom)) - (await ligneDeBase(departement)))).toBeLessThanOrEqual(1);
+    expect((await boite(departement)).x).toBeGreaterThan(place.x);
+    expect((await separateurs(nom))[1]).toContain('·');
+  }
+});
+
+test('sans nom, ni élément ni séparateur', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const enTete = exemple(page, 'sans-partage');
+
+  await expect(enTete.locator('.c-profile-header__nom')).toHaveCount(0);
+  expect(await separateurs(enTete.locator('.c-profile-header__departement'))).toEqual(['none', 'none']);
+});

@@ -17,7 +17,7 @@ type Proprietes = { joueur: FicheJoueur; langue: Langue; lien: LienCourt | null;
 /** En-tête d'un profil, pleine largeur : il porte son propre conteneur et le `h1`. Une donnée absente ne laisse rien. */
 export function ProfileHeader({ joueur, langue, lien, adresseTeam }: Proprietes): ReactNode {
   const t = choisir(langue, { fr: ficheJoueurFr, en: ficheJoueurEn });
-  const { pseudo, image, departement, teams, jeux, depuis } = joueur;
+  const { pseudo, nom, image, departement, teams, jeux, depuis } = joueur;
   // La date est un élément : la phrase est coupée autour d'un repère
   const [avant, apres] = t.depuisBase('\0').split('\0');
 
@@ -34,6 +34,7 @@ export function ProfileHeader({ joueur, langue, lien, adresseTeam }: Proprietes)
         </div>
         <div className="c-profile-header__texte">
           <h1 className="c-profile-header__pseudo">{pseudo}</h1>
+          {nom && <p className="c-profile-header__nom">{nom}</p>}
           <div className="c-profile-header__details">
             {departement && <p className="c-profile-header__departement">{departement.nom}</p>}
             {teams.length > 0 && (

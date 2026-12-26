@@ -223,3 +223,14 @@ test.each([
 test('les membres viennent en tête de la ligne d’effectif', () => {
   expect(rendre(<Card {...team} membres={8} podiums={2} />)).toContain('8\u00a0membres · 2 podiums<');
 });
+
+test('une carte de joueur nommé porte son nom sous le pseudo, hors du lien', () => {
+  const html = rendre(<Card {...joueur} nom="Rodrigue Ahouansou" departement="Littoral" />);
+
+  expect(html).toContain('>Kpakpato</a></h3><p class="c-card__nom">Rodrigue Ahouansou</p><p class="c-card__ligne">');
+  expect(html.match(/<a /g)).toHaveLength(1);
+});
+
+test('sans nom, aucune ligne', () => {
+  expect(rendre(<Card {...joueur} />)).not.toContain('c-card__nom');
+});

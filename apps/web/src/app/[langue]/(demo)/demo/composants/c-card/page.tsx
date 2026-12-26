@@ -23,6 +23,8 @@ export async function generateMetadata({ params }: Proprietes): Promise<Metadata
 
 // Un seul mot de 40 caractères : il doit se couper plutôt que de déborder
 const MOT_LONG = 'Kpakpatokpakpatokpakpatokpakpatokpakpato';
+// Nom inventé de 121 caractères : deux parties de 60, séparées par une espace
+const NOM_LONG = `${'Aïna-'.repeat(12)} ${'Houéfa'.repeat(10)}`;
 const DATE = new Date('2026-10-24T09:00:00Z');
 
 export default async function DemoCarte({ params }: Proprietes) {
@@ -42,7 +44,7 @@ export default async function DemoCarte({ params }: Proprietes) {
     <PageDemo titre={textes.titre} langue={langue}>
       <Exemple titre={textes.joueurs}>
         <div className="p-demo-card__grille">
-          <Card {...joueur} {...complet} pseudo="Kpakpato" />
+          <Card {...joueur} {...complet} pseudo="Kpakpato" nom="Rodrigue Ahouansou" />
           <Card {...joueur} {...complet} pseudo="Ayaba" image={image} />
         </div>
       </Exemple>
@@ -91,7 +93,7 @@ export default async function DemoCarte({ params }: Proprietes) {
       <Exemple titre={textes.longs}>
         <div className="p-demo-card__grille">
           <Card {...joueur} {...complet} pseudo={textes.nomLong} />
-          <Card {...joueur} pseudo={MOT_LONG} team={MOT_LONG} />
+          <Card {...joueur} pseudo={MOT_LONG} nom={NOM_LONG} team={MOT_LONG} />
           <Card {...team} {...effectif} nom={MOT_LONG} tag="LONG" />
           <Card
             {...tournoi}

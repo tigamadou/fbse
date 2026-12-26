@@ -180,3 +180,20 @@ test('le logo d’une team se voit en entier', async ({ page }) => {
 
   await expect(page.locator('.c-card--team img.c-card__vignette').first()).toHaveCSS('object-fit', 'contain');
 });
+
+test('le nom est sous le pseudo, en gris, hors du lien qui mène toujours au profil', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const carte = page.locator('.c-card--joueur').first();
+  const nom = carte.locator('.c-card__nom');
+  await expect(nom).toHaveText('Rodrigue Ahouansou');
+  await nom.scrollIntoViewIfNeeded();
+  const titre = (await carte.locator('.c-card__titre').boundingBox())!;
+  const boite = (await nom.boundingBox())!;
+
+  expect(boite.y).toBeGreaterThanOrEqual(titre.y + titre.height - 1);
+  await expect(nom).toHaveCSS('color', 'rgb(74, 74, 74)');
+  await expect(carte.getByRole('link')).toHaveAccessibleName('Kpakpato');
+  // Le lien étendu recouvre le nom : le clic porte sur lui
+  await page.mouse.click(boite.x + boite.width / 2, boite.y + boite.height / 2);
+  await expect(page).toHaveURL(/#joueur$/);
+});

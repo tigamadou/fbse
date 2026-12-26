@@ -25,6 +25,7 @@ test.each([
     expect(html).toContain(`href="#${type}"`);
   }
   expect(html).toContain('<img');
+  expect(html).toContain('>Rodrigue Ahouansou</p>');
   // Les six statuts, une carte sans image, une au titre long et une sans lien
   expect(html.match(/c-card--photo/g)).toHaveLength(9);
 });

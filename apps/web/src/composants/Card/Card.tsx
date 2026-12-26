@@ -22,6 +22,7 @@ type Commun = {
 export type CarteJoueur = Commun & {
   type: 'joueur';
   pseudo: string;
+  nom?: string;
   departement?: string;
   team?: string;
   jeux?: string[];
@@ -110,6 +111,7 @@ function Joueur(p: CarteJoueur) {
     <article className="c-card c-card--joueur">
       <div className="c-card__corps">
         <Titre {...p} texte={p.pseudo} />
+        {p.nom && <p className="c-card__nom">{p.nom}</p>}
         <Ligne texte={joindre(p.departement, p.team)} />
         <Ligne texte={joindre(...(p.jeux ?? []))} discrete />
       </div>

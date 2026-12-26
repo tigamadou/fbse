@@ -74,6 +74,12 @@
     color: $color-ink-3;
   }
 
+  &__nom {
+    color: $color-ink-2;
+
+    @include type(label);
+  }
+
   &__ligne {
     color: $color-ink-2;
 

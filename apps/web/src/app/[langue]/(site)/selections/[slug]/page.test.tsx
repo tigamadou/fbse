@@ -310,3 +310,30 @@ test('une langue inconnue répond 404', async () => {
   await expect(generateMetadata(proprietes('de'))).rejects.toMatchObject(introuvable);
   expect(demandes).toEqual([]);
 });
+
+/** Ouvre ou ferme la page des joueurs, quel que soit le registre ; rendu après le test par « restoreAllMocks ». */
+const ouvrirJoueurs = (ouverte: boolean) => vi.spyOn(PAGES.joueurs, 'disponible', 'get').mockReturnValue(ouverte);
+const profils = (html: string) =>
+  [...html.matchAll(/<a class="p-selection__profil" href="([^"]*)"/g)].map(([, adresse]) => adresse);
+
+test('page des joueurs fermée : l’effectif n’a aucun lien', async () => {
+  ouvrirJoueurs(false);
+
+  expect(await rendre()).not.toContain('p-selection__profil');
+});
+
+test.each([
+  ['fr', ''],
+  ['en', '/en'],
+])('page des joueurs ouverte (%s) : chaque pseudo mène au profil', async (langue, prefixe) => {
+  ouvrirJoueurs(true);
+
+  expect(profils(await rendre(langue))).toEqual([`${prefixe}/joueurs/zangbeto`, `${prefixe}/joueurs/sena`]);
+});
+
+test('page des joueurs ouverte, slugs retenus par l’API : aucun lien', async () => {
+  ouvrirJoueurs(true);
+  servir({ effectif: SELECTION.effectif.map((membre) => ({ ...membre, joueur: null })) });
+
+  expect(profils(await rendre())).toEqual([]);
+});

@@ -90,7 +90,8 @@ test('des champs vides ne laissent ni ligne ni filet', async ({ page }) => {
   const carte = cartes(page, 'limites').first();
 
   await expect(carte.getByRole('heading')).toBeVisible();
-  await expect(carte.locator('a, ul, .c-game-card__origine, .c-game-card__tournois')).toHaveCount(0);
+  const vides = 'a, ul, .c-game-card__origine, .c-game-card__chiffres, .c-game-card__tournois, .c-game-card__joueurs';
+  await expect(carte.locator(vides)).toHaveCount(0);
 });
 
 test.describe('sans JavaScript', () => {

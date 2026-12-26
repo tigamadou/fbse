@@ -4,7 +4,7 @@ import { type APIRequestContext, expect, type Page, test } from '@playwright/tes
 import { verifierAccessibilite } from '../outils/accessibilite';
 import { attendreHydratation } from '../outils/hydratation';
 
-type Jeu = { slug: string; nom: string; tournois: number };
+type Jeu = { slug: string; nom: string; tournois: number; joueurs: number };
 
 const PAGES = [
   { prefixe: '', langue: 'fr', titre: 'Les jeux officiels', accueil: 'Accueil', courante: 'Jeux' },
@@ -44,6 +44,9 @@ for (const { prefixe, langue, titre, accueil, courante } of PAGES) {
       const compteur = carte.locator('.c-game-card__tournois');
       await expect(compteur).toHaveCount(jeu.tournois > 0 ? 1 : 0);
       if (jeu.tournois > 0) await expect(compteur).toContainText(String(jeu.tournois));
+      const inscrits = carte.locator('.c-game-card__joueurs');
+      await expect(inscrits).toHaveCount(jeu.joueurs > 0 ? 1 : 0);
+      if (jeu.joueurs > 0) await expect(inscrits).toContainText(String(jeu.joueurs));
     }
     await expect(page.getByRole('heading', { level: 2, name: 'Mobile Legends: Bang Bang' })).toBeVisible();
 

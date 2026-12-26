@@ -28,14 +28,14 @@ elle fait autorité). Plan de la mission `joueurs-teams`, lot `6-jeux-selections
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé · Prochaine tâche : aucune
 
-- [ ] **Tâche 1** Composant `c-team-list` · `feature/joueurs-teams-6-jeux-selections`
-- [ ] **Tâche 2** Page d'un jeu : chiffres et bloc « Teams actives »
-- [ ] **Tâche 3** Nombre de joueurs sur la carte d'un jeu
-- [ ] **Tâche 4** Liens de l'effectif d'une sélection
-- [ ] **Tâche 5** Parcours de bout en bout et contrôle visuel
-- [ ] **Tâche 6** Vérification du lot
+- [x] **Tâche 1** Composant `c-team-list` · `feature/joueurs-teams-6-jeux-selections`
+- [x] **Tâche 2** Page d'un jeu : chiffres et bloc « Teams actives »
+- [x] **Tâche 3** Nombre de joueurs sur la carte d'un jeu
+- [x] **Tâche 4** Liens de l'effectif d'une sélection
+- [x] **Tâche 5** Parcours de bout en bout et contrôle visuel
+- [x] **Tâche 6** Vérification du lot
 
 > Reprise : (vide)
 

@@ -22,16 +22,21 @@ type Proprietes = {
 /** Espace insécable : le point ne commence jamais une ligne */
 const SEPARATEUR = '\u00a0· ';
 
-/** Carte d'un jeu reconnu : logo ou code, nom, éditeur, genre, format, plateformes et nombre de tournois. */
+/** Carte d'un jeu reconnu : logo ou code, nom, éditeur, genre, format, plateformes, nombres de tournois et de joueurs. */
 export function GameCard({ jeu, langue, href, niveau = 3, prioritaire }: Proprietes): ReactNode {
   const textes = choisir(langue, { fr: jeuxFr, en: jeuxEn });
-  const { nom, code, editeur, genre, format, plateformes, logo, tournois } = jeu;
+  const { nom, code, editeur, genre, format, plateformes, logo, tournois, joueurs } = jeu;
   const Titre = `h${niveau}` as const;
   const caracteristiques = [
     { cle: 'format', texte: format },
     { cle: 'plateformes', texte: plateformes.join(SEPARATEUR) },
   ].filter(({ texte }) => texte);
-  const mot = new Intl.PluralRules(langue).select(tournois) === 'one' ? textes.tournoi : textes.tournois;
+  const accords = new Intl.PluralRules(langue);
+  // Un compte nul ne se montre pas
+  const comptes = [
+    { cle: 'tournois', nombre: tournois, un: textes.tournoi, plusieurs: textes.tournois },
+    { cle: 'joueurs', nombre: joueurs, un: textes.joueur, plusieurs: textes.joueurs },
+  ].filter(({ nombre }) => nombre > 0);
 
   return (
     <article className="c-game-card">
@@ -62,10 +67,14 @@ export function GameCard({ jeu, langue, href, niveau = 3, prioritaire }: Proprie
             ))}
           </ul>
         )}
-        {tournois > 0 && (
-          <p className="c-game-card__tournois">
-            <b>{formaterNombre(tournois, langue)}</b> {mot}
-          </p>
+        {comptes.length > 0 && (
+          <div className="c-game-card__chiffres">
+            {comptes.map(({ cle, nombre, un, plusieurs }) => (
+              <p key={cle} className={`c-game-card__${cle}`}>
+                <b>{formaterNombre(nombre, langue)}</b> {accords.select(nombre) === 'one' ? un : plusieurs}
+              </p>
+            ))}
+          </div>
         )}
       </div>
       <div className="c-game-card__media">

@@ -8,6 +8,7 @@ import { CommunityList } from '@/composants/CommunityList/CommunityList';
 import { ErrorState } from '@/composants/ErrorState/ErrorState';
 import { GameHeader } from '@/composants/GameHeader/GameHeader';
 import { StatTile } from '@/composants/StatTile/StatTile';
+import { TeamList } from '@/composants/TeamList/TeamList';
 import { TournamentList } from '@/composants/TournamentList/TournamentList';
 import { adresseDisponible } from '@/config/disponibilite';
 import { choisir } from '@/i18n/dictionnaire';
@@ -111,7 +112,7 @@ function Bloc({ classe, titre, tout, langue, children }: Bloc): ReactNode {
 /** Bande des chiffres non nuls ; rien quand ils le sont tous. */
 function Chiffres({ chiffres, langue }: { chiffres: FicheJeu['chiffres']; langue: Langue }): ReactNode {
   const t = textesDe(langue).chiffres;
-  const tuiles = (['tournois', 'communautes'] as const).filter((cle) => chiffres[cle] > 0);
+  const tuiles = (['tournois', 'joueurs', 'teams', 'communautes'] as const).filter((cle) => chiffres[cle] > 0);
   if (tuiles.length === 0) return null;
 
   return (
@@ -131,9 +132,11 @@ export default async function PageJeu(proprietes: Proprietes) {
   if (!jeu) return <Panne langue={langue} slug={slug} />;
 
   const t = textesDe(langue);
-  const { presentation, a_venir, communautes, passes } = jeu;
+  const { presentation, a_venir, teams, communautes, passes } = jeu;
   const lien = await lireLien(jeu.lien.prefixe, jeu.lien.code, langue);
   const tournois = adresseDisponible('tournois', langue);
+  // L'annuaire filtré n'a pas de jeu désactivé ; les vignettes, elles, gardent leur lien
+  const annuaire = jeu.actif ? adresseDisponible('teams', langue) : undefined;
   const adresses = (cle: 'tournois' | 'communautes', liste: { slug: string }[]) =>
     liste.map((element) => adresseDisponible(cle, langue, element.slug));
 
@@ -141,7 +144,7 @@ export default async function PageJeu(proprietes: Proprietes) {
     <main className="p-jeu">
       <GameHeader jeu={jeu} langue={langue} lien={lien.etat === 'ok' ? lien.lien : null} />
       <Chiffres chiffres={jeu.chiffres} langue={langue} />
-      {(presentation || a_venir.length > 0 || communautes.length > 0) && (
+      {(presentation || a_venir.length > 0 || teams.length > 0 || communautes.length > 0) && (
         // Un bloc absent ne laisse aucun nœud : le dernier resté seul prend la largeur
         <div className="l-container p-jeu__blocs">
           {presentation && (
@@ -159,6 +162,16 @@ export default async function PageJeu(proprietes: Proprietes) {
                 langue={langue}
                 adresses={adresses('tournois', a_venir)}
               />
+            </Bloc>
+          )}
+          {teams.length > 0 && (
+            <Bloc
+              classe="p-jeu__teams"
+              titre={t.teams}
+              tout={annuaire && `${annuaire}?jeu=${jeu.slug}`}
+              langue={langue}
+            >
+              <TeamList teams={teams} langue={langue} adresse={(slug) => adresseDisponible('teams', langue, slug)} />
             </Bloc>
           )}
           {communautes.length > 0 && (

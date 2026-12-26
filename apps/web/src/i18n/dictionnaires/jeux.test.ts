@@ -15,3 +15,7 @@ test.each([fr, en])('ne laisse aucun texte vide', (textes) => {
 
   expect(feuilles(textes).filter((texte) => texte.trim() === '')).toEqual([]);
 });
+
+test('le mot des joueurs', () => {
+  expect([fr.joueur, fr.joueurs, en.joueur, en.joueurs]).toEqual(['joueur', 'joueurs', 'player', 'players']);
+});

@@ -67,3 +67,15 @@ test.each([
     image: t.image('Tekken 8'),
   }).toEqual(attendus);
 });
+
+test('le titre du bloc des teams', () => {
+  expect([fr.teams, en.teams]).toEqual(['Teams actives', 'Active teams']);
+});
+
+test.each([
+  ['fr', fr, ['joueur', 'joueur', 'joueurs'], ['team', 'team', 'teams']],
+  ['en', en, ['players', 'player', 'players'], ['teams', 'team', 'teams']],
+])('les chiffres des joueurs et des teams à 0, 1 et 2 (%s)', (_langue, t, joueurs, teams) => {
+  expect([0, 1, 2].map((n) => t.chiffres.joueurs(n))).toEqual(joueurs);
+  expect([0, 1, 2].map((n) => t.chiffres.teams(n))).toEqual(teams);
+});

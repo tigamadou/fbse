@@ -25,7 +25,7 @@ const FICHE: FicheJeu = {
   image: null,
   reglement: null,
   lien: { prefixe: 'g', code: 'tk8' },
-  chiffres: { tournois: 5, joueurs: 0, teams: 0, communautes: 2 },
+  chiffres: { tournois: 5, joueurs: 12, teams: 4, communautes: 2 },
   a_venir: [
     {
       slug: 'etape-3',
@@ -39,7 +39,7 @@ const FICHE: FicheJeu = {
   ],
   passes: [{ slug: 'etape-2', nom: 'Étape 2', langue: 'fr', debut: '2026-10-04', fin: '2026-10-04' }],
   communautes: [{ slug: 'tekken-parakou', nom: 'Tekken Parakou', membres: 86 }],
-  teams: [],
+  teams: [{ slug: 'cotonou-titans', nom: 'Cotonou Titans', tag: 'CTN', logo: null, ville: 'Cotonou', membres: 8 }],
 };
 const LIEN = {
   prefixe: 'g',
@@ -81,6 +81,7 @@ beforeEach(async () => {
   vi.stubEnv('SITE_URL', 'https://fbse.bj');
   vi.spyOn(console, 'error').mockImplementation(() => {});
   ouvrir(false);
+  ouvrirProfils(false);
 });
 
 afterEach(() => {
@@ -94,6 +95,12 @@ afterEach(() => {
 function ouvrir(tournois: boolean, communautes = tournois) {
   vi.spyOn(PAGES.tournois, 'disponible', 'get').mockReturnValue(tournois);
   vi.spyOn(PAGES.communautes, 'disponible', 'get').mockReturnValue(communautes);
+}
+
+/** Ouvre ou ferme les pages des teams et des joueurs, quel que soit le registre. */
+function ouvrirProfils(teams: boolean, joueurs = teams) {
+  vi.spyOn(PAGES.teams, 'disponible', 'get').mockReturnValue(teams);
+  vi.spyOn(PAGES.joueurs, 'disponible', 'get').mockReturnValue(joueurs);
 }
 
 const servir = (champs: Partial<FicheJeu>) => {
@@ -137,7 +144,7 @@ test.each([404, 500])('lien court illisible (%i) : la page complète, sans parta
   const html = await rendre();
 
   expect(html).not.toContain('c-share-panel');
-  expect(titresDesBlocs(html)).toHaveLength(5);
+  expect(titresDesBlocs(html)).toHaveLength(6);
 });
 
 const BLOCS = [
@@ -148,6 +155,7 @@ const BLOCS = [
   },
   { titre: 'À propos', classe: 'p-jeu__a-propos', vide: { presentation: '' } },
   { titre: 'Tournois à venir', classe: 'p-jeu__a-venir', vide: { a_venir: [] } },
+  { titre: 'Teams actives', classe: 'p-jeu__teams', vide: { teams: [] } },
   { titre: 'Communautés', classe: 'p-jeu__communautes', vide: { communautes: [] } },
   { titre: 'Tournois passés', classe: 'p-jeu__passes', vide: { passes: [] } },
 ];
@@ -162,27 +170,52 @@ test.each(COMBINAISONS)('les seuls blocs qui ont des données : $presents', asyn
 
   expect(titresDesBlocs(html)).toEqual(presents);
   for (const { titre, classe } of BLOCS) expect(html.includes(classe)).toBe(presents.includes(titre));
-  // La grille des trois blocs du milieu n'existe pas vide
-  const grille = presents.some((titre) => ['À propos', 'Tournois à venir', 'Communautés'].includes(titre));
+  // La grille des blocs du milieu n'existe pas vide
+  const grille = presents.some((titre) =>
+    ['À propos', 'Tournois à venir', 'Teams actives', 'Communautés'].includes(titre),
+  );
   expect(html.includes('p-jeu__blocs')).toBe(grille);
 });
 
-test.each([
-  ['fr', 3, 0, ['tournois organisés']],
-  ['fr', 0, 2, ['communautés']],
-  ['fr', 1, 1, ['tournoi organisé', 'communauté']],
-  ['en', 1, 1, ['tournament held', 'community']],
-])(
-  'chiffres (%s, %i et %i) : une tuile claire par chiffre non nul',
-  async (langue, tournois, communautes, libelles) => {
-    servir({ chiffres: { tournois, joueurs: 0, teams: 0, communautes } });
+const CHIFFRES = ['tournois', 'joueurs', 'teams', 'communautes'] as const;
+const LIBELLES = {
+  fr: {
+    tournois: ['tournoi organisé', 'tournois organisés'],
+    joueurs: ['joueur', 'joueurs'],
+    teams: ['team', 'teams'],
+    communautes: ['communauté', 'communautés'],
+  },
+  en: {
+    tournois: ['tournament held', 'tournaments held'],
+    joueurs: ['player', 'players'],
+    teams: ['team', 'teams'],
+    communautes: ['community', 'communities'],
+  },
+};
+const libellesDe = (html: string) => [...html.matchAll(/c-stat-tile__libelle">([^<]*)/g)].map(([, libelle]) => libelle);
+/** Les quinze sous-ensembles non vides des quatre chiffres. */
+const SOUS_ENSEMBLES = Array.from({ length: 2 ** CHIFFRES.length - 1 }, (_, masque) => ({
+  presents: CHIFFRES.filter((_cle, rang) => (masque + 1) & (1 << rang)),
+}));
+
+describe.each(['fr', 'en'] as const)('chiffres (%s)', (langue) => {
+  test.each(SOUS_ENSEMBLES)('une tuile claire par chiffre non nul, dans l’ordre : $presents', async ({ presents }) => {
+    const chiffres = { tournois: 0, joueurs: 0, teams: 0, communautes: 0 };
+    for (const cle of presents) chiffres[cle] = 2;
+    servir({ chiffres });
 
     const html = await rendre(langue);
 
-    expect([...html.matchAll(/c-stat-tile__libelle">([^<]*)/g)].map(([, libelle]) => libelle)).toEqual(libelles);
-    expect(compte(html, /c-stat-tile--clair/g)).toBe(libelles.length);
-  },
-);
+    expect(libellesDe(html)).toEqual(presents.map((cle) => LIBELLES[langue][cle][1]));
+    expect(compte(html, /c-stat-tile--clair/g)).toBe(presents.length);
+  });
+
+  test('au singulier', async () => {
+    servir({ chiffres: { tournois: 1, joueurs: 1, teams: 1, communautes: 1 } });
+
+    expect(libellesDe(await rendre(langue))).toEqual(CHIFFRES.map((cle) => LIBELLES[langue][cle][0]));
+  });
+});
 
 test('les listes reçoivent les données de la fiche', async () => {
   const html = await rendre();
@@ -191,12 +224,14 @@ test('les listes reçoivent les données de la fiche', async () => {
   expect(html).toContain('c-tournament-list--passes');
   expect(html).toContain('c-community-list');
   expect(html).toContain('86 membres');
+  expect(html).toContain('c-team-list');
+  expect(html).toContain('8 membres');
 });
 
 test('registre fermé : aucun « Voir tout », aucun lien de tournoi ni de communauté', async () => {
   const html = await rendre();
 
-  expect(html).not.toMatch(/p-jeu__tout|href="\/(en\/)?(tournois|communautes)/);
+  expect(html).not.toMatch(/p-jeu__tout|href="\/(en\/)?(tournois|communautes|teams|joueurs)/);
 });
 
 const liensVoirTout = (html: string) =>
@@ -230,6 +265,41 @@ test.each([
   ouvrir(tournois, communautes);
 
   expect(liensVoirTout(await rendre()).map(([adresse]) => adresse)).toEqual(adresses);
+});
+
+test.each([
+  ['fr', '', 'Voir tout, Teams actives'],
+  ['en', '/en', 'See all, Active teams'],
+])('page des teams ouverte (%s) : « Voir tout » filtré sur le jeu et vignette liée', async (langue, prefixe, nom) => {
+  ouvrirProfils(true, false);
+
+  const html = await rendre(langue);
+
+  expect(liensVoirTout(html)).toEqual([[`${prefixe}/teams?jeu=tekken-8`, nom]]);
+  expect(html).toContain(`href="${prefixe}/teams/cotonou-titans"`);
+});
+
+test('teams ouvert, jeu désactivé : pas de « Voir tout », le bloc et le lien de la vignette restent', async () => {
+  ouvrirProfils(true, false);
+  servir({ actif: false });
+
+  const html = await rendre();
+
+  expect(liensVoirTout(html)).toEqual([]);
+  expect(html).toContain('p-jeu__teams');
+  expect(html).toContain('href="/teams/cotonou-titans"');
+});
+
+test('tout ouvert : « Voir tout » dans l’ordre des blocs', async () => {
+  ouvrir(true);
+  ouvrirProfils(true);
+
+  expect(liensVoirTout(await rendre()).map(([adresse]) => adresse)).toEqual([
+    '/tournois',
+    '/teams?jeu=tekken-8',
+    '/communautes',
+    '/tournois',
+  ]);
 });
 
 test('jeu désactivé : la phrase de remplacement, sans la mention officielle', async () => {

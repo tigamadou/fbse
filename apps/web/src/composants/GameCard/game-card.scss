@@ -61,7 +61,7 @@
 
   &__origine,
   &__caracteristiques,
-  &__tournois {
+  &__chiffres {
     color: $color-ink-2;
 
     @include type(meta);
@@ -81,7 +81,8 @@
   }
 
   // En bas de carte, aligné d'une carte à l'autre
-  &__tournois {
+  &__chiffres {
+    display: grid;
     margin-top: auto;
 
     b {
@@ -194,7 +195,11 @@
       }
     }
 
-    &__tournois {
+    // Les comptes côte à côte ; un seul prend la largeur
+    &__chiffres {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: sp(3);
       padding-top: sp(3);
       border-top: 1px solid $color-line-soft;
 

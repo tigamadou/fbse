@@ -79,6 +79,14 @@
   @include type(titre-carte-sm);
 }
 
+.p-selection__profil {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: $tap-target;
+  text-decoration: underline;
+}
+
 .p-selection__role {
   color: $color-ink-2;
 

@@ -6,9 +6,12 @@ from apps.federation.models import Departement
 
 
 class Joueur(models.Model):
-    """Ni nom civil ni date de naissance."""
+    """Ni contact ni date de naissance."""
 
     pseudo = models.CharField("pseudo", max_length=40)
+    # Remplis ensemble ou vides ensemble ; vides pour un joueur marqué mineur
+    prenom = models.CharField("prénom", max_length=60, blank=True, default="")
+    nom = models.CharField("nom", max_length=60, blank=True, default="")
     slug = models.SlugField("identifiant d'adresse", max_length=60, unique=True)
     image = models.ForeignKey(
         "images.Image", verbose_name="photo", on_delete=models.PROTECT, null=True, blank=True, related_name="+"
@@ -34,7 +37,18 @@ class Joueur(models.Model):
                 ),
                 name="joueurs_gamertags_liste",
             ),
+            models.CheckConstraint(
+                condition=models.Q(prenom="", nom="") | (~models.Q(prenom="") & ~models.Q(nom="")),
+                name="joueurs_prenom_et_nom_ensemble",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(mineur=False) | models.Q(prenom="", nom=""), name="joueurs_mineur_sans_nom"
+            ),
         ]
+
+    @property
+    def nom_complet(self) -> str | None:
+        return f"{self.prenom} {self.nom}" if self.nom else None
 
     def __str__(self) -> str:
         return self.pseudo

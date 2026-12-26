@@ -33,9 +33,9 @@ touchés ici (spec, § 14, Arbitrages).
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Champs, contraintes, migration, service des joueurs · `feature/noms-joueurs-1-noms-api`
+- [x] **Tâche 1** Champs, contraintes, migration, service des joueurs · `feature/noms-joueurs-1-noms-api`
 - [ ] **Tâche 2** Refus des sélections Jeunes
 - [ ] **Tâche 3** Recherche par pseudo, prénom et nom
 - [ ] **Tâche 4** Champ `nom` des réponses et étanchéité

@@ -209,6 +209,32 @@ test('le nom suit le pseudo de près, sous un lien qui garde sa zone tactile', a
   }
 });
 
+test('les pseudos restent alignés d’une carte à l’autre, avec ou sans nom', async ({ page }) => {
+  // Sous 1024 px, les cartes passent sur plusieurs rangées
+  test.skip(page.viewportSize()!.width < 1024, 'une seule rangée de cartes à partir de 1024 px');
+  await page.goto(adresse());
+  await page.evaluate(() => document.fonts.ready);
+  const avecNom = joueurs(page).filter({ has: nomsAffiches(page) });
+  const sansNom = joueurs(page).filter({ hasNot: nomsAffiches(page) });
+  // Sans les deux sortes de lignes, l'alignement ne prouverait rien
+  expect(await avecNom.count()).toBeGreaterThan(0);
+  expect(await sansNom.count()).toBeGreaterThan(0);
+  expect((await ordonnees(joueurs(page))).size).toBe(1);
+  const profils = page.locator('.p-selection__profil');
+  await expect(profils).toHaveCount(await joueurs(page).count());
+
+  // Le bas du texte de chaque lien, et non celui de sa zone de 44 px
+  const bas = await profils.evaluateAll((liens) =>
+    liens.map((lien) => {
+      const texte = document.createRange();
+      texte.selectNodeContents(lien);
+      return texte.getBoundingClientRect().bottom;
+    }),
+  );
+
+  expect(Math.max(...bas) - Math.min(...bas), bas.join(' / ')).toBeLessThanOrEqual(1);
+});
+
 test('un nom de joueur très long reste dans sa carte', async ({ page }, info) => {
   await page.goto(adresse());
   const premier = nomsAffiches(page).first();

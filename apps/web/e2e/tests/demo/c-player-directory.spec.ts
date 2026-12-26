@@ -196,3 +196,36 @@ for (const { prefixe, langue, appliquer } of [
     expect(await places()).toEqual(avant);
   });
 }
+
+test('le nom est sous le pseudo, hors du lien, et la recherche l’annonce', async ({ page }) => {
+  for (const vue of ['tableau', 'cartes']) {
+    await page.goto(`${ADRESSE}?vue=${vue}&lettre=K`);
+    const enTableau = vue === 'tableau' && largeur(page) >= 768;
+    const cadre = enTableau ? tableau(page) : liste(page);
+    const nom = cadre.getByText('Rodrigue Ahouansou', { exact: true });
+    const lien = cadre.getByRole('link', { name: 'Kpakpato', exact: true });
+
+    await expect(nom).toBeVisible();
+    const dessus = (await (enTableau ? lien : cadre.locator('.c-card__titre').first()).boundingBox())!;
+    expect((await nom.boundingBox())!.y).toBeGreaterThanOrEqual(dessus.y + dessus.height - 1);
+    await expect(page.getByRole('link', { name: 'Kpakpato', exact: true })).toHaveCount(1);
+    await expect(page.getByRole('searchbox', { name: 'Pseudo ou nom' })).toBeVisible();
+  }
+});
+
+test('en tableau, le haut de l’avatar est en face du haut du pseudo nommé', async ({ page }) => {
+  test.skip(largeur(page) < 768, 'Le tableau n’existe qu’à partir de 768 px');
+  await page.goto(`${ADRESSE}?lettre=K`);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const ligne = tableau(page).locator('.c-player-directory__identite', { hasText: 'Rodrigue Ahouansou' });
+  await expect(ligne).toBeVisible();
+
+  const ecart = await ligne.evaluate((element) => {
+    const texte = document.createRange();
+    texte.selectNodeContents(element.querySelector('.c-player-directory__lien')!);
+    const avatar = element.querySelector('.c-player-directory__avatar')!;
+    return Math.abs(avatar.getBoundingClientRect().top - texte.getBoundingClientRect().top);
+  });
+
+  expect(ecart).toBeLessThanOrEqual(4);
+});

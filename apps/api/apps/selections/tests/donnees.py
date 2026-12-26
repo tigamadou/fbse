@@ -56,7 +56,7 @@ def selection_complete() -> Complete:
         etapes_fr=[ETAPE_FR],
         etapes_en=[ETAPE_EN],
     )
-    joueur = creer_joueur(pseudo="Kpakpato", image=portrait)
+    joueur = creer_joueur(pseudo="Kpakpato", image=portrait, prenom="Rodrigue", nom="Ahouansou")
     creer_ligne(selection, joueur, capitaine=True, nombre_selections=4, rang=1)
     Staff.objects.create(selection=selection, nom="Prénom Nom", role_fr="Sélectionneur", role_en="Head coach")
     jour = timezone.localdate() + timedelta(days=10)

@@ -21,7 +21,7 @@ class ListeJoueursView(APIView):
     @extend_schema(
         operation_id="lister_joueurs",
         parameters=[
-            OpenApiParameter("q", str, description="Parties du pseudo, sans accents ni casse"),
+            OpenApiParameter("q", str, description="Parties du pseudo, du prénom ou du nom, sans accents ni casse"),
             OpenApiParameter("jeu", str, description="Adresse d'un jeu actif ; ignorée si elle est inconnue"),
             OpenApiParameter("departement", str, description="Ignoré s'il est inconnu"),
             OpenApiParameter("team", str, description="Adresse d'une team proposée ; ignorée sinon"),

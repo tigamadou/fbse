@@ -4,7 +4,7 @@ import type fr from './annuaires.fr';
 const accorder = (n: number, un: string, plusieurs: string) => (n === 1 ? un : plusieurs);
 
 const annuaires: Traduction<typeof fr> = {
-  recherche: { joueurs: 'Nickname', teams: 'Name or tag', bouton: 'Search' },
+  recherche: { joueurs: 'Nickname or name', teams: 'Name or tag', bouton: 'Search' },
   filtres: {
     titre: 'Filters',
     appliquer: 'Apply',

@@ -9,7 +9,7 @@ import { zonesTropPetites } from '../outils/zone-tactile';
 const VERSIONS: Record<string, [string, string]> = {
   'mentions-legales': ['0.1', '2026-12-24'],
   cgu: ['0.1', '2026-12-24'],
-  confidentialite: ['0.2', '2026-12-25'],
+  confidentialite: ['0.3', '2026-12-26'],
   'protection-des-mineurs': ['0.2', '2026-12-25'],
 };
 const DOCUMENTS = Object.keys(VERSIONS);

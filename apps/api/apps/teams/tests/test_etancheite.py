@@ -45,7 +45,13 @@ def monde() -> Monde:
     teams, affiches = [], []
     for rang, nom in enumerate(("Aigles", "Lions")):
         team = creer_team([jeu], nom=nom, slug=nom.lower(), tag=nom[:3].upper())
-        joueur = creer_joueur(pseudo=f"Visible{rang}", slug=f"visible-{rang}", departement="zou")
+        joueur = creer_joueur(
+            pseudo=f"Visible{rang}",
+            slug=f"visible-{rang}",
+            departement="zou",
+            prenom="Rodrigue",
+            nom=f"Ahouansou{rang}",
+        )
         inscrire(joueur, jeu)
         passer(team, joueur, date(2024, 1, 1), role="joueur", jeu=jeu)
         lier("e", team.pk, team.tag.lower())
@@ -57,8 +63,11 @@ def monde() -> Monde:
 
 def retenir(present: Monde, teams: list[Team]) -> list[Joueur]:
     """Les quatre façons d'être retenu, avec tout ce qu'un profil peut montrer ; une par team, à tour de rôle."""
+    # Un joueur marqué mineur, ou d'âge inconnu, ne peut pas avoir de nom enregistré
     retenus = []
     for rang, cas in enumerate(CAS, start=1):
+        nomme = cas in ("jeunes", "masque")
+        noms = {"prenom": f"Prenomsecret{rang}", "nom": f"Nomsecret{rang}"} if nomme else {}
         joueur = creer_retenu(
             cas,
             present.jeu,
@@ -68,6 +77,7 @@ def retenir(present: Monde, teams: list[Team]) -> list[Joueur]:
             departement="alibori",
             gamertags=[{"plateforme": "PSN", "identifiant": f"GT-SECRET-{rang}"}],
             depuis=date(2018, 3, 1),
+            **noms,
         )
         inscrire(joueur, present.jeu)
         lier("j", joueur.pk, f"cache-{rang}")
@@ -124,7 +134,8 @@ def relever(client: Client, chemins: list[str]) -> dict[str, tuple[int, str, Any
 def interdits(retenus: list[Joueur]) -> list[str]:
     dossiers = [joueur.image.dossier for joueur in retenus if joueur.image is not None]
     assert len(dossiers) == len(CAS)
-    return [*(j.pseudo for j in retenus), "adresse-secrete", "GT-SECRET", '"2018-', '"2019-', *dossiers]
+    noms = ["Prenomsecret", "Nomsecret"]
+    return [*(j.pseudo for j in retenus), *noms, "adresse-secrete", "GT-SECRET", '"2018-', '"2019-', *dossiers]
 
 
 def sans_les_nombres(valeur: Any) -> Any:
@@ -173,7 +184,7 @@ def test_les_trois_nombres_qui_comptent_les_retenus(client: Client) -> None:
     assert [team["membres"] for team in bloc] == [3, 3]
 
 
-@pytest.mark.parametrize("q", ["Furtif1", "Furtif2", "Furtif3", "Furtif4"])
+@pytest.mark.parametrize("q", ["Furtif1", "Furtif2", "Furtif3", "Furtif4", "Prenomsecret3", "Nomsecret4"])
 def test_la_recherche_d_un_retenu_ne_trouve_rien(client: Client, q: str) -> None:
     present = monde()
     retenir(present, present.teams)
@@ -239,4 +250,8 @@ def test_masquer_puis_demasquer(client: Client) -> None:
     assert masque[f"joueurs/{joueur.slug} [fr]"][0] == 404
     assert masque[f"liens/j/{joueur.slug} [fr]"][0] == 404
     assert not [adresse for adresse, (_, texte, _) in masque.items() if joueur.pseudo in texte]
+    # Le nom disparaît à la requête suivante, puis revient
+    assert joueur.nom in avant["joueurs [fr]"][1]
+    assert joueur.nom in avant["teams/aigles [fr]"][1]
+    assert not [adresse for adresse, (_, texte, _) in masque.items() if joueur.nom in texte]
     assert relever(client, chemins) == avant

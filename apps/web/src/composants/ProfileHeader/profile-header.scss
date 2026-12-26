@@ -78,13 +78,24 @@
     }
   }
 
+  // Une rangée qui passe à la ligne : chaque enfant prend la sienne, sauf ceux qui partagent une ligne de base
   &__texte {
     display: flex;
-    flex-direction: column;
+    flex-flow: row wrap;
     grid-area: texte;
-    gap: sp(2);
+    align-items: baseline;
+    gap: sp(2) sp(1);
     min-width: 0;
     padding-top: sp(3);
+
+    @include mq(md) {
+      column-gap: sp(3);
+    }
+
+    > * {
+      flex: 0 1 100%;
+      min-width: 0;
+    }
 
     p {
       margin: 0;
@@ -101,16 +112,60 @@
     text-transform: none;
   }
 
-  // Une rangée qui passe à la ligne à partir de md, comme sur la maquette 3a
+  &__nom {
+    color: $color-ink-2;
+    overflow-wrap: anywhere;
+
+    @include type(body);
+  }
+
+  // Sous md, le nom partage la ligne du département (3b) ; au-delà, celle du pseudo (3a)
+  &__texte > &__nom {
+    flex-basis: auto;
+    max-width: 100%;
+  }
+
+  &__texte > &__pseudo {
+    @include mq(md) {
+      flex-basis: auto;
+      max-width: 100%;
+    }
+  }
+
+  // Une rangée qui passe à la ligne à partir de md, comme sur la maquette 3a. Sous md, ses éléments rejoignent ceux
+  // du texte, pour que le département suive le nom
   &__details {
-    display: flex;
-    flex-direction: column;
-    gap: sp(2);
+    display: contents;
+
+    > * {
+      flex: 0 1 100%;
+      min-width: 0;
+    }
+
+    > .c-profile-header__departement {
+      flex-basis: auto;
+      max-width: 100%;
+    }
 
     @include mq(md) {
+      display: flex;
       flex-flow: row wrap;
       align-items: center;
-      column-gap: sp(5);
+      gap: sp(2) sp(5);
+
+      > *,
+      > .c-profile-header__departement {
+        flex: 0 1 auto;
+      }
+    }
+  }
+
+  // Le point médian de l'écran 3b, en fin de ligne du nom : jamais sans les deux, jamais en tête de ligne
+  &__nom:has(~ &__details &__departement)::after {
+    content: ' ·' / '';
+
+    @include mq(md) {
+      content: none;
     }
   }
 

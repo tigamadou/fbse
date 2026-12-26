@@ -2,7 +2,7 @@
 const accorder = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs : un);
 
 const annuaires = {
-  recherche: { joueurs: 'Pseudo', teams: 'Nom ou tag', bouton: 'Rechercher' },
+  recherche: { joueurs: 'Pseudo ou nom', teams: 'Nom ou tag', bouton: 'Rechercher' },
   filtres: {
     titre: 'Filtres',
     appliquer: 'Appliquer',

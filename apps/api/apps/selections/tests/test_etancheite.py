@@ -115,3 +115,22 @@ def test_marquer_un_joueur_retient_des_la_requete_suivante(client: Client) -> No
 
     apres = client.get("/api/v1/selections/une").json()
     assert (apres["effectif"][0]["rang"], apres["palmares"][0]["joueur"], apres["image"]) == (None, None, None)
+
+
+def test_aucun_nom_ne_sort_d_une_selection_a_un_retenu(client: Client) -> None:
+    secret = {"prenom": "Prenomsecret", "nom": "Nomsecret"}
+    selections = [
+        equipe("open", creer_joueur(masque=True, **secret), "aa1"),
+        equipe("jeunes", creer_joueur(**secret), "bb2"),
+        equipe("open", creer_joueur(masque=True, **secret), "cc3"),
+    ]
+    for selection in selections:
+        creer_ligne(selection, creer_joueur(prenom="Prenomvoisin", nom="Nomvoisin"))
+
+    for adresse in adresses(selections):
+        for langue in ("fr", "en"):
+            separateur = "&" if "?" in adresse else "?"
+            reponse = client.get(f"/api/v1/{adresse}{separateur}langue={langue}")
+            assert reponse.status_code in (200, 204), adresse
+            texte = reponse.content.decode()
+            assert not [interdit for interdit in (*secret.values(), "voisin") if interdit in texte], adresse

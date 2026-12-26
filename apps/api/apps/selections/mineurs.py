@@ -19,6 +19,7 @@ class LignePublique:
     selections: int | None
     rang: int | None
     image: Image | None
+    nom: str | None = None
 
 
 class RegleMineurs:
@@ -44,12 +45,19 @@ class RegleMineurs:
     def est_retenu(self, joueur: Joueur) -> bool:
         return joueur.pk in self._mineurs
 
-    def ligne(self, ligne: Effectif) -> LignePublique:
+    def ligne(self, ligne: Effectif, *, effectif_affichable: bool = False) -> LignePublique:
+        """`effectif_affichable` : réponse de `profils_liables` pour la sélection, sans laquelle aucun nom ne sort."""
         joueur = ligne.joueur
         if self.est_retenu(joueur):
             return LignePublique(joueur.pseudo, ligne.statut, False, None, None, None)
         return LignePublique(
-            joueur.pseudo, ligne.statut, ligne.capitaine, ligne.nombre_selections, ligne.rang, joueur.image
+            joueur.pseudo,
+            ligne.statut,
+            ligne.capitaine,
+            ligne.nombre_selections,
+            ligne.rang,
+            joueur.image,
+            joueur.nom_complet if effectif_affichable else None,
         )
 
     def photo(self, selection: Selection) -> Image | None:

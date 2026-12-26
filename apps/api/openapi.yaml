@@ -333,7 +333,7 @@ paths:
         name: q
         schema:
           type: string
-        description: Parties du pseudo, sans accents ni casse
+        description: Parties du pseudo, du prénom ou du nom, sans accents ni casse
       - in: query
         name: sens
         schema:
@@ -1689,6 +1689,9 @@ components:
           type: string
         pseudo:
           type: string
+        nom:
+          type: string
+          nullable: true
         image:
           allOf:
           - $ref: '#/components/schemas/Image'
@@ -1725,6 +1728,7 @@ components:
       - image
       - jeux
       - lien
+      - nom
       - passages
       - pseudo
       - slug
@@ -2101,12 +2105,16 @@ components:
           type: string
         pseudo:
           type: string
+        nom:
+          type: string
+          nullable: true
         image:
           allOf:
           - $ref: '#/components/schemas/Image'
           nullable: true
       required:
       - image
+      - nom
       - pseudo
       - slug
     LangueEnum:
@@ -2188,6 +2196,9 @@ components:
           type: string
         pseudo:
           type: string
+        nom:
+          type: string
+          nullable: true
         image:
           allOf:
           - $ref: '#/components/schemas/Image'
@@ -2208,6 +2219,7 @@ components:
       - departement
       - image
       - jeux
+      - nom
       - pseudo
       - slug
       - teams
@@ -2216,6 +2228,9 @@ components:
       properties:
         pseudo:
           type: string
+        nom:
+          type: string
+          nullable: true
         statut:
           oneOf:
           - type: string
@@ -2242,6 +2257,7 @@ components:
       - capitaine
       - image
       - joueur
+      - nom
       - pseudo
       - rang
       - selections

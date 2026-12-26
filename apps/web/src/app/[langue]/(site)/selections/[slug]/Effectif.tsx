@@ -28,7 +28,7 @@ export function composition(effectif: Selection['effectif'], langue: Langue): st
 /** Une information absente, ou retenue par l'API, ne laisse ni texte, ni marque, ni emplacement. */
 function LigneJoueur({ joueur, langue, adresse }: { joueur: Joueur; langue: Langue; adresse: Adresse }): ReactNode {
   const t = textesDe(langue);
-  const { pseudo, statut, capitaine, selections, rang, image } = joueur;
+  const { pseudo, nom, statut, capitaine, selections, rang, image } = joueur;
   const role = [t[statut], capitaine && t.capitaine].filter(Boolean).join(' · ');
   const stats = [selections !== null && t.nbSelections(selections), rang !== null && t.rang(rang)]
     .filter(Boolean)
@@ -53,6 +53,8 @@ function LigneJoueur({ joueur, langue, adresse }: { joueur: Joueur; langue: Lang
             pseudo
           )}
         </span>
+        {/* Publié ou retenu par l'API : la page ne décide rien, et un nom absent ne laisse aucun emplacement */}
+        {nom !== null && <span className="p-selection__nom-joueur">{nom}</span>}
         <span className="p-selection__role">{role}</span>
         {stats && <span className="p-selection__stats">{stats}</span>}
       </p>

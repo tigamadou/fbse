@@ -98,6 +98,45 @@ JEUX = {
     ("mlbb", "tekken-8"): ("Double_Jeu",),
 }
 
+# Inventés ; les autres n'ont pas de nom : les mineurs, et Mawuena, joueur affichable dont le nom n'est pas saisi
+NOMS = {
+    "Zangbéto": ("Arnaud", "Kpadonou"),
+    "Kpakpato": ("Rodrigue", "Ahouansou"),
+    "Ayaba": ("Marie-Bénédicte Oluwaféyisayo Houéfa", "Hounkpatin-Tossavi N'Tcha-Kpodjinou"),
+    "Sèna": ("Prisca", "Adjovi"),
+    "Hadoken229": ("Boris", "Houngbo"),
+    "Sika": ("Nadège", "Tossou"),
+    "Agbo": ("Wilfried", "Sossou"),
+    "Maxi10": ("Maxime", "Dégbey"),
+    "Akpovi": ("Romaric", "Houessou"),
+    "Yémalin": ("Fabrice", "Hounkpè"),
+    "Coffi_FC": ("Romaric", "Houessou"),
+    "Lokossa": ("Serge", "Kakpo"),
+    "Fifamè": ("Grâce", "Allagbé"),
+    "Tundé": ("Landry", "Akakpo"),
+    "Nado": ("Hermann", "Zannou"),
+    "Gbèmi": ("Crespin", "Dansou"),
+    "Ras_B": ("Rachid", "Orou"),
+    "Reine_CR": ("Carine", "Quenum"),
+    "Ablawa": ("Mireille", "Houéto"),
+    "Koffi_eF": ("Aristide", "Koudjo"),
+    "Agossou": ("Pascal", "Ahouandjinou"),
+    "Azonhiho": ("Ismaël", "Sanni"),
+    "Bossou": ("Cédric", "Gnonlonfoun"),
+    "Codjo": ("Aurel", "Tokpo"),
+    "Dah_Fist": ("Judicaël", "Adéchian"),
+    "Gandaho": ("Romuald", "Assogba"),
+    "Gbèto": ("Euloge", "Chabi"),
+    "Kéké": ("Steeve", "Hounnou"),
+    "LuluCR": ("Lucrèce", "Amoussou"),
+    "RoiDuDahomey": ("Olivier", "Aïzan"),
+    "Tchokpon": ("Marius", "Loko"),
+    "Nonvidé": ("Sandrine", "Hessou"),
+    "Masque_Demo": ("Gildas", "Vodounon"),
+    "Double_Jeu": ("Armel", "Kassa"),
+    "Retour_Demo": ("Brice", "Tamou"),
+}
+
 DEPUIS = {"Kpakpato": date(2025, 3, 1)}
 GAMERTAGS = {
     "Kpakpato": [("PlayStation", "Kpakpato_229"), ("Steam", "kpakpato"), ("Tekken ID", "4fQ2-Xk9m")],
@@ -111,8 +150,11 @@ def charger() -> None:
     listes = {pseudo: [jeux[slug] for slug in slugs] for slugs, pseudos in JEUX.items() for pseudo in pseudos}
     for pseudo in PSEUDOS:
         numero = PHOTOS.get(pseudo)
+        prenom, nom = NOMS.get(pseudo, ("", ""))
         donnees = DonneesJoueur(
             pseudo=pseudo,
+            prenom=prenom,
+            nom=nom,
             mineur=pseudo in MINEURS,
             masque=pseudo in MASQUES,
             image=None if numero is None else photo_demo(numero),

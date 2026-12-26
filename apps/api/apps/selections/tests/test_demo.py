@@ -106,3 +106,22 @@ def test_se_relance_sans_doublon() -> None:
     demo.charger()
 
     assert etat() == avant
+
+
+def noms(client: Client, slug: str) -> list[str | None]:
+    return [ligne["nom"] for ligne in lire(client, f"selections/{slug}")["effectif"]]
+
+
+def test_les_noms_des_effectifs(client: Client) -> None:
+    assert noms(client, "tekken-8-open") == [
+        "Arnaud Kpadonou",
+        "Rodrigue Ahouansou",
+        "Marie-Bénédicte Oluwaféyisayo Houéfa Hounkpatin-Tossavi N'Tcha-Kpodjinou",
+        None,
+        "Prisca Adjovi",
+    ]
+    # À cause de Lys, mineure : ses coéquipières sont nommées en base
+    assert noms(client, "clash-royale-feminin") == [None] * 3
+    assert noms(client, "ea-fc-27-jeunes") == [None] * 3
+    assert noms(client, "ea-fc-27-open").count("Romaric Houessou") == 2
+    assert Joueur.objects.get(pseudo="Reine_CR").nom_complet == "Carine Quenum"

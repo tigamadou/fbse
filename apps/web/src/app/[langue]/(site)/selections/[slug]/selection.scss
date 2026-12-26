@@ -67,6 +67,24 @@
   }
 }
 
+// Ligne avec lien, sous « md » : le texte du pseudo est au bas de sa zone de 44 px, l'avatar le suit au lieu de se
+// centrer sur la ligne. Les cartes ne changent pas
+.p-selection__joueur:has(.p-selection__profil) {
+  align-items: flex-start;
+
+  .p-selection__avatar {
+    margin-top: sp(6);
+  }
+
+  @include mq(md) {
+    align-items: stretch;
+
+    .p-selection__avatar {
+      margin-top: 0;
+    }
+  }
+}
+
 .p-selection__identite {
   display: flex;
   flex-direction: column;
@@ -79,11 +97,18 @@
   @include type(titre-carte-sm);
 }
 
-// Positionné : sans cela, le rôle qui le suit prend le pixel de leur bord commun quand celui-ci est fractionnaire
+.p-selection__nom-joueur {
+  color: $color-ink-2;
+
+  @include type(label);
+}
+
+// Positionné : sans cela, le nom ou le rôle qui le suit prend le pixel de leur bord commun quand celui-ci est
+// fractionnaire. Texte au bas de la zone : le nom suit le pseudo de près, sans marge négative
 .p-selection__profil {
   position: relative;
   display: inline-flex;
-  align-items: center;
+  align-items: flex-end;
   min-width: $tap-target;
   max-width: 100%;
   min-height: $tap-target;

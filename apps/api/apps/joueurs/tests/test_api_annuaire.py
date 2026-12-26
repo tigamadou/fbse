@@ -56,7 +56,8 @@ def test_une_base_vide(client: Client) -> None:
 def test_une_ligne_complete(client: Client) -> None:
     jeu = creer_jeu(slug="tekken-8", nom="Tekken 8", code="TK8")
     image = creer_image()
-    sena = joueur("Sèna", (jeu,), slug="sena", image=image, departement="oueme")
+    noms = {"prenom": "Prisca", "nom": "Adjovi"}
+    sena = joueur("Sèna", (jeu,), slug="sena", image=image, departement="oueme", **noms)
     ancienne, actuelle = creer_team(), creer_team(nom="Cotonou Titans", slug="titans", tag="CTN")
     membre(ancienne, sena, date(2025, 1, 1))
     membre(actuelle, sena)
@@ -69,6 +70,7 @@ def test_une_ligne_complete(client: Client) -> None:
         {
             "slug": "sena",
             "pseudo": "Sèna",
+            "nom": "Prisca Adjovi",
             "image": ImageSerializer(image).data,
             "departement": {"cle": "oueme", "nom": "Ouémé"},
             "teams": [citee],
@@ -249,9 +251,9 @@ def test_la_route_est_en_lecture_seule_et_jamais_mise_en_cache(client: Client) -
     assert "no-store" in client.get("/api/v1/joueurs")["Cache-Control"]
 
 
-def requetes(client: Client) -> int:
+def requetes(client: Client, **parametres: str) -> int:
     with CaptureQueriesContext(connection) as capture:
-        lire(client)
+        lire(client, **parametres)
     return len(capture)
 
 
@@ -259,11 +261,60 @@ def test_le_nombre_de_requetes_ne_depend_pas_du_volume(client: Client) -> None:
     def remplir(nombre: int) -> None:
         for _ in range(nombre):
             jeu = creer_jeu()
-            cible = joueur("Sam", (jeu,), image=creer_image(), departement="zou")
+            noms = {"prenom": "Rodrigue", "nom": "Ahouansou"}
+            cible = joueur("Sam", (jeu,), image=creer_image(), departement="zou", **noms)
             membre(creer_team(), cible)
 
     remplir(1)
-    reference = requetes(client)
+    references = requetes(client), requetes(client, q="sam ahouansou")
     remplir(24)
 
-    assert requetes(client) == reference
+    assert (requetes(client), requetes(client, q="sam ahouansou")) == references
+
+
+def nomme(pseudo: str, prenom: str, nom: str, **champs: object) -> Joueur:
+    return joueur(pseudo, (), prenom=prenom, nom=nom, **champs)
+
+
+@pytest.mark.parametrize("q", ["ahouansou", "AHOUANSOU", "Rodrigue Ahou", "kpakpato rodrigue"])
+def test_la_recherche_trouve_par_le_nom(client: Client, q: str) -> None:
+    nomme("Kpakpato", "Rodrigue", "Ahouansou")
+    joueur("Sika")
+
+    assert pseudos(lire(client, q=q)) == ["Kpakpato"]
+    assert lire(client, q="rodrigue inconnu")["joueurs"] == []
+
+
+@pytest.mark.parametrize("q", ["benedicte", "houefa", "kpodjinou"])
+def test_chaque_mot_se_cherche_sans_accent_dans_les_trois_champs(client: Client, q: str) -> None:
+    nomme("Ayàba", "Bénédicte Houéfa", "Kpodjinou")
+    joueur("Sika")
+
+    assert pseudos(lire(client, q=f"{q} ayaba")) == ["Ayàba"]
+
+
+def test_le_tri_et_les_lettres_restent_sur_le_pseudo(client: Client) -> None:
+    nomme("Zed", "Yves", "Abalo")
+
+    annuaire = lire(client, q="abalo")
+
+    assert (pseudos(annuaire), annuaire["lettres"]) == (["Zed"], ["Z"])
+    assert lire(client, lettre="A")["total"] == 0
+
+
+@pytest.mark.parametrize("cas", ["masque", "jeunes"])
+def test_chercher_le_nom_d_un_joueur_cache_repond_comme_un_inconnu(client: Client, cas: str) -> None:
+    joueur("Sika")
+    creer_retenu(cas, prenom="Gildas", nom="Vodounon")
+
+    inconnu = client.get("/api/v1/joueurs?q=zzzz")
+
+    for q in ("Vodounon", "Gildas", "Gildas Vodounon"):
+        reponse = client.get(f"/api/v1/joueurs?{urlencode({'q': q})}")
+        assert (reponse.status_code, reponse.content) == (inconnu.status_code, inconnu.content), q
+
+
+def test_une_ligne_sans_nom(client: Client) -> None:
+    joueur("Sika")
+
+    assert lire(client)["joueurs"][0]["nom"] is None

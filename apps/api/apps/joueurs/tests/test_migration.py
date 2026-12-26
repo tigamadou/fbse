@@ -41,3 +41,21 @@ def test_les_joueurs_deja_en_base_recoivent_leur_lien() -> None:
     finally:
         executeur = MigrationExecutor(connection)
         executeur.migrate(executeur.loader.graph.leaf_nodes())
+
+
+def test_la_migration_ne_nomme_aucun_joueur_existant() -> None:
+    avant, apres = [("joueurs", "0003_liens_courts")], [("joueurs", "0004_noms")]
+    executeur = MigrationExecutor(connection)
+    try:
+        executeur.migrate(avant)
+        joueurs = executeur.loader.project_state(avant).apps.get_model("joueurs", "Joueur")
+        joueurs.objects.create(pseudo="Sika", slug="sika")
+
+        executeur = MigrationExecutor(connection)
+        executeur.migrate(apres)
+        joueurs = executeur.loader.project_state(apres).apps.get_model("joueurs", "Joueur")
+
+        assert list(joueurs.objects.values_list("prenom", "nom")) == [("", "")]
+    finally:
+        executeur = MigrationExecutor(connection)
+        executeur.migrate(executeur.loader.graph.leaf_nodes())

@@ -33,6 +33,7 @@ const SELECTION: Selection = {
   effectif: [
     {
       pseudo: 'Zangbéto',
+      nom: null,
       statut: 'titulaire',
       capitaine: true,
       selections: 4,
@@ -40,7 +41,16 @@ const SELECTION: Selection = {
       image: null,
       joueur: 'zangbeto',
     },
-    { pseudo: 'Sèna', statut: 'remplacant', capitaine: false, selections: 1, rang: 5, image: null, joueur: 'sena' },
+    {
+      pseudo: 'Sèna',
+      nom: null,
+      statut: 'remplacant',
+      capitaine: false,
+      selections: 1,
+      rang: 5,
+      image: null,
+      joueur: 'sena',
+    },
   ],
   staff: [{ nom: 'Prénom Nom', role: 'Sélectionneur', langue: 'fr' }],
   echeances: [{ ...ECHEANCE, nom: 'Stage de préparation', type: 'preparation' }, ECHEANCE],
@@ -229,7 +239,7 @@ test('contenu traduit : ni mention ni lang', async () => {
 });
 
 test('sélection Jeunes aux valeurs nulles : aucun mot d’information retenue', async () => {
-  const sans = { capitaine: false, selections: null, rang: null, image: null, joueur: null };
+  const sans = { nom: null, capitaine: false, selections: null, rang: null, image: null, joueur: null };
   servir({
     categorie: 'jeunes',
     image: null,
@@ -242,7 +252,7 @@ test('sélection Jeunes aux valeurs nulles : aucun mot d’information retenue',
   const effectif = /<section class="p-selection__effectif">.*?<\/section>/.exec(html)![0];
 
   expect(texte(effectif).trim()).toBe('Effectif Dossou_FC Titulaire Kiki229 Remplaçant');
-  expect(effectif).not.toMatch(/<img|—|mineur|capitaine|national|data-/);
+  expect(effectif).not.toMatch(/<img|—|mineur|capitaine|national|data-|nom-joueur/);
   expect(html).not.toContain('<img');
 });
 
@@ -271,6 +281,18 @@ test('métadonnées : canonique, description sans pseudo, aperçu sans date', as
   });
   expect(meta.openGraph).not.toHaveProperty('publishedTime');
   expect(JSON.stringify(meta)).not.toMatch(/Zangbéto|Sèna/);
+});
+
+test('le nom est dans l’effectif, pas dans le palmarès ni les métadonnées', async () => {
+  servir({ effectif: SELECTION.effectif.map((membre) => ({ ...membre, nom: `Inventé ${membre.pseudo}` })) });
+  const html = await rendre();
+  const effectif = /<section class="p-selection__effectif">.*?<\/section>/.exec(html)![0];
+  const palmares = /<li class="c-palmares__ligne.*?<\/li>/.exec(html)![0];
+
+  expect(effectif).toContain('Inventé Zangbéto');
+  expect(palmares).toContain('Zangbéto');
+  expect(html.match(/Inventé/g)).toHaveLength(2);
+  expect(JSON.stringify(await generateMetadata(proprietes()))).not.toContain('Inventé');
 });
 
 test.each([404, 500])('lien court illisible (%s) : la page s’affiche sans partage', async (statut) => {

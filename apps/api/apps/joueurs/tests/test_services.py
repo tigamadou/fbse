@@ -7,10 +7,12 @@ from django.utils import timezone
 
 from apps.jeux.models import Jeu
 from apps.jeux.tests.fabriques import creer_jeu
+from apps.joueurs.liens import PREFIXE
 from apps.joueurs.models import JeuDuJoueur, Joueur
 from apps.joueurs.services import DonneesJoueur, JoueurRefuse, enregistrer_joueur, motif_du_refus
 from apps.joueurs.tests.concurrence import avant_insertion
 from apps.joueurs.tests.fabriques import creer_joueur
+from apps.liens.models import Lien
 
 pytestmark = pytest.mark.django_db
 
@@ -178,3 +180,76 @@ def test_une_adresse_trop_longue_est_coupee_avant_son_numero(pseudo: str, racine
     second = enregistrer_joueur(donnees(pseudo=pseudo))
 
     assert (premier.slug, second.slug) == (racine, f"{racine}-2")
+
+
+@pytest.mark.parametrize(
+    ("prenom", "nom"),
+    [
+        ("Rodrigue", "Ahouansou"),
+        ("Marie-Bénédicte Oluwaféyisayo Houéfa", "Hounkpatin-Tossavi N'Tcha-Kpodjinou"),
+        ("p" * 60, "n" * 60),
+    ],
+    ids=["simple", "compose", "longueur-maximale"],
+)
+def test_le_nom_est_enregistre_sans_ses_espaces(prenom: str, nom: str) -> None:
+    joueur = enregistrer_joueur(donnees(prenom=f"  {prenom} ", nom=f" {nom}  "))
+
+    joueur.refresh_from_db()
+    assert (joueur.prenom, joueur.nom) == (prenom, nom)
+
+
+@pytest.mark.parametrize(
+    ("champs", "message"),
+    [
+        ({"prenom": "p" * 61, "nom": "B"}, "prenom : 60 caractères au plus"),
+        ({"prenom": "A", "nom": "n" * 61}, "nom : 60 caractères au plus"),
+        ({"prenom": "<b>A</b>", "nom": "B"}, "prenom : "),
+        ({"prenom": "A", "nom": "<b>B</b>"}, "nom : "),
+        ({"nom": "B"}, "prenom : obligatoire avec un nom"),
+        ({"prenom": "A"}, "nom : obligatoire avec un prénom"),
+        ({"prenom": "  ", "nom": "B"}, "prenom : obligatoire avec un nom"),
+        ({"prenom": "A", "nom": "  "}, "nom : obligatoire avec un prénom"),
+        ({"mineur": True, "prenom": "A", "nom": "B"}, "nom : un joueur marqué mineur n'a ni prénom ni nom"),
+    ],
+)
+def test_nom_refuse(champs: dict[str, object], message: str) -> None:
+    with pytest.raises(JoueurRefuse, match=f"^{message}"):
+        enregistrer_joueur(donnees(**champs))
+
+    assert not Joueur.objects.exists()
+
+
+def test_marquer_mineur_un_joueur_nomme_demande_de_retirer_le_nom() -> None:
+    joueur = enregistrer_joueur(donnees(prenom="Rodrigue", nom="Ahouansou"))
+
+    with pytest.raises(JoueurRefuse, match=r"^nom : un joueur marqué mineur n'a ni prénom ni nom$"):
+        enregistrer_joueur(donnees(mineur=True, prenom="Rodrigue", nom="Ahouansou"), joueur)
+
+    joueur.refresh_from_db()
+    assert (joueur.mineur, joueur.prenom, joueur.nom) == (False, "Rodrigue", "Ahouansou")
+
+    enregistrer_joueur(donnees(mineur=True, prenom="", nom=""), joueur)
+
+    joueur.refresh_from_db()
+    assert (joueur.mineur, joueur.prenom, joueur.nom) == (True, "", "")
+
+
+def test_un_joueur_masque_garde_son_nom() -> None:
+    joueur = enregistrer_joueur(donnees(masque=True, prenom="Gildas", nom="Vodounon"))
+
+    joueur.refresh_from_db()
+    assert joueur.nom_complet == "Gildas Vodounon"
+
+
+def test_l_adresse_et_le_lien_ne_viennent_que_du_pseudo() -> None:
+    joueur = enregistrer_joueur(donnees(prenom="Rodrigue", nom="Ahouansou"))
+
+    codes = Lien.objects.filter(prefixe=PREFIXE, cible=str(joueur.pk)).values_list("code", flat=True)
+    assert (joueur.slug, list(codes)) == ("sika", ["sika"])
+
+
+def test_deux_joueurs_portent_le_meme_nom() -> None:
+    for pseudo in ("Akpovi", "Coffi"):
+        enregistrer_joueur(donnees(pseudo=pseudo, prenom="Romaric", nom="Houessou"))
+
+    assert Joueur.objects.filter(prenom="Romaric", nom="Houessou").count() == 2

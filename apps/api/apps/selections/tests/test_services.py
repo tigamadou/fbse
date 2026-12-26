@@ -3,6 +3,8 @@ from datetime import date
 from typing import Any
 
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 
 from apps.jeux.tests.fabriques import creer_jeu
 from apps.joueurs.models import Joueur
@@ -341,3 +343,107 @@ def test_un_mineur_qui_reste_garde_la_photo_enregistree() -> None:
     enregistrer_effectif(selection, [ligne(joueur), ligne()])
 
     assert photo(selection) is not None
+
+
+def nomme(pseudo: str = "Kpakpato", **champs: object) -> Joueur:
+    return creer_joueur(pseudo=pseudo, prenom="Prenomsecret", nom="Nomsecret", **champs)
+
+
+def refus_des_nommes(pseudos: str) -> str:
+    return f"^joueur : {pseudos} : retirer le nom avant une sélection Jeunes$"
+
+
+ECRITURES = ("INSERT", "UPDATE", "DELETE")
+
+
+def aucune_ecriture(requetes: CaptureQueriesContext) -> bool:
+    return not any(requete["sql"].startswith(ECRITURES) for requete in requetes.captured_queries)
+
+
+def test_une_selection_jeunes_refuse_un_joueur_nomme() -> None:
+    selection = creer_selection(categorie="jeunes", image=creer_image())
+    sortant = creer_ligne(selection, creer_joueur(mineur=True))
+    coequipier = creer_joueur()
+    nouvelles = [ligne(nomme("Zed")), ligne(coequipier), ligne(nomme("Abalo"))]
+
+    with pytest.raises(SelectionRefusee, match=refus_des_nommes("Abalo, Zed")) as refus:
+        enregistrer_effectif(selection, nouvelles)
+
+    assert "secret" not in str(refus.value)
+    assert list(Effectif.objects.all()) == [sortant]
+    assert photo(selection) is not None
+    assert not any(mineur(nouvelle.joueur) for nouvelle in nouvelles)
+
+
+def test_passer_en_jeunes_refuse_un_joueur_nomme() -> None:
+    selection = creer_selection(publiee_le=None, etat="brouillon", slug="ancien-open")
+    creer_ligne(selection, nomme())
+    coequipier = creer_ligne(selection).joueur
+
+    with pytest.raises(SelectionRefusee, match=refus_des_nommes("Kpakpato")):
+        enregistrer_selection(donnees(jeu=selection.jeu, categorie="jeunes", saison="2029"), selection)
+
+    selection.refresh_from_db()
+    assert (selection.categorie, selection.slug, selection.saison) == ("open", "ancien-open", "2026–2027")
+    assert not mineur(coequipier)
+
+
+def test_une_selection_jeunes_existante_refuse_toute_reecriture_avec_un_nomme() -> None:
+    selection = creer_selection(categorie="jeunes")
+    creer_ligne(selection, nomme())
+
+    with pytest.raises(SelectionRefusee, match=refus_des_nommes("Kpakpato")):
+        enregistrer_selection(donnees(jeu=selection.jeu, categorie="jeunes", saison="2029"), selection)
+
+    selection.refresh_from_db()
+    assert selection.saison == "2026–2027"
+
+
+def test_un_joueur_nomme_peut_sortir_d_une_selection_jeunes() -> None:
+    selection = creer_selection(categorie="jeunes")
+    creer_ligne(selection, nomme())
+
+    enregistrer_effectif(selection, [])
+
+    assert not selection.effectif.exists()
+
+
+@pytest.mark.parametrize("porte", ["effectif", "categorie"])
+def test_le_refus_precede_toute_ecriture(porte: str) -> None:
+    categorie = "jeunes" if porte == "effectif" else "open"
+    selection = creer_selection(categorie=categorie, publiee_le=None, etat="brouillon", image=creer_image())
+    joueur = creer_ligne(selection, nomme()).joueur
+    creer_ligne(selection, creer_joueur(mineur=True))
+
+    lignes, champs = [ligne(joueur)], donnees(jeu=selection.jeu, categorie="jeunes")
+
+    def ecrire() -> None:
+        if porte == "effectif":
+            enregistrer_effectif(selection, lignes)
+        else:
+            enregistrer_selection(champs, selection)
+
+    with CaptureQueriesContext(connection) as requetes, pytest.raises(SelectionRefusee):
+        ecrire()
+
+    assert requetes.captured_queries
+    assert aucune_ecriture(requetes)
+
+
+def test_une_selection_jeunes_accepte_des_joueurs_sans_nom() -> None:
+    selection = creer_selection(categorie="jeunes", publiee_le=None, etat="brouillon")
+    joueur = creer_joueur()
+
+    enregistrer_effectif(selection, [ligne(joueur)])
+    enregistrer_selection(donnees(jeu=selection.jeu, categorie="jeunes"), selection)
+
+    assert mineur(joueur)
+
+
+def test_une_selection_open_accepte_un_joueur_nomme() -> None:
+    selection, joueur = creer_selection(publiee_le=None, etat="brouillon"), nomme()
+
+    enregistrer_effectif(selection, [ligne(joueur)])
+    enregistrer_selection(donnees(jeu=selection.jeu), selection)
+
+    assert not mineur(joueur)

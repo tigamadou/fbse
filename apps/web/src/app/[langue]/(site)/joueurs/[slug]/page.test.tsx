@@ -11,6 +11,7 @@ const TEAM = { slug: 'cotonou-titans', nom: 'Cotonou Titans', tag: 'CTN' };
 const FICHE: FicheJoueur = {
   slug: 'kpakpato',
   pseudo: 'Kpakpato',
+  nom: null,
   image: null,
   departement: { cle: 'littoral', nom: 'Littoral' },
   jeux: [JEU],
@@ -229,4 +230,22 @@ test.each([
 
 test('langue inconnue : 404', async () => {
   await expect(rendre('de')).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
+});
+
+test.each([
+  ['fr', 'Profil de Kpakpato (Rodrigue Ahouansou) à la Fédération Béninoise des Sports Électroniques.'],
+  ['en', 'Profile of Kpakpato (Rodrigue Ahouansou) at the Benin Esports Federation.'],
+])('en %s, seule la description nomme le joueur', async (langue, description) => {
+  servir({ nom: 'Rodrigue Ahouansou' });
+
+  const balises = await generateMetadata(proprietes(langue));
+
+  expect(balises.description).toBe(description);
+  expect(balises.openGraph?.description).toBe(description);
+  expect(balises.twitter?.description).toBe(description);
+  expect(balises.title).not.toContain('Ahouansou');
+  expect(JSON.stringify(balises.openGraph?.images)).toContain('"alt":"Kpakpato"');
+  const html = await rendre(langue);
+  expect(html).toContain('<p class="c-profile-header__nom">Rodrigue Ahouansou</p>');
+  expect(html).toContain('<span class="c-breadcrumb__texte" aria-current="page">Kpakpato</span>');
 });

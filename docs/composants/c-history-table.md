@@ -16,6 +16,8 @@ Ni titre, ni conteneur, ni marge extérieure : la page les pose.
 - **Ordre et contenu** : ceux de l'API ; rien n'est trié, filtré ni dédoublé.
 - **Colonnes** : « Team » (`[TAG] Nom`) pour un joueur, « Joueur » pour une team ; rôle, entrée, sortie. Sans sortie :
   « Actuel ».
+- **Nom** : sur une team, sous le pseudo dans la même cellule, hors du lien, quand il est publié. L'historique d'un
+  joueur n'en a pas.
 - **Rôle** : le jeu seul sur une team, « Joueur · jeu » sur un profil ; « · capitaine » à la suite.
 - **Mobile** (< 768 px) : le même tableau en grille, pseudo sur rôle, dates à droite ; en-têtes masqués à la vue seulement.
 - **Liens** : `adresse(slug)` rend une adresse déjà localisée ; `undefined` : aucun lien.

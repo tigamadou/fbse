@@ -9,6 +9,8 @@ export default defineConfig({
   forbidOnly: true,
   // Jamais de nouvelle tentative : un test instable se corrige
   retries: 0,
+  // Un site qui ne répond plus arrête la part vite, avec ses journaux, au lieu d’atteindre la limite du job
+  maxFailures: 10,
   workers: 2,
   reporter: [['list']],
   use: {

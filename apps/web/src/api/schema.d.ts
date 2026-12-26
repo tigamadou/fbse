@@ -748,6 +748,7 @@ export interface components {
         FicheJoueur: {
             slug: string;
             pseudo: string;
+            nom: string | null;
             image: components["schemas"]["Image"] | null;
             departement: components["schemas"]["DepartementCite"] | null;
             jeux: components["schemas"]["JeuCite"][];
@@ -900,6 +901,7 @@ export interface components {
         JoueurCite: {
             slug: string;
             pseudo: string;
+            nom: string | null;
             image: components["schemas"]["Image"] | null;
         };
         /**
@@ -941,6 +943,7 @@ export interface components {
         LigneJoueur: {
             slug: string;
             pseudo: string;
+            nom: string | null;
             image: components["schemas"]["Image"] | null;
             departement: components["schemas"]["DepartementCite"] | null;
             teams: components["schemas"]["TeamCitee"][];
@@ -948,6 +951,7 @@ export interface components {
         };
         LigneSelection: {
             pseudo: string;
+            nom: string | null;
             statut: "titulaire" | "remplacant";
             capitaine: boolean;
             selections: number | null;
@@ -1537,7 +1541,7 @@ export interface operations {
                 lettre?: string;
                 /** @description Ramenée dans les bornes */
                 page?: string;
-                /** @description Parties du pseudo, sans accents ni casse */
+                /** @description Parties du pseudo, du prénom ou du nom, sans accents ni casse */
                 q?: string;
                 /** @description desc, sinon croissant */
                 sens?: string;

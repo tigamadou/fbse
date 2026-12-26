@@ -1,0 +1,87 @@
+# Textes légaux provisoires, version 0.3 (spec 3b bis, § 9)
+
+Statut : provisoires, **non relus par un juriste**. Version `0.3` de la seule politique de confidentialité, datée du 26
+décembre 2026. Les versions précédentes restent dans `fr.md` et `fr-0.2.md`.
+
+## Politique de confidentialité
+
+Introduction : Quelles données personnelles le site utilise, pourquoi, pendant combien de temps, et comment exercer vos droits.
+
+### Responsable du traitement (`responsable`)
+
+La Fédération Béninoise des Sports Électroniques est responsable des données décrites ici. Pour toute question, utilisez le
+[formulaire de contact](/contact).
+
+Formalités auprès de l'Autorité de Protection des Données à caractère Personnel (APDP) : [à compléter : références].
+
+### Données du formulaire de contact (`formulaire-de-contact`)
+
+Quand vous nous écrivez, nous enregistrons :
+
+- votre nom et votre adresse e-mail ;
+- l'objet et le texte de votre message ;
+- le nom de votre média, pour une demande de presse ;
+- la page ou le profil concerné, si vous l'indiquez dans un signalement ;
+- la langue utilisée, la date de réception et la date de votre accord.
+
+Ces données servent uniquement à traiter votre demande et à vous répondre. Elles sont enregistrées avec votre accord, donné en
+cochant la case du formulaire.
+
+### Personnes présentées sur le site (`personnes-presentees`)
+
+Le site publie :
+
+- le nom, la fonction et une courte présentation des membres du bureau, parfois leur photo ;
+- le nom des responsables des commissions et des ligues ;
+- le nom et le rôle des membres du staff des équipes nationales ;
+- pour les joueurs des équipes nationales, leur pseudo et, selon les cas, leur nom, leur photo, leur rôle de capitaine, leur rang national, leur
+  nombre de sélections et leurs résultats ;
+- pour les joueurs de l'annuaire, leur pseudo et, selon les cas, leur nom, leur photo, leur département, leurs jeux, leurs identifiants de jeu, leurs
+  passages en team et le mois de leur entrée dans la base ;
+- les personnes citées ou photographiées dans les actualités.
+
+Les joueurs majeurs peuvent être présentés sous leur pseudo et leur nom. Leurs coordonnées personnelles ne sont pas publiées. Leur profil peut apparaître dans les moteurs de recherche. Un joueur peut demander
+la correction ou le retrait de son profil par le [formulaire de contact](/contact). Une photo retirée peut rester accessible à qui en a gardé
+l'adresse ; la demande peut aussi porter sur sa suppression. Des règles plus strictes s'appliquent aux mineurs : voir la page
+[Protection des mineurs](/protection-des-mineurs).
+
+### Qui reçoit vos données (`destinataires`)
+
+Votre message est transmis par e-mail aux personnes de la fédération chargées de votre demande. Vous recevez un accusé de réception à
+l'adresse que vous avez indiquée.
+
+Le contenu d'un signalement n'est jamais envoyé par e-mail. Il est réservé à la commission de discipline.
+
+La fédération ne vend pas vos données. L'hébergeur du site et le service d'envoi des e-mails interviennent pour son compte :
+[à compléter : noms et pays].
+
+### Durée de conservation (`duree-de-conservation`)
+
+- Message de contact : supprimé 12 mois après sa réception.
+- Signalement : supprimé 24 mois après sa réception.
+- Trace des e-mails envoyés à cette occasion : supprimée en même temps que le message.
+- Copie reçue dans la boîte e-mail de la fédération : [à compléter : durée].
+
+### Cookies et mesure d'audience (`cookies`)
+
+Le site ne dépose aucun cookie, n'affiche aucune publicité et ne mesure pas l'audience.
+
+Les boutons de partage et les liens vers WhatsApp, Facebook, X, Telegram ou OpenStreetMap ne transmettent rien tant que vous
+ne les ouvrez pas. Ensuite, les règles de ces services s'appliquent.
+
+### Protection contre les abus (`protection-contre-les-abus`)
+
+Pour limiter les envois répétés, le site garde pendant une heure environ une empreinte de votre adresse IP et de votre adresse
+e-mail. L'adresse IP n'est pas enregistrée avec votre message.
+
+Journaux techniques de l'hébergeur : [à compléter : contenu et durée].
+
+### Vos droits (`vos-droits`)
+
+Vous pouvez demander à consulter, corriger ou supprimer vos données, vous opposer à leur utilisation ou retirer votre accord. Écrivez-nous
+par le [formulaire de contact](/contact), en indiquant la référence de votre message si vous l'avez.
+
+Nous pouvons vous demander de confirmer que l'adresse e-mail concernée est bien la vôtre.
+
+Si notre réponse ne vous convient pas, vous pouvez saisir l'APDP. Ces droits sont prévus par la loi n° 2017-20 portant code du numérique
+en République du Bénin.

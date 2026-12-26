@@ -40,6 +40,7 @@ afterEach(() => {
 const FICHE: FicheJoueur = {
   slug: 'kpakpato',
   pseudo: 'Kpakpato',
+  nom: null,
   image: null,
   departement: null,
   jeux: [],

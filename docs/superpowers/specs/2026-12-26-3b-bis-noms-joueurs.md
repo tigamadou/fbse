@@ -143,7 +143,8 @@ public ; traiter une demande de retrait.
 - [ ] Nom très long : aucun débordement à 375, 768, 1024, 1440 et 1920 px. En-tête du profil conforme aux écrans 3a et 3b.
 
 **Ensemble**
-- [ ] La politique de confidentialité est en 0.3, dans les deux langues ; la 0.2 reste consultable comme les versions précédentes.
+- [ ] La politique de confidentialité est en 0.3, dans les deux langues ; la 0.2 reste en base, inchangée (la consultation publique des anciennes
+      versions est hors v1, spec 2c).
 - [ ] Contrôles d'accessibilité et `make poids` verts, plafonds inchangés ; fiches des composants modifiés à jour.
 - [ ] `ci-ok` vert ; 100 % du code modifié couvert.
 
@@ -174,7 +175,7 @@ Chemins relatifs à `apps/web/` sauf mention `api:` (`apps/api/apps/`) ou `docs/
 
 | Lot | Attend | Profil | Contenu | Fichiers exclusifs |
 |---|---|---|---|---|
-| `1-noms-api` | | complet | Champs, contraintes, services, refus des sélections Jeunes, recherche, réponses de l'API, démonstration, fichiers générés | `api:{joueurs,teams,selections}/**`, `apps/api/openapi.yaml`, `src/api/schema.d.ts` ; jeux d'essai seulement : `src/api/selections.test.ts`, `src/app/[langue]/(site)/selections/**/*.test.tsx` |
+| `1-noms-api` | | complet | Champs, contraintes, services, refus des sélections Jeunes, recherche, réponses de l'API, démonstration, fichiers générés | `api:{joueurs,teams,selections}/**`, `apps/api/openapi.yaml`, `src/api/schema.d.ts` ; jeux d'essai et contrôle du contrat seulement : `src/api/{selections,annuaires,fiche-joueur,fiche-team}.test.ts`, `src/app/[langue]/(site)/selections/**/*.test.tsx` |
 | `2-noms-fiches` | 1 | complet | Nom sur le profil, l'annuaire et les teams ; libellé de la recherche ; description du profil | `src/composants/{Card,PlayerDirectory,ProfileHeader,Roster,HistoryTable}/**`, leurs démonstrations, tests `e2e/tests/demo/` et fiches `docs/composants/` ; `src/api/{annuaires,fiche-joueur,fiche-team}*.ts`, `src/i18n/dictionnaires/{annuaires,cartes,fiche-joueur,fiche-team}.*`, `src/app/[langue]/(site)/{joueurs,teams}/**`, `src/styles/**`, `e2e/tests/{joueurs,joueur,teams,team}.spec.ts` |
 | `3-noms-selections` | 1 | complet | Nom dans l'effectif d'une sélection | `src/app/[langue]/(site)/selections/**`, `e2e/tests/{selection,selections}.spec.ts` |
 | `4-confidentialite` | | complet | Politique de confidentialité 0.3 | `api:legal/**`, `e2e/tests/legal.spec.ts` |
@@ -203,7 +204,7 @@ Selection.effectif[].nom: string | null;   // GET /api/v1/selections/{slug} ; nu
 
 | Producteur | Consommateur | Fichier ou interface | Verdict |
 |---|---|---|---|
-| 1 | 2 | Champ `nom` des joueurs et des teams ; types écrits à la main | Successifs ; le 2 ajoute `nom` à ses types |
+| 1 | 2 | Champ `nom` des joueurs et des teams ; types écrits à la main | Successifs ; le 1 met `nom` de côté dans les trois tests de contrat, le 2 l'ajoute à ses types et rétablit le contrôle complet |
 | 1 | 3 | Champ `nom` d'une ligne d'effectif ; type tiré du schéma ; tests des pages des sélections | Successifs ; le 1 n'y adapte que les jeux d'essai |
 | 1 | 2, 3 | Démonstration : « Rodrigue Ahouansou », joueur sans nom, nom très long, homonymes | Au 1 seul ; ses constantes sont citées par les tests navigateur |
 | 2 | 3 | `src/styles/**` | Au 2 seul ; un token manquant au 3 se signale |
@@ -212,4 +213,8 @@ Selection.effectif[].nom: string | null;   // GET /api/v1/selections/{slug} ; nu
 ### Arbitrages
 
 - **Palmarès, fil d'Ariane, lien court** : pseudo seul (§ 6) ; `joueur_du_resultat` ne change pas.
+- **Tests de contrat** : `{annuaires,fiche-joueur,fiche-team}.test.ts` comparent les types écrits à la main au schéma, dans les deux sens. Le lot 1 y
+  ignore `nom` le temps que le lot 2 l'ajoute : sans cela, `make typecheck` serait rouge sur le lot 1.
+- **Profil à 375 px** : nom et département sur la même ligne, séparés par « · », comme l'écran 3b.
+- **Démonstration** : `Reine_CR` et `Ablawa` ont un nom, que la sélection `clash-royale-feminin` ne montre pas à cause de Lys, mineure.
 - **Tests navigateur complets** : laissés à la CI de chaque PR ; en local, chaque lot joue les fichiers qu'il touche.

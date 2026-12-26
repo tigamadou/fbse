@@ -137,3 +137,13 @@ test('à partir de 768 px, les cartes d’une rangée ont la même hauteur', asy
 
   expect(boites[1]).toEqual(boites[0]);
 });
+
+test('à partir de 768 px, la bascule est sur la rangée de la recherche, à droite', async ({ page }) => {
+  test.skip(largeur(page) < 768, 'La bascule est masquée sous 768 px');
+  await page.goto(ADRESSE);
+  const recherche = (await page.getByRole('search').boundingBox())!;
+  const bascule = (await page.locator('.c-view-switch').boundingBox())!;
+
+  expect(bascule.y).toBe(recherche.y);
+  expect(bascule.x).toBeGreaterThanOrEqual(recherche.x + recherche.width);
+});

@@ -88,35 +88,37 @@ export default async function DemoAnnuaireJoueurs({ params, searchParams }: Prop
       <Exemple titre={textes.joueurs.total(String(JOUEURS.length), JOUEURS.length)}>
         <div className="p-demo-annuaire">
           <div className="p-demo-annuaire__barre">
-            <DirectoryFilters
-              {...liste}
-              recherche={{ valeur: q, libelle: textes.recherche.joueurs }}
-              filtres={[
-                {
-                  parametre: 'jeu',
-                  libelle: textes.filtres.jeu,
-                  tous: textes.filtres.tousJeux,
-                  valeur: jeu?.slug ?? '',
-                  choix: JEUX.map(({ slug, nom }) => ({ valeur: slug, libelle: nom })),
-                },
-                {
-                  parametre: 'departement',
-                  libelle: textes.filtres.departement,
-                  tous: textes.filtres.tousDepartements,
-                  valeur: departement?.cle ?? '',
-                  choix: DEPARTEMENTS.map(({ cle, nom }) => ({ valeur: cle, libelle: nom })),
-                },
-                {
-                  parametre: 'team',
-                  libelle: textes.filtres.team,
-                  tous: textes.filtres.toutesTeams,
-                  valeur: team?.slug ?? '',
-                  choix: TEAMS.map(({ slug, nom }) => ({ valeur: slug, libelle: nom })),
-                },
-              ]}
-              tris={Object.entries(textes.tri.joueurs).map(([valeur, libelle]) => ({ valeur, libelle }))}
-            />
-            <ViewSwitch {...liste} vue={vue} defaut="tableau" />
+            <div className="p-demo-annuaire__outils">
+              <DirectoryFilters
+                {...liste}
+                recherche={{ valeur: q, libelle: textes.recherche.joueurs }}
+                filtres={[
+                  {
+                    parametre: 'jeu',
+                    libelle: textes.filtres.jeu,
+                    tous: textes.filtres.tousJeux,
+                    valeur: jeu?.slug ?? '',
+                    choix: JEUX.map(({ slug, nom }) => ({ valeur: slug, libelle: nom })),
+                  },
+                  {
+                    parametre: 'departement',
+                    libelle: textes.filtres.departement,
+                    tous: textes.filtres.tousDepartements,
+                    valeur: departement?.cle ?? '',
+                    choix: DEPARTEMENTS.map(({ cle, nom }) => ({ valeur: cle, libelle: nom })),
+                  },
+                  {
+                    parametre: 'team',
+                    libelle: textes.filtres.team,
+                    tous: textes.filtres.toutesTeams,
+                    valeur: team?.slug ?? '',
+                    choix: TEAMS.map(({ slug, nom }) => ({ valeur: slug, libelle: nom })),
+                  },
+                ]}
+                tris={Object.entries(textes.tri.joueurs).map(([valeur, libelle]) => ({ valeur, libelle }))}
+              />
+              <ViewSwitch {...liste} vue={vue} defaut="tableau" />
+            </div>
             <FilterChips {...liste} filtres={puces} />
           </div>
           <div className="p-demo-annuaire__index">

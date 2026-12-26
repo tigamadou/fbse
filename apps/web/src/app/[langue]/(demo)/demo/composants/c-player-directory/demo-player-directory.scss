@@ -34,3 +34,14 @@
     }
   }
 }
+
+// La bascule sur la rangée de la recherche et des filtres, à droite
+.p-demo-annuaire__outils {
+  display: flex;
+  align-items: flex-start;
+  gap: sp(3);
+
+  .c-directory-filters {
+    flex: 1;
+  }
+}

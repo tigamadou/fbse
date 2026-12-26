@@ -17,6 +17,8 @@ test('conforme en FR et EN', async ({ page }, info) => {
 });
 
 test('conforme en cartes, sans débordement, pseudos longs compris', async ({ page }, info) => {
+  // Sept chargements, axe et une capture : un seul délai ne suffit pas sur une machine chargée
+  test.slow();
   for (const prefixe of ['', '/en']) {
     for (const requete of ['?vue=cartes&lettre=K', '?lettre=K', '?vue=cartes&page=4']) {
       await page.goto(`${prefixe}${ADRESSE}${requete}`);
@@ -67,6 +69,8 @@ test.describe('sans JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
   test('recherche, filtre, tri, vue, lettre et page se cumulent', async ({ page }) => {
+    // Une dizaine de navigations à la suite
+    test.slow();
     const ouvrir = async (nom: RegExp, sous: number) => {
       if (largeur(page) < sous) await page.getByRole('button', { name: nom }).click();
     };

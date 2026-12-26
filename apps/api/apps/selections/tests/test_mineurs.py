@@ -176,3 +176,15 @@ def test_une_selection_jeunes_n_a_aucun_lien() -> None:
     creer_ligne(selection)
 
     assert not RegleMineurs.charger().profils_liables(selection)
+
+
+def test_une_ligne_ne_nomme_que_sur_autorisation() -> None:
+    noms = {"prenom": "Rodrigue", "nom": "Ahouansou"}
+    affichable = creer_ligne(creer_selection(), creer_joueur(**noms))
+    masque = creer_ligne(creer_selection(), creer_joueur(masque=True, **noms))
+
+    regle = RegleMineurs.charger()
+
+    assert regle.ligne(affichable).nom is None
+    assert regle.ligne(affichable, effectif_affichable=True).nom == "Rodrigue Ahouansou"
+    assert regle.ligne(masque, effectif_affichable=True).nom is None

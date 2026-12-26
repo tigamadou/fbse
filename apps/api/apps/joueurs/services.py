@@ -19,6 +19,7 @@ from apps.joueurs.models import JeuDuJoueur, Joueur
 from apps.liens.services import CodeDejaPris, creer_lien
 
 PSEUDO_MAX = 40
+NOM_MAX = 60
 # Le champ en compte 60 : la marge reçoit le numéro des homonymes
 RACINE_MAX = 50
 GAMERTAGS_MAX, PLATEFORME_MAX, IDENTIFIANT_MAX = 6, 30, 40
@@ -43,6 +44,9 @@ class DonneesJoueur:
     gamertags: Sequence[object] = ()
     # None : aujourd'hui à la création, inchangée ensuite
     depuis: date | None = None
+    # Une réécriture sans eux efface le nom
+    prenom: str = ""
+    nom: str = ""
 
 
 def contrainte(erreur: IntegrityError) -> str:
@@ -69,6 +73,20 @@ def _texte(champ: str, valeur: str, maximum: int) -> str:
     except ArticleRefuse as refus:
         raise JoueurRefuse(f"{champ} : {refus}") from refus
     return valeur
+
+
+def _noms(prenom: str, nom: str, mineur: bool) -> tuple[str, str]:
+    """Les deux ou aucun ; aucun pour un joueur marqué mineur."""
+    prenom, nom = (
+        _texte(champ, valeur, NOM_MAX) if valeur.strip() else "" for champ, valeur in (("prenom", prenom), ("nom", nom))
+    )
+    if nom and not prenom:
+        raise JoueurRefuse("prenom : obligatoire avec un nom")
+    if prenom and not nom:
+        raise JoueurRefuse("nom : obligatoire avec un prénom")
+    if mineur and nom:
+        raise JoueurRefuse("nom : un joueur marqué mineur n'a ni prénom ni nom")
+    return prenom, nom
 
 
 def _gamertags(valeur: object) -> list[dict[str, str]]:
@@ -122,6 +140,7 @@ def _verrouiller(joueur: Joueur) -> None:
 def enregistrer_joueur(donnees: DonneesJoueur, joueur: Joueur | None = None) -> Joueur:
     """Crée ou remplace un joueur et la liste de ses jeux. Son adresse est fixée à la création, comme son lien court."""
     pseudo = _texte("pseudo", donnees.pseudo, PSEUDO_MAX)
+    prenom, nom = _noms(donnees.prenom, donnees.nom, donnees.mineur)
     if donnees.departement and donnees.departement not in Departement.values:
         raise JoueurRefuse("departement : inconnu")
     if len({jeu.pk for jeu in donnees.jeux}) != len(donnees.jeux):
@@ -136,6 +155,7 @@ def enregistrer_joueur(donnees: DonneesJoueur, joueur: Joueur | None = None) -> 
     else:
         _verrouiller(joueur)
     joueur.pseudo, joueur.mineur, joueur.masque = pseudo, donnees.mineur, donnees.masque
+    joueur.prenom, joueur.nom = prenom, nom
     joueur.image, joueur.departement, joueur.gamertags = donnees.image, donnees.departement, gamertags
     if donnees.depuis is not None:
         joueur.depuis = donnees.depuis

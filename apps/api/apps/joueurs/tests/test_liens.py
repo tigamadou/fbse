@@ -120,3 +120,14 @@ def test_un_code_deja_pris_est_remplace() -> None:
 @pytest.mark.parametrize("valeur", ["KO", "\u212aO"])
 def test_code_souhaite(valeur: str) -> None:
     assert code_souhaite(valeur) == ("ko" if valeur.isascii() else None)
+
+
+def test_le_lien_court_ne_dit_pas_le_nom(client: Client) -> None:
+    joueur = enregistrer_joueur(donnees(prenom="Rodrigue", nom="Ahouansou"))
+
+    assert code_de(joueur) == "kpakpato"
+    for langue in ("fr", "en"):
+        texte = client.get(f"/api/v1/liens/j/kpakpato?langue={langue}").content.decode()
+        assert "Kpakpato" in texte
+        assert "Rodrigue" not in texte
+        assert "Ahouansou" not in texte

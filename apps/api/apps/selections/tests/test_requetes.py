@@ -21,7 +21,7 @@ def remplir(slug: str, fois: int) -> Selection:
     selections = [creer_selection(slug=f"{slug}-{rang}", image=creer_image()) for rang in range(fois)]
     for selection in selections:
         for _ in range(fois):
-            joueur = creer_joueur(image=creer_image())
+            joueur = creer_joueur(image=creer_image(), prenom="Hermann", nom="Zannou")
             creer_ligne(selection, joueur)
             creer_resultat(selection, joueur=joueur)
             creer_echeance(selections)
@@ -42,7 +42,7 @@ def test_le_nombre_de_requetes_ne_depend_pas_du_volume(client: Client) -> None:
 
     remplir("trois", 3)
     for _ in range(3):
-        joueur = creer_joueur(image=creer_image())
+        joueur = creer_joueur(image=creer_image(), prenom="Hermann", nom="Zannou")
         creer_ligne(premiere, joueur)
         creer_resultat(premiere, joueur=joueur)
         creer_echeance([premiere])

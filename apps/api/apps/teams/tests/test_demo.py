@@ -144,3 +144,22 @@ def test_toute_la_demonstration_se_relance(client: Client) -> None:
     reponse = client.get("/api/v1/liens/e/ctn/aller")
     assert (reponse.status_code, reponse["Location"]) == (302, "/teams/cotonou-titans")
     assert listes_de_jeux() == avant
+
+
+@pytest.mark.parametrize(
+    ("q", "trouves"),
+    [
+        ("ahouansou", ["Kpakpato"]),
+        ("Rodrigue Ahou", ["Kpakpato"]),
+        ("kpakpato rodrigue", ["Kpakpato"]),
+        ("houessou", ["Akpovi", "Coffi_FC"]),
+        ("vodounon", []),
+    ],
+)
+def test_les_joueurs_se_cherchent_par_leur_nom(client: Client, q: str, trouves: list[str]) -> None:
+    call_command("donnees_demo")
+
+    annuaire = client.get("/api/v1/joueurs", {"q": q}).json()
+
+    assert [ligne["pseudo"] for ligne in annuaire["joueurs"]] == trouves
+    assert annuaire["total"] == len(trouves)

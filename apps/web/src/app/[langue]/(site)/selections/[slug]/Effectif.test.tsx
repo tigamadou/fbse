@@ -8,6 +8,7 @@ type Joueur = Selection['effectif'][number];
 const IMAGE = { adresse: '/media/j.webp', largeur: 480, hauteur: 480, partage: '/media/j.jpg', declinaisons: [] };
 const joueur = (pseudo: string, autres: Partial<Joueur> = {}): Joueur => ({
   pseudo,
+  nom: null,
   statut: 'titulaire',
   capitaine: false,
   selections: null,

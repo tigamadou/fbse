@@ -27,10 +27,16 @@ from apps.teams.models import Passage
 class JoueurCiteSerializer(serializers.Serializer[Any]):
     slug = serializers.CharField()
     pseudo = serializers.CharField()
+    nom = serializers.CharField(allow_null=True)
     image = ImageSerializer(allow_null=True)
 
     def to_representation(self, instance: Joueur) -> dict[str, Any]:
-        return {"slug": instance.slug, "pseudo": instance.pseudo, "image": image_servie(instance.image)}
+        return {
+            "slug": instance.slug,
+            "pseudo": instance.pseudo,
+            "nom": instance.nom_complet,
+            "image": image_servie(instance.image),
+        }
 
 
 class ClubCiteSerializer(serializers.Serializer[Any]):

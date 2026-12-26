@@ -1,8 +1,8 @@
 """Formes JSON des sélections (spec 2b, § 16).
 
 `context["langue"]` est la langue **demandée** : la langue servie se calcule contenu par contenu. `context["regle"]` est
-la `RegleMineurs` de la requête : photo, rang, capitanat, nombre de sélections et pseudo d'un résultat ne se lisent que
-par elle. Les sélections viennent de `lecture.publiees()`.
+la `RegleMineurs` de la requête : photo, rang, capitanat, nombre de sélections, nom et pseudo d'un résultat ne se lisent
+que par elle. Les sélections viennent de `lecture.publiees()`.
 """
 
 from collections.abc import Mapping
@@ -122,6 +122,7 @@ class SelectionResumeSerializer(serializers.Serializer[Any]):
 
 class LigneSelectionSerializer(serializers.Serializer[Any]):
     pseudo = serializers.CharField()
+    nom = serializers.CharField(allow_null=True)
     statut = StatutField()
     capitaine = serializers.BooleanField()
     selections = serializers.IntegerField(allow_null=True)
@@ -130,15 +131,17 @@ class LigneSelectionSerializer(serializers.Serializer[Any]):
     joueur = serializers.CharField(allow_null=True, help_text="Adresse du profil")
 
     def to_representation(self, instance: Effectif) -> dict[str, Any]:
-        ligne = self.context["regle"].ligne(instance)
+        liables = self.context["profils_liables"]
+        ligne = self.context["regle"].ligne(instance, effectif_affichable=liables)
         return {
             "pseudo": ligne.pseudo,
+            "nom": ligne.nom,
             "statut": ligne.statut,
             "capitaine": ligne.capitaine,
             "selections": ligne.selections,
             "rang": ligne.rang,
             "image": _image(ligne.image),
-            "joueur": instance.joueur.slug if self.context["profils_liables"] else None,
+            "joueur": instance.joueur.slug if liables else None,
         }
 
 

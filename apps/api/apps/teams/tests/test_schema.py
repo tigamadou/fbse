@@ -32,7 +32,7 @@ def composants() -> Any:
 @pytest.mark.parametrize(
     ("composant", "cles"),
     [
-        ("JoueurCite", ["slug", "pseudo", "image"]),
+        ("JoueurCite", ["slug", "pseudo", "nom", "image"]),
         ("ClubCite", ["nom", "sigle"]),
         ("RoleTenu", ROLE_TENU),
         ("MembreEffectif", ["joueur", "roles", "depuis"]),
@@ -50,6 +50,7 @@ def test_champs_obligatoires(composants: Any, composant: str, cles: list[str]) -
 @pytest.mark.parametrize(
     ("composant", "champ"),
     [
+        ("JoueurCite", "nom"),
         ("JoueurCite", "image"),
         ("RoleTenu", "jeu"),
         ("PassageTeam", "jeu"),

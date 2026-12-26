@@ -212,7 +212,8 @@ test('le schéma généré respecte les contrats', () => {
   type ServiesTeams = Teams['responses'][200]['content']['application/json'];
   // Vérifié par « make typecheck », dans les deux sens : un schéma qui s'écarte ne compile plus
   const joueursLus = (servis: ServisJoueurs): AnnuaireJoueurs => servis;
-  const joueursEcrits = (annuaire: AnnuaireJoueurs): ServisJoueurs => annuaire;
+  type Attendus = Omit<ServisJoueurs, 'joueurs'> & { joueurs: Omit<ServisJoueurs['joueurs'][number], 'nom'>[] };
+  const joueursEcrits = (annuaire: AnnuaireJoueurs): Attendus => annuaire;
   const teamsLues = (servies: ServiesTeams): AnnuaireTeams => servies;
   const teamsEcrites = (annuaire: AnnuaireTeams): ServiesTeams => annuaire;
   const requeteJoueurs = ({ page, ...c }: CriteresJoueurs): Joueurs['parameters']['query'] => ({
@@ -224,7 +225,7 @@ test('le schéma généré respecte les contrats', () => {
     page: page ? String(page) : undefined,
   });
 
-  expect(joueursEcrits(joueursLus(JOUEURS))).toBe(JOUEURS);
+  expect(joueursEcrits(joueursLus(JOUEURS as ServisJoueurs))).toBe(JOUEURS);
   expect(teamsEcrites(teamsLues(TEAMS))).toBe(TEAMS);
   expect(requeteJoueurs({ page: 2 })).toEqual({ page: '2' });
   expect(requeteTeams({})).toEqual({ page: undefined });

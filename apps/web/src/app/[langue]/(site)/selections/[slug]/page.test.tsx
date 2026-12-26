@@ -33,6 +33,7 @@ const SELECTION: Selection = {
   effectif: [
     {
       pseudo: 'Zangbéto',
+      nom: null,
       statut: 'titulaire',
       capitaine: true,
       selections: 4,
@@ -40,7 +41,16 @@ const SELECTION: Selection = {
       image: null,
       joueur: 'zangbeto',
     },
-    { pseudo: 'Sèna', statut: 'remplacant', capitaine: false, selections: 1, rang: 5, image: null, joueur: 'sena' },
+    {
+      pseudo: 'Sèna',
+      nom: null,
+      statut: 'remplacant',
+      capitaine: false,
+      selections: 1,
+      rang: 5,
+      image: null,
+      joueur: 'sena',
+    },
   ],
   staff: [{ nom: 'Prénom Nom', role: 'Sélectionneur', langue: 'fr' }],
   echeances: [{ ...ECHEANCE, nom: 'Stage de préparation', type: 'preparation' }, ECHEANCE],
@@ -229,7 +239,7 @@ test('contenu traduit : ni mention ni lang', async () => {
 });
 
 test('sélection Jeunes aux valeurs nulles : aucun mot d’information retenue', async () => {
-  const sans = { capitaine: false, selections: null, rang: null, image: null, joueur: null };
+  const sans = { nom: null, capitaine: false, selections: null, rang: null, image: null, joueur: null };
   servir({
     categorie: 'jeunes',
     image: null,

@@ -194,6 +194,7 @@ test('le schéma généré respecte les contrats', () => {
   type ContratFiche = SelectionResume & {
     effectif: {
       pseudo: string;
+      nom: string | null;
       statut: 'titulaire' | 'remplacant';
       capitaine: boolean;
       selections: number | null;

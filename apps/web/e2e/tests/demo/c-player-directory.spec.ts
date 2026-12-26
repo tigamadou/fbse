@@ -116,3 +116,19 @@ test.describe('sans JavaScript', () => {
     expect(parametres(page)).not.toHaveProperty('page');
   });
 });
+
+test('à partir de 768 px, les cartes d’une rangée ont la même hauteur', async ({ page }) => {
+  test.skip(largeur(page) < 768, 'Sous 768 px, une carte par rangée');
+  await page.goto(`${ADRESSE}?vue=cartes&lettre=K`);
+  const cartes = liste(page).locator('.c-card');
+  await expect(cartes).toHaveCount(2);
+
+  const boites = await cartes.evaluateAll((articles) =>
+    articles.map((article) => {
+      const { y, height } = article.getBoundingClientRect();
+      return { y, height };
+    }),
+  );
+
+  expect(boites[1]).toEqual(boites[0]);
+});

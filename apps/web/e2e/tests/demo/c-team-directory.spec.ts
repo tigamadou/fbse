@@ -121,3 +121,19 @@ test('dans le tableau, un tag de cinq lettres et une date restent sur une ligne'
     expect(await insecable.evaluate((element) => element.getClientRects().length)).toBe(1);
   }
 });
+
+test('à partir de 768 px, les cartes d’une rangée ont la même hauteur', async ({ page }) => {
+  test.skip(largeur(page) < 768, 'Sous 768 px, une carte par rangée');
+  await page.goto(`${ADRESSE}`);
+  const cartes = liste(page).locator('.c-card');
+  await expect(cartes).toHaveCount(2);
+
+  const boites = await cartes.evaluateAll((articles) =>
+    articles.map((article) => {
+      const { y, height } = article.getBoundingClientRect();
+      return { y, height };
+    }),
+  );
+
+  expect(boites[1]).toEqual(boites[0]);
+});

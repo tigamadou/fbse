@@ -11,6 +11,11 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
+    // La carte remplit sa case : les cartes d'une même rangée ont la même hauteur
+    &__liste > li {
+      display: grid;
+    }
+
     &__liste .c-card {
       min-height: sp(16);
       padding-inline: 0;

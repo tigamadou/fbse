@@ -206,3 +206,20 @@ test('« aLApproche » est sans effet sans photo', () => {
   );
   expect(rendre(<Card {...tournoi} avecPhoto aLApproche />)).toBe(rendre(<Card {...tournoi} avecPhoto />));
 });
+
+test.each([
+  ['fr', 8, '8\u00a0membres'],
+  ['fr', 1, '1\u00a0membre'],
+  ['fr', 0, '0\u00a0membre'],
+  ['en', 0, '0\u00a0members'],
+  ['en', 1, '1\u00a0member'],
+  ['fr', 1200, '1\u202f200\u00a0membres'],
+] as const)('en %s, écrit %i membres sans coupure entre nombre et mot', (langue, membres, texte) => {
+  expect(rendre(<Card {...team} langue={langue} membres={membres} />)).toContain(
+    `<p class="c-card__ligne c-card__ligne--discrete">${texte}</p>`,
+  );
+});
+
+test('les membres viennent en tête de la ligne d’effectif', () => {
+  expect(rendre(<Card {...team} membres={8} podiums={2} />)).toContain('8\u00a0membres · 2 podiums<');
+});

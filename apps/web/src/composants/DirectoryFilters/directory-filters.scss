@@ -1,0 +1,229 @@
+@use 'abstracts' as *;
+
+// Les volets « Filtres » et « Trier » sont des « popover » : ouverts sans JavaScript, remis dans le flux sur grand écran
+%feuille {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: calc(100dvh - #{sp(16)});
+  margin: 0;
+  padding: sp(5) $gutter-mobile;
+  overflow-y: auto;
+  border: 0;
+  border-radius: $radius-sheet $radius-sheet 0 0;
+  background: $color-surface;
+  box-shadow: $shadow-dialog;
+  color: $color-ink;
+
+  &::backdrop {
+    background: $color-overlay;
+  }
+}
+
+// Défait la feuille du navigateur, y compris pour un volet resté ouvert après un changement de largeur
+@mixin dans-le-flux {
+  position: static;
+  inset: auto;
+  width: auto;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+
+  &::backdrop {
+    display: none;
+  }
+}
+
+.c-directory-filters {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: sp(3);
+  min-width: 0;
+
+  .c-search-box {
+    flex: 1 1 100%;
+
+    @include mq(lg) {
+      flex: 1 1 $search-width;
+      width: auto;
+    }
+  }
+
+  // Deux classes : « .c-button » pose aussi « display »
+  .c-directory-filters__bouton {
+    @include mq(lg) {
+      display: none;
+    }
+  }
+
+  .c-directory-filters__bouton-tri {
+    @include mq(md) {
+      display: none;
+    }
+  }
+
+  // Sous 1024 px, « display » n'est posé qu'ouvert : sinon le volet ne se fermerait plus
+  &__volet:popover-open {
+    @extend %feuille;
+
+    display: flex;
+    flex-direction: column;
+    gap: sp(4);
+  }
+
+  @include mq(lg) {
+    &__volet,
+    &__volet:popover-open {
+      @include dans-le-flux;
+
+      display: flex;
+      flex: 0 1 auto;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .c-directory-filters__fermer,
+    &__titre {
+      display: none;
+    }
+  }
+
+  &__titre,
+  &__titre-tri {
+    font-weight: $weight-bold;
+
+    @include type(label);
+  }
+
+  &__formulaire {
+    display: flex;
+    flex-direction: column;
+    gap: sp(3);
+    min-width: 0;
+
+    @include mq(lg) {
+      flex-flow: row wrap;
+      align-items: center;
+    }
+  }
+
+  &__champ {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  &__actions {
+    display: flex;
+    gap: sp(3);
+
+    > * {
+      flex: 1;
+    }
+  }
+
+  // Dès 1024 px, « Appliquer » ne prend aucune largeur à la rangée des listes : sa boîte s'efface, et il se pose au
+  // bout de la rangée « Trier par », libre à droite. Sans tri, pas de rangée libre : il reste à la suite des listes.
+  @include mq(lg) {
+    &:has(&__tri) &__actions {
+      display: contents;
+    }
+
+    &:has(&__tri) &__appliquer {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+    }
+  }
+
+  // La page reprise, « Appliquer » ne sert plus : il se tait mais garde sa place, pour que rien ne bouge
+  &__formulaire[data-monte] &__appliquer {
+    visibility: hidden;
+  }
+
+  &__liste {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: $control-md;
+    padding-inline: sp(3);
+    border: 1px solid $color-field-border;
+    border-radius: $radius-button;
+    background: $color-surface;
+    color: $color-ink;
+    text-overflow: ellipsis;
+
+    @include type(field);
+
+    // Une team au nom long n'élargit pas la rangée
+    @include mq(lg) {
+      max-width: $search-width;
+    }
+  }
+
+  &__tri:popover-open {
+    @extend %feuille;
+  }
+
+  @include mq(md) {
+    &__tri,
+    &__tri:popover-open {
+      @include dans-le-flux;
+
+      display: flex;
+      flex: 1 1 100%;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: sp(2) sp(3);
+      min-width: 0;
+    }
+  }
+
+  &__titre-tri {
+    color: $color-ink-3;
+  }
+
+  &__choix {
+    display: flex;
+    flex-direction: column;
+
+    @include mq(md) {
+      flex-flow: row wrap;
+      gap: sp(1);
+    }
+  }
+
+  &__lien {
+    display: flex;
+    align-items: center;
+    min-width: $tap-target;
+    min-height: $tap-target;
+    padding-inline: sp(3);
+    border-radius: $radius-button;
+    text-decoration: none;
+
+    @include type(label);
+
+    &[aria-current='true'] {
+      background: $color-surface-neutral;
+      font-weight: $weight-medium;
+    }
+  }
+
+  // Sans « popover », tout reste visible et les boutons qui l'ouvriraient disparaissent
+  @supports not selector(:popover-open) {
+    .c-directory-filters__bouton,
+    .c-directory-filters__bouton-tri,
+    .c-directory-filters__fermer {
+      display: none;
+    }
+  }
+}

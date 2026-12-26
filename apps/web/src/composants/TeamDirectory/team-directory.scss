@@ -1,0 +1,9 @@
+@use 'abstracts' as *;
+@use '../PlayerDirectory/annuaire' as *;
+@include annuaire('.c-team-directory');
+
+// Un tag et une date ne se coupent pas : le tableau défile dans son cadre
+.c-team-directory__tag,
+.c-team-directory__tableau time {
+  white-space: nowrap;
+}

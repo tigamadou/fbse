@@ -110,10 +110,18 @@
     border-radius: $radius-button;
   }
 
+  // Un logo se voit en entier, une photo de joueur remplit son rond
+  &--team img#{&}__vignette {
+    object-fit: contain;
+  }
+
   // Aplat anthracite derrière le tag seulement : un logo transparent y disparaîtrait
   &--team span#{&}__vignette {
     background: $color-ink;
     color: $color-on-dark;
+
+    // Jusqu'à cinq lettres dans la vignette
+    @include type(meta);
   }
 
   &__entete {

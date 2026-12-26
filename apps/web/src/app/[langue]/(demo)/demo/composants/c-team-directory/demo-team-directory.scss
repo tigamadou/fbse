@@ -1,0 +1,19 @@
+@use 'abstracts' as *;
+
+.p-demo-teams {
+  display: flex;
+  flex-direction: column;
+  gap: sp(4);
+  min-width: 0;
+}
+
+// La bascule sur la rangée de la recherche et des filtres, à droite
+.p-demo-teams__outils {
+  display: flex;
+  align-items: flex-start;
+  gap: sp(3);
+
+  .c-directory-filters {
+    flex: 1;
+  }
+}

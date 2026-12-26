@@ -34,6 +34,7 @@ export type CarteTeam = Commun & {
   jeu?: string;
   ville?: string;
   joueurs?: number;
+  membres?: number;
   podiums?: number;
   image?: Image;
 };
@@ -126,7 +127,10 @@ function compter(langue: Langue, nombre: number | undefined, un: string, plusieu
 
 function Team(p: CarteTeam) {
   const textes = choisir(p.langue, { fr: cartesFr, en: cartesEn });
+  // Le nombre et le mot ne se séparent pas en fin de ligne
+  const membres = compter(p.langue, p.membres, textes.membre, textes.membres)?.replace(/ (?=\S+$)/, '\u00a0');
   const effectif = joindre(
+    membres,
     compter(p.langue, p.joueurs, textes.joueur, textes.joueurs),
     compter(p.langue, p.podiums, textes.podium, textes.podiums),
   );

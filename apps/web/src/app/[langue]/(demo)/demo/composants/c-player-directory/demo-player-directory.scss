@@ -1,0 +1,47 @@
+@use 'abstracts' as *;
+
+// Mise en page de démonstration : l'index en rangée, puis en colonne à droite
+.p-demo-annuaire {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: sp(4);
+
+  &__barre,
+  &__resultats {
+    display: flex;
+    flex-direction: column;
+    gap: sp(4);
+    min-width: 0;
+  }
+
+  &__index {
+    min-width: 0;
+  }
+
+  @include mq(lg) {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    &__barre {
+      grid-column: 1 / -1;
+    }
+
+    &__index {
+      grid-area: 2 / 2;
+    }
+
+    &__resultats {
+      grid-area: 2 / 1;
+    }
+  }
+}
+
+// La bascule sur la rangée de la recherche et des filtres, à droite
+.p-demo-annuaire__outils {
+  display: flex;
+  align-items: flex-start;
+  gap: sp(3);
+
+  .c-directory-filters {
+    flex: 1;
+  }
+}

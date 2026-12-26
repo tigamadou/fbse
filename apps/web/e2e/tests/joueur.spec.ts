@@ -157,13 +157,13 @@ test('un bloc absent ne laisse aucune colonne vide', async ({ page }) => {
 for (const { slug, pseudo, team } of NON_AFFICHABLES) {
   test(`${slug} n’est montré nulle part`, async ({ page, request }) => {
     // Ses adresses : celles d'un joueur inconnu, jamais « supprimé »
+    // Un code de lien n’admet pas le souligné et le vrai code est tiré au sort : seul « lys » a des adresses courtes à
+    // essayer. La protection avec le vrai code est prouvée par apps/api/apps/joueurs/tests/test_liens.py.
+    const courtes = slug === 'lys' ? [`/j/${slug}`, `/qr/j/${slug}`, `/qr/j/${slug}.png`, `/qr/j/${slug}.svg`] : [];
     for (const adresse of [
       `/joueurs/${slug}`,
       `/en/joueurs/${slug}`,
-      `/j/${slug}`,
-      `/qr/j/${slug}`,
-      `/qr/j/${slug}.png`,
-      `/qr/j/${slug}.svg`,
+      ...courtes,
       `/api/v1/joueurs/${slug}`,
       `/api/v1/etats/joueurs/${slug}`,
     ]) {

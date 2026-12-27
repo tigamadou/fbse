@@ -28,6 +28,7 @@ test('le registre suit les adresses du § 4', () => {
     teams: ['/teams', 'base'],
     lieux: ['/lieux', 'base'],
     communautes: ['/communautes', 'base'],
+    associations: ['/associations', 'base'],
     federation: ['/federation', 'federation'],
     bureau: ['/federation/bureau', 'federation'],
     textes: ['/federation/textes', 'federation'],
@@ -55,7 +56,7 @@ test("l'en-tête et le pied de page suivent les maquettes", () => {
   expect(PIED).toEqual([
     { rubrique: 'federation', pages: ['federation', 'bureau', 'textes', 'contact'] },
     { rubrique: 'competitions', pages: ['tournois', 'circuits', 'calendrier', 'classements'] },
-    { rubrique: 'base', pages: ['joueurs', 'teams', 'lieux', 'communautes', 'jeux'] },
+    { rubrique: 'base', pages: ['joueurs', 'teams', 'lieux', 'communautes', 'jeux', 'associations'] },
     { rubrique: 'legal', pages: ['mentions-legales', 'cgu', 'confidentialite', 'protection-des-mineurs'] },
   ]);
 });

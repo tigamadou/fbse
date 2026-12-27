@@ -11,6 +11,7 @@ const pages: Record<ClePage, string> = {
   teams: 'Teams',
   lieux: 'Lieux',
   communautes: 'Communautés',
+  associations: 'Associations',
   federation: 'Présentation',
   bureau: 'Bureau',
   textes: 'Textes officiels',

@@ -1,0 +1,54 @@
+@use 'abstracts' as *;
+
+.c-venue-specs {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+
+  // Sous md, le libellé au-dessus de la valeur (19b)
+  &__ligne {
+    padding-block: sp(3);
+    border-top: 1px solid $color-line;
+
+    dt {
+      color: $color-ink-3;
+
+      @include type(meta);
+    }
+
+    dd {
+      min-width: 0;
+      margin: sp(1) 0 0;
+      font-weight: $weight-medium;
+      overflow-wrap: anywhere;
+
+      @include type(label);
+    }
+
+    // Deux colonnes, une ligne sur deux teintée (19a)
+    @include mq(md) {
+      display: grid;
+      grid-template-columns: $venue-spec-label-width minmax(0, 1fr);
+      gap: sp(3);
+      padding-inline: sp(3);
+      border-top: 0;
+
+      &:first-child {
+        border-top: 1px solid $color-line;
+      }
+
+      &:nth-child(even) {
+        background: $color-surface-alt;
+      }
+
+      dt {
+        color: $color-ink-2;
+
+        @include type(label);
+      }
+
+      dd {
+        margin: 0;
+      }
+    }
+  }
+}

@@ -80,6 +80,13 @@ const lieux = {
       douze: 'Douze photos',
       photo: (rang: number) => `Photo fictive ${rang}`,
     },
+    specs: {
+      titre: 'Caractéristiques d’un lieu',
+      complet: 'Tout rempli',
+      court: 'Deux lignes seulement',
+      long: 'Textes de 160 caractères',
+      langue: 'Saisie non traduite',
+    },
   },
 };
 

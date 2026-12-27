@@ -80,6 +80,13 @@ const lieux: Traduction<typeof fr> = {
       douze: 'Twelve photos',
       photo: (rang: number) => `Fictional photo ${rang}`,
     },
+    specs: {
+      titre: 'Venue features',
+      complet: 'All filled in',
+      court: 'Two rows only',
+      long: '160-character texts',
+      langue: 'Untranslated input',
+    },
   },
 };
 

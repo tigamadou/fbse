@@ -8,6 +8,7 @@ from django.test import Client
 from django.test.utils import CaptureQueriesContext
 
 from apps.associations.models import Association
+from apps.associations.tests.fabriques import creer_association
 from apps.federation.models import Departement
 from apps.images.serializers import ImageSerializer
 from apps.jeux.services import desactiver
@@ -31,7 +32,7 @@ def slugs(annuaire: Any) -> list[str]:
 
 
 def club() -> Association:
-    return Association.objects.create(slug="cec", sigle="CEC", nom="Cotonou Esports Club", ville="Cotonou")
+    return creer_association(slug="cec", sigle="CEC", nom="Cotonou Esports Club")
 
 
 def test_une_base_vide(client: Client) -> None:

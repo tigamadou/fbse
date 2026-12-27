@@ -4,7 +4,7 @@ from typing import Any
 import pytest
 from django.utils import timezone
 
-from apps.associations.models import Association
+from apps.associations.tests.fabriques import creer_association
 from apps.jeux.tests.fabriques import creer_jeu
 from apps.joueurs.tests.concurrence import avant_insertion
 from apps.liens.models import Lien
@@ -27,7 +27,7 @@ def mois_suivant() -> date:
 
 def test_enregistrement_complet() -> None:
     premier, second = creer_jeu(ordre=1), creer_jeu(ordre=2)
-    association = Association.objects.create(slug="cec", sigle="CEC", nom="Cotonou Esports Club", ville="Cotonou")
+    association = creer_association(slug="cec", sigle="CEC", nom="Cotonou Esports Club")
     logo = creer_image()
 
     cree = enregistrer_team(

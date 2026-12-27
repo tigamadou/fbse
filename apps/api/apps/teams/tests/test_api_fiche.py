@@ -6,7 +6,7 @@ from django.db import connection
 from django.test import Client
 from django.test.utils import CaptureQueriesContext
 
-from apps.associations.models import Association
+from apps.associations.tests.fabriques import creer_association
 from apps.images.serializers import ImageSerializer
 from apps.jeux.tests.fabriques import creer_jeu
 from apps.joueurs.tests.fabriques import creer_joueur
@@ -31,7 +31,7 @@ def pseudos(effectif: list[dict[str, Any]]) -> list[str]:
 def test_la_fiche_complete(client: Client) -> None:
     jeu = creer_jeu(slug="tekken-8", nom="Tekken 8", code="TK8")
     logo, photo = creer_image(), creer_image()
-    club = Association.objects.create(slug="cec", sigle="CEC", nom="Cotonou Esports Club", ville="Cotonou")
+    club = creer_association(slug="cec", sigle="CEC", nom="Cotonou Esports Club")
     team = creer_team(
         [jeu],
         nom="Cotonou Titans",

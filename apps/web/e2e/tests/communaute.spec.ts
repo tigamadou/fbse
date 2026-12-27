@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { prepareZXingModule, readBarcodes } from 'zxing-wasm/reader';
 import { verifierAccessibilite } from '../outils/accessibilite';
 import { attendreHydratation } from '../outils/hydratation';
+import { responsableDuLieuHabituel } from '../outils/lieu-habituel';
 import { zonesTropPetites } from '../outils/zone-tactile';
 
 // Par défaut, la bibliothèque télécharge son wasm d'un CDN
@@ -164,7 +165,10 @@ test('« /k/tkc/wa » répond 302 vers un groupe, sans être suivie ; son QR est
 });
 
 for (const prefixe of ['', '/en']) {
-  test(`${prefixe}${CHEMIN} : aucune adresse de groupe, panneau ouvert compris`, async ({ page, request }) => {
+  test(`${prefixe}${CHEMIN} : ni adresse de groupe ni responsable du lieu, panneau ouvert compris`, async ({
+    page,
+    request,
+  }) => {
     const langue = prefixe ? 'en' : 'fr';
     const { liens, lien } = await lireFiche(request, SLUG, langue);
     await page.goto(`${prefixe}${CHEMIN}`);
@@ -174,11 +178,20 @@ for (const prefixe of ['', '/en']) {
       await panneau.locator('.c-share-panel__option', { hasText: nom }).click();
       corps.push(await page.content());
     }
+    const serialisee = await request.get(`${prefixe}${CHEMIN}`, { headers: { RSC: '1' } });
+    // Sans ce témoin, une réponse vide ou une page HTML passerait
+    expect(serialisee.headers()['content-type']).toContain('text/x-component');
+    const donnees = await serialisee.text();
+    expect(donnees).toContain(`/k/${lien.code}`);
     corps.push(
       await (await request.get(`${prefixe}${CHEMIN}`)).text(),
-      await (await request.get(`${prefixe}${CHEMIN}`, { headers: { RSC: '1' } })).text(),
+      donnees,
       await (await request.get(`/api/v1/communautes/${SLUG}?langue=${langue}`)).text(),
     );
+
+    for (const prive of await responsableDuLieuHabituel(request, SLUG)) {
+      for (const texte of corps) expect(texte, prive).not.toContain(prive);
+    }
 
     for (const { service } of liens) {
       const reponse = await request.get(`/k/${lien.code}/${service}`, { maxRedirects: 0 });

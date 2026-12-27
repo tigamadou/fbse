@@ -3,6 +3,7 @@
 import { type APIRequestContext, expect, type Page, test } from '@playwright/test';
 import { verifierAccessibilite } from '../outils/accessibilite';
 import { attendreHydratation } from '../outils/hydratation';
+import { responsableDuLieuHabituel } from '../outils/lieu-habituel';
 import { zonesTropPetites } from '../outils/zone-tactile';
 
 type Ligne = {
@@ -281,8 +282,11 @@ test('des valeurs hostiles : 200, aucune erreur, et les valeurs inconnues ne fil
 
 // La balise est dans la réponse du serveur : neuf adresses se lisent sans les charger dans le navigateur
 test('seuls la recherche et les filtres retirent la page de l’index', async ({ request }) => {
-  const balise = async (requete: string) =>
-    /<meta name="robots" content="noindex/.test(await (await request.get(`${CHEMIN}${requete}`)).text());
+  const balise = async (requete: string) => {
+    const reponse = await request.get(`${CHEMIN}${requete}`);
+    expect(reponse.status(), requete).toBe(200);
+    return /<meta name="robots" content="noindex/.test(await reponse.text());
+  };
 
   for (const requete of ['?q=a', '?jeu=tekken-8', '?ville=Cotonou', '?departement=littoral', '?type=joueurs']) {
     expect(await balise(requete), requete).toBe(true);
@@ -378,19 +382,30 @@ test('le code et le plein écran de chaque carte sont servis', async ({ request 
   expect(absentes.filter(Boolean)).toEqual([]);
 });
 
-test('aucune adresse de groupe dans la page, ses données ni l’API', async ({ page, request }) => {
+test('ni adresse de groupe ni responsable d’un lieu dans la page, ses données et l’API', async ({ page, request }) => {
+  // Seule communauté de la démonstration à avoir un lieu habituel : elle est sur la première page
+  const prives = await responsableDuLieuHabituel(request, 'tekken-cotonou');
   for (const requete of ['', '?page=2']) {
     await page.goto(`${CHEMIN}${requete}`);
     const chemins = await page
       .locator('a[href^="/k/"]')
       .evaluateAll((liens) => liens.map((lien) => lien.getAttribute('href')!));
     expect(chemins.length).toBeGreaterThan(0);
+    const serialisee = await request.get(`${CHEMIN}${requete}`, { headers: { RSC: '1' } });
+    // Sans ce témoin, une réponse vide ou une page HTML passerait
+    expect(serialisee.headers()['content-type'], requete).toContain('text/x-component');
+    const donnees = await serialisee.text();
+    expect(donnees, requete).toContain(chemins[0]!);
     const corps = [
       await page.content(),
       await (await request.get(`${CHEMIN}${requete}`)).text(),
-      await (await request.get(`${CHEMIN}${requete}`, { headers: { RSC: '1' } })).text(),
+      donnees,
       await (await request.get(`/api/v1/communautes${requete}`)).text(),
     ];
+    if (!requete) expect(donnees).toContain('Tekken Cotonou');
+    for (const prive of prives) {
+      for (const texte of corps) expect(texte, prive).not.toContain(prive);
+    }
 
     for (const chemin of chemins) {
       const groupe = await adresseDuGroupe(request, chemin);

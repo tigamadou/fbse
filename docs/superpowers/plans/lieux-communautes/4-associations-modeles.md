@@ -31,12 +31,12 @@ sur les objets rendus par `lecture.py`.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 4
+Statut : 🟡 en cours · Prochaine tâche : 5
 
 - [x] **Tâche 1** Modèle enrichi et migration d'une base remplie · `feature/lieux-communautes-4-associations-modeles`
 - [x] **Tâche 2** Service d'écriture
 - [x] **Tâche 3** Démonstration complétée
-- [ ] **Tâche 4** Lecture : annuaire et fiche
+- [x] **Tâche 4** Lecture : annuaire et fiche
 - [ ] **Tâche 5** Club d'une team selon la publication
 - [ ] **Tâche 6** Vérification du lot
 

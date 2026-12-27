@@ -90,6 +90,26 @@ def test_un_lien_sans_date_de_controle_n_est_pas_joint(client: Client) -> None:
     assert aller(client) == (302, ADRESSE)
 
 
+def test_chaque_lien_court_ne_mene_qu_a_sa_communaute(client: Client) -> None:
+    voisine = DonneesLien(service="wa", adresse=ADRESSE + "Voisine", controle_le=timezone.localdate())
+    enregistrer_communaute(donnees())
+    enregistrer_communaute(donnees(nom="Football Parakou", sigle="FPK", liens=[voisine]))
+
+    for code, page, groupe in (
+        ("tkc", "/communautes/tekken-cotonou", ADRESSE),
+        ("fpk", "/communautes/football-parakou", ADRESSE + "Voisine"),
+    ):
+        assert client.get(f"/api/v1/liens/k/{code}").json()["page"] == page
+        assert aller(client, code=code) == (302, groupe)
+
+
+def test_le_groupe_d_une_autre_communaute_ne_remplace_pas_un_lien_absent(client: Client) -> None:
+    enregistrer_communaute(donnees())
+    enregistrer_communaute(donnees(nom="Football Parakou", sigle="FPK", liens=[]))
+
+    assert aller(client, code="fpk") == (404, None)
+
+
 @pytest.mark.parametrize("service", ["dc", "zz"])
 def test_un_service_que_la_communaute_n_a_pas_est_introuvable(client: Client, service: str) -> None:
     enregistrer_communaute(donnees())

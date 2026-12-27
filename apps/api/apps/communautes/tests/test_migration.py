@@ -110,3 +110,53 @@ def test_le_retour_arriere_rend_a_chaque_ligne_son_premier_jeu(anciennes: Any) -
         assert curseur.fetchall() == [(nationale.pk, second.pk, ""), (locale.pk, premier.pk, "Cotonou")]
         colonnes = connection.introspection.get_table_description(curseur, "communautes_communaute")
     assert not {colonne.name: colonne.null_ok for colonne in colonnes}["jeu_id"]
+
+
+def releve() -> dict[str, tuple[Any, ...]]:
+    return {
+        communaute.slug: (
+            communaute.ville,
+            communaute.departement,
+            communaute.publiee,
+            communaute.type,
+            [(liste.jeu_id, liste.ordre) for liste in communaute.jeux.all()],
+            [(lien.service, lien.adresse, lien.controle_le) for lien in communaute.liens.all()],
+        )
+        for communaute in Communaute.objects.all()
+    }
+
+
+def test_un_aller_retour_sur_une_table_remplie_remonte_a_la_tete(anciennes: Any) -> None:
+    migrer_aux_feuilles()
+    premier, second = creer_jeu(), creer_jeu()
+    creer_communaute(slug="nationale", jeux=[second, premier], ville="", departement="")
+    # Hors des quatre villes reprises : son département ne se déduit pas
+    ailleurs = creer_communaute(
+        slug="ailleurs", jeu=premier, ville="Ouidah", departement="atlantique", publiee=False, type="feminine"
+    )
+    creer_lien_de_jonction(ailleurs)
+    # Sans jeu : le service l'interdit, la remontée ne doit pourtant pas s'y arrêter
+    creer_communaute(slug="sans-jeu", jeux=[])
+    avant = releve()
+
+    for cible in ("0003_reprendre_les_communautes", "0002_enrichie"):
+        MigrationExecutor(connection).migrate([("communautes", cible)])
+        migrer_aux_feuilles()
+
+        assert releve() == avant
+
+    Communaute.objects.filter(slug="sans-jeu").delete()
+    MigrationExecutor(connection).migrate([AVANT])
+
+    with pytest.raises(RuntimeError, match=r"ailleurs \(Ouidah\)"):
+        migrer_aux_feuilles()
+
+    etat = MigrationExecutor(connection).loader.project_state([("communautes", "0002_enrichie")]).apps
+    etat.get_model("communautes", "Communaute").objects.filter(slug="ailleurs").update(departement="atlantique")
+    migrer_aux_feuilles()
+
+    # Ce que le schéma d'avant ne porte pas est perdu, la dépublication comprise
+    assert releve() == {
+        "nationale": ("", "", True, "joueurs", [(second.pk, 0)], []),
+        "ailleurs": ("Ouidah", "atlantique", True, "joueurs", [(premier.pk, 0)], []),
+    }

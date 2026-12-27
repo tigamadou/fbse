@@ -5,9 +5,13 @@ from typing import NamedTuple
 
 from django.utils import timezone
 
+from apps.communautes import demo as demo_communautes
+from apps.communautes.models import Communaute
 from apps.images.demo import photo_demo
 from apps.jeux import demo as demo_jeux
 from apps.jeux.models import Jeu
+from apps.lieux import demo as demo_lieux
+from apps.lieux.models import Lieu
 from apps.tournois.models import Tournoi
 
 Statut = Tournoi.Statut
@@ -201,10 +205,28 @@ TOURNOIS = [
     ),
 ]
 
+# Texte « lieu_fr » : nom du lieu de l'annuaire. Les autres textes ne désignent aucun lieu de la démonstration
+LIEUX = {
+    "Palais des Sports, Cotonou": "Palais des Sports",
+    "Cyber Akpakpa, Cotonou": "Cyber Akpakpa",
+    "Espace Jeunes, Parakou": "Espace Jeunes",
+    "Salle Pahou, Ouidah": "Salle Pahou",
+    "Palais des Congrès, Parakou": "Palais des Congrès",
+}
+# Slug du tournoi : slug de la communauté qui l'organise
+COMMUNAUTES = {
+    "tekken-cotonou-monthly-8": "tekken-cotonou",
+    "tekken-cotonou-monthly-10": "tekken-cotonou",
+}
+
 
 def charger() -> None:
     demo_jeux.charger()
+    demo_lieux.charger()
+    demo_communautes.charger()
     jeux = {jeu.code: jeu for jeu in Jeu.objects.all()}
+    lieux = {texte: Lieu.objects.get(nom=nom) for texte, nom in LIEUX.items()}
+    communautes = {slug: Communaute.objects.get(slug=communaute) for slug, communaute in COMMUNAUTES.items()}
     aujourdhui = timezone.localdate()
     for exemple in TOURNOIS:
         tournoi, _ = Tournoi.objects.update_or_create(
@@ -216,6 +238,8 @@ def charger() -> None:
                 "fin": aujourdhui + timedelta(days=exemple.fin),
                 "lieu_fr": exemple.lieu_fr,
                 "lieu_en": exemple.lieu_en,
+                "lieu_accueil": lieux.get(exemple.lieu_fr),
+                "communaute": communautes.get(exemple.slug),
                 "statut": exemple.statut,
                 "officiel": exemple.officiel,
                 "image": None if exemple.photo is None else photo_demo(exemple.photo),

@@ -30,10 +30,10 @@ courts »), 14 et 17 (« Organisation du travail » ; elle fait autorité). Maqu
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 2
+Statut : ⬜ à faire · Prochaine tâche : 3
 
 - [x] **Tâche 1** Lecture et adresses d'un lien à trois parties · `feature/lieux-communautes-7-partage`
-- [ ] **Tâche 2** Textes des préfixes `l`, `k` et du choix
+- [x] **Tâche 2** Textes des préfixes `l`, `k` et du choix
 - [ ] **Tâche 3** Fichiers QR à trois parties
 - [ ] **Tâche 4** Plein écran à trois parties et passage par le proxy
 - [ ] **Tâche 5** Choix de la destination dans le panneau

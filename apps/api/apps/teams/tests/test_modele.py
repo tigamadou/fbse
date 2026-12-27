@@ -5,7 +5,7 @@ import pytest
 from django.db import DataError, IntegrityError, transaction
 from django.db.models import ProtectedError
 
-from apps.associations.models import Association
+from apps.associations.tests.fabriques import creer_association
 from apps.jeux.tests.fabriques import creer_jeu
 from apps.joueurs.tests.fabriques import creer_joueur
 from apps.teams.models import JeuDeLaTeam, Passage, Team
@@ -169,7 +169,7 @@ def test_une_team_sans_passage_se_supprime() -> None:
 
 
 def test_une_association_et_un_jeu_employes_ne_se_suppriment_pas() -> None:
-    association = Association.objects.create(slug="cec", sigle="CEC", nom="Cotonou Esports Club", ville="Cotonou")
+    association = creer_association(slug="cec", sigle="CEC", nom="Cotonou Esports Club")
     jeu = creer_jeu()
     creer_team(jeux=[jeu], association=association)
 

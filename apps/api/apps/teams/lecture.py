@@ -8,6 +8,7 @@ from django.contrib.postgres.lookups import Unaccent
 from django.db.models import Count, F, Prefetch, Q
 from django.db.models.functions import Lower
 
+from apps.associations.models import Association
 from apps.federation.models import Departement
 from apps.jeux.models import Jeu
 from apps.joueurs.lecture import cle_de_tri, code_court, passages_ordonnes
@@ -39,6 +40,8 @@ class Membre:
 @dataclass(frozen=True, kw_only=True)
 class FicheLue:
     team: Team
+    # None : sans association, ou association non publiée
+    club: Association | None
     membres: int
     non_affiches: int
     effectif: list[Membre]
@@ -75,6 +78,7 @@ def lire_fiche(slug: str) -> FicheLue | None:
     membres = {p.joueur_id for p in passages if p.sortie is None}
     return FicheLue(
         team=team,
+        club=team.association if team.association and team.association.publiee else None,
         membres=len(membres),
         non_affiches=len(membres & retenus),
         effectif=_effectif([p for p in affiches if p.sortie is None]),
@@ -85,8 +89,11 @@ def lire_fiche(slug: str) -> FicheLue | None:
 
 
 PAR_PAGE = 12
-# Valeur du filtre « club » : l'association est-elle absente ?
-CLUBS = {"affilie": False, "non-affilie": True}
+# Filtre « club » : une association non publiée n'est plus affiliée
+CLUBS = {
+    "affilie": Q(association__publiee=True),
+    "non-affilie": Q(association=None) | Q(association__publiee=False),
+}
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -124,7 +131,7 @@ def annuaire(*, q: str, jeu: str, ville: str, departement: str, club: str, tri: 
     if departement in Departement.values:
         selection = selection.filter(departement=departement)
     if club in CLUBS:
-        selection = selection.filter(association__isnull=CLUBS[club])
+        selection = selection.filter(CLUBS[club])
 
     total = selection.count()
     page_servie = page_bornee(page, total, PAR_PAGE)

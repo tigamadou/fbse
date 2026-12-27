@@ -31,14 +31,14 @@ sur les objets rendus par `lecture.py`.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé
 
-- [ ] **Tâche 1** Modèle enrichi et migration d'une base remplie · `feature/lieux-communautes-4-associations-modeles`
-- [ ] **Tâche 2** Service d'écriture
-- [ ] **Tâche 3** Démonstration complétée
-- [ ] **Tâche 4** Lecture : annuaire et fiche
-- [ ] **Tâche 5** Club d'une team selon la publication
-- [ ] **Tâche 6** Vérification du lot
+- [x] **Tâche 1** Modèle enrichi et migration d'une base remplie · `feature/lieux-communautes-4-associations-modeles`
+- [x] **Tâche 2** Service d'écriture
+- [x] **Tâche 3** Démonstration complétée
+- [x] **Tâche 4** Lecture : annuaire et fiche
+- [x] **Tâche 5** Club d'une team selon la publication
+- [x] **Tâche 6** Vérification du lot
 
 > Reprise : (vide)
 
@@ -355,15 +355,15 @@ Règles (celles des annuaires de la 3b, voir `teams.lecture.annuaire`) :
 
 **Fichiers :** aucun nouveau (corrections éventuelles dans les fichiers du lot).
 
-- [ ] `make lint` et `make typecheck` verts.
-- [ ] `make test-cible T="apps/api/apps/associations apps/api/apps/teams apps/api/apps/accueil apps/api/apps/chiffres"`.
-- [ ] `make coverage-diff BASE=feature/lieux-communautes` : 100 % du code modifié.
-- [ ] `make check-generated` (aucune différence) et `make migrations-check`.
-- [ ] `make demo` deux fois de suite sur la base du lot : sans erreur (migration d'une base remplie comprise si la base
+- [x] `make lint` et `make typecheck` verts.
+- [x] `make test-cible T="apps/api/apps/associations apps/api/apps/teams apps/api/apps/accueil apps/api/apps/chiffres"`.
+- [x] `make coverage-diff BASE=feature/lieux-communautes` : 100 % du code modifié.
+- [x] `make check-generated` (aucune différence) et `make migrations-check`.
+- [x] `make demo` deux fois de suite sur la base du lot : sans erreur (migration d'une base remplie comprise si la base
   portait déjà les six associations).
 - [ ] e2e : sans objet en local (profil api, aucun fichier de test navigateur touché). `teams.spec.ts` lit le filtre
   « affilié » de la démonstration, qui compte désormais deux teams : le vérifier dans la CI de la PR.
-- [ ] Périmètre : `make devteam-perimetre LOT=4-associations-modeles PLAN=docs/superpowers/plans/lieux-communautes/4-associations-modeles.md BASE=origin/feature/lieux-communautes` ;
+- [x] Périmètre : `make devteam-perimetre LOT=4-associations-modeles PLAN=docs/superpowers/plans/lieux-communautes/4-associations-modeles.md BASE=origin/feature/lieux-communautes` ;
   attendu : « Périmètre OK » (une ligne `HORS PÉRIMÈTRE` est corrigée ou signalée, jamais le plan modifié pour la
   faire disparaître).
-- [ ] Rapport final : `Statut: DONE|PARTIAL|BLOCKED`, tâches, commits, commandes et résultats, points à signaler.
+- [x] Rapport final : `Statut: DONE|PARTIAL|BLOCKED`, tâches, commits, commandes et résultats, points à signaler.

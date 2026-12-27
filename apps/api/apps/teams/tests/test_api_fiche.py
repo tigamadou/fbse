@@ -6,7 +6,7 @@ from django.db import connection
 from django.test import Client
 from django.test.utils import CaptureQueriesContext
 
-from apps.associations.models import Association
+from apps.associations.tests.fabriques import creer_association
 from apps.images.serializers import ImageSerializer
 from apps.jeux.tests.fabriques import creer_jeu
 from apps.joueurs.tests.fabriques import creer_joueur
@@ -31,7 +31,7 @@ def pseudos(effectif: list[dict[str, Any]]) -> list[str]:
 def test_la_fiche_complete(client: Client) -> None:
     jeu = creer_jeu(slug="tekken-8", nom="Tekken 8", code="TK8")
     logo, photo = creer_image(), creer_image()
-    club = Association.objects.create(slug="cec", sigle="CEC", nom="Cotonou Esports Club", ville="Cotonou")
+    club = creer_association(slug="cec", sigle="CEC", nom="Cotonou Esports Club")
     team = creer_team(
         [jeu],
         nom="Cotonou Titans",
@@ -203,3 +203,18 @@ def test_le_nombre_de_requetes_ne_depend_pas_du_volume(client: Client) -> None:
         mesures.append(requetes(client, team.slug))
 
     assert mesures[0] == mesures[1]
+
+
+def test_une_association_non_publiee_n_est_pas_citee(client: Client) -> None:
+    club = creer_association(sigle="CEC", nom="Cotonou Esports Club", publiee=False)
+    creer_team(slug="cotonou-titans", association=club)
+
+    reponse = client.get("/api/v1/teams/cotonou-titans")
+
+    assert reponse.json()["club"] is None
+    assert "Cotonou Esports Club" not in reponse.content.decode()
+
+    club.publiee = True
+    club.save()
+
+    assert lire(client, "cotonou-titans")["club"] == {"nom": "Cotonou Esports Club", "sigle": "CEC"}

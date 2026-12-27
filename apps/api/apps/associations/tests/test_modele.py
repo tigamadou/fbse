@@ -33,3 +33,18 @@ def test_la_base_refuse_un_nom_un_sigle_ou_un_slug_vide(champ: str) -> None:
 
 def test_une_association_s_affiche_par_son_nom() -> None:
     assert str(creer_association(nom="Ouidah E-Sport")) == "Ouidah E-Sport"
+
+
+def test_une_association_est_publiee_par_defaut() -> None:
+    assert creer_association().publiee is True
+
+
+@pytest.mark.parametrize("departement", ["", "paris"])
+def test_la_base_refuse_un_departement_inconnu(departement: str) -> None:
+    with pytest.raises(IntegrityError, match="associations_departement_connu"):
+        creer_association(departement=departement)
+
+
+def test_la_base_refuse_un_site_qui_n_est_pas_web() -> None:
+    with pytest.raises(IntegrityError, match="associations_site_web"):
+        creer_association(site="ftp://x.example")

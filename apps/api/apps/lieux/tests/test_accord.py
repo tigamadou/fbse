@@ -49,7 +49,7 @@ def test_sans_contact_ni_date() -> None:
 
 
 def test_une_date_sans_contact_est_refusee_a_la_creation() -> None:
-    with pytest.raises(LieuRefuse, match="^accord_le : aucun contact"):
+    with pytest.raises(LieuRefuse, match=r"^accord_le : aucun contact"):
         enregistrer_lieu(donnees(accord_le=ANCIEN))
 
     assert not Lieu.objects.exists()
@@ -58,7 +58,7 @@ def test_une_date_sans_contact_est_refusee_a_la_creation() -> None:
 def test_une_date_future_est_refusee() -> None:
     demain = timezone.localdate() + timedelta(days=1)
 
-    with pytest.raises(LieuRefuse, match="^accord_le : dans le futur"):
+    with pytest.raises(LieuRefuse, match=r"^accord_le : dans le futur"):
         enregistrer_lieu(saisie(accord_le=demain))
 
     assert not Lieu.objects.exists()
@@ -123,7 +123,7 @@ def test_les_trois_champs_vides_effacent_la_date_reportee() -> None:
 def test_les_trois_champs_vides_avec_une_date_nouvelle_sont_refuses() -> None:
     lieu = enregistrer_lieu(saisie())
 
-    with pytest.raises(LieuRefuse, match="^accord_le : aucun contact"):
+    with pytest.raises(LieuRefuse, match=r"^accord_le : aucun contact"):
         enregistrer_lieu(donnees(accord_le=NOUVEAU), lieu)
 
     assert relu(lieu) == ANCIEN

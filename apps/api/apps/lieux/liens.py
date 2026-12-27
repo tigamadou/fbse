@@ -1,6 +1,7 @@
 """Liens courts des lieux, préfixe « l » (voir `apps.liens.contrat`). La cible est la clé du lieu.
 
-Titre et sur-titre ne portent que le nom et la ville : le contact du responsable ne sort que par la fiche (spec 3c, § 11).
+Titre et sur-titre ne portent que le nom et la ville : le contact du responsable ne sort que par la fiche
+(spec 3c, § 11).
 """
 
 import re

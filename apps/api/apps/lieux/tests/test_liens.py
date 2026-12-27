@@ -3,11 +3,11 @@ from datetime import date
 import pytest
 from django.test import Client
 
-from apps.lieux.liens import trouver
-from apps.lieux.tests.fabriques import creer_lieu
 from apps.liens import registre
 from apps.liens.contrat import Indisponible
 from apps.liens.services import creer_lien
+from apps.lieux.liens import trouver
+from apps.lieux.tests.fabriques import creer_lieu
 
 pytestmark = pytest.mark.django_db
 

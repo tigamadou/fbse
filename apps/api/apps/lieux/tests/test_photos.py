@@ -37,7 +37,7 @@ def test_douze_photos_au_plus_et_la_meme_image_deux_fois() -> None:
     lieu = enregistrer_lieu(donnees(photos=[photo()] * 12))
     assert lieu.photos.count() == 12
 
-    with pytest.raises(LieuRefuse, match="^photos : 12 au plus"):
+    with pytest.raises(LieuRefuse, match=r"^photos : 12 au plus"):
         enregistrer_lieu(donnees(photos=[photo()] * 13), lieu)
 
     assert lieu.photos.count() == 12

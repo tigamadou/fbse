@@ -4,11 +4,11 @@ import pytest
 from django.test import Client
 
 from apps.joueurs.tests.concurrence import avant_insertion
+from apps.liens.models import Lien
+from apps.liens.services import ALPHABET, creer_lien
 from apps.lieux.models import Lieu
 from apps.lieux.services import DonneesLieu, LieuRefuse, enregistrer_lieu
 from apps.lieux.tests.fabriques import creer_lieu
-from apps.liens.models import Lien
-from apps.liens.services import ALPHABET, creer_lien
 
 pytestmark = pytest.mark.django_db
 
@@ -203,7 +203,7 @@ def test_un_lieu_supprime_n_est_pas_recree() -> None:
     lieu = creer_lieu()
     Lieu.objects.filter(pk=lieu.pk).delete()
 
-    with pytest.raises(LieuRefuse, match="^lieu : n'existe plus"):
+    with pytest.raises(LieuRefuse, match=r"^lieu : n'existe plus"):
         enregistrer_lieu(donnees(), lieu)
 
     assert not Lieu.objects.exists()

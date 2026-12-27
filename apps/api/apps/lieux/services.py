@@ -163,9 +163,12 @@ def _accord(donne: date | None, contact: Sequence[str], ancien: Lieu | None) -> 
     if donne is None:
         return None
     # La même date avec un autre contact a été reportée par l'appelant : ce n'est pas un nouvel accord
-    if ancien is not None and donne == ancien.accord_le:
-        if list(contact) != [getattr(ancien, champ) for champ in CONTACT]:
-            return None
+    if (
+        ancien is not None
+        and donne == ancien.accord_le
+        and list(contact) != [getattr(ancien, champ) for champ in CONTACT]
+    ):
+        return None
     if donne > timezone.localdate():
         raise LieuRefuse("accord_le : dans le futur")
     if not any(contact):

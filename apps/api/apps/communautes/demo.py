@@ -1,8 +1,11 @@
 """Les communautés des maquettes. Les adresses des groupes sont visiblement fausses.
 
-Écrites par le service, une fois chacune : un lien dont l'adresse a été changée entre deux chargements retrouve celle-ci
-sans date de contrôle, comme à toute autre écriture (spec 3c, § 17, « Dates effacées »).
+Seul un lien qui n'existe pas encore est daté du jour : un lien existant garde sa date, ou n'en a plus si son adresse
+change. Une même commande charge les communautés plusieurs fois, et un second passage ne doit rien dater (spec 3c, § 17,
+« Dates effacées »).
 """
+
+from datetime import date
 
 from django.utils import timezone
 from django.utils.text import slugify
@@ -62,10 +65,22 @@ COMMUNAUTES = [
 ]
 
 
+def _controles(communaute: Communaute | None, liens: list[tuple[str, str]]) -> list[DonneesLien]:
+    enregistres = {} if communaute is None else {lien.service: lien for lien in communaute.liens.all()}
+    donnees = []
+    for service, adresse in liens:
+        ancien = enregistres.get(service)
+        if ancien is None:
+            controle_le: date | None = timezone.localdate()
+        else:
+            controle_le = ancien.controle_le if ancien.adresse == adresse else None
+        donnees.append(DonneesLien(service=service, adresse=adresse, controle_le=controle_le))
+    return donnees
+
+
 def charger() -> None:
     demo_jeux.charger()
     jeux = {jeu.code: jeu for jeu in Jeu.objects.all()}
-    aujourdhui = timezone.localdate()
     for nom, sigle, code, ville, departement, membres, liens in COMMUNAUTES:
         existante = Communaute.objects.filter(slug=slugify(nom)).first()
         donnees = DonneesCommunaute(
@@ -75,7 +90,7 @@ def charger() -> None:
             ville=ville,
             departement=departement,
             membres=membres,
-            liens=[DonneesLien(service=service, adresse=adresse, controle_le=aujourdhui) for service, adresse in liens],
+            liens=_controles(existante, liens),
             image=None if existante is None else existante.image,
         )
         enregistrer_communaute(donnees, existante)

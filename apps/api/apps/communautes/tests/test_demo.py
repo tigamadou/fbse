@@ -1,3 +1,5 @@
+from datetime import date
+
 import pytest
 from django.test import Client
 from django.utils import timezone
@@ -37,17 +39,36 @@ def test_la_demonstration_se_relance_sans_doublon(client: Client) -> None:
     assert (reponse.status_code, reponse["Location"]) == (302, "https://chat.whatsapp.com/FBSEDemoFacticeTKC")
 
 
-def test_une_relance_garde_l_image_et_ne_date_pas_une_adresse_qu_elle_change() -> None:
+def test_une_relance_garde_l_image() -> None:
     charger()
     image = photo_demo(1)
     Communaute.objects.filter(slug="tekken-cotonou").update(image=image)
-    change = LienDeJonction.objects.filter(communaute__slug="tekken-cotonou", service="wa")
-    change.update(adresse="https://chat.whatsapp.com/AutreFactice")
 
     charger()
 
     assert Communaute.objects.get(slug="tekken-cotonou").image == image
-    # Une seule écriture par communauté : l'adresse remise n'a pas été contrôlée
+
+
+def test_une_adresse_changee_reste_sans_date_quel_que_soit_le_nombre_de_chargements() -> None:
+    charger()
+    change = LienDeJonction.objects.filter(communaute__slug="tekken-cotonou", service="wa")
+    change.update(adresse="https://chat.whatsapp.com/AutreFactice")
+
+    # Une seule commande « donnees_demo » charge les communautés plusieurs fois
+    charger()
+    charger()
+
     assert list(change.values_list("adresse", "controle_le")) == [
         ("https://chat.whatsapp.com/FBSEDemoFacticeTKC", None)
     ]
+
+
+@pytest.mark.parametrize("controle_le", [None, date(2026, 1, 15)])
+def test_une_relance_ne_touche_pas_a_la_date_d_un_lien_inchange(controle_le: date | None) -> None:
+    charger()
+    lien = LienDeJonction.objects.filter(communaute__slug="tekken-cotonou", service="wa")
+    lien.update(controle_le=controle_le)
+
+    charger()
+
+    assert list(lien.values_list("controle_le", flat=True)) == [controle_le]

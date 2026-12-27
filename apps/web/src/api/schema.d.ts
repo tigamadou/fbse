@@ -55,6 +55,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/associations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Une page de l'annuaire et les choix des filtres. */
+        get: operations["lister_associations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/associations/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Toute la page d'une association en un appel. */
+        get: operations["lire_association"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/communautes": {
         parameters: {
             query?: never;
@@ -498,6 +532,18 @@ export interface components {
          * @enum {string}
          */
         AlignementEnum: "gauche" | "droite";
+        AnnuaireAssociations: {
+            /** @description Sans recherche ni filtre */
+            base: number;
+            /** @description Après recherche et filtres */
+            total: number;
+            page: number;
+            par_page: number;
+            /** @description Départements couverts, sans filtre */
+            departements: number;
+            associations: components["schemas"]["LigneAssociation"][];
+            filtres: components["schemas"]["FiltresAssociations"];
+        };
         AnnuaireCommunautes: {
             /** @description Sans recherche ni filtre */
             base: number;
@@ -827,6 +873,29 @@ export interface components {
             titre: string;
             texte: string;
         };
+        FicheAssociation: {
+            slug: string;
+            nom: string;
+            sigle: string;
+            logo: components["schemas"]["Image"] | null;
+            ville: string;
+            departement: components["schemas"]["DepartementCite"];
+            presentation: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** @description Vide : non communiqué */
+            telephone: string;
+            /** @description Vide : non communiqué */
+            courriel: string;
+            /** @description Vide : aucun */
+            site: string;
+            teams: components["schemas"]["TeamDuClub"][];
+        };
         /** @description `context["langue"]` est la langue **demandée**. */
         FicheCommunaute: {
             slug: string;
@@ -954,6 +1023,11 @@ export interface components {
             /** @description Personnes absentes de l'historique */
             absents_historique: number;
             lien: components["schemas"]["LienFiche"];
+        };
+        FiltresAssociations: {
+            departements: components["schemas"]["DepartementCite"][];
+            villes: string[];
+            jeux: components["schemas"]["JeuCite"][];
         };
         FiltresCommunautes: {
             jeux: components["schemas"]["JeuCite"][];
@@ -1156,6 +1230,16 @@ export interface components {
         LieuCite: {
             slug: string;
             nom: string;
+        };
+        LigneAssociation: {
+            slug: string;
+            nom: string;
+            sigle: string;
+            logo: components["schemas"]["Image"] | null;
+            ville: string;
+            departement: components["schemas"]["DepartementCite"];
+            /** @description Nombre de teams du club */
+            teams: number;
         };
         LigneCommunaute: {
             slug: string;
@@ -1460,6 +1544,16 @@ export interface components {
             nom: string;
             tag: string;
         };
+        TeamDuClub: {
+            slug: string;
+            nom: string;
+            tag: string;
+            logo: components["schemas"]["Image"] | null;
+            ville: string;
+            /** @description Personnes de l'effectif actuel */
+            membres: number;
+            jeux: components["schemas"]["JeuCite"][];
+        };
         TexteOfficiel: {
             famille: "statuts" | "reglement-interieur" | "reglement-sportif" | "reglement-disciplinaire" | "politiques" | "assemblees";
             titre: string;
@@ -1619,6 +1713,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErreurArticle"];
+                };
+            };
+        };
+    };
+    lister_associations: {
+        parameters: {
+            query?: {
+                /** @description Ignoré s'il est inconnu */
+                departement?: string;
+                /** @description Jeu actif d'une de ses teams ; ignoré s'il est inconnu */
+                jeu?: string;
+                /** @description Ramenée dans les bornes */
+                page?: string;
+                /** @description Parties du nom ou du sigle, sans accents ni casse */
+                q?: string;
+                /** @description Une des villes proposées ; ignorée sinon */
+                ville?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnuaireAssociations"];
+                };
+            };
+        };
+    };
+    lire_association: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FicheAssociation"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurFiche"];
                 };
             };
         };

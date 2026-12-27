@@ -9,6 +9,8 @@ from django.test import Client
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
+from apps.associations.tests.fabriques import creer_association
+from apps.communautes.tests.fabriques import creer_communaute
 from apps.images.serializers import ImageSerializer
 from apps.liens.services import creer_lien
 from apps.lieux.models import Lieu
@@ -202,6 +204,8 @@ def test_le_contact_ne_sort_que_par_la_fiche_de_son_lieu(client: Client) -> None
     creer_lien("l", str(lieu.pk), "salle")
     creer_lieu(slug="voisine", nom="Voisine")
     creer_tournoi(lieu_accueil=lieu)
+    creer_communaute(slug="habituee", lieu_habituel=lieu)
+    creer_association(slug="club")
     assert CONTACT["responsable_nom"] in client.get("/api/v1/lieux/salle").content.decode()
 
     for adresse in (
@@ -212,6 +216,10 @@ def test_le_contact_ne_sort_que_par_la_fiche_de_son_lieu(client: Client) -> None
         "liens/l/salle",
         "liens/l/salle?langue=en",
         "accueil",
+        "communautes",
+        "communautes/habituee",
+        "associations",
+        "associations/club",
     ):
         reponse = client.get(f"/api/v1/{adresse}")
         assert reponse.status_code == 200, adresse

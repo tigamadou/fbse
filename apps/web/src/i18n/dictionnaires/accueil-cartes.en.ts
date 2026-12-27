@@ -65,7 +65,7 @@ const accueilCartes: Traduction<typeof fr> = {
       teams: 'teams',
       tournois: 'tournaments organised',
       matchs: 'matches played',
-      lieux: 'partner venues',
+      lieux: 'listed venues',
       long: 'players registered across the twelve departments since the federation was founded',
     },
     rejoindre: {

@@ -29,14 +29,14 @@ lecture de l'annuaire et de la fiche).
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé · Prochaine tâche : aucune
 
-- [ ] **Tâche 1** App `lieux` : modèles, migration, lecture · `feature/lieux-communautes-2-lieux-modeles`
-- [ ] **Tâche 2** Lien court « l »
-- [ ] **Tâche 3** Service : champs, contrôles de forme, adresse et lien
-- [ ] **Tâche 4** Service : accord du responsable et photos
-- [ ] **Tâche 5** Démonstration
-- [ ] **Tâche 6** Vérification du lot
+- [x] **Tâche 1** App `lieux` : modèles, migration, lecture · `feature/lieux-communautes-2-lieux-modeles`
+- [x] **Tâche 2** Lien court « l »
+- [x] **Tâche 3** Service : champs, contrôles de forme, adresse et lien
+- [x] **Tâche 4** Service : accord du responsable et photos
+- [x] **Tâche 5** Démonstration
+- [x] **Tâche 6** Vérification du lot
 
 > Reprise : (vide)
 
@@ -417,13 +417,13 @@ distinctes pour Cyber Akpakpa (`Salle principale`, `Postes PS5`, `Façade`, `Sc�
 
 **Fichiers :** aucun nouveau (corrections éventuelles dans les fichiers du lot).
 
-- [ ] `make lint` et `make typecheck` verts.
-- [ ] `make test-cible T="apps/api/apps/lieux apps/api/apps/liens apps/api/apps/noyau apps/api/apps/accueil apps/api/tests"`.
-- [ ] `make coverage-diff BASE=feature/lieux-communautes` : 100 % du code modifié.
-- [ ] `make check-generated` (aucun changement attendu) et `make migrations-check`.
-- [ ] e2e et contrôle visuel : sans objet (profil api, aucune interface).
-- [ ] Périmètre : `make devteam-perimetre LOT=2-lieux-modeles
+- [x] `make lint` et `make typecheck` verts.
+- [x] `make test-cible T="apps/api/apps/lieux apps/api/apps/liens apps/api/apps/noyau apps/api/apps/accueil apps/api/tests"`.
+- [x] `make coverage-diff BASE=feature/lieux-communautes` : 100 % du code modifié.
+- [x] `make check-generated` (aucun changement attendu) et `make migrations-check`.
+- [x] e2e et contrôle visuel : sans objet (profil api, aucune interface).
+- [x] Périmètre : `make devteam-perimetre LOT=2-lieux-modeles
   PLAN=docs/superpowers/plans/lieux-communautes/2-lieux-modeles.md BASE=origin/feature/lieux-communautes` ; attendu :
   « Périmètre OK » (une ligne `HORS PÉRIMÈTRE` est corrigée ou signalée, jamais le plan modifié pour la faire
   disparaître).
-- [ ] Rapport final : `Statut: DONE|PARTIAL|BLOCKED`, tâches, commits, commandes et résultats, points à signaler.
+- [x] Rapport final : `Statut: DONE|PARTIAL|BLOCKED`, tâches, commits, commandes et résultats, points à signaler.

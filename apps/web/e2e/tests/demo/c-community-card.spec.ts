@@ -84,33 +84,6 @@ test('un nom et cinq plateformes ne débordent pas', async ({ page }) => {
   expect(debordements).toBe(0);
 });
 
-test('un sigle de six lettres larges tient dans la pastille', async ({ page }) => {
-  await page.goto(ADRESSE);
-  await page.evaluate(() => document.fonts.ready);
-
-  const mesure = await cartes(page, 'longs')
-    .nth(1)
-    .locator('.c-community-card__sigle')
-    .evaluate((rond) => {
-      const plage = document.createRange();
-      plage.selectNodeContents(rond);
-      // L'intérieur de la bordure
-      const rayon = rond.clientWidth / 2;
-      // Demi-hauteur d'une capitale : la corde du rond à cette hauteur borne la largeur du texte
-      const capitale = parseFloat(getComputedStyle(rond).fontSize) * 0.35;
-      return {
-        sigle: rond.textContent,
-        texte: plage.getBoundingClientRect().width,
-        lignes: new Set(Array.from(plage.getClientRects()).map(({ top }) => Math.round(top))).size,
-        place: 2 * Math.sqrt(rayon ** 2 - capitale ** 2),
-      };
-    });
-
-  expect(mesure.sigle).toBe('MMMMMM');
-  expect(mesure.lignes, JSON.stringify(mesure)).toBe(1);
-  expect(mesure.texte, JSON.stringify(mesure)).toBeLessThanOrEqual(mesure.place);
-});
-
 test('au clavier, l’anneau de focus est peint autour de la carte', async ({ page }) => {
   await page.goto(ADRESSE);
   // Après une touche, le focus posé par le test reste « visible »

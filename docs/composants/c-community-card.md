@@ -11,7 +11,7 @@ de `Accueil['communautes']`, `href` est reçu déjà localisé.
 - **Contenu** : couverture et pastille du sigle, nom (`h3`), « jeux · ville », nombre de membres accordé selon la langue,
   liste des plateformes (absente si vide).
 - **Jeux** : un ou deux sont nommés, joints par « · » ; à partir de trois, « Multi-jeux ». **Sans ville** : « Nationale ».
-- **Sigle** : six lettres au plus ; elles tiennent sur une ligne dans la pastille, même larges.
+- **Sigle** : six lettres au plus, sur une ligne. La pastille est ronde ; des lettres très larges l'allongent.
 - **Couverture** décorative et différée ; sans image, un aplat anthracite. La pastille est décorative : le nom porte
   l'information.
 - **Un seul lien**, sur le nom, étendu à toute la carte. **Sans `href`** : aucun lien, aucun survol, aucun arrêt clavier.

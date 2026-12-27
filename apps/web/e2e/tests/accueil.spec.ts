@@ -244,6 +244,37 @@ test('chaque carte de communauté dit ses jeux et sa ville', async ({ page, requ
   }
 });
 
+test('une carte de communauté garde entier un sigle de six lettres larges', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const pastilles = page.locator('.p-accueil__communautes .c-community-card__sigle');
+  const mesurer = (pastille: Locator) =>
+    pastille.evaluate((element) => {
+      const plage = document.createRange();
+      plage.selectNodeContents(element);
+      const { width, height } = element.getBoundingClientRect();
+      return {
+        largeur: width,
+        hauteur: height,
+        // L'intérieur de la bordure
+        place: element.clientWidth,
+        texte: plage.getBoundingClientRect().width,
+        lignes: new Set(Array.from(plage.getClientRects()).map(({ top }) => Math.round(top))).size,
+      };
+    });
+  // Un sigle courant garde la pastille ronde
+  const courant = await mesurer(pastilles.first());
+  expect(courant.largeur, JSON.stringify(courant)).toBe(courant.hauteur);
+
+  // La démonstration n'a pas de sigle aussi large : il est posé sur une carte de la page
+  await pastilles.first().evaluate((element) => (element.textContent = 'MMMMMM'));
+
+  const long = await mesurer(pastilles.first());
+  expect(long.lignes, JSON.stringify(long)).toBe(1);
+  expect(long.texte, JSON.stringify(long)).toBeLessThanOrEqual(long.place);
+  expect(long.hauteur).toBe(courant.hauteur);
+});
+
 test('le chiffre des lieux est celui des lieux publiés', async ({ page, request }) => {
   for (const { adresse, langue } of PAGES) {
     const donnees: { chiffres: { cle: string; valeur: number }[] } = await (

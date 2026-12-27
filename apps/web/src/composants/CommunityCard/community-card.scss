@@ -133,18 +133,19 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: $avatar-community;
+    min-width: $avatar-community;
     height: $avatar-community;
-    overflow: hidden;
+    padding-inline: sp(1);
     translate: 0 50%;
     border: 3px solid $color-surface;
-    border-radius: 50%;
+    border-radius: $radius-pill;
+    white-space: nowrap;
     background: $color-ink;
     color: $color-on-dark;
     font-family: $font-display;
     font-weight: $weight-bold;
 
-    // Six lettres larges, la longueur maximale d'un sigle, tiennent dans le rond
+    // Six lettres très larges, la longueur maximale d'un sigle, dépassent le rond : la pastille s'allonge
     @include type(meta);
   }
 

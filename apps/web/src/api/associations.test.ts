@@ -94,11 +94,7 @@ test('annuaire : 500, 404 et coupure rendent « indisponible », la cause écrit
   expect(await lireAnnuaireAssociations({ q: 'secret' })).toEqual({ etat: 'indisponible' });
 
   const debut = 'Associations indisponibles : /api/v1/associations :';
-  expect(journal.mock.calls).toEqual([
-    [`${debut} statut 500`],
-    [`${debut} statut 404`],
-    [debut, expect.any(Error)],
-  ]);
+  expect(journal.mock.calls).toEqual([[`${debut} statut 500`], [`${debut} statut 404`], [debut, expect.any(Error)]]);
   expect(String((journal.mock.calls[2]![1] as Error).cause)).not.toContain('secret');
 });
 

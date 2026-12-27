@@ -37,7 +37,7 @@ const associations = {
     annuaire: {
       titre: 'Annuaire des associations',
       cas: { complet: 'Associations affiliées', sansLien: 'Pages pas encore ouvertes', long: 'Textes longs' },
-      villeLongue: 'Ville fictive au nom particulièrement long de Test-sur-Lagune',
+      villeLongue: 'Ville fictive au nom particulièrement long de Test-sur-Lac',
     },
     enTete: {
       titre: 'En-tête d’une association',
@@ -45,12 +45,12 @@ const associations = {
       nom: 'Club fictif du Lac',
       presentation: 'Club fictif ouvert aux joueuses et joueurs de tous niveaux\u00a0: entraînements et tournois.',
       nomLong: 'Association fictive des joueuses et joueurs du littoral 2026',
-      villeLongue: 'Ville fictive au nom particulièrement long de Test-sur-Lagune',
+      villeLongue: 'Ville fictive au nom particulièrement long de Test-sur-Lac',
     },
     teams: {
       titre: 'Teams d’un club',
       cas: { plusieurs: 'Plusieurs teams', une: 'Une seule team', long: 'Textes longs', sansLien: 'Pages fermées' },
-      villeLongue: 'Ville fictive au nom particulièrement long de Test-sur-Lagune',
+      villeLongue: 'Ville fictive au nom particulièrement long de Test-sur-Lac',
     },
   },
 };

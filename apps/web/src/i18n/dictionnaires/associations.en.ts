@@ -39,7 +39,7 @@ const associations: Traduction<typeof fr> = {
     annuaire: {
       titre: 'Association directory',
       cas: { complet: 'Affiliated associations', sansLien: 'Pages not open yet', long: 'Long texts' },
-      villeLongue: 'Fictitious town with a particularly long name, Test-on-Lagoon',
+      villeLongue: 'Fictitious town with a particularly long name, Test-on-Lake',
     },
     enTete: {
       titre: 'Association header',
@@ -47,12 +47,12 @@ const associations: Traduction<typeof fr> = {
       nom: 'Fictitious Lake Club',
       presentation: 'A fictitious club open to players of every level: training sessions and tournaments.',
       nomLong: 'Fictitious association of players from the coastal region 2026',
-      villeLongue: 'Fictitious town with a particularly long name, Test-on-Lagoon',
+      villeLongue: 'Fictitious town with a particularly long name, Test-on-Lake',
     },
     teams: {
       titre: 'Teams of a club',
       cas: { plusieurs: 'Several teams', une: 'A single team', long: 'Long texts', sansLien: 'Pages closed' },
-      villeLongue: 'Fictitious town with a particularly long name, Test-on-Lagoon',
+      villeLongue: 'Fictitious town with a particularly long name, Test-on-Lake',
     },
   },
 };

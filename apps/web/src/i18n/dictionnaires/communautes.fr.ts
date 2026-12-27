@@ -84,6 +84,18 @@ const communautes = {
       precision: 'Validation par un admin',
       precisionLongue: 'Présentez-vous à l’arrivée : un admin fictif valide chaque demande sous 48 h.',
     },
+    enTete: {
+      titre: 'En-tête d’une communauté',
+      cas: {
+        complet: 'Communauté complète',
+        image: 'Avec une image',
+        minimal: 'Nationale, sans lien ni chiffres',
+        long: 'Textes longs',
+      },
+      presentation:
+        'Communauté fictive des joueurs de combat de Cotonou. Sessions d’entraînement chaque mercredi, tournoi mensuel et entraide pour les débutants.',
+      lieu: 'Salle fictive du Littoral',
+    },
   },
 };
 

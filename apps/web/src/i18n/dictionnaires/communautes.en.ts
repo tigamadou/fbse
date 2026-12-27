@@ -84,6 +84,18 @@ const communautes: Traduction<typeof fr> = {
       precision: 'Approved by an admin',
       precisionLongue: 'Introduce yourself when you arrive: a fictional admin approves each request.',
     },
+    enTete: {
+      titre: 'Community header',
+      cas: {
+        complet: 'Complete community',
+        image: 'With an image',
+        minimal: 'Nationwide, no link or figures',
+        long: 'Long texts',
+      },
+      presentation:
+        'Fictional community of fighting game players from Cotonou. Practice sessions every Wednesday, a monthly tournament and help for beginners.',
+      lieu: 'Fictional Littoral venue',
+    },
   },
 };
 

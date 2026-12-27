@@ -34,13 +34,13 @@ fiche reprend la page d'une team (`teams/[slug]/page.tsx`, `TeamHeader`). Aucune
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 5
+Statut : 🟡 en cours · Prochaine tâche : 6
 
 - [x] **Tâche 1** Types, lecture de l'API et textes
 - [x] **Tâche 2** `AssociationDirectory`
 - [x] **Tâche 3** `AssociationHeader`
 - [x] **Tâche 4** `ClubTeams`
-- [ ] **Tâche 5** `TeamHeader` : `adresseClub`
+- [x] **Tâche 5** `TeamHeader` : `adresseClub`
 - [ ] **Tâche 6** Annuaire `/associations`
 - [ ] **Tâche 7** Fiche `/associations/<adresse>`
 - [ ] **Tâche 8** Vérification du lot

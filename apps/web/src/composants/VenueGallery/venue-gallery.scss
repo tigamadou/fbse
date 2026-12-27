@@ -1,0 +1,164 @@
+@use 'sass:map';
+@use 'abstracts' as *;
+
+.c-venue-gallery {
+  min-width: 0;
+
+  // Sous md, une seule rangée qui défile (19b)
+  &__rangee,
+  &__autres {
+    display: flex;
+    gap: sp(2);
+
+    > li {
+      position: relative;
+      flex: none;
+      width: map.get($venue-photo-mobile, 'width');
+      height: map.get($venue-photo-mobile, 'height');
+      overflow: hidden;
+      scroll-snap-align: start;
+      border-radius: $radius-box;
+      background: $color-surface-neutral;
+    }
+
+    // Hors du flux : la taille d'un fichier ne grandit jamais la case
+    .c-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__rangee {
+    min-width: 0;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+
+    // La rangée coupe ce qui dépasse : l'anneau est à l'intérieur
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  &__rangee > &__suite {
+    background: none;
+
+    // Ouvert, « + N photos » prolonge la rangée
+    &:has(details[open]) {
+      width: auto;
+      overflow: visible;
+    }
+
+    details {
+      display: flex;
+      gap: sp(2);
+      height: 100%;
+    }
+
+    summary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: map.get($venue-photo-mobile, 'width');
+      height: map.get($venue-photo-mobile, 'height');
+      min-height: $tap-target;
+      border-radius: $radius-box;
+      background: $color-surface-alt;
+      font-weight: $weight-medium;
+      list-style: none;
+      cursor: pointer;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &:focus-visible {
+        outline-offset: -2px;
+      }
+    }
+
+    details:not([open]) .c-venue-gallery__moins,
+    details[open] .c-venue-gallery__plus {
+      display: none;
+    }
+  }
+
+  // À partir de md, une grille : la première photo sur deux rangées (19a)
+  @include mq(md) {
+    &__rangee {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      grid-auto-rows: minmax($venue-gallery-row, auto);
+      overflow: visible;
+
+      > li {
+        width: auto;
+        min-width: 0;
+        height: auto;
+      }
+
+      > li:first-child {
+        grid-row: span 2;
+      }
+    }
+
+    &--1 &__rangee {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    &--2 &__rangee {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      > li:nth-child(2) {
+        grid-row: span 2;
+      }
+    }
+
+    &--3 &__rangee {
+      grid-template-columns: 2fr 1fr;
+    }
+
+    // La dernière photo prend les deux colonnes : aucun trou
+    &--4 &__rangee > li:nth-child(4) {
+      grid-column: span 2;
+    }
+
+    &__rangee > &__suite {
+      details {
+        display: block;
+      }
+
+      summary {
+        width: auto;
+        height: 100%;
+      }
+
+      &:has(details[open]) {
+        grid-column: 1 / -1;
+
+        summary {
+          height: auto;
+          margin-bottom: sp(2);
+        }
+      }
+    }
+
+    // Ouvert, « + N photos » prend sa propre rangée : la quatrième photo remplit la case qu'il quitte
+    &__rangee:has(details[open]) > li:nth-child(4) {
+      grid-column: span 2;
+    }
+
+    &__suite &__autres {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: $venue-gallery-row;
+
+      > li {
+        width: auto;
+        height: auto;
+      }
+    }
+  }
+}

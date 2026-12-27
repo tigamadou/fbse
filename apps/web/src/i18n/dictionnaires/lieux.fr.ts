@@ -71,6 +71,15 @@ const lieux = {
   demo: {
     annuaire: { liste: 'Six lieux', vide: 'Liste vide' },
     entete: { titre: 'En-tête d’un lieu', complet: 'Homologué, avec coordonnées', sobre: 'Nom long, sans coordonnées', partager: 'Partager' },
+    galerie: {
+      titre: 'Galerie d’un lieu',
+      une: 'Une photo',
+      deux: 'Deux photos',
+      trois: 'Trois photos',
+      quatre: 'Quatre photos',
+      douze: 'Douze photos',
+      photo: (rang: number) => `Photo fictive ${rang}`,
+    },
   },
 };
 

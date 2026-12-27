@@ -30,13 +30,13 @@ lots.
 
 ## Avancement
 
-Statut : 🔨 en cours · Prochaine tâche : 5
+Statut : 🔨 en cours · Prochaine tâche : 6
 
 - [x] **Tâche 1** Types et textes des lieux · `feature/lieux-communautes-8-lieux-composants`
 - [x] **Tâche 2** Tokens des lieux
 - [x] **Tâche 3** `c-venue-directory`
 - [x] **Tâche 4** `c-venue-header` et « Itinéraire »
-- [ ] **Tâche 5** `c-venue-gallery`
+- [x] **Tâche 5** `c-venue-gallery`
 - [ ] **Tâche 6** `c-venue-specs`
 - [ ] **Tâche 7** `c-venue-contact`
 - [ ] **Tâche 8** Vérification du lot

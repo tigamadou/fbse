@@ -71,6 +71,15 @@ const lieux: Traduction<typeof fr> = {
   demo: {
     annuaire: { liste: 'Six venues', vide: 'Empty list' },
     entete: { titre: 'Venue header', complet: 'Approved, with coordinates', sobre: 'Long name, no coordinates', partager: 'Share' },
+    galerie: {
+      titre: 'Venue gallery',
+      une: 'One photo',
+      deux: 'Two photos',
+      trois: 'Three photos',
+      quatre: 'Four photos',
+      douze: 'Twelve photos',
+      photo: (rang: number) => `Fictional photo ${rang}`,
+    },
   },
 };
 

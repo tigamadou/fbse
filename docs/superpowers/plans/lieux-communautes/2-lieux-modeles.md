@@ -29,9 +29,9 @@ lecture de l'annuaire et de la fiche).
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** App `lieux` : modèles, migration, lecture · `feature/lieux-communautes-2-lieux-modeles`
+- [x] **Tâche 1** App `lieux` : modèles, migration, lecture · `feature/lieux-communautes-2-lieux-modeles`
 - [ ] **Tâche 2** Lien court « l »
 - [ ] **Tâche 3** Service : champs, contrôles de forme, adresse et lien
 - [ ] **Tâche 4** Service : accord du responsable et photos

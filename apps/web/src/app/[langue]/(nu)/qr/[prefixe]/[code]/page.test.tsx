@@ -129,3 +129,12 @@ test('une langue inconnue répond 404', async () => {
   await expect(rendre('de')).rejects.toMatchObject(introuvable);
   await expect(generateMetadata({ params: params('de') })).rejects.toMatchObject(introuvable);
 });
+
+test.each([
+  ['fr', 'l', 'Scannez pour voir le lieu'],
+  ['en', 'k', 'Scan to view the community'],
+])('préfixes l et k : leur invitation (%s, %s)', async (langue, prefixe, invitation) => {
+  publie({ prefixe });
+
+  expect(await rendre(langue, prefixe)).toContain(invitation);
+});

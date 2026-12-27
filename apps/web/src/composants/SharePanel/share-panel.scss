@@ -51,6 +51,74 @@
     }
   }
 
+  // Jusqu'à sept choix : autant de colonnes que la largeur en admet
+  &__choix {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(calc(2 * #{$control-lg}), 1fr));
+    gap: sp(2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  &__consigne {
+    margin-bottom: sp(2);
+    padding: 0;
+    font-weight: $weight-medium;
+
+    @include type(label);
+  }
+
+  &__option {
+    // Bloc conteneur du radio masqué : sinon la zone qui défile ne le suit pas à la prise de focus
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: $control-md;
+    padding-inline: sp(2);
+    border: 1px solid $color-line;
+    border-radius: $radius-button;
+    cursor: pointer;
+    font-weight: $weight-medium;
+    text-align: center;
+
+    @include type(label);
+
+    &:has(:checked) {
+      border-color: $color-ink;
+      background: $color-ink;
+      color: $color-surface;
+    }
+
+    // Le bouton radio est masqué : son contour passe à l'option
+    &:has(:focus-visible) {
+      @include focus-ring;
+    }
+
+    // Les couleurs imposées effaceraient la case cochée : les couleurs système de la sélection la gardent
+    @media (forced-colors: active) {
+      &:has(:checked) {
+        forced-color-adjust: none;
+        border-color: Highlight;
+        background: Highlight;
+        color: HighlightText;
+
+        // Le contour du focus n'est plus imposé non plus : sa couleur doit suivre le thème
+        outline-color: CanvasText;
+      }
+    }
+  }
+
+  &__legende {
+    margin: 0;
+    color: $color-ink-2;
+    text-align: center;
+
+    @include type(meta);
+  }
+
   &__qr {
     display: flex;
     justify-content: center;

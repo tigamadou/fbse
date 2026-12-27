@@ -52,6 +52,47 @@ test.describe('téléchargements', () => {
       expect(await reponse.text(), adresse).not.toContain('<svg');
     }
   });
+
+  for (const [extension, type] of [
+    ['svg', 'image/svg+xml; charset=utf-8'],
+    ['png', 'image/png'],
+  ] as const) {
+    test(`le fichier ${extension} d’un service publié`, async ({ request }) => {
+      const reponse = await request.get(`/qr/d/otk3/wa.${extension}`, { maxRedirects: 0 });
+
+      expect(reponse.status()).toBe(200);
+      expect(reponse.headers()['content-type']).toBe(type);
+      expect(reponse.headers()['content-disposition']).toBe(`attachment; filename="fbse-d-otk3-wa.${extension}"`);
+    });
+  }
+
+  test('service inconnu, lien non publié ou supprimé : aucun fichier', async ({ request }) => {
+    for (const [adresse, statut] of [
+      ['/qr/d/otk3/zz.svg', 404],
+      ['/qr/d/prive/wa.svg', 404],
+      ['/qr/d/retire/wa.png', 410],
+    ] as const) {
+      const reponse = await request.get(adresse, { maxRedirects: 0 });
+
+      expect(reponse.status(), adresse).toBe(statut);
+      expect(reponse.headers()['content-disposition'], adresse).toBeUndefined();
+      expect(await reponse.text(), adresse).not.toContain('<svg');
+    }
+  });
+
+  // La modale d'une communauté montre ce fichier dans une image, malgré « Content-Disposition »
+  test('le SVG d’un service s’affiche dans une image', async ({ page }) => {
+    await page.goto('/qr/d/otk3');
+
+    const largeur = await page.evaluate(async () => {
+      const image = new Image();
+      image.src = '/qr/d/otk3/wa.svg';
+      await image.decode();
+      return image.naturalWidth;
+    });
+
+    expect(largeur).toBeGreaterThan(0);
+  });
 });
 
 test.describe('plein écran', () => {
@@ -181,6 +222,48 @@ test.describe('plein écran', () => {
       await expect(page.getByRole('heading', { level: 1, name: NOM })).toBeVisible();
       expect(await lireImage(page.locator('.c-qr'))).toMatch(/\/d\/otk3$/);
     });
+  });
+});
+
+test.describe('plein écran d’un service', () => {
+  const PAGE = '/qr/d/otk3/wa';
+
+  test('le plein écran d’un service, en FR et en EN', async ({ page, request }, info) => {
+    for (const [prefixe, langue, nom, invitation] of [
+      ['', 'fr', 'Open National Tekken 8 — Étape 3', 'Scannez pour rejoindre la communauté'],
+      ['/en', 'en', 'Open National Tekken 8 — Stage 3', 'Scan to join the community'],
+    ] as const) {
+      const reponse = await page.goto(`${prefixe}${PAGE}`);
+
+      expect(reponse?.status()).toBe(200);
+      await expect(page.locator('html')).toHaveAttribute('lang', langue);
+      await expect(page.getByRole('heading', { level: 1, name: nom })).toBeVisible();
+      await expect(page.getByText('WhatsApp', { exact: true })).toBeVisible();
+      await expect(page.getByText(invitation)).toBeVisible();
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+      await verifierAccessibilite(page);
+      expect(await depassement(page, 'scrollWidth', 'clientWidth')).toBe(0);
+      await page.screenshot({
+        path: `resultats/captures/qr-service-${langue}-${info.project.name}.png`,
+        fullPage: true,
+        style: SANS_BADGE,
+      });
+    }
+
+    const { pathname } = new URL(await lireImage(page.locator('.c-qr')));
+    expect(pathname).toBe('/d/otk3/wa');
+    // La redirection sort du site : elle est lue, jamais suivie
+    const redirection = await request.get(pathname, { maxRedirects: 0 });
+    expect(redirection.status()).toBe(302);
+    expect(redirection.headers()['location']).toMatch(/^https:\/\//);
+  });
+
+  test('un service inconnu finit en 404, à l’adresse courte', async ({ page }) => {
+    const reponse = await page.goto('/qr/d/otk3/zz');
+
+    expect(reponse?.status()).toBe(404);
+    expect(new URL(page.url()).pathname).toBe('/d/otk3/zz');
+    await expect(page.locator('body')).not.toContainText('Open National');
   });
 });
 

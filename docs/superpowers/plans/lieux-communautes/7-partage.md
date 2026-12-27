@@ -30,15 +30,15 @@ courts »), 14 et 17 (« Organisation du travail » ; elle fait autorité). Maqu
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ⬜ à faire · Lot terminé
 
-- [ ] **Tâche 1** Lecture et adresses d'un lien à trois parties · `feature/lieux-communautes-7-partage`
-- [ ] **Tâche 2** Textes des préfixes `l`, `k` et du choix
-- [ ] **Tâche 3** Fichiers QR à trois parties
-- [ ] **Tâche 4** Plein écran à trois parties et passage par le proxy
-- [ ] **Tâche 5** Choix de la destination dans le panneau
-- [ ] **Tâche 6** Démonstration, fiche et tests navigateur du panneau
-- [ ] **Tâche 7** Vérification du lot
+- [x] **Tâche 1** Lecture et adresses d'un lien à trois parties · `feature/lieux-communautes-7-partage`
+- [x] **Tâche 2** Textes des préfixes `l`, `k` et du choix
+- [x] **Tâche 3** Fichiers QR à trois parties
+- [x] **Tâche 4** Plein écran à trois parties et passage par le proxy
+- [x] **Tâche 5** Choix de la destination dans le panneau
+- [x] **Tâche 6** Démonstration, fiche et tests navigateur du panneau
+- [x] **Tâche 7** Vérification du lot
 
 > Reprise : (vide)
 

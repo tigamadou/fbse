@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { prepareZXingModule, readBarcodes } from 'zxing-wasm/reader';
 import { verifierAccessibilite } from '../outils/accessibilite';
+import { zonesTropPetites } from '../outils/zone-tactile';
 
 // Par défaut, la bibliothèque télécharge son wasm d'un CDN
 const wasm = createRequire(import.meta.url).resolve('zxing-wasm/reader/zxing_reader.wasm');
@@ -274,6 +275,118 @@ test.describe('sans JavaScript', () => {
     await expect(page).toHaveURL(/\/qr\/d\/otk3$/);
     await expect(page.getByRole('heading', { level: 1, name: NOM })).toBeVisible();
     await expect(page.locator('.c-qr')).toBeVisible();
+  });
+});
+
+/** Texte du QR affiché dans le panneau. */
+async function lireQr(panneau: Locator): Promise<string> {
+  const image = await panneau.locator('.c-qr').screenshot({ style: 'nextjs-portal { display: none }' });
+  const [resultat] = await readBarcodes(image, { formats: ['QRCode'], tryHarder: true });
+  return resultat?.text ?? '';
+}
+
+const option = (panneau: Locator, nom: string) => panneau.locator('.c-share-panel__option', { hasText: nom });
+
+test('le choix change le QR, l’adresse, le téléchargement et le plein écran', async ({ page }) => {
+  await page.goto(DEMO);
+  const panneau = await ouvrir(page, 'choix');
+  const champ = panneau.getByRole('textbox', { name: 'Lien à partager' });
+  const envois = panneau.getByRole('list', { name: 'Envoyer par' }).getByRole('link');
+  const plein = panneau.getByRole('link', { name: 'Afficher en plein écran' });
+
+  for (const [nom, chemin, fichier] of [
+    ['WhatsApp', '/d/otk3/wa', 'fbse-d-otk3-wa.png'],
+    ['Fiche', '/d/otk3', 'fbse-d-otk3.png'],
+    ['WhatsApp', '/d/otk3/wa', 'fbse-d-otk3-wa.png'],
+  ] as const) {
+    await option(panneau, nom).click();
+    await expect(panneau.getByRole('radio', { name: nom })).toBeChecked();
+
+    const lu = await lireQr(panneau);
+    expect(new URL(lu).pathname).toBe(chemin);
+    await expect(champ).toHaveValue(lu.replace(/^https?:\/\//, ''));
+    await expect(plein).toHaveAttribute('href', `/qr${chemin}`);
+    for (const envoi of await envois.all()) {
+      const href = (await envoi.getAttribute('href'))!;
+      expect(new RegExp(`${encodeURIComponent(chemin)}(?!%2F)`).test(href), href).toBe(true);
+    }
+    const attendu = page.waitForEvent('download');
+    await panneau.getByRole('link', { name: 'PNG' }).click();
+    expect((await attendu).suggestedFilename()).toBe(fichier);
+  }
+
+  await plein.click();
+  await expect(page).toHaveURL(/\/qr\/d\/otk3\/wa$/);
+  await expect(page.getByRole('heading', { level: 1, name: NOM })).toBeVisible();
+});
+
+test('au clavier : les flèches changent le choix, le focus est visible', async ({ page }) => {
+  await page.goto(DEMO);
+  const panneau = await ouvrir(page, 'choix');
+
+  // « Fermer », puis le contenu qui défile, puis le choix : un seul arrêt pour le groupe
+  await page.keyboard.press('Tab');
+  await expect(panneau.locator('.c-dialog__contenu')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(panneau.getByRole('radio', { name: 'Fiche' })).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+
+  const suivant = panneau.getByRole('radio', { name: 'WhatsApp' });
+  await expect(suivant).toBeFocused();
+  await expect(suivant).toBeChecked();
+  await expect(option(panneau, 'WhatsApp')).toHaveCSS('outline-style', 'solid');
+  await expect(option(panneau, 'Fiche')).toHaveCSS('outline-style', 'none');
+  await expect(panneau.getByRole('textbox', { name: 'Lien à partager' })).toHaveValue(/\/d\/otk3\/wa$/);
+});
+
+for (const cas of ['choix', 'choix-complet']) {
+  test(`panneau à choix, cas « ${cas} » : accessible et sans débordement, FR et EN`, async ({ page }, info) => {
+    for (const [prefixe, langue] of [
+      ['', 'fr'],
+      ['/en', 'en'],
+    ] as const) {
+      await page.goto(`${prefixe}${DEMO}`);
+      const panneau = await ouvrir(page, cas);
+
+      await verifierAccessibilite(page);
+      expect(await debordement(page.locator('html'))).toBe(0);
+      expect(await debordement(panneau)).toBe(0);
+      expect(await debordement(panneau.locator('.c-dialog__contenu'))).toBe(0);
+      await page.screenshot({
+        path: `resultats/captures/partage-${cas}-${langue}-${info.project.name}.png`,
+        style: 'nextjs-portal { display: none }',
+      });
+    }
+  });
+}
+
+test('chaque option mesure au moins 44 px', async ({ page }) => {
+  await page.goto(DEMO);
+  const panneau = await ouvrir(page, 'choix-complet');
+
+  await expect(panneau.getByRole('radio')).toHaveCount(7);
+  expect(await zonesTropPetites(await panneau.locator('.c-share-panel__option').all())).toEqual([]);
+});
+
+test('sur les autres pages, aucun choix', async ({ page }) => {
+  await page.goto('/jeux/tekken-8');
+  const bouton = page.locator('.c-game-header__actions .c-share-panel__declencheur');
+  await expect(bouton).toHaveAttribute('aria-haspopup', 'dialog');
+  await bouton.click();
+
+  await expect(dialogue(page)).toBeVisible();
+  await expect(dialogue(page).getByRole('radio')).toHaveCount(0);
+});
+
+test.describe('choix sans JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('« Partager » mène au plein écran de la fiche', async ({ page }) => {
+    await page.goto(DEMO);
+
+    await declencheur(page, 'choix').click();
+
+    await expect(page).toHaveURL(/\/qr\/d\/otk3$/);
   });
 });
 

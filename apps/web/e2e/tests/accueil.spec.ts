@@ -739,10 +739,15 @@ for (const { prefixe, annuaireCommunautes, annuaireAssociations } of [
     const affiliation = section.locator(`.p-accueil__action a[href="${prefixe}/contact?objet=affiliation"]`);
     await expect(annuaire).toHaveAccessibleName(annuaireAssociations);
 
-    const [lien, bouton, titre, logos] = await Promise.all(
-      [annuaire, affiliation, section.locator('.p-accueil__tete'), section.locator('.c-logo-row')].map(
-        async (cible) => (await cible.boundingBox())!,
-      ),
+    // Sans JavaScript, les jeux sont en rangée ; la perspective ajoute ses commandes au-dessus de cette section, qui
+    // descend (#299). On attend cet état, puis on lit les quatre rectangles au même instant.
+    await expect(page.locator('.c-games-coverflow')).toHaveClass(/is-perspective/);
+    const reperes = [annuaire, affiliation, section.locator('.p-accueil__tete'), section.locator('.c-logo-row')];
+    for (const repere of reperes) await expect(repere).toBeVisible();
+
+    const [lien, bouton, titre, logos] = await page.evaluate(
+      (elements) => elements.map((element) => element!.getBoundingClientRect().toJSON() as DOMRect),
+      await Promise.all(reperes.map((repere) => repere.elementHandle())),
     );
     // Les deux boutons ne serrent pas le titre au point d'y couper un mot
     const coupes = await section.locator('h2').evaluate((h2) => {

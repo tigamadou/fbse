@@ -87,6 +87,7 @@ const lieux = {
       long: 'Textes de 160 caractères',
       langue: 'Saisie non traduite',
     },
+    contact: { titre: 'Responsable d’un lieu', complet: 'Complet', telephone: 'Téléphone seul', long: 'Courriel très long' },
   },
 };
 

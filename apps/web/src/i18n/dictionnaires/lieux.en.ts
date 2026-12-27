@@ -87,6 +87,7 @@ const lieux: Traduction<typeof fr> = {
       long: '160-character texts',
       langue: 'Untranslated input',
     },
+    contact: { titre: 'Venue contact', complet: 'Complete', telephone: 'Phone only', long: 'Very long email' },
   },
 };
 

@@ -34,16 +34,16 @@ fiche reprend la page d'une team (`teams/[slug]/page.tsx`, `TeamHeader`). Aucune
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé
 
-- [ ] **Tâche 1** Types, lecture de l'API et textes
-- [ ] **Tâche 2** `AssociationDirectory`
-- [ ] **Tâche 3** `AssociationHeader`
-- [ ] **Tâche 4** `ClubTeams`
-- [ ] **Tâche 5** `TeamHeader` : `adresseClub`
-- [ ] **Tâche 6** Annuaire `/associations`
-- [ ] **Tâche 7** Fiche `/associations/<adresse>`
-- [ ] **Tâche 8** Vérification du lot
+- [x] **Tâche 1** Types, lecture de l'API et textes
+- [x] **Tâche 2** `AssociationDirectory`
+- [x] **Tâche 3** `AssociationHeader`
+- [x] **Tâche 4** `ClubTeams`
+- [x] **Tâche 5** `TeamHeader` : `adresseClub`
+- [x] **Tâche 6** Annuaire `/associations`
+- [x] **Tâche 7** Fiche `/associations/<adresse>`
+- [x] **Tâche 8** Vérification du lot
 
 > Reprise : (vide)
 

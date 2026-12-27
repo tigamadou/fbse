@@ -1,0 +1,133 @@
+@use 'abstracts' as *;
+
+.c-association-directory {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: sp(3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include mq(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include mq(lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @include mq(xl) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  // La carte remplit sa case : les cartes d'une même rangée ont la même hauteur
+  > li {
+    display: grid;
+    min-width: 0;
+  }
+
+  &__carte {
+    position: relative;
+
+    // Le z-index du lien étendu reste interne à la carte
+    isolation: isolate;
+    display: flex;
+    align-items: flex-start;
+    gap: sp(4);
+    min-width: 0;
+    padding: sp(4);
+    border: 1px solid $color-line;
+    border-radius: $radius-card;
+    background: $color-surface;
+    box-shadow: $shadow-card;
+    overflow-wrap: anywhere;
+
+    &:has(.c-association-directory__lien):hover {
+      border-color: $color-ink-4;
+    }
+  }
+
+  // Le rond des sigles courts s'allonge pour huit lettres très larges, la longueur maximale
+  &__logo {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: $avatar-md;
+    height: $avatar-md;
+
+    .c-photo {
+      width: $avatar-md;
+      height: $avatar-md;
+      border-radius: $radius-button;
+      object-fit: contain;
+    }
+  }
+
+  &__sigle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: $avatar-md;
+    height: 100%;
+    padding-inline: sp(2);
+    border-radius: $radius-pill;
+    background: $color-ink;
+    color: $color-on-dark;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    white-space: nowrap;
+
+    @include type(meta);
+  }
+
+  &__corps {
+    display: flex;
+    flex-direction: column;
+    gap: sp(1);
+    min-width: 0;
+  }
+
+  &__nom {
+    min-width: 0;
+    margin: 0;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+
+    @include type(h3);
+  }
+
+  // Le lien couvre la carte : elle reste cliquable sans JavaScript, et ne compte qu'un lien
+  &__lien {
+    text-decoration: none;
+
+    &:hover {
+      color: inherit;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      border-radius: $radius-card;
+    }
+
+    // L'anneau entoure la carte, à l'extérieur : jamais sur le logo
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        @include focus-ring;
+      }
+    }
+  }
+
+  &__lieu,
+  &__teams {
+    margin: 0;
+    color: $color-ink-2;
+
+    @include type(label);
+  }
+}

@@ -9,7 +9,7 @@ const accueil = {
       teams: 'teams',
       tournois: 'tournois organisés',
       matchs: 'matchs disputés',
-      lieux: 'lieux partenaires',
+      lieux: 'lieux référencés',
     },
   },
   tournois: { surtitre: 'Calendrier officiel', titre: 'Compétitions à venir', tout: 'Tous les tournois' },

@@ -12,7 +12,7 @@ const accueil: Traduction<typeof accueilFr> = {
       teams: 'teams',
       tournois: 'tournaments held',
       matchs: 'matches played',
-      lieux: 'partner venues',
+      lieux: 'listed venues',
     },
   },
   tournois: { surtitre: 'Official calendar', titre: 'Upcoming competitions', tout: 'All tournaments' },

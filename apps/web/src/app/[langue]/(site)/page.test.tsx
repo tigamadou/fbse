@@ -337,7 +337,7 @@ test('les chiffres suivent l’ordre fixe ; un chiffre nul ou inconnu est omis',
     'joueurs référencés',
     'teams',
     'tournois organisés',
-    'lieux partenaires',
+    'lieux référencés',
   ]);
 });
 

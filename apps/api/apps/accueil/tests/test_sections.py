@@ -13,6 +13,7 @@ from apps.images.demo import photo_demo
 from apps.jeux.services import desactiver
 from apps.jeux.tests.fabriques import creer_jeu
 from apps.joueurs.tests.fabriques import creer_joueur
+from apps.lieux.tests.fabriques import creer_lieu
 from apps.partenaires.tests.fabriques import creer_partenaire
 from apps.teams.tests.fabriques import creer_team
 from apps.tournois.models import Tournoi
@@ -72,6 +73,17 @@ def test_les_joueurs_affichables_et_toutes_les_teams_sont_comptes(client: Client
     creer_team()
 
     assert lire(client)["chiffres"] == [{"cle": "joueurs", "valeur": 1}, {"cle": "teams", "valeur": 2}]
+
+
+def test_les_lieux_saisis_sont_ignores_et_les_publies_comptes(client: Client) -> None:
+    chiffre(ChiffreCle.Cle.LIEUX, 57)
+    assert lire(client)["chiffres"] == []
+
+    creer_lieu()
+    creer_lieu()
+    creer_lieu(publie=False)
+
+    assert lire(client)["chiffres"] == [{"cle": "lieux", "valeur": 2}]
 
 
 def test_les_tournois_en_cours_passent_devant_puis_par_date(client: Client) -> None:

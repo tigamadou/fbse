@@ -15,6 +15,7 @@ from apps.images.models import Image
 from apps.jeux.tests.fabriques import creer_jeu
 from apps.joueurs.models import JeuDuJoueur
 from apps.joueurs.tests.fabriques import creer_joueur
+from apps.lieux.tests.fabriques import creer_lieu
 from apps.partenaires.tests.fabriques import creer_partenaire
 from apps.teams.tests.fabriques import creer_team
 from apps.tournois.tests.fabriques import creer_tournoi
@@ -48,9 +49,10 @@ def completer(images: list[Image]) -> None:
     for rang in range(2, 7):
         article(f"Actualité {rang}", il_y_a=timedelta(days=10 + rang), image=images[rang % 5])
     jeux = [creer_jeu(image=images[rang % 5]) for rang in range(1, 6)]
-    # « joueurs » et « teams » sont calculés
-    for cle in ChiffreCle.Cle.values[2:]:
-        chiffre(ChiffreCle.Cle(cle), 1)
+    # « joueurs », « teams » et « lieux » sont calculés
+    for cle in (ChiffreCle.Cle.TOURNOIS, ChiffreCle.Cle.MATCHS):
+        chiffre(cle, 1)
+    creer_lieu()
     for rang in range(5):
         creer_joueur()
         creer_team([jeux[rang]])

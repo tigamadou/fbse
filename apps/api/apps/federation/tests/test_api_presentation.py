@@ -9,6 +9,7 @@ from django.test.utils import CaptureQueriesContext
 from apps.chiffres.tests.fabriques import creer_chiffre
 from apps.federation.tests.fabriques import creer_date_cle, creer_ligue
 from apps.joueurs.tests.fabriques import creer_joueur
+from apps.lieux.tests.fabriques import creer_lieu
 from apps.teams.tests.fabriques import creer_team
 
 pytestmark = pytest.mark.django_db
@@ -47,8 +48,11 @@ def test_en_anglais_une_date_a_moitie_traduite_reste_en_francais(client: Client)
 
 
 def test_les_chiffres_suivent_l_ordre_de_la_spec_sans_les_matchs(client: Client) -> None:
-    for cle, valeur in (("lieux", 5), ("matchs", 4), ("tournois", 3)):
+    for cle, valeur in (("matchs", 4), ("tournois", 3)):
         creer_chiffre(cle=cle, valeur=valeur)
+    for _ in range(5):
+        creer_lieu()
+    creer_lieu(publie=False)
     creer_team()
     creer_team()
     creer_joueur()

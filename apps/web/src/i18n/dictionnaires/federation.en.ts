@@ -24,7 +24,7 @@ const federation: Traduction<typeof fr> = {
       teams: 'teams',
       tournois: 'tournaments held',
       departements: 'departments',
-      lieux: 'partner venues',
+      lieux: 'listed venues',
     },
   },
   affiliation: {

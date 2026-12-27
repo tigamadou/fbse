@@ -223,6 +223,22 @@ test('les joueurs et les teams des chiffres clés sont ceux de la base', async (
   await expect(finales.nth(1)).toHaveText('13');
 });
 
+test('le chiffre des lieux est celui des lieux publiés', async ({ page, request }) => {
+  for (const { adresse, langue } of PAGES) {
+    const donnees: { chiffres: { cle: string; valeur: number }[] } = await (
+      await request.get(`/api/v1/accueil?langue=${langue}`)
+    ).json();
+    const lieux = donnees.chiffres.find(({ cle }) => cle === 'lieux')!.valeur;
+    // Ceux de la démonstration : les 13 lieux publiés, jamais une valeur saisie
+    expect(lieux).toBe(13);
+
+    await page.goto(adresse);
+
+    const tuile = page.locator('.c-stat-tile', { hasText: langue === 'fr' ? 'lieux référencés' : 'listed venues' });
+    await expect(tuile.locator('.u-sr-only')).toHaveText(String(lieux));
+  }
+});
+
 test('mise en page : colonnes, lien de section et chiffres entiers', async ({ page }) => {
   await page.goto('/');
   const largeur = page.viewportSize()!.width;

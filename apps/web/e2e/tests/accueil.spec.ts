@@ -688,3 +688,41 @@ test.describe('sans JavaScript, les jeux', () => {
     }
   });
 });
+
+for (const { prefixe, annuaireCommunautes, annuaireAssociations } of [
+  { prefixe: '', annuaireCommunautes: 'Annuaire des communautés', annuaireAssociations: 'Toutes les associations' },
+  { prefixe: '/en', annuaireCommunautes: 'Community directory', annuaireAssociations: 'All associations' },
+]) {
+  test(`les communautés et les associations de l’accueil mènent à leurs pages (${prefixe || '/'})`, async ({
+    page,
+    request,
+  }) => {
+    await page.goto(prefixe || '/');
+    const cartes = page.locator('.p-accueil__communautes a.c-community-card__lien');
+    const logos = page.locator('.p-accueil__associations a.c-logo-row__case');
+    await expect(cartes).toHaveCount(4);
+    await expect(logos).toHaveCount(6);
+
+    for (const [liens, rubrique] of [
+      [cartes, 'communautes'],
+      [logos, 'associations'],
+    ] as const) {
+      for (const lien of await liens.all()) {
+        const href = (await lien.getAttribute('href'))!;
+        expect(href.startsWith(`${prefixe}/${rubrique}/`), href).toBe(true);
+        expect((await request.get(href, { maxRedirects: 0 })).status(), href).toBe(200);
+      }
+    }
+
+    for (const [section, nom, adresse] of [
+      ['communautes', annuaireCommunautes, `${prefixe}/communautes`],
+      ['associations', annuaireAssociations, `${prefixe}/associations`],
+    ]) {
+      const tout = page.locator(`.p-accueil__${section} .p-accueil__tout`);
+      await expect(tout).toHaveAccessibleName(nom!);
+      await expect(tout).toHaveAttribute('href', adresse!);
+      expect((await tout.boundingBox())!.height, nom).toBeGreaterThanOrEqual(44);
+      expect((await request.get(adresse!, { maxRedirects: 0 })).status(), adresse).toBe(200);
+    }
+  });
+}

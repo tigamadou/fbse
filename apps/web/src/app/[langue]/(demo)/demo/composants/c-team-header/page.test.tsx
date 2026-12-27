@@ -38,3 +38,12 @@ test('une langue inconnue répond 404', async () => {
   await expect(Demo({ params: params('de') })).rejects.toMatchObject(introuvable);
   await expect(generateMetadata({ params: params('de') })).rejects.toMatchObject(introuvable);
 });
+
+test('le club n’est un lien que dans le cas complet et ses variantes, jamais dans le cas long', async () => {
+  const html = renderToStaticMarkup(await Demo({ params: params('fr') }));
+  const cas = html.split('data-cas="').slice(1);
+  const avecLien = cas.filter((bloc) => bloc.includes('class="c-team-header__club"')).map((bloc) => bloc.split('"')[0]);
+
+  expect(avecLien).toEqual(['complet']);
+  expect(html).toContain('<a class="c-team-header__club" href="#">');
+});

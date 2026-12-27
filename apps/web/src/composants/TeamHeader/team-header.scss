@@ -130,6 +130,17 @@
     }
   }
 
+  // Seul le nom du club est un lien : 44 px de haut, sans déplacer les autres informations
+  &__club {
+    // Au-dessus de la ligne qui suit, que sa zone de 44 px recouvre
+    position: relative;
+    display: inline-block;
+    min-width: $tap-target;
+    margin-block: calc((1lh - #{$tap-target}) / 2);
+    padding-block: calc((#{$tap-target} - 1lh) / 2);
+    text-decoration: underline;
+  }
+
   &__actions {
     display: flex;
     grid-area: actions;

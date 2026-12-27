@@ -46,9 +46,7 @@ test('écrit les phrases à paramètre', () => {
   expect(fr.aucunPour('x')).toBe('Aucune communauté trouvée pour «\u00a0x\u00a0»');
   expect(en.aucunPour('x')).toBe('No community found for “x”');
   expect([fr.titrePage('Alpha'), en.titrePage('Alpha')]).toEqual(['Alpha — Communautés', 'Alpha — Communities']);
-  expect(fr.descriptionFiche('Alpha')).toBe(
-    'La communauté Alpha\u00a0: jeux, liens pour la rejoindre et tournois.',
-  );
+  expect(fr.descriptionFiche('Alpha')).toBe('La communauté Alpha\u00a0: jeux, liens pour la rejoindre et tournois.');
   expect(en.descriptionFiche('Alpha')).toBe('The Alpha community: games, links to join and tournaments.');
   expect([fr.qr.ouvrir('Alpha'), en.qr.ouvrir('Alpha')]).toEqual([
     'Afficher le QR de Alpha',
@@ -62,8 +60,6 @@ test('écrit les phrases à paramètre', () => {
     'QR code vers fbse.bj/k/a/dc',
     'QR code to fbse.bj/k/a/dc',
   ]);
-  expect(fr.liensVerifies('12 oct. 2026')).toBe(
-    'Liens vérifiés par la FBSE · dernier contrôle le 12 oct. 2026',
-  );
+  expect(fr.liensVerifies('12 oct. 2026')).toBe('Liens vérifiés par la FBSE · dernier contrôle le 12 oct. 2026');
   expect(en.liensVerifies('12 Oct 2026')).toBe('Links checked by FBSE · last check on 12 Oct 2026');
 });

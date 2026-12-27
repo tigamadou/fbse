@@ -71,6 +71,8 @@
   }
 
   &__option {
+    // Bloc conteneur du radio masqué : sinon la zone qui défile ne le suit pas à la prise de focus
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -93,6 +95,19 @@
     // Le bouton radio est masqué : son contour passe à l'option
     &:has(:focus-visible) {
       @include focus-ring;
+    }
+
+    // Les couleurs imposées effaceraient la case cochée : les couleurs système de la sélection la gardent
+    @media (forced-colors: active) {
+      &:has(:checked) {
+        forced-color-adjust: none;
+        border-color: Highlight;
+        background: Highlight;
+        color: HighlightText;
+
+        // Le contour du focus n'est plus imposé non plus : sa couleur doit suivre le thème
+        outline-color: CanvasText;
+      }
     }
   }
 

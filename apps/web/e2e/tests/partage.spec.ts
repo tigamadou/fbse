@@ -339,6 +339,75 @@ test('au clavier : les flèches changent le choix, le focus est visible', async 
   await expect(panneau.getByRole('textbox', { name: 'Lien à partager' })).toHaveValue(/\/d\/otk3\/wa$/);
 });
 
+/** Tabule jusqu'à la cible : bornée, pour échouer clairement si elle n'est pas dans le parcours. */
+async function tabulerJusqua(page: Page, touche: 'Tab' | 'Shift+Tab', cible: Locator) {
+  for (let pas = 0; pas < 20; pas += 1) {
+    await page.keyboard.press(touche);
+    if (await cible.evaluate((e) => e === document.activeElement)) return;
+  }
+  await expect(cible).toBeFocused();
+}
+
+for (const [width, height] of [
+  [375, 667],
+  [667, 375],
+  [1440, 700],
+] as const) {
+  test(`à ${width} × ${height}, l’option qui reprend le focus revient à l’écran`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(DEMO);
+    const panneau = await ouvrir(page, 'choix-complet');
+    const fiche = panneau.getByRole('radio', { name: 'Fiche' });
+
+    await tabulerJusqua(page, 'Tab', panneau.getByRole('link', { name: 'Afficher en plein écran' }));
+    await expect(option(panneau, 'Fiche')).not.toBeInViewport();
+    await tabulerJusqua(page, 'Shift+Tab', fiche);
+
+    await expect(option(panneau, 'Fiche')).toBeInViewport({ ratio: 1 });
+  });
+}
+
+/** Couleur réellement peinte en un point : « getComputedStyle » ne dit rien des couleurs forcées. */
+async function couleurPeinte(page: Page, x: number, y: number): Promise<number[]> {
+  const png = await page.screenshot({ clip: { x, y, width: 1, height: 1 }, style: 'nextjs-portal { display: none }' });
+  return page.evaluate(async (donnees) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${donnees}`;
+    await image.decode();
+    const toile = document.createElement('canvas').getContext('2d')!;
+    toile.drawImage(image, 0, 0);
+    return Array.from(toile.getImageData(0, 0, 1, 1).data.slice(0, 3));
+  }, png.toString('base64'));
+}
+
+const ecart = (a: number[], b: number[]) => a.reduce((somme, canal, i) => somme + Math.abs(canal - b[i]!), 0);
+
+test('en couleurs forcées, l’option cochée et son focus se voient', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active', colorScheme: 'dark' });
+  await page.goto(DEMO);
+  const panneau = await ouvrir(page, 'choix');
+  const boite = async (nom: string) => (await option(panneau, nom).boundingBox())!;
+  // Dans l'option, à gauche du libellé
+  const fond = async (nom: string) => {
+    const { x, y, height } = await boite(nom);
+    return couleurPeinte(page, x + 6, y + height / 2);
+  };
+
+  expect(ecart(await fond('Fiche'), await fond('WhatsApp'))).toBeGreaterThan(100);
+  expect(await fond('Discord')).toEqual(await fond('WhatsApp'));
+
+  await tabulerJusqua(page, 'Tab', panneau.getByRole('radio', { name: 'Fiche' }));
+  await page.keyboard.press('ArrowRight');
+  await expect(panneau.getByRole('radio', { name: 'WhatsApp' })).toBeChecked();
+
+  // Le contour du focus, à 3 px de l'option : un contour resté à l'encre du site serait invisible sur un thème sombre
+  const { x, y, height } = await boite('WhatsApp');
+  const milieu = y + height / 2;
+  expect(ecart(await couleurPeinte(page, x - 3, milieu), await couleurPeinte(page, x - 6, milieu))).toBeGreaterThan(
+    300,
+  );
+});
+
 for (const cas of ['choix', 'choix-complet']) {
   test(`panneau à choix, cas « ${cas} » : accessible et sans débordement, FR et EN`, async ({ page }, info) => {
     for (const [prefixe, langue] of [

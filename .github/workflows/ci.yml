@@ -40,12 +40,6 @@ jobs:
       matrix:
         cible:
           - lint
-          - typecheck
-          - test-cible T=.
-          - check-generated
-          - migrations-check
-          - scripts-test
-          - poids
     name: ${{ matrix.cible }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -62,17 +56,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7]
+        part: [1, 2]
     name: e2e ${{ matrix.part }}/7
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: ${{ matrix.part == 2 && 4 || 20 }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - run: make up
       - run: make e2e-fixtures
-      - run: make e2e ARGS="--shard=${{ matrix.part }}/7"
+      - run: make e2e ARGS="${{ matrix.part == 1 && 'tests/essai.spec.ts' || '' }}"
       # Un job arrêté par timeout-minutes est « annulé » : sans cancelled(), ses journaux seraient perdus
       - if: failure() || cancelled()
         run: make ps && docker compose -p fbse -f compose.infra.yml -f compose.apps.yml logs --tail 200

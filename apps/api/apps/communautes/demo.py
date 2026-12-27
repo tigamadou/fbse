@@ -1,15 +1,20 @@
-"""Les communautés des maquettes. Les adresses des groupes sont visiblement fausses."""
+"""Les communautés des maquettes. Les adresses des groupes sont visiblement fausses.
+
+Écrites par le service, une fois chacune : un lien dont l'adresse a été changée entre deux chargements retrouve celle-ci
+sans date de contrôle, comme à toute autre écriture (spec 3c, § 17, « Dates effacées »).
+"""
 
 from django.utils import timezone
+from django.utils.text import slugify
 
-from apps.communautes.models import Communaute, JeuDeLaCommunaute, LienDeJonction
+from apps.communautes.models import Communaute
+from apps.communautes.services import DonneesCommunaute, DonneesLien, enregistrer_communaute
 from apps.jeux import demo as demo_jeux
 from apps.jeux.models import Jeu
 
-# slug, nom, sigle, code du jeu, ville, département, membres, liens (service, adresse)
+# nom, sigle, code du jeu, ville, département, membres, liens (service, adresse)
 COMMUNAUTES = [
     (
-        "tekken-cotonou",
         "Tekken Cotonou",
         "TKC",
         "TK8",
@@ -19,7 +24,6 @@ COMMUNAUTES = [
         [("wa", "https://chat.whatsapp.com/FBSEDemoFacticeTKC"), ("dc", "https://discord.gg/FBSEDemoFacticeTKC")],
     ),
     (
-        "mlbb-parakou",
         "MLBB Parakou",
         "MLP",
         "MLBB",
@@ -29,7 +33,6 @@ COMMUNAUTES = [
         [("tg", "https://t.me/fbse_demo_factice_mlp"), ("tt", "https://tiktok.com/@fbse_demo_factice_mlp")],
     ),
     (
-        "fc-abomey-gamers",
         "FC Abomey Gamers",
         "FCA",
         "FC27",
@@ -39,7 +42,6 @@ COMMUNAUTES = [
         [("wa", "https://chat.whatsapp.com/FBSEDemoFacticeFCA")],
     ),
     (
-        "clash-porto-novo",
         "Clash Porto-Novo",
         "CRP",
         "CR",
@@ -49,7 +51,6 @@ COMMUNAUTES = [
         [("dc", "https://discord.gg/FBSEDemoFacticeCRP"), ("wa", "https://chat.whatsapp.com/FBSEDemoFacticeCRP")],
     ),
     (
-        "tekken-parakou",
         "Tekken Parakou",
         "TKP",
         "TK8",
@@ -64,15 +65,17 @@ COMMUNAUTES = [
 def charger() -> None:
     demo_jeux.charger()
     jeux = {jeu.code: jeu for jeu in Jeu.objects.all()}
-    for slug, nom, sigle, code, ville, departement, membres, liens in COMMUNAUTES:
-        communaute, _ = Communaute.objects.update_or_create(
-            slug=slug,
-            defaults={"nom": nom, "sigle": sigle, "ville": ville, "departement": departement, "membres": membres},
+    aujourdhui = timezone.localdate()
+    for nom, sigle, code, ville, departement, membres, liens in COMMUNAUTES:
+        existante = Communaute.objects.filter(slug=slugify(nom)).first()
+        donnees = DonneesCommunaute(
+            nom=nom,
+            sigle=sigle,
+            jeux=[jeux[code]],
+            ville=ville,
+            departement=departement,
+            membres=membres,
+            liens=[DonneesLien(service=service, adresse=adresse, controle_le=aujourdhui) for service, adresse in liens],
+            image=None if existante is None else existante.image,
         )
-        JeuDeLaCommunaute.objects.update_or_create(communaute=communaute, jeu=jeux[code], defaults={"ordre": 0})
-        for ordre, (service, adresse) in enumerate(liens):
-            LienDeJonction.objects.update_or_create(
-                communaute=communaute,
-                service=service,
-                defaults={"adresse": adresse, "controle_le": timezone.localdate(), "ordre": ordre},
-            )
+        enregistrer_communaute(donnees, existante)

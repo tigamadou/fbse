@@ -31,10 +31,10 @@ fichier généré.**
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 2
+Statut : 🟡 en cours · Prochaine tâche : 3
 
 - [x] **Tâche 1** `ORGANISES` et `ANNONCES` dans `tournois/lecture.py`
-- [ ] **Tâche 2** Modèle enrichi, migration des données, accueil et jeux adaptés
+- [x] **Tâche 2** Modèle enrichi, migration des données, accueil et jeux adaptés
 - [ ] **Tâche 3** Service d'écriture des communautés
 - [ ] **Tâche 4** Lien court « k » et `joindre`
 - [ ] **Tâche 5** Démonstration des communautés

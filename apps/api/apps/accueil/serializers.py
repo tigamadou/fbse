@@ -61,10 +61,10 @@ class AccueilCommunauteSerializer(serializers.Serializer[Any]):
     slug = serializers.CharField()
     nom = serializers.CharField()
     sigle = serializers.CharField()
-    jeu = serializers.CharField(source="jeu.nom", help_text="Nom du jeu")
+    jeu = serializers.CharField(source="nom_premier_jeu", help_text="Nom du jeu")
     ville = serializers.CharField()
     membres = serializers.IntegerField()
-    plateformes = serializers.ListField(child=serializers.CharField())
+    plateformes = serializers.ListField(child=serializers.CharField(), source="noms_plateformes")
     image = ImageSerializer(allow_null=True)
 
 

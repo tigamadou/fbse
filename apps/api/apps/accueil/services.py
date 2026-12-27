@@ -2,14 +2,15 @@
 
 from dataclasses import dataclass
 
-from django.db.models import Case, Value, When
+from django.db.models import Case, Prefetch, Value, When
 from django.db.models.functions import Lower
 
 from apps.actualites.models import Article
 from apps.associations.models import Association
 from apps.chiffres.lecture import valeurs
 from apps.chiffres.models import ChiffreCle
-from apps.communautes.models import Communaute
+from apps.communautes.lecture import liens_publies, publiees
+from apps.communautes.models import Communaute, JeuDeLaCommunaute
 from apps.jeux.models import Jeu
 from apps.partenaires.models import Partenaire
 from apps.tournois.lecture import ANNONCES
@@ -48,6 +49,12 @@ def _tournois() -> list[Tournoi]:
     return list(annonces.order_by(en_cours_d_abord, "debut", "pk")[:TOURNOIS])
 
 
+def _communautes() -> list[Communaute]:
+    jeux = Prefetch("jeux", queryset=JeuDeLaCommunaute.objects.select_related("jeu"))
+    publiques = publiees().select_related("image").prefetch_related(jeux, liens_publies())
+    return list(publiques.order_by("-membres", "nom", "pk")[:COMMUNAUTES])
+
+
 def composer() -> Accueil:
     """Chaque relation lue par le sérialiseur est chargée ici : le nombre de requêtes ne dépend pas du volume.
 
@@ -63,9 +70,7 @@ def composer() -> Accueil:
         chiffres=_chiffres(),
         tournois=_tournois(),
         jeux=list(Jeu.objects.filter(actif=True).select_related("image").order_by("ordre", "nom", "pk")),
-        communautes=list(
-            Communaute.objects.select_related("jeu", "image").order_by("-membres", "nom", "pk")[:COMMUNAUTES]
-        ),
+        communautes=_communautes(),
         associations=list(Association.objects.select_related("image").order_by(Lower("nom"), "pk")[:ASSOCIATIONS]),
         partenaires=list(Partenaire.objects.select_related("image").order_by("ordre", "nom", "pk")),
     )

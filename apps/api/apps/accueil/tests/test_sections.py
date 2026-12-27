@@ -8,7 +8,7 @@ from django.utils import timezone
 from apps.accueil.tests.fabriques import chiffre
 from apps.associations.tests.fabriques import creer_association
 from apps.chiffres.models import ChiffreCle
-from apps.communautes.tests.fabriques import creer_communaute
+from apps.communautes.tests.fabriques import creer_communaute, creer_lien_de_jonction
 from apps.images.demo import photo_demo
 from apps.jeux.services import desactiver
 from apps.jeux.tests.fabriques import creer_jeu
@@ -167,15 +167,17 @@ def test_les_quatre_communautes_les_plus_nombreuses(client: Client) -> None:
     creer_communaute(slug="beta", nom="Beta", membres=50, jeu=jeu)
     creer_communaute(slug="moyenne", membres=20, jeu=jeu)
     creer_communaute(slug="alpha", nom="Alpha", membres=50, jeu=jeu)
-    creer_communaute(
+    grande = creer_communaute(
         slug="grande",
         nom="Tekken Cotonou",
         sigle="TKC",
         jeu=jeu,
         ville="Cotonou",
         membres=312,
-        plateformes=["WhatsApp", "Discord"],
     )
+    creer_lien_de_jonction(grande, service="wa")
+    creer_lien_de_jonction(grande, service="dc")
+    creer_lien_de_jonction(grande, service="tg", controle_le=None)
 
     communautes = lire(client)["communautes"]
 
@@ -190,6 +192,26 @@ def test_les_quatre_communautes_les_plus_nombreuses(client: Client) -> None:
         "plateformes": ["WhatsApp", "Discord"],
         "image": None,
     }
+
+
+def test_le_jeu_montre_est_le_premier_de_la_communaute(client: Client) -> None:
+    premier, second = creer_jeu(nom="Premier", ordre=2), creer_jeu(nom="Second", ordre=1)
+    creer_communaute(jeux=[premier, second])
+
+    assert [c["jeu"] for c in lire(client)["communautes"]] == ["Premier"]
+
+
+def test_une_communaute_non_publiee_reste_absente(client: Client) -> None:
+    creer_communaute(slug="visible", membres=1)
+    creer_communaute(slug="cachee", membres=1000, publiee=False)
+
+    assert [c["slug"] for c in lire(client)["communautes"]] == ["visible"]
+
+
+def test_une_communaute_nationale_n_a_pas_de_ville(client: Client) -> None:
+    creer_communaute(ville="", departement="")
+
+    assert [c["ville"] for c in lire(client)["communautes"]] == [""]
 
 
 def test_six_associations_par_ordre_alphabetique(client: Client) -> None:

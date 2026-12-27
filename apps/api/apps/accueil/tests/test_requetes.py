@@ -9,7 +9,7 @@ from pytest_django import DjangoAssertNumQueries
 from apps.accueil.tests.fabriques import article, chiffre
 from apps.associations.tests.fabriques import creer_association
 from apps.chiffres.models import ChiffreCle
-from apps.communautes.tests.fabriques import creer_communaute
+from apps.communautes.tests.fabriques import creer_communaute, creer_lien_de_jonction
 from apps.images.demo import photo_demo
 from apps.images.models import Image
 from apps.jeux.tests.fabriques import creer_jeu
@@ -59,7 +59,9 @@ def completer(images: list[Image]) -> None:
         creer_association(image=images[rang])
         creer_partenaire(image=images[rang])
     for rang in range(3):
-        creer_communaute(jeu=jeux[rang], image=images[rang + 1])
+        communaute = creer_communaute(jeux=[jeux[rang], jeux[rang + 1]], image=images[rang + 1])
+        creer_lien_de_jonction(communaute, service="wa")
+        creer_lien_de_jonction(communaute, service="dc")
 
 
 def nombre_de_requetes(client: Client) -> int:

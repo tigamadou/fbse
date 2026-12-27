@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from django.db.models import Case, Count, Q, QuerySet, Value, When
 from django.db.models.functions import Lower
 
+from apps.communautes.lecture import publiees
 from apps.communautes.models import Communaute
 from apps.jeux.liens import PREFIXE
 from apps.jeux.models import Jeu
@@ -81,7 +82,7 @@ def lire_fiche(slug: str) -> Fiche | None:
     if jeu is None:
         return None
     tournois = Tournoi.objects.filter(jeux=jeu)
-    communautes = Communaute.objects.filter(jeu=jeu)
+    communautes = publiees().filter(jeux__jeu=jeu)
     teams = Team.objects.filter(jeux__jeu=jeu)
     liens = Lien.objects.filter(prefixe=PREFIXE, cible=str(jeu.pk)).order_by("-cree_le", "-pk")
     en_cours_d_abord = Case(When(statut=Tournoi.Statut.EN_COURS, then=Value(0)), default=Value(1))

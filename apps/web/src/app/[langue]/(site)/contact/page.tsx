@@ -19,6 +19,7 @@ import contactFr from '@/i18n/dictionnaires/contact.fr';
 import { estLangue, type Langue } from '@/i18n/langues';
 import { metadonnees } from '@/i18n/metadonnees';
 import { envoyerContact } from './actions';
+import { pageConcernee } from './page-concernee';
 import './contact.scss';
 
 type Proprietes = {
@@ -145,7 +146,7 @@ export default async function PageContact({ params, searchParams }: Proprietes) 
   const { langue } = await params;
   if (!estLangue(langue)) notFound();
   const textes = textesDe(langue);
-  const { objet } = await searchParams;
+  const { objet, page } = await searchParams;
   const objetInitial = OBJETS.includes(objet as Objet) ? (objet as Objet) : 'general';
   const lecture = await lireContact(langue);
   const coordonnees = lecture.etat === 'ok' ? lecture.contact.coordonnees : null;
@@ -173,6 +174,7 @@ export default async function PageContact({ params, searchParams }: Proprietes) 
               action={envoyerContact}
               langue={langue}
               objetInitial={objetInitial}
+              pageInitiale={pageConcernee(objetInitial, page)}
               courrielSecours={SITE.courrielSecours}
               confidentialite={adresseDisponible('confidentialite', langue)}
               textes={textesContactForm(langue)}

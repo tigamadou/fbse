@@ -70,7 +70,12 @@ const lieux: Traduction<typeof fr> = {
   panne: { titre: 'Directory unavailable', explication: 'The venue directory could not be loaded.' },
   demo: {
     annuaire: { liste: 'Six venues', vide: 'Empty list' },
-    entete: { titre: 'Venue header', complet: 'Approved, with coordinates', sobre: 'Long name, no coordinates', partager: 'Share' },
+    entete: {
+      titre: 'Venue header',
+      complet: 'Approved, with coordinates',
+      sobre: 'Long name, no coordinates',
+      partager: 'Share',
+    },
     galerie: {
       titre: 'Venue gallery',
       une: 'One photo',

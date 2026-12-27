@@ -26,9 +26,7 @@ test('sans photo, rien', () => {
 test.each([1, 2, 3, 4])('%i photo(s) : toutes montrées, sans « + N photos »', (n) => {
   const page = lire(rendre(photos(n)));
 
-  expect(page.querySelector('.c-venue-gallery')?.className).toBe(
-    `c-venue-gallery c-venue-gallery--${n} l-container`,
-  );
+  expect(page.querySelector('.c-venue-gallery')?.className).toBe(`c-venue-gallery c-venue-gallery--${n} l-container`);
   expect(images(page)).toHaveLength(n);
   expect(page.querySelector('details')).toBeNull();
 });
@@ -47,7 +45,11 @@ test('douze photos : quatre montrées, huit repliées, dans l’ordre', () => {
   expect(page.querySelector('.c-venue-gallery')?.classList).toContain('c-venue-gallery--5');
   expect(page.querySelector('.c-venue-gallery__plus')?.textContent).toBe('+\u00a08\u00a0photos');
   expect(repli.hasAttribute('open')).toBe(false);
-  expect(adresses(repli)).toEqual(photos(12).slice(4).map((p) => p.image.adresse));
+  expect(adresses(repli)).toEqual(
+    photos(12)
+      .slice(4)
+      .map((p) => p.image.adresse),
+  );
   expect(adresses(page)).toEqual(photos(12).map((p) => p.image.adresse));
 });
 

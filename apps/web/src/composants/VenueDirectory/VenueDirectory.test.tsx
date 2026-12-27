@@ -36,20 +36,18 @@ test('une carte par lieu, le nom en titre de niveau 2, dans l’ordre reçu', ()
 });
 
 test('le nom est un lien vers l’adresse reçue, ou un simple texte', () => {
-  expect(lire(rendre([lieu()])).querySelector('h2 a')?.getAttribute('href')).toBe('/lieux/lieu');
+  expect(
+    lire(rendre([lieu()]))
+      .querySelector('h2 a')
+      ?.getAttribute('href'),
+  ).toBe('/lieux/lieu');
   expect(lire(rendre([lieu()], 'fr', () => undefined)).querySelector('a')).toBeNull();
 });
 
 test('les informations, dans l’ordre : ville, département, places, postes, tournois', () => {
   const html = rendre([lieu()]);
 
-  expect(infos(html)).toEqual([
-    'Cotonou',
-    'Littoral',
-    '2\u202f000\u00a0places',
-    '24\u00a0postes',
-    '1\u00a0tournoi',
-  ]);
+  expect(infos(html)).toEqual(['Cotonou', 'Littoral', '2\u202f000\u00a0places', '24\u00a0postes', '1\u00a0tournoi']);
   expect([...lire(html).querySelectorAll('.c-venue-directory__info')].map((li) => li.classList[1])).toEqual(
     ['ville', 'departement', 'places', 'postes', 'tournois'].map((m) => `c-venue-directory__info--${m}`),
   );

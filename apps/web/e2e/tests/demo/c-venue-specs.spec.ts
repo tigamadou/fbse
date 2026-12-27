@@ -27,7 +27,7 @@ test('le libellé est au-dessus de la valeur sous 768 px, à sa gauche au-delà'
 test('aucun débordement avec des textes de 160 caractères', async ({ page }) => {
   await page.goto(`/en${ADRESSE}`);
 
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
-  ).toBe(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
+    0,
+  );
 });

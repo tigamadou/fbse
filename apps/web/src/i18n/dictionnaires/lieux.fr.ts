@@ -70,7 +70,12 @@ const lieux = {
   panne: { titre: 'Annuaire indisponible', explication: 'L’annuaire des lieux n’a pas pu être chargé.' },
   demo: {
     annuaire: { liste: 'Six lieux', vide: 'Liste vide' },
-    entete: { titre: 'En-tête d’un lieu', complet: 'Homologué, avec coordonnées', sobre: 'Nom long, sans coordonnées', partager: 'Partager' },
+    entete: {
+      titre: 'En-tête d’un lieu',
+      complet: 'Homologué, avec coordonnées',
+      sobre: 'Nom long, sans coordonnées',
+      partager: 'Partager',
+    },
     galerie: {
       titre: 'Galerie d’un lieu',
       une: 'Une photo',
@@ -87,7 +92,12 @@ const lieux = {
       long: 'Textes de 160 caractères',
       langue: 'Saisie non traduite',
     },
-    contact: { titre: 'Responsable d’un lieu', complet: 'Complet', telephone: 'Téléphone seul', long: 'Courriel très long' },
+    contact: {
+      titre: 'Responsable d’un lieu',
+      complet: 'Complet',
+      telephone: 'Téléphone seul',
+      long: 'Courriel très long',
+    },
   },
 };
 

@@ -36,7 +36,6 @@ export function VenueGallery({ photos, langue }: Proprietes): ReactNode {
   return (
     <div className={`c-venue-gallery c-venue-gallery--${Math.min(photos.length, MONTREES + 1)} l-container`}>
       {/* Focalisable : sous md, la rangée défile au clavier */}
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- zone défilante nommée */}
       <ul role="list" className="c-venue-gallery__rangee" tabIndex={0} aria-label={galerie.titre}>
         {photos.slice(0, MONTREES).map(vignette)}
         {autres.length > 0 && (

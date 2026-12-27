@@ -361,7 +361,7 @@ Règles (celles des annuaires de la 3b, voir `teams.lecture.annuaire`) :
 - [x] `make check-generated` (aucune différence) et `make migrations-check`.
 - [x] `make demo` deux fois de suite sur la base du lot : sans erreur (migration d'une base remplie comprise si la base
   portait déjà les six associations).
-- [x] e2e : sans objet en local (profil api, aucun fichier de test navigateur touché). `teams.spec.ts` lit le filtre
+- [ ] e2e : sans objet en local (profil api, aucun fichier de test navigateur touché). `teams.spec.ts` lit le filtre
   « affilié » de la démonstration, qui compte désormais deux teams : le vérifier dans la CI de la PR.
 - [x] Périmètre : `make devteam-perimetre LOT=4-associations-modeles PLAN=docs/superpowers/plans/lieux-communautes/4-associations-modeles.md BASE=origin/feature/lieux-communautes` ;
   attendu : « Périmètre OK » (une ligne `HORS PÉRIMÈTRE` est corrigée ou signalée, jamais le plan modifié pour la

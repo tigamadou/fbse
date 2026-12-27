@@ -101,6 +101,22 @@ def test_un_nom_sans_lettre_latine_donne_l_adresse_lieu() -> None:
     assert enregistrer_lieu(donnees(nom="東京")).slug == "lieu"
 
 
+@pytest.mark.parametrize(
+    ("nom", "racine"),
+    [
+        # « Ⅷ » devient « viii » : 30 caractères en donnent 120
+        ("Ⅷ" * 30, "viii" * 22 + "vi"),
+        # La coupe à 90 caractères tombe sur le tiret
+        ("Ⅷ" * 22 + "a " + "b" * 10, "viii" * 22 + "a"),
+    ],
+)
+def test_les_homonymes_a_nom_qui_s_allonge_tiennent_dans_le_champ(nom: str, racine: str) -> None:
+    adresses = [enregistrer_lieu(donnees(nom=nom)).slug for _ in range(2)]
+
+    assert adresses == [racine, f"{racine}-2"]
+    assert all(len(adresse) <= 100 for adresse in adresses)
+
+
 @pytest.mark.parametrize(("souhaite", "obtenu"), [("akp", "akp"), ("AKP", "akp")])
 def test_le_code_souhaite_est_celui_du_lien(souhaite: str, obtenu: str) -> None:
     assert code_du_lien(enregistrer_lieu(donnees(code=souhaite))) == obtenu

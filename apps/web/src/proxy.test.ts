@@ -520,3 +520,19 @@ describe('fiches', () => {
     expect(demandes).toEqual([]);
   });
 });
+
+describe('les adresses de QR à trois parties', () => {
+  test.each(['/qr/k/tkc/wa', '/qr/k/tkc/wa?a=1'])('réécrit %s sous /fr', async (chemin) => {
+    expect(await reecriture(chemin)).toBe(`${SITE}/fr${chemin}`);
+  });
+
+  test.each(['/en/qr/k/tkc/wa', '/qr/k/tkc/wa.svg', '/qr/k/tkc/wa.png'])('laisse passer %s', async (chemin) => {
+    expect((await passer(chemin)).headers.get('x-middleware-next')).toBe('1');
+  });
+
+  test('un code « demo » ne tombe pas sous la porte des démonstrations', async () => {
+    vi.stubEnv('FBSE_ENV', 'production');
+
+    expect((await passer('/qr/k/demo/wa')).status).toBe(200);
+  });
+});

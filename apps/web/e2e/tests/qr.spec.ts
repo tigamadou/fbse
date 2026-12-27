@@ -225,6 +225,48 @@ test.describe('plein écran', () => {
   });
 });
 
+test.describe('plein écran d’un service', () => {
+  const PAGE = '/qr/d/otk3/wa';
+
+  test('le plein écran d’un service, en FR et en EN', async ({ page, request }, info) => {
+    for (const [prefixe, langue, nom, invitation] of [
+      ['', 'fr', 'Open National Tekken 8 — Étape 3', 'Scannez pour rejoindre la communauté'],
+      ['/en', 'en', 'Open National Tekken 8 — Stage 3', 'Scan to join the community'],
+    ] as const) {
+      const reponse = await page.goto(`${prefixe}${PAGE}`);
+
+      expect(reponse?.status()).toBe(200);
+      await expect(page.locator('html')).toHaveAttribute('lang', langue);
+      await expect(page.getByRole('heading', { level: 1, name: nom })).toBeVisible();
+      await expect(page.getByText('WhatsApp', { exact: true })).toBeVisible();
+      await expect(page.getByText(invitation)).toBeVisible();
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+      await verifierAccessibilite(page);
+      expect(await depassement(page, 'scrollWidth', 'clientWidth')).toBe(0);
+      await page.screenshot({
+        path: `resultats/captures/qr-service-${langue}-${info.project.name}.png`,
+        fullPage: true,
+        style: SANS_BADGE,
+      });
+    }
+
+    const { pathname } = new URL(await lireImage(page.locator('.c-qr')));
+    expect(pathname).toBe('/d/otk3/wa');
+    // La redirection sort du site : elle est lue, jamais suivie
+    const redirection = await request.get(pathname, { maxRedirects: 0 });
+    expect(redirection.status()).toBe(302);
+    expect(redirection.headers()['location']).toMatch(/^https:\/\//);
+  });
+
+  test('un service inconnu finit en 404, à l’adresse courte', async ({ page }) => {
+    const reponse = await page.goto('/qr/d/otk3/zz');
+
+    expect(reponse?.status()).toBe(404);
+    expect(new URL(page.url()).pathname).toBe('/d/otk3/zz');
+    await expect(page.locator('body')).not.toContainText('Open National');
+  });
+});
+
 // Le plein écran d'un profil (3c) et d'une team
 for (const { prefixe, langue, fr, en, nom } of [
   {

@@ -30,16 +30,16 @@ lots.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ fait · PR de lot ouverte
 
-- [ ] **Tâche 1** Types et textes des lieux · `feature/lieux-communautes-8-lieux-composants`
-- [ ] **Tâche 2** Tokens des lieux
-- [ ] **Tâche 3** `c-venue-directory`
-- [ ] **Tâche 4** `c-venue-header` et « Itinéraire »
-- [ ] **Tâche 5** `c-venue-gallery`
-- [ ] **Tâche 6** `c-venue-specs`
-- [ ] **Tâche 7** `c-venue-contact`
-- [ ] **Tâche 8** Vérification du lot
+- [x] **Tâche 1** Types et textes des lieux · `feature/lieux-communautes-8-lieux-composants`
+- [x] **Tâche 2** Tokens des lieux
+- [x] **Tâche 3** `c-venue-directory`
+- [x] **Tâche 4** `c-venue-header` et « Itinéraire »
+- [x] **Tâche 5** `c-venue-gallery`
+- [x] **Tâche 6** `c-venue-specs`
+- [x] **Tâche 7** `c-venue-contact`
+- [x] **Tâche 8** Vérification du lot
 
 > Reprise : (vide)
 

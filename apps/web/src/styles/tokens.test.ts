@@ -171,6 +171,13 @@ describe('tokens', () => {
       '$gradient-hero',
       '(linear-gradient(90deg, rgb(20 20 20 / 94%) 0%, rgb(20 20 20 / 62%) 48%, rgb(20 20 20 / 18%) 100%), linear-gradient(0deg, rgb(20 20 20 / 96%) 0%, rgb(20 20 20 / 30%) 38%, transparent 62%))',
     ],
+    ['$venue-thumb-width', '72px'],
+    ['$venue-thumb-height', '56px'],
+    ['$venue-card-ratio', "'16 / 9'"],
+    ['$venue-gallery-row', '150px'],
+    ["map.get($venue-photo-mobile, 'width')", '300px'],
+    ["map.get($venue-photo-mobile, 'height')", '180px'],
+    ['$venue-spec-label-width', '220px'],
   ])('expose %s avec la valeur %s', (token, attendu) => {
     expect(valeur(token)).toBe(valeur(attendu));
   });

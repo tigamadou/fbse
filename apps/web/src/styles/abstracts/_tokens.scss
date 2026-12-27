@@ -467,6 +467,17 @@ $team-logo-size: (
 );
 $profile-aside-width: 320px; // colonne des gamertags et du partage d'un profil (3a)
 
+// ---- Lieux
+$venue-thumb-width: 72px; // vignette de la liste (18b)
+$venue-thumb-height: 56px;
+$venue-card-ratio: #{'16 / 9'}; // photo d'une carte à partir de md
+$venue-gallery-row: 150px; // rangée de la grille de photos (19a)
+$venue-photo-mobile: (
+  'width': 300px,
+  'height': 180px,
+); // photo de la rangée qui défile (19b)
+$venue-spec-label-width: 220px; // colonne des libellés des caractéristiques (19a)
+
 // ---- Côtés des QR
 $qr-size-min: 120px; // en dessous, un téléphone peine à lire le code
 $qr-size-mobile: 200px; // panneau Partager en feuille

@@ -1,0 +1,10 @@
+@use 'abstracts' as *;
+
+// Sur la page d'un lieu, la galerie est posée hors conteneur : la démonstration reprend ici la marge du sien
+.p-demo-venue-gallery {
+  margin-inline: calc(-1 * #{$gutter-mobile});
+
+  @include mq(md) {
+    margin-inline: 0;
+  }
+}

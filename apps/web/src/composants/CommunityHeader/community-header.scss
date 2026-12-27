@@ -15,11 +15,9 @@
     // Deux colonnes seulement avec un encadré qui a un contenu ; l'ordre du document, donc du focus, ne change pas
     @include mq(lg) {
       &:has(> .c-community-header__rejoindre:not(:empty)) {
-        grid-template-columns: minmax(0, 1fr) $join-intro-width;
-        grid-template-areas:
-          'identite rejoindre'
-          'suite rejoindre';
-        grid-template-rows: auto 1fr;
+        grid-template:
+          'identite rejoindre' auto
+          'suite rejoindre' 1fr / minmax(0, 1fr) $join-intro-width;
         column-gap: sp(8);
 
         > .c-community-header__identite {

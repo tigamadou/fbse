@@ -32,7 +32,7 @@ const communautes = {
   },
   /** Dans le sous-titre d'une carte ; vide : rien n'est écrit. */
   qualificatif: { joueurs: '', feminine: 'féminine', scolaire: 'scolaire' },
-  tri: { 'membres:asc': 'Membres', 'nom:asc': 'Nom, A à Z' },
+  tri: { 'membres:desc': 'Membres', 'nom:asc': 'Nom, A à Z' },
   resultats: (v: string, n: number) => accorder(v, n, 'résultat', 'résultats'),
   nomTotal: (n: number) => (n > 1 ? 'communautés' : 'communauté'),
   aucun: 'Aucune communauté trouvée',

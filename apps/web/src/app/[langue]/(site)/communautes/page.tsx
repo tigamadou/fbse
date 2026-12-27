@@ -65,11 +65,14 @@ type Contenu = { annuaire: AnnuaireCommunautes; criteres: CriteresCommunautes; l
 function Resultats({ annuaire, criteres, langue }: Contenu): ReactNode {
   const t = textesDe(langue);
   const communs = communsDe(langue);
-  const { q, jeu, ville, departement, type } = criteres;
+  const { q, jeu, ville, departement, type, tri } = criteres;
   const { filtres, total } = annuaire;
   const liste = { langue, chemin: CHEMIN, parametres: parametresDe(criteres) };
-  // La recherche et les filtres ramènent à la première page
-  const sansPage = { ...liste, parametres: parametresDe({ ...criteres, page: undefined }) };
+  // La recherche et les filtres ramènent à la première page. Le tri lit « colonne:sens » : le sens n'est dit qu'à lui
+  const sansPage = {
+    ...liste,
+    parametres: { ...parametresDe({ ...criteres, page: undefined }), ...(tri && { sens: 'asc' }) },
+  };
   const contact = adresseDisponible('contact', langue);
 
   const jeuChoisi = filtres.jeux.find(({ slug }) => slug === jeu);

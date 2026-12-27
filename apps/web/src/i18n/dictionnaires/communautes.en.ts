@@ -33,7 +33,7 @@ const communautes: Traduction<typeof fr> = {
     scolaire: 'School and university community',
   },
   qualificatif: { joueurs: '', feminine: 'women’s', scolaire: 'school' },
-  tri: { 'membres:asc': 'Members', 'nom:asc': 'Name, A to Z' },
+  tri: { 'membres:desc': 'Members', 'nom:asc': 'Name, A to Z' },
   resultats: (v, n) => accorder(v, n, 'result', 'results'),
   nomTotal: (n) => (n !== 1 ? 'communities' : 'community'),
   aucun: 'No community found',

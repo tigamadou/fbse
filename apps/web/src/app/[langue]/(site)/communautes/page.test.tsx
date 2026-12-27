@@ -199,7 +199,7 @@ test('la recherche, les quatre filtres et les deux tris, « Membres » par défa
     'departement',
     'type',
   ]);
-  expect(html).toMatch(/aria-current="true">Membres<\/a>/);
+  expect(html).toMatch(/href="\/communautes\?tri=membres&sens=desc" aria-current="true">Membres<\/a>/);
 });
 
 test('« ?tri=nom » désigne « Nom, A à Z »', async () => {

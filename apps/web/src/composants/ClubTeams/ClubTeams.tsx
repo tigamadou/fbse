@@ -25,7 +25,8 @@ export function ClubTeams({ teams, langue, adresse }: Proprietes): ReactNode {
             tag={tag}
             jeu={jeux.map((jeu) => jeu.nom).join(' · ')}
             ville={ville}
-            membres={membres}
+            // Spec 3c, § 17 : un effectif à zéro ne s’affiche pas ; la carte l’écrirait
+            membres={membres || undefined}
             image={vignette(logo, '52px')}
           />
         </li>

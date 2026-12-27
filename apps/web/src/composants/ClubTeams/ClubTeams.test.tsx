@@ -74,3 +74,9 @@ test('aucun joueur : seuls les champs de la team sortent', () => {
 
   expect(rendre([avecJoueur])).not.toContain('Fantôme');
 });
+
+test.each(['fr', 'en'] as const)('une team sans membre : aucune ligne d’effectif (%s)', (langue) => {
+  const html = rendre([team('aa', { membres: 0 })], langue);
+
+  expect(lignes(cartes(html)[0]!)).toEqual(['Jeu B · Jeu A · Cotonou']);
+});

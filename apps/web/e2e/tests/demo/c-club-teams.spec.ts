@@ -32,3 +32,10 @@ test('liens d’au moins 44 px', async ({ page }) => {
   expect(liens).toHaveLength(4);
   expect(await zonesTropPetites(liens)).toEqual([]);
 });
+
+test('une team sans membre n’a aucune ligne d’effectif', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const carte = teams(page, 'plusieurs').locator('article', { hasText: 'Les Pirogues' });
+
+  await expect(carte.locator('.c-card__ligne')).toHaveText(['Jeu de combat · Cotonou']);
+});

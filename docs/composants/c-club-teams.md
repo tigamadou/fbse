@@ -9,7 +9,7 @@
 ClubTeams(p: { teams: FicheAssociation['teams']; langue: Langue; adresse: Adresse }) // composant serveur
 ```
 
-Des cartes `c-card` de team, en `h3` : tag, jeux, ville et membres ; aucun joueur. Le titre est à la page ; sans team, le
+Des cartes `c-card` de team, en `h3` : tag, jeux, ville et membres (à zéro, aucune ligne d’effectif) ; aucun joueur. Le titre est à la page ; sans team, le
 composant ne rend rien.
 
 - **Grille** : une colonne, deux dès 768 px, trois dès 1024 ; même hauteur par rangée.

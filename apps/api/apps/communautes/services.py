@@ -9,12 +9,14 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.actualites.blocs import ArticleRefuse, verifier_sans_balise
+from apps.communautes.liens import PREFIXE, code_souhaite
 from apps.communautes.models import Communaute, JeuDeLaCommunaute, LienDeJonction
 from apps.federation.models import Departement
 from apps.images.models import Image
 from apps.jeux.models import Jeu
-from apps.joueurs.services import motif_du_refus
+from apps.joueurs.services import creer_lien_court, motif_du_refus
 from apps.liens.externes import AdresseRefusee, Service, normaliser
+from apps.liens.models import Lien
 from apps.lieux.models import Lieu
 
 NOM_MAX = 80
@@ -194,7 +196,9 @@ def _remplacer(communaute: Communaute, jeux: Sequence[Jeu], liens: Sequence[Donn
 
 @transaction.atomic
 def enregistrer_communaute(donnees: DonneesCommunaute, communaute: Communaute | None = None) -> Communaute:
-    """Crée ou remplace une communauté, ses jeux et ses liens. Son adresse est fixée à la création."""
+    """Crée ou remplace une communauté, ses jeux et ses liens. Son adresse et son lien court « k » sont fixés à la
+    création.
+    """
     valeurs = _valeurs(donnees)
     jeux = _jeux(donnees.jeux)
     liens = _liens(donnees.liens)
@@ -216,4 +220,7 @@ def enregistrer_communaute(donnees: DonneesCommunaute, communaute: Communaute | 
         raise CommunauteRefusee(motif_du_refus(erreur, REFUS_COMMUNAUTE)) from erreur
 
     _remplacer(communaute, jeux, liens)
+    # S'il manque : une ligne reprise par la migration n'en a pas encore
+    if not Lien.objects.filter(prefixe=PREFIXE, cible=str(communaute.pk)).exists():
+        creer_lien_court(PREFIXE, str(communaute.pk), code_souhaite(communaute.sigle))
     return communaute

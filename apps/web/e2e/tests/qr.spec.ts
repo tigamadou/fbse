@@ -52,6 +52,47 @@ test.describe('téléchargements', () => {
       expect(await reponse.text(), adresse).not.toContain('<svg');
     }
   });
+
+  for (const [extension, type] of [
+    ['svg', 'image/svg+xml; charset=utf-8'],
+    ['png', 'image/png'],
+  ] as const) {
+    test(`le fichier ${extension} d’un service publié`, async ({ request }) => {
+      const reponse = await request.get(`/qr/d/otk3/wa.${extension}`, { maxRedirects: 0 });
+
+      expect(reponse.status()).toBe(200);
+      expect(reponse.headers()['content-type']).toBe(type);
+      expect(reponse.headers()['content-disposition']).toBe(`attachment; filename="fbse-d-otk3-wa.${extension}"`);
+    });
+  }
+
+  test('service inconnu, lien non publié ou supprimé : aucun fichier', async ({ request }) => {
+    for (const [adresse, statut] of [
+      ['/qr/d/otk3/zz.svg', 404],
+      ['/qr/d/prive/wa.svg', 404],
+      ['/qr/d/retire/wa.png', 410],
+    ] as const) {
+      const reponse = await request.get(adresse, { maxRedirects: 0 });
+
+      expect(reponse.status(), adresse).toBe(statut);
+      expect(reponse.headers()['content-disposition'], adresse).toBeUndefined();
+      expect(await reponse.text(), adresse).not.toContain('<svg');
+    }
+  });
+
+  // La modale d'une communauté montre ce fichier dans une image, malgré « Content-Disposition »
+  test('le SVG d’un service s’affiche dans une image', async ({ page }) => {
+    await page.goto('/qr/d/otk3');
+
+    const largeur = await page.evaluate(async () => {
+      const image = new Image();
+      image.src = '/qr/d/otk3/wa.svg';
+      await image.decode();
+      return image.naturalWidth;
+    });
+
+    expect(largeur).toBeGreaterThan(0);
+  });
 });
 
 test.describe('plein écran', () => {

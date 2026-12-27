@@ -19,7 +19,9 @@ const OK: LectureLien = {
 };
 
 const demander = (prefixe: string, fichier: string) =>
-  GET(new Request(`https://fbse.bj/qr/${prefixe}/${fichier}`), { params: Promise.resolve({ prefixe, fichier }) });
+  GET(new Request(`https://fbse.bj/qr/${prefixe}/${fichier}`), {
+    params: Promise.resolve({ prefixe, code: fichier }),
+  });
 
 beforeEach(() => {
   vi.stubEnv('SITE_URL', 'https://fbse.bj');

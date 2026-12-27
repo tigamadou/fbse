@@ -179,3 +179,15 @@ def test_le_nombre_de_requetes_ne_depend_pas_du_volume(client: Client) -> None:
         ajouter()
 
     assert requetes() == avec_un
+
+
+def test_en_anglais_la_photo_d_une_ligne_sans_traduction_est_servie_en_francais(client: Client) -> None:
+    creer_photo(creer_lieu(nom="Alpha"), description_fr="Façade", description_en="Front")
+    creer_photo(creer_lieu(nom="Beta"), description_fr="Scène")
+
+    lignes = lire(client, langue="en")["lieux"]
+
+    assert [(ligne["photo"]["description"], ligne["photo"]["langue"]) for ligne in lignes] == [
+        ("Front", "en"),
+        ("Scène", "fr"),
+    ]

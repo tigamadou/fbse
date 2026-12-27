@@ -505,6 +505,7 @@ Rendus à la relecture croisée des plans, le 2026-12-27 :
 - **Base vide et panne** : prouvées en test unitaire ; la panne aussi à la main, API du lot arrêtée. **Pagination** des communautés et des lieux : aussi
   dans le navigateur ; celle des six associations, en test de page.
 - **Lot 6 non scindé** : ses deux moitiés se suivraient, à cause des fichiers générés.
+- **Tests navigateur en CI** (arbitrage du lead dev, #381, à soumettre au porteur) : répartis en douze jobs ; le délai de 20 minutes par job est inchangé.
 
 Rendus au découpage :
 

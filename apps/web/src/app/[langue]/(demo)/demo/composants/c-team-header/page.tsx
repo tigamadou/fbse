@@ -76,6 +76,7 @@ export default async function DemoEnTeteTeam({ params }: Proprietes) {
             <TeamHeader
               team={{ ...TEAM, ...team }}
               langue={langue}
+              adresseClub={repere === 'complet' ? () => '#' : undefined}
               // Lien fictif : aucun appel à l'API. Le cas « minimal » n'en a pas.
               lien={
                 repere === 'minimal'

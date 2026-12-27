@@ -516,6 +516,101 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErreurLien'
           description: ''
+  /api/v1/lieux:
+    get:
+      operationId: lister_lieux
+      description: Une page de l'annuaire et les choix des filtres.
+      parameters:
+      - in: query
+        name: capacite
+        schema:
+          type: string
+        description: Au moins 50, 100, 300 ou 1000 places ; ignorée sinon
+      - in: query
+        name: departement
+        schema:
+          type: string
+        description: Ignoré s'il est inconnu
+      - in: query
+        name: equipement
+        schema:
+          type: string
+        description: Ignoré s'il est inconnu
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: query
+        name: page
+        schema:
+          type: string
+        description: Ramenée dans les bornes
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Parties du nom, sans accents ni casse
+      - in: query
+        name: tri
+        schema:
+          type: string
+        description: nom, sinon tournois accueillis
+      - in: query
+        name: ville
+        schema:
+          type: string
+        description: Une des villes proposées ; ignorée sinon
+      tags:
+      - lieux
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnuaireLieux'
+          description: ''
+  /api/v1/lieux/{slug}:
+    get:
+      operationId: lire_lieu
+      description: Toute la page d'un lieu en un appel, contact du responsable compris
+        s'il a donné son accord.
+      parameters:
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - lieux
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FicheLieu'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurFiche'
+          description: ''
   /api/v1/partenaires:
     get:
       operationId: lister_partenaires
@@ -939,6 +1034,36 @@ components:
       - filtres
       - joueurs
       - lettres
+      - page
+      - par_page
+      - total
+    AnnuaireLieux:
+      type: object
+      properties:
+        base:
+          type: integer
+          description: Sans recherche ni filtre
+        total:
+          type: integer
+          description: Après recherche et filtres
+        page:
+          type: integer
+        par_page:
+          type: integer
+        departements:
+          type: integer
+          description: Départements couverts, sans filtre
+        lieux:
+          type: array
+          items:
+            $ref: '#/components/schemas/LigneLieu'
+        filtres:
+          $ref: '#/components/schemas/FiltresLieux'
+      required:
+      - base
+      - departements
+      - filtres
+      - lieux
       - page
       - par_page
       - total
@@ -1795,6 +1920,95 @@ components:
       - pseudo
       - slug
       - teams
+    FicheLieu:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        ville:
+          type: string
+        departement:
+          $ref: '#/components/schemas/DepartementCite'
+        capacite:
+          type: integer
+          nullable: true
+        postes:
+          type: integer
+          nullable: true
+        adresse:
+          type: string
+          description: Adresse postale
+        latitude:
+          type: number
+          format: double
+          nullable: true
+        longitude:
+          type: number
+          format: double
+          nullable: true
+        homologue:
+          type: boolean
+        detail_postes:
+          type: string
+        equipements:
+          type: array
+          items:
+            type: string
+        precision_equipements:
+          type: string
+        connexion:
+          type: string
+        accessibilite:
+          type: string
+        horaires:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue servie de tous les textes
+
+            * `fr` - fr
+            * `en` - en
+        photos:
+          type: array
+          items:
+            $ref: '#/components/schemas/PhotoDeLieu'
+        responsable:
+          allOf:
+          - $ref: '#/components/schemas/ResponsableLieu'
+          nullable: true
+        accueille_tournois:
+          type: boolean
+        tournois:
+          $ref: '#/components/schemas/Rattaches'
+        lien:
+          $ref: '#/components/schemas/LienFiche'
+      required:
+      - accessibilite
+      - accueille_tournois
+      - adresse
+      - capacite
+      - connexion
+      - departement
+      - detail_postes
+      - equipements
+      - homologue
+      - horaires
+      - langue
+      - latitude
+      - lien
+      - longitude
+      - nom
+      - photos
+      - postes
+      - precision_equipements
+      - responsable
+      - slug
+      - tournois
+      - ville
     FicheTeam:
       type: object
       properties:
@@ -1878,6 +2092,25 @@ components:
       - departements
       - jeux
       - teams
+    FiltresLieux:
+      type: object
+      properties:
+        departements:
+          type: array
+          items:
+            $ref: '#/components/schemas/DepartementCite'
+        villes:
+          type: array
+          items:
+            type: string
+        equipements:
+          type: array
+          items:
+            type: string
+      required:
+      - departements
+      - equipements
+      - villes
     FiltresTeams:
       type: object
       properties:
@@ -2321,6 +2554,39 @@ components:
       - pseudo
       - slug
       - teams
+    LigneLieu:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        ville:
+          type: string
+        departement:
+          $ref: '#/components/schemas/DepartementCite'
+        capacite:
+          type: integer
+          nullable: true
+        postes:
+          type: integer
+          nullable: true
+        tournois:
+          type: integer
+          description: Tournois accueillis, en cours et terminés
+        photo:
+          allOf:
+          - $ref: '#/components/schemas/PhotoDeLieu'
+          nullable: true
+      required:
+      - capacite
+      - departement
+      - nom
+      - photo
+      - postes
+      - slug
+      - tournois
+      - ville
     LigneSelection:
       type: object
       properties:
@@ -2669,6 +2935,25 @@ components:
       - joueur
       - role
       - sortie
+    PhotoDeLieu:
+      type: object
+      properties:
+        image:
+          $ref: '#/components/schemas/Image'
+        description:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+      required:
+      - description
+      - image
+      - langue
     Presentation:
       type: object
       properties:
@@ -2707,6 +2992,24 @@ components:
       - langue
       - question
       - reponse
+    Rattaches:
+      type: object
+      properties:
+        nombre:
+          type: integer
+          description: Tournois en cours et terminés
+        a_venir:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuTournoiAnnonce'
+        passes:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuTournoiPasse'
+      required:
+      - a_venir
+      - nombre
+      - passes
     Reference:
       type: object
       properties:
@@ -2714,6 +3017,22 @@ components:
           type: string
       required:
       - reference
+    ResponsableLieu:
+      type: object
+      properties:
+        nom:
+          type: string
+          description: 'Vide : non communiqué'
+        telephone:
+          type: string
+          description: 'Vide : non communiqué'
+        courriel:
+          type: string
+          description: 'Vide : non communiqué'
+      required:
+      - courriel
+      - nom
+      - telephone
     Resultat:
       type: object
       properties:

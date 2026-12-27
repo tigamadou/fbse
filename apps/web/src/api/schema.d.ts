@@ -259,6 +259,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/lieux": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Une page de l'annuaire et les choix des filtres. */
+        get: operations["lister_lieux"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lieux/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Toute la page d'un lieu en un appel, contact du responsable compris s'il a donné son accord. */
+        get: operations["lire_lieu"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/partenaires": {
         parameters: {
             query?: never;
@@ -440,6 +474,18 @@ export interface components {
             joueurs: components["schemas"]["LigneJoueur"][];
             lettres: string[];
             filtres: components["schemas"]["FiltresJoueurs"];
+        };
+        AnnuaireLieux: {
+            /** @description Sans recherche ni filtre */
+            base: number;
+            /** @description Après recherche et filtres */
+            total: number;
+            page: number;
+            par_page: number;
+            /** @description Départements couverts, sans filtre */
+            departements: number;
+            lieux: components["schemas"]["LigneLieu"][];
+            filtres: components["schemas"]["FiltresLieux"];
         };
         AnnuaireTeams: {
             /** @description Sans recherche ni filtre */
@@ -778,6 +824,39 @@ export interface components {
             passages: components["schemas"]["PassageJoueur"][];
             lien: components["schemas"]["LienFiche"];
         };
+        FicheLieu: {
+            slug: string;
+            nom: string;
+            ville: string;
+            departement: components["schemas"]["DepartementCite"];
+            capacite: number | null;
+            postes: number | null;
+            /** @description Adresse postale */
+            adresse: string;
+            /** Format: double */
+            latitude: number | null;
+            /** Format: double */
+            longitude: number | null;
+            homologue: boolean;
+            detail_postes: string;
+            equipements: string[];
+            precision_equipements: string;
+            connexion: string;
+            accessibilite: string;
+            horaires: string;
+            /**
+             * @description Langue servie de tous les textes
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            photos: components["schemas"]["PhotoDeLieu"][];
+            responsable: components["schemas"]["ResponsableLieu"] | null;
+            accueille_tournois: boolean;
+            tournois: components["schemas"]["Rattaches"];
+            lien: components["schemas"]["LienFiche"];
+        };
         FicheTeam: {
             slug: string;
             nom: string;
@@ -803,6 +882,11 @@ export interface components {
             jeux: components["schemas"]["JeuCite"][];
             departements: components["schemas"]["DepartementCite"][];
             teams: components["schemas"]["TeamCitee"][];
+        };
+        FiltresLieux: {
+            departements: components["schemas"]["DepartementCite"][];
+            villes: string[];
+            equipements: string[];
         };
         FiltresTeams: {
             jeux: components["schemas"]["JeuCite"][];
@@ -986,6 +1070,17 @@ export interface components {
             teams: components["schemas"]["TeamCitee"][];
             jeux: components["schemas"]["JeuCite"][];
         };
+        LigneLieu: {
+            slug: string;
+            nom: string;
+            ville: string;
+            departement: components["schemas"]["DepartementCite"];
+            capacite: number | null;
+            postes: number | null;
+            /** @description Tournois accueillis, en cours et terminés */
+            tournois: number;
+            photo: components["schemas"]["PhotoDeLieu"] | null;
+        };
         LigneSelection: {
             pseudo: string;
             nom: string | null;
@@ -1106,6 +1201,17 @@ export interface components {
             sortie: string | null;
             joueur: components["schemas"]["JoueurCite"];
         };
+        PhotoDeLieu: {
+            image: components["schemas"]["Image"];
+            description: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+        };
         Presentation: {
             dates: components["schemas"]["DateCle"][];
             chiffres: components["schemas"]["ChiffreFederation"][];
@@ -1122,8 +1228,22 @@ export interface components {
              */
             langue: components["schemas"]["LangueEnum"];
         };
+        Rattaches: {
+            /** @description Tournois en cours et terminés */
+            nombre: number;
+            a_venir: components["schemas"]["JeuTournoiAnnonce"][];
+            passes: components["schemas"]["JeuTournoiPasse"][];
+        };
         Reference: {
             reference: string;
+        };
+        ResponsableLieu: {
+            /** @description Vide : non communiqué */
+            nom: string;
+            /** @description Vide : non communiqué */
+            telephone: string;
+            /** @description Vide : non communiqué */
+            courriel: string;
         };
         Resultat: {
             rang: number;
@@ -1746,6 +1866,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErreurLien"];
+                };
+            };
+        };
+    };
+    lister_lieux: {
+        parameters: {
+            query?: {
+                /** @description Au moins 50, 100, 300 ou 1000 places ; ignorée sinon */
+                capacite?: string;
+                /** @description Ignoré s'il est inconnu */
+                departement?: string;
+                /** @description Ignoré s'il est inconnu */
+                equipement?: string;
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+                /** @description Ramenée dans les bornes */
+                page?: string;
+                /** @description Parties du nom, sans accents ni casse */
+                q?: string;
+                /** @description nom, sinon tournois accueillis */
+                tri?: string;
+                /** @description Une des villes proposées ; ignorée sinon */
+                ville?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnuaireLieux"];
+                };
+            };
+        };
+    };
+    lire_lieu: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FicheLieu"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurFiche"];
                 };
             };
         };

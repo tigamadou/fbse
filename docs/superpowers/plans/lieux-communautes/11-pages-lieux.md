@@ -32,7 +32,7 @@ des fiches, posé par le lot 6.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 8
+Statut : ✅ terminé
 
 - [x] **Tâche 1** Les deux lectures de l'API et la preuve des types · `feature/lieux-communautes-11-pages-lieux`
 - [x] **Tâche 2** Lecture et validation des paramètres d'adresse
@@ -41,7 +41,7 @@ Statut : 🟡 en cours · Prochaine tâche : 8
 - [x] **Tâche 5** Bout en bout de l'annuaire
 - [x] **Tâche 6** Bout en bout de la fiche, du lien court et de la protection
 - [x] **Tâche 7** Poids et contrôle visuel
-- [ ] **Tâche 8** Vérification du lot
+- [x] **Tâche 8** Vérification du lot
 
 > Reprise : (vide)
 

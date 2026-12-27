@@ -131,6 +131,17 @@ def test_l_adresse_d_un_nom_long_est_coupee_sans_tiret_final() -> None:
     assert (premiere.slug, seconde.slug) == ("a" * 69, "a" * 69 + "-2")
 
 
+def test_l_adresse_d_un_nom_qui_s_allonge_est_coupee_apres_transformation() -> None:
+    # 30 caractères saisis, 120 après « slugify »
+    nom = "Ⅷ" * 30
+    racine = "viii" * 17 + "vi"
+
+    premiere = enregistrer_communaute(donnees(nom=nom))
+    seconde = enregistrer_communaute(donnees(nom=nom))
+
+    assert (relire(premiere).slug, relire(seconde).slug) == (racine, racine + "-2")
+
+
 def test_un_nom_sans_lettre_ni_chiffre_prend_une_adresse_par_defaut() -> None:
     assert enregistrer_communaute(donnees(nom="???")).slug == "communaute"
 

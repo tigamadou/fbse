@@ -364,6 +364,24 @@ test('la copie porte sur l’adresse choisie', async () => {
   expect(writeText).toHaveBeenCalledWith('https://fbse.bj/k/tkc/wa');
 });
 
+test.each([
+  ['refusé', () => pressePapiers(vi.fn().mockRejectedValue(new Error('refus')))],
+  ['absent', () => {}],
+])('presse-papiers %s après un choix : l’adresse complète du service est sélectionnée', async (_, preparer) => {
+  preparer();
+  ouvrirChoix();
+  choisir('WhatsApp');
+
+  await copier();
+
+  const { adresse } = CHOIX.services[0]!;
+  expect(adresse).toBe('https://fbse.bj/k/tkc/wa');
+  expect(champ().value).toBe(adresse);
+  expect(document.activeElement).toBe(champ());
+  expect([champ().selectionStart, champ().selectionEnd]).toEqual([0, adresse.length]);
+  expect(annonce().textContent).toBe(LIBELLES.annonceSelection);
+});
+
 test('changer de choix remet « Copier » à zéro', async () => {
   pressePapiers(vi.fn().mockResolvedValue(undefined));
   ouvrirChoix();

@@ -245,3 +245,12 @@ def test_le_nombre_de_requetes_ne_depend_pas_du_volume(client: Client) -> None:
         ajouter(service)
 
     assert requetes() == avec_un
+
+
+def test_les_similaires_homonymes_se_suivent_par_adresse(client: Client) -> None:
+    jeu = creer_jeu()
+    creer_communaute(jeu=jeu, slug="ici")
+    for slug in ("club-3", "club-2", "club"):
+        creer_communaute(jeu=jeu, nom="Club", slug=slug, membres=10)
+
+    assert [ligne["slug"] for ligne in lire(client, "ici")["similaires"]] == ["club", "club-2", "club-3"]

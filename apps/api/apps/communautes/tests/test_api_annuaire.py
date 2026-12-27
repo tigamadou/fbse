@@ -230,3 +230,11 @@ def test_le_nombre_de_requetes_ne_depend_pas_du_volume(client: Client) -> None:
         ajouter()
 
     assert requetes() == avec_un
+
+
+@pytest.mark.parametrize("tri", ["", "nom"], ids=["membres", "nom"])
+def test_les_homonymes_se_suivent_par_adresse(client: Client, tri: str) -> None:
+    for slug in ("club-3", "club-2", "club"):
+        creer_communaute(nom="Club", slug=slug, membres=10)
+
+    assert [ligne["slug"] for ligne in lire(client, tri=tri)["communautes"]] == ["club", "club-2", "club-3"]

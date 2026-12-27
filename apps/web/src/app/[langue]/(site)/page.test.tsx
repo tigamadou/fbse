@@ -413,6 +413,8 @@ test.each(['tournois', 'communautes'])('la rangée « %s » est un arrêt clavie
 });
 
 test('les rangées de logos sont nommées ; un partenaire sans lien n’est pas un lien', async () => {
+  PAGES.contact.disponible = true;
+  PAGES.associations.disponible = false;
   servir(complet());
 
   const html = await rendrePage('fr');
@@ -422,10 +424,49 @@ test('les rangées de logos sont nommées ; un partenaire sans lien n’est pas 
   expect(associations).toContain('CEC');
   expect(associations).toContain('alt="Ouidah E-Sport"');
   expect(liens(associations)).toEqual(['/contact?objet=affiliation']);
+  expect(associations).not.toContain('p-accueil__tout');
   const partenaires = section(html, 'partenaires');
   expect(partenaires).toContain('aria-label="Nos partenaires"');
   expect(liens(partenaires)).toEqual(['https://example.org/comite', '/contact?objet=partenariat']);
 });
+
+test.each([
+  ['fr', '', 'Toutes les associations'],
+  ['en', '/en', 'All associations'],
+])('associations ouvertes (%s) : chaque logo mène à sa fiche, puis le lien vers toutes', async (langue, pre, texte) => {
+  PAGES.contact.disponible = true;
+  PAGES.associations.disponible = true;
+  servir(complet());
+
+  const associations = section(await rendrePage(langue), 'associations');
+
+  expect(liens(associations)).toEqual(
+    ['/associations/s1', '/associations/s2', '/associations', '/contact?objet=affiliation'].map((a) => `${pre}${a}`),
+  );
+  // Maquette : un bouton secondaire juste avant celui de l'affiliation, et un seul lien pour les deux mises en page
+  expect(associations).toContain(
+    `<div class="p-accueil__action"><a href="${pre}/associations" class="c-button c-button--secondaire c-button--48 p-accueil__annuaire">${texte}</a><a href="${pre}/contact?objet=affiliation"`,
+  );
+});
+
+test.each([
+  [true, false, ['/associations']],
+  [false, true, ['/contact?objet=affiliation']],
+  [false, false, []],
+])(
+  'emplacement d’action des associations (annuaire %s, contact %s) : les seuls liens ouverts, sans emplacement vide',
+  async (annuaire, contact, attendus) => {
+    PAGES.associations.disponible = annuaire;
+    PAGES.contact.disponible = contact;
+    servir(complet());
+
+    const associations = section(await rendrePage('fr'), 'associations');
+    const action = associations.split('<div class="p-accueil__action">')[1];
+
+    expect(action === undefined ? [] : liens(action)).toEqual(attendus);
+    expect(action === undefined).toBe(attendus.length === 0);
+  },
+);
 
 test.each([
   ['fr', '/joueurs'],
@@ -479,6 +520,7 @@ describe('liens selon le registre', () => {
     ['inscription', complet, ['/inscription']],
     ['federation', complet, ['/federation']],
     ['contact', complet, ['/contact?objet=affiliation', '/contact?objet=partenariat']],
+    ['associations', complet, ['/associations/s1', '/associations/s2', '/associations']],
   ])('la page « %s » déclarée disponible reçoit ses liens', async (cle, donnees, attendus) => {
     ouvrir(cle);
 

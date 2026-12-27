@@ -73,6 +73,15 @@
     margin-top: 0;
   }
 
+  // Deux boutons, côte à côte dès « lg » : plus étroit, ils couperaient les mots du titre
+  &__associations &__action {
+    gap: sp(3);
+
+    @include mq(lg) {
+      grid-auto-flow: column;
+    }
+  }
+
   &__tout {
     display: inline-flex;
     justify-self: start;

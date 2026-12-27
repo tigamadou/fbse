@@ -21,7 +21,10 @@ test.each([
   expect(html).toContain(`>${titre}</h1>`);
   expect(html).toContain(`>${exemple}</h2>`);
   // Chaque exemple est là
-  expect(html.match(/class="c-community-card[ "]/g)).toHaveLength(12);
+  expect(html.match(/class="c-community-card[ "]/g)).toHaveLength(14);
+  // Zéro membre : ni « 0 » écrit, ni ligne d’effectif ; sans plateforme non plus, aucun pied
+  expect(html.match(/class="c-community-card__membres"/g)).toHaveLength(12);
+  expect(html.match(/class="c-community-card__pied"/g)).toHaveLength(13);
   expect(html).toContain('>MMMMMM</span>');
 });
 

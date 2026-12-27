@@ -250,7 +250,7 @@ test.each([
 
   expect(liensVoirTout(html)).toEqual([
     [`${prefixe}/tournois`, noms[0]],
-    [`${prefixe}/communautes`, noms[1]],
+    [`${prefixe}/communautes?jeu=tekken-8`, noms[1]],
     [`${prefixe}/tournois`, noms[2]],
   ]);
   expect(html).toContain(`href="${prefixe}/tournois/etape-3"`);
@@ -260,7 +260,7 @@ test.each([
 
 test.each([
   [true, false, ['/tournois', '/tournois']],
-  [false, true, ['/communautes']],
+  [false, true, ['/communautes?jeu=tekken-8']],
 ])('tournois %s, communautés %s : chaque famille suit sa page', async (tournois, communautes, adresses) => {
   ouvrir(tournois, communautes);
 
@@ -290,6 +290,17 @@ test('teams ouvert, jeu désactivé : pas de « Voir tout », le bloc et le lien
   expect(html).toContain('href="/teams/cotonou-titans"');
 });
 
+test('communautés ouvertes, jeu désactivé : pas de « Voir tout », le bloc et les liens des lignes restent', async () => {
+  ouvrir(false, true);
+  servir({ actif: false });
+
+  const html = await rendre();
+
+  expect(liensVoirTout(html)).toEqual([]);
+  expect(html).toContain('p-jeu__communautes');
+  expect(html).toContain('href="/communautes/tekken-parakou"');
+});
+
 test('tout ouvert : « Voir tout » dans l’ordre des blocs', async () => {
   ouvrir(true);
   ouvrirProfils(true);
@@ -297,7 +308,7 @@ test('tout ouvert : « Voir tout » dans l’ordre des blocs', async () => {
   expect(liensVoirTout(await rendre()).map(([adresse]) => adresse)).toEqual([
     '/tournois',
     '/teams?jeu=tekken-8',
-    '/communautes',
+    '/communautes?jeu=tekken-8',
     '/tournois',
   ]);
 });

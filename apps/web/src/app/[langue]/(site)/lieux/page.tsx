@@ -141,7 +141,6 @@ function Resultats({ annuaire, criteres, langue }: Contenu): ReactNode {
             action={{ libelle: annuaires.effacer, href: localiser(langue, CHEMIN) }}
           />
         ) : (
-          // La page n'est pas ouverte au registre : les fiches se lient sans lui
           <VenueDirectory
             langue={langue}
             lieux={annuaire.lieux}

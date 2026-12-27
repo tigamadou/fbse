@@ -230,7 +230,7 @@ for (const { prefixe, libelle, colonne } of [
     await expect(lien).toHaveAttribute('aria-current', 'true');
   });
 
-  test(`le pied de page « Base » porte les joueurs, les teams et les jeux (${prefixe || '/'})`, async ({ page }) => {
+  test(`le pied de page « Base » porte les six pages de la base (${prefixe || '/'})`, async ({ page }) => {
     await page.goto(prefixe || '/');
     const liens = page
       .getByRole('contentinfo')
@@ -238,15 +238,18 @@ for (const { prefixe, libelle, colonne } of [
       .getByRole('link');
 
     expect(await liens.evaluateAll((tous) => tous.map((a) => a.getAttribute('href')))).toEqual(
-      ['/joueurs', '/teams', '/jeux'].map((chemin) => `${prefixe}${chemin}`),
+      ['/joueurs', '/teams', '/lieux', '/communautes', '/jeux', '/associations'].map((chemin) => `${prefixe}${chemin}`),
     );
-    await liens.last().click();
+    await page.getByRole('contentinfo').locator(`a[href="${prefixe}/jeux"]`).click();
     await expect(page).toHaveURL(`${prefixe}/jeux`);
   });
+}
 
-  test(`sur ${prefixe}/jeux, l’en-tête tient sur une ligne autour de son seuil`, async ({ page }) => {
+// Six rubriques : les libellés anglais sont les plus longs, à leur seuil comme autour
+for (const chemin of ['/jeux', '/en/jeux', '/en/communautes']) {
+  test(`sur ${chemin}, l’en-tête tient sur une ligne autour de son seuil`, async ({ page }) => {
     test.skip(page.viewportSize()!.width !== 1024, 'largeurs imposées : une fois suffit');
-    await page.goto(`${prefixe}/jeux`);
+    await page.goto(chemin);
     const entete = page.getByRole('banner');
     const barre = entete.locator('.c-site-header__barre');
 
@@ -261,10 +264,16 @@ for (const { prefixe, libelle, colonne } of [
       expect((await barre.boundingBox())!.height, `à ${width}`).toBe(large ? 72 : 56);
       await expect(entete.getByRole('button', { name: 'Menu' })).toBeVisible({ visible: !large });
       const rubriques = entete.locator('.c-site-header__nav a');
-      await expect(rubriques).toHaveCount(5);
+      await expect(rubriques).toHaveCount(6);
       if (!large) continue;
       const hauteurs = await rubriques.evaluateAll((a) => a.map((e) => Math.round(e.getBoundingClientRect().y)));
       expect(new Set(hauteurs).size).toBe(1);
+      const nav = (await entete.locator('.c-site-header__nav').boundingBox())!;
+      const actions = (await entete.locator('.c-site-header__actions').boundingBox())!;
+      expect(nav.x + nav.width, `à ${width}`).toBeLessThanOrEqual(actions.x);
+      // La dernière rubrique reste entière, hors des actions
+      const derniere = (await rubriques.last().boundingBox())!;
+      expect(derniere.x + derniere.width, `à ${width}`).toBeLessThanOrEqual(actions.x);
     }
   });
 }
@@ -274,6 +283,8 @@ for (const { prefixe, libelle, rubrique, fiche } of [
   { prefixe: '/en', libelle: 'Players', rubrique: 'joueurs', fiche: 'kpakpato' },
   { prefixe: '', libelle: 'Teams', rubrique: 'teams', fiche: 'cotonou-titans' },
   { prefixe: '/en', libelle: 'Teams', rubrique: 'teams', fiche: 'cotonou-titans' },
+  { prefixe: '', libelle: 'Communautés', rubrique: 'communautes', fiche: 'tekken-cotonou' },
+  { prefixe: '/en', libelle: 'Communities', rubrique: 'communautes', fiche: 'tekken-cotonou' },
 ]) {
   test(`l’en-tête mène à ${prefixe}/${rubrique}, puis la rubrique reste allumée sur une fiche`, async ({ page }) => {
     await page.goto(prefixe || '/');

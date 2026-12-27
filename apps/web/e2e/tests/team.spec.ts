@@ -131,6 +131,35 @@ test('des noms de 80 caractères, avec et sans espace, n’élargissent pas la p
   }
 });
 
+// Aucune team de démonstration n'a de club au nom long : il est posé dans le lien de la page
+test('le club mène à sa fiche ; un nom très long, avec et sans espace, reste dans la page et touchable', async ({
+  page,
+  request,
+}, info) => {
+  for (const prefixe of ['', '/en']) {
+    await page.goto(`${prefixe}/teams/cotonou-titans`);
+    await page.evaluate(() => document.fonts.ready);
+    const club = page.locator('.c-team-header__club');
+    await expect(club).toHaveText('Cotonou Esports Club');
+    await expect(club).toHaveAttribute('href', `${prefixe}/associations/cotonou-esports-club`);
+    expect((await request.get((await club.getAttribute('href'))!, { maxRedirects: 0 })).status()).toBe(200);
+    expect(await zonesTropPetites([club])).toEqual([]);
+
+    for (const [nom, long] of [
+      ['colle', 'W'.repeat(120)],
+      ['espaces', 'Wawa '.repeat(24).trim()],
+    ]) {
+      await club.evaluate((element, texte) => (element.textContent = texte!), long);
+
+      expect(await debordement(page), `${prefixe} ${nom}`).toBe(0);
+      const boite = (await club.boundingBox())!;
+      expect(boite.x + boite.width, `${prefixe} ${nom}`).toBeLessThanOrEqual(page.viewportSize()!.width);
+      expect(await zonesTropPetites([club]), `${prefixe} ${nom}`).toEqual([]);
+      await capturer(page, `team-club-long-${nom}${prefixe ? '-en' : ''}-${info.project.name}`);
+    }
+  }
+});
+
 for (const prefixe of ['', '/en']) {
   test(`${prefixe}/teams/akpakpa-fight-club : un nom composé très long ne fait rien déborder`, async ({
     page,

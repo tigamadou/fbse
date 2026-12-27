@@ -52,6 +52,7 @@ const servir = (autres: Partial<AnnuaireCommunautes> = {}) => {
 const VIDE = { base: 0, total: 0, membres: 0, departements: 0, communautes: [] };
 
 const CONTACT = PAGES.contact.disponible;
+const COMMUNAUTES = PAGES.communautes.disponible;
 
 beforeEach(async () => {
   demandes = [];
@@ -68,6 +69,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   PAGES.contact.disponible = CONTACT;
+  PAGES.communautes.disponible = COMMUNAUTES;
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   serveur.closeAllConnections();
@@ -213,7 +215,7 @@ test.each([
   ['fr', '/communautes/tekken-cotonou'],
   ['en', '/en/communautes/tekken-cotonou'],
 ])('les cartes mènent aux fiches en %s, registre fermé', async (langue, fiche) => {
-  expect(PAGES.communautes.disponible).toBe(false);
+  PAGES.communautes.disponible = false;
 
   expect(liens(await rendre({}, langue))).toContain(fiche);
 });

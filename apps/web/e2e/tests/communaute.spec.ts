@@ -318,11 +318,16 @@ test('inconnue, non publiée ou lien absent : 404', async ({ page, request }) =>
   }
 });
 
-test('aucun lien vers une page fermée', async ({ page }) => {
-  await page.goto(CHEMIN);
+test('le lieu habituel mène à sa fiche ; aucun lien vers une page fermée', async ({ page, request }) => {
+  for (const prefixe of ['', '/en']) {
+    await page.goto(`${prefixe}${CHEMIN}`);
 
-  await expect(page.locator('main')).toContainText('Cyber Akpakpa');
-  await expect(page.locator('main a[href^="/lieux"], main a[href*="/tournois"]')).toHaveCount(0);
+    const lieu = page.locator('.c-community-header').getByRole('link', { name: 'Cyber Akpakpa' });
+    await expect(lieu).toHaveAttribute('href', `${prefixe}/lieux/cyber-akpakpa`);
+    expect((await request.get((await lieu.getAttribute('href'))!, { maxRedirects: 0 })).status()).toBe(200);
+    // La page des tournois n'est pas ouverte
+    await expect(page.locator('main a[href*="/tournois"]')).toHaveCount(0);
+  }
 });
 
 test.describe('sans JavaScript', () => {

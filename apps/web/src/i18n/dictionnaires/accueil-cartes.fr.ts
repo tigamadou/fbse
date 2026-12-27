@@ -62,7 +62,7 @@ const accueilCartes = {
       teams: 'teams',
       tournois: 'tournois organisés',
       matchs: 'matchs disputés',
-      lieux: 'lieux partenaires',
+      lieux: 'lieux référencés',
       long: 'joueurs référencés dans les douze départements depuis la création de la fédération',
     },
     rejoindre: {

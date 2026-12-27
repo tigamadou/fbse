@@ -205,8 +205,9 @@ export function Communautes({ donnees, langue }: Proprietes<'communautes'>): Rea
 
 export function Associations({ donnees, langue }: Proprietes<'associations'>): ReactNode {
   if (donnees.length === 0) return null;
-  const { surtitre, titre, intro, action } = textesAccueil(langue).associations;
+  const { surtitre, titre, intro, action, tout } = textesAccueil(langue).associations;
   const contact = adresseDisponible('contact', langue);
+  const annuaire = adresseDisponible('associations', langue);
 
   return (
     <Section
@@ -214,16 +215,33 @@ export function Associations({ donnees, langue }: Proprietes<'associations'>): R
       surtitre={surtitre}
       titre={titre}
       intro={intro}
+      // Le lien vers l'annuaire : sous les logos en mobile, à droite du titre dès « md » (maquette). Un seul pour les deux
       action={
-        contact && (
-          <Button href={`${contact}?objet=affiliation`} taille={48}>
-            {action}
-          </Button>
+        (annuaire || contact) && (
+          <>
+            {annuaire && (
+              <Button href={annuaire} variante="secondaire" taille={48} className="p-accueil__annuaire">
+                {tout}
+              </Button>
+            )}
+            {contact && (
+              <Button href={`${contact}?objet=affiliation`} taille={48}>
+                {action}
+              </Button>
+            )}
+          </>
         )
       }
     >
-      {/* Sans lien : la page d'une association vient avec la spec 3c */}
-      <LogoRow libelle={titre} logos={donnees.map(({ nom, sigle, image }) => ({ nom, repli: sigle, image }))} />
+      <LogoRow
+        libelle={titre}
+        logos={donnees.map(({ slug, nom, sigle, image }) => ({
+          nom,
+          repli: sigle,
+          image,
+          href: adresseDisponible('associations', langue, slug),
+        }))}
+      />
     </Section>
   );
 }

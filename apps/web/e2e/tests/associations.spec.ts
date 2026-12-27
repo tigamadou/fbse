@@ -212,16 +212,18 @@ test('aucune coordonnée d’association dans la réponse de l’annuaire', asyn
   }
 });
 
-// L'ouverture de la page vient avec le lot d'ouverture
-test('aucun lien public vers /associations ni vers une fiche, sur les deux accueils', async ({ page }) => {
+test('le pied des deux accueils mène à /associations ; l’en-tête et le menu, non', async ({ page }) => {
   // Lu depuis l’accueil : sur l’annuaire même, le choix de la langue mène à la page en cours
-  for (const accueil of ['/', '/en']) {
-    await page.goto(accueil);
-    const chemins = await page
-      .locator('a[href]')
-      .evaluateAll((liens) => liens.map((lien) => new URL((lien as HTMLAnchorElement).href).pathname));
+  for (const [accueil, adresse] of [
+    ['/', CHEMIN],
+    ['/en', `/en${CHEMIN}`],
+  ]) {
+    await page.goto(accueil!);
 
-    // Témoin : les liens de la page sont bien lus
+    await expect(page.getByRole('contentinfo').locator(`a[href="${adresse}"]`), accueil).toHaveCount(1);
+    // Témoin : les liens de l'en-tête et du menu, même fermé, sont bien lus
+    const entete = page.locator('.c-site-header a[href], .c-menu-mobile a[href]');
+    const chemins = await entete.evaluateAll((liens) => liens.map((lien) => lien.getAttribute('href')!));
     expect(chemins, accueil).toContain(`${accueil === '/' ? '' : accueil}/teams`);
     expect(
       chemins.filter((chemin) => /^(\/en)?\/associations(\/|$)/.test(chemin)),

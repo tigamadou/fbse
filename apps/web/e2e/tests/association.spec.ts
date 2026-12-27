@@ -92,15 +92,19 @@ test('une adresse inconnue et une association non publiée répondent 404', asyn
   }
 });
 
-test('une carte mène à la page de la team, qui cite le club sans lien', async ({ page, request }) => {
+test('une carte mène à la page de la team, dont le club ramène à sa fiche', async ({ page, request }) => {
   const [team] = (await lire(request, COMPLETE)).teams;
   await page.goto(COMPLETE);
   await titresDesCartes(page).first().click();
 
   await expect(page).toHaveURL(new RegExp(`/teams/${team!.slug}$`));
   await expect(page.locator('.c-team-header__infos')).toContainText('Cotonou Esports Club');
-  // Le branchement du lien vient avec le lot d'ouverture
-  await expect(page.locator('.c-team-header__infos a')).toHaveCount(0);
+  // Seul le nom du club est un lien
+  const club = page.locator('.c-team-header__infos a');
+  await expect(club).toHaveText(['Cotonou Esports Club']);
+  await expect(club).toHaveAttribute('href', COMPLETE);
+  await club.click();
+  await expect(page).toHaveURL(new RegExp(`${COMPLETE}$`));
 });
 
 test('aucun partage, aucun code QR', async ({ page }) => {

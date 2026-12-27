@@ -24,11 +24,11 @@ test('registre tout indisponible : ni nav, ni recherche, ni compte, seulement le
   expect(html).toContain('aria-label="Accueil FBSE">FBSE</a>');
 });
 
-test('le registre réel montre Jeux, Joueurs, Teams, La Fédération et Actualités, sans recherche ni compte', () => {
+test('le registre réel montre Jeux, Joueurs, Teams, Communautés, La Fédération et Actualités, sans recherche ni compte', () => {
   const html = renderToStaticMarkup(<SiteHeader langue="fr" />);
   const barre = html.slice(html.indexOf('c-site-header__nav'), html.indexOf('c-site-header__actions'));
 
-  expect(adresses(barre)).toEqual(['/jeux', '/joueurs', '/teams', '/federation', '/actualites']);
+  expect(adresses(barre)).toEqual(['/jeux', '/joueurs', '/teams', '/communautes', '/federation', '/actualites']);
   expect(adresses(html)).not.toContain('/recherche');
   expect(adresses(html)).not.toContain('/connexion');
   expect(adresses(html)).not.toContain('/inscription');
@@ -65,4 +65,12 @@ test('une rubrique indisponible disparaît, les autres restent', () => {
   expect(adresses(html)).toContain('/joueurs');
   expect(html).not.toContain('>Connexion</a>');
   expect(html).toContain('>Créer un compte</a>');
+});
+
+test('registre réel en anglais : les communautés dans l’en-tête, ni les lieux ni les associations', () => {
+  const liens = adresses(renderToStaticMarkup(<SiteHeader langue="en" />));
+
+  expect(liens).toContain('/en/communautes');
+  expect(liens).not.toContain('/en/lieux');
+  expect(liens).not.toContain('/en/associations');
 });

@@ -57,6 +57,9 @@ export default async function DemoCarteCommunaute({ params }: Proprietes) {
             communaute={{ ...communaute, image: null, jeux: [textes.jeu, 'SF6', 'MLBB'] }}
           />
           <CommunityCard langue={langue} communaute={{ ...communaute, image: null, ville: null }} />
+          {/* Zéro membre déclaré : avec des plateformes, puis sans, où la carte n'a plus de pied */}
+          <CommunityCard langue={langue} communaute={{ ...communaute, image: null, membres: 0 }} />
+          <CommunityCard langue={langue} communaute={{ ...communaute, image: null, membres: 0, plateformes: [] }} />
         </div>
       </Exemple>
       <Exemple titre={textes.longs}>

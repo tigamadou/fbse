@@ -66,3 +66,15 @@ test.each([
 
   expect(liens(renderToStaticMarkup(<Introuvable langue={langue} />))[0]).toEqual(attendu.joueurs);
 });
+
+test.each([
+  ['fr' as const, ['Communautés', '/communautes']],
+  ['en' as const, ['Communities', '/en/communautes']],
+])('registre réel : la 404 en %s propose les communautés en deuxième', (langue, attendu) => {
+  LISTE.forEach((cle, rang) => (PAGES[cle].disponible = initial[rang]!));
+
+  const proposes = liens(renderToStaticMarkup(<Introuvable langue={langue} />));
+
+  expect(proposes).toHaveLength(4);
+  expect(proposes[1]).toEqual(attendu);
+});

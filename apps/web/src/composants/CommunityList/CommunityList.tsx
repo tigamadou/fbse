@@ -24,11 +24,16 @@ export function CommunityList({ communautes, langue, adresses }: Proprietes): Re
     <ul role="list" className="c-community-list">
       {communautes.map(({ slug, nom, membres }, rang) => {
         const adresse = adresses[rang];
-        // L'espace sépare les deux morceaux dans le nom accessible du lien
+        // L'espace sépare les deux morceaux dans le nom accessible du lien. Zéro membre déclaré n'est pas affiché
         const contenu = (
           <>
-            <span className="c-community-list__nom">{nom}</span>{' '}
-            <span className="c-community-list__membres">{t.membres(formaterNombre(membres, langue), membres)}</span>
+            <span className="c-community-list__nom">{nom}</span>
+            {membres > 0 && (
+              <>
+                {' '}
+                <span className="c-community-list__membres">{t.membres(formaterNombre(membres, langue), membres)}</span>
+              </>
+            )}
           </>
         );
 

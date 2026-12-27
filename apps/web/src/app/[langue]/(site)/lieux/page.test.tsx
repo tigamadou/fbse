@@ -55,7 +55,7 @@ const DISPONIBLE = PAGES.lieux.disponible;
 beforeEach(async () => {
   demandes = [];
   servir();
-  // Les pages des lieux ne sont pas ouvertes : elles se lient pourtant entre elles
+  // Registre posé fermé : les pages des lieux se lient entre elles sans le consulter
   PAGES.lieux.disponible = false;
   serveur = createServer((requete, sortie) => {
     demandes.push(requete.url!);

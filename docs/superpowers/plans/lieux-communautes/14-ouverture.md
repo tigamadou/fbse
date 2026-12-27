@@ -28,16 +28,16 @@ mission `lieux-communautes`, lot `14-ouverture`, 14e de 14 lots.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé
 
-- [ ] **Tâche 1** Accueil : logos des associations et « Toutes les associations » · `feature/lieux-communautes-14-ouverture`
-- [ ] **Tâche 2** Page d'un jeu : « Voir tout » des communautés
-- [ ] **Tâche 3** Club d'une team et lieu habituel
-- [ ] **Tâche 4** Ouverture des trois clés et tests unitaires
-- [ ] **Tâche 5** Tests navigateur existants
-- [ ] **Tâche 6** Parcours d'ensemble
-- [ ] **Tâche 7** En-tête en anglais, poids, contrôle visuel, § 14, README des specs
-- [ ] **Tâche 8** Vérification du lot
+- [x] **Tâche 1** Accueil : logos des associations et « Toutes les associations » · `feature/lieux-communautes-14-ouverture`
+- [x] **Tâche 2** Page d'un jeu : « Voir tout » des communautés
+- [x] **Tâche 3** Club d'une team et lieu habituel (test du lieu passé d'emblée : le lot 12 liait déjà)
+- [x] **Tâche 4** Ouverture des trois clés et tests unitaires
+- [x] **Tâche 5** Tests navigateur existants
+- [x] **Tâche 6** Parcours d'ensemble
+- [x] **Tâche 7** En-tête en anglais, poids, contrôle visuel, § 14, README des specs
+- [x] **Tâche 8** Vérification du lot
 
 > Reprise : (vide)
 
@@ -117,6 +117,16 @@ Bout en bout et documents :
 - `apps/web/e2e/tests/*.spec.ts`
 - `docs/superpowers/specs/README.md`
 - `docs/superpowers/plans/lieux-communautes/14-ouverture.md` (ce plan : Avancement)
+
+Ajoutés par l'issue (commentaires du lead dev), chacun pour le seul point indiqué :
+
+- `apps/web/src/i18n/dictionnaires/accueil-cartes.*` (libellé « lieux référencés » seulement)
+- `docs/composants/c-community-card.md`
+- `docs/composants/c-community-list.md`
+- `apps/web/src/app/[langue]/(demo)/demo/composants/c-community-card/**` (cas à zéro membre seulement)
+- `apps/web/src/app/[langue]/(demo)/demo/composants/c-community-list/**` (idem)
+- `apps/web/e2e/tests/demo/c-community-card.spec.ts` (idem)
+- `apps/web/e2e/tests/demo/c-community-list.spec.ts` (idem)
 
 ## Fichiers en lecture seule
 

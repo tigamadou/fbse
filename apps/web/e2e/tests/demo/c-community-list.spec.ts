@@ -23,3 +23,17 @@ test('un long nom ne déborde pas', async ({ page }) => {
     0,
   );
 });
+
+test('à zéro membre : la ligne porte le nom seul', async ({ page }) => {
+  for (const [prefixe, zero] of [
+    ['', /\b0 membre/],
+    ['/en', /\b0 member/],
+  ] as const) {
+    await page.goto(`${prefixe}${ADRESSE}`);
+    const derniere = lignes(page, 'sans-liens').last();
+
+    await expect(derniere.locator('.c-community-list__nom')).toBeVisible();
+    await expect(derniere.locator('.c-community-list__membres')).toHaveCount(0);
+    await expect(page.locator('main')).not.toContainText(zero);
+  }
+});

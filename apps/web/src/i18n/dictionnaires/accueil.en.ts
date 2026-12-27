@@ -28,6 +28,7 @@ const accueil: Traduction<typeof accueilFr> = {
     intro:
       'Clubs, student associations and local organisations that keep esports alive in Benin alongside the federation.',
     action: 'Affiliate my association',
+    tout: 'All associations',
   },
   partenaires: { surtitre: 'They support us', titre: 'Our partners', action: 'Become a partner' },
 };

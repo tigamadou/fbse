@@ -133,7 +133,6 @@ export default async function PageLieu(proprietes: Proprietes) {
           libelle={annuaires.filAriane}
           etapes={[
             { libelle: annuaires.accueil, href: localiser(langue, '/') },
-            // L'annuaire n'est pas encore ouvert au registre : les pages des lieux se lient sans lui
             { libelle: t.titre, href: localiser(langue, '/lieux') },
             { libelle: nom },
           ]}

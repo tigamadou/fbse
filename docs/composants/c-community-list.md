@@ -13,4 +13,4 @@ Ni titre de bloc ni « Voir tout » : ils sont à la page. Liste vide : rien n'e
 
 - **Ordre** : celui reçu (l'API met les plus grandes d'abord).
 - **Liens** : `adresses[i]` va avec `communautes[i]`, déjà localisée ; absente, la ligne n'a pas de lien.
-- **Ligne** : 48 px au moins ; un long nom passe à la ligne, le nombre de membres reste entier.
+- **Ligne** : 48 px au moins ; un long nom passe à la ligne, le nombre de membres reste entier. **À zéro membre**, le nom seul.

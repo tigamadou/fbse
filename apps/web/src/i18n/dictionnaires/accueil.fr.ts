@@ -24,6 +24,7 @@ const accueil = {
     titre: 'Associations affiliées',
     intro: 'Clubs, associations étudiantes et structures locales qui font vivre l’esport au Bénin avec la fédération.',
     action: 'Affilier mon association',
+    tout: 'Toutes les associations',
   },
   partenaires: { surtitre: 'Ils nous soutiennent', titre: 'Nos partenaires', action: 'Devenir partenaire' },
 };

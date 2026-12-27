@@ -54,3 +54,7 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
   obligatoire avant toute mise en ligne : avant elle, aucun écran ne montre les signalements reçus.
 - 3b à 4c : chaque spec ajoute son bloc à la grille de `/jeux/<adresse>` (`p-jeu__blocs`) et son chiffre à la bande (`p-jeu__chiffres`).
 - 4a à 5a : les blocs des joueurs et des teams s’ajoutent à `/joueurs/<adresse>` et `/teams/<adresse>` sans les refaire.
+- 4a : lier les tournois des fiches d'un lieu et d'une communauté, et leur ajouter « Voir tout » ; décider du texte « lieu »
+  d'un tournoi.
+- 6b : la spec 6b traite #355 : l'accord d'un responsable de lieu et le contrôle d'un lien sont des actes explicites ; une
+  écriture rejouée ne doit rien publier.

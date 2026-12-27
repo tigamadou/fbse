@@ -146,3 +146,29 @@ test('un joueur ou une team inconnus répondent 404, en HEAD comme en GET, habil
     await expect(page.getByRole('contentinfo')).toBeVisible();
   }
 });
+
+// Les éléments non publiés de la démonstration (les « demo.py » des trois domaines)
+test('un lieu, une communauté ou une association inconnus ou non publiés répondent 404, habillés', async ({
+  page,
+  request,
+}) => {
+  const chemins = [
+    '/lieux/inconnu',
+    '/lieux/salle-fermee-demo',
+    '/communautes/inconnue',
+    '/communautes/communaute-fermee-demo',
+    '/associations/inconnue',
+    '/associations/association-dissoute-demo',
+  ];
+
+  for (const adresse of chemins.flatMap((chemin) => [chemin, `/en${chemin}`])) {
+    expect((await request.head(adresse)).status(), adresse).toBe(404);
+
+    const reponse = await page.goto(adresse);
+
+    expect(reponse?.status(), adresse).toBe(404);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('banner')).toBeVisible();
+    await expect(page.getByRole('contentinfo')).toBeVisible();
+  }
+});

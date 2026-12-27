@@ -65,7 +65,18 @@ const modele = (adresse: string) =>
     .replace(/\/selections\/[^/]+$/, '/selections/:slug')
     .replace(/\/jeux\/[^/]+$/, '/jeux/:slug')
     .replace(/\/joueurs\/[^/]+$/, '/joueurs/:slug')
-    .replace(/\/teams\/[^/]+$/, '/teams/:slug');
+    .replace(/\/teams\/[^/]+$/, '/teams/:slug')
+    .replace(/\/lieux\/[^/]+$/, '/lieux/:slug')
+    .replace(/\/communautes\/[^/]+$/, '/communautes/:slug')
+    .replace(/\/associations\/[^/]+$/, '/associations/:slug')
+    // Un code plein écran, avec ou sans service
+    .replace(/\/qr\/[^/]+\/[^/]+(\/[^/]+)?$/, '/qr/:prefixe/:code');
+
+/** Lien court d'un groupe : il sort du site. Sa redirection se lit, sans jamais être suivie. */
+const GROUPE = /^(\/en)?\/k\/[^/]+\/[^/]+$/;
+// Les six plateformes admises (spec 3c, § 6)
+const PLATEFORMES =
+  /^(www\.)?(chat\.whatsapp\.com|whatsapp\.com|discord\.gg|discord\.com|t\.me|facebook\.com|tiktok\.com|instagram\.com)$/;
 
 const FEDERATION = [
   '/federation',
@@ -81,7 +92,18 @@ const LEGALES = ['/mentions-legales', '/cgu', '/confidentialite', '/protection-d
 
 const JEUX = ['/jeux', '/jeux/:slug'];
 
-const BASE = ['/joueurs', '/joueurs/:slug', '/teams', '/teams/:slug'];
+const BASE = [
+  '/joueurs',
+  '/joueurs/:slug',
+  '/teams',
+  '/teams/:slug',
+  '/lieux',
+  '/lieux/:slug',
+  '/communautes',
+  '/communautes/:slug',
+  '/associations',
+  '/associations/:slug',
+];
 
 const langue = (adresse: string) => (/^\/en(?=$|[/?])/.test(adresse) ? '/en' : '/');
 
@@ -99,6 +121,7 @@ for (const depart of ['/', '/en']) {
     const vus = new Set<string>();
     const ouverts = new Set<string>();
     const fichiers = new Set<string>();
+    const groupes = new Set<string>();
 
     // Par vagues : les adresses trouvées sur les pages d'une vague forment la suivante, dans l'ordre de lecture
     while (aVoir.length > 0) {
@@ -108,15 +131,25 @@ for (const depart of ['/', '/en']) {
         await Promise.all(
           vague.slice(i, i + SIMULTANEES).map(async (adresse) => {
             vus.add(adresse);
-            const statut = (await request.get(adresse, { maxRedirects: 0 })).status();
-            if (statut !== 200) enEchec.push(`${adresse} : ${statut}`);
+            const reponse = await request.get(adresse, { maxRedirects: 0 });
+            const statut = reponse.status();
+            if (!GROUPE.test(adresse)) {
+              if (statut !== 200) enEchec.push(`${adresse} : ${statut}`);
+              return;
+            }
+            groupes.add(adresse);
+            const cible = new URL(reponse.headers()['location'] ?? 'about:blank');
+            if (statut !== 302 || cible.protocol !== 'https:' || !PLATEFORMES.test(cible.hostname)) {
+              enEchec.push(`${adresse} : ${statut} vers « ${cible.protocol}//${cible.hostname} »`);
+            }
           }),
         );
       }
       expect(enEchec).toEqual([]);
 
       for (const adresse of vague) {
-        // Un fichier à télécharger ne s'ouvre pas : son statut suffit
+        // Un fichier à télécharger ne s'ouvre pas : son statut suffit ; un lien de groupe non plus
+        if (GROUPE.test(adresse)) continue;
         if (langue(adresse) !== depart || fichiers.has(adresse) || ouverts.has(modele(adresse))) continue;
         ouverts.add(modele(adresse));
         await page.goto(adresse);
@@ -140,6 +173,8 @@ for (const depart of ['/', '/en']) {
     );
     // Les textes à télécharger sont bien contrôlés
     expect([...fichiers].filter((adresse) => adresse.startsWith('/media/'))).not.toEqual([]);
+    // Et les redirections des groupes bien lues
+    expect([...groupes]).not.toEqual([]);
   });
 }
 
@@ -175,6 +210,12 @@ for (const adresse of [
   '/joueurs/kpakpato',
   '/teams',
   '/teams/cotonou-titans',
+  '/lieux',
+  '/lieux/cyber-akpakpa',
+  '/communautes',
+  '/communautes/tekken-cotonou',
+  '/associations',
+  '/associations/cotonou-esports-club',
 ].flatMap((chemin) => [chemin, `/en${chemin}`])) {
   test(`${adresse} : les liens de l’en-tête, du menu et du pied atteignent 44 px`, async ({ page }) => {
     await page.goto(adresse);
@@ -207,6 +248,12 @@ for (const chemin of [
   '/joueurs/kpakpato',
   '/teams',
   '/teams/cotonou-titans',
+  '/lieux',
+  '/lieux/cyber-akpakpa',
+  '/communautes',
+  '/communautes/tekken-cotonou',
+  '/associations',
+  '/associations/cotonou-esports-club',
 ]) {
   for (const adresse of [chemin, `/en${chemin}`]) {
     test(`${adresse} : chaque lien du fil d’Ariane est touchable sur 44 × 44 px`, async ({ page }) => {

@@ -49,6 +49,8 @@ for (const { adresse, langue, titre, h1 } of CAS) {
     const raccourcis = raccourcisDe(page);
     await expect(raccourcis).toHaveCount(4);
     await expect(raccourcis.first()).toHaveAttribute('href', `${langue === 'en' ? '/en' : ''}/joueurs`);
+    await expect(raccourcis.nth(1)).toHaveAttribute('href', `${langue === 'en' ? '/en' : ''}/communautes`);
+    await expect(page.getByRole('main').locator('a[href$="/selections"]')).toHaveCount(0);
     for (const lien of await raccourcis.all()) {
       const href = (await lien.getAttribute('href'))!;
       expect(href.startsWith('/en/'), href).toBe(langue === 'en');

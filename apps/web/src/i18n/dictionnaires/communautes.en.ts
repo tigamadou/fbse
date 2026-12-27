@@ -77,6 +77,13 @@ const communautes: Traduction<typeof fr> = {
       cas: 'Five cards: complete, nationwide, women’s, no published link, long name',
       nomLong: 'Fictional community of fighting game players from the coastal region of Benin',
     },
+    jonction: {
+      titre: 'Links to join',
+      titrePartage: 'Les Tisserins',
+      cas: { complet: 'Three links', long: 'Six platforms, long notes', sansLien: 'No published link' },
+      precision: 'Approved by an admin',
+      precisionLongue: 'Introduce yourself when you arrive: a fictional admin approves each request.',
+    },
   },
 };
 

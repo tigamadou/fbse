@@ -77,6 +77,13 @@ const communautes = {
       cas: 'Cinq cartes\u00a0: complète, nationale, féminine, sans lien publié, nom long',
       nomLong: 'Communauté fictive des joueuses et joueurs de jeux de combat du littoral béninois',
     },
+    jonction: {
+      titre: 'Liens pour rejoindre',
+      titrePartage: 'Les Tisserins',
+      cas: { complet: 'Trois liens', long: 'Six plateformes, précisions longues', sansLien: 'Sans lien publié' },
+      precision: 'Validation par un admin',
+      precisionLongue: 'Présentez-vous à l’arrivée : un admin fictif valide chaque demande sous 48 h.',
+    },
   },
 };
 

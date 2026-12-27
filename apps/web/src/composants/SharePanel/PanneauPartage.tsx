@@ -32,16 +32,24 @@ type Libelles = {
   autresOptions: string;
 };
 
-type Proprietes = {
+/** Ce qui suit le choix : un lien, ses canaux, ses fichiers et son QR. */
+type Acces = {
   adresse: string;
   affichage: string;
-  titre: string;
-  sousTitre: ReactNode;
-  libelles: Libelles;
   canaux: Canal[];
   telechargements: { png: string; svg: string };
   pleinEcran: string;
   qr: ReactNode;
+};
+
+export type Destination = Acces & { cle: string; nom: string; legende: string };
+
+type Proprietes = Acces & {
+  titre: string;
+  sousTitre: ReactNode;
+  libelles: Libelles;
+  /** Liens à trois parties proposés en plus de la fiche, que décrivent les autres propriétés. */
+  choix?: { titre: string; fiche: { nom: string; legende: string }; services: Destination[] };
   /** « compact » : deux dessins, l’un sous 1280 px, l’autre au-delà */
   declencheur?: 'bouton' | 'compact';
 };
@@ -59,6 +67,7 @@ export function PanneauPartage({
   telechargements,
   pleinEcran,
   qr,
+  choix,
   declencheur = 'bouton',
 }: Proprietes) {
   const [ouvert, setOuvert] = useState(false);
@@ -69,6 +78,11 @@ export function PanneauPartage({
   // Change à chaque fermeture : une réponse tardive du presse-papiers est alors ignorée
   const session = useRef(0);
   const idTelecharger = useId();
+  const groupe = useId();
+  // Rang du service choisi ; « null » : la fiche
+  const [choisi, setChoisi] = useState<number | null>(null);
+  const service = choisi === null ? undefined : choix!.services[choisi];
+  const courant: Acces = service ?? { adresse, affichage, canaux, telechargements, pleinEcran, qr };
   // Avant hydratation, « Partager » n'est qu'un lien : il n'annonce pas de dialogue
   const hydrate = useSyncExternalStore(
     sansAbonnement,
@@ -91,18 +105,24 @@ export function PanneauPartage({
     setOuvert(true);
   }
 
-  function fermer() {
+  /** Rien de ce qui concernait l'adresse précédente ne doit rester, ni arriver plus tard. */
+  function choisir(rang: number | null) {
     abandonner();
-    setOuvert(false);
+    setChoisi(rang);
     setCopie(false);
     setAnnonce('');
+  }
+
+  function fermer() {
+    choisir(null);
+    setOuvert(false);
     champ.current!.value = affichage;
   }
 
   /** Repli sans presse-papiers : l'adresse complète, sélectionnée, prête à copier. */
   function selectionner() {
     const saisie = champ.current!;
-    saisie.value = adresse;
+    saisie.value = courant.adresse;
     saisie.focus();
     saisie.select();
     setAnnonce(libelles.annonceSelection);
@@ -123,7 +143,7 @@ export function PanneauPartage({
     let reussie = true;
     try {
       // Absent hors contexte sûr : l'erreur mène au même repli qu'un refus
-      await navigator.clipboard.writeText(adresse);
+      await navigator.clipboard.writeText(courant.adresse);
     } catch {
       reussie = false;
     }
@@ -176,16 +196,39 @@ export function PanneauPartage({
       )}
       <Dialog ouvert={ouvert} onFermer={fermer} titre={titre} sousTitre={sousTitre} libelleFermer={libelles.fermer}>
         <div className="c-share-panel">
-          <div className="c-share-panel__qr">{qr}</div>
+          {choix && (
+            <fieldset className="c-share-panel__choix">
+              <legend className="c-share-panel__consigne">{choix.titre}</legend>
+              {[{ cle: '', nom: choix.fiche.nom }, ...choix.services].map(({ cle, nom }, i) => {
+                const rang = i === 0 ? null : i - 1;
+                return (
+                  <label key={cle} className="c-share-panel__option">
+                    <input
+                      type="radio"
+                      className="u-sr-only"
+                      name={groupe}
+                      checked={choisi === rang}
+                      onChange={() => choisir(rang)}
+                    />
+                    {nom}
+                  </label>
+                );
+              })}
+            </fieldset>
+          )}
+          <div className="c-share-panel__qr">{courant.qr}</div>
+          {choix && <p className="c-share-panel__legende">{service ? service.legende : choix.fiche.legende}</p>}
           <div className="c-share-panel__copie">
             <input
+              // Remonté à chaque adresse : la valeur d'un champ non contrôlé ne suit pas « defaultValue »
+              key={courant.adresse}
               ref={champ}
               className="c-share-panel__champ"
               aria-label={libelles.lien}
-              defaultValue={affichage}
+              defaultValue={courant.affichage}
               readOnly
               // Sa base de largeur : sans la place voulue, « Copier » passe dessous
-              style={{ '--c-share-panel-longueur': affichage.length } as CSSProperties}
+              style={{ '--c-share-panel-longueur': courant.affichage.length } as CSSProperties}
             />
             <Button
               className="c-share-panel__copier"
@@ -199,7 +242,7 @@ export function PanneauPartage({
             {annonce}
           </p>
           <ul className="c-share-panel__canaux" role="list" aria-label={libelles.canaux}>
-            {canaux.map(({ cle, sigle, nom, href }) => (
+            {courant.canaux.map(({ cle, sigle, nom, href }) => (
               <li key={cle}>
                 <a
                   className="c-share-panel__canal"
@@ -217,14 +260,14 @@ export function PanneauPartage({
           <div className="c-share-panel__bas">
             <div className="c-share-panel__telecharger" role="group" aria-labelledby={idTelecharger}>
               <span id={idTelecharger}>{libelles.telecharger}</span>
-              <a className="c-share-panel__format" href={telechargements.png} download>
+              <a className="c-share-panel__format" href={courant.telechargements.png} download>
                 PNG
               </a>
-              <a className="c-share-panel__format" href={telechargements.svg} download>
+              <a className="c-share-panel__format" href={courant.telechargements.svg} download>
                 SVG
               </a>
             </div>
-            <a className="c-share-panel__plein" href={pleinEcran}>
+            <a className="c-share-panel__plein" href={courant.pleinEcran}>
               {libelles.pleinEcran}
             </a>
           </div>

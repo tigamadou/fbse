@@ -285,3 +285,142 @@ test('compact avec Ctrl : le lien garde son effet', () => {
   expect(fireEvent.click(lienCompact(), { ctrlKey: true })).toBe(true);
   expect(dialogue().open).toBe(false);
 });
+
+const destination = (cle: string, nom: string) => ({
+  cle,
+  nom,
+  legende: `Vers ${nom}, par le lien de la FBSE`,
+  adresse: `https://fbse.bj/k/tkc/${cle}`,
+  affichage: `fbse.bj/k/tkc/${cle}`,
+  canaux: canaux(`https://fbse.bj/k/tkc/${cle}`, 'Open National'),
+  telechargements: { png: `/qr/k/tkc/${cle}.png`, svg: `/qr/k/tkc/${cle}.svg` },
+  pleinEcran: `/qr/k/tkc/${cle}`,
+  qr: <div data-testid={`qr-${cle}`} />,
+});
+
+const CHOIX = {
+  titre: 'Choisissez vers où pointe le QR',
+  fiche: { nom: 'Fiche', legende: 'Vers la fiche sur le site de la FBSE' },
+  services: [destination('wa', 'WhatsApp'), destination('dc', 'Discord')],
+};
+
+function ouvrirChoix() {
+  render(<PanneauPartage {...panneau.props} choix={CHOIX} />);
+  fireEvent.click(declencheur());
+}
+
+const radio = (nom: string) => screen.getByRole<HTMLInputElement>('radio', { name: nom });
+const choisir = (nom: string) => fireEvent.click(radio(nom));
+const lien = (nom: string) => screen.getByRole('link', { name: nom }).getAttribute('href');
+const legende = () => dialogue().querySelector('.c-share-panel__legende')!.textContent;
+
+test('avec un choix : un groupe nommé, « Fiche » cochée', () => {
+  ouvrirChoix();
+
+  const groupe = screen.getByRole('group', { name: CHOIX.titre });
+  const options = within(groupe).getAllByRole<HTMLInputElement>('radio');
+  expect(options.map((option) => option.closest('label')!.textContent)).toEqual(['Fiche', 'WhatsApp', 'Discord']);
+  expect(options.map((option) => option.checked)).toEqual([true, false, false]);
+  expect(new Set(options.map((option) => option.name)).size).toBe(1);
+  expect(screen.getByTestId('qr')).toBeTruthy();
+  expect(screen.queryByTestId('qr-wa')).toBeNull();
+  expect(legende()).toBe(CHOIX.fiche.legende);
+});
+
+test('choisir un service change QR, légende, adresse, canaux, téléchargements et plein écran', () => {
+  ouvrirChoix();
+
+  choisir('WhatsApp');
+
+  const wa = CHOIX.services[0]!;
+  expect(radio('WhatsApp').checked).toBe(true);
+  expect(screen.getByTestId('qr-wa')).toBeTruthy();
+  expect(screen.queryByTestId('qr')).toBeNull();
+  expect(legende()).toBe(wa.legende);
+  expect(champ().value).toBe(wa.affichage);
+  expect(champ().style.getPropertyValue('--c-share-panel-longueur')).toBe(String(wa.affichage.length));
+  const envois = within(screen.getByRole('list', { name: 'Envoyer par' })).getAllByRole('link');
+  expect(envois.map((envoi) => envoi.getAttribute('href'))).toEqual(wa.canaux.map((canal) => canal.href));
+  expect(lien('PNG')).toBe(wa.telechargements.png);
+  expect(lien('SVG')).toBe(wa.telechargements.svg);
+  expect(lien('Afficher en plein écran')).toBe(wa.pleinEcran);
+  expect(declencheur().getAttribute('href')).toBe('/qr/d/otk3');
+
+  choisir('Fiche');
+
+  expect(screen.getByTestId('qr')).toBeTruthy();
+  expect(champ().value).toBe('fbse.bj/d/otk3');
+  expect(lien('Afficher en plein écran')).toBe('/qr/d/otk3');
+});
+
+test('la copie porte sur l’adresse choisie', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  pressePapiers(writeText);
+  ouvrirChoix();
+  choisir('WhatsApp');
+
+  await copier();
+
+  expect(writeText).toHaveBeenCalledWith('https://fbse.bj/k/tkc/wa');
+});
+
+test('changer de choix remet « Copier » à zéro', async () => {
+  pressePapiers(vi.fn().mockResolvedValue(undefined));
+  ouvrirChoix();
+  await copier();
+
+  choisir('Discord');
+
+  expect(bouton('Copier')).toBeTruthy();
+  expect(annonce().textContent).toBe('');
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+test.each([
+  ['acceptée', true],
+  ['refusée', false],
+])('une copie %s après un changement de choix est ignorée', async (_, acceptee) => {
+  let repondre = () => {};
+  pressePapiers(() => new Promise<void>((oui, non) => (repondre = () => (acceptee ? oui() : non(new Error('refus'))))));
+  ouvrirChoix();
+  fireEvent.click(bouton('Copier'));
+
+  choisir('WhatsApp');
+  await act(async () => repondre());
+
+  expect(bouton('Copier')).toBeTruthy();
+  expect(annonce().textContent).toBe('');
+  expect(champ().value).toBe('fbse.bj/k/tkc/wa');
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+test('après un repli sélectionné, le champ suit le nouveau choix', async () => {
+  ouvrirChoix();
+  await copier();
+  expect(champ().value).toBe(ADRESSE);
+
+  choisir('WhatsApp');
+
+  expect(champ().value).toBe('fbse.bj/k/tkc/wa');
+  expect(annonce().textContent).toBe('');
+});
+
+test('la fermeture revient à la fiche', async () => {
+  ouvrirChoix();
+  choisir('WhatsApp');
+  await copier();
+
+  fireEvent.click(bouton('Fermer'));
+  fireEvent.click(declencheur());
+
+  expect(radio('Fiche').checked).toBe(true);
+  expect(champ().value).toBe('fbse.bj/d/otk3');
+});
+
+test('sans choix : ni groupe ni légende', () => {
+  ouvrir();
+
+  expect(screen.queryByRole('radio')).toBeNull();
+  expect(screen.queryByRole('group', { name: CHOIX.titre })).toBeNull();
+  expect(dialogue().querySelector('.c-share-panel__legende')).toBeNull();
+});

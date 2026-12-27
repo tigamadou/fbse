@@ -12,21 +12,50 @@ export function SharePanel({
   lien,
   langue,
   declencheur = 'bouton',
+  services,
 }: {
   lien: LienCourt;
   langue: Langue;
   declencheur?: 'bouton' | 'compact';
+  /** Liens à trois parties du même contenu, proposés au choix après la fiche. */
+  services?: { service: string; nom: string }[];
 }): ReactNode {
   const t = textesPartage(langue);
-  const adresse = adresseComplete(lien);
-  const affichage = sansSchema(adresse);
-  const chemin = cheminQr(lien);
+
+  /** Adresses, canaux, fichiers et QR d'un lien, à deux ou trois parties. */
+  function acces(cible: Parameters<typeof adresseComplete>[0]) {
+    const adresse = adresseComplete(cible);
+    const affichage = sansSchema(adresse);
+    const chemin = cheminQr(cible);
+    return {
+      adresse,
+      affichage,
+      canaux: canaux(adresse, lien.titre),
+      telechargements: { png: `${chemin}.png`, svg: `${chemin}.svg` },
+      pleinEcran: localiser(langue, chemin),
+      // Rendu ici, côté serveur : le générateur ne part pas dans le navigateur
+      qr: <Qr adresse={adresse} taille={240} nom={t.nomQr(affichage)} />,
+    };
+  }
+
+  const choix = services?.length
+    ? {
+        titre: t.choix.titre,
+        fiche: { nom: t.choix.fiche, legende: t.choix.versFiche },
+        services: services.map(({ service, nom }) => ({
+          cle: service,
+          nom,
+          legende: t.choix.versService(nom),
+          ...acces({ ...lien, service: { cle: service } }),
+        })),
+      }
+    : undefined;
 
   return (
     <PanneauPartage
+      {...acces(lien)}
+      choix={choix}
       declencheur={declencheur}
-      adresse={adresse}
-      affichage={affichage}
       titre={textesDuPrefixe(t, lien.prefixe).titre}
       sousTitre={lien.langue === langue ? lien.titre : <span lang={lien.langue}>{lien.titre}</span>}
       // Des chaînes seulement : une fonction ne passe pas au navigateur
@@ -43,11 +72,6 @@ export function SharePanel({
         pleinEcran: t.pleinEcran,
         autresOptions: t.autresOptions,
       }}
-      canaux={canaux(adresse, lien.titre)}
-      telechargements={{ png: `${chemin}.png`, svg: `${chemin}.svg` }}
-      pleinEcran={localiser(langue, chemin)}
-      // Rendu ici, côté serveur : le générateur ne part pas dans le navigateur
-      qr={<Qr adresse={adresse} taille={240} nom={t.nomQr(affichage)} />}
     />
   );
 }

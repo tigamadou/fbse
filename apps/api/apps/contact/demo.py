@@ -10,6 +10,7 @@ DESTINATAIRES = {
     "partenariat": "partenariat@fbse.test",
     "affiliation": "affiliation@fbse.test",
     "tournoi": "tournoi@fbse.test",
+    "referencement": "referencement@fbse.test",
     "signalement": "signalement@fbse.test",
 }
 

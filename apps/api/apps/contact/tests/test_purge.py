@@ -26,6 +26,8 @@ IL_Y_A_DEUX_ANS = MAINTENANT.replace(year=2024)
     [
         ("general", IL_Y_A_UN_AN + UNE_SECONDE, False),
         ("general", IL_Y_A_UN_AN, True),
+        ("referencement", IL_Y_A_UN_AN + UNE_SECONDE, False),
+        ("referencement", IL_Y_A_UN_AN, True),
         ("signalement", IL_Y_A_UN_AN, False),
         ("signalement", IL_Y_A_DEUX_ANS + UNE_SECONDE, False),
         ("signalement", IL_Y_A_DEUX_ANS, True),

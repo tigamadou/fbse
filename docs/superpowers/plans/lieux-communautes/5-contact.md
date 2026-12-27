@@ -32,9 +32,9 @@ des choix, un destinataire de démonstration et les textes. Le paramètre `page`
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Objet `referencement` dans l'API, schéma régénéré · `feature/lieux-communautes-5-contact`
+- [x] **Tâche 1** Objet `referencement` dans l'API, schéma régénéré · `feature/lieux-communautes-5-contact`
 - [ ] **Tâche 2** Objet `referencement` dans le formulaire, textes FR et EN
 - [ ] **Tâche 3** Page concernée préremplie par `?page=`
 - [ ] **Tâche 4** Tests navigateur et fiche du composant

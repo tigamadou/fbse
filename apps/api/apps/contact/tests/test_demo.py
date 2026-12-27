@@ -1,6 +1,7 @@
 import pytest
 from django.test import Client
 
+from apps.contact.courriels import adresse_de_l_objet
 from apps.contact.demo import charger
 from apps.contact.models import Coordonnees, Destinataire, Objet, Question
 
@@ -11,8 +12,9 @@ def test_la_demo_est_relancable() -> None:
     charger()
     charger()
 
-    assert (Coordonnees.objects.count(), Question.objects.count(), Destinataire.objects.count()) == (1, 5, 6)
+    assert (Coordonnees.objects.count(), Question.objects.count(), Destinataire.objects.count()) == (1, 5, 7)
     assert set(Destinataire.objects.values_list("objet", flat=True)) == {"", *Objet.values} - {"general"}
+    assert adresse_de_l_objet("referencement") == "referencement@fbse.test"
 
 
 def test_la_demo_est_bilingue_et_sans_whatsapp(client: Client) -> None:

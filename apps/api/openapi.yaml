@@ -1500,6 +1500,9 @@ components:
             - tournoi
           - type: string
             enum:
+            - referencement
+          - type: string
+            enum:
             - signalement
         media:
           type: string

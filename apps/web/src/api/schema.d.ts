@@ -670,7 +670,7 @@ export interface components {
             selections: components["schemas"]["SelectionConcernee"][];
         };
         Envoi: {
-            objet: "general" | "presse" | "partenariat" | "affiliation" | "tournoi" | "signalement";
+            objet: "general" | "presse" | "partenariat" | "affiliation" | "tournoi" | "referencement" | "signalement";
             /** @description Objet « presse » : obligatoire */
             media?: string;
             /** @description Objet « signalement » seulement */

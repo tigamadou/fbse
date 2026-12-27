@@ -111,6 +111,32 @@ test('les cibles des cartes et de l’introduction font 44 px', async ({ page })
   expect(await zonesTropPetites(await cibles.all())).toEqual([]);
 });
 
+// Écran 20a : au bout de la rangée des filtres à partir de 1440 px, avec l'introduction en dessous
+for (const prefixe of ['', '/en']) {
+  test(`${prefixe}${CHEMIN} : « Référencer » au bout de la rangée des filtres sur grand écran`, async ({ page }) => {
+    await page.goto(`${prefixe}${CHEMIN}`);
+    await page.evaluate(() => document.fonts.ready);
+    const boite = async (selecteur: string) => (await page.locator(selecteur).first().boundingBox())!;
+    const lien = await boite('.p-communautes__referencer');
+    const recherche = await boite('.c-search-box');
+
+    if (largeur(page) < 1440) {
+      expect(lien.y + lien.height).toBeLessThanOrEqual(recherche.y);
+      return;
+    }
+    const barre = await boite('.p-communautes__commandes');
+    const milieu = lien.y + lien.height / 2;
+    for (const selecteur of ['.c-search-box', '.c-directory-filters__liste[name="jeu"]']) {
+      const { y, height } = await boite(selecteur);
+      expect(Math.abs(y + height / 2 - milieu), selecteur).toBeLessThanOrEqual(2);
+    }
+    const type = await boite('.c-directory-filters__liste[name="type"]');
+    expect(Math.abs(type.y + type.height / 2 - milieu)).toBeLessThanOrEqual(2);
+    expect(lien.x).toBeGreaterThanOrEqual(type.x + type.width);
+    expect(Math.abs(lien.x + lien.width - (barre.x + barre.width))).toBeLessThanOrEqual(1);
+  });
+}
+
 test('la recherche porte sur le nom et le sigle', async ({ page }) => {
   await page.goto(CHEMIN);
   const champ = page.getByRole('searchbox');

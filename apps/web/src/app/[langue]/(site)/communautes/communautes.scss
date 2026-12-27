@@ -46,6 +46,40 @@
     border-bottom: 1px solid $color-line;
   }
 
+  // Écran 20a : au bout de la rangée des filtres. L'introduction s'efface pour placer son lien dans la grille
+  @include mq(xl) {
+    &__commandes {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      column-gap: sp(4);
+      border-bottom: 1px solid $color-line;
+    }
+
+    &__introduction {
+      display: contents;
+
+      > p {
+        grid-column: 1 / -1;
+        padding-bottom: sp(4);
+      }
+    }
+
+    &__referencer {
+      grid-area: 2 / 2;
+    }
+
+    &__barre {
+      grid-area: 2 / 1;
+      border-bottom: 0;
+
+      // La recherche cède de la place : elle et les quatre listes tiennent sur une rangée
+      .c-directory-filters .c-search-box {
+        flex-basis: calc(#{$search-width} / 2);
+      }
+    }
+  }
+
   &__resultats {
     padding-top: sp(4);
   }

@@ -87,51 +87,54 @@ function Resultats({ annuaire, criteres, langue }: Contenu): ReactNode {
 
   return (
     <>
-      <div className="p-communautes__introduction">
-        <p>{t.introduction}</p>
-        {contact && (
-          <Button variante="tertiaire" className="p-communautes__referencer" href={`${contact}?objet=referencement`}>
-            {t.referencer}
-          </Button>
-        )}
-      </div>
-      <div className="p-communautes__barre">
-        <DirectoryFilters
-          {...sansPage}
-          recherche={{ valeur: q ?? '', libelle: t.recherche }}
-          filtres={[
-            {
-              parametre: 'jeu',
-              libelle: t.filtres.jeu,
-              tous: t.filtres.tousJeux,
-              valeur: jeu ?? '',
-              choix: filtres.jeux.map(({ slug, nom }) => ({ valeur: slug, libelle: nom })),
-            },
-            {
-              parametre: 'ville',
-              libelle: t.filtres.ville,
-              tous: t.filtres.toutesVilles,
-              valeur: ville ?? '',
-              choix: filtres.villes.map((nom) => ({ valeur: nom, libelle: nom })),
-            },
-            {
-              parametre: 'departement',
-              libelle: t.filtres.departement,
-              tous: t.filtres.tousDepartements,
-              valeur: departement ?? '',
-              choix: filtres.departements.map(({ cle, nom }) => ({ valeur: cle, libelle: nom })),
-            },
-            {
-              parametre: 'type',
-              libelle: t.filtres.type,
-              tous: t.filtres.tousTypes,
-              valeur: type ?? '',
-              choix: Object.entries(t.types).map(([valeur, libelle]) => ({ valeur, libelle })),
-            },
-          ]}
-          tris={Object.entries(t.tri).map(([valeur, libelle]) => ({ valeur, libelle }))}
-        />
-        <FilterChips {...liste} filtres={puces} />
+      {/* Une grille sur grand écran : « Référencer » y passe au bout de la rangée des filtres */}
+      <div className="p-communautes__commandes">
+        <div className="p-communautes__introduction">
+          <p>{t.introduction}</p>
+          {contact && (
+            <Button variante="tertiaire" className="p-communautes__referencer" href={`${contact}?objet=referencement`}>
+              {t.referencer}
+            </Button>
+          )}
+        </div>
+        <div className="p-communautes__barre">
+          <DirectoryFilters
+            {...sansPage}
+            recherche={{ valeur: q ?? '', libelle: t.recherche }}
+            filtres={[
+              {
+                parametre: 'jeu',
+                libelle: t.filtres.jeu,
+                tous: t.filtres.tousJeux,
+                valeur: jeu ?? '',
+                choix: filtres.jeux.map(({ slug, nom }) => ({ valeur: slug, libelle: nom })),
+              },
+              {
+                parametre: 'ville',
+                libelle: t.filtres.ville,
+                tous: t.filtres.toutesVilles,
+                valeur: ville ?? '',
+                choix: filtres.villes.map((nom) => ({ valeur: nom, libelle: nom })),
+              },
+              {
+                parametre: 'departement',
+                libelle: t.filtres.departement,
+                tous: t.filtres.tousDepartements,
+                valeur: departement ?? '',
+                choix: filtres.departements.map(({ cle, nom }) => ({ valeur: cle, libelle: nom })),
+              },
+              {
+                parametre: 'type',
+                libelle: t.filtres.type,
+                tous: t.filtres.tousTypes,
+                valeur: type ?? '',
+                choix: Object.entries(t.types).map(([valeur, libelle]) => ({ valeur, libelle })),
+              },
+            ]}
+            tris={Object.entries(t.tri).map(([valeur, libelle]) => ({ valeur, libelle }))}
+          />
+          <FilterChips {...liste} filtres={puces} />
+        </div>
       </div>
       <div className="p-communautes__resultats">
         {total === 0 ? (

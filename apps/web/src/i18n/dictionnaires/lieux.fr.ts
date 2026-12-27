@@ -54,6 +54,9 @@ const lieux = {
     'secours-electrique': 'Secours électrique',
   },
   fiche: {
+    titrePage: (nom: string) => `${nom} — Lieux`,
+    description: (nom: string, ville: string, departement: string) =>
+      `${nom}, lieu de jeu à ${ville} (${departement}).`,
     caracteristiques: 'Caractéristiques',
     aVenir: 'Tournois en cours et à venir',
     passes: 'Tournois passés',

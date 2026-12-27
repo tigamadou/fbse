@@ -142,3 +142,68 @@ def test_seules_les_modifications_de_la_0_3(langue: str) -> None:
     debut["texte"] = changements["nouvelle"] + debut["texte"].removeprefix(changements["ancienne"])
 
     assert textes(f"{langue}-0.3") == [confidentialite]
+
+
+# Spec 3c, § 12 : deux points et une phrase ajoutés, deux phrases et un paragraphe remplacés
+CHANGEMENTS_0_4: dict[str, dict[str, Any]] = {
+    "fr": {
+        "points": [
+            "pour les lieux de l'annuaire, le nom, le téléphone et l'adresse e-mail de leur responsable, avec son "
+            "accord ;",
+            "des photos de ces lieux, où des personnes peuvent apparaître ;",
+        ],
+        "ancienne": "Leurs coordonnées personnelles ne sont pas publiées.",
+        "nouvelle": "Les coordonnées personnelles d'un joueur, majeur ou mineur, ne sont jamais publiées à ce titre.",
+        "ancien_profil": "Leur profil peut apparaître dans les moteurs de recherche.",
+        "nouveau_profil": "Le profil d'un joueur majeur peut apparaître dans les moteurs de recherche.",
+        "retrait": (
+            " Le responsable d'un lieu, ou une personne visible sur une photo, peut demander un retrait par le même "
+            "formulaire."
+        ),
+        "liens": (
+            "Les boutons de partage, les liens pour rejoindre une communauté et tous les liens vers d'autres sites "
+            "(WhatsApp, Facebook, X, Telegram, Google Maps, OpenStreetMap…) ne transmettent rien tant que vous ne les "
+            "ouvrez pas. Ensuite, les règles de ces services s'appliquent. Dans un groupe, votre numéro ou votre profil "
+            "peut être visible des autres membres."
+        ),
+    },
+    "en": {
+        "points": [
+            "for venues in the directory, the name, telephone number and e-mail address of their manager, with that "
+            "person's consent;",
+            "photos of these venues, in which people may appear;",
+        ],
+        "ancienne": "Their personal contact details are not published.",
+        "nouvelle": (
+            "A player's personal contact details, whether the player is an adult or a minor, are never published on "
+            "that basis."
+        ),
+        "ancien_profil": "Their profile may appear in search engines.",
+        "nouveau_profil": "The profile of an adult player may appear in search engines.",
+        "retrait": " The manager of a venue, or a person visible in a photo, may ask for removal through the same form.",
+        "liens": (
+            "The share buttons, the links to join a community and all links to other sites (WhatsApp, Facebook, X, "
+            "Telegram, Google Maps, OpenStreetMap…) send nothing until you open them. After that, the rules of those "
+            "services apply. In a group, your number or your profile may be visible to other members."
+        ),
+    },
+}
+
+
+@pytest.mark.parametrize("langue", ["fr", "en"])
+def test_seules_les_modifications_de_la_0_4(langue: str) -> None:
+    changements = CHANGEMENTS_0_4[langue]
+    confidentialite = deepcopy(textes(f"{langue}-0.3")[0])
+    personnes = corps(confidentialite, "personnes-presentees")
+    # Avant le dernier point, celui des actualités
+    points = personnes[1]["elements"]
+    points[-1:-1] = [[{"texte": point}] for point in changements["points"]]
+    debut, fin = personnes[2]["texte"][0], personnes[2]["texte"][-1]
+    assert changements["ancienne"] in debut["texte"]
+    debut["texte"] = debut["texte"].replace(changements["ancienne"], changements["nouvelle"])
+    assert changements["ancien_profil"] in debut["texte"]
+    debut["texte"] = debut["texte"].replace(changements["ancien_profil"], changements["nouveau_profil"])
+    fin["texte"] += changements["retrait"]
+    corps(confidentialite, "cookies")[1] = {"type": "paragraphe", "texte": [{"texte": changements["liens"]}]}
+
+    assert textes(f"{langue}-0.4") == [confidentialite]

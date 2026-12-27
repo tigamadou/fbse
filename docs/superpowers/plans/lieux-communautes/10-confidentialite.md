@@ -20,7 +20,7 @@ de la mission `lieux-communautes`, lot `10-confidentialite` sur 14.
 
 ## Exécution
 
-- **Mission** : `lieux-communautes` · **Issue** : à créer
+- **Mission** : `lieux-communautes` · **Issue** : #336
 - **Branche** : `feature/lieux-communautes-10-confidentialite` · **Base** : `feature/lieux-communautes` · **Profil** : complet
 - **Dépendances** : aucune.
 - Toutes les commandes `make` se lancent dans le worktree du lot.
@@ -31,9 +31,9 @@ de la mission `lieux-communautes`, lot `10-confidentialite` sur 14.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Textes 0.4 en français et en anglais · `feature/lieux-communautes-10-confidentialite`
+- [x] **Tâche 1** Textes 0.4 en français et en anglais · `feature/lieux-communautes-10-confidentialite`
 - [ ] **Tâche 2** Édition 0.4 dans le chargement et test navigateur
 - [ ] **Tâche 3** Vérification du lot
 

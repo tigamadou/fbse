@@ -30,7 +30,7 @@ def forme(article: dict[str, Any]) -> tuple[object, ...]:
     return article["cle"], blocs
 
 
-@pytest.mark.parametrize("suffixe", ["", "-0.2", "-0.3"], ids=["0.1", "0.2", "0.3"])
+@pytest.mark.parametrize("suffixe", ["", "-0.2", "-0.3", "-0.4"], ids=["0.1", "0.2", "0.3", "0.4"])
 def test_anglais_fidele_a_la_structure(suffixe: str) -> None:
     source_fr = (CONTENUS / f"fr{suffixe}.md").read_text(encoding="utf-8")
     source_en = (CONTENUS / f"en{suffixe}.md").read_text(encoding="utf-8")

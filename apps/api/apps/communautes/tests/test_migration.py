@@ -8,6 +8,7 @@ from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 
 from apps.communautes.models import Communaute, JeuDeLaCommunaute
+from apps.communautes.tests.fabriques import creer_communaute, creer_lien_de_jonction
 from apps.images.demo import photo_demo
 from apps.jeux.tests.fabriques import creer_jeu
 
@@ -93,3 +94,19 @@ def test_une_ville_inconnue_arrete_la_migration_et_se_nomme(anciennes: Any) -> N
     migrer_aux_feuilles()
 
     assert list(Communaute.objects.values_list("slug", "departement")) == [("connue", "littoral")]
+
+
+def test_le_retour_arriere_rend_a_chaque_ligne_son_premier_jeu(anciennes: Any) -> None:
+    migrer_aux_feuilles()
+    premier, second = creer_jeu(), creer_jeu()
+    nationale = creer_communaute(jeux=[second, premier], ville="", departement="")
+    locale = creer_communaute(jeu=premier)
+    creer_lien_de_jonction(locale)
+
+    MigrationExecutor(connection).migrate([AVANT])
+
+    with connection.cursor() as curseur:
+        curseur.execute("SELECT id, jeu_id, ville FROM communautes_communaute ORDER BY id")
+        assert curseur.fetchall() == [(nationale.pk, second.pk, ""), (locale.pk, premier.pk, "Cotonou")]
+        colonnes = connection.introspection.get_table_description(curseur, "communautes_communaute")
+    assert not {colonne.name: colonne.null_ok for colonne in colonnes}["jeu_id"]

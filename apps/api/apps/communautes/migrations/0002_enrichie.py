@@ -37,6 +37,18 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
+        # Nullable jusqu'à son retrait en 0004 : au retour, la colonne renaît vide et 0003 la remplit
+        migrations.AlterField(
+            model_name="communaute",
+            name="jeu",
+            field=models.ForeignKey(
+                null=True,
+                on_delete=django.db.models.deletion.PROTECT,
+                related_name="communautes",
+                to="jeux.jeu",
+                verbose_name="jeu",
+            ),
+        ),
         migrations.AddField(
             model_name="communaute",
             name="publiee",

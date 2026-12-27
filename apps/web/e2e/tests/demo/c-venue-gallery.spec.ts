@@ -95,6 +95,44 @@ test('à partir de 768 px : une grande photo et les petites, sans trou', async (
   expect(derniere.width).toBeCloseTo(deuxieme.width * 2 + 8, 0);
 });
 
+/** Cases de la grille d'un cas, et la rangée qui les porte. */
+async function grille(page: Page, cas: string) {
+  const boites = (selecteur: string) =>
+    page
+      .locator(`[data-cas="${cas}"] ${selecteur}`)
+      .evaluateAll((elements) => elements.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
+  const [fond] = await boites('.c-venue-gallery__rangee');
+  return { fond: fond!, cases: await boites('.c-venue-gallery__rangee > li') };
+}
+
+test('à partir de 768 px : une, deux ou trois photos remplissent la grille', async ({ page }) => {
+  test.skip(etroit(page), 'mise en page large');
+  await page.goto(ADRESSE);
+
+  const une = await grille(page, 'une');
+  expect(une.cases).toHaveLength(1);
+  expect(une.cases[0]!.width).toBeCloseTo(une.fond.width, 0);
+  expect(une.cases[0]!.height).toBeCloseTo(une.fond.height, 0);
+
+  const deux = await grille(page, 'deux');
+  expect(deux.cases).toHaveLength(2);
+  const [premiere, seconde] = deux.cases as [DOMRect, DOMRect];
+  expect(seconde.width).toBeCloseTo(premiere.width, 0);
+  expect(seconde.height).toBeCloseTo(premiere.height, 0);
+  expect(premiere.width + 8 + seconde.width).toBeCloseTo(deux.fond.width, 0);
+  expect(premiere.height).toBeCloseTo(deux.fond.height, 0);
+
+  const trois = await grille(page, 'trois');
+  expect(trois.cases).toHaveLength(3);
+  const [grande, dessus, dessous] = trois.cases as [DOMRect, DOMRect, DOMRect];
+  expect(dessous.x).toBeCloseTo(dessus.x, 0);
+  expect(dessus.height + 8 + dessous.height).toBeCloseTo(grande.height, 0);
+  expect(grande.height).toBeCloseTo(trois.fond.height, 0);
+  for (const petite of [dessus, dessous]) {
+    expect(grande.width + 8 + petite.width).toBeCloseTo(trois.fond.width, 0);
+  }
+});
+
 /**
  * Photos dont la déclinaison demandée est plus étroite que leur case. Avec des descripteurs « w », la largeur naturelle
  * d'une image est celle que « sizes » annonce.

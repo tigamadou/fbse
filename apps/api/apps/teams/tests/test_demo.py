@@ -96,7 +96,9 @@ def test_un_seul_club_avec_deux_teams() -> None:
     affiliees = Team.objects.exclude(association=None).order_by("tag").values_list("tag", "association__slug")
 
     assert list(affiliees) == [("AKP", "cotonou-esports-club"), ("CTN", "cotonou-esports-club")]
-    assert Association.objects.count() == 6
+    assert Association.objects.count() == 7
+    assert Association.objects.filter(publiee=True).count() == 6
+    assert not Team.objects.filter(association__publiee=False).exists()
 
 
 def test_les_cas_limites() -> None:

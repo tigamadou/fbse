@@ -235,6 +235,13 @@ def test_six_associations_par_ordre_alphabetique(client: Client) -> None:
     assert [a["nom"] for a in associations] == ["Alpha", "béta", "delta", "Élan", "gamma", "zeta"]
 
 
+def test_une_association_non_publiee_reste_absente(client: Client) -> None:
+    creer_association(nom="Alpha", publiee=False)
+    creer_association(nom="Zeta")
+
+    assert [a["nom"] for a in lire(client)["associations"]] == ["Zeta"]
+
+
 def test_tous_les_partenaires_dans_l_ordre_choisi_puis_par_nom(client: Client) -> None:
     # Ni l'ordre alphabétique ni l'ordre de création ne donnent le résultat, même à « ordre » égal
     for nom, ordre in [("Charlie", 2), ("Alpha", 3), ("Echo", 1), ("Bravo", 1), ("Delta", 4)]:

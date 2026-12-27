@@ -186,13 +186,48 @@ for (const prefixe of ['', '/en']) {
   });
 }
 
-// L'ouverture de la page au menu et au pied vient avec le lot d'ouverture
-test('aucun lien du menu ni du pied vers /associations', async ({ page }) => {
-  // Lu depuis l’accueil : sur l’annuaire même, le choix de la langue mène à la page en cours
-  await page.goto('/');
+// La réponse entière, `head` et données sérialisées compris
+test('aucune coordonnée d’association dans la réponse de l’annuaire', async ({ request }) => {
+  const { associations } = await lire(request);
+  const fiches: { nom: string; telephone: string; courriel: string }[] = await Promise.all(
+    associations.map(async ({ slug }) => (await request.get(`/api/v1/associations/${slug}`)).json()),
+  );
+  const telephones = fiches.flatMap(({ telephone }) => (telephone ? [telephone, telephone.replaceAll(' ', '')] : []));
+  const courriels = fiches.flatMap(({ courriel }) => courriel || []);
+  expect(telephones.length).toBeGreaterThan(0);
+  expect(courriels.length).toBeGreaterThan(0);
+  const coordonnees = ['tel:', 'mailto:', ...telephones, ...courriels];
+  // Témoin : la fiche, elle, les porte sous ces mêmes formes
+  const avecContact = associations[fiches.findIndex((fiche) => fiche.telephone && fiche.courriel)]!;
+  const temoin = await (await request.get(`${CHEMIN}/${avecContact.slug}`)).text();
+  for (const forme of ['tel:', 'mailto:']) expect(temoin).toContain(forme);
 
-  await expect(page.locator('.c-site-header a[href$="/associations"]')).toHaveCount(0);
-  await expect(page.locator('.c-site-footer a[href$="/associations"]')).toHaveCount(0);
+  for (const adresse of [CHEMIN, `/en${CHEMIN}`, `${CHEMIN}?ville=Cotonou`]) {
+    const reponse = await request.get(adresse);
+    expect(reponse.status(), adresse).toBe(200);
+    const corps = await reponse.text();
+    expect(corps, adresse).toContain('Cotonou Esports Club');
+    expect(corps, adresse).toContain('self.__next_f');
+    for (const coordonnee of coordonnees) expect(corps, adresse).not.toContain(coordonnee);
+  }
+});
+
+// L'ouverture de la page vient avec le lot d'ouverture
+test('aucun lien public vers /associations ni vers une fiche, sur les deux accueils', async ({ page }) => {
+  // Lu depuis l’accueil : sur l’annuaire même, le choix de la langue mène à la page en cours
+  for (const accueil of ['/', '/en']) {
+    await page.goto(accueil);
+    const chemins = await page
+      .locator('a[href]')
+      .evaluateAll((liens) => liens.map((lien) => new URL((lien as HTMLAnchorElement).href).pathname));
+
+    // Témoin : les liens de la page sont bien lus
+    expect(chemins, accueil).toContain(`${accueil === '/' ? '' : accueil}/teams`);
+    expect(
+      chemins.filter((chemin) => /^(\/en)?\/associations(\/|$)/.test(chemin)),
+      accueil,
+    ).toEqual([]);
+  }
 });
 
 test('seuls la recherche et les filtres retirent la page de l’index', async ({ page }) => {

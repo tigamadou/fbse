@@ -200,6 +200,24 @@ test('la recherche et les filtres, sans bascule, index ni équipement sans libel
   expect(puces(await rendre({ equipement: 'inconnu-ici' }))).toEqual([]);
 });
 
+test('un équipement proposé par l’API mais sans libellé filtre quand même, sans puce ni index', async () => {
+  // Témoin : un équipement libellé a sa puce
+  expect(puces(await rendre({ equipement: 'pc' }))).not.toEqual([]);
+  servir({ base: 9, total: 1 });
+  demandes = [];
+  const parametres = { equipement: 'inconnu-ici' };
+
+  const html = await rendre(parametres);
+
+  expect(demandees()).toEqual({ equipement: 'inconnu-ici', langue: 'fr' });
+  expect(total(html)).toBe('1\u00a0résultat');
+  expect(statut(html)).toBe('1\u00a0résultat');
+  expect(puces(html)).toEqual([]);
+  const meta = await generateMetadata(proprietes(parametres));
+  expect(meta.robots).toEqual({ index: false, follow: false });
+  expect(meta.alternates?.canonical).toBe('https://fbse.bj/lieux?equipement=inconnu-ici');
+});
+
 test.each([
   [{}, 'Tournois accueillis'],
   [{ tri: 'nom' }, 'Nom, A à Z'],

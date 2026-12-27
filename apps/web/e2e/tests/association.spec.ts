@@ -33,9 +33,9 @@ const capturer = async (page: Page, nom: string) => {
   });
 };
 
-for (const { prefixe, langue, accueil, titre } of [
-  { prefixe: '', langue: 'fr', accueil: 'Accueil', titre: 'Teams du club' },
-  { prefixe: '/en', langue: 'en', accueil: 'Home', titre: 'Club teams' },
+for (const { prefixe, langue, accueil, titre, contact } of [
+  { prefixe: '', langue: 'fr', accueil: 'Accueil', titre: 'Teams du club', contact: 'Contact de l’association' },
+  { prefixe: '/en', langue: 'en', accueil: 'Home', titre: 'Club teams', contact: 'Association contact' },
 ] as const) {
   test(`${prefixe}${COMPLETE} : en-tête, contact et teams, accessible, sans débordement`, async ({
     page,
@@ -50,6 +50,7 @@ for (const { prefixe, langue, accueil, titre } of [
     await expect(page.locator('h1')).toHaveText([fiche.nom]);
     await expect(page.locator('.c-breadcrumb__etape')).toContainText([accueil, 'Associations', fiche.nom]);
     await expect(contacts(page)).toHaveText([fiche.telephone, fiche.courriel, /^cec\.example/]);
+    await expect(page.locator('.c-association-header__contact')).toHaveAccessibleName(contact);
     await expect(contacts(page).nth(0)).toHaveAttribute('href', `tel:${fiche.telephone.replaceAll(' ', '')}`);
     await expect(contacts(page).nth(1)).toHaveAttribute('href', `mailto:${fiche.courriel}`);
     await expect(contacts(page).nth(2)).toHaveAttribute('href', fiche.site);

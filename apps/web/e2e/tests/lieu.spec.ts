@@ -243,13 +243,21 @@ test('un lieu non publié répond 404 partout, comme un lieu inconnu', async ({ 
   }
 });
 
-test('la 404 d’un lieu non publié est habillée, comme celle d’un lieu inconnu', async ({ page }) => {
-  for (const adresse of [`/lieux/${NON_PUBLIE.slug}`, '/lieux/inconnu']) {
-    expect((await page.goto(adresse))?.status(), adresse).toBe(404);
-    await expect(page.locator('.c-site-header'), adresse).toBeVisible();
-    await expect(page.locator('h1'), adresse).toHaveCount(1);
-  }
-});
+for (const { prefixe, langue } of [
+  { prefixe: '', langue: 'fr' },
+  { prefixe: '/en', langue: 'en' },
+]) {
+  test(`${prefixe}/lieux : la 404 d’un lieu non publié est habillée, comme celle d’un lieu inconnu`, async ({
+    page,
+  }) => {
+    for (const adresse of [`${prefixe}/lieux/${NON_PUBLIE.slug}`, `${prefixe}/lieux/inconnu`]) {
+      expect((await page.goto(adresse))?.status(), adresse).toBe(404);
+      await expect(page.locator('html'), adresse).toHaveAttribute('lang', langue);
+      await expect(page.locator('.c-site-header'), adresse).toBeVisible();
+      await expect(page.locator('h1'), adresse).toHaveCount(1);
+    }
+  });
+}
 
 test('l’aperçu de partage : la première photo ou le sigle, jamais le responsable', async ({ page, request }) => {
   const fiche = await lireFiche(request, COMPLET);

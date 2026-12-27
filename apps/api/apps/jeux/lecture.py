@@ -5,7 +5,6 @@ from dataclasses import dataclass
 from django.db.models import Case, Count, Q, QuerySet, Value, When
 from django.db.models.functions import Lower
 
-from apps.accueil.services import TOURNOIS_ANNONCES
 from apps.communautes.models import Communaute
 from apps.jeux.liens import PREFIXE
 from apps.jeux.models import Jeu
@@ -14,10 +13,9 @@ from apps.liens.models import Lien
 from apps.teams.lecture import membres_actuels
 from apps.teams.models import Team
 from apps.textes.models import Document
+from apps.tournois.lecture import ANNONCES, ORGANISES, nombre_organises
 from apps.tournois.models import Tournoi
 
-# Ni brouillon, ni à venir, ni annulé
-ORGANISES = (Tournoi.Statut.EN_COURS, Tournoi.Statut.TERMINE)
 A_VENIR_MAX, COMMUNAUTES_MAX, PASSES_MAX = 3, 3, 4
 TEAMS_MAX = 4
 
@@ -54,8 +52,7 @@ class Carte:
 
 def lister() -> list[Carte]:
     """Les jeux actifs et leurs nombres. À lire dans un instantané."""
-    organises = Count("tournois", filter=Q(tournois__statut__in=ORGANISES), distinct=True)
-    actifs = Jeu.objects.filter(actif=True).select_related("logo").annotate(nombre_tournois=organises)
+    actifs = Jeu.objects.filter(actif=True).select_related("logo").annotate(nombre_tournois=nombre_organises())
     # Tri explicite : annotate abandonne celui de Meta
     jeux = list(actifs.order_by("ordre", "nom", "pk"))
     par_jeu = affichables().filter(jeux__jeu__in=jeux).values_list("jeux__jeu").annotate(nombre=Count("pk"))
@@ -88,7 +85,7 @@ def lire_fiche(slug: str) -> Fiche | None:
     teams = Team.objects.filter(jeux__jeu=jeu)
     liens = Lien.objects.filter(prefixe=PREFIXE, cible=str(jeu.pk)).order_by("-cree_le", "-pk")
     en_cours_d_abord = Case(When(statut=Tournoi.Statut.EN_COURS, then=Value(0)), default=Value(1))
-    a_venir = tournois.filter(statut__in=TOURNOIS_ANNONCES).order_by(en_cours_d_abord, "debut", "pk")
+    a_venir = tournois.filter(statut__in=ANNONCES).order_by(en_cours_d_abord, "debut", "pk")
     passes = tournois.filter(statut=Tournoi.Statut.TERMINE).order_by("-fin", "-debut", "-pk")
     return Fiche(
         jeu=jeu,

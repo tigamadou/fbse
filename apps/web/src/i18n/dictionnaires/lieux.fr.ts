@@ -70,6 +70,7 @@ const lieux = {
   panne: { titre: 'Annuaire indisponible', explication: 'L’annuaire des lieux n’a pas pu être chargé.' },
   demo: {
     annuaire: { liste: 'Six lieux', vide: 'Liste vide' },
+    entete: { titre: 'En-tête d’un lieu', complet: 'Homologué, avec coordonnées', sobre: 'Nom long, sans coordonnées', partager: 'Partager' },
   },
 };
 

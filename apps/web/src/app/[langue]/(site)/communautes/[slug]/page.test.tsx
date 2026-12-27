@@ -214,14 +214,27 @@ test.each([
   expect(await rendre(langue)).not.toContain(libelle);
 });
 
-test('le lieu habituel : sans lien tant que « lieux » est fermé, lié une fois ouvert', async () => {
-  const ferme = await rendre();
+test.each([
+  ['fr', '/lieux/cyber'],
+  ['en', '/en/lieux/cyber'],
+])('le lieu habituel (%s) : sans lien tant que « lieux » est fermé, lié une fois ouvert', async (langue, adresse) => {
+  const ferme = await rendre(langue);
   expect(ferme).toContain('Cyber Akpakpa');
-  expect(liens(ferme).filter((href) => href.startsWith('/lieux'))).toEqual([]);
+  expect(liens(ferme).filter((href) => href.includes('/lieux'))).toEqual([]);
 
   PAGES.lieux.disponible = true;
 
-  expect(liens(await rendre())).toContain('/lieux/cyber');
+  expect(liens(await rendre(langue)).filter((href) => href.includes('/lieux'))).toEqual([adresse]);
+});
+
+test('sans lieu habituel publié : aucune mention ni lien, même « lieux » ouvert', async () => {
+  PAGES.lieux.disponible = true;
+  servir({ lieu: null });
+
+  const html = await rendre();
+
+  expect(html).not.toContain('Cyber Akpakpa');
+  expect(liens(html).filter((href) => href.includes('/lieux'))).toEqual([]);
 });
 
 test('aucun lien vers le domaine d’un groupe', async () => {

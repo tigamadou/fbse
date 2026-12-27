@@ -48,7 +48,11 @@ let demandes: string[];
 let fiche: { statut: number; corps: FicheTeam };
 let lien: { statut: number };
 
-const DISPONIBLES = { joueurs: PAGES.joueurs.disponible, teams: PAGES.teams.disponible };
+const DISPONIBLES = {
+  joueurs: PAGES.joueurs.disponible,
+  teams: PAGES.teams.disponible,
+  associations: PAGES.associations.disponible,
+};
 
 beforeEach(async () => {
   demandes = [];
@@ -72,6 +76,7 @@ beforeEach(async () => {
 afterEach(() => {
   PAGES.joueurs.disponible = DISPONIBLES.joueurs;
   PAGES.teams.disponible = DISPONIBLES.teams;
+  PAGES.associations.disponible = DISPONIBLES.associations;
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   serveur.closeAllConnections();
@@ -177,6 +182,35 @@ test.each([
   PAGES.joueurs.disponible = false;
 
   expect(await rendre(langue)).not.toContain('/joueurs/');
+});
+
+const CLUB = { slug: 'cotonou-esports-club', nom: 'Cotonou Esports Club', sigle: 'CEC' };
+
+test.each([
+  ['fr', '/associations/cotonou-esports-club'],
+  ['en', '/en/associations/cotonou-esports-club'],
+])('le club (%s) : lié à sa fiche une fois « associations » ouvert, écrit sans lien sinon', async (langue, adresse) => {
+  servir({ club: CLUB });
+  const versAssociations = (html: string) =>
+    [...html.matchAll(/ href="([^"]*)"/g)].map(([, href]) => href!).filter((href) => href.includes('/associations'));
+
+  PAGES.associations.disponible = false;
+  const ferme = await rendre(langue);
+  expect(ferme).toContain(CLUB.nom);
+  expect(versAssociations(ferme)).toEqual([]);
+
+  PAGES.associations.disponible = true;
+
+  expect(versAssociations(await rendre(langue))).toEqual([adresse]);
+});
+
+test('sans club : aucune mention ni lien, même « associations » ouvert', async () => {
+  PAGES.associations.disponible = true;
+
+  const html = await rendre();
+
+  expect(html).not.toContain('Club');
+  expect(html).not.toContain('/associations');
 });
 
 test.each([404, 500])('lien court en échec (%i) : la page complète, sans « Partager »', async (statut) => {

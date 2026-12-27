@@ -155,3 +155,24 @@ def test_la_demonstration_se_relance_sans_doublon() -> None:
     charger()
 
     assert etat() == avant
+
+
+def test_un_contact_change_reste_sans_accord_quel_que_soit_le_nombre_de_chargements() -> None:
+    change = Lieu.objects.filter(nom="Cyber Akpakpa")
+    change.update(responsable_telephone="+229 01 00 00 00 99")
+
+    # Une seule commande « donnees_demo » charge les lieux plusieurs fois
+    charger()
+    charger()
+
+    assert list(change.values_list("responsable_telephone", "accord_le")) == [("+229 01 00 00 00 01", None)]
+
+
+@pytest.mark.parametrize("accord_le", [None, date(2026, 1, 15)])
+def test_une_relance_ne_touche_pas_a_l_accord_d_un_contact_inchange(accord_le: date | None) -> None:
+    akpakpa = Lieu.objects.filter(nom="Cyber Akpakpa")
+    akpakpa.update(accord_le=accord_le)
+
+    charger()
+
+    assert list(akpakpa.values_list("accord_le", flat=True)) == [accord_le]

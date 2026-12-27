@@ -31,10 +31,10 @@ de la mission `lieux-communautes`, lot `10-confidentialite` sur 14.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 2
+Statut : 🟡 en cours · Prochaine tâche : 3
 
 - [x] **Tâche 1** Textes 0.4 en français et en anglais · `feature/lieux-communautes-10-confidentialite`
-- [ ] **Tâche 2** Édition 0.4 dans le chargement et test navigateur
+- [x] **Tâche 2** Édition 0.4 dans le chargement et test navigateur
 - [ ] **Tâche 3** Vérification du lot
 
 > Reprise : (vide)

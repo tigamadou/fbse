@@ -163,8 +163,8 @@ CHANGEMENTS_0_4: dict[str, dict[str, Any]] = {
         "liens": (
             "Les boutons de partage, les liens pour rejoindre une communauté et tous les liens vers d'autres sites "
             "(WhatsApp, Facebook, X, Telegram, Google Maps, OpenStreetMap…) ne transmettent rien tant que vous ne les "
-            "ouvrez pas. Ensuite, les règles de ces services s'appliquent. Dans un groupe, votre numéro ou votre profil "
-            "peut être visible des autres membres."
+            "ouvrez pas. Ensuite, les règles de ces services s'appliquent. Dans un groupe, votre numéro ou votre "
+            "profil peut être visible des autres membres."
         ),
     },
     "en": {
@@ -180,7 +180,9 @@ CHANGEMENTS_0_4: dict[str, dict[str, Any]] = {
         ),
         "ancien_profil": "Their profile may appear in search engines.",
         "nouveau_profil": "The profile of an adult player may appear in search engines.",
-        "retrait": " The manager of a venue, or a person visible in a photo, may ask for removal through the same form.",
+        "retrait": (
+            " The manager of a venue, or a person visible in a photo, may ask for removal through the same form."
+        ),
         "liens": (
             "The share buttons, the links to join a community and all links to other sites (WhatsApp, Facebook, X, "
             "Telegram, Google Maps, OpenStreetMap…) send nothing until you open them. After that, the rules of those "

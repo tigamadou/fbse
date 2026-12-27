@@ -51,10 +51,8 @@ test.each([
 test.each([
   ['fr', 1, 'membre'],
   ['fr', 312, 'membres'],
-  ['fr', 0, 'membre'],
   ['fr', 4812, 'membres'],
   ['en', 1, 'member'],
-  ['en', 0, 'members'],
   ['en', 312, 'members'],
 ] as const)('accorde membre selon la langue (%s, %i)', (langue, membres, mot) => {
   const html = rendre(<CommunityCard communaute={{ ...communaute, membres }} langue={langue} />);
@@ -90,4 +88,21 @@ test('la couverture est décorative et différée ; sans image, aucune balise im
   expect(avec).toContain('loading="lazy"');
 
   expect(rendre(<CommunityCard communaute={{ ...communaute, image: null }} langue="fr" />)).not.toContain('<img');
+});
+
+// Spec 3c, § 6 : zéro membre déclaré n'est pas affiché
+test.each(['fr', 'en'] as const)('à zéro membre (%s) : pas de ligne d’effectif, les plateformes restent', (langue) => {
+  const html = rendre(<CommunityCard communaute={{ ...communaute, membres: 0 }} langue={langue} />);
+
+  expect(html).not.toContain('c-community-card__membres');
+  expect(html).not.toMatch(/\b0 (membre|member)/);
+  expect(html).toContain('c-community-card__pied');
+  expect(html).toContain('<li>WhatsApp</li><li>Discord</li>');
+});
+
+test.each(['fr', 'en'] as const)('à zéro membre et sans plateforme (%s) : aucun pied de carte', (langue) => {
+  const html = rendre(<CommunityCard communaute={{ ...communaute, membres: 0, plateformes: [] }} langue={langue} />);
+
+  expect(html).not.toContain('c-community-card__pied');
+  expect(html).not.toMatch(/\b0 (membre|member)/);
 });

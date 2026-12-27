@@ -21,7 +21,9 @@ test.each([
   expect(html).toContain(`>${titre}</h1>`);
   for (const cas of ['liens', 'sans-liens']) expect(html).toContain(`data-cas="${cas}"`);
   expect(html.match(/<a class="c-community-list__ligne"/g)).toHaveLength(3);
-  expect(html.match(/<div class="c-community-list__ligne"/g)).toHaveLength(2);
+  expect(html.match(/<div class="c-community-list__ligne"/g)).toHaveLength(3);
+  // La ligne à zéro membre porte le nom seul
+  expect(html.match(/class="c-community-list__membres"/g)).toHaveLength(5);
   expect(html).toContain(`>${membre}</span>`);
 });
 

@@ -99,3 +99,18 @@ test('au clavier, l’anneau de focus est peint autour de la carte', async ({ pa
 
   expect(avec.equals(await page.screenshot({ clip: bande }))).toBe(false);
 });
+
+test('à zéro membre : aucun effectif écrit, et aucun pied de carte sans plateforme', async ({ page }) => {
+  for (const [prefixe, zero] of [
+    ['', /\b0 membre/],
+    ['/en', /\b0 member/],
+  ] as const) {
+    await page.goto(`${prefixe}${ADRESSE}`);
+    const sansEffectif = page.locator('.c-community-card:not(:has(.c-community-card__membres))');
+
+    await expect(sansEffectif).toHaveCount(2);
+    await expect(sansEffectif.first().locator('.c-community-card__pied li')).toHaveText(['WhatsApp', 'Discord']);
+    await expect(sansEffectif.nth(1).locator('.c-community-card__pied')).toHaveCount(0);
+    await expect(page.locator('main')).not.toContainText(zero);
+  }
+});

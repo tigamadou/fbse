@@ -44,7 +44,12 @@ export default async function DemoCommunautes({ params }: Proprietes) {
         <div data-cas="sans-liens">
           <CommunityList
             langue={langue}
-            communautes={[communaute(1, donnees.communauteLongue, 86), communaute(2, donnees.communaute, 12)]}
+            // La dernière, à zéro membre déclaré, ne porte que son nom
+            communautes={[
+              communaute(1, donnees.communauteLongue, 86),
+              communaute(2, donnees.communaute, 12),
+              communaute(3, `${donnees.communaute} 4`, 0),
+            ]}
             adresses={[]}
           />
         </div>

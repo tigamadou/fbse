@@ -31,16 +31,16 @@ restent **non ouvertes** au registre de navigation (lot 14). Modèle : `(site)/t
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé · Prochaine tâche : aucune
 
-- [ ] **Tâche 1** Les deux lectures de l'API et la preuve des types · `feature/lieux-communautes-12-pages-communautes`
-- [ ] **Tâche 2** Paramètres d'adresse de l'annuaire
-- [ ] **Tâche 3** La page `/communautes`
-- [ ] **Tâche 4** La page `/communautes/<adresse>`
-- [ ] **Tâche 5** Parcours de bout en bout de l'annuaire
-- [ ] **Tâche 6** Parcours de bout en bout de la fiche, des liens et de la protection
-- [ ] **Tâche 7** Poids et contrôle visuel
-- [ ] **Tâche 8** Vérification du lot
+- [x] **Tâche 1** Les deux lectures de l'API et la preuve des types · `feature/lieux-communautes-12-pages-communautes`
+- [x] **Tâche 2** Paramètres d'adresse de l'annuaire
+- [x] **Tâche 3** La page `/communautes`
+- [x] **Tâche 4** La page `/communautes/<adresse>`
+- [x] **Tâche 5** Parcours de bout en bout de l'annuaire
+- [x] **Tâche 6** Parcours de bout en bout de la fiche, des liens et de la protection
+- [x] **Tâche 7** Poids et contrôle visuel
+- [x] **Tâche 8** Vérification du lot
 
 > Reprise : (vide)
 

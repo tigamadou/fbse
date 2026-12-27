@@ -118,6 +118,16 @@ Bout en bout et documents :
 - `docs/superpowers/specs/README.md`
 - `docs/superpowers/plans/lieux-communautes/14-ouverture.md` (ce plan : Avancement)
 
+Ajoutés par l'issue (commentaires du lead dev), chacun pour le seul point indiqué :
+
+- `apps/web/src/i18n/dictionnaires/accueil-cartes.*` (libellé « lieux référencés » seulement)
+- `docs/composants/c-community-card.md`
+- `docs/composants/c-community-list.md`
+- `apps/web/src/app/[langue]/(demo)/demo/composants/c-community-card/**` (cas à zéro membre seulement)
+- `apps/web/src/app/[langue]/(demo)/demo/composants/c-community-list/**` (idem)
+- `apps/web/e2e/tests/demo/c-community-card.spec.ts` (idem)
+- `apps/web/e2e/tests/demo/c-community-list.spec.ts` (idem)
+
 ## Fichiers en lecture seule
 
 - `apps/api/**` (les `demo.py` se lisent pour les adresses de démonstration), `apps/web/src/api/**`

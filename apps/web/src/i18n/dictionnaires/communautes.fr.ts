@@ -71,6 +71,13 @@ const communautes = {
     creation: 'Année de création',
   },
   annonces: 'annoncés par la communauté',
+  demo: {
+    annuaire: {
+      titre: 'Annuaire des communautés',
+      cas: 'Cinq cartes\u00a0: complète, nationale, féminine, sans lien publié, nom long',
+      nomLong: 'Communauté fictive des joueuses et joueurs de jeux de combat du littoral béninois',
+    },
+  },
 };
 
 export default communautes;

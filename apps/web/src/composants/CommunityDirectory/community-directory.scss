@@ -1,0 +1,129 @@
+@use 'abstracts' as *;
+
+.c-community-directory {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: sp(3);
+
+  @include mq(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: sp(4);
+  }
+
+  @include mq(lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  // La carte prend la hauteur de sa rangée
+  > li {
+    display: flex;
+    min-width: 0;
+  }
+
+  &__carte {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: sp(3);
+    min-width: 0;
+    padding: sp(4);
+    border: 1px solid $color-line;
+    border-radius: $radius-box;
+  }
+
+  &__identite {
+    display: flex;
+    align-items: center;
+    gap: sp(3);
+  }
+
+  &__sigle {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: $avatar-md;
+    height: $avatar-md;
+    overflow: hidden;
+    border-radius: $radius-pill;
+    background: $color-surface-alt;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+  }
+
+  &__nom {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__titre {
+    margin: 0;
+
+    @include display-title(h3);
+
+    // Un nom de communauté garde sa casse
+    text-transform: none;
+  }
+
+  &__lien {
+    display: inline-flex;
+    align-items: center;
+    min-width: $tap-target;
+    min-height: $tap-target;
+  }
+
+  &__infos {
+    color: $color-ink-2;
+
+    @include type(label);
+  }
+
+  &__ligne {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp(2) sp(3);
+  }
+
+  // Sous « md », les pastilles sont masquées : la plateforme est nommée par le bouton
+  &__plateformes {
+    display: none;
+
+    @include mq(md) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: sp(2);
+    }
+
+    li {
+      padding: sp(1) sp(2);
+      border: 1px solid $color-line;
+      border-radius: $radius-chip;
+      color: $color-ink-2;
+
+      @include type(meta);
+    }
+  }
+
+  &__membres {
+    color: $color-ink-2;
+
+    @include type(label);
+
+    @include mq(md) {
+      margin-left: auto;
+    }
+  }
+
+  // En bas de carte : les boutons d'une rangée s'alignent
+  &__actions {
+    display: flex;
+    gap: sp(2);
+    margin-top: auto;
+
+    > .c-button {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+}

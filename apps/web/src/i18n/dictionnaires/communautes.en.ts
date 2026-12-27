@@ -71,6 +71,13 @@ const communautes: Traduction<typeof fr> = {
     creation: 'Year founded',
   },
   annonces: 'as stated by the community',
+  demo: {
+    annuaire: {
+      titre: 'Community directory',
+      cas: 'Five cards: complete, nationwide, women’s, no published link, long name',
+      nomLong: 'Fictional community of fighting game players from the coastal region of Benin',
+    },
+  },
 };
 
 export default communautes;

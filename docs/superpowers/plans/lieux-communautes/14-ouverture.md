@@ -30,8 +30,8 @@ mission `lieux-communautes`, lot `14-ouverture`, 14e de 14 lots.
 
 Statut : ⬜ à faire · Prochaine tâche : 1
 
-- [ ] **Tâche 1** Accueil : logos des associations et « Toutes les associations » · `feature/lieux-communautes-14-ouverture`
-- [ ] **Tâche 2** Page d'un jeu : « Voir tout » des communautés
+- [x] **Tâche 1** Accueil : logos des associations et « Toutes les associations » · `feature/lieux-communautes-14-ouverture`
+- [x] **Tâche 2** Page d'un jeu : « Voir tout » des communautés
 - [ ] **Tâche 3** Club d'une team et lieu habituel
 - [ ] **Tâche 4** Ouverture des trois clés et tests unitaires
 - [ ] **Tâche 5** Tests navigateur existants

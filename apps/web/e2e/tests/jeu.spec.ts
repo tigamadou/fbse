@@ -226,9 +226,9 @@ test('un jeu désactivé quitte la liste et l’accueil, sa page et son lien cou
   expect(reponse?.status()).toBe(200);
   await expect(page.getByText('Ce jeu ne fait plus partie des titres officiels.')).toBeVisible();
   await expect(page.getByText('Titre officiel FBSE')).toHaveCount(0);
-  // Les annuaires filtrés n'ont pas de jeu désactivé
+  // Les annuaires filtrés n'ont pas de jeu désactivé. Celui-ci n'a aucune communauté en démonstration : leur
+  // « Voir tout » absent est prouvé par « jeux/[slug]/page.test.tsx »
   await expect(page.locator('.p-jeu__teams .p-jeu__tout')).toHaveCount(0);
-  await expect(page.locator('.p-jeu__communautes .p-jeu__tout')).toHaveCount(0);
   await verifierAccessibilite(page);
   expect(await debordement(page)).toBe(0);
   await capturer(page, `jeu-${RETIRE}-fr-${info.project.name}`);

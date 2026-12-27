@@ -33,7 +33,7 @@ Statut : ⬜ à faire · Prochaine tâche : 1
 - [x] **Tâche 1** Accueil : logos des associations et « Toutes les associations » · `feature/lieux-communautes-14-ouverture`
 - [x] **Tâche 2** Page d'un jeu : « Voir tout » des communautés
 - [x] **Tâche 3** Club d'une team et lieu habituel (test du lieu passé d'emblée : le lot 12 liait déjà)
-- [ ] **Tâche 4** Ouverture des trois clés et tests unitaires
+- [x] **Tâche 4** Ouverture des trois clés et tests unitaires
 - [ ] **Tâche 5** Tests navigateur existants
 - [ ] **Tâche 6** Parcours d'ensemble
 - [ ] **Tâche 7** En-tête en anglais, poids, contrôle visuel, § 14, README des specs

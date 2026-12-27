@@ -347,6 +347,13 @@ describe('fiches', () => {
     '/teams',
     '/en/teams',
     '/teams/x',
+    '/lieux',
+    '/lieux/x',
+    '/en/lieux',
+    '/communautes',
+    '/communautes/x',
+    '/associations',
+    '/associations/x',
   ])('API injoignable : %s répond 503', async (chemin) => {
     vi.stubEnv('API_URL', 'http://127.0.0.1:1');
 
@@ -384,6 +391,13 @@ describe('fiches', () => {
     ['/joueurs/x', '/api/v1/etats/joueurs/x'],
     ['/teams', '/api/v1/etats/teams'],
     ['/teams/x', '/api/v1/etats/teams/x'],
+    ['/lieux', '/api/v1/etats/lieux'],
+    ['/lieux/x', '/api/v1/etats/lieux/x'],
+    ['/en/lieux', '/api/v1/etats/lieux'],
+    ['/communautes', '/api/v1/etats/communautes'],
+    ['/communautes/x', '/api/v1/etats/communautes/x'],
+    ['/associations', '/api/v1/etats/associations'],
+    ['/associations/x', '/api/v1/etats/associations/x'],
   ])('GET sur %s lit %s', async (chemin, route) => {
     statuts[route] = 410;
 
@@ -397,7 +411,10 @@ describe('fiches', () => {
     ['/joueurs/x', '/api/v1/etats/joueurs/x', '/fr/_fiche-introuvable'],
     ['/en/joueurs/x', '/api/v1/etats/joueurs/x', '/en/_fiche-introuvable'],
     ['/teams/x', '/api/v1/etats/teams/x', '/fr/_fiche-introuvable'],
-  ])('un joueur ou une team absents répondent 404 : %s', async (chemin, route, cible) => {
+    ['/lieux/x', '/api/v1/etats/lieux/x', '/fr/_fiche-introuvable'],
+    ['/en/communautes/x', '/api/v1/etats/communautes/x', '/en/_fiche-introuvable'],
+    ['/associations/x', '/api/v1/etats/associations/x', '/fr/_fiche-introuvable'],
+  ])('une fiche absente répond 404 : %s', async (chemin, route, cible) => {
     statuts[route] = 404;
 
     const reponse = await passer(chemin);

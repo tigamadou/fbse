@@ -15,7 +15,6 @@ const associations: Traduction<typeof fr> = {
   teams: (nombre, n) => compter(nombre, n, 'team'),
   nomTotal: (n) => accorder(n, 'association', 'associations'),
   recherche: 'Name or acronym',
-  legende: 'Association directory',
   aucun: 'No association found',
   aucunPour: (recherche) => `No association found for “${recherche}”`,
   vide: { titre: 'No association yet', explication: 'The association directory is still empty.' },

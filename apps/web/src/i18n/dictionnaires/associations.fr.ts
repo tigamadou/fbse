@@ -13,7 +13,6 @@ const associations = {
   teams: (nombre: string, n: number) => compter(nombre, n, 'team'),
   nomTotal: (n: number) => accorder(n, 'association', 'associations'),
   recherche: 'Nom ou sigle',
-  legende: 'Annuaire des associations',
   aucun: 'Aucune association trouvée',
   aucunPour: (recherche: string) => `Aucune association trouvée pour «\u00a0${recherche}\u00a0»`,
   vide: { titre: 'Aucune association pour le moment', explication: 'L’annuaire des associations est encore vide.' },

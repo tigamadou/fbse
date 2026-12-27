@@ -7,9 +7,10 @@ import { ADRESSES_DISPONIBLES } from './adresses';
  * peut dépasser ses 5 s sur une machine chargée. Aucune redirection n'est suivie : les liens courts comptent leurs
  * visites, aucun n'est demandé ici.
  *
- * Le préchauffage ne juge aucune réponse, les tests s'en chargent : sur une machine chargée, le serveur peut dépasser les
- * 3 s qu'une page accorde à l'API et la rendre indisponible ou introuvable, sa route étant compilée. Seule une demande
- * restée sans réponse l'arrête.
+ * Un statut inattendu donne un avertissement, sans arrêter le préchauffage : une adresse devenue fausse laisserait sa
+ * route sans préchauffage, mais sur une machine chargée le serveur peut aussi dépasser les 3 s qu'une page accorde à
+ * l'API et la rendre indisponible ou introuvable, sa route étant compilée. Les tests gardent leurs assertions. Seule une
+ * demande restée sans réponse arrête le préchauffage.
  */
 
 // Borne d'échec d'une demande, compilation comprise : au-delà, la route ne répond pas
@@ -30,31 +31,38 @@ const LISTES_A_FICHES = [
 ];
 const DEMONSTRATIONS = '/demo/composants';
 
-// Routes qu'aucune liste n'annonce
-const AUTRES = [
-  '/',
-  '/demo/composants/planche',
-  '/demo/erreur',
-  '/demo/fiche/otk3',
-  '/demo/fiche/panne',
-  '/demo/mesure',
-  '/indisponible',
-  '/lien-supprime',
-  // La page des adresses sans route
-  '/inconnu',
-  '/contact/qr.svg',
-  '/qr/k/tkc.svg',
-  '/qr/k/tkc',
-  '/qr/k/tkc/wa',
-  '/qr/k/tkc/wa.svg',
+// Routes qu'aucune liste n'annonce : adresse et statut attendu, 200 pour toutes les autres adresses
+const AUTRES: [string, number][] = [
+  ['/', 200],
+  ['/demo/composants/planche', 200],
+  // La démonstration d'erreur lève toujours
+  ['/demo/erreur', 500],
+  ['/demo/fiche/otk3', 200],
+  ['/demo/fiche/panne', 503],
+  ['/demo/mesure', 200],
+  ['/indisponible', 200],
+  ['/lien-supprime', 200],
+  ['/inconnu', 404],
+  ['/contact/qr.svg', 200],
+  ['/qr/k/tkc.svg', 200],
+  ['/qr/k/tkc', 200],
+  ['/qr/k/tkc/wa', 200],
+  ['/qr/k/tkc/wa.svg', 200],
 ];
+const STATUTS = new Map(AUTRES);
 
 async function demander(contexte: APIRequestContext, adresse: string): Promise<APIResponse> {
+  let reponse;
   try {
-    return await contexte.get(adresse, { maxRedirects: 0, timeout: DELAI });
+    reponse = await contexte.get(adresse, { maxRedirects: 0, timeout: DELAI });
   } catch (cause) {
     throw new Error(`Préchauffage : ${adresse} n'a pas répondu en ${DELAI / 1000} s`, { cause });
   }
+  const attendu = STATUTS.get(adresse) ?? 200;
+  if (reponse.status() !== attendu) {
+    console.warn(`Préchauffage : ${adresse} répond ${reponse.status()} au lieu de ${attendu}`);
+  }
+  return reponse;
 }
 
 /** Premiers segments distincts des liens d'une page placés sous « chemin ». */
@@ -76,7 +84,7 @@ export default async function prechauffer(config: FullConfig): Promise<void> {
   const debut = Date.now();
   const contexte = await request.newContext({ baseURL: config.projects[0]!.use.baseURL });
   const compiler = (adresses: string[]) => deFront(adresses, (adresse) => demander(contexte, adresse));
-  const connues = [...new Set([...ADRESSES_DISPONIBLES, DEMONSTRATIONS, ...AUTRES])];
+  const connues = [...new Set([...ADRESSES_DISPONIBLES, DEMONSTRATIONS, ...STATUTS.keys()])];
   const fiches: string[] = [];
   try {
     await compiler(connues);

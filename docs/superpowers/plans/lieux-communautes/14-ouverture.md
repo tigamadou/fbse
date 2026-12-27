@@ -28,7 +28,7 @@ mission `lieux-communautes`, lot `14-ouverture`, 14e de 14 lots.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé
 
 - [x] **Tâche 1** Accueil : logos des associations et « Toutes les associations » · `feature/lieux-communautes-14-ouverture`
 - [x] **Tâche 2** Page d'un jeu : « Voir tout » des communautés
@@ -37,7 +37,7 @@ Statut : ⬜ à faire · Prochaine tâche : 1
 - [x] **Tâche 5** Tests navigateur existants
 - [x] **Tâche 6** Parcours d'ensemble
 - [x] **Tâche 7** En-tête en anglais, poids, contrôle visuel, § 14, README des specs
-- [ ] **Tâche 8** Vérification du lot
+- [x] **Tâche 8** Vérification du lot
 
 > Reprise : (vide)
 

@@ -14,6 +14,9 @@ from apps.federation.models import Departement
 from apps.images.models import Image
 from apps.joueurs.services import motif_du_refus
 
+# Les longueurs du modèle
+NOM_MAX, SIGLE_MAX, VILLE_MAX, PRESENTATION_MAX = 120, 8, 60, 600
+TELEPHONE_MAX, COURRIEL_MAX, SITE_MAX = 30, 254, 200
 # Le champ en compte 120 : la marge reçoit le numéro des homonymes
 RACINE_MAX = 110
 _adresse_web = URLValidator(schemes=["http", "https"])
@@ -42,12 +45,11 @@ class DonneesAssociation:
     image: Image | None = None
 
 
-def _texte(champ: str, valeur: str, *, obligatoire: bool = False) -> str:
-    """Bords retirés, longueur du champ du modèle, ni balise ni caractère de contrôle."""
+def _texte(champ: str, valeur: str, maximum: int, *, obligatoire: bool = False) -> str:
+    """Bords retirés, longueur bornée, ni balise ni caractère de contrôle."""
     valeur = valeur.strip()
     if obligatoire and not valeur:
         raise AssociationRefusee(f"{champ} : obligatoire")
-    maximum = Association._meta.get_field(champ).max_length
     if len(valeur) > maximum:
         raise AssociationRefusee(f"{champ} : {maximum} caractères au plus")
     try:
@@ -91,19 +93,19 @@ def _slug_libre(souhait: str) -> str:
 @transaction.atomic
 def enregistrer_association(donnees: DonneesAssociation, association: Association | None = None) -> Association:
     """Crée ou remplace une association. Son adresse est fixée à la création."""
-    nom = _texte("nom", donnees.nom, obligatoire=True)
-    sigle = _texte("sigle", donnees.sigle, obligatoire=True)
-    ville = " ".join(_texte("ville", donnees.ville, obligatoire=True).split())
+    nom = _texte("nom", donnees.nom, NOM_MAX, obligatoire=True)
+    sigle = _texte("sigle", donnees.sigle, SIGLE_MAX, obligatoire=True)
+    ville = " ".join(_texte("ville", donnees.ville, VILLE_MAX, obligatoire=True).split())
     if donnees.departement not in Departement.values:
         raise AssociationRefusee("departement : obligatoire, parmi les douze")
-    presentation_fr = _texte("presentation_fr", donnees.presentation_fr)
-    presentation_en = _texte("presentation_en", donnees.presentation_en)
-    telephone = _texte("telephone", donnees.telephone)
+    presentation_fr = _texte("presentation_fr", donnees.presentation_fr, PRESENTATION_MAX)
+    presentation_en = _texte("presentation_en", donnees.presentation_en, PRESENTATION_MAX)
+    telephone = _texte("telephone", donnees.telephone, TELEPHONE_MAX)
     if not TELEPHONE.fullmatch(telephone):
         raise AssociationRefusee("telephone : des chiffres et des espaces, avec « + » en tête au plus")
-    courriel = _texte("courriel", donnees.courriel)
+    courriel = _texte("courriel", donnees.courriel, COURRIEL_MAX)
     _verifier_courriel(courriel)
-    site = _texte("site", donnees.site)
+    site = _texte("site", donnees.site, SITE_MAX)
     _verifier_site(site)
 
     if association is None:

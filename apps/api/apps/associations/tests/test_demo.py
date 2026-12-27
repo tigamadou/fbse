@@ -43,7 +43,7 @@ def test_les_fiches_de_demonstration_sont_completees() -> None:
     charger()
 
     cec = Association.objects.get(sigle="CEC")
-    assert cec.presentation_fr and cec.presentation_en and cec.telephone and cec.courriel
+    assert all([cec.presentation_fr, cec.presentation_en, cec.telephone, cec.courriel])
     assert cec.site == "https://cec.example"
     nue = Association.objects.get(sigle="NML")
     assert nue.presentation_fr

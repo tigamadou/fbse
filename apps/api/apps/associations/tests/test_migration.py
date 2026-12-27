@@ -62,7 +62,7 @@ def test_une_autre_ville_arrete_la_migration() -> None:
         creer(avant, "cec", "Cotonou")
         creer(avant, "lokossa-club", "Lokossa")
         try:
-            with pytest.raises(RuntimeError, match="lokossa-club.*Lokossa"):
+            with pytest.raises(RuntimeError, match=r"lokossa-club.*Lokossa"):
                 migrer(APRES)
 
             with connection.cursor() as curseur:

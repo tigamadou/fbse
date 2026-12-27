@@ -125,7 +125,7 @@ def test_une_association_supprimee_n_est_pas_recreee() -> None:
     association = creer_association()
     Association.objects.all().delete()
 
-    with pytest.raises(AssociationRefusee, match="^association : n'existe plus"):
+    with pytest.raises(AssociationRefusee, match=r"^association : n'existe plus"):
         enregistrer_association(donnees(), association)
 
     assert not Association.objects.exists()
@@ -138,7 +138,7 @@ def test_l_adresse_prise_au_meme_instant_est_un_refus() -> None:
 
     with (
         avant_insertion("associations_association", concurrent),
-        pytest.raises(AssociationRefusee, match="^nom : adresse prise"),
+        pytest.raises(AssociationRefusee, match=r"^nom : adresse prise"),
     ):
         enregistrer_association(donnees())
 

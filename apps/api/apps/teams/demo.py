@@ -40,9 +40,7 @@ EQUIPES = (
     Equipe("ATL", "Atlantique Lions", ("mlbb",), "Abomey-Calavi", "atlantique", 2024),
     Equipe("PNV", "Porto-Novo Vaillants", ("street-fighter-6", "tekken-8"), "Porto-Novo", "oueme", 2025),
     Equipe("BRG", "Borgou Eagles", ("mlbb",), "Parakou", "borgou", 2024),
-    Equipe(
-        "AKP", "Akpakpa Fight Club", ("tekken-8",), "Cotonou", "littoral", 2024, "cotonou-esports-club"
-    ),
+    Equipe("AKP", "Akpakpa Fight Club", ("tekken-8",), "Cotonou", "littoral", 2024, "cotonou-esports-club"),
     Equipe("OUE", "Ouémé Kings", ("mlbb",), "Porto-Novo", "oueme", 2025),
     Equipe("OUI", "Ouidah Legacy", ("ea-fc-27",), "Ouidah", "atlantique", 2025),
     Equipe("PKU", "Parakou Hawks", ("tekken-8", "clash-royale"), "Parakou", "borgou", 2026),

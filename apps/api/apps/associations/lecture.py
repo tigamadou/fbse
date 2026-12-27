@@ -75,9 +75,7 @@ def lire_annuaire(*, q: str, departement: str, ville: str, jeu: str, page: str) 
     page_servie = page_bornee(page, total, PAR_PAGE)
     debut = (page_servie - 1) * PAR_PAGE
     associations = (
-        selection.annotate(nombre_teams=Count("teams"))
-        .order_by(Lower(Unaccent("nom")), "slug")
-        .select_related("image")
+        selection.annotate(nombre_teams=Count("teams")).order_by(Lower(Unaccent("nom")), "slug").select_related("image")
     )[debut : debut + PAR_PAGE]
     return Annuaire(
         base=publiees().count(),

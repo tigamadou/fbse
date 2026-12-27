@@ -159,6 +159,41 @@ paths:
               schema:
                 $ref: '#/components/schemas/AnnuaireCommunautes'
           description: ''
+  /api/v1/communautes/{slug}:
+    get:
+      operationId: lire_communaute
+      description: Toute la page d'une communauté en un appel.
+      parameters:
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - communautes
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FicheCommunaute'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurFiche'
+          description: ''
   /api/v1/contact:
     get:
       operationId: lire_contact
@@ -1853,6 +1888,90 @@ components:
       required:
       - texte
       - titre
+    FicheCommunaute:
+      type: object
+      description: '`context["langue"]` est la langue **demandée**.'
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        sigle:
+          type: string
+        jeux:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuCite'
+        ville:
+          type: string
+          nullable: true
+          description: 'Vide : nationale'
+        departement:
+          allOf:
+          - $ref: '#/components/schemas/DepartementCite'
+          nullable: true
+        type:
+          oneOf:
+          - type: string
+            enum:
+            - joueurs
+            - feminine
+            - scolaire
+        membres:
+          type: integer
+          description: Déclarés par la communauté
+        lien:
+          $ref: '#/components/schemas/LienFiche'
+        image:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+        presentation:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue servie de la présentation et des précisions
+
+            * `fr` - fr
+            * `en` - en
+        creation:
+          type: integer
+          nullable: true
+          description: Année
+        lieu:
+          allOf:
+          - $ref: '#/components/schemas/LieuCite'
+          nullable: true
+        liens:
+          type: array
+          items:
+            $ref: '#/components/schemas/LienCommunaute'
+        tournois:
+          $ref: '#/components/schemas/Rattaches'
+        similaires:
+          type: array
+          items:
+            $ref: '#/components/schemas/LigneCommunaute'
+      required:
+      - creation
+      - departement
+      - image
+      - jeux
+      - langue
+      - lien
+      - liens
+      - lieu
+      - membres
+      - nom
+      - presentation
+      - sigle
+      - similaires
+      - slug
+      - tournois
+      - type
+      - ville
     FicheJeu:
       type: object
       properties:
@@ -2534,6 +2653,24 @@ components:
       required:
       - code
       - prefixe
+    LienCommunaute:
+      type: object
+      properties:
+        service:
+          type: string
+        nom:
+          type: string
+        precision:
+          type: string
+        controle:
+          type: string
+          format: date
+          description: Dernier contrôle du lien
+      required:
+      - controle
+      - nom
+      - precision
+      - service
     LienCourt:
       type: object
       properties:
@@ -2624,6 +2761,16 @@ components:
       - service
       - surtitre
       - titre
+    LieuCite:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+      required:
+      - nom
+      - slug
     LigneCommunaute:
       type: object
       properties:

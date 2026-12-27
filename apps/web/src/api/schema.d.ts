@@ -72,6 +72,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/communautes/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Toute la page d'une communauté en un appel. */
+        get: operations["lire_communaute"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/contact": {
         parameters: {
             query?: never;
@@ -810,6 +827,35 @@ export interface components {
             titre: string;
             texte: string;
         };
+        /** @description `context["langue"]` est la langue **demandée**. */
+        FicheCommunaute: {
+            slug: string;
+            nom: string;
+            sigle: string;
+            jeux: components["schemas"]["JeuCite"][];
+            /** @description Vide : nationale */
+            ville: string | null;
+            departement: components["schemas"]["DepartementCite"] | null;
+            type: "joueurs" | "feminine" | "scolaire";
+            /** @description Déclarés par la communauté */
+            membres: number;
+            lien: components["schemas"]["LienFiche"];
+            image: components["schemas"]["Image"] | null;
+            presentation: string;
+            /**
+             * @description Langue servie de la présentation et des précisions
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** @description Année */
+            creation: number | null;
+            lieu: components["schemas"]["LieuCite"] | null;
+            liens: components["schemas"]["LienCommunaute"][];
+            tournois: components["schemas"]["Rattaches"];
+            similaires: components["schemas"]["LigneCommunaute"][];
+        };
         FicheJeu: {
             slug: string;
             /** @description Nom complet, sinon nom */
@@ -1053,6 +1099,16 @@ export interface components {
             prefixe: string;
             code: string;
         };
+        LienCommunaute: {
+            service: string;
+            nom: string;
+            precision: string;
+            /**
+             * Format: date
+             * @description Dernier contrôle du lien
+             */
+            controle: string;
+        };
         LienCourt: {
             prefixe: string;
             code: string;
@@ -1096,6 +1152,10 @@ export interface components {
              */
             langue: components["schemas"]["LangueEnum"];
             service: components["schemas"]["ServiceExterne"];
+        };
+        LieuCite: {
+            slug: string;
+            nom: string;
         };
         LigneCommunaute: {
             slug: string;
@@ -1593,6 +1653,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnnuaireCommunautes"];
+                };
+            };
+        };
+    };
+    lire_communaute: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FicheCommunaute"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurFiche"];
                 };
             };
         };

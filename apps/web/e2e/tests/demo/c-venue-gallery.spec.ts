@@ -131,46 +131,88 @@ test('sous 768 px, la rangée va d’un bord à l’autre de l’écran', async 
   expect(await debordement(page)).toBe(0);
 });
 
-test('au clavier, l’anneau de la rangée se voit sur ses quatre côtés', async ({ page }, info) => {
-  await page.goto(ADRESSE);
-  await page.evaluate(() => document.querySelectorAll('nextjs-portal').forEach((p) => p.remove()));
-  // Tabulation réelle : le retour à la liste, puis les quatre premières galeries, puis celle de douze photos
-  for (let i = 0; i < 6; i += 1) await page.keyboard.press('Tab');
-  await expect(rangee(page)).toBeFocused();
-  await rangee(page).evaluate((e) => e.scrollIntoView({ block: 'center' }));
-  const { x, y, width, height } = (await rangee(page).boundingBox())!;
-  // Bords ramenés au pixel, comme à la peinture : la page peut être défilée d'une fraction
-  const [gauche, haut, droite, bas] = [x, y, x + width, y + height].map(Math.round) as [number, number, number, number];
-  // L'anneau (2 px) est dans la rangée bord à bord sous 768 px, à 2 px autour d'elle au-delà
-  const [avant, apres] = etroit(page) ? [1, -2] : [-3, 2];
-  const [milieu, quart] = [(haut + bas) / 2, gauche + width / 4];
-  const points = [
-    [gauche + avant, milieu],
-    [droite + apres, milieu],
-    [quart, haut + avant],
-    [quart, bas + apres],
-  ];
-  const capture = await page.screenshot({
-    path: `resultats/captures/c-venue-gallery-focus-${info.project.name}.png`,
-    scale: 'css',
+/** Rapport de contraste WCAG entre deux couleurs « r,v,b ». */
+function contraste(une: string, autre: string): number {
+  const luminance = (couleur: string) => {
+    const [r, v, b] = couleur.split(',').map((canal) => {
+      const c = Number(canal) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    }) as [number, number, number];
+    return 0.2126 * r + 0.7152 * v + 0.0722 * b;
+  };
+  const [claire, sombre] = [luminance(une), luminance(autre)].sort((x, y) => y - x) as [number, number];
+  return (claire + 0.05) / (sombre + 0.05);
+}
+
+// Les deux cas extrêmes, à la place des photos de démonstration : la couleur de l'anneau, et le blanc
+for (const { photo, couleur, rvb } of [
+  { photo: 'sombre', couleur: '#141414', rvb: '20,20,20' },
+  { photo: 'claire', couleur: '#ffffff', rvb: '255,255,255' },
+]) {
+  test(`au clavier, l’anneau de la rangée se distingue sur une photo ${photo}`, async ({ page }, info) => {
+    await page.route('**/demo/photo-*', (route) =>
+      route.fulfill({
+        contentType: 'image/svg+xml',
+        body: `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675"><rect width="100%" height="100%" fill="${couleur}"/></svg>`,
+      }),
+    );
+    await page.goto(ADRESSE);
+    await page.evaluate(() => document.querySelectorAll('nextjs-portal').forEach((p) => p.remove()));
+    // Tabulation réelle : le retour à la liste, puis les quatre premières galeries, puis celle de douze photos
+    for (let i = 0; i < 6; i += 1) await page.keyboard.press('Tab');
+    await expect(rangee(page)).toBeFocused();
+    await rangee(page).evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    for (const image of await images(page).all()) {
+      if (await image.isVisible()) await image.evaluate((e: HTMLImageElement) => ((e.loading = 'eager'), e.decode()));
+    }
+    const { x, y, width, height } = (await rangee(page).boundingBox())!;
+    // Bords ramenés au pixel, comme à la peinture : la page peut être défilée d'une fraction
+    const [gauche, haut, droite, bas] = [x, y, x + width, y + height].map(Math.round) as [
+      number,
+      number,
+      number,
+      number,
+    ];
+    const [milieu, quart] = [Math.floor((haut + bas) / 2), Math.floor(gauche + width / 4)];
+    /** Le pixel à `d` px vers l'intérieur de chacun des quatre bords de la rangée. */
+    const cotes = (d: number) => [
+      [gauche + d, milieu],
+      [droite - 1 - d, milieu],
+      [quart, haut + d],
+      [quart, bas - 1 - d],
+    ];
+    // Sous 768 px, l'anneau est dans la rangée : 2 px sombres, puis au moins 2 px blancs. Au-delà il l'entoure, et le
+    // blanc est celui de la page, entre lui et les photos
+    const profondeurs = etroit(page) ? [0, 1, 2, 3, 6] : [-4, -3, -2, -1];
+    const capture = await page.screenshot({
+      path: `resultats/captures/c-venue-gallery-focus-${photo}-${info.project.name}.png`,
+      scale: 'css',
+    });
+
+    const couleurs = await page.evaluate(
+      async ({ donnees, points }) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${donnees}`;
+        await image.decode();
+        const toile = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+        toile.drawImage(image, 0, 0);
+        return points.map((cotes) =>
+          cotes.map(([px, py]) => toile.getImageData(px!, py!, 1, 1).data.slice(0, 3).join()),
+        );
+      },
+      { donnees: capture.toString('base64'), points: profondeurs.map(cotes) },
+    );
+
+    const tous = (teinte: string) => Array(4).fill(teinte);
+    const [anneau, lisere] = ['20,20,20', '255,255,255'];
+    expect(couleurs).toEqual(
+      [anneau, anneau, lisere, lisere, ...(etroit(page) ? [rvb] : [])].map((teinte) => tous(teinte)),
+    );
+    for (const [cote, dehors] of couleurs[1]!.entries()) {
+      expect(contraste(dehors, couleurs[2]![cote]!)).toBeGreaterThanOrEqual(3);
+    }
   });
-
-  const couleurs = await page.evaluate(
-    async ({ donnees, points }) => {
-      const image = new Image();
-      image.src = `data:image/png;base64,${donnees}`;
-      await image.decode();
-      const toile = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
-      toile.drawImage(image, 0, 0);
-      return points.map(([px, py]) =>
-        toile.getImageData(Math.floor(px!), Math.floor(py!), 1, 1).data.slice(0, 3).join(),
-      );
-    },
-    { donnees: capture.toString('base64'), points },
-  );
-
-  expect(couleurs).toEqual(Array(4).fill('20,20,20'));
-});
+}
 
 test.describe('sans JavaScript', () => {
   test.use({ javaScriptEnabled: false });

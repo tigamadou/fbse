@@ -31,9 +31,9 @@ Plan de la mission `lieux-communautes`, lot 9-communautes-composants, sur 14 lot
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ⬜ à faire · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Types et textes des communautés · `feature/lieux-communautes-9-communautes-composants`
+- [x] **Tâche 1** Types et textes des communautés · `feature/lieux-communautes-9-communautes-composants`
 - [ ] **Tâche 2** Icône QR et sa modale (`QrGroupe`)
 - [ ] **Tâche 3** `c-community-directory`
 - [ ] **Tâche 4** `c-join-links`

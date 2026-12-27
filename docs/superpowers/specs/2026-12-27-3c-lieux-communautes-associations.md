@@ -1,6 +1,6 @@
 # Spec 3c : Lieux, communautés et associations
 
-Statut : à valider par le porteur.
+Statut : validée par le porteur le 2026-12-27.
 
 Complète la [conception d'ensemble](2026-12-23-plateforme-fbse-v1-design.md), qui fait foi pour l'architecture, et s'appuie sur les
 [Fondations](2026-12-23-1-fondations.md) (liens courts, partage), la [2b](2026-12-24-2b-federation.md) (contact), la
@@ -327,4 +327,160 @@ Découpage des composants (`c-join-links` du kit est une suggestion), réemploi 
 
 ## 17. Organisation du travail
 
-Mission devteam `lieux-communautes`, branche `feature/lieux-communautes`, partie de `develop`. Lots, contrats et table de contrôle : ajoutés ici après la validation.
+Mission devteam `lieux-communautes`, branche `feature/lieux-communautes`, partie de `develop`. Plans :
+[docs/superpowers/plans/lieux-communautes/](../plans/lieux-communautes/README.md). Quatorze lots.
+
+```
+1-liens-externes ─┬─ 3-communautes-modeles ─┐
+2-lieux-modeles ──┘                         ├─ 6-base-api ─┬─ 11-pages-lieux (et 8) ───────────┐
+4-associations-modeles ─────────────────────┤              ├─ 12-pages-communautes (et 7, 9) ──┼─ 14-ouverture
+1 ── 5-contact ─────────────────────────────┘              └─ 13-pages-associations ───────────┤
+1 ── 7-partage · 8-lieux-composants · 9-communautes-composants · 10-confidentialite ───────────┘
+```
+
+Les lots 1, 2, 4, 8, 9 et 10 démarrent ensemble.
+
+### Lots
+
+Chemins relatifs à `apps/web/` sauf mention `api:` (`apps/api/apps/`). Tout lot possède aussi, pour chacun de ses **nouveaux** composants `c-x` : son dossier
+`src/composants/<X>/`, sa démonstration `src/app/[langue]/(demo)/demo/composants/c-x/`, son test `e2e/tests/demo/c-x.spec.ts` et sa fiche
+`docs/composants/c-x.md` (racine du dépôt).
+
+| Lot | Attend | Profil | Contenu | Fichiers exclusifs, en plus de la règle commune |
+|---|---|---|---|---|
+| `1-liens-externes` | | complet | Formes d'adresses admises, contrat des services, lecture et redirection à trois parties | `api:liens/**`, `apps/api/openapi.yaml`, `src/api/schema.d.ts`, `e2e/tests/liens.spec.ts` |
+| `2-lieux-modeles` | | api | App `lieux` : modèle, photos, service, lien `l`, les lieux de démonstration | `api:lieux/**` |
+| `3-communautes-modeles` | 1, 2 | api | Communauté enrichie, liens de jonction, lien `k`, lecture ; tournois rattachés et leur lecture ; accueil et jeux adaptés sans changer leur réponse | `api:communautes/**`, `api:tournois/**`, `api:accueil/**`, `api:jeux/**`, `api:chiffres/tests/**` |
+| `4-associations-modeles` | | api | Association enrichie, service, lecture ; club d'une team selon la publication | `api:associations/**`, `api:teams/**` |
+| `5-contact` | 1 | complet | Objet « référencement », page préremplie d'un signalement | `api:contact/**`, `apps/api/openapi.yaml`, `src/api/{schema.d,contact,contact.test}.ts`, `src/composants/ContactForm/**`, `src/app/[langue]/(site)/contact/**`, `src/i18n/dictionnaires/contact.*`, `e2e/tests/contact.spec.ts`, `docs/composants/c-contact-form.md` |
+| `6-base-api` | 3, 4, 5 | complet | Routes et états des trois sujets, lecture des lieux, démonstration enrichie des communautés, chiffre « lieux », champs ajoutés ailleurs, clé `associations`, registre des fiches, fichiers générés | `api:{lieux,communautes,associations,tournois,teams,accueil,jeux,chiffres,federation}/**`, `apps/api/openapi.yaml`, `src/api/{schema.d,accueil,contenus,fiche-jeu,fiche-team,presentation}*.ts`, `src/fiches/**`, `src/config/**`, `src/composants/CommunityCard/**` et sa démonstration, `src/i18n/dictionnaires/{accueil,federation,habillage,cartes}.*`, `src/composants/TeamHeader/TeamHeader.test.tsx`, `src/app/[langue]/(site)/{page.test,page-sections}.tsx`, `src/app/[langue]/(site)/federation/**`, tests des pages `jeux/[slug]` et `teams/[slug]` (jeux d'essai seulement), `e2e/tests/{accueil,federation,jeu}.spec.ts` |
+| `7-partage` | 1 | complet | Choix de la plateforme dans le panneau, plein écran et fichiers QR à trois parties, textes `l` et `k` | `src/composants/{SharePanel,ShareCard}/**`, leurs démonstrations, tests `e2e/tests/demo/` et fiches, `src/api/liens*.ts`, `src/app/qr/**`, `src/app/[langue]/(nu)/qr/**`, `src/i18n/dictionnaires/partage.*`, `src/proxy*.ts`, `e2e/tests/{partage,qr}.spec.ts` |
+| `8-lieux-composants` | | complet | `c-venue-directory`, `c-venue-header`, `c-venue-gallery`, `c-venue-specs`, `c-venue-contact` ; types et textes | `src/api/lieux*.ts`, `src/i18n/dictionnaires/lieux.*`, `src/styles/**` |
+| `9-communautes-composants` | | complet | `c-community-directory` (carte, icône QR et sa modale), `c-community-header`, `c-join-links` ; types et textes | `src/api/communautes*.ts`, `src/i18n/dictionnaires/communautes.*` |
+| `10-confidentialite` | | complet | Version 0.4 du § 12 | `api:legal/**`, `e2e/tests/legal.spec.ts` |
+| `11-pages-lieux` | 6, 8 | complet | Annuaire et fiche d'un lieu | `src/app/[langue]/(site)/lieux/**`, fichiers et composants du lot 8 sauf `src/styles/**`, `e2e/tests/{lieux,lieu}.spec.ts`, `poids/{lieux,lieu}.json` |
+| `12-pages-communautes` | 6, 7, 9 | complet | Annuaire et fiche d'une communauté | `src/app/[langue]/(site)/communautes/**`, fichiers et composants du lot 9, `e2e/tests/{communautes,communaute}.spec.ts`, `poids/{communautes,communaute}.json` |
+| `13-pages-associations` | 6 | complet | `c-association-directory`, `c-association-header`, `c-club-teams`, annuaire et fiche ; club d'une team cliquable | `src/app/[langue]/(site)/associations/**`, `src/api/associations*.ts`, `src/i18n/dictionnaires/{associations,fiche-team}.*`, `src/composants/TeamHeader/**` et sa démonstration, `e2e/tests/{associations,association}.spec.ts`, `poids/{associations,association}.json` |
+| `14-ouverture` | 1 à 13 | complet | Pages ouvertes au registre et au menu, liens de l'accueil, des jeux et des teams, parcours d'ensemble | `src/config/**`, `src/fiches/**`, `src/proxy.test.ts`, `src/composants/{SiteHeader,SiteFooter,Introuvable,LogoRow,CommunityCard,CommunityList}/**`, `src/i18n/dictionnaires/{habillage,erreurs,accueil,fiche-jeu}.*`, `src/app/[langue]/(site)/{page,page.test,page-sections}.tsx`, `src/app/[langue]/(site)/{jeux,teams,lieux,communautes,associations}/**`, `src/styles/**`, composants des lots 8, 9 et 13, `e2e/outils/adresses.json`, `e2e/tests/*.spec.ts`, `docs/superpowers/specs/README.md` |
+
+### Contrats entre lots
+
+Noms et signatures fixés : un lot ne les change pas sans arbitrage.
+
+```python
+# 1 : apps/liens/externes.py
+class Service(models.TextChoices): ...   # wa WhatsApp, dc Discord, tg Telegram, fb Facebook, tt TikTok, ig Instagram
+class AdresseRefusee(ValueError): ...
+def normaliser(service: str, adresse: str) -> str: ...      # adresse reconstruite selon le § 6 ; sinon AdresseRefusee
+# 1 : apps/liens/contrat.py ; facultatif dans le liens.py d'une app, absent : aucun service
+def joindre(cible: str, service: str) -> str | None: ...    # adresse enregistrée du lien publié ; None sinon. liens la normalise encore avant de rediriger
+# 1 : le fournisseur de démonstration « d » a un joindre, en local seulement : les lots 1 et 7 s'en servent pour leurs tests
+
+# 2 : apps/lieux/models.py : Lieu, PhotoDeLieu (related_name « photos », ordonnée) ; Lieu.Equipement :
+#     pc, consoles, ecrans-144, sticks-arcade, videoprojecteur, scene, diffusion, climatisation, secours-electrique
+# 2 : apps/lieux/lecture.py    def publies() -> QuerySet[Lieu]
+# 2 : apps/lieux/services.py   def enregistrer_lieu(donnees: DonneesLieu, lieu: Lieu | None = None) -> Lieu   # photos et lien « l » compris
+# 3 : apps/communautes/models.py : Communaute (jeux ordonnés comme Team.jeux, lieu_habituel) ; LienDeJonction(communaute, service, adresse,
+#     precision_fr, precision_en, controle_le: date | None, ordre), related_name « liens »
+# 3 : apps/communautes/lecture.py  def publiees() ; def liens_publies()  # Prefetch : contrôlés, dans l'ordre
+# 3 : apps/communautes/services.py def enregistrer_communaute(donnees: DonneesCommunaute, communaute=None) -> Communaute   # liens et lien « k » compris
+# 3 : apps/tournois/models.py : Tournoi.lieu_accueil et Tournoi.communaute, FK facultatives, PROTECT, related_name « tournois »
+# 3 : apps/tournois/lecture.py : ORGANISES, ANNONCES (repris par accueil et jeux) ;
+#     Rattaches(nombre, a_venir, passes) ; def rattaches(tournois: QuerySet[Tournoi]) -> Rattaches ; def nombre_organises() -> Count
+# 4 : apps/associations/lecture.py def publiees() ; def lire_annuaire(...) ; def lire_fiche(slug) -> ... | None
+# 4 : apps/associations/services.py def enregistrer_association(donnees: DonneesAssociation, association=None) -> Association
+```
+
+```ts
+// 1 : GET /api/v1/liens/{prefixe}/{code}/{service}?langue=   service : deux lettres, casse ignorée
+//     LienCourt & { service: { cle: string; nom: string } } ; adresse_courte à trois parties ; surtitre : nom du service ; page : celle de la fiche
+// 6 : JeuCite, TeamCitee, DepartementCite, ImageServie, TournoiAnnonce, TournoiPasse : types existants
+type Page = { base: number; total: number; page: number; par_page: number };          // sens de la 3b
+type Rattaches = { nombre: number; a_venir: TournoiAnnonce[]; passes: TournoiPasse[] };
+type LienCree = { prefixe: string; code: string };
+
+// 6 : GET /api/v1/lieux?q=&departement=&ville=&capacite=&equipement=&tri=&page=      (capacite : 50 | 100 | 300 | 1000 ; tri : nom, sinon tournois)
+type AnnuaireLieux = Page & { departements: number; lieux: LigneLieu[];               // departements : couverts, sans filtre
+  filtres: { departements: DepartementCite[]; villes: string[]; equipements: string[] } };
+type LigneLieu = { slug: string; nom: string; ville: string; departement: DepartementCite; capacite: number | null; postes: number | null;
+  tournois: number; photo: PhotoDeLieu | null };
+type PhotoDeLieu = { image: ImageServie; description: string; langue: Langue };
+// 6 : GET /api/v1/lieux/{slug}?langue=   textes absents : chaîne vide ; langue : celle servie pour tous les textes
+type FicheLieu = Omit<LigneLieu, 'tournois' | 'photo'> & { adresse: string; latitude: number | null; longitude: number | null; homologue: boolean;
+  detail_postes: string; equipements: string[]; precision_equipements: string; connexion: string; accessibilite: string; horaires: string;
+  langue: Langue; photos: PhotoDeLieu[]; responsable: { nom: string; telephone: string; courriel: string } | null; accueille_tournois: boolean;
+  tournois: Rattaches; lien: LienCree };
+
+// 6 : GET /api/v1/communautes?q=&jeu=&ville=&departement=&type=&tri=&page=           (tri : nom, sinon membres)
+type AnnuaireCommunautes = Page & { membres: number; departements: number; communautes: LigneCommunaute[];   // membres, departements : sans filtre
+  filtres: { jeux: JeuCite[]; villes: string[]; departements: DepartementCite[] } };
+type TypeCommunaute = 'joueurs' | 'feminine' | 'scolaire';
+type LigneCommunaute = { slug: string; nom: string; sigle: string; jeux: JeuCite[]; ville: string | null; departement: DepartementCite | null;
+  type: TypeCommunaute; membres: number; plateformes: { service: string; nom: string }[]; lien: LienCree };   // plateformes : liens publiés, dans l'ordre
+// 6 : GET /api/v1/communautes/{slug}?langue=
+type FicheCommunaute = Omit<LigneCommunaute, 'plateformes'> & { image: ImageServie | null; presentation: string; langue: Langue;
+  creation: number | null; lieu: { slug: string; nom: string } | null;
+  liens: { service: string; nom: string; precision: string; controle: string }[];     // controle : AAAA-MM-JJ ; jamais l'adresse du groupe
+  tournois: Rattaches; similaires: LigneCommunaute[] };
+
+// 6 : GET /api/v1/associations?q=&departement=&ville=&jeu=&page=   et   /associations/{slug}?langue=
+type AnnuaireAssociations = Page & { departements: number; associations: LigneAssociation[];
+  filtres: { departements: DepartementCite[]; villes: string[]; jeux: JeuCite[] } };
+type LigneAssociation = { slug: string; nom: string; sigle: string; logo: ImageServie | null; ville: string; departement: DepartementCite; teams: number };
+type FicheAssociation = Omit<LigneAssociation, 'teams'> & { presentation: string; langue: Langue; telephone: string; courriel: string; site: string;
+  teams: (TeamCitee & { logo: ImageServie | null; ville: string; membres: number; jeux: JeuCite[] })[] };
+
+// 6 : ajoutés ailleurs. FicheTeam.club : { slug, nom, sigle } | null
+//     Accueil.communautes[] : jeu devient jeux: string[] (noms courts), ville: string | null, plateformes : noms des liens publiés
+// 6 : ClePage « associations » (disponible: false), rubrique « base », dernière du pied ; six entrées dans src/fiches/registre.ts
+
+// 7
+export async function lireLienService(prefixe: string, code: string, service: string, langue: Langue): Promise<LectureLien>;
+export function SharePanel(p: { lien: LienCourt; langue: Langue; declencheur?: 'bouton' | 'compact';
+  services?: { service: string; nom: string }[] }): ReactNode;                         // absent ou vide : panneau actuel, inchangé
+// 7 : /qr/{prefixe}/{code}/{service} et /qr/{prefixe}/{code}/{service}.{svg,png}
+
+// 8 ; Liste et Adresse : types de la 3b (src/api/annuaires.ts). Les en-têtes portent le h1 ; aucun titre de bloc ailleurs : il est à la page
+export function VenueDirectory(p: { langue: Langue; lieux: LigneLieu[]; adresse: Adresse }): ReactNode;
+export function VenueHeader(p: { lieu: FicheLieu; langue: Langue; partage: ReactNode }): ReactNode;           // « Itinéraire » compris
+export function VenueGallery(p: { photos: PhotoDeLieu[]; langue: Langue }): ReactNode;
+export function VenueSpecs(p: { lieu: FicheLieu; langue: Langue }): ReactNode;
+export function VenueContact(p: { responsable: NonNullable<FicheLieu['responsable']>; langue: Langue }): ReactNode;
+// 9 ; partage : le SharePanel posé par la page, null sans lien lu
+export function CommunityDirectory(p: { langue: Langue; communautes: LigneCommunaute[]; adresse: Adresse }): ReactNode;   // sert aussi aux similaires
+export function CommunityHeader(p: { communaute: FicheCommunaute; langue: Langue; adresseLieu: Adresse; rejoindre: ReactNode }): ReactNode;
+export function JoinLinks(p: { communaute: FicheCommunaute; langue: Langue; partage: ReactNode; signaler?: string }): ReactNode;
+// 13 ; TeamHeader gagne adresseClub?: Adresse
+export function AssociationDirectory(p: { langue: Langue; associations: LigneAssociation[]; adresse: Adresse }): ReactNode;
+export function AssociationHeader(p: { association: FicheAssociation; langue: Langue }): ReactNode;
+export function ClubTeams(p: { teams: FicheAssociation['teams']; langue: Langue; adresse: Adresse }): ReactNode;
+// 11, 12, 13 : lireAnnuaire… et lireFiche… dans src/api/{lieux,communautes,associations}.ts, mêmes états qu'en 3b
+```
+
+Paramètres d'adresse du site : ceux de l'API. Tant que le lot 14 n'a pas ouvert les pages, `adresseDisponible` rend `undefined` : les lots 11 à 13
+construisent leurs propres adresses avec `localiser`, et ne montrent aucun lien vers les pages des autres.
+
+### Table de contrôle
+
+| Producteur | Consommateur | Fichier ou interface | Verdict |
+|---|---|---|---|
+| 1 | 5, 6 | Fichiers générés | Un seul lot actif à la fois : 1, puis 5, puis 6 ; aucun autre ne régénère |
+| 1 | 3, 7 | `normaliser`, `joindre`, route à trois parties | Successifs |
+| 2 | 3, 6 | `Lieu`, `publies`, service, démonstration | Successifs ; le 6 ajoute la lecture de l'annuaire et de la fiche |
+| 3 | 4 | `accueil/**` au 3, `teams/**` au 4 | Aucun fichier commun ; le filtre « publiée » des associations de l'accueil et une association de démonstration non publiée viennent au 6 |
+| 3 | 6 | `accueil`, `jeux`, `communautes`, `tournois` | Successifs ; le 3 garde les cinq communautés et la forme des réponses, le 6 enrichit et change la forme |
+| 6 | 8, 9 | Types des lieux et des communautés | Écrits à la main d'après ce contrat ; les 11 et 12 prouvent qu'ils correspondent au schéma |
+| 6 | 13, 14 | `TeamHeader.test`, `CommunityCard`, `page-sections`, `src/config`, `src/fiches`, `habillage.*` | Successifs |
+| 7 | 9 | `SharePanel` | Le 9 le reçoit par `partage` ; sa modale montre `/qr/k/<code>/<service>.svg`, chargé à l'ouverture |
+| 7 | 12 | `SharePanel.services` | Successifs |
+| 8 | 9 | `src/styles/**` | Au 8 seul ; un token manquant ailleurs se signale |
+| 8, 9 | 11, 12 | Composants, types, textes | Successifs ; retouchés seulement pour un défaut vu sur les vraies pages |
+| 11, 12, 13 | 14 | Pages, `e2e/tests` | Successifs ; le 14 y ajoute les liens entre pages |
+| 5 | 9, 12 | `/contact?objet=…&page=…` | Adresse fixée aux § 6 et 10 |
+| 10 | 14 | Documents légaux | Aucun fichier commun |
+
+### Arbitrages
+
+- **Tests navigateur complets** : laissés à la CI de chaque PR ; en local, chaque lot joue les fichiers qu'il touche. Aucun test ne suit une redirection
+  externe : il lit `Location`.
+- **Pages avant ouverture** : accessibles par leur adresse sur la branche de la mission, sans aucun lien vers elles ; le lot 14 ouvre les trois ensemble.

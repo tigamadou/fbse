@@ -34,7 +34,7 @@ fiche reprend la page d'une team (`teams/[slug]/page.tsx`, `TeamHeader`). Aucune
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 8
+Statut : ✅ terminé
 
 - [x] **Tâche 1** Types, lecture de l'API et textes
 - [x] **Tâche 2** `AssociationDirectory`
@@ -43,7 +43,7 @@ Statut : 🟡 en cours · Prochaine tâche : 8
 - [x] **Tâche 5** `TeamHeader` : `adresseClub`
 - [x] **Tâche 6** Annuaire `/associations`
 - [x] **Tâche 7** Fiche `/associations/<adresse>`
-- [ ] **Tâche 8** Vérification du lot
+- [x] **Tâche 8** Vérification du lot
 
 > Reprise : (vide)
 

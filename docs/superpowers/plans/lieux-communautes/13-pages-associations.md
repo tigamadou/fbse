@@ -34,9 +34,9 @@ fiche reprend la page d'une team (`teams/[slug]/page.tsx`, `TeamHeader`). Aucune
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Types, lecture de l'API et textes
+- [x] **Tâche 1** Types, lecture de l'API et textes
 - [ ] **Tâche 2** `AssociationDirectory`
 - [ ] **Tâche 3** `AssociationHeader`
 - [ ] **Tâche 4** `ClubTeams`

@@ -26,7 +26,7 @@
   &__titre {
     margin: 0 0 sp(3);
 
-    @include display-title(h2);
+    @include display-title(h3);
   }
 
   &__texte {

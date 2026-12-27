@@ -32,7 +32,7 @@ const communautes = {
   },
   /** Dans le sous-titre d'une carte ; vide : rien n'est écrit. */
   qualificatif: { joueurs: '', feminine: 'féminine', scolaire: 'scolaire' },
-  tri: { 'membres:desc': 'Membres', 'nom:asc': 'Nom' },
+  tri: { 'membres:desc': 'Membres', 'nom:asc': 'Nom, A à Z' },
   resultats: (v: string, n: number) => accorder(v, n, 'résultat', 'résultats'),
   nomTotal: (n: number) => (n > 1 ? 'communautés' : 'communauté'),
   aucun: 'Aucune communauté trouvée',
@@ -41,7 +41,7 @@ const communautes = {
   panne: { titre: 'Annuaire indisponible', explication: 'L’annuaire des communautés n’a pas pu être chargé.' },
   panneFiche: { titre: 'Page indisponible', explication: 'La page de cette communauté n’a pas pu être chargée.' },
   titrePage: (nom: string) => `${nom} — Communautés`,
-  descriptionFiche: (nom: string) => `La communauté ${nom}\u00a0: jeux, liens pour la rejoindre et tournois.`,
+  descriptionFiche: (nom: string) => `La communauté ${nom} à la Fédération Béninoise des Sports Électroniques.`,
   multiJeux: 'Multi-jeux',
   nationale: 'Nationale',
   membres: (v: string, n: number) => accorder(v, n, 'membre', 'membres'),

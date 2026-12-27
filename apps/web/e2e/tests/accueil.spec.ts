@@ -179,7 +179,8 @@ for (const { adresse, langue } of PAGES) {
       test(`le bouton de la section ${section} préremplit l’objet du contact`, async ({ page }) => {
         await page.goto(adresse);
         const cible = `${prefixe}/contact?objet=${objet}`;
-        const lien = page.locator(`.p-accueil__${section} .p-accueil__action a`);
+        // La section des associations porte aussi le lien vers son annuaire : le bouton se vise par son objet
+        const lien = page.locator(`.p-accueil__${section} .p-accueil__action a[href*="?objet="]`);
         await expect(lien).toHaveAttribute('href', cible);
 
         await lien.click();
@@ -714,15 +715,64 @@ for (const { prefixe, annuaireCommunautes, annuaireAssociations } of [
       }
     }
 
-    for (const [section, nom, adresse] of [
-      ['communautes', annuaireCommunautes, `${prefixe}/communautes`],
-      ['associations', annuaireAssociations, `${prefixe}/associations`],
+    for (const [cible, nom, adresse] of [
+      ['.p-accueil__communautes .p-accueil__tout', annuaireCommunautes, `${prefixe}/communautes`],
+      ['.p-accueil__associations .p-accueil__annuaire', annuaireAssociations, `${prefixe}/associations`],
     ]) {
-      const tout = page.locator(`.p-accueil__${section} .p-accueil__tout`);
+      const tout = page.locator(cible!);
       await expect(tout).toHaveAccessibleName(nom!);
       await expect(tout).toHaveAttribute('href', adresse!);
       expect((await tout.boundingBox())!.height, nom).toBeGreaterThanOrEqual(44);
       expect((await request.get(adresse!, { maxRedirects: 0 })).status(), adresse).toBe(200);
     }
+  });
+
+  test(`le lien vers toutes les associations accompagne le bouton d’affiliation (${prefixe || '/'})`, async ({
+    page,
+  }) => {
+    await page.goto(prefixe || '/');
+    await page.evaluate(() => document.fonts.ready);
+    const section = page.locator('.p-accueil__associations');
+    // Un seul lien à toutes les largeurs : ni doublon à l'écoute, ni deux arrêts clavier
+    await expect(page.locator(`main a[href="${prefixe}/associations"]`)).toHaveCount(1);
+    const annuaire = section.locator('.p-accueil__action a').first();
+    const affiliation = section.locator(`.p-accueil__action a[href="${prefixe}/contact?objet=affiliation"]`);
+    await expect(annuaire).toHaveAccessibleName(annuaireAssociations);
+
+    const [lien, bouton, titre, logos] = await Promise.all(
+      [annuaire, affiliation, section.locator('.p-accueil__tete'), section.locator('.c-logo-row')].map(
+        async (cible) => (await cible.boundingBox())!,
+      ),
+    );
+    // Les deux boutons ne serrent pas le titre au point d'y couper un mot
+    const coupes = await section.locator('h2').evaluate((h2) => {
+      const texte = h2.firstChild!;
+      return [...texte.textContent!.matchAll(/\S+/g)].flatMap((mot) => {
+        const plage = document.createRange();
+        plage.setStart(texte, mot.index);
+        plage.setEnd(texte, mot.index + mot[0].length);
+        return plage.getClientRects().length > 1 ? [mot[0]] : [];
+      });
+    });
+    expect(coupes).toEqual([]);
+    if (page.viewportSize()!.width >= 768) {
+      // À droite du titre, au-dessus des logos : côte à côte dès « lg », l'un sous l'autre avant
+      if (page.viewportSize()!.width >= 1024) {
+        expect(Math.round(lien.y)).toBe(Math.round(bouton.y));
+        expect(lien.x + lien.width).toBeLessThanOrEqual(bouton.x);
+      } else {
+        expect(lien.y + lien.height).toBeLessThanOrEqual(bouton.y);
+      }
+      expect(lien.x).toBeGreaterThanOrEqual(titre.x + titre.width);
+      expect(lien.y + lien.height).toBeLessThanOrEqual(logos.y);
+    } else {
+      // Sous les logos, avant le bouton
+      expect(lien.y).toBeGreaterThanOrEqual(logos.y + logos.height);
+      expect(lien.y + lien.height).toBeLessThanOrEqual(bouton.y);
+    }
+    // Le clavier suit le même ordre : le lien puis le bouton
+    await annuaire.focus();
+    await page.keyboard.press('Tab');
+    await expect(affiliation).toBeFocused();
   });
 }

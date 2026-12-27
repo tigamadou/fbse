@@ -215,11 +215,21 @@ export function Associations({ donnees, langue }: Proprietes<'associations'>): R
       surtitre={surtitre}
       titre={titre}
       intro={intro}
+      // Le lien vers l'annuaire : sous les logos en mobile, à droite du titre dès « md » (maquette). Un seul pour les deux
       action={
-        contact && (
-          <Button href={`${contact}?objet=affiliation`} taille={48}>
-            {action}
-          </Button>
+        (annuaire || contact) && (
+          <>
+            {annuaire && (
+              <Button href={annuaire} variante="secondaire" taille={48} className="p-accueil__annuaire">
+                {tout}
+              </Button>
+            )}
+            {contact && (
+              <Button href={`${contact}?objet=affiliation`} taille={48}>
+                {action}
+              </Button>
+            )}
+          </>
         )
       }
     >
@@ -232,8 +242,6 @@ export function Associations({ donnees, langue }: Proprietes<'associations'>): R
           href: adresseDisponible('associations', langue, slug),
         }))}
       />
-      {/* Sous les logos : l'emplacement d'action de la section garde le seul bouton d'affiliation */}
-      {annuaire && <Lien href={annuaire} texte={tout} />}
     </Section>
   );
 }

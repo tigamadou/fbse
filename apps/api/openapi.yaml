@@ -464,6 +464,58 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErreurLien'
           description: ''
+  /api/v1/liens/{prefixe}/{code}/{service}:
+    get:
+      operationId: lire_lien_service
+      description: Comme la lecture d'un lien court, pour un service externe ; l'adresse
+        du groupe n'est pas rendue.
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: path
+        name: prefixe
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: service
+        schema:
+          type: string
+        required: true
+      tags:
+      - liens
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LienService'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurLien'
+          description: ''
+        '410':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurLien'
+          description: ''
   /api/v1/partenaires:
     get:
       operationId: lister_partenaires
@@ -2189,6 +2241,42 @@ components:
       required:
       - code
       - prefixe
+    LienService:
+      type: object
+      properties:
+        prefixe:
+          type: string
+        code:
+          type: string
+        adresse_courte:
+          type: string
+          description: Adresse complète, http(s):// compris
+        page:
+          type: string
+          description: Chemin interne, sans langue
+        titre:
+          type: string
+        surtitre:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+        service:
+          $ref: '#/components/schemas/ServiceExterne'
+      required:
+      - adresse_courte
+      - code
+      - langue
+      - page
+      - prefixe
+      - service
+      - surtitre
+      - titre
     LigneJoueur:
       type: object
       properties:
@@ -2837,6 +2925,17 @@ components:
       - jeux
       - palmares
       - selections
+    ServiceExterne:
+      type: object
+      properties:
+        cle:
+          type: string
+          description: Code de deux lettres du service
+        nom:
+          type: string
+      required:
+      - cle
+      - nom
     Services:
       type: object
       properties:

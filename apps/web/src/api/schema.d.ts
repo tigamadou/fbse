@@ -242,6 +242,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/liens/{prefixe}/{code}/{service}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Comme la lecture d'un lien court, pour un service externe ; l'adresse du groupe n'est pas rendue. */
+        get: operations["lire_lien_service"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/partenaires": {
         parameters: {
             query?: never;
@@ -940,6 +957,24 @@ export interface components {
             prefixe: string;
             code: string;
         };
+        LienService: {
+            prefixe: string;
+            code: string;
+            /** @description Adresse complète, http(s):// compris */
+            adresse_courte: string;
+            /** @description Chemin interne, sans langue */
+            page: string;
+            titre: string;
+            surtitre: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            service: components["schemas"]["ServiceExterne"];
+        };
         LigneJoueur: {
             slug: string;
             pseudo: string;
@@ -1155,6 +1190,11 @@ export interface components {
             selections: components["schemas"]["SelectionResume"][];
             palmares: components["schemas"]["Resultat"][];
             echeances: components["schemas"]["Echeance"][];
+        };
+        ServiceExterne: {
+            /** @description Code de deux lettres du service */
+            cle: string;
+            nom: string;
         };
         Services: {
             base: boolean;
@@ -1646,6 +1686,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LienCourt"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurLien"];
+                };
+            };
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurLien"];
+                };
+            };
+        };
+    };
+    lire_lien_service: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path: {
+                code: string;
+                prefixe: string;
+                service: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LienService"];
                 };
             };
             404: {

@@ -68,7 +68,9 @@ const lieux: Traduction<typeof fr> = {
   aucunPour: (recherche: string) => `No venue found for “${recherche}”`,
   vide: { titre: 'No venue yet', explication: 'The venue directory is still empty.' },
   panne: { titre: 'Directory unavailable', explication: 'The venue directory could not be loaded.' },
-  demo: {},
+  demo: {
+    annuaire: { liste: 'Six venues', vide: 'Empty list' },
+  },
 };
 
 export default lieux;

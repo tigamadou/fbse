@@ -1,0 +1,175 @@
+@use 'abstracts' as *;
+
+.c-venue-directory {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  // La carte remplit sa case : les cartes d'une même rangée ont la même hauteur
+  > li {
+    display: grid;
+    min-width: 0;
+  }
+
+  // Sous md, la ligne de 18b : la vignette à gauche, le nom, puis une ligne d'informations
+  &__carte {
+    position: relative;
+
+    // Le z-index du lien étendu reste interne à la carte
+    isolation: isolate;
+    min-width: 0;
+    min-height: calc(#{$venue-thumb-height} + #{2 * sp(3)});
+    padding: sp(3) 0 sp(3) calc(#{$venue-thumb-width} + #{sp(3)});
+    border-bottom: 1px solid $color-line;
+    color: $color-ink-2;
+    overflow-wrap: anywhere;
+
+    @include type(meta);
+
+    &:has(.c-venue-directory__lien):hover {
+      border-color: $color-ink-4;
+    }
+  }
+
+  &__image {
+    position: absolute;
+    top: sp(3);
+    left: 0;
+    width: $venue-thumb-width;
+    height: $venue-thumb-height;
+    overflow: hidden;
+    border-radius: $radius-media;
+    background: $color-surface-neutral;
+
+    .c-photo {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__nom {
+    margin: 0 0 sp(1);
+    color: $color-ink;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+
+    @include type(titre-carte-sm);
+  }
+
+  // Le lien couvre la carte : elle reste cliquable sans JavaScript, et ne compte qu'un lien
+  &__lien {
+    text-decoration: none;
+
+    &:hover {
+      color: inherit;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+    }
+
+    // L'anneau entoure la carte, pas le texte
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        @include focus-ring;
+      }
+    }
+  }
+
+  &__lieu,
+  &__chiffres {
+    display: inline;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__info {
+    display: inline;
+
+    &--departement,
+    &--places {
+      display: none;
+    }
+  }
+
+  // Le séparateur est dessiné ici, jamais écrit : sous md, tout élément après la ville le porte
+  &__info:not(&__info--ville)::before {
+    content: ' · ';
+  }
+
+  @include mq(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: sp(3);
+
+    &__carte {
+      min-height: 0;
+      padding: 0 0 sp(4);
+      border: 1px solid $color-line;
+      border-radius: $radius-card;
+      background: $color-surface;
+      box-shadow: $shadow-card;
+    }
+
+    &__image {
+      position: static;
+      width: 100%;
+      height: auto;
+      aspect-ratio: $venue-card-ratio;
+      border-radius: $radius-card $radius-card 0 0;
+    }
+
+    &__nom {
+      margin-top: sp(3);
+      padding-inline: sp(4);
+
+      @include type(h3);
+    }
+
+    &__lien::after {
+      border-radius: $radius-card;
+    }
+
+    // Chaque liste a sa ligne ; le séparateur ne reste qu'entre deux voisins
+    &__lieu,
+    &__chiffres {
+      display: block;
+    }
+
+    // Deux classes : la remise à zéro des listes (« ul[role='list'] ») ne doit pas reprendre le retrait
+    &__carte > &__lieu,
+    &__carte > &__chiffres {
+      padding-inline: sp(4);
+    }
+
+    &__info--departement,
+    &__info--places {
+      display: inline;
+    }
+
+    &__info:not(&__info--ville)::before {
+      content: none;
+    }
+
+    &__info + &__info::before {
+      content: ' · ';
+    }
+  }
+
+  @include mq(lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @include mq(xl) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

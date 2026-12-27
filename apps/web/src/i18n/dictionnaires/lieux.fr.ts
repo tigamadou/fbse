@@ -68,7 +68,9 @@ const lieux = {
   aucunPour: (recherche: string) => `Aucun lieu trouvé pour «\u00a0${recherche}\u00a0»`,
   vide: { titre: 'Aucun lieu pour le moment', explication: 'L’annuaire des lieux est encore vide.' },
   panne: { titre: 'Annuaire indisponible', explication: 'L’annuaire des lieux n’a pas pu être chargé.' },
-  demo: {},
+  demo: {
+    annuaire: { liste: 'Six lieux', vide: 'Liste vide' },
+  },
 };
 
 export default lieux;

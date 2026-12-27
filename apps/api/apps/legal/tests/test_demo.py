@@ -30,7 +30,7 @@ def forme(article: dict[str, Any]) -> tuple[object, ...]:
     return article["cle"], blocs
 
 
-@pytest.mark.parametrize("suffixe", ["", "-0.2", "-0.3"], ids=["0.1", "0.2", "0.3"])
+@pytest.mark.parametrize("suffixe", ["", "-0.2", "-0.3", "-0.4"], ids=["0.1", "0.2", "0.3", "0.4"])
 def test_anglais_fidele_a_la_structure(suffixe: str) -> None:
     source_fr = (CONTENUS / f"fr{suffixe}.md").read_text(encoding="utf-8")
     source_en = (CONTENUS / f"en{suffixe}.md").read_text(encoding="utf-8")
@@ -62,10 +62,11 @@ def etat() -> list[tuple[str, str, date, bool, bool]]:
 
 ANCIENNES = [(cle, "0.1", date(2026, 12, 24), True, True) for cle in Version.Cle.values]
 
-# Les éditions d'avant la 0.3 : numéro, date, suffixe des fichiers, documents
+# Les éditions d'avant la 0.4 : numéro, date, suffixe des fichiers, documents
 PASSEES = [
     ("0.1", date(2026, 12, 24), "", list(Version.Cle.values)),
     ("0.2", date(2026, 12, 25), "-0.2", NOUVEAUX),
+    ("0.3", date(2026, 12, 26), "-0.3", ["confidentialite"]),
 ]
 
 
@@ -91,8 +92,9 @@ ATTENDUES = sorted(
     ANCIENNES
     + [(cle, "0.2", date(2026, 12, 25), True, True) for cle in NOUVEAUX]
     + [("confidentialite", "0.3", date(2026, 12, 26), True, True)]
+    + [("confidentialite", "0.4", date(2026, 12, 27), True, True)]
 )
-DERNIERES = {"mentions-legales": "0.1", "cgu": "0.1", "confidentialite": "0.3", "protection-des-mineurs": "0.2"}
+DERNIERES = {"mentions-legales": "0.1", "cgu": "0.1", "confidentialite": "0.4", "protection-des-mineurs": "0.2"}
 
 
 @pytest.mark.parametrize("langue", ["fr", "en"])
@@ -102,7 +104,7 @@ def test_charger(client: Client, langue: str) -> None:
     assert etat() == ATTENDUES
     attendus = dict(zip(Version.Cle.values, textes(langue), strict=True))
     attendus |= dict(zip(NOUVEAUX, textes(f"{langue}-0.2"), strict=True))
-    attendus |= dict(zip(["confidentialite"], textes(f"{langue}-0.3"), strict=True))
+    attendus |= dict(zip(["confidentialite"], textes(f"{langue}-0.4"), strict=True))
     for cle in Version.Cle.values:
         servi = client.get(f"/api/v1/legal/{cle}?langue={langue}").json()
         assert (servi["numero"], servi["langue"], servi["introduction"], servi["articles"]) == (
@@ -113,7 +115,7 @@ def test_charger(client: Client, langue: str) -> None:
         )
 
 
-@pytest.mark.parametrize("editions", [1, 2], ids=["base en 0.1", "base en 0.2"])
+@pytest.mark.parametrize("editions", [1, 2, 3], ids=["base en 0.1", "base en 0.2", "base en 0.3"])
 def test_charger_sur_une_base_existante(editions: int) -> None:
     publier_les_editions(editions)
     avant = list(Version.objects.order_by("pk").values())
@@ -130,11 +132,11 @@ def test_charger_deux_fois() -> None:
 
     demo.charger()
 
-    assert len(avant) == 7
+    assert len(avant) == 8
     assert list(Version.objects.order_by("pk").values()) == avant
 
 
-@pytest.mark.parametrize(("editions", "numero"), [(1, "0.2"), (2, "0.3")])
+@pytest.mark.parametrize(("editions", "numero"), [(1, "0.2"), (2, "0.3"), (3, "0.4")])
 def test_texte_modifie_apres_publication(editions: int, numero: str) -> None:
     publier_les_editions(editions)
     publier_texte(donnees(document="confidentialite", numero=numero))

@@ -9,6 +9,7 @@ from django.db import IntegrityError, transaction
 
 from apps.liens import registre
 from apps.liens.contrat import Contenu, Indisponible
+from apps.liens.externes import AdresseRefusee, Service, normaliser
 from apps.liens.models import Lien
 
 journal = logging.getLogger(__name__)
@@ -21,6 +22,7 @@ ESSAIS = 10
 # Vérifiées avant la mise en minuscules : le signe Kelvin deviendrait « k »
 FORME_PREFIXE = re.compile(r"[A-Za-z]")
 FORME_CODE = re.compile(r"[A-Za-z0-9-]{2,16}")
+FORME_SERVICE = re.compile(r"[A-Za-z]{2}")
 # Une seule barre en tête, ni barre inverse ni caractère de contrôle : la redirection ne quitte pas le site
 FORME_PAGE = re.compile(r"/(?!/)[A-Za-z0-9._~\-/?=&%#]*")
 
@@ -109,3 +111,25 @@ def resoudre(prefixe: str, code: str) -> tuple[Lien, Contenu] | Absent:
         journal.error("Lien %s : page non interne %r", lien, contenu.page)
         return Absent.INTROUVABLE
     return lien, contenu
+
+
+def resoudre_service(prefixe: str, code: str, service: str) -> tuple[Lien, Contenu, Service, str] | Absent:
+    """Le lien, son contenu publié et l'adresse normalisée du groupe. Elle ne sort que dans `Location`."""
+    if not FORME_SERVICE.fullmatch(service) or service.lower() not in Service.values:
+        return Absent.INTROUVABLE
+    demande = Service(service.lower())
+    resultat = resoudre(prefixe, code)
+    if isinstance(resultat, Absent):
+        return resultat
+
+    lien, contenu = resultat
+    joindre = getattr(registre.fournisseur(lien.prefixe), "joindre", None)
+    adresse = None if joindre is None else joindre(lien.cible, demande.value)
+    if adresse is None:
+        return Absent.INTROUVABLE
+    try:
+        return lien, contenu, demande, normaliser(demande, adresse)
+    except AdresseRefusee:
+        # Sans l'adresse ni la trace de l'exception : elle peut porter un numéro
+        journal.error("Lien %s, service %s : adresse refusée", lien, demande.value)
+        return Absent.INTROUVABLE

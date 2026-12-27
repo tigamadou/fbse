@@ -2,10 +2,14 @@
 
     PREFIXE: str                                   # une lettre a-z, unique dans le projet
     def trouver(cible: str) -> Contenu | Indisponible: ...
+    def joindre(cible: str, service: str) -> str | None: ...   # facultatif
 
 `cible` est l'identifiant stable du contenu dans son app, jamais son slug. `trouver` rend `SUPPRIME` pour une cible qui
 n'existe plus et `NON_PUBLIE` pour un brouillon, sans aucun texte. Les modèles s'importent dans la fonction : le module
 peut être chargé avant eux. Rien d'autre à déclarer, le module est découvert comme les routes.
+
+`joindre` est facultatif (absent : aucun service). Il rend l'adresse enregistrée du lien publié (contrôlé) vers
+`service`, deux lettres minuscules (`externes.Service`), `None` sinon ; `liens` la normalise avant de rediriger.
 """
 
 from dataclasses import dataclass

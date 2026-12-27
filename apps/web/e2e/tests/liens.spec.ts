@@ -61,10 +61,44 @@ test('HEAD donne la redirection sans cache, la 404 et la 410', async ({ request 
   expect((await request.head('/d/retire', sansRedirection)).status()).toBe(410);
 });
 
-test('la troisième partie est réservée', async ({ request }) => {
-  for (const adresse of ['/k/tkc/wa', '/d/otk3/wa']) {
-    expect((await request.get(adresse, sansRedirection)).status()).toBe(404);
+// La redirection sort du site : elle se lit dans l'en-tête, sans jamais la suivre
+test('un lien de service redirige hors du site, sans cache ni référencement', async ({ request }) => {
+  for (const adresse of ['/d/otk3/wa', '/D/OTK3/WA']) {
+    for (const reponse of [await request.get(adresse, sansRedirection), await request.head(adresse, sansRedirection)]) {
+      expect(reponse.status(), adresse).toBe(302);
+      expect(reponse.headers()['location'], adresse).toBe('https://chat.whatsapp.com/FAUX-GROUPE-DEMONSTRATION');
+      expect(reponse.headers()['cache-control'], adresse).toBe('no-store');
+      expect(reponse.headers()['x-robots-tag'], adresse).toBe('noindex, nofollow');
+    }
   }
+});
+
+test('un service absent, inconnu ou non publié donne la 404 du site', async ({ request }) => {
+  for (const adresse of ['/d/otk3/tg', '/d/otk3/zz', '/d/prive/wa', '/d/zzzz/wa', '/k/zzzz/wa']) {
+    const reponse = await request.get(adresse, sansRedirection);
+    const corps = await reponse.text();
+
+    expect(reponse.status(), adresse).toBe(404);
+    expect(reponse.headers()['content-type'], adresse).toContain('text/html');
+    expect(reponse.headers()['location'], adresse).toBeUndefined();
+    expect(corps, adresse).toContain('c-404__titre');
+    expect(corps, adresse).not.toContain('"detail"');
+  }
+});
+
+test('le service d’un contenu supprimé répond 410', async ({ request }) => {
+  expect((await request.get('/d/retire/wa', sansRedirection)).status()).toBe(410);
+});
+
+test('l’API décrit un lien de service sans son adresse', async ({ request }) => {
+  const reponse = await request.get('/api/v1/liens/d/otk3/wa');
+
+  expect(reponse.status()).toBe(200);
+  const corps = await reponse.text();
+  expect(corps).not.toContain('whatsapp.com');
+  const lien = JSON.parse(corps);
+  expect(lien.service).toEqual({ cle: 'wa', nom: 'WhatsApp' });
+  expect(lien.adresse_courte).toMatch(/\/d\/otk3\/wa$/);
 });
 
 test('un contenu supprimé répond 410 à son adresse courte', async ({ page }, info) => {

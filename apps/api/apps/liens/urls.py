@@ -5,7 +5,7 @@ from django.http import HttpRequest
 from django.http.response import HttpResponseBase
 from django.urls import path
 
-from apps.liens.views import LireLienView, aller, service_externe
+from apps.liens.views import LireLienServiceView, LireLienView, aller, service_externe
 
 Vue = Callable[..., HttpResponseBase]
 
@@ -26,4 +26,10 @@ urlpatterns = [
     path("liens/<str:prefixe>/<str:code>", sans_cache(LireLienView.as_view()), name="lire-lien"),
     path("liens/<str:prefixe>/<str:code>/aller", sans_cache(aller), name="aller-lien"),
     path("liens/<str:prefixe>/<str:code>/<str:service>/aller", sans_cache(service_externe), name="aller-service"),
+    # Après « aller-lien » : « aller » n'est pas un service
+    path(
+        "liens/<str:prefixe>/<str:code>/<str:service>",
+        sans_cache(LireLienServiceView.as_view()),
+        name="lire-lien-service",
+    ),
 ]

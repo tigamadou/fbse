@@ -42,7 +42,7 @@ const communautes: Traduction<typeof fr> = {
   panne: { titre: 'Directory unavailable', explication: 'The community directory could not be loaded.' },
   panneFiche: { titre: 'Page unavailable', explication: 'This community page could not be loaded.' },
   titrePage: (nom) => `${nom} — Communities`,
-  descriptionFiche: (nom) => `The ${nom} community: games, links to join and tournaments.`,
+  descriptionFiche: (nom) => `The ${nom} community at the Benin Esports Federation.`,
   multiJeux: 'Multi-game',
   nationale: 'Nationwide',
   membres: (v, n) => accorder(v, n, 'member', 'members'),

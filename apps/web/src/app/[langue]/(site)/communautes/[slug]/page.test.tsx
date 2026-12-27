@@ -262,13 +262,7 @@ const image = { adresse: '/logo.png', largeur: 400, hauteur: 400, partage: '/par
 test.each([
   ['fr', 'Les joueurs de Tekken.', 'Tekken Cotonou — Communautés', 'Les joueurs de Tekken.', 'fr_FR'],
   ['en', 'Tekken players.', 'Tekken Cotonou — Communities', 'Tekken players.', 'en_GB'],
-  [
-    'en',
-    '',
-    'Tekken Cotonou — Communities',
-    'The Tekken Cotonou community: games, links to join and tournaments.',
-    'en_GB',
-  ],
+  ['en', '', 'Tekken Cotonou — Communities', 'The Tekken Cotonou community at the Benin Esports Federation.', 'en_GB'],
 ])('métadonnées en %s avec « %s »', async (langue, presentation, titre, description, locale) => {
   servir({ presentation, langue: langue as 'fr' | 'en', image });
 

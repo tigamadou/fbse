@@ -46,8 +46,8 @@ test('écrit les phrases à paramètre', () => {
   expect(fr.aucunPour('x')).toBe('Aucune communauté trouvée pour «\u00a0x\u00a0»');
   expect(en.aucunPour('x')).toBe('No community found for “x”');
   expect([fr.titrePage('Alpha'), en.titrePage('Alpha')]).toEqual(['Alpha — Communautés', 'Alpha — Communities']);
-  expect(fr.descriptionFiche('Alpha')).toBe('La communauté Alpha\u00a0: jeux, liens pour la rejoindre et tournois.');
-  expect(en.descriptionFiche('Alpha')).toBe('The Alpha community: games, links to join and tournaments.');
+  expect(fr.descriptionFiche('Alpha')).toBe('La communauté Alpha à la Fédération Béninoise des Sports Électroniques.');
+  expect(en.descriptionFiche('Alpha')).toBe('The Alpha community at the Benin Esports Federation.');
   expect([fr.qr.ouvrir('Alpha'), en.qr.ouvrir('Alpha')]).toEqual([
     'Afficher le QR de Alpha',
     'Show the QR code for Alpha',

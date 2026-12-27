@@ -58,7 +58,8 @@ export default async function DemoEnTeteCommunaute({ params }: Proprietes) {
       communaute: {
         ...complete,
         nom: annuaire.nomLong,
-        sigle: 'CFJCL',
+        // Six lettres larges : la longueur maximale d'un sigle
+        sigle: 'MMMMMM',
         // 600 caractères : la limite d'une présentation
         presentation: `${enTete.presentation} `.repeat(5).slice(0, 600),
         jeux: ['de combat', 'de course', 'de stratégie'].map((genre, rang) => ({

@@ -130,6 +130,11 @@
         grid-column: 1 / -1;
       }
     }
+
+    // Deux colonnes dans l’encadré de l’en-tête : un libellé français y tient sur une ligne
+    > .c-button {
+      padding-inline: sp(3);
+    }
   }
 
   &__avertissement {

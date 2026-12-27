@@ -68,7 +68,8 @@ export function communautesDemo(nomLong: string): LigneCommunaute[] {
       ...COMPLETE,
       slug: 'nom-long',
       nom: nomLong,
-      sigle: 'CFJCL',
+      // Six lettres larges : la longueur maximale d'un sigle
+      sigle: 'MMMMMM',
       membres: 0,
       lien: { prefixe: 'k', code: 'cfjcl' },
     },

@@ -102,3 +102,28 @@ test('boutons, icônes et liens de 44 px', async ({ page }) => {
   expect(cibles.length).toBeGreaterThan(8);
   expect(await zonesTropPetites(cibles)).toEqual([]);
 });
+
+test('un sigle de six lettres larges tient dans le rond', async ({ page }) => {
+  await page.goto(ADRESSE);
+  await page.evaluate(() => document.fonts.ready);
+
+  const mesure = await carte(page, 4)
+    .locator('.c-community-directory__sigle')
+    .evaluate((rond) => {
+      const plage = document.createRange();
+      plage.selectNodeContents(rond);
+      const rayon = rond.getBoundingClientRect().width / 2;
+      // Demi-hauteur d'une capitale : la corde du rond à cette hauteur borne la largeur du texte
+      const capitale = parseFloat(getComputedStyle(rond).fontSize) * 0.35;
+      return {
+        sigle: rond.textContent,
+        texte: plage.getBoundingClientRect().width,
+        lignes: new Set(Array.from(plage.getClientRects()).map(({ top }) => Math.round(top))).size,
+        place: 2 * Math.sqrt(rayon ** 2 - capitale ** 2),
+      };
+    });
+
+  expect(mesure.sigle).toBe('MMMMMM');
+  expect(mesure.lignes, JSON.stringify(mesure)).toBe(1);
+  expect(mesure.texte, JSON.stringify(mesure)).toBeLessThanOrEqual(mesure.place);
+});

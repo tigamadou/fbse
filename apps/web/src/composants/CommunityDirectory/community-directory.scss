@@ -42,13 +42,16 @@
     flex: none;
     align-items: center;
     justify-content: center;
-    width: $avatar-md;
-    height: $avatar-md;
+    width: $avatar-lg;
+    height: $avatar-lg;
     overflow: hidden;
     border-radius: $radius-pill;
     background: $color-surface-alt;
     font-family: $font-display;
     font-weight: $weight-bold;
+
+    // Six lettres larges, la longueur maximale d’un sigle, tiennent dans le rond
+    @include type(meta);
   }
 
   &__nom {

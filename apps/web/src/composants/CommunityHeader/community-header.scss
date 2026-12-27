@@ -79,7 +79,12 @@
     font-weight: $weight-bold;
     overflow-wrap: anywhere;
 
-    @include type(h3);
+    // Six lettres tiennent dans le rond de 72 px
+    @include type(label);
+
+    @include mq(md) {
+      @include type(h3);
+    }
   }
 
   &__texte {
@@ -147,7 +152,8 @@
       display: none;
     }
 
-    h2 {
+    // Le titre posé par la page seulement : le panneau de partage, rendu dans l’encadré, a le sien
+    > h2 {
       margin: 0;
 
       @include display-title(h3);

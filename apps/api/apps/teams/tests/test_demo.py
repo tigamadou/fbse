@@ -90,12 +90,12 @@ def test_cotonou_titans() -> None:
     assert [joueur.pseudo for joueur in membres.exclude(pk__in=affichables().values("pk"))] == ["Dossou_FC"]
 
 
-def test_une_seule_team_affiliee() -> None:
+def test_un_seul_club_avec_deux_teams() -> None:
     demo.charger()
 
-    affiliees = Team.objects.exclude(association=None).values_list("tag", "association__slug")
+    affiliees = Team.objects.exclude(association=None).order_by("tag").values_list("tag", "association__slug")
 
-    assert list(affiliees) == [("CTN", "cotonou-esports-club")]
+    assert list(affiliees) == [("AKP", "cotonou-esports-club"), ("CTN", "cotonou-esports-club")]
     assert Association.objects.count() == 6
 
 

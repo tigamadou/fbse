@@ -191,7 +191,9 @@ def test_un_caractere_hors_contrat_s_ecrit_encode(declarer: Declarer, page: str,
     assert not isinstance(resoudre("d", "otk3"), Absent)
 
 
-def _avec_joindre(declarer: Declarer, adresse: str | None, contenu: Contenu | Indisponible = PUBLIE) -> list[tuple[str, str]]:
+def _avec_joindre(
+    declarer: Declarer, adresse: str | None, contenu: Contenu | Indisponible = PUBLIE
+) -> list[tuple[str, str]]:
     """Fournisseur « t » dont `joindre` rend `adresse` et note ses appels ; le lien t/otk3 est créé."""
     appels: list[tuple[str, str]] = []
 

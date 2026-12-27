@@ -167,3 +167,13 @@ test('ne journalise ni nom, ni adresse, ni message', async () => {
   expect(ecrit).toContain('ECONNREFUSED');
   for (const saisie of [ENVOI.nom, ENVOI.courriel, 'confidentiel', '203.0.113.7']) expect(ecrit).not.toContain(saisie);
 });
+
+test('relaie un référencement', async () => {
+  const demandes = await api(json(201, { reference: REFERENCE }));
+
+  expect(await envoyerMessage({ ...ENVOI, objet: 'referencement' }, null)).toEqual({
+    etat: 'envoye',
+    reference: REFERENCE,
+  });
+  expect(JSON.parse(demandes[0]!.corps).objet).toBe('referencement');
+});

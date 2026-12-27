@@ -20,6 +20,8 @@ type Proprietes = {
   action: Action;
   langue: Langue;
   objetInitial: Objet;
+  /** Valeur de départ de « Page ou profil concerné », déjà filtrée ; la saisie prime. */
+  pageInitiale?: string;
   /** Écrite dans la configuration du site : elle s'affiche quand la base est injoignable. */
   courrielSecours: string;
   /** Adresse de la politique de confidentialité, si la page est disponible. */
@@ -38,7 +40,15 @@ const enPanne = (precedent: EtatContact, donnees: FormData): EtatContact => ({
  * Formulaire de contact, utilisable sans JavaScript. Les champs propres à un objet sont tous rendus : ceux des autres
  * objets ne sont masqués qu'une fois le composant hydraté.
  */
-export function ContactForm({ action, langue, objetInitial, courrielSecours, confidentialite, textes }: Proprietes) {
+export function ContactForm({
+  action,
+  langue,
+  objetInitial,
+  pageInitiale,
+  courrielSecours,
+  confidentialite,
+  textes,
+}: Proprietes) {
   const { etat, envoyer, enAttente, hydrate } = useEnvoi(action, ETAT_CONTACT, enPanne);
   // L'objet choisi depuis le dernier envoi ; après un envoi, celui que rend l'action fait foi
   const [choisi, setChoisi] = useState<{ envoi: number; objet: string }>();
@@ -138,6 +148,8 @@ export function ContactForm({ action, langue, objetInitial, courrielSecours, con
             type="texte"
             {...commun('page_concernee')}
             libelle={avecPortee(libelles.page_concernee, portees.signalement)}
+            // « ?? » : un champ vidé par le visiteur le reste
+            valeur={valeur('page_concernee') ?? pageInitiale}
             maxLength={300}
           />
         </div>

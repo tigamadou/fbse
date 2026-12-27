@@ -16,7 +16,7 @@ export type Contact = {
 };
 
 export type Envoi = {
-  objet: 'general' | 'presse' | 'partenariat' | 'affiliation' | 'tournoi' | 'signalement';
+  objet: 'general' | 'presse' | 'partenariat' | 'affiliation' | 'tournoi' | 'referencement' | 'signalement';
   media?: string;
   page_concernee?: string;
   nom: string;

@@ -41,7 +41,10 @@ const refus: Action = async (precedent) => ({
 
 const reponses: Promise<EtatContact>[] = [];
 
-function formulaire(action: Action, autres: { objet?: Objet; confidentialite?: string; langue?: 'fr' | 'en' } = {}) {
+function formulaire(
+  action: Action,
+  autres: { objet?: Objet; confidentialite?: string; langue?: 'fr' | 'en'; pageInitiale?: string } = {},
+) {
   const suivie: Action = (precedent, donnees) => {
     const reponse = action(precedent, donnees);
     reponses.push(reponse);
@@ -54,6 +57,7 @@ function formulaire(action: Action, autres: { objet?: Objet; confidentialite?: s
       objetInitial={autres.objet ?? 'general'}
       courrielSecours={SECOURS}
       confidentialite={autres.confidentialite}
+      pageInitiale={autres.pageInitiale}
       textes={textesContactForm(autres.langue ?? 'fr')}
     />
   );
@@ -68,7 +72,7 @@ const envoyer = () =>
     await reponses.at(-1)?.catch(() => {});
   });
 
-test('affiche les six objets et préremplit objetInitial', () => {
+test('affiche les sept objets et préremplit objetInitial', () => {
   render(formulaire(succes, { objet: 'partenariat' }));
 
   const liste = champ<HTMLSelectElement>('objet');
@@ -76,6 +80,17 @@ test('affiche les six objets et préremplit objetInitial', () => {
   expect([...liste.options].map((o) => o.textContent)).toEqual(OBJETS.map((objet) => textes.objets[objet]));
   expect(liste.value).toBe('partenariat');
   expect(champs().getAttribute('data-objet')).toBe('partenariat');
+});
+
+test.each([
+  ['fr', 'Référencer une communauté ou un lieu'],
+  ['en', 'List a community or venue'],
+] as const)('propose le référencement dans les deux langues (%s)', (langue, libelle) => {
+  render(formulaire(succes, { langue, objet: 'referencement' }));
+
+  const choisie = champ<HTMLSelectElement>('objet').selectedOptions[0]!;
+  expect([choisie.value, choisie.textContent]).toEqual(['referencement', libelle]);
+  expect(champs().getAttribute('data-objet')).toBe('referencement');
 });
 
 test('reflète l’objet choisi dans data-objet', () => {
@@ -275,4 +290,28 @@ test('le lien de la politique s’ouvre dans un nouvel onglet, sans perdre la sa
   const lien = screen.getByRole('link', { name: textes.accord.lien });
   expect(lien.getAttribute('target')).toBe('_blank');
   expect(lien.getAttribute('rel')).toBe('noopener');
+});
+
+test('préremplit la page concernée, qui reste modifiable', () => {
+  render(formulaire(succes, { objet: 'signalement', pageInitiale: '/communautes/x' }));
+
+  const page = champ('page_concernee');
+  expect(page.value).toBe('/communautes/x');
+  expect([page.disabled, page.readOnly]).toEqual([false, false]);
+});
+
+test.each(['fbse.bj/j/autre', ''])('après un refus, la saisie prime sur la page préremplie (%j)', async (saisie) => {
+  const refusee: Action = async (precedent) => ({
+    ...ETAT_CONTACT,
+    ...refuser(precedent, [{ champ: 'nom', message: 'Indiquez votre nom' }], {
+      ...SAISIE,
+      objet: 'signalement',
+      page_concernee: saisie,
+    }),
+  });
+  render(formulaire(refusee, { objet: 'signalement', pageInitiale: '/communautes/x' }));
+
+  await envoyer();
+
+  expect(champ('page_concernee').value).toBe(saisie);
 });

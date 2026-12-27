@@ -150,6 +150,52 @@ test.describe('envois, sans Caddy', () => {
         expect(accuse.contenu.toLowerCase()).not.toContain('signalement');
       });
 
+      test('un référencement part à sa boîte, avec son message', async ({ page, request }) => {
+        const saisie = visiteur();
+        await ouvrir(page, javaScriptEnabled, '/contact?objet=referencement');
+        await expect(page.locator('#champ-objet')).toHaveValue('referencement');
+        await saisir(page, saisie);
+
+        await envoyer(page);
+
+        const { federation } = await emails(request, await reference(page), saisie.courriel);
+        expect(federation.a).toEqual(['referencement@fbse.test']);
+        expect(federation.contenu).toContain('Référencer une communauté ou un lieu');
+        expect(federation.contenu).toContain(saisie.message);
+        expect(federation.repondreA).toEqual([saisie.courriel]);
+      });
+
+      test('« Signaler un lien » : la page est préremplie, la saisie prime après une erreur', async ({
+        page,
+        request,
+      }) => {
+        const saisie = visiteur();
+        await ouvrir(page, javaScriptEnabled, '/contact?objet=signalement&page=/communautes/essai-fictif');
+        const concernee = page.locator('#champ-page_concernee');
+        await expect(concernee).toHaveValue('/communautes/essai-fictif');
+        await concernee.fill('/communautes/corrige');
+        await saisir(page, saisie);
+        await page.locator('#champ-accord').uncheck();
+
+        await envoyer(page);
+
+        await expect(resume(page)).toBeFocused({ timeout: 20_000 });
+        await expect(concernee).toHaveValue('/communautes/corrige');
+        await concernee.fill('');
+
+        await envoyer(page);
+
+        await expect(resume(page)).toBeFocused({ timeout: 20_000 });
+        await expect(concernee).toHaveValue('');
+        await page.locator('#champ-accord').check();
+
+        await envoyer(page);
+
+        const { federation } = await emails(request, await reference(page), saisie.courriel);
+        expect(federation.contenu).not.toContain('essai-fictif');
+        expect(federation.contenu).not.toContain('corrige');
+      });
+
       test('Presse sans média, message court, sans accord : une erreur par champ', async ({ page }) => {
         const saisie = { ...visiteur(), message: 'Trop court' };
         await ouvrir(page, javaScriptEnabled);
@@ -380,6 +426,55 @@ test('?objet=partenariat préremplit', async ({ page }) => {
   await expect(page.locator('#champ-objet')).toHaveValue('partenariat');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/contact$/);
 });
+
+test('une page externe ou un autre objet est ignoré', async ({ page }) => {
+  for (const parametres of [
+    'objet=signalement&page=https://exemple.test/x',
+    'objet=signalement&page=//exemple.test/x',
+    'objet=presse&page=/communautes/x',
+  ]) {
+    await page.goto(`/contact?${parametres}`);
+
+    await expect(page.locator('#champ-page_concernee')).toHaveValue('');
+    // Seul le choix de la langue reprend l'adresse, encodée, et il reste sur le site
+    await expect(page.locator('a[href*="exemple.test"]:not(.c-lang-switch__lien)')).toHaveCount(0);
+    await expect(page.locator('a[href*="exemple.test"]:not([href^="/contact?"], [href^="/en/contact?"])')).toHaveCount(
+      0,
+    );
+  }
+});
+
+test('page préremplie en anglais', async ({ page }) => {
+  await page.goto('/en/contact?objet=signalement&page=/en/communautes/essai-fictif');
+
+  await expect(page.locator('#champ-page_concernee')).toHaveValue('/en/communautes/essai-fictif');
+});
+
+for (const [prefixe, langue] of [
+  ['', 'fr'],
+  ['/en', 'en'],
+] as const) {
+  test(`référencement et page préremplie : accessibles, sans débordement (${langue})`, async ({ page }, info) => {
+    for (const [objet, parametres] of [
+      ['referencement', 'objet=referencement'],
+      ['signalement', 'objet=signalement&page=/communautes/essai-fictif'],
+    ] as const) {
+      await ouvrir(page, true, `${prefixe}/contact?${parametres}`);
+
+      await expect(page.locator('#champ-objet')).toHaveValue(objet);
+      await verifierAccessibilite(page);
+      const debordement = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(debordement).toBe(0);
+      await page.screenshot({
+        path: `resultats/captures/contact-${objet}-${langue}-${info.project.name}.png`,
+        fullPage: true,
+        style: 'nextjs-portal { display: none }',
+      });
+    }
+  });
+}
 
 test('le QR se lit et mène à /contact', async ({ page }) => {
   await ouvrir(page, true);

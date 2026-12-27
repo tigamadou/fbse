@@ -3,7 +3,7 @@ from typing import Any
 import pytest
 from drf_spectacular.generators import SchemaGenerator
 
-OBJETS = ["general", "presse", "partenariat", "affiliation", "tournoi", "signalement"]
+OBJETS = ["general", "presse", "partenariat", "affiliation", "tournoi", "referencement", "signalement"]
 ERREURS = ["corps", "objet", "media", "page_concernee", "nom", "courriel", "message", "accord", "langue"]
 
 

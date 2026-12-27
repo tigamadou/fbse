@@ -68,6 +68,19 @@ def test_un_message_envoie_un_e_mail_a_la_federation_et_un_accuse(expedier) -> N
     assert federation.alternatives == accuse.alternatives == []
 
 
+def test_un_referencement_part_a_son_destinataire(expedier) -> None:  # type: ignore[no-untyped-def]
+    regler_destinataire("referencement", "referencement@fbse.test")
+
+    recu, federation, accuse = expedier(objet="referencement")
+
+    assert federation.to == ["referencement@fbse.test"]
+    assert federation.subject == f"[Contact] Référencer une communauté ou un lieu — {recu.reference}"
+    assert "Objet : Référencer une communauté ou un lieu" in federation.body
+    assert recu.message in federation.body
+    assert federation.reply_to == [recu.courriel]
+    assert accuse.to == [recu.courriel]
+
+
 def test_sans_media_la_ligne_est_absente(expedier) -> None:  # type: ignore[no-untyped-def]
     _, federation, _ = expedier()
 

@@ -12,6 +12,7 @@ const contact: Traduction<typeof fr> = {
       partenariat: 'Partnership',
       affiliation: 'Association affiliation',
       tournoi: 'Tournament organisation',
+      referencement: 'List a community or venue',
       signalement: 'Report',
     },
     libelles: {

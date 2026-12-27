@@ -89,6 +89,10 @@ jobs:
     needs: [portee, make, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 2
+    permissions:
+      contents: read
+      actions: read # journaux des jobs en échec
+      checks: read # leurs annotations : seul endroit où GitHub dit qu'un délai est dépassé
     steps:
       - name: Tous les jobs ont réussi, ou ont été sautés parce que seule la documentation change
         env:
@@ -99,3 +103,13 @@ jobs:
             if .portee.outputs.code == "false"
             then .make.result == "skipped" and .e2e.result == "skipped"
             else all(.[]; .result == "success") end'
+      # Le verdict est déjà rendu : ces étapes ne font que l'expliquer
+      - if: failure()
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Pourquoi la CI est en échec
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci-resume.py

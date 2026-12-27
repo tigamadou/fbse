@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/communautes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Une page de l'annuaire, ses totaux et les choix des filtres. */
+        get: operations["lister_communautes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/contact": {
         parameters: {
             query?: never;
@@ -464,6 +481,20 @@ export interface components {
          * @enum {string}
          */
         AlignementEnum: "gauche" | "droite";
+        AnnuaireCommunautes: {
+            /** @description Sans recherche ni filtre */
+            base: number;
+            /** @description Après recherche et filtres */
+            total: number;
+            page: number;
+            par_page: number;
+            /** @description Membres déclarés, sans filtre */
+            membres: number;
+            /** @description Départements des communautés non nationales, sans filtre */
+            departements: number;
+            communautes: components["schemas"]["LigneCommunaute"][];
+            filtres: components["schemas"]["FiltresCommunautes"];
+        };
         AnnuaireJoueurs: {
             /** @description Sans recherche ni filtre */
             base: number;
@@ -878,6 +909,11 @@ export interface components {
             absents_historique: number;
             lien: components["schemas"]["LienFiche"];
         };
+        FiltresCommunautes: {
+            jeux: components["schemas"]["JeuCite"][];
+            villes: string[];
+            departements: components["schemas"]["DepartementCite"][];
+        };
         FiltresJoueurs: {
             jeux: components["schemas"]["JeuCite"][];
             departements: components["schemas"]["DepartementCite"][];
@@ -1061,6 +1097,21 @@ export interface components {
             langue: components["schemas"]["LangueEnum"];
             service: components["schemas"]["ServiceExterne"];
         };
+        LigneCommunaute: {
+            slug: string;
+            nom: string;
+            sigle: string;
+            jeux: components["schemas"]["JeuCite"][];
+            /** @description Vide : nationale */
+            ville: string | null;
+            departement: components["schemas"]["DepartementCite"] | null;
+            type: "joueurs" | "feminine" | "scolaire";
+            /** @description Déclarés par la communauté */
+            membres: number;
+            /** @description Liens publiés, dans l'ordre */
+            plateformes: components["schemas"]["PlateformeLiee"][];
+            lien: components["schemas"]["LienFiche"];
+        };
         LigneJoueur: {
             slug: string;
             pseudo: string;
@@ -1211,6 +1262,10 @@ export interface components {
              *     * `en` - en
              */
             langue: components["schemas"]["LangueEnum"];
+        };
+        PlateformeLiee: {
+            service: string;
+            nom: string;
         };
         Presentation: {
             dates: components["schemas"]["DateCle"][];
@@ -1504,6 +1559,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErreurArticle"];
+                };
+            };
+        };
+    };
+    lister_communautes: {
+        parameters: {
+            query?: {
+                /** @description Ignoré s'il est inconnu */
+                departement?: string;
+                /** @description Adresse d'un jeu actif ; ignorée si elle est inconnue */
+                jeu?: string;
+                /** @description Ramenée dans les bornes */
+                page?: string;
+                /** @description Parties du nom ou du sigle, sans accents ni casse */
+                q?: string;
+                /** @description nom, sinon membres */
+                tri?: string;
+                /** @description joueurs, feminine ou scolaire ; ignoré sinon */
+                type?: string;
+                /** @description Une des villes proposées ; ignorée sinon */
+                ville?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnuaireCommunautes"];
                 };
             };
         };

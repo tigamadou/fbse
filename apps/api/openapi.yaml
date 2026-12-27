@@ -108,6 +108,57 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErreurArticle'
           description: ''
+  /api/v1/communautes:
+    get:
+      operationId: lister_communautes
+      description: Une page de l'annuaire, ses totaux et les choix des filtres.
+      parameters:
+      - in: query
+        name: departement
+        schema:
+          type: string
+        description: Ignoré s'il est inconnu
+      - in: query
+        name: jeu
+        schema:
+          type: string
+        description: Adresse d'un jeu actif ; ignorée si elle est inconnue
+      - in: query
+        name: page
+        schema:
+          type: string
+        description: Ramenée dans les bornes
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Parties du nom ou du sigle, sans accents ni casse
+      - in: query
+        name: tri
+        schema:
+          type: string
+        description: nom, sinon membres
+      - in: query
+        name: type
+        schema:
+          type: string
+        description: joueurs, feminine ou scolaire ; ignoré sinon
+      - in: query
+        name: ville
+        schema:
+          type: string
+        description: Une des villes proposées ; ignorée sinon
+      tags:
+      - communautes
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnuaireCommunautes'
+          description: ''
   /api/v1/contact:
     get:
       operationId: lire_contact
@@ -1006,6 +1057,40 @@ components:
       description: |-
         * `gauche` - gauche
         * `droite` - droite
+    AnnuaireCommunautes:
+      type: object
+      properties:
+        base:
+          type: integer
+          description: Sans recherche ni filtre
+        total:
+          type: integer
+          description: Après recherche et filtres
+        page:
+          type: integer
+        par_page:
+          type: integer
+        membres:
+          type: integer
+          description: Membres déclarés, sans filtre
+        departements:
+          type: integer
+          description: Départements des communautés non nationales, sans filtre
+        communautes:
+          type: array
+          items:
+            $ref: '#/components/schemas/LigneCommunaute'
+        filtres:
+          $ref: '#/components/schemas/FiltresCommunautes'
+      required:
+      - base
+      - communautes
+      - departements
+      - filtres
+      - membres
+      - page
+      - par_page
+      - total
     AnnuaireJoueurs:
       type: object
       properties:
@@ -2073,6 +2158,25 @@ components:
       - slug
       - tag
       - ville
+    FiltresCommunautes:
+      type: object
+      properties:
+        jeux:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuCite'
+        villes:
+          type: array
+          items:
+            type: string
+        departements:
+          type: array
+          items:
+            $ref: '#/components/schemas/DepartementCite'
+      required:
+      - departements
+      - jeux
+      - villes
     FiltresJoueurs:
       type: object
       properties:
@@ -2520,6 +2624,55 @@ components:
       - service
       - surtitre
       - titre
+    LigneCommunaute:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        sigle:
+          type: string
+        jeux:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuCite'
+        ville:
+          type: string
+          nullable: true
+          description: 'Vide : nationale'
+        departement:
+          allOf:
+          - $ref: '#/components/schemas/DepartementCite'
+          nullable: true
+        type:
+          oneOf:
+          - type: string
+            enum:
+            - joueurs
+            - feminine
+            - scolaire
+        membres:
+          type: integer
+          description: Déclarés par la communauté
+        plateformes:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlateformeLiee'
+          description: Liens publiés, dans l'ordre
+        lien:
+          $ref: '#/components/schemas/LienFiche'
+      required:
+      - departement
+      - jeux
+      - lien
+      - membres
+      - nom
+      - plateformes
+      - sigle
+      - slug
+      - type
+      - ville
     LigneJoueur:
       type: object
       properties:
@@ -2954,6 +3107,16 @@ components:
       - description
       - image
       - langue
+    PlateformeLiee:
+      type: object
+      properties:
+        service:
+          type: string
+        nom:
+          type: string
+      required:
+      - nom
+      - service
     Presentation:
       type: object
       properties:

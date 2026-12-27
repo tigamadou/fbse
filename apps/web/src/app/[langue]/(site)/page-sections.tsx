@@ -205,8 +205,9 @@ export function Communautes({ donnees, langue }: Proprietes<'communautes'>): Rea
 
 export function Associations({ donnees, langue }: Proprietes<'associations'>): ReactNode {
   if (donnees.length === 0) return null;
-  const { surtitre, titre, intro, action } = textesAccueil(langue).associations;
+  const { surtitre, titre, intro, action, tout } = textesAccueil(langue).associations;
   const contact = adresseDisponible('contact', langue);
+  const annuaire = adresseDisponible('associations', langue);
 
   return (
     <Section
@@ -222,8 +223,17 @@ export function Associations({ donnees, langue }: Proprietes<'associations'>): R
         )
       }
     >
-      {/* Sans lien : la page d'une association vient avec la spec 3c */}
-      <LogoRow libelle={titre} logos={donnees.map(({ nom, sigle, image }) => ({ nom, repli: sigle, image }))} />
+      <LogoRow
+        libelle={titre}
+        logos={donnees.map(({ slug, nom, sigle, image }) => ({
+          nom,
+          repli: sigle,
+          image,
+          href: adresseDisponible('associations', langue, slug),
+        }))}
+      />
+      {/* Sous les logos : l'emplacement d'action de la section garde le seul bouton d'affiliation */}
+      {annuaire && <Lien href={annuaire} texte={tout} />}
     </Section>
   );
 }

@@ -228,5 +228,6 @@ test.describe('sans JavaScript', () => {
 
     await page.getByRole('link', { name: 'Cotonou Esports Club' }).click();
     await expect(page).toHaveURL(/\/associations\/cotonou-esports-club$/);
+    await expect(page.locator('h1')).toHaveText('Cotonou Esports Club');
   });
 });

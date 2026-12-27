@@ -1,0 +1,145 @@
+@use 'abstracts' as *;
+
+.c-join-links {
+  display: flex;
+  flex-direction: column;
+  gap: sp(3);
+  min-width: 0;
+
+  &__liens {
+    display: flex;
+    flex-direction: column;
+    gap: sp(2);
+  }
+
+  &__lien {
+    display: flex;
+    align-items: center;
+    gap: sp(3);
+    min-height: sp(14);
+    padding: sp(2) sp(3);
+    border: 1px solid $color-ink;
+    border-radius: $radius-button;
+    color: $color-ink;
+    text-decoration: none;
+
+    @include mq(lg) {
+      border-color: $color-line;
+    }
+
+    // Les couleurs sont redites au survol : « a:hover » du socle l'emporterait sur la seule classe
+    &:hover {
+      background: $color-surface-alt;
+      color: $color-ink;
+    }
+
+    &--principal {
+      border-color: $color-ink;
+      background: $color-ink;
+      color: $color-surface;
+
+      @include mq(lg) {
+        border-color: $color-ink;
+      }
+
+      &:hover {
+        background: $color-action-hover;
+        color: $color-surface;
+      }
+    }
+  }
+
+  &__pastille {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: $avatar-xs;
+    height: $avatar-xs;
+    border-radius: $radius-pill;
+    background: $color-ink;
+    color: $color-surface;
+    font-weight: $weight-bold;
+
+    @include type(meta);
+  }
+
+  &__lien--principal &__pastille {
+    background: $color-surface;
+    color: $color-ink;
+  }
+
+  &__texte {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__nom {
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    letter-spacing: $tracking-button;
+    text-transform: uppercase;
+
+    @include type(button);
+  }
+
+  &__precision {
+    color: $color-ink-2;
+
+    @include type(meta);
+  }
+
+  &__lien--principal &__precision {
+    color: $color-on-dark-2;
+  }
+
+  &__controle {
+    display: flex;
+    align-items: baseline;
+    gap: sp(2);
+
+    @include type(label);
+
+    // Une date ne se coupe pas
+    time {
+      white-space: nowrap;
+    }
+  }
+
+  // Le texte porte le sens : le point n'est qu'un repère
+  &__point {
+    flex: none;
+    width: sp(2);
+    height: sp(2);
+    border-radius: $radius-pill;
+    background: $color-green;
+  }
+
+  &__actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: sp(2);
+
+    @include mq(md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      // Seul, un bouton prend les deux colonnes ; le dialogue de partage n'est pas un lien
+      > a:only-of-type {
+        grid-column: 1 / -1;
+      }
+    }
+
+    // Deux colonnes dans l’encadré de l’en-tête : un libellé français y tient sur une ligne
+    > .c-button {
+      padding-inline: sp(3);
+    }
+  }
+
+  &__avertissement {
+    color: $color-ink-2;
+
+    @include type(label);
+  }
+}

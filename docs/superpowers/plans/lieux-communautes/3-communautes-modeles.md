@@ -31,16 +31,16 @@ fichier généré.**
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé · Prochaine tâche : aucune
 
-- [ ] **Tâche 1** `ORGANISES` et `ANNONCES` dans `tournois/lecture.py`
-- [ ] **Tâche 2** Modèle enrichi, migration des données, accueil et jeux adaptés
-- [ ] **Tâche 3** Service d'écriture des communautés
-- [ ] **Tâche 4** Lien court « k » et `joindre`
-- [ ] **Tâche 5** Démonstration des communautés
-- [ ] **Tâche 6** Tournois rattachés et leur lecture
-- [ ] **Tâche 7** Démonstration des tournois
-- [ ] **Tâche 8** Vérification du lot
+- [x] **Tâche 1** `ORGANISES` et `ANNONCES` dans `tournois/lecture.py`
+- [x] **Tâche 2** Modèle enrichi, migration des données, accueil et jeux adaptés
+- [x] **Tâche 3** Service d'écriture des communautés
+- [x] **Tâche 4** Lien court « k » et `joindre`
+- [x] **Tâche 5** Démonstration des communautés
+- [x] **Tâche 6** Tournois rattachés et leur lecture
+- [x] **Tâche 7** Démonstration des tournois
+- [x] **Tâche 8** Vérification du lot
 
 > Reprise : (vide)
 

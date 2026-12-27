@@ -280,6 +280,27 @@ def test_les_trois_plus_grandes_communautes_et_le_total(client: Client) -> None:
     assert fiche["chiffres"]["communautes"] == 4
 
 
+def test_une_communaute_non_publiee_n_est_ni_listee_ni_comptee(client: Client) -> None:
+    jeu = tekken()
+    creer_communaute(jeu=jeu, nom="Visible", membres=1)
+    creer_communaute(jeu=jeu, nom="Cachée", membres=100, publiee=False)
+
+    fiche = lire(client, "jeux/tekken-8")
+
+    assert noms(fiche["communautes"]) == ["Visible"]
+    assert fiche["chiffres"]["communautes"] == 1
+
+
+def test_une_communaute_dont_c_est_le_deuxieme_jeu_est_comptee(client: Client) -> None:
+    jeu = tekken()
+    creer_communaute(jeux=[creer_jeu(), jeu], nom="Deux jeux")
+
+    fiche = lire(client, "jeux/tekken-8")
+
+    assert noms(fiche["communautes"]) == ["Deux jeux"]
+    assert fiche["chiffres"]["communautes"] == 1
+
+
 def test_le_reglement_depublie_n_est_plus_servi_puis_revient(client: Client) -> None:
     reglement = creer_document(famille="reglement-sportif", publie=True)
     tekken(reglement=reglement)

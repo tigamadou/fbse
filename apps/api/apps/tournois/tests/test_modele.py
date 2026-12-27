@@ -5,7 +5,9 @@ import pytest
 from django.db import IntegrityError
 from django.db.models import ProtectedError
 
+from apps.communautes.tests.fabriques import creer_communaute
 from apps.jeux.tests.fabriques import creer_jeu
+from apps.lieux.tests.fabriques import creer_lieu
 from apps.tournois.models import Tournoi, TournoiJeu
 from apps.tournois.tests.fabriques import creer_tournoi
 
@@ -138,3 +140,20 @@ def test_un_jeu_d_un_tournoi_s_affiche_par_les_deux_noms() -> None:
     tournoi = creer_tournoi([creer_jeu(nom="Tekken 8")], nom_fr="Coupe du Bénin")
 
     assert str(tournoi.liaisons.get()) == "Coupe du Bénin · Tekken 8"
+
+
+def test_un_tournoi_sans_rattachement_est_valide() -> None:
+    tournoi = creer_tournoi()
+
+    tournoi.full_clean()
+    assert (tournoi.lieu_accueil, tournoi.communaute) == (None, None)
+
+
+def test_un_lieu_et_une_communaute_cites_ne_se_suppriment_pas() -> None:
+    lieu, communaute = creer_lieu(), creer_communaute()
+    creer_tournoi(lieu_accueil=lieu, communaute=communaute)
+
+    with pytest.raises(ProtectedError):
+        lieu.delete()
+    with pytest.raises(ProtectedError):
+        communaute.delete()

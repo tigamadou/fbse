@@ -49,6 +49,15 @@ def test_les_donnees_de_demonstration_remplissent_l_accueil(client: Client) -> N
         "mlbb-parakou",
         "fc-abomey-gamers",
     ]
+    communautes = accueil["communautes"]
+    assert [(c["slug"], c["jeu"], c["ville"], c["plateformes"]) for c in communautes] == [
+        ("tekken-cotonou", "Tekken 8", "Cotonou", ["WhatsApp", "Discord"]),
+        ("clash-porto-novo", "Clash Royale", "Porto-Novo", ["Discord", "WhatsApp"]),
+        ("mlbb-parakou", "MLBB", "Parakou", ["Telegram", "TikTok"]),
+        ("fc-abomey-gamers", "EA FC 27", "Abomey", ["WhatsApp"]),
+    ]
+    cles = {"slug", "nom", "sigle", "jeu", "ville", "membres", "plateformes", "image"}
+    assert [set(c) for c in communautes] == [cles] * 4
     assert [jeu["slug"] for jeu in accueil["jeux"]] == [
         "tekken-8",
         "street-fighter-6",

@@ -1,6 +1,6 @@
 import pytest
 
-from apps.liens.externes import AdresseRefusee, Service, normaliser
+from apps.liens.externes import RESERVES, AdresseRefusee, Service, normaliser
 
 
 def test_les_six_services() -> None:
@@ -173,3 +173,67 @@ def test_le_refus_ne_cite_pas_l_adresse() -> None:
 
     assert "22997" not in str(erreur.value)
     assert "t.me" not in str(erreur.value)
+
+
+# Recopiés du plan, jamais lus dans `RESERVES` : un nom retiré du code doit faire échouer les tests
+NOMS_RESERVES = {
+    "wa": "share proxy send invite channel",
+    "dc": "share proxy invite oauth2 api login register app channels download",
+    "tg": (
+        "share proxy socks joinchat addstickers addemoji addlist addtheme login confirmphone setlanguage invoice "
+        "boost giftcode contact msg_url"
+    ),
+    "fb": (
+        "share sharer proxy dialog plugins login logout l r p tr me pg pages people profile groups feed discover "
+        "create joins watch events marketplace messages story stories reel reels gaming help settings friends "
+        "hashtag search recover reg checkpoint flx business ads policies privacy home public"
+    ),
+    "tt": "",
+    "ig": (
+        "p reel reels tv s ar qr stories explore accounts direct share proxy about developer directory legal "
+        "privacy help press web api oauth challenge emails session invites"
+    ),
+}
+
+# Les formes qu'un nom ordinaire suit : seule la réservation justifie le refus
+DEBUTS_ADMIS = {
+    "wa": ("https://chat.whatsapp.com/", "https://whatsapp.com/channel/"),
+    "dc": ("https://discord.gg/", "https://discord.com/invite/"),
+    "tg": ("https://t.me/",),
+    "fb": ("https://facebook.com/", "https://facebook.com/groups/"),
+    "ig": ("https://instagram.com/",),
+}
+
+
+# Attrape aussi `l`, `r` et `p` de Facebook, que la longueur minimale refuse avant la réservation
+def test_les_noms_reserves_sont_ceux_du_plan() -> None:
+    assert {Service(service): frozenset(noms.split()) for service, noms in NOMS_RESERVES.items()} == RESERVES
+
+
+@pytest.mark.parametrize(
+    ("service", "adresse"),
+    [
+        (service, debut + nom)
+        for service, debuts in DEBUTS_ADMIS.items()
+        for debut in debuts
+        for nom in NOMS_RESERVES[service].split()
+    ],
+)
+def test_nom_reserve_refuse(service: str, adresse: str) -> None:
+    with pytest.raises(AdresseRefusee):
+        normaliser(service, adresse)
+
+
+@pytest.mark.parametrize(
+    ("service", "adresse"),
+    [
+        ("wa", "https://chat.whatsapp.com/SHARE"),
+        ("dc", "https://discord.gg/Login"),
+        ("tg", "https://t.me/AddStickers"),
+        ("fb", "https://facebook.com/groups/FEED"),
+        ("ig", "https://instagram.com/Explore"),
+    ],
+)
+def test_nom_reserve_refuse_quelle_que_soit_la_casse(service: str, adresse: str) -> None:
+    with pytest.raises(AdresseRefusee):
+        normaliser(service, adresse)

@@ -77,6 +77,13 @@ test('préremplit l’objet depuis ?objet=partenariat', async () => {
   expect(html).toContain('<option value="partenariat" selected="">Partenariat</option>');
 });
 
+test('préremplit l’objet depuis ?objet=referencement', async () => {
+  const html = await rendre({ objet: 'referencement' });
+
+  expect(objetChoisi(html)).toBe('referencement');
+  expect(html).toContain('<option value="referencement" selected="">Référencer une communauté ou un lieu</option>');
+});
+
 test.each([{}, { objet: 'autre' }, { objet: ['presse', 'presse'] }] as Record<string, string | string[]>[])(
   'ignore un objet inconnu, absent ou répété (%j)',
   async (parametres) => {

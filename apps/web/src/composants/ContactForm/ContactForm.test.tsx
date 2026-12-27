@@ -68,7 +68,7 @@ const envoyer = () =>
     await reponses.at(-1)?.catch(() => {});
   });
 
-test('affiche les six objets et préremplit objetInitial', () => {
+test('affiche les sept objets et préremplit objetInitial', () => {
   render(formulaire(succes, { objet: 'partenariat' }));
 
   const liste = champ<HTMLSelectElement>('objet');
@@ -76,6 +76,17 @@ test('affiche les six objets et préremplit objetInitial', () => {
   expect([...liste.options].map((o) => o.textContent)).toEqual(OBJETS.map((objet) => textes.objets[objet]));
   expect(liste.value).toBe('partenariat');
   expect(champs().getAttribute('data-objet')).toBe('partenariat');
+});
+
+test.each([
+  ['fr', 'Référencer une communauté ou un lieu'],
+  ['en', 'List a community or venue'],
+] as const)('propose le référencement dans les deux langues (%s)', (langue, libelle) => {
+  render(formulaire(succes, { langue, objet: 'referencement' }));
+
+  const choisie = champ<HTMLSelectElement>('objet').selectedOptions[0]!;
+  expect([choisie.value, choisie.textContent]).toEqual(['referencement', libelle]);
+  expect(champs().getAttribute('data-objet')).toBe('referencement');
 });
 
 test('reflète l’objet choisi dans data-objet', () => {

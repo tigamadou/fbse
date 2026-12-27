@@ -10,6 +10,7 @@ const contact = {
       partenariat: 'Partenariat',
       affiliation: 'Affiliation d’une association',
       tournoi: 'Organisation d’un tournoi',
+      referencement: 'Référencer une communauté ou un lieu',
       signalement: 'Signalement',
     },
     libelles: {

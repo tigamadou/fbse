@@ -66,9 +66,14 @@ class Communaute(models.Model):
         return self.nom
 
     @property
-    def nom_premier_jeu(self) -> str:
-        # « all() » et non « first() » : profite du préchargement
-        return next((liste.jeu.nom for liste in self.jeux.all()), "")
+    def noms_jeux(self) -> list[str]:
+        # « all() » seul : profite du préchargement, qui garde l'ordre saisi
+        return [liste.jeu.nom for liste in self.jeux.all()]
+
+    @property
+    def ville_citee(self) -> str | None:
+        """None pour une communauté nationale."""
+        return self.ville or None
 
     @property
     def noms_plateformes(self) -> list[str]:

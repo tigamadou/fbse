@@ -389,9 +389,10 @@ export interface components {
             slug: string;
             nom: string;
             sigle: string;
-            /** @description Nom du jeu */
-            jeu: string;
-            ville: string;
+            /** @description Noms courts, dans l'ordre saisi */
+            jeux: string[];
+            /** @description Vide : nationale */
+            ville: string | null;
             membres: number;
             plateformes: string[];
             image: components["schemas"]["Image"] | null;
@@ -588,6 +589,7 @@ export interface components {
             valeur: number;
         };
         ClubCite: {
+            slug: string;
             nom: string;
             sigle: string;
         };

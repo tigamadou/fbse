@@ -40,11 +40,11 @@ les champs du § 17 ; la clé `associations` et six fiches entrent aux registres
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 3
+Statut : 🟡 en cours · Prochaine tâche : 4
 
 - [x] **Tâche 1** Chiffre « lieux » calculé et libellé · `feature/lieux-communautes-6-base-api`
 - [x] **Tâche 2** Démonstration enrichie et éléments non publiés
-- [ ] **Tâche 3** Champs ajoutés : accueil, carte d'une communauté, club d'une team
+- [x] **Tâche 3** Champs ajoutés : accueil, carte d'une communauté, club d'une team
 - [ ] **Tâche 4** Routes et états des lieux
 - [ ] **Tâche 5** Annuaire et états des communautés
 - [ ] **Tâche 6** Fiche d'une communauté

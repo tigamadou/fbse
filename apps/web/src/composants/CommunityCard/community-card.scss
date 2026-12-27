@@ -143,6 +143,9 @@
     color: $color-on-dark;
     font-family: $font-display;
     font-weight: $weight-bold;
+
+    // Six lettres larges, la longueur maximale d'un sigle, tiennent dans le rond
+    @include type(meta);
   }
 
   &:has(&__lien):hover &__couverture .c-photo {

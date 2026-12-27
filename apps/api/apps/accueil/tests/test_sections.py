@@ -198,7 +198,7 @@ def test_les_quatre_communautes_les_plus_nombreuses(client: Client) -> None:
         "slug": "grande",
         "nom": "Tekken Cotonou",
         "sigle": "TKC",
-        "jeu": "Tekken 8",
+        "jeux": ["Tekken 8"],
         "ville": "Cotonou",
         "membres": 312,
         "plateformes": ["WhatsApp", "Discord"],
@@ -206,11 +206,11 @@ def test_les_quatre_communautes_les_plus_nombreuses(client: Client) -> None:
     }
 
 
-def test_le_jeu_montre_est_le_premier_de_la_communaute(client: Client) -> None:
+def test_les_jeux_d_une_communaute_suivent_l_ordre_saisi(client: Client) -> None:
     premier, second = creer_jeu(nom="Premier", ordre=2), creer_jeu(nom="Second", ordre=1)
     creer_communaute(jeux=[premier, second])
 
-    assert [c["jeu"] for c in lire(client)["communautes"]] == ["Premier"]
+    assert [c["jeux"] for c in lire(client)["communautes"]] == [["Premier", "Second"]]
 
 
 def test_une_communaute_non_publiee_reste_absente(client: Client) -> None:
@@ -223,7 +223,7 @@ def test_une_communaute_non_publiee_reste_absente(client: Client) -> None:
 def test_une_communaute_nationale_n_a_pas_de_ville(client: Client) -> None:
     creer_communaute(ville="", departement="")
 
-    assert [c["ville"] for c in lire(client)["communautes"]] == [""]
+    assert [c["ville"] for c in lire(client)["communautes"]] == [None]
 
 
 def test_six_associations_par_ordre_alphabetique(client: Client) -> None:
@@ -309,4 +309,4 @@ def test_un_jeu_desactive_quitte_les_jeux_et_garde_ses_tournois_et_communautes(c
     accueil = lire(client)
     assert accueil["jeux"] == []
     assert [tournoi["code"] for tournoi in accueil["tournois"]] == ["TK8"]
-    assert [communaute["jeu"] for communaute in accueil["communautes"]] == ["Tekken 8"]
+    assert [communaute["jeux"] for communaute in accueil["communautes"]] == [["Tekken 8"]]

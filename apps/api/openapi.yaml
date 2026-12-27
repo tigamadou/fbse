@@ -803,11 +803,15 @@ components:
           type: string
         sigle:
           type: string
-        jeu:
-          type: string
-          description: Nom du jeu
+        jeux:
+          type: array
+          items:
+            type: string
+          description: Noms courts, dans l'ordre saisi
         ville:
           type: string
+          nullable: true
+          description: 'Vide : nationale'
         membres:
           type: integer
         plateformes:
@@ -820,7 +824,7 @@ components:
           nullable: true
       required:
       - image
-      - jeu
+      - jeux
       - membres
       - nom
       - plateformes
@@ -1295,6 +1299,8 @@ components:
     ClubCite:
       type: object
       properties:
+        slug:
+          type: string
         nom:
           type: string
         sigle:
@@ -1302,6 +1308,7 @@ components:
       required:
       - nom
       - sigle
+      - slug
     ColonneTableau:
       type: object
       properties:

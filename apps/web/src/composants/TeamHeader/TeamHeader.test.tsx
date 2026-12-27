@@ -19,7 +19,7 @@ const fiche = (partiel: Partial<FicheTeam> = {}): FicheTeam => ({
     { slug: 'a', nom: 'Jeu A', code: 'A' },
   ],
   creation: '2025-01',
-  club: { nom: 'Club fictif', sigle: 'CF' },
+  club: { slug: 'club-fictif', nom: 'Club fictif', sigle: 'CF' },
   membres: 0,
   non_affiches: 0,
   effectif: [],

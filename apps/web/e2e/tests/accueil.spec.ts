@@ -223,6 +223,27 @@ test('les joueurs et les teams des chiffres clés sont ceux de la base', async (
   await expect(finales.nth(1)).toHaveText('13');
 });
 
+test('chaque carte de communauté dit ses jeux et sa ville', async ({ page, request }) => {
+  for (const { adresse, langue } of PAGES) {
+    const donnees: { communautes: { jeux: string[]; ville: string | null }[] } = await (
+      await request.get(`/api/v1/accueil?langue=${langue}`)
+    ).json();
+    const multijeux = langue === 'fr' ? 'Multi-jeux' : 'Multi-game';
+    const nationale = langue === 'fr' ? 'Nationale' : 'National';
+    // Ceux de la démonstration : les deux plus grandes sont nationales, et l'une des quatre a trois jeux
+    expect(donnees.communautes.map(({ ville }) => ville === null)).toEqual([true, true, false, false]);
+    expect(donnees.communautes.some(({ jeux }) => jeux.length >= 3)).toBe(true);
+    const lignes = donnees.communautes.map(({ jeux, ville }) =>
+      [jeux.length >= 3 ? multijeux : jeux.join(' · '), ville ?? nationale].join(' · '),
+    );
+
+    await page.goto(adresse);
+
+    await expect(page.locator('.p-accueil__communautes .c-community-card__lieu')).toHaveText(lignes);
+    expect(await debordement(page)).toBe(0);
+  }
+});
+
 test('le chiffre des lieux est celui des lieux publiés', async ({ page, request }) => {
   for (const { adresse, langue } of PAGES) {
     const donnees: { chiffres: { cle: string; valeur: number }[] } = await (

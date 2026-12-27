@@ -32,7 +32,7 @@ export default async function DemoCarteCommunaute({ params }: Proprietes) {
     slug: 'demo',
     nom: textes.nom,
     sigle: 'TKC',
-    jeu: textes.jeu,
+    jeux: [textes.jeu],
     ville: 'Cotonou',
     membres: 312,
     plateformes: ['WhatsApp', 'Discord'],
@@ -52,6 +52,11 @@ export default async function DemoCarteCommunaute({ params }: Proprietes) {
         <div className="p-demo-community-card__grille">
           <CommunityCard {...commun} communaute={{ ...communaute, image: null }} />
           <CommunityCard langue={langue} communaute={{ ...communaute, image: null, plateformes: [] }} />
+          <CommunityCard
+            langue={langue}
+            communaute={{ ...communaute, image: null, jeux: [textes.jeu, 'SF6', 'MLBB'] }}
+          />
+          <CommunityCard langue={langue} communaute={{ ...communaute, image: null, ville: null }} />
         </div>
       </Exemple>
       <Exemple titre={textes.longs}>
@@ -67,7 +72,8 @@ export default async function DemoCarteCommunaute({ params }: Proprietes) {
           />
           <CommunityCard
             langue={langue}
-            communaute={{ ...communaute, nom: MOT_LONG, ville: MOT_LONG, sigle: 'KPAK', plateformes: [MOT_LONG] }}
+            // Six lettres larges : la longueur maximale d'un sigle
+            communaute={{ ...communaute, nom: MOT_LONG, ville: MOT_LONG, sigle: 'MMMMMM', plateformes: [MOT_LONG] }}
           />
         </div>
       </Exemple>

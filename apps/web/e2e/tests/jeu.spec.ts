@@ -78,7 +78,8 @@ for (const { prefixe, langue, pegi } of [
     expect(fiche.teams.length).toBeLessThanOrEqual(4);
     await expect(page.locator('.p-jeu__teams .c-team-list__nom')).toHaveText(fiche.teams.map(({ nom }) => nom));
     await expect(page.locator('.p-jeu__a-venir .c-tournament-list__ligne')).toHaveCount(3);
-    await expect(page.locator('.p-jeu__communautes .c-community-list__ligne')).toHaveCount(2);
+    expect(fiche.communautes).toHaveLength(3);
+    await expect(page.locator('.p-jeu__communautes .c-community-list__ligne')).toHaveCount(fiche.communautes.length);
     await expect(page.locator('.p-jeu__passes .c-tournament-list__ligne')).toHaveCount(4);
     // Les pages des tournois et des communautés ne sont pas ouvertes : ni « Voir tout », ni lien
     const fermees = ['tournois', 'communautes'].map((page) => `main a[href*="/${page}"]`);

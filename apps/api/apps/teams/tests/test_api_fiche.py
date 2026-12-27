@@ -59,7 +59,7 @@ def test_la_fiche_complete(client: Client) -> None:
         "departement": {"cle": "littoral", "nom": "Littoral"},
         "jeux": [tekken],
         "creation": "2023-05",
-        "club": {"nom": "Cotonou Esports Club", "sigle": "CEC"},
+        "club": {"slug": "cec", "nom": "Cotonou Esports Club", "sigle": "CEC"},
         "membres": 1,
         "non_affiches": 0,
         "effectif": [{"joueur": cite, "roles": [tenu], "depuis": "2024-01"}],
@@ -206,7 +206,7 @@ def test_le_nombre_de_requetes_ne_depend_pas_du_volume(client: Client) -> None:
 
 
 def test_une_association_non_publiee_n_est_pas_citee(client: Client) -> None:
-    club = creer_association(sigle="CEC", nom="Cotonou Esports Club", publiee=False)
+    club = creer_association(slug="cec", sigle="CEC", nom="Cotonou Esports Club", publiee=False)
     creer_team(slug="cotonou-titans", association=club)
 
     reponse = client.get("/api/v1/teams/cotonou-titans")
@@ -217,4 +217,4 @@ def test_une_association_non_publiee_n_est_pas_citee(client: Client) -> None:
     club.publiee = True
     club.save()
 
-    assert lire(client, "cotonou-titans")["club"] == {"nom": "Cotonou Esports Club", "sigle": "CEC"}
+    assert lire(client, "cotonou-titans")["club"] == {"slug": "cec", "nom": "Cotonou Esports Club", "sigle": "CEC"}

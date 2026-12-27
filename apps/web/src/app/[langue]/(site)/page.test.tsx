@@ -183,7 +183,7 @@ const communaute = (slug: string): Donnees['communautes'][number] => ({
   slug,
   nom: `Communauté ${slug}`,
   sigle: 'TKC',
-  jeu: 'Tekken 8',
+  jeux: ['Tekken 8'],
   ville: 'Cotonou',
   membres: 12,
   plateformes: [],

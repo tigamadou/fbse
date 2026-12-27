@@ -64,5 +64,6 @@ def test_les_photos_suivent_leur_ordre_et_retiennent_leur_image() -> None:
         PhotoDeLieu.objects.create(lieu=lieu, image=image, description_fr=description, ordre=ordre)
 
     assert [photo.description_fr for photo in lieu.photos.all()] == ["Première", "Deuxième"]
+    assert str(lieu.photos.first()) == f"{lieu.nom} : Première"
     with pytest.raises(ProtectedError):
         image.delete()

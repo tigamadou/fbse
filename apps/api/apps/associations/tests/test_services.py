@@ -103,6 +103,21 @@ def test_les_adresses_sont_numerotees() -> None:
     assert enregistrer_association(donnees(nom="★★")).slug == "association"
 
 
+@pytest.mark.parametrize(
+    ("nom", "racine"),
+    [
+        ("a" * 120, "a" * 110),
+        # La coupe à 110 caractères tombe sur le tiret
+        ("a" * 109 + " " + "b" * 10, "a" * 109),
+    ],
+)
+def test_les_homonymes_a_nom_long_tiennent_dans_le_champ(nom: str, racine: str) -> None:
+    adresses = [enregistrer_association(donnees(nom=nom)).slug for _ in range(2)]
+
+    assert adresses == [racine, f"{racine}-2"]
+    assert all(len(adresse) <= 120 for adresse in adresses)
+
+
 def test_renommer_garde_l_adresse() -> None:
     association = enregistrer_association(donnees())
 

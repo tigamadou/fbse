@@ -76,13 +76,11 @@ Besoin d'y toucher → **s'arrêter et le signaler dans l'issue** (jamais de mod
 
 1. **0.1, 0.2 et 0.3 intactes** : mêmes fichiers, mêmes lignes en base après le chargement.
 2. **Un seul document** en 0.4 ; mentions légales et CGU restent en 0.1, protection des mineurs en 0.2.
-3. **Texte** : entre la 0.3 et la 0.4, seuls les quatre changements du § 12, dans les deux langues.
+3. **Texte** : entre la 0.3 et la 0.4, seuls les cinq changements du § 12, dans les deux langues.
 4. **Relance** : base neuve, en 0.1, 0.2 ou 0.3, puis une seconde fois sans rien changer.
 5. **Date de mise à jour** : 27 décembre 2026 pour la 0.4.
-6. **Phrase conservée à relire par le porteur** : « Leur profil peut apparaître dans les moteurs de recherche. » suit
-   désormais « Les coordonnées personnelles d'un joueur, majeur ou mineur, ne sont jamais publiées à ce titre. » :
-   « Leur » peut alors se lire comme incluant les mineurs, qui n'ont pas de profil public. La spec ne la change pas, le
-   lot non plus ; à reprendre dans le rapport final.
+6. **Moteurs de recherche** : la phrase ne parle plus que du joueur majeur, dans les deux langues ; les mineurs n'ont pas de
+   profil public.
 7. **Contrôle visuel** de `/confidentialite` et `/en/confidentialite` à 375, 768, 1024, 1440 et 1920 px (captures du test
    navigateur).
 
@@ -103,7 +101,7 @@ Besoin d'y toucher → **s'arrêter et le signaler dans l'issue** (jamais de mod
 - [ ] **Étape 1** : ajouter à la fin de `tests/test_contenus.py` :
 
 ```python
-# Spec 3c, § 12 : deux points et une phrase ajoutés, une phrase et un paragraphe remplacés
+# Spec 3c, § 12 : deux points et une phrase ajoutés, deux phrases et un paragraphe remplacés
 CHANGEMENTS_0_4: dict[str, dict[str, Any]] = {
     "fr": {
         "points": [
@@ -113,6 +111,8 @@ CHANGEMENTS_0_4: dict[str, dict[str, Any]] = {
         ],
         "ancienne": "Leurs coordonnées personnelles ne sont pas publiées.",
         "nouvelle": "Les coordonnées personnelles d'un joueur, majeur ou mineur, ne sont jamais publiées à ce titre.",
+        "ancien_profil": "Leur profil peut apparaître dans les moteurs de recherche.",
+        "nouveau_profil": "Le profil d'un joueur majeur peut apparaître dans les moteurs de recherche.",
         "retrait": (
             " Le responsable d'un lieu, ou une personne visible sur une photo, peut demander un retrait par le même "
             "formulaire."
@@ -135,6 +135,8 @@ CHANGEMENTS_0_4: dict[str, dict[str, Any]] = {
             "A player's personal contact details, whether the player is an adult or a minor, are never published on "
             "that basis."
         ),
+        "ancien_profil": "Their profile may appear in search engines.",
+        "nouveau_profil": "The profile of an adult player may appear in search engines.",
         "retrait": " The manager of a venue, or a person visible in a photo, may ask for removal through the same form.",
         "liens": (
             "The share buttons, the links to join a community and all links to other sites (WhatsApp, Facebook, X, "
@@ -156,6 +158,8 @@ def test_seules_les_modifications_de_la_0_4(langue: str) -> None:
     debut, fin = personnes[2]["texte"][0], personnes[2]["texte"][-1]
     assert changements["ancienne"] in debut["texte"]
     debut["texte"] = debut["texte"].replace(changements["ancienne"], changements["nouvelle"])
+    assert changements["ancien_profil"] in debut["texte"]
+    debut["texte"] = debut["texte"].replace(changements["ancien_profil"], changements["nouveau_profil"])
     fin["texte"] += changements["retrait"]
     corps(confidentialite, "cookies")[1] = {"type": "paragraphe", "texte": [{"texte": changements["liens"]}]}
 
@@ -177,7 +181,7 @@ def test_anglais_fidele_a_la_structure(suffixe: str) -> None:
 - [ ] **Étape 3** : `make test-cible T=apps/api/apps/legal`. Attendu : `FileNotFoundError` sur `fr-0.4.md` et
   `en-0.4.md`, le reste vert.
 - [ ] **Étape 4** : créer `contenus/fr-0.4.md`. Sous l'en-tête ci-dessous, recopier à l'identique tout `fr-0.3.md` à
-  partir de `## Politique de confidentialité`, puis faire les quatre changements qui suivent.
+  partir de `## Politique de confidentialité`, puis faire les cinq changements qui suivent.
 
 ```markdown
 # Textes légaux provisoires, version 0.4 (spec 3c, § 12)
@@ -198,6 +202,12 @@ décembre 2026. Les versions précédentes restent dans `fr.md`, `fr-0.2.md` et 
 
 ```markdown
 Les coordonnées personnelles d'un joueur, majeur ou mineur, ne sont jamais publiées à ce titre.
+```
+
+  La phrase qui suit, « Leur profil peut apparaître dans les moteurs de recherche. », devient
+
+```markdown
+Le profil d'un joueur majeur peut apparaître dans les moteurs de recherche.
 ```
 
   3. Fin du même paragraphe, après « [Protection des mineurs](/protection-des-mineurs). », ajouter
@@ -234,6 +244,12 @@ For information only. The French version prevails.
 
 ```markdown
 A player's personal contact details, whether the player is an adult or a minor, are never published on that basis.
+```
+
+  La phrase qui suit, « Their profile may appear in search engines. », devient
+
+```markdown
+The profile of an adult player may appear in search engines.
 ```
 
   3. Fin du même paragraphe, après « [Protection of minors](/protection-des-mineurs) page. » :

@@ -263,6 +263,13 @@ Version **0.4** de la politique de confidentialité, provisoire, en français et
 
   > Les coordonnées personnelles d'un joueur, majeur ou mineur, ne sont jamais publiées à ce titre.
 
+- Même section, « Leur profil peut apparaître dans les moteurs de recherche. », qui se lirait alors comme incluant les mineurs, devient (accord du porteur
+  du 2026-12-27) :
+
+  > Le profil d'un joueur majeur peut apparaître dans les moteurs de recherche.
+
+  En anglais : « The profile of an adult player may appear in search engines. »
+
 - Fin de la même section, une phrase s'ajoute :
 
   > Le responsable d'un lieu, ou une personne visible sur une photo, peut demander un retrait par le même formulaire.

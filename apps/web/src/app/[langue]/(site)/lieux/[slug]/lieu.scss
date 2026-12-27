@@ -1,0 +1,64 @@
+@use 'abstracts' as *;
+
+.p-lieu {
+  padding-bottom: sp(8);
+  overflow-wrap: anywhere;
+
+  &__mention {
+    padding-bottom: sp(3);
+  }
+
+  &__blocs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: sp(8);
+    padding-top: sp(4);
+  }
+
+  &__principal,
+  &__cote {
+    display: flex;
+    flex-direction: column;
+    gap: sp(8);
+    min-width: 0;
+  }
+
+  &__titre {
+    margin: 0 0 sp(3);
+
+    @include display-title(h2);
+  }
+
+  &__texte {
+    margin: 0 0 sp(3);
+    color: $color-ink-2;
+  }
+
+  &__titre-panne {
+    padding-block: sp(6) sp(4);
+
+    @include display-title(h1);
+  }
+
+  // Deux colonnes (19a) ; une colonne seule prend la largeur
+  @include mq(lg) {
+    &__blocs {
+      grid-template-columns: minmax(0, 1fr) $profile-aside-width;
+      align-items: start;
+      column-gap: sp(8);
+    }
+
+    &__blocs--une {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    // La colonne principale est plus étroite que la page : deux cartes de tournois passés par rangée, pas quatre
+    &__blocs:not(&__blocs--une) .c-tournament-list--passes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @include mq(md) {
+    padding-bottom: sp(14);
+  }
+}

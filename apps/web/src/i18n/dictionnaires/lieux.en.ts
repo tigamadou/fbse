@@ -54,6 +54,9 @@ const lieux: Traduction<typeof fr> = {
     'secours-electrique': 'Backup power',
   },
   fiche: {
+    titrePage: (nom: string) => `${nom} — Venues`,
+    description: (nom: string, ville: string, departement: string) =>
+      `${nom}, a place to play in ${ville} (${departement}).`,
     caracteristiques: 'Features',
     aVenir: 'Current and upcoming tournaments',
     passes: 'Past tournaments',

@@ -71,3 +71,9 @@ test('les équipements sont les neuf du modèle, dans l’ordre', () => {
 test('le tri par défaut vient en premier', () => {
   expect(Object.keys(fr.tri)).toEqual(['tournois:desc', 'nom:asc']);
 });
+
+test('écrit le titre et la description d’une fiche', () => {
+  expect([fr.fiche.titrePage('Salle'), en.fiche.titrePage('Salle')]).toEqual(['Salle — Lieux', 'Salle — Venues']);
+  expect(fr.fiche.description('Salle', 'Cotonou', 'Littoral')).toBe('Salle, lieu de jeu à Cotonou (Littoral).');
+  expect(en.fiche.description('Salle', 'Cotonou', 'Littoral')).toBe('Salle, a place to play in Cotonou (Littoral).');
+});

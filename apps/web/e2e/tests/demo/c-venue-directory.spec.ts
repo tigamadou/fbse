@@ -50,3 +50,28 @@ test('la carte entière se touche', async ({ page }) => {
   expect(liens).toHaveLength(5);
   expect(await zonesTropPetites(liens)).toEqual([]);
 });
+
+test('le séparateur « · » : après la ville sous 768 px, entre deux voisins au-delà', async ({ page }) => {
+  await page.goto(ADRESSE);
+  // Pour chaque liste, les éléments affichés et ce que dessine leur « ::before »
+  const listes = await page.locator('.c-venue-directory__lieu, .c-venue-directory__chiffres').evaluateAll((elements) =>
+    elements.map((liste) =>
+      Array.from(liste.children)
+        .filter((element) => element.checkVisibility())
+        .map((element) => ({
+          ville: element.classList.contains('c-venue-directory__info--ville'),
+          dessine: getComputedStyle(element, '::before').content,
+        })),
+    ),
+  );
+
+  // Des listes d'au moins deux éléments affichés : sans quoi rien ne serait vérifié entre voisins
+  expect(listes.some((liste) => liste.length > 1)).toBe(true);
+  for (const liste of listes) {
+    const attendu = liste.map(({ ville }, rang) => {
+      const sans = largeur(page) < 768 ? ville : rang === 0;
+      return sans ? 'none' : '" · "';
+    });
+    expect(liste.map(({ dessine }) => dessine)).toEqual(attendu);
+  }
+});

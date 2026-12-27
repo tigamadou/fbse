@@ -7,6 +7,7 @@ from datetime import date
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
+from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.actualites.blocs import ArticleRefuse, verifier_sans_balise
@@ -16,7 +17,7 @@ from apps.images.models import Image
 from apps.joueurs.liens import code_souhaite
 from apps.joueurs.services import creer_lien_court, motif_du_refus
 from apps.lieux.liens import PREFIXE
-from apps.lieux.models import Lieu
+from apps.lieux.models import Lieu, PhotoDeLieu
 
 NOM_MAX = 80
 VILLE_MAX = 60
@@ -43,6 +44,8 @@ TEXTES_FACULTATIFS = (
     "horaires_fr",
     "horaires_en",
 )
+
+CONTACT = ("responsable_nom", "responsable_telephone", "responsable_courriel")
 
 REFUS_LIEU = {"lieux_lieu_slug_key": "nom : adresse prise au même instant, recommencer"}
 
@@ -142,6 +145,34 @@ def _responsable(donnees: DonneesLieu) -> dict[str, str]:
     return {"responsable_nom": nom, "responsable_telephone": telephone, "responsable_courriel": courriel}
 
 
+def _photos(donnees: Sequence[DonneesPhoto]) -> list[DonneesPhoto]:
+    if len(donnees) > PHOTOS_MAX:
+        raise LieuRefuse(f"photos : {PHOTOS_MAX} au plus")
+    return [
+        DonneesPhoto(
+            image=photo.image,
+            description_fr=_texte("description_fr", photo.description_fr, TEXTE_MAX, obligatoire=True),
+            description_en=_texte("description_en", photo.description_en, TEXTE_MAX),
+        )
+        for photo in donnees
+    ]
+
+
+def _accord(donne: date | None, contact: Sequence[str], ancien: Lieu | None) -> date | None:
+    """La date à enregistrer. L'accord vaut pour un contact précis : qu'il change, et l'ancienne date tombe."""
+    if donne is None:
+        return None
+    # La même date avec un autre contact a été reportée par l'appelant : ce n'est pas un nouvel accord
+    if ancien is not None and donne == ancien.accord_le:
+        if list(contact) != [getattr(ancien, champ) for champ in CONTACT]:
+            return None
+    if donne > timezone.localdate():
+        raise LieuRefuse("accord_le : dans le futur")
+    if not any(contact):
+        raise LieuRefuse("accord_le : aucun contact")
+    return donne
+
+
 def _valeurs(donnees: DonneesLieu) -> dict[str, object]:
     """Les champs du lieu, contrôlés et nettoyés."""
     nom = _texte("nom", donnees.nom, NOM_MAX, obligatoire=True)
@@ -182,6 +213,7 @@ def _slug_libre(nom: str) -> str:
 def enregistrer_lieu(donnees: DonneesLieu, lieu: Lieu | None = None) -> Lieu:
     """Crée ou remplace un lieu. Son adresse est fixée à la création, comme son lien court."""
     valeurs = _valeurs(donnees)
+    photos = _photos(donnees.photos)
 
     nouveau = lieu is None
     if lieu is None:
@@ -192,6 +224,9 @@ def enregistrer_lieu(donnees: DonneesLieu, lieu: Lieu | None = None) -> Lieu:
         except Lieu.DoesNotExist as absent:
             raise LieuRefuse("lieu : n'existe plus") from absent
 
+    # Avant d'affecter : les anciens contacts et la date sont ceux de la ligne verrouillée
+    contact = [str(valeurs[champ]) for champ in CONTACT]
+    lieu.accord_le = _accord(donnees.accord_le, contact, None if nouveau else lieu)
     for champ, valeur in valeurs.items():
         setattr(lieu, champ, valeur)
     try:
@@ -200,6 +235,20 @@ def enregistrer_lieu(donnees: DonneesLieu, lieu: Lieu | None = None) -> Lieu:
     except IntegrityError as erreur:
         raise LieuRefuse(motif_du_refus(erreur, REFUS_LIEU)) from erreur
 
+    if not nouveau:
+        PhotoDeLieu.objects.filter(lieu=lieu).delete()
+    PhotoDeLieu.objects.bulk_create(
+        [
+            PhotoDeLieu(
+                lieu=lieu,
+                image=photo.image,
+                description_fr=photo.description_fr,
+                description_en=photo.description_en,
+                ordre=ordre,
+            )
+            for ordre, photo in enumerate(photos)
+        ]
+    )
     if nouveau:
         souhaite = None if donnees.code is None else code_souhaite(donnees.code)
         creer_lien_court(PREFIXE, str(lieu.pk), souhaite)

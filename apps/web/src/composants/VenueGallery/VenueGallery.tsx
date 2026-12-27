@@ -11,8 +11,19 @@ type Proprietes = { photos: PhotoDeLieu[]; langue: Langue };
 
 /** Photos montrées d'emblée : la grande et les trois petites. */
 const MONTREES = 4;
-const SIZES_GRANDE = '(min-width: 768px) 50vw, 300px';
-const SIZES_PETITE = '(min-width: 768px) 25vw, 300px';
+
+/**
+ * La case d'une photo suit la grille de la feuille de style à partir de 768 px, et fait 300 px en dessous. La quatrième
+ * compte sur deux colonnes : c'est son cas à quatre photos, et dès que « + N photos » est ouvert.
+ */
+function largeurs(rang: number, nombre: number): string {
+  let part = rang === 0 || rang === MONTREES - 1 ? '50vw' : '25vw';
+  if (nombre === 1) part = '100vw';
+  else if (nombre === 2) part = '50vw';
+  else if (nombre === 3) part = rang === 0 ? '66vw' : '33vw';
+
+  return `(min-width: 768px) ${part}, 300px`;
+}
 
 /**
  * Photos d'un lieu, pleine largeur : elle porte son propre conteneur. Au-delà de quatre, les autres attendent dans un
@@ -24,12 +35,7 @@ export function VenueGallery({ photos, langue }: Proprietes): ReactNode {
   const autres = photos.slice(MONTREES);
   const vignette = ({ image, description, langue: servie }: PhotoDeLieu, rang: number) => (
     <li key={rang} lang={servie === langue ? undefined : servie}>
-      <Photo
-        image={image}
-        description={description}
-        sizes={rang === 0 ? SIZES_GRANDE : SIZES_PETITE}
-        prioritaire={rang === 0}
-      />
+      <Photo image={image} description={description} sizes={largeurs(rang, photos.length)} prioritaire={rang === 0} />
     </li>
   );
 

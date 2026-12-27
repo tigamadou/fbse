@@ -2,7 +2,17 @@
 @use 'abstracts' as *;
 
 .c-venue-gallery {
+  position: relative;
   min-width: 0;
+
+  // Sous md, la rangée va d'un bord à l'autre de l'écran (19b) : deux classes, pour passer devant « l-container »
+  &.l-container {
+    padding-inline: 0;
+
+    @include mq(md) {
+      padding-inline: $gutter-desktop;
+    }
+  }
 
   // Sous md, une seule rangée qui défile (19b)
   &__rangee,
@@ -35,10 +45,33 @@
     min-width: 0;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+  }
 
-    // La rangée coupe ce qui dépasse : l'anneau est à l'intérieur
-    &:focus-visible {
-      outline-offset: -2px;
+  // Sous md, l'anneau du socle sortirait de l'écran sur les côtés, et à l'intérieur de la rangée les photos le couvrent :
+  // il est dessiné par un calque au-dessus d'elles. Sans « :has », celui du socle reste
+  @supports selector(:has(*)) {
+    &:has(> .c-venue-gallery__rangee:focus-visible) {
+      > .c-venue-gallery__rangee {
+        outline: none;
+
+        @include mq(md) {
+          @include focus-ring;
+        }
+      }
+
+      &::after {
+        content: '';
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        outline: $focus-ring;
+        outline-offset: -2px;
+        pointer-events: none;
+
+        @include mq(md) {
+          content: none;
+        }
+      }
     }
   }
 

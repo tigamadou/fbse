@@ -95,6 +95,83 @@ test('à partir de 768 px : une grande photo et les petites, sans trou', async (
   expect(derniere.width).toBeCloseTo(deuxieme.width * 2 + 8, 0);
 });
 
+/**
+ * Photos dont la déclinaison demandée est plus étroite que leur case. Avec des descripteurs « w », la largeur naturelle
+ * d'une image est celle que « sizes » annonce.
+ */
+const tropEtroites = (page: Page) =>
+  page.locator('.c-venue-gallery img').evaluateAll(async (elements) => {
+    const visibles = (elements as HTMLImageElement[]).filter((image) => image.checkVisibility());
+    for (const image of visibles) {
+      image.loading = 'eager';
+      await image.decode();
+    }
+    return visibles
+      .filter((image) => image.naturalWidth < image.clientWidth - 1)
+      .map((image) => `${image.src} : ${image.naturalWidth} pour ${image.clientWidth}`);
+  });
+
+test('chaque photo annonce au moins la largeur de sa case, galerie ouverte comprise', async ({ page }) => {
+  test.slow();
+  await page.goto(ADRESSE);
+  expect(await tropEtroites(page)).toEqual([]);
+
+  await resume(page).click();
+
+  expect(await tropEtroites(page)).toEqual([]);
+});
+
+test('sous 768 px, la rangée va d’un bord à l’autre de l’écran', async ({ page }) => {
+  test.skip(!etroit(page), 'La grille reste dans les marges');
+  await page.goto(ADRESSE);
+  const boite = (await rangee(page).boundingBox())!;
+
+  expect([boite.x, boite.width]).toEqual([0, page.viewportSize()!.width]);
+  expect((await images(page).first().boundingBox())!.x).toBe(0);
+  expect(await debordement(page)).toBe(0);
+});
+
+test('au clavier, l’anneau de la rangée se voit sur ses quatre côtés', async ({ page }, info) => {
+  await page.goto(ADRESSE);
+  await page.evaluate(() => document.querySelectorAll('nextjs-portal').forEach((p) => p.remove()));
+  // Tabulation réelle : le retour à la liste, puis les quatre premières galeries, puis celle de douze photos
+  for (let i = 0; i < 6; i += 1) await page.keyboard.press('Tab');
+  await expect(rangee(page)).toBeFocused();
+  await rangee(page).evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  const { x, y, width, height } = (await rangee(page).boundingBox())!;
+  // Bords ramenés au pixel, comme à la peinture : la page peut être défilée d'une fraction
+  const [gauche, haut, droite, bas] = [x, y, x + width, y + height].map(Math.round) as [number, number, number, number];
+  // L'anneau (2 px) est dans la rangée bord à bord sous 768 px, à 2 px autour d'elle au-delà
+  const [avant, apres] = etroit(page) ? [1, -2] : [-3, 2];
+  const [milieu, quart] = [(haut + bas) / 2, gauche + width / 4];
+  const points = [
+    [gauche + avant, milieu],
+    [droite + apres, milieu],
+    [quart, haut + avant],
+    [quart, bas + apres],
+  ];
+  const capture = await page.screenshot({
+    path: `resultats/captures/c-venue-gallery-focus-${info.project.name}.png`,
+    scale: 'css',
+  });
+
+  const couleurs = await page.evaluate(
+    async ({ donnees, points }) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${donnees}`;
+      await image.decode();
+      const toile = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+      toile.drawImage(image, 0, 0);
+      return points.map(([px, py]) =>
+        toile.getImageData(Math.floor(px!), Math.floor(py!), 1, 1).data.slice(0, 3).join(),
+      );
+    },
+    { donnees: capture.toString('base64'), points },
+  );
+
+  expect(couleurs).toEqual(Array(4).fill('20,20,20'));
+});
+
 test.describe('sans JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 

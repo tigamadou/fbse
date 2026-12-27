@@ -83,3 +83,27 @@ test.each([
     langue === 'en' ? 'Hide these photos' : 'Masquer ces photos',
   );
 });
+
+const G = '(min-width: 768px)';
+const sizes = (n: number) =>
+  images(lire(rendre(photos(n).map((p) => ({ ...p, image: { ...p.image, declinaisons: DECLINAISONS } }))))).map((img) =>
+    img.getAttribute('sizes'),
+  );
+const DECLINAISONS = [{ largeur: 480, adresse: '/p-480.webp' }];
+const [PLEINE, MOITIE, DEUX_TIERS, TIERS, QUART] = ['100vw', '50vw', '66vw', '33vw', '25vw'].map(
+  (largeur) => `${G} ${largeur}, 300px`,
+);
+
+test.each([
+  [1, [PLEINE]],
+  [2, [MOITIE, MOITIE]],
+  [3, [DEUX_TIERS, TIERS, TIERS]],
+  [4, [MOITIE, QUART, QUART, MOITIE]],
+])('%i photo(s) : « sizes » suit la place de chacune dans la grille', (n, attendus) => {
+  expect(sizes(n)).toEqual(attendus);
+});
+
+// La quatrième prend deux colonnes quand la galerie est ouverte : son « sizes » couvre ce cas
+test('au-delà de quatre photos, les repliées prennent un quart', () => {
+  expect(sizes(12)).toEqual([MOITIE, QUART, QUART, MOITIE, ...Array(8).fill(QUART)]);
+});

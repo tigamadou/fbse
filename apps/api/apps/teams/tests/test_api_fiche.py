@@ -203,3 +203,18 @@ def test_le_nombre_de_requetes_ne_depend_pas_du_volume(client: Client) -> None:
         mesures.append(requetes(client, team.slug))
 
     assert mesures[0] == mesures[1]
+
+
+def test_une_association_non_publiee_n_est_pas_citee(client: Client) -> None:
+    club = creer_association(sigle="CEC", nom="Cotonou Esports Club", publiee=False)
+    creer_team(slug="cotonou-titans", association=club)
+
+    reponse = client.get("/api/v1/teams/cotonou-titans")
+
+    assert reponse.json()["club"] is None
+    assert "Cotonou Esports Club" not in reponse.content.decode()
+
+    club.publiee = True
+    club.save()
+
+    assert lire(client, "cotonou-titans")["club"] == {"nom": "Cotonou Esports Club", "sigle": "CEC"}

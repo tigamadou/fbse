@@ -130,6 +130,19 @@ def test_la_recherche_par_nom_ou_tag(client: Client) -> None:
     assert lire(client, q="\x00")["total"] == 2
 
 
+def test_une_association_non_publiee_compte_comme_non_affiliee(client: Client) -> None:
+    cache = creer_association(publiee=False)
+    creer_team(slug="a", nom="Ana", association=club())
+    creer_team(slug="b", nom="Bio", association=cache)
+    creer_team(slug="c", nom="Cadja")
+
+    affiliees = lire(client, club="affilie")
+
+    assert (slugs(affiliees), affiliees["total"]) == (["a"], 1)
+    assert slugs(lire(client, club="non-affilie")) == ["b", "c"]
+    assert slugs(lire(client)) == ["a", "b", "c"]
+
+
 def test_les_filtres_seuls_puis_cumules(client: Client) -> None:
     jeu = creer_jeu(slug="tekken-8")
     creer_team([jeu], slug="a", nom="Ana", ville="Cotonou", departement="littoral", association=club())

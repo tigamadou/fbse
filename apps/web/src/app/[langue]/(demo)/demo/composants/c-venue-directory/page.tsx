@@ -12,6 +12,8 @@ import { LIEUX } from './donnees';
 type Proprietes = { params: Promise<{ langue: string }> };
 
 const textesDe = { fr: lieuxFr, en: lieuxEn };
+/** Un lieu sans page : son nom n'est pas un lien */
+const adresse = (slug: string) => (slug === 'ferme' ? undefined : '#');
 
 export async function generateMetadata({ params }: Proprietes): Promise<Metadata> {
   const { langue } = await params;
@@ -29,10 +31,10 @@ export default async function DemoAnnuaireLieux({ params }: Proprietes) {
   return (
     <PageDemo titre={legende} langue={langue}>
       <Exemple titre={demo.annuaire.liste}>
-        <VenueDirectory langue={langue} lieux={LIEUX} adresse={(slug) => (slug === 'ferme' ? undefined : '#')} />
+        <VenueDirectory langue={langue} lieux={LIEUX} adresse={adresse} />
       </Exemple>
       <Exemple titre={demo.annuaire.vide}>
-        <VenueDirectory langue={langue} lieux={[]} adresse={() => undefined} />
+        <VenueDirectory langue={langue} lieux={[]} adresse={adresse} />
       </Exemple>
     </PageDemo>
   );

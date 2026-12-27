@@ -32,10 +32,10 @@ des fiches, posé par le lot 6.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 2
+Statut : 🟡 en cours · Prochaine tâche : 3
 
 - [x] **Tâche 1** Les deux lectures de l'API et la preuve des types · `feature/lieux-communautes-11-pages-lieux`
-- [ ] **Tâche 2** Lecture et validation des paramètres d'adresse
+- [x] **Tâche 2** Lecture et validation des paramètres d'adresse
 - [ ] **Tâche 3** La page `/lieux`
 - [ ] **Tâche 4** La page `/lieux/<adresse>`
 - [ ] **Tâche 5** Bout en bout de l'annuaire

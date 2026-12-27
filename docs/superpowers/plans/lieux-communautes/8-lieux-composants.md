@@ -30,7 +30,7 @@ lots.
 
 ## Avancement
 
-Statut : 🔨 en cours · Prochaine tâche : 8
+Statut : ✅ fait · PR de lot ouverte
 
 - [x] **Tâche 1** Types et textes des lieux · `feature/lieux-communautes-8-lieux-composants`
 - [x] **Tâche 2** Tokens des lieux
@@ -39,7 +39,7 @@ Statut : 🔨 en cours · Prochaine tâche : 8
 - [x] **Tâche 5** `c-venue-gallery`
 - [x] **Tâche 6** `c-venue-specs`
 - [x] **Tâche 7** `c-venue-contact`
-- [ ] **Tâche 8** Vérification du lot
+- [x] **Tâche 8** Vérification du lot
 
 > Reprise : (vide)
 

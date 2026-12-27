@@ -139,6 +139,13 @@ test.each([
   expect(ecrits.map(([, valeur]) => valeur).slice(1)).toEqual(['386', '142', '9 / 12', '57']);
 });
 
+test.each([
+  ['fr', 'lieux référencés'],
+  ['en', 'listed venues'],
+])('nomme les lieux (%s)', async (langue, libelle) => {
+  expect(chiffres(await rendre(langue)).at(-1)).toEqual([libelle, '57']);
+});
+
 test('masque un chiffre nul ou absent', async () => {
   servir({
     chiffres: [

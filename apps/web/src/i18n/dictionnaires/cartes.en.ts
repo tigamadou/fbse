@@ -21,6 +21,8 @@ const cartes: Traduction<typeof fr> = {
   membre: 'member',
   membres: 'members',
   plateformes: 'Platforms',
+  multiJeux: 'Multi-game',
+  nationale: 'National',
   direct: 'Live',
   vainqueur: 'Winner:',
   contre: 'versus',

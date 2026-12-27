@@ -43,20 +43,14 @@ def test_les_donnees_de_demonstration_remplissent_l_accueil(client: Client) -> N
         "clash-royale-parakou-cup",
         "efootball-ligue-atlantique",
     ]
-    assert [communaute["slug"] for communaute in accueil["communautes"]] == [
-        "tekken-cotonou",
-        "clash-porto-novo",
-        "mlbb-parakou",
-        "fc-abomey-gamers",
-    ]
     communautes = accueil["communautes"]
-    assert [(c["slug"], c["jeu"], c["ville"], c["plateformes"]) for c in communautes] == [
-        ("tekken-cotonou", "Tekken 8", "Cotonou", ["WhatsApp", "Discord"]),
-        ("clash-porto-novo", "Clash Royale", "Porto-Novo", ["Discord", "WhatsApp"]),
-        ("mlbb-parakou", "MLBB", "Parakou", ["Telegram", "TikTok"]),
-        ("fc-abomey-gamers", "EA FC 27", "Abomey", ["WhatsApp"]),
+    assert [(c["slug"], c["jeux"], c["ville"], c["plateformes"]) for c in communautes] == [
+        ("clash-royale-benin", ["Clash Royale"], None, ["Telegram", "WhatsApp"]),
+        ("fgc-benin", ["Tekken 8", "Street Fighter 6"], None, ["Discord", "WhatsApp"]),
+        ("tekken-cotonou", ["Tekken 8"], "Cotonou", ["WhatsApp", "Discord", "Facebook"]),
+        ("uac-esport", ["EA FC 27", "Tekken 8", "MLBB"], "Abomey-Calavi", ["Discord", "Instagram"]),
     ]
-    cles = {"slug", "nom", "sigle", "jeu", "ville", "membres", "plateformes", "image"}
+    cles = {"slug", "nom", "sigle", "jeux", "ville", "membres", "plateformes", "image"}
     assert [set(c) for c in communautes] == [cles] * 4
     assert [jeu["slug"] for jeu in accueil["jeux"]] == [
         "tekken-8",

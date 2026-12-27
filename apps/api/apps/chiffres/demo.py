@@ -1,9 +1,9 @@
-"""Les chiffres saisis de la maquette ; « joueurs » et « teams » sont calculés (voir `lecture`)."""
+"""Les chiffres saisis de la maquette ; « joueurs », « teams » et « lieux » sont calculés (voir `lecture`)."""
 
 from apps.chiffres.models import ChiffreCle
 
 Cle = ChiffreCle.Cle
-CHIFFRES = {Cle.TOURNOIS: 142, Cle.MATCHS: 3274, Cle.LIEUX: 57}
+CHIFFRES = {Cle.TOURNOIS: 142, Cle.MATCHS: 3274}
 
 
 def charger() -> None:

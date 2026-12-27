@@ -9,7 +9,7 @@ const communaute: Accueil['communautes'][number] = {
   slug: 'tekken-cotonou',
   nom: 'Tekken Cotonou',
   sigle: 'TKC',
-  jeu: 'Tekken 8',
+  jeux: ['Tekken 8'],
   ville: 'Cotonou',
   membres: 312,
   plateformes: ['WhatsApp', 'Discord'],
@@ -35,8 +35,17 @@ test('avec href, un seul lien sur le nom ; sans href, aucun', () => {
   expect(sans).toContain('<h3 class="c-community-card__titre">Tekken Cotonou</h3>');
 });
 
-test('écrit le jeu et la ville', () => {
-  expect(rendre(<CommunityCard communaute={communaute} langue="fr" />)).toContain('>Tekken 8 · Cotonou</p>');
+test.each([
+  ['fr', ['Tekken 8'], 'Cotonou', 'Tekken 8 · Cotonou'],
+  ['fr', ['SF6', 'Tekken 8'], 'Porto-Novo', 'SF6 · Tekken 8 · Porto-Novo'],
+  ['fr', ['SF6', 'Tekken 8', 'MLBB'], 'Cotonou', 'Multi-jeux · Cotonou'],
+  ['fr', ['Tekken 8'], null, 'Tekken 8 · Nationale'],
+  ['en', ['SF6', 'Tekken 8', 'MLBB'], 'Cotonou', 'Multi-game · Cotonou'],
+  ['en', ['Tekken 8'], null, 'Tekken 8 · National'],
+] as const)('écrit les jeux et la ville (%s, %j, %s)', (langue, jeux, ville, ligne) => {
+  const html = rendre(<CommunityCard communaute={{ ...communaute, jeux: [...jeux], ville }} langue={langue} />);
+
+  expect(html).toContain(`>${ligne}</p>`);
 });
 
 test.each([

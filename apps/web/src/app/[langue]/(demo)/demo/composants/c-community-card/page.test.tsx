@@ -21,7 +21,8 @@ test.each([
   expect(html).toContain(`>${titre}</h1>`);
   expect(html).toContain(`>${exemple}</h2>`);
   // Chaque exemple est là
-  expect(html.match(/class="c-community-card[ "]/g)).toHaveLength(10);
+  expect(html.match(/class="c-community-card[ "]/g)).toHaveLength(12);
+  expect(html).toContain('>MMMMMM</span>');
 });
 
 test('ses métadonnées sont non indexées et canoniques', async () => {

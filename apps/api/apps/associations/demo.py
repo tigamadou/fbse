@@ -1,4 +1,4 @@
-"""Les associations affiliées de la maquette, sans logo ; présentations et contacts fictifs.
+"""Les associations affiliées de la maquette, sans logo, et une dépubliée ; présentations et contacts fictifs.
 
 Relançable : une association est retrouvée par son adresse, et garde son logo.
 """
@@ -72,6 +72,16 @@ ASSOCIATIONS: tuple[DonneesAssociation, ...] = (
         ville="Natitingou",
         departement="atacora",
         presentation_fr="Ligue de jeux sur téléphone de l'Atacora.",
+    ),
+    # Le cas d'une association qui n'est plus affiliée
+    DonneesAssociation(
+        slug="association-dissoute-demo",
+        sigle="AD",
+        nom="Association dissoute (démo)",
+        ville="Lokossa",
+        departement="mono",
+        courriel="contact@ad.example",
+        publiee=False,
     ),
 )
 

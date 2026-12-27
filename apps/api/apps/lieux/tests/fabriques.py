@@ -3,7 +3,9 @@
 from itertools import count
 from typing import Any
 
-from apps.lieux.models import Lieu
+from apps.images.models import Image
+from apps.lieux.models import Lieu, PhotoDeLieu
+from apps.selections.tests.fabriques import creer_image
 
 _numeros = count(1)
 
@@ -18,3 +20,9 @@ def creer_lieu(**champs: object) -> Lieu:
         "departement": "littoral",
     }
     return Lieu.objects.create(**(valeurs | champs))
+
+
+def creer_photo(lieu: Lieu, image: Image | None = None, **champs: object) -> PhotoDeLieu:
+    """À la suite des autres."""
+    valeurs: dict[str, Any] = {"description_fr": f"Vue {next(_numeros)}", "ordre": lieu.photos.count()}
+    return PhotoDeLieu.objects.create(lieu=lieu, image=image or creer_image(), **(valeurs | champs))

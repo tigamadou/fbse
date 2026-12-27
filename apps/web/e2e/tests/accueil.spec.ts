@@ -223,6 +223,74 @@ test('les joueurs et les teams des chiffres clés sont ceux de la base', async (
   await expect(finales.nth(1)).toHaveText('13');
 });
 
+test('chaque carte de communauté dit ses jeux et sa ville', async ({ page, request }) => {
+  for (const { adresse, langue } of PAGES) {
+    const donnees: { communautes: { jeux: string[]; ville: string | null }[] } = await (
+      await request.get(`/api/v1/accueil?langue=${langue}`)
+    ).json();
+    const multijeux = langue === 'fr' ? 'Multi-jeux' : 'Multi-game';
+    const nationale = langue === 'fr' ? 'Nationale' : 'National';
+    // Ceux de la démonstration : les deux plus grandes sont nationales, et l'une des quatre a trois jeux
+    expect(donnees.communautes.map(({ ville }) => ville === null)).toEqual([true, true, false, false]);
+    expect(donnees.communautes.some(({ jeux }) => jeux.length >= 3)).toBe(true);
+    const lignes = donnees.communautes.map(({ jeux, ville }) =>
+      [jeux.length >= 3 ? multijeux : jeux.join(' · '), ville ?? nationale].join(' · '),
+    );
+
+    await page.goto(adresse);
+
+    await expect(page.locator('.p-accueil__communautes .c-community-card__lieu')).toHaveText(lignes);
+    expect(await debordement(page)).toBe(0);
+  }
+});
+
+test('une carte de communauté garde entier un sigle de six lettres larges', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const pastilles = page.locator('.p-accueil__communautes .c-community-card__sigle');
+  const mesurer = (pastille: Locator) =>
+    pastille.evaluate((element) => {
+      const plage = document.createRange();
+      plage.selectNodeContents(element);
+      const { width, height } = element.getBoundingClientRect();
+      return {
+        largeur: width,
+        hauteur: height,
+        // L'intérieur de la bordure
+        place: element.clientWidth,
+        texte: plage.getBoundingClientRect().width,
+        lignes: new Set(Array.from(plage.getClientRects()).map(({ top }) => Math.round(top))).size,
+      };
+    });
+  // Un sigle courant garde la pastille ronde
+  const courant = await mesurer(pastilles.first());
+  expect(courant.largeur, JSON.stringify(courant)).toBe(courant.hauteur);
+
+  // La démonstration n'a pas de sigle aussi large : il est posé sur une carte de la page
+  await pastilles.first().evaluate((element) => (element.textContent = 'MMMMMM'));
+
+  const long = await mesurer(pastilles.first());
+  expect(long.lignes, JSON.stringify(long)).toBe(1);
+  expect(long.texte, JSON.stringify(long)).toBeLessThanOrEqual(long.place);
+  expect(long.hauteur).toBe(courant.hauteur);
+});
+
+test('le chiffre des lieux est celui des lieux publiés', async ({ page, request }) => {
+  for (const { adresse, langue } of PAGES) {
+    const donnees: { chiffres: { cle: string; valeur: number }[] } = await (
+      await request.get(`/api/v1/accueil?langue=${langue}`)
+    ).json();
+    const lieux = donnees.chiffres.find(({ cle }) => cle === 'lieux')!.valeur;
+    // Ceux de la démonstration : les 13 lieux publiés, jamais une valeur saisie
+    expect(lieux).toBe(13);
+
+    await page.goto(adresse);
+
+    const tuile = page.locator('.c-stat-tile', { hasText: langue === 'fr' ? 'lieux référencés' : 'listed venues' });
+    await expect(tuile.locator('.u-sr-only')).toHaveText(String(lieux));
+  }
+});
+
 test('mise en page : colonnes, lien de section et chiffres entiers', async ({ page }) => {
   await page.goto('/');
   const largeur = page.viewportSize()!.width;

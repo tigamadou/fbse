@@ -41,8 +41,10 @@ export type Accueil = {
     slug: string;
     nom: string;
     sigle: string;
-    jeu: string;
-    ville: string;
+    /** Noms courts, dans l'ordre saisi. */
+    jeux: string[];
+    /** Null : la communauté est nationale. */
+    ville: string | null;
     membres: number;
     plateformes: string[];
     image: Image | null;

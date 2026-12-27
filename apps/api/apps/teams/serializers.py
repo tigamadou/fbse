@@ -40,11 +40,12 @@ class JoueurCiteSerializer(serializers.Serializer[Any]):
 
 
 class ClubCiteSerializer(serializers.Serializer[Any]):
+    slug = serializers.CharField()
     nom = serializers.CharField()
     sigle = serializers.CharField()
 
     def to_representation(self, instance: Association) -> dict[str, Any]:
-        return {"nom": instance.nom, "sigle": instance.sigle}
+        return {"slug": instance.slug, "nom": instance.nom, "sigle": instance.sigle}
 
 
 class RoleTenuSerializer(serializers.Serializer[Any]):

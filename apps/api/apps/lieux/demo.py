@@ -2,6 +2,10 @@
 
 Quatre lieux de la maquette existent vraiment : ni contact, ni homologation, ni coordonnées pour eux. Tous les autres
 renseignements sont inventés.
+
+La date d'accord n'est posée qu'à la création : un lieu existant garde la sienne, ou n'en a plus si son contact change.
+Une même commande charge les lieux plusieurs fois, et un second passage ne doit rien dater (spec 3c, § 17, « Dates
+effacées »).
 """
 
 from dataclasses import replace
@@ -229,4 +233,6 @@ def charger() -> None:
             DonneesPhoto(image=photo_demo(next(numeros)), description_fr=fr, description_en=en)
             for fr, en in _descriptions(donnees.nom, nombre)
         ]
-        enregistrer_lieu(replace(donnees, photos=photos), Lieu.objects.filter(nom=donnees.nom).first())
+        existant = Lieu.objects.filter(nom=donnees.nom).first()
+        accord_le = donnees.accord_le if existant is None else existant.accord_le
+        enregistrer_lieu(replace(donnees, photos=photos, accord_le=accord_le), existant)

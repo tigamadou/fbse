@@ -15,10 +15,12 @@ type Proprietes = {
   href?: string;
 };
 
-/** Carte d'une communauté : couverture, sigle, nom, jeu, ville, membres et plateformes. */
+/** Carte d'une communauté : couverture, sigle, nom, jeux, ville, membres et plateformes. */
 export function CommunityCard({ communaute, langue, href }: Proprietes): ReactNode {
   const textes = choisir(langue, { fr: cartesFr, en: cartesEn });
-  const { nom, sigle, jeu, ville, membres, plateformes, image } = communaute;
+  const { nom, sigle, jeux, ville, membres, plateformes, image } = communaute;
+  // À partir de trois jeux, la ligne n'en nomme aucun
+  const cites = jeux.length > 2 ? textes.multiJeux : jeux.join(' · ');
   const mot = new Intl.PluralRules(langue).select(membres) === 'one' ? textes.membre : textes.membres;
 
   return (
@@ -33,7 +35,7 @@ export function CommunityCard({ communaute, langue, href }: Proprietes): ReactNo
           nom
         )}
       </h3>
-      <p className="c-community-card__lieu">{`${jeu} · ${ville}`}</p>
+      <p className="c-community-card__lieu">{`${cites} · ${ville ?? textes.nationale}`}</p>
       <div className="c-community-card__pied">
         <p className="c-community-card__membres">
           <b>{formaterNombre(membres, langue)}</b>

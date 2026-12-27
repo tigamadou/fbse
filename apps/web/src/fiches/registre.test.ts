@@ -51,6 +51,13 @@ test.each([
   ['/cgu', { api: '/api/v1/etats/legal/cgu' }],
   ['/confidentialite', { api: '/api/v1/etats/legal/confidentialite' }],
   ['/protection-des-mineurs', { api: '/api/v1/etats/legal/protection-des-mineurs' }],
+  ...['lieux', 'communautes', 'associations'].flatMap((annuaire): [string, object][] => [
+    [`/${annuaire}`, { api: `/api/v1/etats/${annuaire}` }],
+    [`/${annuaire}/cyber-akpakpa`, { api: `/api/v1/etats/${annuaire}/cyber-akpakpa` }],
+    [`/${annuaire}/..`, INTROUVABLE],
+    [`/${annuaire}/x.png`, INTROUVABLE],
+    [`/${annuaire}/${'a'.repeat(201)}`, INTROUVABLE],
+  ]),
 ])('%s est une fiche', (chemin, cible) => {
   expect(cibleFiche(chemin)).toEqual(cible);
 });
@@ -84,6 +91,7 @@ test.each([
   '/joueurs-x',
   '/teams/',
   '/teams/a/b',
+  ...['lieux', 'communautes', 'associations'].flatMap((a) => [`/${a}/`, `/${a}/a/b`, `/${a}-x`]),
 ])('%s n’est pas une fiche', (chemin) => {
   expect(cibleFiche(chemin)).toBeNull();
 });

@@ -183,7 +183,7 @@ const communaute = (slug: string): Donnees['communautes'][number] => ({
   slug,
   nom: `Communauté ${slug}`,
   sigle: 'TKC',
-  jeu: 'Tekken 8',
+  jeux: ['Tekken 8'],
   ville: 'Cotonou',
   membres: 12,
   plateformes: [],
@@ -337,7 +337,7 @@ test('les chiffres suivent l’ordre fixe ; un chiffre nul ou inconnu est omis',
     'joueurs référencés',
     'teams',
     'tournois organisés',
-    'lieux partenaires',
+    'lieux référencés',
   ]);
 });
 

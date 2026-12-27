@@ -12,7 +12,7 @@ const passer = (chemin: string, headers?: Record<string, string>, method?: strin
 const reecriture = async (chemin: string) => (await passer(chemin)).headers.get('x-middleware-rewrite');
 
 test.each([
-  ['/lieux?a=1', '/fr/lieux?a=1'],
+  ['/tournois?a=1', '/fr/tournois?a=1'],
   ['/', '/fr'],
   ['/?a=1', '/fr?a=1'],
   ['/english', '/fr/english'],
@@ -36,7 +36,7 @@ test.each([
 
 test.each([
   '/en',
-  '/en/lieux',
+  '/en/tournois',
   '/en?a=1',
   '/en/inconnu.png',
   '/icon.svg',
@@ -166,7 +166,7 @@ describe('porte des démonstrations', () => {
     expect(await reecriture(`${prefixe}/demo/composants`)).toBe(`${SITE}/fr${prefixe}/demo/composants`);
   });
 
-  test.each(['/', '/demonstration', '/en/demos', '/lieux/demo', '/qr/t/demo.svg'])(
+  test.each(['/', '/demonstration', '/en/demos', '/tournois/demo', '/qr/t/demo.svg'])(
     'ne ferme pas %s',
     async (chemin) => {
       vi.stubEnv('FBSE_ENV', 'production');
@@ -285,7 +285,7 @@ describe('fiches', () => {
     expect(reponse.headers.get('x-middleware-request-x-fbse-chemin')).toBe(attendu);
   });
 
-  test.each(['/lieux', '/en/lieux', '/demo/fiche/otk3', '/en/demo/fiche/zzzz'])(
+  test.each(['/tournois', '/en/tournois', '/demo/fiche/otk3', '/en/demo/fiche/zzzz'])(
     'efface x-fbse-chemin envoyé par le client (%s)',
     async (chemin) => {
       const reponse = await passer(chemin, { 'x-fbse-chemin': '/ailleurs' });
@@ -514,11 +514,14 @@ describe('fiches', () => {
     expect(demandes).toEqual([]);
   });
 
-  test.each(['/', '/federation', '/en/federation', '/lieux', '/en/lieux'])('aucune demande pour %s', async (chemin) => {
-    await passer(chemin);
+  test.each(['/', '/federation', '/en/federation', '/tournois', '/en/tournois'])(
+    'aucune demande pour %s',
+    async (chemin) => {
+      await passer(chemin);
 
-    expect(demandes).toEqual([]);
-  });
+      expect(demandes).toEqual([]);
+    },
+  );
 });
 
 describe('les adresses de QR à trois parties', () => {

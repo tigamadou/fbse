@@ -6,6 +6,7 @@ from django.db.models import Case, Prefetch, Value, When
 from django.db.models.functions import Lower
 
 from apps.actualites.models import Article
+from apps.associations.lecture import publiees as associations_publiees
 from apps.associations.models import Association
 from apps.chiffres.lecture import valeurs
 from apps.chiffres.models import ChiffreCle
@@ -71,6 +72,6 @@ def composer() -> Accueil:
         tournois=_tournois(),
         jeux=list(Jeu.objects.filter(actif=True).select_related("image").order_by("ordre", "nom", "pk")),
         communautes=_communautes(),
-        associations=list(Association.objects.select_related("image").order_by(Lower("nom"), "pk")[:ASSOCIATIONS]),
+        associations=list(associations_publiees().select_related("image").order_by(Lower("nom"), "pk")[:ASSOCIATIONS]),
         partenaires=list(Partenaire.objects.select_related("image").order_by("ordre", "nom", "pk")),
     )

@@ -184,7 +184,7 @@ def test_l_instance_rendue_ne_garde_pas_d_anciens_prechargements() -> None:
 
     rendue = enregistrer_communaute(donnees(jeux=[jeu], liens=[lien("dc", DISCORD)]), lue)
 
-    assert rendue.nom_premier_jeu == "Nouveau"
+    assert rendue.noms_jeux == ["Nouveau"]
     assert [lie.service for lie in rendue.liens.all()] == ["dc"]
     assert not hasattr(rendue, "liens_controles")
 

@@ -5,15 +5,15 @@ from apps.chiffres.models import ChiffreCle
 
 pytestmark = pytest.mark.django_db
 
-# « joueurs » et « teams » sont calculés : la démonstration ne les saisit plus
-MAQUETTE = {"tournois": 142, "matchs": 3274, "lieux": 57}
+# « joueurs », « teams » et « lieux » sont calculés : la démonstration ne les saisit plus
+MAQUETTE = {"tournois": 142, "matchs": 3274}
 
 
 def valeurs() -> dict[str, int]:
     return dict(ChiffreCle.objects.values_list("cle", "valeur"))
 
 
-def test_la_demonstration_saisit_les_trois_chiffres_de_la_maquette() -> None:
+def test_la_demonstration_saisit_les_deux_chiffres_de_la_maquette() -> None:
     charger()
 
     assert valeurs() == MAQUETTE

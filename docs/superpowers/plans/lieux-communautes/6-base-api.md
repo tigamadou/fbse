@@ -40,17 +40,17 @@ les champs du § 17 ; la clé `associations` et six fiches entrent aux registres
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé
 
-- [ ] **Tâche 1** Chiffre « lieux » calculé et libellé · `feature/lieux-communautes-6-base-api`
-- [ ] **Tâche 2** Démonstration enrichie et éléments non publiés
-- [ ] **Tâche 3** Champs ajoutés : accueil, carte d'une communauté, club d'une team
-- [ ] **Tâche 4** Routes et états des lieux
-- [ ] **Tâche 5** Annuaire et états des communautés
-- [ ] **Tâche 6** Fiche d'une communauté
-- [ ] **Tâche 7** Routes et états des associations
-- [ ] **Tâche 8** Clé `associations` et registre des fiches
-- [ ] **Tâche 9** Vérification du lot
+- [x] **Tâche 1** Chiffre « lieux » calculé et libellé · `feature/lieux-communautes-6-base-api`
+- [x] **Tâche 2** Démonstration enrichie et éléments non publiés
+- [x] **Tâche 3** Champs ajoutés : accueil, carte d'une communauté, club d'une team
+- [x] **Tâche 4** Routes et états des lieux
+- [x] **Tâche 5** Annuaire et états des communautés
+- [x] **Tâche 6** Fiche d'une communauté
+- [x] **Tâche 7** Routes et états des associations
+- [x] **Tâche 8** Clé `associations` et registre des fiches
+- [x] **Tâche 9** Vérification du lot
 
 > Reprise : (vide)
 

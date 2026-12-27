@@ -78,11 +78,11 @@ def test_les_jeux_suivent_l_ordre_choisi() -> None:
     communaute = creer_communaute(jeux=[second, premier])
 
     assert [liste.jeu for liste in communaute.jeux.all()] == [second, premier]
-    assert communaute.nom_premier_jeu == "Second"
+    assert communaute.noms_jeux == ["Second", "Premier"]
 
 
-def test_le_nom_du_premier_jeu_est_vide_sans_jeu() -> None:
-    assert creer_communaute(jeux=[]).nom_premier_jeu == ""
+def test_les_noms_des_jeux_sont_vides_sans_jeu() -> None:
+    assert creer_communaute(jeux=[]).noms_jeux == []
 
 
 def test_la_base_refuse_un_slug_deja_pris() -> None:

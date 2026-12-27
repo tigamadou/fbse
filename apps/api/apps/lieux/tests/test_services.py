@@ -221,8 +221,11 @@ def test_un_refus_laisse_le_lieu_inchange() -> None:
 
 @pytest.mark.django_db(transaction=True)
 def test_collision_d_adresse() -> None:
+    def prendre_l_adresse() -> None:
+        creer_lieu(slug="salle-pahou")
+
     with (
-        avant_insertion("lieux_lieu", lambda: creer_lieu(slug="salle-pahou")),
+        avant_insertion("lieux_lieu", prendre_l_adresse),
         pytest.raises(LieuRefuse, match="adresse prise"),
     ):
         enregistrer_lieu(donnees())

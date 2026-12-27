@@ -31,10 +31,10 @@ de la mission) ; `contrat.py` gagne `joindre`, facultatif ; `services.resoudre_s
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 2
+Statut : 🟡 en cours · Prochaine tâche : 3
 
 - [x] **Tâche 1** Services et `normaliser()` · `feature/lieux-communautes-1-liens-externes`
-- [ ] **Tâche 2** Contrat `joindre`, démonstration et résolution
+- [x] **Tâche 2** Contrat `joindre`, démonstration et résolution
 - [ ] **Tâche 3** Routes à trois parties : redirection et lecture
 - [ ] **Tâche 4** Fichiers générés et tests de bout en bout
 - [ ] **Tâche 5** Vérification du lot

@@ -3,12 +3,16 @@ from django.db import IntegrityError
 from pytest_django import Settings
 
 from apps.liens import services
-from apps.liens.contrat import Contenu, Texte
+from apps.liens.contrat import Contenu, Indisponible, Texte
+from apps.liens.externes import Service, normaliser
+from apps.liens.liens import GROUPES
 from apps.liens.models import Lien
-from apps.liens.services import Absent, creer_lien, resoudre
+from apps.liens.services import Absent, creer_lien, resoudre, resoudre_service
 from apps.liens.tests.conftest import Declarer
 
 pytestmark = pytest.mark.django_db
+
+PUBLIE = Contenu(page="/tournois", fr=Texte(titre="Titre", surtitre="Sur-titre"))
 
 
 def _tirages(monkeypatch: pytest.MonkeyPatch, *codes: str) -> None:
@@ -185,3 +189,126 @@ def test_un_caractere_hors_contrat_s_ecrit_encode(declarer: Declarer, page: str,
 
     declarer("d", contenu=Contenu(page=encodee, fr=texte))
     assert not isinstance(resoudre("d", "otk3"), Absent)
+
+
+def _avec_joindre(declarer: Declarer, adresse: str | None, contenu: Contenu | Indisponible = PUBLIE) -> list[tuple[str, str]]:
+    """Fournisseur « t » dont `joindre` rend `adresse` et note ses appels ; le lien t/otk3 est créé."""
+    appels: list[tuple[str, str]] = []
+
+    def joindre(cible: str, service: str) -> str | None:
+        appels.append((cible, service))
+        return adresse
+
+    declarer("t", contenu=contenu, joindre=joindre)
+    creer_lien("t", "1", "otk3")
+    return appels
+
+
+def test_le_lien_d_un_service_est_rendu_normalise(declarer: Declarer) -> None:
+    _avec_joindre(declarer, "https://www.t.me/faux_groupe?x=1")
+
+    assert resoudre_service("T", "OTK3", "TG") == (
+        Lien.objects.get(),
+        PUBLIE,
+        Service.TELEGRAM,
+        "https://t.me/faux_groupe",
+    )
+
+
+def test_joindre_recoit_la_cible_et_le_service_en_minuscules(declarer: Declarer) -> None:
+    appels = _avec_joindre(declarer, "https://t.me/faux_groupe")
+
+    resoudre_service("t", "otk3", "TG")
+
+    assert appels == [("1", "tg")]
+
+
+def test_l_adresse_suit_le_fournisseur(declarer: Declarer) -> None:
+    adresses = iter(["https://t.me/faux_groupe", "https://t.me/autre_groupe"])
+    declarer("t", contenu=PUBLIE, joindre=lambda cible, service: next(adresses))
+    creer_lien("t", "1", "otk3")
+
+    premiere, seconde = resoudre_service("t", "otk3", "tg"), resoudre_service("t", "otk3", "tg")
+
+    assert not isinstance(premiere, Absent)
+    assert not isinstance(seconde, Absent)
+    assert (premiere[3], seconde[3]) == ("https://t.me/faux_groupe", "https://t.me/autre_groupe")
+
+
+@pytest.mark.parametrize("service", ["zz", "w", "aller", "", "w\n"])
+def test_service_introuvable(declarer: Declarer, service: str) -> None:
+    appels = _avec_joindre(declarer, "https://t.me/faux_groupe")
+
+    assert resoudre_service("t", "otk3", service) == Absent.INTROUVABLE
+    assert appels == []
+
+
+def test_un_fournisseur_sans_joindre_n_a_aucun_service(declarer: Declarer) -> None:
+    declarer("t", contenu=PUBLIE)
+    creer_lien("t", "1", "otk3")
+
+    assert resoudre_service("t", "otk3", "tg") == Absent.INTROUVABLE
+
+
+def test_sans_lien_publie_introuvable(declarer: Declarer) -> None:
+    _avec_joindre(declarer, None)
+
+    assert resoudre_service("t", "otk3", "tg") == Absent.INTROUVABLE
+
+
+@pytest.mark.parametrize(
+    ("contenu", "attendu"),
+    [(Indisponible.NON_PUBLIE, Absent.INTROUVABLE), (Indisponible.SUPPRIME, Absent.SUPPRIME)],
+)
+def test_contenu_indisponible(declarer: Declarer, contenu: Indisponible, attendu: Absent) -> None:
+    appels = _avec_joindre(declarer, "https://t.me/faux_groupe", contenu)
+
+    assert resoudre_service("t", "otk3", "tg") == attendu
+    assert appels == []
+
+
+@pytest.mark.parametrize(
+    "adresse",
+    ["https://t.me/+22997000000", "https://facebook.com/l.php?u=x", "http://t.me/faux_groupe", "https://exemple.com/x"],
+)
+def test_une_adresse_invalide_n_est_jamais_rendue(
+    declarer: Declarer, caplog: pytest.LogCaptureFixture, adresse: str
+) -> None:
+    _avec_joindre(declarer, adresse)
+
+    assert resoudre_service("t", "otk3", "tg") == Absent.INTROUVABLE
+    assert "adresse refusée" in caplog.text
+    assert "t/otk3" in caplog.text
+    for interdit in ("22997", "l.php", "exemple.com", "://"):
+        assert interdit not in caplog.text
+
+
+@pytest.mark.parametrize("service", ["wa", "dc"])
+def test_les_groupes_de_demonstration(service: str) -> None:
+    creer_lien("d", "open-national", "otk3")
+
+    trouve = resoudre_service("d", "otk3", service)
+
+    assert not isinstance(trouve, Absent)
+    assert trouve[3] == normaliser(service, GROUPES[service])
+
+
+@pytest.mark.parametrize(
+    ("cible", "service", "attendu"),
+    [
+        ("open-national", "tg", Absent.INTROUVABLE),
+        ("brouillon", "wa", Absent.INTROUVABLE),
+        ("retire", "wa", Absent.SUPPRIME),
+    ],
+)
+def test_les_services_absents_de_la_demonstration(cible: str, service: str, attendu: Absent) -> None:
+    creer_lien("d", cible, "otk3")
+
+    assert resoudre_service("d", "otk3", service) == attendu
+
+
+def test_d_en_production_n_a_pas_de_service(settings: Settings) -> None:
+    creer_lien("d", "open-national", "otk3")
+    settings.FBSE_ENV = "production"
+
+    assert resoudre_service("d", "otk3", "wa") == Absent.INTROUVABLE

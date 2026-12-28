@@ -1,9 +1,15 @@
+from collections.abc import Iterable
+
 from django.http import HttpRequest, HttpResponse
+from django.http.response import HttpResponseBase
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_safe
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework.negotiation import BaseContentNegotiation
 from rest_framework.permissions import AllowAny
+from rest_framework.renderers import BaseRenderer
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -12,10 +18,11 @@ from apps.inscriptions.serializers import ParticipantsTournoiSerializer
 from apps.joueurs.serializers import ErreurFicheSerializer
 from apps.noyau.traduction import PARAMETRE_LANGUE, lire_langue
 from apps.selections.lecture import instantane
+from apps.tournois.agenda import fichier_agenda
 from apps.tournois.annuaire import annuaire
 from apps.tournois.calendrier import calendrier
 from apps.tournois.fiche import lire_fiche, lire_participants
-from apps.tournois.lecture import publies
+from apps.tournois.lecture import ANNONCES, publies
 from apps.tournois.serializers import (
     AnnuaireTournoisSerializer,
     CalendrierSerializer,
@@ -136,6 +143,42 @@ class ParticipantsTournoiView(APIView):
             if lu is None:
                 return Response({"detail": "introuvable"}, status=404)
             return Response(ParticipantsTournoiSerializer(lu).data)
+
+
+class _SansNegociation(BaseContentNegotiation):
+    """Un fichier, pas une représentation : ni « Accept » ni « ?format= » ne le refusent. Les erreurs sont en JSON."""
+
+    def select_renderer(
+        self, request: Request, renderers: Iterable[BaseRenderer], format_suffix: str | None = None
+    ) -> tuple[BaseRenderer, str]:
+        moteur = next(iter(renderers))
+        return moteur, moteur.media_type
+
+
+class AgendaTournoiView(APIView):
+    """Le fichier d'agenda d'un tournoi à venir ou en cours."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    content_negotiation_class = _SansNegociation
+
+    @extend_schema(
+        operation_id="lire_agenda_tournoi",
+        parameters=[PARAMETRE_LANGUE],
+        responses={(200, "text/calendar"): OpenApiTypes.STR, 404: ErreurFicheSerializer},
+    )
+    def get(self, request: Request, slug: str) -> HttpResponseBase:
+        langue = lire_langue(request)
+        # Une seule requête, lieu joint : cohérente sans instantané
+        annonces = publies().filter(statut__in=ANNONCES).select_related("lieu_accueil")
+        tournoi = annonces.filter(slug=slug).first()
+        if tournoi is None:
+            return Response({"detail": "introuvable"}, status=404)
+        reponse = HttpResponse(
+            fichier_agenda(tournoi, langue, horodatage=timezone.now()), content_type="text/calendar; charset=utf-8"
+        )
+        reponse["Content-Disposition"] = f'attachment; filename="{tournoi.slug}.ics"'
+        return reponse
 
 
 # Routes d'état, lues par le proxy du site avant le rendu : vues Django simples, sans négociation ni corps

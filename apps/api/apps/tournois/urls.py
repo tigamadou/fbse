@@ -2,6 +2,7 @@ from django.urls import path
 from django.views.decorators.cache import never_cache
 
 from apps.tournois.views import (
+    AgendaTournoiView,
     CalendrierView,
     FicheTournoiView,
     ListeTournoisView,
@@ -18,6 +19,11 @@ urlpatterns = [
         "tournois/<slug:slug>/participants",
         never_cache(ParticipantsTournoiView.as_view()),
         name="lire-participants",
+    ),
+    path(
+        "tournois/<slug:slug>/agenda.ics",
+        never_cache(AgendaTournoiView.as_view()),
+        name="lire-agenda-tournoi",
     ),
     path("etats/tournois", never_cache(etat_tournois), name="etat-tournois"),
     path("calendrier", never_cache(CalendrierView.as_view()), name="lire-calendrier"),

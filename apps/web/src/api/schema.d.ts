@@ -514,6 +514,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tournois/{slug}/agenda.ics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Le fichier d'agenda d'un tournoi à venir ou en cours. */
+        get: operations["lire_agenda_tournoi"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tournois/{slug}/participants": {
         parameters: {
             query?: never;
@@ -2858,6 +2875,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FicheTournoi"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurFiche"];
+                };
+            };
+        };
+    };
+    lire_agenda_tournoi: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/calendar": string;
                 };
             };
             404: {

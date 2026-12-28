@@ -1139,6 +1139,41 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErreurFiche'
           description: ''
+  /api/v1/tournois/{slug}/agenda.ics:
+    get:
+      operationId: lire_agenda_tournoi
+      description: Le fichier d'agenda d'un tournoi à venir ou en cours.
+      parameters:
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - tournois
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            text/calendar:
+              schema:
+                type: string
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurFiche'
+          description: ''
   /api/v1/tournois/{slug}/participants:
     get:
       operationId: lire_participants

@@ -10,9 +10,14 @@ LIGNE = [*COMMUN, "label", "categorie", "departement", "inscrits", "places", "ou
 
 
 @pytest.fixture(scope="module")
-def composants() -> Any:
+def schema() -> Any:
     generateur = SchemaGenerator()  # type: ignore[no-untyped-call]
-    return generateur.get_schema(request=None, public=True)["components"]["schemas"]  # type: ignore[no-untyped-call]
+    return generateur.get_schema(request=None, public=True)  # type: ignore[no-untyped-call]
+
+
+@pytest.fixture(scope="module")
+def composants(schema: Any) -> Any:
+    return schema["components"]["schemas"]
 
 
 @pytest.mark.parametrize(
@@ -113,3 +118,10 @@ def test_participants(composants: Any, composant: str, cles: list[str], annulabl
 
     assert sorted(forme["required"]) == sorted(cles)
     assert {champ for champ, propriete in forme["properties"].items() if propriete.get("nullable")} == annulables
+
+
+def test_agenda_en_texte_calendrier(schema: Any) -> None:
+    reponses = schema["paths"]["/api/v1/tournois/{slug}/agenda.ics"]["get"]["responses"]
+
+    assert reponses["200"]["content"] == {"text/calendar": {"schema": {"type": "string"}}}
+    assert list(reponses["404"]["content"]) == ["application/json"]

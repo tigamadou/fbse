@@ -29,13 +29,13 @@ semaines, jour vide, clavier et lecteur d'écran), pas d'« Inscriptions ouverte
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 5
+Statut : ⬜ à faire · Prochaine tâche : 6
 
 - [x] **Tâche 1** Types, textes et calculs de dates · `feature/tournois-8-calendrier-composants`
 - [x] **Tâche 2** Tokens du calendrier
 - [x] **Tâche 3** `c-calendar`
 - [x] **Tâche 4** `c-calendar-day`
-- [ ] **Tâche 5** `c-agenda` et l'ensemble grille / agenda
+- [x] **Tâche 5** `c-agenda` et l'ensemble grille / agenda
 - [ ] **Tâche 6** Vérification du lot
 
 > Reprise : (vide)

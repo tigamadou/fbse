@@ -92,6 +92,16 @@
     @include type(calendrier-entree);
   }
 
+  // La pastille tient dans les 44 px du lien d'aujourd'hui : son contour de focus n'entoure que le numéro, sans quoi
+  // l'un recouvrirait l'autre
+  &__case.is-aujourdhui a.c-calendar__numero:focus-visible {
+    outline: none;
+
+    time {
+      @include focus-ring;
+    }
+  }
+
   &__liste {
     display: flex;
     flex-direction: column;

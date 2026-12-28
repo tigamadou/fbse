@@ -61,6 +61,32 @@ test.describe('à partir de 1024 px', () => {
     await expect(page).toHaveURL(/#jour-2026-10-11$/);
   });
 
+  test('au focus, le contour du jour d’aujourd’hui et sa pastille ne se recouvrent pas', async ({ page }) => {
+    for (const prefixe of ['', '/en']) {
+      await page.goto(`${prefixe}${ADRESSE}`);
+      const aujourdhui = jour(page, '2026-10-06');
+      // Atteint au clavier, pour que le contour soit montré
+      await jour(page, '2026-10-05').locator('.c-calendar__numero').focus();
+      await page.keyboard.press('Tab');
+      await expect(aujourdhui.locator('.c-calendar__numero')).toBeFocused();
+
+      // Bord droit du contour, qu'il soit porté par le lien ou par le numéro
+      const ecart = await aujourdhui.evaluate((c) => {
+        const contours = Array.from(c.querySelectorAll('.c-calendar__numero, .c-calendar__numero time')).filter(
+          (e) => getComputedStyle(e).outlineStyle === 'solid',
+        );
+        const droites = contours.map((e) => {
+          const { outlineOffset, outlineWidth } = getComputedStyle(e);
+          return e.getBoundingClientRect().right + parseFloat(outlineOffset) + parseFloat(outlineWidth);
+        });
+        const pastille = c.querySelector('.c-calendar__aujourdhui')!.getBoundingClientRect();
+        return { contours: contours.length, libre: pastille.left - Math.max(...droites) };
+      });
+      expect(ecart.contours).toBe(1);
+      expect(ecart.libre).toBeGreaterThanOrEqual(0);
+    }
+  });
+
   test('le jour choisi garde sa bordure en couleurs forcées', async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' });
     await page.goto(ADRESSE);

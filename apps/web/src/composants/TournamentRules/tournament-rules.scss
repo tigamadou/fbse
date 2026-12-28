@@ -1,0 +1,43 @@
+@use 'abstracts' as *;
+
+.c-tournament-rules {
+  display: flex;
+  flex-direction: column;
+  gap: sp(4);
+
+  &__points {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: point;
+
+    li {
+      display: flex;
+      gap: sp(3);
+      padding-block: sp(3);
+      border-top: 1px solid $color-line;
+      color: $color-ink-2;
+      overflow-wrap: anywhere;
+      counter-increment: point;
+
+      // « 01 » : le rang est déjà dit par la liste
+      &::before {
+        content: counter(point, decimal-leading-zero);
+        content: counter(point, decimal-leading-zero) / '';
+        flex: none;
+        color: $color-ink;
+        font-weight: $weight-bold;
+        font-variant-numeric: tabular-nums;
+      }
+    }
+  }
+
+  // Pleine largeur sous md
+  &__document {
+    align-self: stretch;
+
+    @include mq(md) {
+      align-self: flex-start;
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Spec 6b : Administration, compétitions et base
 
-Statut : proposée, à valider par le porteur.
+Statut : validée par le porteur le 2026-12-28.
 
 Complète la [6a](2026-12-28-6a-administration-socle-contenus.md), dont elle reprend l'accès, les rôles, les gabarits et le journal, et les specs [3b](2026-12-25-3b-joueurs-teams.md) à [5b](2026-12-28-5b-inscription.md). Fiche du kit :
 [A](../../kit/lots/A-admin.md). **[décidé]** : choix du porteur. **[à confirmer]** : proposition qui change le produit. Le reste est proposé.

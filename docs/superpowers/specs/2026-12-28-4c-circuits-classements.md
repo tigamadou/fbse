@@ -1,6 +1,6 @@
 # Spec 4c : Circuits et classements
 
-Statut : proposée, à valider par le porteur.
+Statut : validée par le porteur le 2026-12-28.
 
 Complète la [conception d'ensemble](2026-12-23-plateforme-fbse-v1-design.md), la [4a](2026-12-28-4a-tournois.md) et la [4b](2026-12-28-4b-brackets-matchs.md). Fiche du kit :
 [L2](../../kit/lots/L2-competitions.md), parties « Circuits » et « Classements nationaux ». **[décidé]** : choix du porteur. **[à confirmer]** : proposition qui change le produit. Le reste est proposé.
@@ -58,7 +58,7 @@ Un classement existe par **jeu actif** et par **catégorie** (Open, Féminin, Je
 |---|---|---|---|---|---|---|
 | Points | 100 | 70 | 50 | 30 | 15 | 5 |
 
-- Officiel ×1, homologué ×0,5, arrondi à l'entier supérieur. Un forfait dès le premier match ou une disqualification : aucun point. Moins de huit participants : aucun point **[à confirmer]**.
+- Officiel ×1, homologué ×0,5, arrondi à l'entier supérieur. Un forfait dès le premier match ou une disqualification : aucun point. Moins de huit participants : aucun point **[décidé]**.
 - **Total** : les six meilleurs résultats. **Égalité** : meilleur résultat, puis nombre de premières places, puis de deuxièmes ; sinon rang partagé.
 
 ### Relevé
@@ -102,7 +102,7 @@ mois » : seule la seconde période existe ; le choix est retiré.
 - Un classé non affichable **garde son rang et ses points** sous la mention « Joueur non affiché », sans département, team, évolution, tournois ni détail. Le retirer décalerait les autres et fausserait le calcul.
   L'export fait de même.
 - **Filtre par département** : les lignes « non affiché » en sont absentes ; les y laisser dirait leur département.
-- **Classement et circuit Jeunes** : règle de la 4a (§ 6). Avant la 5a, tous y sont « non affichés » ; ensuite, l'accord du responsable légal le mentionne en toutes lettres **[à confirmer]**.
+- **Classement et circuit Jeunes** : règle de la 4a (§ 6). Avant la 5a, tous y sont « non affichés » ; ensuite, l'accord du responsable légal le mentionne en toutes lettres **[décidé]**.
 
 ## 8. Ce qui change ailleurs
 

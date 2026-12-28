@@ -1,6 +1,6 @@
 # Spec 7a : Recherche globale
 
-Statut : proposée, à valider par le porteur.
+Statut : validée par le porteur le 2026-12-28.
 
 Complète la [conception d'ensemble](2026-12-23-plateforme-fbse-v1-design.md) et les specs 2a à 5b, dont elle réemploie les règles de visibilité. Fiche du kit : [L6](../../kit/lots/L6-utilitaires.md), partie « Recherche ». Rien n'a encore été décidé
 par le porteur ici ; **[à confirmer]** signale ce qui change le produit.

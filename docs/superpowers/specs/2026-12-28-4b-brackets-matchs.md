@@ -1,6 +1,6 @@
 # Spec 4b : Brackets, matchs et résultats
 
-Statut : proposée, à valider par le porteur.
+Statut : validée par le porteur le 2026-12-28.
 
 Complète la [conception d'ensemble](2026-12-23-plateforme-fbse-v1-design.md) et la [4a](2026-12-28-4a-tournois.md), dont elle reprend les règles de visibilité (§ 6). Fiche du kit :
 [L2](../../kit/lots/L2-competitions.md), parties « Bracket », « Match » et « Fil des résultats ». **[décidé]** : choix du porteur. **[à confirmer]** :
@@ -27,7 +27,7 @@ mineur sans accord nommé.
 | Points, classements nationaux et circuits | 4c |
 | Écrans de tirage, de saisie et de correction | 6b ; ici, les services et leurs règles |
 | Score déclaré par les joueurs | Hors v1 **[décidé]** : l'organisateur ou l'arbitre saisit seul |
-| Système suisse, battle royale | Hors v1 : aucun jeu officiel n'en a besoin **[à confirmer]** |
+| Système suisse, battle royale | Hors v1 : aucun jeu officiel n'en a besoin **[décidé]** |
 | Diffusion vidéo | Hors v1 |
 
 ## 3. Approches étudiées
@@ -90,7 +90,7 @@ Jusqu'à 256 participants. BO1, BO3, BO5 ou BO7 ; **BO2 en championnat seulement
 ### Départage en poule et en championnat
 
 Dans l'ordre : points ou victoires ; résultats entre les ex æquo seulement ; différence de manches ; manches gagnées ; tirage au sort par l'organisateur, enregistré et signalé. La
-page affiche cet ordre. **[à confirmer]** par la commission sportive.
+page affiche cet ordre. À confirmer par la commission sportive avant la mise en ligne.
 
 ### Classement final
 

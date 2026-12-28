@@ -1,6 +1,6 @@
 # Spec 5b : Inscription aux tournois
 
-Statut : choix du produit confirmés par le porteur le 2026-12-28 ; spec à valider.
+Statut : validée par le porteur le 2026-12-28.
 
 Complète la [conception d'ensemble](2026-12-23-plateforme-fbse-v1-design.md), la [4a](2026-12-28-4a-tournois.md) (données d'une inscription) et la [5a](2026-12-28-5a-comptes.md) (comptes, accord parental). Fiche du kit :
 [L5](../../kit/lots/L5-compte-inscription.md), partie « Inscription QR ». **[décidé]** : choix du porteur. **[à confirmer]** : proposition qui change le produit. Le reste est proposé.

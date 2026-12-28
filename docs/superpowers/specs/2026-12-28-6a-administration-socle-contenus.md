@@ -1,6 +1,6 @@
 # Spec 6a : Administration, socle et contenus
 
-Statut : proposée, à valider par le porteur.
+Statut : validée par le porteur le 2026-12-28.
 
 Complète la [conception d'ensemble](2026-12-23-plateforme-fbse-v1-design.md), la [2a](2026-12-23-2a-accueil-actualites.md) (format des articles), la [2b](2026-12-24-2b-federation.md), la [2c](2026-12-24-2c-pages-legales-404.md)
 et la [5a](2026-12-28-5a-comptes.md) (comptes). Fiche du kit : [A](../../kit/lots/A-admin.md). **[décidé]** : choix du porteur. **[à confirmer]** : proposition qui change le produit. Le reste est proposé.
@@ -110,7 +110,7 @@ Et :
 - **Pas de suppression** de ce qui a été public : on retire ou dépublie. Un brouillon jamais publié se supprime après confirmation.
 - Les écrans appellent les services Django déjà écrits ; aucune règle n'est recopiée dans l'interface.
 - Une publication est visible sur le site en moins d'une minute.
-- **Le panel est en français seulement [à confirmer]** ; les contenus restent dans les deux langues. Il demande JavaScript.
+- **Le panel est en français seulement [décidé]** ; les contenus restent dans les deux langues. Il demande JavaScript.
 - **Poids** : aucun plafond pour les pages du panel **[décidé]** ; elles n'ont pas de fichier dans `apps/web/poids/`. Les plafonds publics ne changent pas, et aucun code du panel n'entre dans une page publique.
 
 ## 8. Contenus
@@ -151,7 +151,7 @@ Un réglage absent ou illisible prend sa valeur par défaut : le site ne tombe j
 ## 10. Journal
 
 Toute écriture du panel enregistre : qui, quand, quoi, l'objet, les champs changés avec avant et après. **Jamais** de mot de passe, de jeton, de contenu de signalement ni de donnée d'un mineur : seulement « modifié ». Le journal ne se modifie ni ne
-s'efface depuis le panel ; gardé 24 mois **[à confirmer]**. Connexions, échecs et changements de droits y figurent. Écriture et journal réussissent ou échouent ensemble.
+s'efface depuis le panel ; gardé 24 mois **[décidé]**. Connexions, échecs et changements de droits y figurent. Écriture et journal réussissent ou échouent ensemble.
 
 ## 11. API
 

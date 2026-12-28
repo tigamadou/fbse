@@ -1,6 +1,6 @@
 # Spec 8 : Mise en production
 
-Statut : proposée, à valider par le porteur.
+Statut : validée par le porteur le 2026-12-28.
 
 Complète la [conception d'ensemble](2026-12-23-plateforme-fbse-v1-design.md). Elle vient après toutes les autres. **[décidé]** : choix du porteur. **[à confirmer]** : proposition qui change le coût ou l'exploitation. Le reste est proposé.
 
@@ -55,7 +55,7 @@ Ouvrir `fbse.bj` au public, le garder ouvert, et pouvoir tout retrouver après u
 
 ## 6. Sauvegardes
 
-- **Chaque nuit à 3 h**, heure du Bénin : base et fichiers, chiffrés avant de quitter le serveur, dans un stockage S3 externe, **Wasabi** **[décidé]**. Gardés 30 jours, plus une copie par mois pendant 12 mois **[à confirmer]**. Pertes possibles : 24 heures au plus ; les jours de tournoi, la base est copiée toutes les heures.
+- **Chaque nuit à 3 h**, heure du Bénin : base et fichiers, chiffrés avant de quitter le serveur, dans un stockage S3 externe, **Wasabi** **[décidé]**. Gardés 30 jours, plus une copie par mois pendant 12 mois **[décidé]**. Pertes possibles : 24 heures au plus ; les jours de tournoi, la base est copiée toutes les heures.
 - **Wasabi** : compte au nom de la fédération, clé d'accès réservée aux sauvegardes, qui ajoute sans pouvoir effacer (verrou d'objets, si l'offre le permet). Région, prix, minimum facturé et durée minimale de stockage : à vérifier sur
   l'offre en vigueur avant de fixer les 30 jours. Les données sortent du Bénin : la confidentialité et les formalités APDP le disent.
 - La clé de déchiffrement est gardée hors du serveur, par deux personnes.
@@ -74,7 +74,7 @@ Ouvrir `fbse.bj` au public, le garder ouvert, et pouvoir tout retrouver après u
 
 ## 8. Sécurité et charge
 
-- Revue complète avant l'ouverture : accès entre comptes et rôles, mineurs, signalements, envois de fichiers, connexion, liens secrets, en-têtes, dépendances. Par un agent, puis par une personne extérieure si le budget le permet **[à confirmer]**.
+- Revue complète avant l'ouverture : accès entre comptes et rôles, mineurs, signalements, envois de fichiers, connexion, liens secrets, en-têtes, dépendances. Par un agent, puis par une personne extérieure si le budget le permet **[décidé]**.
 - `/demo/…`, `make demo`, le préfixe `d` et les comptes de démonstration : refusés en production, prouvé par un test sur les images réelles.
 - Limite de débit commune à `/qr/*.png` et `/affiche/…` : 30 fichiers par minute et par adresse IP. Le service `web` n'atteint pas Redis : le compteur est tenu par l'API ou par le proxy, au choix du constructeur.
 - L'adresse IP du visiteur, transmise par Caddy, ne se falsifie pas, en-tête `X_Forwarded_For` avec souligné compris (point laissé ouvert en 2b).
@@ -96,7 +96,7 @@ Fournisseur SMTP choisi par le porteur, réglé dans la 6a ; SPF, DKIM et DMARC 
 ## 11. Ouverture
 
 1. Répétition complète sur la pile d'essai. 2. Contenus saisis, site en maintenance. 3. Contrôles des § 8 et 10 verts : le pilote recueille déjà de vraies données. 4. **Tournoi pilote** réel avec un petit groupe, par
-l'accès pilote de la 6a **[à confirmer]**. 5. Accord du porteur. 6. Ouverture un jour sans tournoi. 7. Suivi renforcé pendant sept jours.
+l'accès pilote de la 6a **[décidé]**. 5. Accord du porteur. 6. Ouverture un jour sans tournoi. 7. Suivi renforcé pendant sept jours.
 
 ## 12. À fournir par le porteur
 

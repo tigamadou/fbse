@@ -80,3 +80,43 @@ Les fiches existantes suffisent ; s'y ajoutent des homonymes et un non affichabl
 ## 10. Laissé au constructeur
 
 Index PostgreSQL, seuil de ressemblance, poids exacts du classement.
+
+## 11. Organisation du travail
+
+Mission devteam `recherche`, branche `feature/recherche`, partie de `develop` **après la fusion de la 6c**. Plans : [docs/superpowers/plans/recherche/](../plans/recherche/README.md). Cinq lots, confrontés au code réel avant le
+lancement.
+
+```
+1-moteur ── 2-api-recherche ──┐
+3-recherche-composants ───────┴─ 4-page-recherche ── 5-ouverture (4, et textes légaux compris)
+```
+
+| Lot | Attend | Profil | Contenu | Fichiers exclusifs, en plus de la règle commune (4a, § 17) |
+|---|---|---|---|---|
+| `1-moteur` | | api | Index, fonctions de recherche par type, ordre, correction, démonstration, volume du § 7 | `api:recherche/**` hors `{serializers,views,urls}.py`, un `recherche.py` et une migration d'index par app cherchée (`api:*/recherche.py`, `api:*/migrations/*_recherche.py`, `api:*/tests/test_recherche.py`), `api:joueurs/demo*.py` et leurs tests |
+| `2-api-recherche` | 1 | complet | Route, limite, journaux sans terme cherché | `api:recherche/{serializers,views,urls}.py` et `tests/test_api*.py`, `/docker/Caddyfile`, `/tests/**` du proxy, `/apps/api/config/settings.py`, fichiers générés |
+| `3-recherche-composants` | | complet | `c-search-field`, `c-search-results`, `c-search-suggestion` ; types et textes | `src/composants/SearchBox/**`, sa démonstration, son test et sa fiche, `src/api/recherche*.ts`, `src/i18n/dictionnaires/recherche.*`, `src/styles/**` |
+| `4-page-recherche` | 2, 3 | complet | `/recherche`, frappe, sans JavaScript, erreurs | `src/app/[langue]/(site)/recherche/**`, fichiers et composants du lot 3 sauf `src/styles/**`, `e2e/tests/recherche.spec.ts`, `poids/recherche.json` |
+| `5-ouverture` | 4 | complet | Bouton de l'en-tête, champ de la 404, confidentialité, parcours du § 9 | `src/composants/{SiteHeader,Introuvable}/**`, `src/app/global-not-found*`, `src/config/**`, `src/fiches/**`, `src/proxy*.ts`, `api:legal/**`, `e2e/tests/**`, `docs/superpowers/specs/README.md` |
+
+```python
+# 1 : chaque app cherchée déclare dans recherche.py : SOURCE = Source(type, publiables: Callable[[], QuerySet], champs: Sequence[Champ], activite) ; découverte comme les routes ; publiables est la fonction de sa propre liste
+# 1 : apps/recherche/moteur.py : chercher(terme: str, *, type: str | None, page: int, langue: Langue) -> Resultats ; proposer(terme) -> str | None, seulement d'après des fiches publiables et si la correction donne des résultats
+```
+
+```ts
+// 2 : GET /api/v1/recherche?q=&type=&page=&langue=      q hors de 2 à 80 caractères : { trop: 'court' | 'long' }, 200 ; 429 au-delà de 60 par minute
+type TypeCherche = 'joueurs' | 'teams' | 'tournois' | 'circuits' | 'jeux' | 'lieux' | 'communautes' | 'associations' | 'actualites';
+type Trouve = { type: TypeCherche; slug: string; nom: string; langue: Langue; detail: string; image: ImageServie | null };
+type Recherche = { q: string; trop: 'court' | 'long' | null; total: number; proposition: string | null; groupes: { type: TypeCherche; total: number; lignes: Trouve[] }[]; page: number; pages: number };
+```
+
+| Producteur | Consommateur | Fichier ou interface | Verdict |
+|---|---|---|---|
+| 1 | 2 | `api:recherche/**` | Successifs |
+| 2 | 3, 4 | Contrat `Recherche`, fichiers générés | Le 3 écrit le type, le 4 prouve la correspondance |
+| 3 | 4 | Composants | Successifs |
+| 4 | 5 | Page, 404, en-tête | Successifs |
+
+**Arbitrages** : la limite compte par adresse IP, avec `noyau.limites` ; en panne de Redis, la recherche répond. La frappe appelle l'API depuis le navigateur ; le terme n'est écrit que dans l'adresse de la page, que les journaux
+masquent. `SearchBox`, déjà livré, est étendu, pas doublé.

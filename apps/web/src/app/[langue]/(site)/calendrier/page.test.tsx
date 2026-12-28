@@ -270,6 +270,29 @@ describe('états vides', () => {
   });
 
   test.each([
+    ['fr', 'Plus de tournoi ce mois-ci', 'Les tournois de ce mois sont passés.', 'Mois suivant', '/calendrier'],
+    ['en', 'No more tournaments this month', 'This month’s tournaments are over.', 'Next month', '/en/calendrier'],
+  ])('filtre et tournois passés, en %s', async (langue, titre, explication, libelle, chemin) => {
+    servir({ aujourdhui: '2026-10-20' });
+
+    const html = await rendre({ jeu: 'tekken-8', departement: 'littoral' }, langue);
+
+    expect(agenda(html)).toContain(`<h2 class="c-empty-state__titre">${titre}</h2>`);
+    expect(agenda(html)).toContain(explication);
+    expect(action(html)).toEqual([libelle, `${chemin}?mois=2026-11&jeu=tekken-8&departement=littoral`]);
+    grilleEtPanneau(html);
+  });
+
+  test('filtre, tournois passés et aucun mois suivant : aucune action', async () => {
+    servir({ aujourdhui: '2026-10-20', suivant: null });
+
+    const html = await rendre({ jeu: 'tekken-8' });
+
+    expect(agenda(html)).toContain('Plus de tournoi ce mois-ci');
+    expect(agenda(html)).not.toContain('<a ');
+  });
+
+  test.each([
     [{ jeu: 'tekken-8' }, '/calendrier'],
     [{ mois: '2026-10', departement: 'littoral' }, '/calendrier'],
   ] as const)('avec %j, effacer les filtres garde le mois', async (parametres, href) => {

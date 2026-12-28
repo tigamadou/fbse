@@ -173,7 +173,9 @@ function MoisVide({ calendrier, demande, langue }: Contenu): ReactNode {
   const { calendrier: textes } = textesDe(langue);
   const filtres = filtresAppliques(demande, calendrier);
 
-  if (filtres.jeu || filtres.departement) {
+  const aucun = nombreDuMois(calendrier) === 0;
+  // Filtré ou non, un mois dont les tournois sont passés n’est pas un mois sans résultat : la grille les montre
+  if (aucun && (filtres.jeu || filtres.departement)) {
     const mois = calendrier.aujourdhui.startsWith(calendrier.mois) ? null : calendrier.mois;
     return (
       <EmptyState
@@ -185,8 +187,10 @@ function MoisVide({ calendrier, demande, langue }: Contenu): ReactNode {
   const { suivant } = calendrier;
   return (
     <EmptyState
-      {...(nombreDuMois(calendrier) === 0 ? textes.page.vide : textes.page.reste)}
-      action={suivant ? { libelle: textes.suivant, href: adresseCalendrier(langue, { mois: suivant }) } : undefined}
+      {...(aucun ? textes.page.vide : textes.page.reste)}
+      action={
+        suivant ? { libelle: textes.suivant, href: adresseCalendrier(langue, { mois: suivant, ...filtres }) } : undefined
+      }
     />
   );
 }

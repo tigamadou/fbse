@@ -24,8 +24,8 @@ from apps.joueurs.serializers import (
     image_servie,
 )
 from apps.noyau.traduction import Langue, traduit
-from apps.tournois.annuaire import Annuaire, LigneLue
 from apps.textes.serializers import FormatField, LangueFichierField
+from apps.tournois.annuaire import Annuaire, LigneLue
 from apps.tournois.calendrier import CalendrierLu
 from apps.tournois.fiche import FicheLue
 from apps.tournois.lecture import (

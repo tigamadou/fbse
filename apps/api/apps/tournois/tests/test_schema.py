@@ -84,7 +84,11 @@ FICHE = [
 @pytest.mark.parametrize(
     ("composant", "cles", "annulables"),
     [
-        ("FicheTournoi", FICHE, {"departement", "ouverture", "heure", "image", "organisateur", "lieu_accueil", "cloture"}),
+        (
+            "FicheTournoi",
+            FICHE,
+            {"departement", "ouverture", "heure", "image", "organisateur", "lieu_accueil", "cloture"},
+        ),
         ("EpreuveTournoi", ["slug", "nom", "code", "participants", "titulaires", "places", "inscrits"],
          {"titulaires", "places"}),
         ("Organisateur", ["slug", "nom"], set()),

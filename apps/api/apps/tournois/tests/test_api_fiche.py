@@ -351,7 +351,8 @@ def test_reglement_non_publie(client: Client) -> None:
     reponse = lire(client, "t")
 
     assert reponse["reglement"] == {"points": ["Un point"], "document": None}
-    assert cle and cle not in corps(client, "t")
+    assert cle
+    assert cle not in corps(client, "t")
 
 
 def textes(reponse: Any) -> tuple[Any, ...]:

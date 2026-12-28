@@ -204,7 +204,7 @@ def test_pagination(client: Client, demandee: str, servie: int, nombre: int) -> 
     cible = epreuve()
     for numero in range(49):
         inscrit(cible, f"J{numero:02}")
-    for numero in range(5):
+    for _ in range(5):
         creer_inscription(cible, joueur=creer_joueur(mineur=True))
 
     lue = lire(client, page=demandee)
@@ -336,7 +336,7 @@ def test_requetes_constantes_pour_des_joueurs(client: Client) -> None:
 
     def peuple(slug: str, nombre: int) -> None:
         cible = epreuve(slug=slug)
-        for numero in range(nombre):
+        for _ in range(nombre):
             nouveau = creer_joueur(image=image, departement="zou")
             creer_passage(creer_team(), nouveau)
             creer_inscription(cible, joueur=nouveau)
@@ -369,9 +369,7 @@ def etat(client: Client, slug: str = "t") -> int:
     return servie.status_code
 
 
-@pytest.mark.parametrize(
-    ("statut", "code"), [("a-venir", 204), ("termine", 204), ("annule", 204), ("brouillon", 404)]
-)
+@pytest.mark.parametrize(("statut", "code"), [("a-venir", 204), ("termine", 204), ("annule", 204), ("brouillon", 404)])
 def test_etat_selon_le_statut(client: Client, statut: str, code: int) -> None:
     inscrit(epreuve(statut=statut), "Alpha")
 

@@ -371,6 +371,22 @@ test.describe('sans JavaScript', () => {
   });
 });
 
+test('à partir de 1024 px, les inscrits sur leurs places tiennent sur une ligne en anglais', async ({ page }) => {
+  test.skip(largeur(page) < 1024, 'Une rangée de colonnes à partir de 1024 px');
+  await page.goto(`/en${CHEMIN}`);
+  await attendreHydratation(page.locator('main'));
+
+  // Le plus long texte courant : sinon le mot se coupe en deux
+  const lignesDeTexte = await page
+    .locator('.c-tournament-directory__inscrits')
+    .first()
+    .evaluate((e) => {
+      e.textContent = '112\u00a0/\u00a0128\u00a0registered';
+      return Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight));
+    });
+  expect(lignesDeTexte).toBe(1);
+});
+
 test('des noms très longs ne font rien déborder', async ({ page }) => {
   for (const prefixe of ['', '/en']) {
     await page.goto(`${prefixe}${CHEMIN}`);

@@ -5,6 +5,8 @@ const LARGEURS = { 375: 812, 768: 1024, 1024: 768, 1440: 900, 1920: 1080 };
 
 export default defineConfig({
   testDir: 'tests',
+  // Compile chaque route du serveur de développement avant le premier test
+  globalSetup: './outils/prechauffage.ts',
   outputDir: 'resultats/traces',
   forbidOnly: true,
   // Jamais de nouvelle tentative : un test instable se corrige

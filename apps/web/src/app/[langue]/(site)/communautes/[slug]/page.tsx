@@ -115,9 +115,16 @@ function Blocs({ communaute, langue }: { communaute: FicheCommunaute; langue: La
   );
 }
 
-/** Un texte saisi à l'écran : la présentation ou la précision d'un lien. */
-const aUnTexteSaisi = ({ presentation, liens }: FicheCommunaute) =>
-  [presentation, ...liens.map(({ precision }) => precision)].some(Boolean);
+/** Un texte saisi (présentation, précision d'un lien) ou un tournoi affiché, servi dans une autre langue que la page. */
+function aUnContenuNonTraduit(communaute: FicheCommunaute, langue: Langue): boolean {
+  const { presentation, liens, tournois } = communaute;
+  const textes = [presentation, ...liens.map(({ precision }) => precision)];
+
+  return (
+    (communaute.langue !== langue && textes.some(Boolean)) ||
+    [...tournois.a_venir, ...tournois.passes].some((tournoi) => tournoi.langue !== langue)
+  );
+}
 
 export default async function PageCommunaute(proprietes: Proprietes) {
   const { langue, slug, communaute } = await demander(proprietes);
@@ -161,9 +168,9 @@ export default async function PageCommunaute(proprietes: Proprietes) {
           ) : null
         }
       />
-      {communaute.langue !== langue && aUnTexteSaisi(communaute) && (
+      {aUnContenuNonTraduit(communaute, langue) && (
         <div className="l-container p-communaute__mention">
-          <LangNotice langue={langue} langueServie={communaute.langue} />
+          <LangNotice langue={langue} langueServie="fr" />
         </div>
       )}
       <Blocs communaute={communaute} langue={langue} />

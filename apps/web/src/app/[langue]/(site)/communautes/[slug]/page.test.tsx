@@ -332,3 +332,34 @@ test('en panne, aucune mention', async () => {
 
   expect(mentions(await rendre('en'))).toBe(0);
 });
+
+const annonce = { ...tournoi, lieu: '', statut: 'a-venir' as const };
+const tournois = (aVenir: 'fr' | 'en', passes: 'fr' | 'en') => ({
+  nombre: 2,
+  a_venir: [{ ...annonce, langue: aVenir }],
+  passes: [{ ...tournoi, slug: 'coupe', langue: passes }],
+});
+
+test.each<[string, Partial<FicheCommunaute>]>([
+  ['à venir, textes traduits', { langue: 'en', tournois: tournois('fr', 'en') }],
+  ['passé, textes traduits', { langue: 'en', tournois: tournois('en', 'fr') }],
+  ['à venir, sans texte saisi', { langue: 'en', presentation: '', tournois: tournois('fr', 'en') }],
+  ['passé, sans texte saisi', { langue: 'en', presentation: '', tournois: tournois('en', 'fr') }],
+  ['à venir et textes en français', { tournois: tournois('fr', 'fr') }],
+])('en anglais, tournoi servi en français (%s) : une seule mention', async (_, autres) => {
+  servir(autres);
+
+  const html = await rendre('en');
+
+  expect(mentions(html)).toBe(1);
+  expect(html).toContain(`</header><div class="l-container p-communaute__mention">${MENTION}</div>`);
+});
+
+test.each([
+  ['en anglais, tout servi en anglais', 'en', 'en' as const],
+  ['en français', 'fr', 'fr' as const],
+])('avec des tournois, aucune mention %s', async (_, langue, servie) => {
+  servir({ langue: servie, tournois: tournois(servie, servie) });
+
+  expect(mentions(await rendre(langue))).toBe(0);
+});

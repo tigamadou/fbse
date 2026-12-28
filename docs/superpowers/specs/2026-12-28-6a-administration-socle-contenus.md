@@ -51,6 +51,10 @@ enregistrement du journal.
 | Départements modifiables | Les douze sont fixés par la loi et par le code | Affichés, non modifiables |
 | Anglais désactivable | Pages, liens et textes anglais existent déjà | Non modifiable en v1 |
 | Données publiques et signature des mineurs | Réglables | Non réglables (5a) ; seuls les âges le sont, vers le haut |
+| Sigle, logo SVG | Modifiables | Sigle affiché, non modifiable ; logo en PNG ou WebP : un SVG peut contenir du code |
+| « Vérification du pseudo en direct » | Interrupteur | Retiré : toujours active |
+| « Horaire de match, appel au poste » | Message prévu | Retiré : e-mail seul canal, trop lent pour cela |
+| Ordre du carrousel | Réordonnable | Par date, cinq articles (2a) |
 | « Vider le cache » | Zone sensible | Gardé, sans mot « sensible » : sans effet sur les données |
 | Desktop 1440 px seulement | Le terrain se fait au téléphone | Tout le panel utilisable dès 375 px ; menu repliable |
 
@@ -71,16 +75,22 @@ Quatre rôles, ceux de la maquette ; on ne peut pas en créer. Les cases sont mo
 |---|---|---|---|---|
 | Tournois, circuits, tirages, inscriptions, lieux | ✓ | | ✓ | |
 | Résultats | ✓ | ✓ | ✓ | |
+| **Accueil d'un tournoi** : pointer, ajouter un joueur, « Majeur, pièce vérifiée », confirmer un e-mail sur place, QR de réclamation | ✓ | ✓ | ✓ | |
 | Relevé du classement, barème | ✓ | | | |
 | Joueurs, teams, communautés, associations | ✓ | ✓ | | |
 | Réclamations de profil | ✓ | ✓ | | |
+| Contrôle des liens de communautés | ✓ | ✓ | | |
+| Tâches en échec | ✓ | | | |
 | Date de naissance et accord d'un mineur, e-mail d'un compte | ✓ | ✓ | | |
 | Messages de contact (hors signalements) | ✓ | ✓ | | |
 | Actualités, médias, partenaires, sélections, pages de la fédération | ✓ | | | ✓ |
 | Jeux, paramètres, textes légaux | ✓ | | | |
 | Administrateurs et rôles, journal complet | ✓ | | | |
 
-- **Signalements** : droit nominatif « Commission de discipline », hors tableau, donné personne par personne par un super administrateur, inscrit au journal. Ceux qui l'ont reçoivent un e-mail à chaque changement de cette liste.
+- **Importer une image** suit le droit de modifier la fiche qui l'emploie ; la médiathèque entière reste au rédacteur.
+- **Signalements** : droit nominatif « Commission de discipline », hors tableau, donné personne par personne par un super administrateur, **jamais à soi-même**. Ceux qui l'ont et tous les super administrateurs
+  reçoivent un e-mail à chaque changement de cette liste. Commission vide : tous les super administrateurs sont prévenus, sans savoir si un signalement attend.
+- **Rien n'en trahit l'existence** : l'avis d'un signalement part aux seuls membres de la commission, jamais à l'adresse par défaut du contact ; ses entrées de journal et ses e-mails en échec ne sont visibles que d'elle.
 - **C'est l'API qui refuse** ; le menu cache seulement ce qui est interdit. Un organisateur voit d'un mineur ce qu'il faut pour l'accueillir : « accord reçu » ou « pas d'accord », jamais la date ni l'e-mail du responsable.
 
 ## 7. Règles communes aux écrans
@@ -98,16 +108,17 @@ Et :
 - Les écrans appellent les services Django déjà écrits ; aucune règle n'est recopiée dans l'interface.
 - Une publication est visible sur le site en moins d'une minute.
 - **Le panel est en français seulement [à confirmer]** ; les contenus restent dans les deux langues. Il demande JavaScript.
-- **Poids** : un nouveau type « administration » est ajouté à la mesure : 450 Ko de JavaScript, éditeur compris. Les plafonds publics ne changent pas, et aucun code du panel n'entre dans une page publique. **[à confirmer]**
+- **Poids** : un nouveau type « administration » est ajouté à la mesure : 450 Ko de JavaScript, 175 Ko de polices, 750 Ko en tout, éditeur compris. L'outil
+  de mesure apprend à ouvrir une session de démonstration, double vérification comprise. Les plafonds publics ne changent pas, et aucun code du panel n'entre dans une page publique. **[à confirmer]**
 
 ## 8. Contenus
 
 | Écran | Ce qu'on y fait |
 |---|---|
-| **Actualités** | Écrire, enregistrer en brouillon, voir l'aperçu, publier, programmer une date, retirer, mettre en vedette et ordonner le carrousel, lier un tournoi |
+| **Actualités** | Écrire, enregistrer en brouillon, voir l'aperçu, publier, programmer une date, retirer, mettre en vedette, lier un tournoi |
 | **Médias** | Importer (JPG, PNG, WebP, 10 Mo ; contenu réel vérifié, données de position retirées), description obligatoire, crédit, droits « acquis » à cocher, où l'image sert ; suppression seulement si elle ne sert nulle part |
-| **Pages** | Dates clés, bureau, commissions, ligues, mandat, questions fréquentes, coordonnées, textes officiels (PDF, famille, date, remplacement) |
-| **Textes légaux** | Rédiger une version, comparer à la précédente, publier ; une version publiée ne se modifie pas (2c) |
+| **Pages** | Dates clés, bureau, commissions, ligues, mandat, questions fréquentes, coordonnées, textes officiels (PDF ou XLSX, 20 Mo, macros refusées, comme en 2b ; famille, date, remplacement) |
+| **Textes légaux** | Rédiger une version (paragraphes et listes seulement, 2c), comparer à la précédente, publier ; une version publiée ne se modifie pas (2c) |
 | **Sélections, partenaires** | Effectif, staff, méthode, échéances, résultats ; niveau, logo, ordre |
 | **Jeux officiels** | Fiche de la 3a, images, règlement, individuel ou en équipe, activer, ordonner |
 
@@ -115,6 +126,9 @@ Et :
 - **Enregistrement automatique** du brouillon toutes les 30 secondes et à la perte de connexion, sur l'appareil puis sur le serveur. Les dix dernières versions d'un article se restaurent.
 - **Aperçu** : la vraie page du site, par un lien d'une heure réservé aux administrateurs, en français et en anglais, aux tailles téléphone et ordinateur.
 - **Traduction** : chaque liste montre ce qui manque en anglais. Aucune traduction automatique.
+- **Envoi des fichiers** : du navigateur directement vers l'API, sans passer par une action de Next.js, qui refuse au-delà de 1 Mo ; progression, reprise après échec, message clair au-delà de la limite.
+- **Champs bornés** : chaque champ affiche et impose la longueur que son composant public accepte.
+- **Photo retirée** : le fichier est effacé du stockage public, pas seulement de la page ; marquer un joueur mineur efface sa photo.
 - **Personnes** : ajouter un joueur mineur à une sélection rappelle ce qui sera public.
 
 ## 9. Paramètres
@@ -124,9 +138,11 @@ Et :
 - **Identité** : nom, slogan, année, logo ; le sigle « FBSE » en texte reste employé sans logo, et dans les QR. **Coordonnées, réseaux, destinataires** du contact par objet.
 - **Compétitions** : barème national, coefficient des tournois homologués, seuil de participants, catégories ouvertes. Changer le barème montre qui monte et descend, puis s'applique au relevé suivant (4c).
 - **Inscriptions** : ouvrir ou fermer la création de compte, l'inscription par QR et les réclamations ; âges, jamais sous 13 et 18 ans ; pseudos interdits. Fermer ne touche pas les comptes existants.
-- **E-mails** : serveur, port, sécurité, identifiant, mot de passe, expéditeur, adresse de réponse. **« Envoyer un essai »** avant d'enregistrer, résultat clair. Le mot de passe est chiffré en base, jamais réaffiché. Interrupteur par message
+- **E-mails** : serveur, port, chiffrement (aucun, STARTTLS, TLS), identifiant, mot de passe, expéditeur, adresse de réponse. **« Envoyer un essai »** à l'adresse choisie, avant d'enregistrer, par la même file, résultat clair. Le mot de passe est chiffré en base, jamais réaffiché. Interrupteur par message
   facultatif ; ceux de sécurité et d'accord parental ne se coupent pas. En local, Mailpit reste employé quoi qu'on règle.
 - **Maintenance** : message en deux langues ; le site public répond 503 avec ce message ; le panel, la connexion et les QR (qui montrent le message) continuent. « Vider le cache ».
+  **Accès pilote** : un lien, révocable, qui laisse ses porteurs utiliser tout le site pendant la maintenance ; il sert à la spec 8. Une adresse de santé répond toujours normalement aux outils de surveillance. **Une base neuve
+  de production démarre en maintenance.**
 
 Un réglage absent ou illisible prend sa valeur par défaut : le site ne tombe jamais pour un paramètre.
 
@@ -152,6 +168,7 @@ Un compte par rôle, un membre de la commission, un invité, un suspendu, avec u
 **Accès**
 - [ ] Chaque route admin est essayée avec chaque rôle, sans rôle et sans connexion : seules les cases du tableau passent. Une case décochée agit à la requête suivante.
 - [ ] Le super administrateur sans droit nominatif ne lit aucun signalement, ni par l'écran, ni par l'API, ni par le journal.
+- [ ] Un super administrateur ne peut pas se nommer à la commission.
 - [ ] Sans double vérification : aucun écran ni route. Code déjà employé : refusé. Dernier super administrateur : protégé.
 
 **Contenus**

@@ -20,9 +20,9 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
 | [5a. Comptes](2026-12-28-5a-comptes.md) | Compte, mineurs, réclamation de profil | L5 | 3b | Proposée |
 | [5b. Inscription](2026-12-28-5b-inscription.md) | Inscription en ligne et par QR | L5 | 4a, 5a | Proposée |
 | [6a. Administration : socle et contenus](2026-12-28-6a-administration-socle-contenus.md) | Accès, rôles, paramètres, SMTP, jeux, contenus | A | 5a | Proposée |
-| [6b. Administration : compétitions et base](2026-12-28-6b-administration-competitions-base.md) | Compétitions, base, « À traiter », tableau de bord, journal | A | 4c, 6a | Proposée |
-| [7a. Recherche](2026-12-28-7a-recherche.md) | Recherche globale | L6 | 4c | Proposée |
-| [7b. Affiches](2026-12-28-7b-affiches.md) | Affiches imprimables | L7 | 4a, 3c | Proposée |
+| [6b. Administration : compétitions et base](2026-12-28-6b-administration-competitions-base.md) | Compétitions, base, « À traiter », tableau de bord, journal | A | 4c, 5b, 6a | Proposée |
+| [7a. Recherche](2026-12-28-7a-recherche.md) | Recherche globale | L6 | 4c, 5a | Proposée |
+| [7b. Affiches](2026-12-28-7b-affiches.md) | Affiches imprimables | L7 | 5b, 3c | Proposée |
 | [8. Mise en production](2026-12-28-8-mise-en-production.md) | Hébergement, sauvegardes, supervision, contenus réels | aucune | toutes | Proposée |
 
 ## Points à trancher dans les specs à venir

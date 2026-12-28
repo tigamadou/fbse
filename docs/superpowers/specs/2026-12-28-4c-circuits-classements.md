@@ -84,7 +84,7 @@ mois » : seule la seconde période existe ; le choix est retiré.
 |---|---|
 | Nom, adresse, type | Français et anglais ; circuit, ligue, championnat ou coupe |
 | Jeu, catégorie, saison | Un jeu ; « 2026 » ou « 2026–27 » |
-| Étapes | Liste ordonnée de tournois du même jeu et de la même catégorie, chacun dans un seul circuit ; une étape annoncée sans tournoi : ville et mois |
+| Étapes | Liste ordonnée de tournois du même jeu et de la même catégorie, chacun dans un seul circuit pour ce jeu (un tournoi à deux jeux peut servir deux circuits) ; une étape annoncée sans tournoi : ville et mois |
 | Barème | Points par place ou groupe de places, propre au circuit |
 | Résultats comptés | Toutes les étapes, ou les N meilleures |
 | Coefficient d'étape | 1 par défaut, 2 pour une finale |
@@ -102,20 +102,18 @@ mois » : seule la seconde période existe ; le choix est retiré.
 - Un classé non affichable **garde son rang et ses points** sous la mention « Joueur non affiché », sans département, team, évolution, tournois ni détail. Le retirer décalerait les autres et fausserait le calcul.
   L'export fait de même.
 - **Filtre par département** : les lignes « non affiché » en sont absentes ; les y laisser dirait leur département.
-- **Classement Jeunes** : y figurer sous son pseudo dit qu'on a moins de 18 ans. Avant la 5a, tous y sont donc « non affichés » ; ensuite, l'accord du responsable légal le mentionne en toutes lettres
-  **[à confirmer]**.
+- **Classement et circuit Jeunes** : règle de la 4a (§ 6). Avant la 5a, tous y sont « non affichés » ; ensuite, l'accord du responsable légal le mentionne en toutes lettres **[à confirmer]**.
 
 ## 8. Ce qui change ailleurs
 
 | Page | Changement |
 |---|---|
 | Registre | « Circuits » et « Classements » ouverts ; toutes les entrées « Compétitions » le sont alors |
-| Accueil | Bloc de classement calculé, s'il est dans la maquette |
 | Page d'un jeu | Top 10 national (Open) et circuits associés |
 | Profil d'un joueur, page d'une team | Rang par jeu, points par tournoi |
 | Annuaire des joueurs | Rang et tri par rang, quand un jeu est choisi |
 | Page d'un tournoi | « Circuit national Tekken 2026 · étape 3 sur 6 » ; points attribués dans les résultats |
-| Sélections | Le rang vient du dernier relevé Open ; la valeur saisie n'est plus lue. Le nombre de sélections est compté |
+| Sélections | Le rang vient du dernier relevé, dans la catégorie de la sélection ; la valeur saisie n'est plus lue. Absent pour un jeu en équipe, où ce sont des teams qui sont classées. Le nombre de sélections reste saisi : aucun historique ne permet de le compter |
 
 ## 9. API
 
@@ -128,7 +126,7 @@ que son pseudo en soit retiré, son rang restant sans nom.
 
 ## 11. Données de démonstration
 
-Le circuit Tekken 2026 de la maquette (deux étapes finies, une en cours, trois à venir, même tableau cumulé), les six autres circuits, dont un de 2025. Assez de résultats pour des classements de Tekken 8 et
+Le circuit Tekken 2026 de la maquette (deux étapes finies, une en cours, trois à venir ; seule l'étape 2, gagnée par Kpakpato 3–2, est imposée : le tableau cumulé dessiné donne des places impossibles), les six autres circuits, dont un de 2025. Assez de résultats pour des classements de Tekken 8 et
 Street Fighter 6 sur deux pages, un classement de teams pour MLBB, une catégorie Féminin, deux relevés, une égalité parfaite, un mineur au rang 3. Les nombres viennent du calcul, pas des maquettes.
 
 ## 12. Critères d'acceptation

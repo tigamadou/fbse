@@ -37,6 +37,7 @@ S'inscrire à un tournoi en moins d'une minute, chez soi ou debout dans une sall
 |---|---|---|
 | Mineur, écran 4d | « Réservé · en attente » | « Demande enregistrée, sans place réservée » **[décidé]** |
 | Vérification du pseudo, bloc mineur qui apparaît | Interactifs sur la maquette, page sans JavaScript | Le serveur renvoie le formulaire rempli, avec l'erreur ou le bloc en plus |
+| Rendu de la page | « Next.js affiche » | Exception prévue par la conception d'ensemble (§ 3) : gabarit rendu par Django |
 | Nom d'un majeur | Absent | Demandé, comme en 5a |
 | Département « pré-rempli » | D'où ? | Celui du lieu du tournoi ; reste modifiable |
 
@@ -46,6 +47,13 @@ S'inscrire à un tournoi en moins d'une minute, chez soi ou debout dans une sall
 - Conditions vérifiées par le serveur : e-mail confirmé (sauf § 7), âge minimum du tournoi, catégorie, accord pour un mineur, pas déjà inscrit à ce jeu.
 - **Catégorie Jeunes** : moins de 18 ans le premier jour du tournoi. **Vétérans** : 35 ans ce jour-là. **Féminin** : le joueur certifie remplir la condition ; rien n'est enregistré de plus que l'inscription.
 - Deux tournois le même jour : permis, avec un avertissement.
+
+**Deux états s'ajoutent à ceux de la 4a** :
+
+| État | Prend une place | Compté dans « 96 / 128 » et « Complet » | Dans la liste publique |
+|---|---|---|---|
+| En attente d'e-mail (majeur, § 7) | Oui, 24 heures | Oui | Non |
+| En attente d'accord (mineur) | **Non** | Non | Non |
 
 ## 6. Avec un compte
 
@@ -57,13 +65,14 @@ S'inscrire à un tournoi en moins d'une minute, chez soi ou debout dans une sall
 ### Une team
 
 - Le **capitaine du jeu** ou un **manager** actuel inscrit la team : il choisit titulaires et remplaçants parmi les membres actuels, dans les nombres fixés par le tournoi.
-- Un aligné sans compte est permis s'il est majeur et connu de la fédération. Un mineur doit avoir un compte et l'accord ; sinon il n'est pas proposé, avec la phrase « Certains membres ne peuvent pas être alignés », sans nom ni raison.
+- Un aligné sans compte est permis s'il est marqué majeur par la fédération. **Un âge inconnu vaut mineur**, comme dans la base. Un mineur doit avoir un compte et l'accord ; sinon il n'est pas proposé, avec la phrase « Certains membres ne peuvent pas être alignés », sans nom ni raison.
 - Chaque aligné qui a un compte est prévenu et peut se retirer. S'il manque alors un titulaire, le capitaine est prévenu ; à la clôture, une team incomplète est signalée à l'organisateur, pas retirée d'office.
 - La composition se change jusqu'à la clôture.
 
 ## 7. Par le QR (`/i/<code>`)
 
-Écrans 4a à 4d. Le code est celui du tournoi (`otk3`). Page autonome : sigle, tournoi, formulaire ; ni en-tête, ni police, ni image, ni JavaScript.
+Écrans 4a à 4d. Le code est celui du tournoi (`otk3`). Page autonome **rendue par Django**, servie directement à cette adresse sans la redirection des autres liens courts : sigle, tournoi, formulaire ; ni en-tête, ni police, ni image, ni
+JavaScript. Couleurs et tailles viennent des mêmes tokens. La page de l'accord (5a) est rendue de la même façon.
 
 - **Déjà connecté** : le formulaire est remplacé par « S'inscrire en tant que Ayaba229 ». Sinon « Déjà un compte ? Se connecter » revient ici.
 - **Nouveau** : prénom, nom, pseudo, e-mail, mot de passe, département, date de naissance, CGU. L'envoi crée le compte **et** la demande d'inscription. Une erreur garde toute la saisie, sauf le mot de passe.
@@ -86,7 +95,7 @@ Le bouton « Partager » d'un tournoi ouvert emploie le lien `i` et « Scannez p
 | Date, heure ou lieu modifiés ; tournoi annulé | Aussitôt, avec un délai de 15 minutes qui regroupe les corrections |
 | Résultats publiés | À la fin du tournoi |
 
-Les deux derniers se désactivent dans « Mon compte », sauf l'annulation et le changement. Le responsable légal reçoit la copie des messages 1 à 4 d'un mineur. 256 messages partent par la file sans bloquer les autres.
+Le rappel et les résultats se désactivent dans « Mon compte » ; les autres non. Le responsable légal reçoit la copie des messages 1 à 4 d'un mineur. 256 messages partent par la file sans bloquer les autres.
 
 ## 9. API
 
@@ -118,4 +127,4 @@ Durée de 24 heures ; accueil d'un mineur sans responsable sur place (il ne pour
 
 ## 14. Laissé au constructeur
 
-Façon de servir une page sans JavaScript dans Next.js, mécanisme de réservation, regroupement des messages.
+Partage des tokens avec le gabarit Django, mécanisme de réservation, regroupement des messages.

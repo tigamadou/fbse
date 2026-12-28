@@ -62,7 +62,7 @@ Trouver un joueur, une team, un tournoi ou un lieu sans savoir où il est rangé
 ## 7. API et vie privée
 
 `GET /api/v1/recherche?q=&type=&page=&langue=`. Une seule route, nombre de requêtes à la base constant, réponse en moins de 300 ms avec 20 000 joueurs et 2 000 tournois. Limite : 60 recherches par minute et par adresse IP. **Les termes cherchés ne sont ni
-enregistrés, ni rattachés à un compte**, et sont retirés des journaux du serveur. La confidentialité le dit, dans une nouvelle version provisoire.
+enregistrés, ni rattachés à un compte**, et sont retirés de tous les journaux : proxy, Next.js et API. La confidentialité le dit, dans une nouvelle version provisoire.
 
 ## 8. Données de démonstration
 

@@ -41,37 +41,42 @@ Ouvrir `fbse.bj` au public, le garder ouvert, et pouvoir tout retrouver après u
 - Départ : 4 processeurs, 8 Go de mémoire, 160 Go de disque, Linux avec mises à jour de sécurité automatiques. Taille vérifiée par le test de charge. **Lieu** : à choisir par le porteur avec l'avis du juriste, car des données de mineurs peuvent sortir du Bénin.
 - Accès par clé seulement, pas de compte `root` à distance, pare-feu : 80, 443 et l'accès d'administration. Base, Redis, S3 et Mailpit jamais joignables de l'extérieur ; **Mailpit n'est pas installé**.
 - Fichier Compose de production à part : images construites par la CI et figées par empreinte, aucun code monté, conteneurs sans droits d'administrateur, limites de mémoire, redémarrage automatique, journaux limités en taille.
-- **Secrets** dans un fichier du serveur, jamais dans le dépôt ni dans une image ; liste documentée, procédure de remplacement. Le démarrage échoue avec un message clair si un secret manque, est celui du développement, ou si `FBSE_ENV` n'est pas « production ».
+- **Secrets** dans un fichier du serveur, jamais dans le dépôt ni dans une image ; liste documentée, procédure de remplacement. Le démarrage échoue avec un message clair si un secret manque, est celui du développement, ou si `FBSE_ENV` n'est ni « production » ni « essai ».
+- **`FBSE_ENV=essai`**, valeur nouvelle : tous les réglages de la production, sauf que `make demo` y est permis et qu'aucun e-mail ne sort. Tout contrôle existant qui compare à « local » la traite comme la production.
 - HTTPS automatique par Caddy ; `www` renvoie vers `fbse.bj`. En-têtes de sécurité, dont une politique de contenu stricte essayée d'abord en simple observation.
 
 ## 5. Déployer et revenir en arrière
 
-1. Choisir une version de `develop` dont `ci-ok` est vert, étiquetée. 2. Sauvegarde. 3. Migrations. 4. Remplacement des conteneurs. 5. Contrôle de santé et de dix adresses. 6. En cas d'échec, retour automatique à la version précédente.
+1. Choisir une version de `develop` dont `ci-ok` est vert, étiquetée. 2. Sauvegarde. 3. Migrations. 4. Remplacement des conteneurs. 5. Contrôle de l'adresse de santé (6a), qui répond aussi en maintenance, et de dix adresses hors maintenance. 6. En cas d'échec, retour automatique à la version précédente.
 
 - **Migrations compatibles avec la version précédente** : un retour en arrière ne touche pas la base. Une migration qui ne l'est pas est refusée par la CI, sauf accord écrit, avec le mode maintenance.
 - Coupure visée : moins de 30 secondes. **Page de secours** servie par Caddy quand Next.js ou l'API ne répond pas : elle remplace le 502 accepté jusqu'ici, liens courts et QR compris, en deux langues, statut 503.
-- **Répétition** : le même déploiement sur une seconde pile du serveur, `essai.fbse.bj`, protégée par mot de passe, avec des données fictives et sans envoi d'e-mail. Éteinte hors des essais.
+- **Répétition** : le même déploiement sur une seconde pile du serveur, `essai.fbse.bj`, protégée par mot de passe, avec des données fictives seulement et sans envoi d'e-mail (`FBSE_ENV=essai`). Éteinte hors des essais.
 
 ## 6. Sauvegardes
 
 - **Chaque nuit à 3 h**, heure du Bénin : base et fichiers, chiffrés avant de quitter le serveur, chez un **autre fournisseur**. Gardés 30 jours, plus une copie par mois pendant 12 mois **[à confirmer]**. Pertes possibles : 24 heures au plus ; les jours de tournoi, la base est copiée toutes les heures.
 - La clé de déchiffrement est gardée hors du serveur, par deux personnes.
-- **Restauration essayée** avant l'ouverture, puis chaque mois automatiquement sur la pile d'essai, avec contrôle du nombre de lignes. Un essai raté prévient comme une panne.
-- **Effacements** : une donnée effacée sur le site subsiste dans les sauvegardes jusqu'à leur fin ; après une restauration, les effacements postérieurs sont rejoués. La confidentialité le dit.
+- **Restauration essayée** avant l'ouverture, puis chaque mois par une commande que lance une des deux personnes qui ont la clé : base isolée, sans site ni réseau, contrôle du nombre de lignes, puis destruction. Jamais sur la pile
+  d'essai. Sans essai depuis 35 jours, une alerte part.
+- **Effacements** : une donnée effacée sur le site subsiste dans les sauvegardes jusqu'à leur fin ; après une restauration, les effacements postérieurs sont rejoués à partir du registre de la 5a, copié
+  hors du serveur à chaque effacement. La confidentialité le dit.
 - L'onglet Maintenance de la 6a montre la date, la taille et l'état des sauvegardes, et permet d'en lancer une. **Pas de téléchargement depuis le panel**, contrairement à la maquette : un compte volé emporterait toute la base.
 
 ## 7. Surveiller
 
-- Un service **extérieur au serveur** vérifie toutes les minutes l'accueil, l'API et un lien court. Alertes par e-mail à deux personnes, hors du domaine `fbse.bj`.
+- Un service **extérieur au serveur** vérifie toutes les minutes l'adresse de santé, l'accueil et un lien court ; l'accueil et le lien sont suspendus pendant une maintenance déclarée. Alertes par e-mail à deux personnes, hors du domaine `fbse.bj`.
 - Alertes : site arrêté, disque à 80 %, mémoire, certificat, sauvegarde ou relevé manqué, file d'e-mails bloquée, erreurs serveur répétées.
-- Erreurs du site et de l'API regroupées et consultables, **sans donnée personnelle** : ni e-mail, ni jeton, ni contenu de formulaire. Journaux gardés 30 jours, adresses IP comprises.
+- Erreurs du site et de l'API regroupées et consultables, **sans donnée personnelle** : ni e-mail, ni jeton, ni contenu de formulaire. Journaux gardés 30 jours, adresses IP comprises ; les termes de recherche (7a) et les jetons des liens secrets (5a) y sont masqués, proxy compris, avec un test.
 - **Fiche d'intervention** d'une page par alerte, écrite pour quelqu'un qui n'est pas développeur.
 
 ## 8. Sécurité et charge
 
 - Revue complète avant l'ouverture : accès entre comptes et rôles, mineurs, signalements, envois de fichiers, connexion, liens secrets, en-têtes, dépendances. Par un agent, puis par une personne extérieure si le budget le permet **[à confirmer]**.
 - `/demo/…`, `make demo`, le préfixe `d` et les comptes de démonstration : refusés en production, prouvé par un test sur les images réelles.
-- Limites de débit sur `/qr/*.png` et `/affiche/…`. L'adresse IP du visiteur, transmise par Caddy, ne se falsifie pas (point laissé ouvert en 2b).
+- Limite de débit commune à `/qr/*.png` et `/affiche/…` : 30 fichiers par minute et par adresse IP. Le service `web` n'atteint pas Redis : le compteur est tenu par l'API ou par le proxy, au choix du constructeur.
+- L'adresse IP du visiteur, transmise par Caddy, ne se falsifie pas, en-tête `X_Forwarded_For` avec souligné compris (point laissé ouvert en 2b).
+- **Fichiers privés** : le stockage n'est pas joignable de l'extérieur ; ils passent par l'API, qui vérifie le droit (6b).
 - Dépendances : alertes automatiques, mises à jour mensuelles. `globalNotFound`, expérimental, revérifié. L'erreur 500 à corps vide sans JavaScript (README) est traitée ici.
 - **Charge** : un samedi de tournoi, soit 500 personnes en même temps, dont 200 sur un bracket en direct et 50 inscriptions en cinq minutes. 95 % des pages en moins d'une seconde côté serveur, aucune erreur. Sur la pile d'essai, jamais sur le site ouvert.
 
@@ -82,13 +87,14 @@ Fournisseur SMTP choisi par le porteur, réglé dans la 6a ; SPF, DKIM et DMARC 
 ## 10. Contenus et textes
 
 - Base **neuve** : aucun contenu de démonstration n'est transféré. Les contenus réels sont saisis par la fédération dans le panel, avant l'ouverture, site fermé par le mode maintenance.
-- **Contrôle automatique avant l'ouverture**, qui bloque : version légale provisoire, « [à compléter », adresse en `.example`, jeu sans règlement signalé, aucun super administrateur à double vérification, aucun membre de la commission de discipline.
+- **Contrôle automatique avant l'ouverture**, qui bloque : version légale provisoire, « [à compléter », adresse en `.example`, jeu sans règlement signalé, aucun super administrateur à double vérification, aucun membre de la commission de discipline, relectures du § 12 non cochées.
 - Versions `1.0` des quatre textes légaux, relues par un juriste, en français ; anglais relu par le porteur.
 - `robots.txt`, plan du site, aperçus de partage vérifiés sur WhatsApp, Facebook et X.
 
 ## 11. Ouverture
 
-1. Répétition complète sur la pile d'essai. 2. Contenus saisis, site en maintenance. 3. **Tournoi pilote** réel avec un petit groupe **[à confirmer]**. 4. Contrôles des § 8 et 10 verts. 5. Accord du porteur. 6. Ouverture un jour sans tournoi. 7. Suivi renforcé pendant sept jours.
+1. Répétition complète sur la pile d'essai. 2. Contenus saisis, site en maintenance. 3. Contrôles des § 8 et 10 verts : le pilote recueille déjà de vraies données. 4. **Tournoi pilote** réel avec un petit groupe, par
+l'accès pilote de la 6a **[à confirmer]**. 5. Accord du porteur. 6. Ouverture un jour sans tournoi. 7. Suivi renforcé pendant sept jours.
 
 ## 12. À fournir par le porteur
 
@@ -99,8 +105,11 @@ Fournisseur SMTP choisi par le porteur, réglé dans la 6a ; SPF, DKIM et DMARC 
 | Deux personnes à prévenir en cas de panne, et qui applique les mises à jour | Avant la mission |
 | Fournisseur SMTP ; applications Google et Discord | Avant les essais |
 | Juriste : quatre textes, accord parental, conservation, transfert hors du Bénin | Le plus tôt possible : c'est le délai le plus long |
-| Formalités APDP, enregistrement de la fédération, directeur de la publication | Avant l'ouverture |
-| Contenus réels, droits des photos, accords des responsables de lieux, numéro 138 vérifié | Avant l'ouverture |
+| Relecture des informations institutionnelles (2b, § 14) : fondation, agrément et tutelle, affiliations, citation du président, dates clés, délai de réponse | Avant le pilote |
+| Relecture des textes anglais de tout le site | Avant le pilote |
+| Engagements de la page de confidentialité (2c, § 11) et adresse pour les données personnelles | Avant le pilote |
+| Formalités APDP, enregistrement de la fédération, directeur de la publication | Avant le pilote |
+| Contenus réels, droits des photos, accords des responsables de lieux, numéro 138 vérifié | Avant le pilote |
 
 ## 13. Critères d'acceptation
 

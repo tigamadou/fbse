@@ -54,10 +54,10 @@ Tenir un tournoi du brouillon au podium depuis un téléphone, tenir la base à 
 
 - **Accueil**, écran pour téléphone : grande recherche par pseudo, nom ou team ; un geste pour pointer. Compteur présents / inscrits.
 - **Alertes visibles avant de pointer** : « Pas d'accord : ne peut pas jouer » (le bouton est absent) ; « E-mail non confirmé » (confirmer après avoir vu une pièce d'identité) ; team incomplète.
-- **Ajouter sur place** : un joueur connu, ou un nouveau profil sans compte (pseudo, jeu, nom si majeur, identifiant de jeu). **Un profil créé sur place est mineur ou d'âge inconnu par défaut**, donc non affiché ; « Majeur, pièce vérifiée » est un acte
-  explicite, inscrit au journal. Un joueur connu comme mineur et sans accord ne peut pas être ajouté. Un inconnu qui se dit mineur doit créer un compte (5b).
+- **Ajouter sur place** : un joueur connu, ou un nouveau profil sans compte (pseudo, jeu, nom si majeur, identifiant de jeu). **La base ne distingue pas « mineur » et « âge inconnu »** : dans les deux cas, impossible d'inscrire, de pointer ou d'aligner. Deux
+  issues : « Majeur, pièce vérifiée », acte explicite inscrit au journal, ou un compte avec l'accord du responsable (5b). La règle vaut aussi pour un joueur déjà connu.
 - **Doublons** : la création propose les profils proches (pseudo, identifiant de jeu).
-- **Coller une liste** de pseudos, un par ligne : aperçu avec connus, nouveaux et ambigus, puis validation.
+- **Coller une liste** de pseudos, un par ligne : aperçu avec connus, nouveaux, ambigus et **âge à vérifier** ; ces derniers ne sont inscrits qu'une fois vérifiés, un par un.
 - **QR de réclamation** : créé depuis la fiche d'un joueur ou l'accueil, plein écran (33c), annulable.
 
 ### Tirage, scores
@@ -65,6 +65,9 @@ Tenir un tournoi du brouillon au podium depuis un téléphone, tenir la base à 
 - **Clore l'accueil** propose de retirer les absents. Têtes de série à la main ou d'après le dernier relevé national. Aperçu du tableau, échange de deux places, validation. Refaire un tirage est possible tant qu'aucun match n'a commencé.
 - **Saisie** : liste des matchs prêts, filtre par poste ; grands boutons + et −, vainqueur annoncé avant d'enregistrer ; détail des manches facultatif ; « En direct » ; forfait et disqualification à part, avec confirmation. **Annuler** pendant 10 secondes.
 - **Réseau coupé** : le score est gardé sur le téléphone avec « Non envoyé », puis renvoyé ; si quelqu'un a saisi entre-temps, la personne choisit. Un même envoi reçu deux fois compte une fois.
+- **Horaires et postes** : par match ou en série (« un match toutes les 20 minutes sur 4 postes ») ; date de chaque journée d'un championnat.
+- **Détail** : personnages par manche ; capture du résultat, avec « Publier » à cocher, refusé si un camp est non affichable.
+- **Égalité non départagée** : l'écran la signale, propose le tirage au sort et l'enregistre.
 - **Correction** : règles de la 4b ; la liste des matchs qui seraient effacés est montrée avant.
 - **Terminer** : contrôle, aperçu du classement final et des points, publication.
 
@@ -74,7 +77,7 @@ Champs de la 4c ; ordonner les étapes, aperçu du cumul. Relevé : voir le proc
 
 ## 6. Joueurs et teams
 
-- **Joueur** : profil, jeux, teams, compte lié ou non, masquer, fusionner deux profils (aperçu, irréversible pour l'utilisateur, règles de la 5a), noter une date de naissance vérifiée.
+- **Joueur** : profil, jeux, teams, compte lié ou non, masquer, fusionner deux profils (aperçu, définitif, règles de la 5a), noter une date de naissance vérifiée.
 - **Mineur** : l'écran dit ce qui est public et pourquoi ; e-mail du responsable et accord visibles seulement avec la permission ; relancer le responsable. **Personne ne peut accepter à la place du responsable.**
 - **Compte** : suspendre (déconnecte, bloque les inscriptions, laisse les résultats), renvoyer un e-mail, traiter une demande de suppression. Jamais voir ni choisir un mot de passe, ni se connecter à la place de quelqu'un.
 - **Team** : fiche, passages, capitaine ; règles de la 3b.
@@ -94,14 +97,15 @@ Une file unique, triée par ancienneté, urgences d'abord ; filtres par type et 
 | Type | Actions | Urgent |
 |---|---|---|
 | **Signalement** | Lire, prendre en charge, noter, clore avec une décision | Toujours |
-| **Réclamation de profil** | Comparer les preuves et la fiche, accepter, refuser avec un motif, demander une précision | Plus de 5 jours |
-| **Affiliation, référencement** (messages de contact) | Créer l'association, la communauté ou le lieu à partir du message, répondre, clore | Plus de 10 jours |
+| **Réclamation de profil** | Comparer les preuves et la fiche, accepter, refuser avec un motif (« preuve insuffisante » permet une nouvelle demande) | Plus de 5 jours |
+| **Affiliation, référencement** (messages de contact) | Créer l'association, la communauté ou le lieu à partir du message, clore | Plus de 10 jours |
 | **Lien à contrôler** | § 7 | Lien signalé |
 | **Autres messages** | Attribuer, noter, marquer répondu ; la réponse part de la boîte e-mail de la fédération | Plus de 5 jours |
-| **Tâche en échec** | Relevé, e-mails refusés : voir la raison, relancer | Toujours |
+| **Tâche en échec** | Relevé, e-mails refusés : voir la raison, relancer. Jamais le texte d'un e-mail, qui peut contenir un lien secret ; le destinataire est masqué | Toujours |
 
+- **Preuves** : lues par une route de l'API qui vérifie le droit à chaque fois ; aucune adresse directe du stockage.
 - Une demande a un état (nouvelle, en cours, close), une personne, des notes internes. Deux personnes ne la prennent pas en même temps.
-- **Signalements** : la commission de discipline seule, y compris pour savoir combien il y en a. Chaque lecture est inscrite au journal, sans contenu. Si le signalement vise un lien, la commission peut créer une tâche « Lien à contrôler » sans en dire plus.
+- **Signalements** : la commission de discipline seule, y compris pour savoir combien il y en a. Chaque lecture est inscrite dans une partie du journal **que seule la commission voit**, export compris. Si le signalement vise un lien, la commission peut créer une tâche « Lien à contrôler » sans en dire plus.
 - **Durées** : 12 et 24 mois (2b). Un signalement **encore ouvert** à 24 mois n'est pas effacé : la commission est prévenue un mois avant, puis chaque mois ; clos, il est effacé 24 mois après sa réception, ou 30 jours après la clôture si ce délai est passé.
 - E-mail quotidien à 8 h aux personnes qui ont des demandes en attente, sans contenu ; aussitôt pour un signalement.
 

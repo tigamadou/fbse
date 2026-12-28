@@ -62,7 +62,10 @@ enregistrement du journal.
 
 - **Mêmes comptes que le site**, avec un rôle en plus. Un administrateur n'a pas besoin d'un profil de joueur.
 - **Invitation** par e-mail, valable 7 jours, un rôle choisi. Le premier super administrateur est créé par une commande `make` sur le serveur, avec un lien, jamais un mot de passe.
-- **Double vérification obligatoire** par application (TOTP), dix codes de secours. Sans elle, aucun écran du panel. Google et Discord ne dispensent pas de cette étape. **[à confirmer]**
+- **Double vérification obligatoire par un code envoyé par e-mail** **[décidé]**, à chaque connexion au panel : six chiffres, valable 10 minutes, une seule fois, cinq essais, renvoi limité. Sans lui, aucun écran du panel. Google et
+  Discord ne dispensent pas de cette étape. Pas d'application d'authentification pour l'instant.
+- **Si les e-mails ne partent plus** (SMTP pas encore réglé ou en panne), une commande `make` sur le serveur donne à un super administrateur un lien d'accès valable une fois ; elle est inscrite au journal.
+- **Limite connue** : qui tient la boîte e-mail d'un administrateur peut changer son mot de passe et recevoir le code. Une application pourra s'ajouter plus tard sans refaire l'accès.
 - Session du panel : 12 heures, fermée après 2 heures sans activité ; la saisie en cours est gardée. Mot de passe redemandé pour les administrateurs, le SMTP et les droits.
 - **Retirer ou suspendre** coupe l'accès à la requête suivante. On ne peut ni se retirer soi-même, ni retirer le dernier super administrateur.
 - `/admin` : jamais indexé, jamais en cache ; une personne sans rôle reçoit la 404.
@@ -108,8 +111,7 @@ Et :
 - Les écrans appellent les services Django déjà écrits ; aucune règle n'est recopiée dans l'interface.
 - Une publication est visible sur le site en moins d'une minute.
 - **Le panel est en français seulement [à confirmer]** ; les contenus restent dans les deux langues. Il demande JavaScript.
-- **Poids** : un nouveau type « administration » est ajouté à la mesure : 450 Ko de JavaScript, 175 Ko de polices, 750 Ko en tout, éditeur compris. L'outil
-  de mesure apprend à ouvrir une session de démonstration, double vérification comprise. Les plafonds publics ne changent pas, et aucun code du panel n'entre dans une page publique. **[à confirmer]**
+- **Poids** : aucun plafond pour les pages du panel **[décidé]** ; elles n'ont pas de fichier dans `apps/web/poids/`. Les plafonds publics ne changent pas, et aucun code du panel n'entre dans une page publique.
 
 ## 8. Contenus
 
@@ -161,7 +163,7 @@ Confidentialité, nouvelle version provisoire : les administrateurs qui accèden
 
 ## 13. Données de démonstration
 
-Un compte par rôle, un membre de la commission, un invité, un suspendu, avec un secret de double vérification fixe refusé en production ; un article dans chaque état ; une version légale en brouillon ; un journal de deux semaines.
+Un compte par rôle, un membre de la commission, un invité, un suspendu, les codes de connexion se lisent dans Mailpit ; un article dans chaque état ; une version légale en brouillon ; un journal de deux semaines.
 
 ## 14. Critères d'acceptation
 
@@ -169,7 +171,7 @@ Un compte par rôle, un membre de la commission, un invité, un suspendu, avec u
 - [ ] Chaque route admin est essayée avec chaque rôle, sans rôle et sans connexion : seules les cases du tableau passent. Une case décochée agit à la requête suivante.
 - [ ] Le super administrateur sans droit nominatif ne lit aucun signalement, ni par l'écran, ni par l'API, ni par le journal.
 - [ ] Un super administrateur ne peut pas se nommer à la commission.
-- [ ] Sans double vérification : aucun écran ni route. Code déjà employé : refusé. Dernier super administrateur : protégé.
+- [ ] Sans code reçu par e-mail : aucun écran ni route. Code déjà employé, périmé ou sixième essai : refusé. Lien de secours : une seule fois, et au journal. Dernier super administrateur : protégé.
 
 **Contenus**
 - [ ] Écrire un article avec chaque bloc, l'illustrer, le voir en aperçu, le publier, le corriger, le retirer ; la page publique est identique à l'aperçu.

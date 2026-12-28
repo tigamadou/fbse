@@ -27,7 +27,7 @@ Ouvrir `fbse.bj` au public, le garder ouvert, et pouvoir tout retrouver après u
 
 | Fichiers envoyés | Compromis | Choix |
 |---|---|---|
-| **RustFS sur le serveur, copié chaque nuit ailleurs** | Rien de plus à payer que la copie ; disque à surveiller | **Proposée [à confirmer]** |
+| **RustFS sur le serveur (service S3 déjà en place), copié chaque nuit chez Wasabi** | Seule la copie se paie ; disque à surveiller | **Retenue [décidé]** |
 | Stockage S3 d'un fournisseur | Plus solide ; coût et tiers en plus. Le code n'y change rien : bascule possible plus tard | En réserve |
 
 | Déploiement | Compromis | Choix |
@@ -55,7 +55,9 @@ Ouvrir `fbse.bj` au public, le garder ouvert, et pouvoir tout retrouver après u
 
 ## 6. Sauvegardes
 
-- **Chaque nuit à 3 h**, heure du Bénin : base et fichiers, chiffrés avant de quitter le serveur, chez un **autre fournisseur**. Gardés 30 jours, plus une copie par mois pendant 12 mois **[à confirmer]**. Pertes possibles : 24 heures au plus ; les jours de tournoi, la base est copiée toutes les heures.
+- **Chaque nuit à 3 h**, heure du Bénin : base et fichiers, chiffrés avant de quitter le serveur, dans un stockage S3 externe, **Wasabi** **[décidé]**. Gardés 30 jours, plus une copie par mois pendant 12 mois **[à confirmer]**. Pertes possibles : 24 heures au plus ; les jours de tournoi, la base est copiée toutes les heures.
+- **Wasabi** : compte au nom de la fédération, clé d'accès réservée aux sauvegardes, qui ajoute sans pouvoir effacer (verrou d'objets, si l'offre le permet). Région, prix, minimum facturé et durée minimale de stockage : à vérifier sur
+  l'offre en vigueur avant de fixer les 30 jours. Les données sortent du Bénin : la confidentialité et les formalités APDP le disent.
 - La clé de déchiffrement est gardée hors du serveur, par deux personnes.
 - **Restauration essayée** avant l'ouverture, puis chaque mois par une commande que lance une des deux personnes qui ont la clé : base isolée, sans site ni réseau, contrôle du nombre de lignes, puis destruction. Jamais sur la pile
   d'essai. Sans essai depuis 35 jours, une alerte part.
@@ -87,7 +89,7 @@ Fournisseur SMTP choisi par le porteur, réglé dans la 6a ; SPF, DKIM et DMARC 
 ## 10. Contenus et textes
 
 - Base **neuve** : aucun contenu de démonstration n'est transféré. Les contenus réels sont saisis par la fédération dans le panel, avant l'ouverture, site fermé par le mode maintenance.
-- **Contrôle automatique avant l'ouverture**, qui bloque : version légale provisoire, « [à compléter », adresse en `.example`, jeu sans règlement signalé, aucun super administrateur à double vérification, aucun membre de la commission de discipline, relectures du § 12 non cochées.
+- **Contrôle automatique avant l'ouverture**, qui bloque : version légale provisoire, « [à compléter », adresse en `.example`, jeu sans règlement signalé, aucun super administrateur, aucun membre de la commission de discipline, relectures du § 12 non cochées.
 - Versions `1.0` des quatre textes légaux, relues par un juriste, en français ; anglais relu par le porteur.
 - `robots.txt`, plan du site, aperçus de partage vérifiés sur WhatsApp, Facebook et X.
 
@@ -100,7 +102,7 @@ l'accès pilote de la 6a **[à confirmer]**. 5. Accord du porteur. 6. Ouverture 
 
 | Quoi | Quand |
 |---|---|
-| Hébergeur et lieu ; second fournisseur pour les sauvegardes ; budget mensuel | Avant la mission |
+| Hébergeur et lieu ; compte Wasabi pour les sauvegardes ; budget mensuel | Avant la mission |
 | Propriété de `fbse.bj` et accès au DNS | Avant la mission |
 | Deux personnes à prévenir en cas de panne, et qui applique les mises à jour | Avant la mission |
 | Fournisseur SMTP ; applications Google et Discord | Avant les essais |

@@ -1,6 +1,6 @@
 # Spec 5b : Inscription aux tournois
 
-Statut : proposée, à valider par le porteur.
+Statut : choix du produit confirmés par le porteur le 2026-12-28 ; spec à valider.
 
 Complète la [conception d'ensemble](2026-12-23-plateforme-fbse-v1-design.md), la [4a](2026-12-28-4a-tournois.md) (données d'une inscription) et la [5a](2026-12-28-5a-comptes.md) (comptes, accord parental). Fiche du kit :
 [L5](../../kit/lots/L5-compte-inscription.md), partie « Inscription QR ». **[décidé]** : choix du porteur. **[à confirmer]** : proposition qui change le produit. Le reste est proposé.
@@ -121,9 +121,9 @@ désinscrire. La page des mineurs dit qu'aucune place n'est donnée sans accord.
 - [ ] Chaque e-mail du § 8 est reçu une fois, dans la bonne langue ; un tournoi déplacé deux fois en dix minutes donne un seul message.
 - [ ] Conforme aux captures à 375 et 1440 px, § 4 compris ; français et anglais ; `make poids` vert ; WCAG 2.1 AA ; `ci-ok` vert ; 100 % du code modifié couvert.
 
-## 13. À confirmer par le porteur
+## 13. Décidé et à confirmer
 
-Durée de 24 heures ; accueil d'un mineur sans responsable sur place (il ne pourra pas jouer) ; relecture juridique du § 10.
+**[décidé]** le 2026-12-28 : place gardée 24 heures ; un mineur sans accord ne joue pas, même sur place. Reste à confirmer : relecture juridique du § 10.
 
 ## 14. Laissé au constructeur
 

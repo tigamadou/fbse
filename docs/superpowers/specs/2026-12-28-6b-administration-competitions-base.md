@@ -145,7 +145,7 @@ Un tournoi à chaque étape (brouillon, accueil en cours, tirage à faire, score
 
 **Ensemble**
 - [ ] Tableau de bord conforme à la capture à 1440 px ; graphiques accessibles (titre, description, tableau) ; chiffres vérifiés par un calcul indépendant.
-- [ ] Tous les écrans utilisables de 375 à 1920 px, au clavier ; WCAG 2.1 AA ; `make poids` (type administration) et `ci-ok` verts ; 100 % du code modifié couvert.
+- [ ] Tous les écrans utilisables de 375 à 1920 px, au clavier ; WCAG 2.1 AA ; `ci-ok` vert, poids des pages publiques inchangé ; 100 % du code modifié couvert.
 
 ## 14. À confirmer par le porteur
 

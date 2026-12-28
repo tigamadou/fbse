@@ -184,10 +184,10 @@ for (const { prefixe, langue, tout, rejoindre, signaler, itineraire, declarer, r
       }
     });
 
-    test('la confidentialité est en version 0.4', async ({ page }) => {
+    test('la confidentialité est en version 0.5', async ({ page }) => {
       await page.goto(`${prefixe}/confidentialite`);
 
-      await expect(page.locator('.c-legal-layout__numero-version')).toHaveText('version 0.4');
+      await expect(page.locator('.c-legal-layout__numero-version')).toHaveText('version 0.5');
     });
   });
 

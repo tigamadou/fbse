@@ -209,3 +209,35 @@ def test_seules_les_modifications_de_la_0_4(langue: str) -> None:
     corps(confidentialite, "cookies")[1] = {"type": "paragraphe", "texte": [{"texte": changements["liens"]}]}
 
     assert textes(f"{langue}-0.4") == [confidentialite]
+
+
+# Spec 4a, § 12 : un point sur les tournois et un paragraphe sur les mineurs, ajoutés
+CHANGEMENTS_0_5: dict[str, dict[str, str]] = {
+    "fr": {
+        "point": "la participation des joueurs aux tournois et la team qui les aligne ;",
+        "paragraphe": (
+            "Dans un tournoi, un joueur mineur sans l'accord de son responsable légal n'est jamais nommé : inscrit en "
+            "son nom, il est seulement compté ; aligné par une team, il n'apparaît pas."
+        ),
+    },
+    "en": {
+        "point": "players' participation in tournaments and the team that fields them;",
+        "paragraphe": (
+            "In a tournament, a minor player without the consent of their legal guardian is never named: when "
+            "registered in their own name, they are only counted; when fielded by a team, they do not appear."
+        ),
+    },
+}
+
+
+@pytest.mark.parametrize("langue", ["fr", "en"])
+def test_seules_les_modifications_de_la_0_5(langue: str) -> None:
+    changements = CHANGEMENTS_0_5[langue]
+    confidentialite = deepcopy(textes(f"{langue}-0.4")[0])
+    personnes = corps(confidentialite, "personnes-presentees")
+    # Après les joueurs de l'annuaire, avant les deux points des lieux et celui des actualités
+    points = personnes[1]["elements"]
+    points[-3:-3] = [[{"texte": changements["point"]}]]
+    personnes.append({"type": "paragraphe", "texte": [{"texte": changements["paragraphe"]}]})
+
+    assert textes(f"{langue}-0.5") == [confidentialite]

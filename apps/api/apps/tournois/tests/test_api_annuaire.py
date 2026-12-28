@@ -9,6 +9,7 @@ from django.db import connection
 from django.test import Client
 from django.test.utils import CaptureQueriesContext
 
+from apps.communautes.tests.fabriques import creer_communaute
 from apps.federation.models import Departement
 from apps.inscriptions.tests.fabriques import creer_epreuve, creer_inscription
 from apps.jeux.tests.fabriques import creer_jeu
@@ -234,3 +235,224 @@ def test_etat(client: Client) -> None:
     assert client.post("/api/v1/tournois").status_code == 405
     for reponse in (etat, client.get("/api/v1/tournois")):
         assert "no-store" in reponse.headers["Cache-Control"]
+
+
+def monde() -> None:
+    """Un témoin par filtre, du plus proche au plus lointain."""
+    tekken = creer_jeu(slug="tekken")
+    fc = creer_jeu(slug="fc")
+    creer_jeu(slug="eteint", actif=False)
+    salle = creer_lieu(slug="salle", nom="Salle Étoile", ville="Parakou", departement="borgou")
+    creer_lieu(slug="ailleurs")
+    club = creer_communaute(slug="club")
+    tournoi("2026-10-10", slug="simple", jeux=[tekken], departement="zou")
+    tournoi("2026-10-11", slug="rattache", jeux=[fc], lieu_accueil=salle)
+    tournoi("2026-10-12", slug="distant", jeux=[tekken, fc], en_ligne=True, officiel=False, categorie="feminin")
+    tournoi("2026-10-13", slug="club", jeux=[fc], communaute=club, homologue=True, categorie="jeunes")
+    tournoi("2026-10-05", slug="joue", jeux=[fc], statut=Tournoi.Statut.EN_COURS, categorie="veterans")
+    tournoi("2026-09-01", slug="fini", jeux=[tekken], statut=Tournoi.Statut.TERMINE)
+    tournoi("2026-10-14", slug="annule", jeux=[tekken], statut=Tournoi.Statut.ANNULE)
+    tournoi("2026-10-15", slug="brouillon", jeux=[tekken], statut=Tournoi.Statut.BROUILLON)
+
+
+DEFAUT = ["joue", "simple", "rattache", "distant", "club"]
+
+
+@pytest.mark.parametrize(
+    ("parametres", "attendus"),
+    [
+        ({"jeu": "tekken"}, ["simple", "distant"]),
+        ({"jeu": "fc"}, ["joue", "rattache", "distant", "club"]),
+        ({"statut": "a-venir"}, ["simple", "rattache", "distant", "club"]),
+        ({"statut": "en-cours"}, ["joue"]),
+        ({"statut": "termine"}, ["fini"]),
+        ({"statut": "annule"}, ["annule"]),
+        ({"statut": "brouillon"}, DEFAUT),
+        ({"statut": "inscriptions-ouvertes"}, DEFAUT),
+        ({"statut": "x"}, DEFAUT),
+        ({"label": "officiel"}, ["joue", "simple", "rattache"]),
+        ({"label": "communautaire"}, ["distant", "club"]),
+        ({"label": "homologue"}, DEFAUT),
+        ({"categorie": "open"}, ["simple", "rattache"]),
+        ({"categorie": "feminin"}, ["distant"]),
+        ({"categorie": "jeunes"}, ["club"]),
+        ({"categorie": "veterans"}, ["joue"]),
+        ({"categorie": "x"}, DEFAUT),
+        ({"departement": "borgou"}, ["rattache"]),
+        ({"departement": "zou"}, ["simple"]),
+        ({"departement": "en-ligne"}, ["distant"]),
+        ({"departement": "x"}, DEFAUT),
+        ({"lieu": "salle"}, ["rattache"]),
+        ({"lieu": "ailleurs"}, []),
+        ({"communaute": "club"}, ["club"]),
+    ],
+)
+def test_filtre_seul(client: Client, parametres: dict[str, str], attendus: list[str]) -> None:
+    monde()
+
+    reponse = lire(client, **parametres)
+
+    assert (slugs(reponse), reponse["total"], reponse["base"]) == (attendus, len(attendus), 6)
+
+
+@pytest.mark.parametrize(
+    ("jeux", "attendus"),
+    [
+        (["tekken", "fc"], ["joue", "simple", "rattache", "distant", "club"]),
+        (["tekken", "inconnu"], ["simple", "distant"]),
+        (["inconnu", "autre"], DEFAUT),
+        (["eteint"], DEFAUT),
+    ],
+)
+def test_jeu_repetable(client: Client, jeux: list[str], attendus: list[str]) -> None:
+    monde()
+
+    assert slugs(lire(client, jeu=jeux)) == attendus
+
+
+def test_jeu_ne_fausse_pas_les_inscrits(client: Client) -> None:
+    premier, second = creer_jeu(slug="a"), creer_jeu(slug="b")
+    deux = tournoi(jeux=[premier, second])
+    for epreuve, nombre in zip(deux.liaisons.all(), (2, 3), strict=True):
+        for _ in range(nombre):
+            creer_inscription(epreuve)
+
+    reponse = lire(client, jeu=["a", "b"])
+
+    assert [ligne["inscrits"] for ligne in reponse["tournois"]] == [5]
+
+
+@pytest.mark.parametrize(
+    ("q", "attendus"),
+    [
+        ("Trophée", ["francais"]),
+        ("trophee", ["francais"]),
+        ("WINTER", ["francais"]),
+        ("fêtes", ["texte"]),
+        ("village", ["texte"]),
+        ("etoile", ["rattache"]),
+        ("parakou", ["rattache"]),
+        ("coupe etoile", ["rattache"]),
+        ("coupe village", []),
+        ("%", ["pourcent"]),
+        ("_", ["souligne"]),
+    ],
+)
+def test_recherche(client: Client, q: str, attendus: list[str]) -> None:
+    salle = creer_lieu(nom="Salle Étoile", ville="Parakou")
+    tournoi("2026-10-10", slug="francais", nom_fr="Trophée d'hiver", nom_en="Winter trophy")
+    tournoi("2026-10-11", slug="texte", nom_fr="Ligue", lieu_fr="Maison des fêtes", lieu_en="Village hall")
+    tournoi("2026-10-12", slug="rattache", nom_fr="Coupe", lieu_accueil=salle)
+    tournoi("2026-10-13", slug="pourcent", nom_fr="100 % jeu")
+    tournoi("2026-10-14", slug="souligne", nom_fr="Open_jeu")
+
+    assert slugs(lire(client, q=q)) == attendus
+
+
+def test_filtres_cumules(client: Client) -> None:
+    jeu, autre = creer_jeu(slug="tekken"), creer_jeu(slug="fc")
+    salle = creer_lieu(slug="salle", departement="borgou")
+    club = creer_communaute(slug="club")
+    valeurs: dict[str, Any] = {
+        "nom_fr": "Coupe",
+        "jeux": [jeu],
+        "statut": Tournoi.Statut.EN_COURS,
+        "officiel": False,
+        "categorie": "jeunes",
+        "lieu_accueil": salle,
+        "communaute": club,
+    }
+    tournoi("2026-10-05", slug="survivant", **valeurs)
+    # Un témoin par filtre : il ne manque que celui-là. Le département vient ici du lieu
+    temoins: dict[str, dict[str, Any]] = {
+        "q": {"nom_fr": "Ligue"},
+        "jeu": {"jeux": [autre]},
+        "statut": {"statut": Tournoi.Statut.A_VENIR},
+        "label": {"officiel": True},
+        "categorie": {"categorie": "open"},
+        "lieu": {"lieu_accueil": creer_lieu(departement="borgou")},
+        "communaute": {"communaute": None},
+    }
+    for nom, ecart in temoins.items():
+        tournoi("2026-10-06", slug=f"sans-{nom}", **(valeurs | ecart))
+    ailleurs: dict[str, Any] = {"lieu_accueil": creer_lieu()}
+    tournoi("2026-10-06", slug="sans-departement", **(valeurs | ailleurs))
+    criteres = {
+        "q": "coupe",
+        "jeu": "tekken",
+        "statut": "en-cours",
+        "label": "communautaire",
+        "categorie": "jeunes",
+        "departement": "borgou",
+        "lieu": "salle",
+        "communaute": "club",
+    }
+
+    reponse = lire(client, **criteres)
+
+    assert (slugs(reponse), reponse["total"], reponse["base"]) == (["survivant"], 1, 9)
+    assert reponse["filtres"]["lieu"] == {"slug": "salle", "nom": salle.nom}
+    assert reponse["filtres"]["communaute"] == {"slug": "club", "nom": club.nom}
+    for nom in temoins:
+        # Sans le statut, la liste par défaut garde les deux ; « lieu » retiré, « departement » garde le survivant
+        sans = lire(client, **{cle: valeur for cle, valeur in criteres.items() if cle != nom})
+        assert f"sans-{nom}" in slugs(sans), nom
+    sans_lieu = lire(client, **{c: v for c, v in criteres.items() if c not in ("departement", "lieu")})
+    assert "sans-departement" in slugs(sans_lieu)
+
+
+def test_lieu_ou_communaute_non_publies(client: Client) -> None:
+    salle = creer_lieu(slug="salle", nom="Salle close", ville="Kandi", publie=False)
+    club = creer_communaute(slug="club", publiee=False)
+    tournoi("2026-10-10", slug="rattache", lieu_accueil=salle, communaute=club)
+    tournoi("2026-10-11", slug="autre")
+
+    reponse = lire(client, lieu="salle", communaute="club")
+
+    assert slugs(reponse) == ["rattache", "autre"]
+    assert (reponse["filtres"]["lieu"], reponse["filtres"]["communaute"]) == (None, None)
+    assert reponse["tournois"][0]["lieu"] == "Salle close, Kandi"
+
+
+PARAMETRES = (
+    "q",
+    "jeu",
+    "statut",
+    "label",
+    "categorie",
+    "departement",
+    "periode",
+    "lieu",
+    "communaute",
+    "tri",
+    "sens",
+    "page",
+)
+
+
+@pytest.mark.parametrize("valeur", ["\x00", "a\x00b", "x" * 300, "é/.."])
+@pytest.mark.parametrize("parametre", PARAMETRES)
+def test_valeurs_hostiles(client: Client, parametre: str, valeur: str) -> None:
+    tournoi()
+
+    lire(client, **{parametre: valeur})
+
+
+def test_requetes_constantes_avec_filtres(client: Client) -> None:
+    premier, second = creer_jeu(slug="a"), creer_jeu(slug="b")
+    salle = creer_lieu(slug="salle")
+    club = creer_communaute(slug="club")
+
+    def ajouter(nombre: int) -> None:
+        for _ in range(nombre):
+            deux = tournoi(nom_fr="Coupe", jeux=[premier, second], lieu_accueil=salle, communaute=club)
+            creer_inscription(deux.liaisons.all()[0])
+
+    criteres = {"q": "coupe", "jeu": ["a", "b"], "lieu": "salle", "communaute": "club"}
+    ajouter(1)
+    reference = requetes(client, **criteres)
+
+    ajouter(20)
+
+    assert requetes(client, **criteres) == reference
+    assert lire(client, **criteres)["total"] == 21

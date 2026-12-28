@@ -1,23 +1,41 @@
 """La lecture de l'annuaire des tournois. Les pages se lisent dans `selections.lecture.instantane()`."""
 
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 
 from django.contrib.postgres.lookups import Unaccent
-from django.db.models import Case, QuerySet, Value, When
+from django.db.models import Case, Q, QuerySet, Value, When
 from django.db.models.expressions import OrderBy
 from django.db.models.functions import Lower
 
+from apps.communautes.lecture import publiees
 from apps.communautes.models import Communaute
+from apps.federation.models import Departement
 from apps.inscriptions.nombres import inscrits
 from apps.jeux.models import Jeu
-from apps.joueurs.recherche import page_bornee
+from apps.joueurs.recherche import mots, page_bornee
+from apps.lieux.lecture import publies as lieux_publies
 from apps.lieux.models import Lieu
 from apps.tournois.lecture import ANNONCES, publies
-from apps.tournois.models import Tournoi
+from apps.tournois.models import Tournoi, TournoiJeu
 
 PAR_PAGE = 20
+EN_LIGNE = "en-ligne"
+# Vérifiée avant toute requête : la base refuse le caractère nul
+ADRESSE = re.compile(r"[A-Za-z0-9_-]{1,120}")
+# Les statuts demandés par leur nom ; sans l'un d'eux, les tournois annoncés
+STATUTS: dict[str, tuple[str, ...]] = {
+    "a-venir": (Tournoi.Statut.A_VENIR, Tournoi.Statut.INSCRIPTIONS_OUVERTES),
+    "en-cours": (Tournoi.Statut.EN_COURS,),
+    "termine": (Tournoi.Statut.TERMINE,),
+    "annule": (Tournoi.Statut.ANNULE,),
+}
+# Le label demandé et la valeur de « officiel » : « communautaire » comprend les homologués
+LABELS = {"officiel": True, "communautaire": False}
+# Les textes où la recherche lit : le nom et le lieu
+CHAMPS_CHERCHES = ("nom_fr", "nom_en", "lieu_fr", "lieu_en", "lieu_accueil__nom", "lieu_accueil__ville")
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -48,6 +66,31 @@ def nom_sans_accent() -> Lower:
     return Lower(Unaccent("nom_fr"))
 
 
+def filtrer_jeux(selection: QuerySet[Tournoi], demandes: Sequence[str], actifs: list[Jeu]) -> QuerySet[Tournoi]:
+    """Les tournois de l'un des jeux actifs reconnus ; aucun reconnu : pas de filtre."""
+    reconnus = [jeu for jeu in actifs if jeu.slug in demandes]
+    if not reconnus:
+        return selection
+    # Sous-requête : une jointure répéterait les tournois et fausserait les nombres
+    return selection.filter(pk__in=TournoiJeu.objects.filter(jeu__in=reconnus).values("tournoi"))
+
+
+def filtrer_departement(selection: QuerySet[Tournoi], departement: str) -> QuerySet[Tournoi]:
+    if departement == EN_LIGNE:
+        return selection.filter(en_ligne=True)
+    if departement not in Departement.values:
+        return selection
+    # Rattaché, le tournoi a le département de son lieu et le sien est vide
+    return selection.filter(Q(departement=departement) | Q(lieu_accueil__departement=departement))
+
+
+def _rechercher(selection: QuerySet[Tournoi], q: str) -> QuerySet[Tournoi]:
+    for mot in mots(q):
+        champs = (Q(**{f"{champ}__unaccent__icontains": mot}) for champ in CHAMPS_CHERCHES)
+        selection = selection.filter(Q(*champs, _connector=Q.OR))
+    return selection
+
+
 def annuaire(
     *,
     q: str,
@@ -67,7 +110,19 @@ def annuaire(
     """Une page de l'annuaire ; une valeur inconnue est ignorée."""
     actifs = list(Jeu.objects.filter(actif=True))
 
-    selection = publies().filter(statut__in=ANNONCES)
+    lieu_choisi = lieux_publies().filter(slug=lieu).first() if ADRESSE.fullmatch(lieu) else None
+    communaute_choisie = publiees().filter(slug=communaute).first() if ADRESSE.fullmatch(communaute) else None
+
+    selection = publies().filter(statut__in=STATUTS.get(statut, ANNONCES))
+    selection = filtrer_departement(filtrer_jeux(_rechercher(selection, q), jeux, actifs), departement)
+    if label in LABELS:
+        selection = selection.filter(officiel=LABELS[label])
+    if categorie in Tournoi.Categorie.values:
+        selection = selection.filter(categorie=categorie)
+    if lieu_choisi is not None:
+        selection = selection.filter(lieu_accueil=lieu_choisi)
+    if communaute_choisie is not None:
+        selection = selection.filter(communaute=communaute_choisie)
 
     total = selection.count()
     page_servie = page_bornee(page, total, PAR_PAGE)
@@ -87,6 +142,6 @@ def annuaire(
         page=page_servie,
         par_page=PAR_PAGE,
         jeux=actifs,
-        lieu=None,
-        communaute=None,
+        lieu=lieu_choisi,
+        communaute=communaute_choisie,
     )

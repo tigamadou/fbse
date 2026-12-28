@@ -33,13 +33,14 @@ class ListeJoueursView(APIView):
             OpenApiParameter("departement", str, description="Ignoré s'il est inconnu"),
             OpenApiParameter("team", str, description="Adresse d'une team proposée ; ignorée sinon"),
             OpenApiParameter("lettre", str, description="Initiale de A à Z, ou # ; ignorée sinon"),
+            OpenApiParameter("tri", str, description="tournois, sinon pseudo"),
             OpenApiParameter("sens", str, description="desc, sinon croissant"),
             OpenApiParameter("page", str, description="Ramenée dans les bornes"),
         ],
         responses={200: AnnuaireJoueursSerializer},
     )
     def get(self, request: Request) -> Response:
-        noms = ("q", "jeu", "departement", "team", "lettre", "sens", "page")
+        noms = ("q", "jeu", "departement", "team", "lettre", "tri", "sens", "page")
         criteres = {nom: request.query_params.get(nom, "") for nom in noms}
         with instantane():
             return Response(AnnuaireJoueursSerializer(annuaire(**criteres)).data)

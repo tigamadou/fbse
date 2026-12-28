@@ -209,6 +209,7 @@ class LigneJoueurSerializer(serializers.Serializer[Any]):
     departement = DepartementCiteSerializer(allow_null=True)
     teams = TeamCiteeSerializer(many=True)
     jeux = JeuCiteSerializer(many=True)
+    tournois = serializers.IntegerField(help_text="Tournois en cours et terminés")
 
     def to_representation(self, instance: LigneLue) -> dict[str, Any]:
         joueur = instance.joueur
@@ -220,6 +221,7 @@ class LigneJoueurSerializer(serializers.Serializer[Any]):
             "departement": departement_cite(joueur.departement),
             "teams": TeamCiteeSerializer(instance.teams, many=True).data,
             "jeux": jeux_cites(joueur),
+            "tournois": instance.tournois,
         }
 
 

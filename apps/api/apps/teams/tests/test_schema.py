@@ -39,7 +39,10 @@ def composants() -> Any:
         ("MembreEffectif", ["joueur", "roles", "depuis"]),
         ("PassageTeam", [*ROLE_TENU, "entree", "sortie", "joueur"]),
         ("FicheTeam", FICHE),
-        ("LigneTeam", ["slug", "nom", "tag", "logo", "ville", "departement", "jeux", "membres", "creation"]),
+        (
+            "LigneTeam",
+            ["slug", "nom", "tag", "logo", "ville", "departement", "jeux", "membres", "creation", "tournois"],
+        ),
         ("FiltresTeams", ["jeux", "villes", "departements"]),
         ("AnnuaireTeams", ["base", "total", "page", "par_page", "teams", "filtres"]),
     ],

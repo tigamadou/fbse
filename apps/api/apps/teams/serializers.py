@@ -133,6 +133,7 @@ class LigneTeamSerializer(serializers.Serializer[Any]):
     jeux = JeuCiteSerializer(many=True)
     membres = serializers.IntegerField(help_text="Personnes de l'effectif actuel")
     creation = serializers.CharField(allow_null=True, help_text="AAAA-MM")
+    tournois = serializers.IntegerField(help_text="Tournois en cours et terminés")
 
     def to_representation(self, instance: LigneLue) -> dict[str, Any]:
         team = instance.team
@@ -146,6 +147,7 @@ class LigneTeamSerializer(serializers.Serializer[Any]):
             "jeux": jeux_cites(team),
             "membres": instance.membres,
             "creation": None if team.creation is None else team.creation.strftime(MOIS),
+            "tournois": instance.tournois,
         }
 
 

@@ -1535,6 +1535,8 @@ export interface components {
             departement: components["schemas"]["DepartementCite"] | null;
             teams: components["schemas"]["TeamCitee"][];
             jeux: components["schemas"]["JeuCite"][];
+            /** @description Tournois en cours et terminés */
+            tournois: number;
         };
         LigneLieu: {
             slug: string;
@@ -1570,6 +1572,8 @@ export interface components {
             membres: number;
             /** @description AAAA-MM */
             creation: string | null;
+            /** @description Tournois en cours et terminés */
+            tournois: number;
         };
         LigneTournoi: {
             slug: string;
@@ -2465,6 +2469,8 @@ export interface operations {
                 sens?: string;
                 /** @description Adresse d'une team proposée ; ignorée sinon */
                 team?: string;
+                /** @description tournois, sinon pseudo */
+                tri?: string;
             };
             header?: never;
             path?: never;
@@ -2861,7 +2867,7 @@ export interface operations {
                 q?: string;
                 /** @description desc, sinon croissant */
                 sens?: string;
-                /** @description anciennete, sinon nom */
+                /** @description anciennete ou tournois, sinon nom */
                 tri?: string;
                 /** @description Une des villes proposées ; ignorée sinon */
                 ville?: string;

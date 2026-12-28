@@ -42,7 +42,7 @@ def test_la_page_complete(client: Client) -> None:
     joueur = creer_joueur(slug="nado")
     jeux = [creer_jeu(slug="tekken-8", nom="Tekken 8", code="TK8"), creer_jeu(slug="ea", nom="EA", code="EA")]
     team = creer_team(slug="titans", nom="Cotonou Titans", tag="CTN")
-    jour = {"debut": date(2025, 3, 1), "fin": date(2025, 3, 2)}
+    jour: dict[str, Any] = {"debut": date(2025, 3, 1), "fin": date(2025, 3, 2)}
     disputer(joueur, team, jeux=jeux, slug="coupe", nom_fr="Coupe", **jour)
 
     assert lire(client, "nado") == {

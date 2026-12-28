@@ -39,7 +39,7 @@ def disputer_des(team: Team, nombre: int) -> None:
 def test_la_page_complete(client: Client) -> None:
     team = creer_team(slug="titans")
     jeu = creer_jeu(slug="tekken-8", nom="Tekken 8", code="TK8")
-    jour = {"debut": date(2025, 3, 1), "fin": date(2025, 3, 2)}
+    jour: dict[str, Any] = {"debut": date(2025, 3, 1), "fin": date(2025, 3, 2)}
     disputer(creer_joueur(), team, jeux=[jeu], slug="coupe", nom_fr="Coupe", statut="en-cours", **jour)
 
     assert lire(client, "titans") == {

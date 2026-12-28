@@ -547,6 +547,11 @@ paths:
         schema:
           type: string
         description: Adresse d'une team proposée ; ignorée sinon
+      - in: query
+        name: tri
+        schema:
+          type: string
+        description: tournois, sinon pseudo
       tags:
       - joueurs
       security:
@@ -1022,7 +1027,7 @@ paths:
         name: tri
         schema:
           type: string
-        description: anciennete, sinon nom
+        description: anciennete ou tournois, sinon nom
       - in: query
         name: ville
         schema:
@@ -3809,6 +3814,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/JeuCite'
+        tournois:
+          type: integer
+          description: Tournois en cours et terminés
       required:
       - departement
       - image
@@ -3817,6 +3825,7 @@ components:
       - pseudo
       - slug
       - teams
+      - tournois
     LigneLieu:
       type: object
       properties:
@@ -3917,6 +3926,9 @@ components:
           type: string
           nullable: true
           description: AAAA-MM
+        tournois:
+          type: integer
+          description: Tournois en cours et terminés
       required:
       - creation
       - departement
@@ -3926,6 +3938,7 @@ components:
       - nom
       - slug
       - tag
+      - tournois
       - ville
     LigneTournoi:
       type: object

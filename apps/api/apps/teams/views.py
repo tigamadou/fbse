@@ -30,7 +30,7 @@ class ListeTeamsView(APIView):
             OpenApiParameter("ville", str, description="Une des villes proposées ; ignorée sinon"),
             OpenApiParameter("departement", str, description="Ignoré s'il est inconnu"),
             OpenApiParameter("club", str, description="affilie ou non-affilie ; ignoré sinon"),
-            OpenApiParameter("tri", str, description="anciennete, sinon nom"),
+            OpenApiParameter("tri", str, description="anciennete ou tournois, sinon nom"),
             OpenApiParameter("sens", str, description="desc, sinon croissant"),
             OpenApiParameter("page", str, description="Ramenée dans les bornes"),
         ],

@@ -7,10 +7,11 @@ from dataclasses import dataclass
 
 from django.contrib.postgres.lookups import Unaccent
 from django.db.models import F, Prefetch, Q, QuerySet
-from django.db.models.functions import Lower, Substr, Upper
+from django.db.models.functions import Coalesce, Lower, Substr, Upper
 
 from apps.federation.models import Departement
 from apps.inscriptions.joues import Resume, resume_joueur
+from apps.inscriptions.nombres import nombre_joues_joueur
 from apps.jeux.models import Jeu
 from apps.joueurs.liens import PREFIXE
 from apps.joueurs.models import JeuDuJoueur, Joueur
@@ -87,6 +88,7 @@ INITIALE = "^[A-Z]$"
 class LigneLue:
     joueur: Joueur
     teams: list[Team]
+    tournois: int
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -108,7 +110,7 @@ def _teams_proposees() -> list[Team]:
     return list(Team.objects.filter(pk__in=membres.values("team")).order_by(Lower("nom"), "slug"))
 
 
-def annuaire(*, q: str, jeu: str, departement: str, team: str, lettre: str, sens: str, page: str) -> Annuaire:
+def annuaire(*, q: str, jeu: str, departement: str, team: str, lettre: str, tri: str, sens: str, page: str) -> Annuaire:
     """Une page de l'annuaire. Toute lecture part des affichables ; une valeur inconnue est ignorée."""
     jeux = list(Jeu.objects.filter(actif=True).order_by("ordre", "nom", "pk"))
     teams = _teams_proposees()
@@ -138,12 +140,19 @@ def annuaire(*, q: str, jeu: str, departement: str, team: str, lettre: str, sens
 
     total = selection.count()
     page_servie = page_bornee(page, total, PAR_PAGE)
-    tri: list[F | Lower] = [Lower(Unaccent("pseudo")), F("slug")]
-    ordre = [critere.desc() if sens == "desc" else critere.asc() for critere in tri]
+    descendant = sens == "desc"
+    noms: list[F | Lower] = [Lower(Unaccent("pseudo")), F("slug")]
+    if tri == "tournois":
+        nombre = F("nombre_tournois")
+        # À égalité, le pseudo reste croissant dans les deux sens
+        ordre = [nombre.desc() if descendant else nombre.asc(), *(critere.asc() for critere in noms)]
+    else:
+        ordre = [critere.desc() if descendant else critere.asc() for critere in noms]
     actuels = Passage.objects.filter(sortie=None).select_related("team")
     debut = (page_servie - 1) * PAR_PAGE
     joueurs = (
-        selection.order_by(*ordre)
+        selection.annotate(nombre_tournois=Coalesce(nombre_joues_joueur(), 0))
+        .order_by(*ordre)
         .select_related("image")
         .prefetch_related(jeux_prefetches(), Prefetch("passages", queryset=actuels, to_attr="actuels"))
     )[debut : debut + PAR_PAGE]
@@ -152,7 +161,10 @@ def annuaire(*, q: str, jeu: str, departement: str, team: str, lettre: str, sens
         total=total,
         page=page_servie,
         par_page=PAR_PAGE,
-        joueurs=[LigneLue(joueur=j, teams=teams_actuelles(j.__dict__["actuels"])) for j in joueurs],
+        joueurs=[
+            LigneLue(joueur=j, teams=teams_actuelles(j.__dict__["actuels"]), tournois=j.__dict__["nombre_tournois"])
+            for j in joueurs
+        ],
         # « # » en dernier
         lettres=sorted(lettres, key=lambda initiale: (initiale == "#", initiale)),
         jeux=jeux,

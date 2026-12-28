@@ -40,7 +40,7 @@ def composants() -> Any:
         ("TournoiJoue", ["slug", "nom", "langue", "debut", "fin", "statut", "jeux", "team"]),
         ("TournoisDuProfil", ["nombre", "derniers"]),
         ("TournoisJoues", ["base", "total", "page", "par_page", "tournois"]),
-        ("LigneJoueur", ["slug", "pseudo", "nom", "image", "departement", "teams", "jeux"]),
+        ("LigneJoueur", ["slug", "pseudo", "nom", "image", "departement", "teams", "jeux", "tournois"]),
         ("FiltresJoueurs", ["jeux", "departements", "teams"]),
         ("AnnuaireJoueurs", ["base", "total", "page", "par_page", "joueurs", "lettres", "filtres"]),
     ],

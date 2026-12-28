@@ -43,9 +43,11 @@ Statut : ⬜ à faire · Prochaine tâche : 1
 
 Rendus à la relecture croisée ; ils priment sur le reste de ce plan.
 
+- `compte_supprime.send(sender=Utilisateur, utilisateur=…)` part **avant** tout effacement, dans la même transaction : chaque app y retire ses propres données.
 - Google, Discord et le faux service vont au lot 17 ; ce lot pose les dépendances, `settings.py`, `compose*.yml` et `.env.example` dont il a besoin.
 - `Utilisateur.courriel_responsable` garde l'adresse du responsable entre la création et la confirmation ; il est vidé quand l'accord prend le relais (lot 2).
 - `creer_compte` rend un jeton de suivi de même forme que l'adresse existe ou non, et retient le pseudo dans les deux cas. `renvoyer_confirmation(suivi)`, `confirmer_compte(utilisateur)` et l'acceptation d'une version précise des CGU entrent au contrat.
+- `utilisateur_du_suivi(suivi) -> Utilisateur | None` : rend le compte créé, `None` si l'adresse existait ; la 5b s'en sert, sans jamais le montrer.
 - Un compte non confirmé ne se connecte pas. Le pseudo accepte les lettres latines, accents compris.
 
 ## Fichiers du lot (exclusifs)

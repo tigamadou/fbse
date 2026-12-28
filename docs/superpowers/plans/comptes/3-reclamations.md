@@ -41,6 +41,7 @@ Statut : ⬜ à faire · Prochaine tâche : 1
 
 Rendus à la relecture croisée ; ils priment sur le reste de ce plan.
 
+- `compte_supprime.send(sender=Utilisateur, utilisateur=…)` part **avant** tout effacement, dans la même transaction : chaque app y retire ses propres données.
 - Profil complet, pour `reclamation-proxy.spec.ts` ; `tests/**`, qui n'existe pas, est retiré.
 - `lire_qr(code) -> Joueur | None` est sans effet ; ses erreurs se distinguent de celles de `reclamer_par_qr`. `creer_qr(joueur, *, code=None)` : `code` ne sert qu'à la démonstration et est refusé hors du local.
 - `demander` vérifie la capture (JPG ou PNG, 5 Mo, contenu réel), retire ses métadonnées et la range en privé. `reclamations.lecture.reclamable(joueur)` est la seule règle : affichable en entier et sans compte ; faux pour un profil réduit, masqué ou fondu.

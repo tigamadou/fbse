@@ -37,6 +37,7 @@ Statut : ⬜ à faire · Prochaine tâche : 1
 
 Rendus à la relecture croisée ; ils priment sur le reste de ce plan.
 
+- `compte_supprime.send(sender=Utilisateur, utilisateur=…)` part **avant** tout effacement, dans la même transaction : chaque app y retire ses propres données.
 - Ce lot supprime le compte après un refus ou 30 jours sans réponse, efface les lignes `EnvoiCourriel` des deux adresses et appelle l'anonymisation des relevés de la 4c.
 - Durées proposées au porteur : compte inactif supprimé 30 jours après le préavis ; réclamation traitée gardée 12 mois ; registre des effacements gardé 13 mois, un mois de plus que la plus ancienne sauvegarde.
 - Après un retrait de l'accord, le compte reste, son profil est retenu ; un mois plus tard sans nouvel accord, il est supprimé comme après un refus.

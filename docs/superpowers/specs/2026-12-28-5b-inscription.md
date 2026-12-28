@@ -99,7 +99,7 @@ Le rappel et les résultats se désactivent dans « Mon compte » ; les autres n
 
 ## 9. API
 
-`POST` et `DELETE /api/v1/tournois/{slug}/inscription`, `PUT …/composition`, `GET /api/v1/liens/i/{code}`, `POST /api/v1/inscriptions/qr`. Les limites d'abus sont celles de la 5a ; l'écran du QR y est pensé pour une salle derrière une seule adresse IP.
+`POST` et `DELETE /api/v1/tournois/{slug}/inscription`, `PUT …/composition` ; la page `/i/<code>` est rendue et lue par Django, sans route d'API. Les limites d'abus sont celles de la 5a ; l'écran du QR y est pensé pour une salle derrière une seule adresse IP.
 
 ## 10. Textes légaux
 
@@ -135,11 +135,8 @@ Mission devteam `inscription`, branche `feature/inscription`, partie de `develop
 Onze lots, confrontés au code réel des 4a à 5a avant le lancement.
 
 ```
-1-inscriptions ─┬─ 2-courriels-tournoi ── 3-demonstration ──────────────────────────────┐
-                ├─ 4-page-qr (1) ───────────────────────────────────────────────────────┤
-                └─ 5-api-inscription (1) ── 6-api-ouverture (2, 5) ─────────────────────┼─ 11-ouverture
-7-inscription-composants ── 8-page-inscription (3, 5, 7) ── 9-inscription-team (8) ─────┤
-10-textes-legaux ───────────────────────────────────────────────────────────────────────┘
+1 → 2 → 3 → 4 (1, 3)      1 → 5 → 6 (2, 3, 5)
+7 → 8 (3, 5, 7) → 9       10 seul       11 après tous
 ```
 
 Les lots 1, 7 et 10 démarrent ensemble.
@@ -153,9 +150,9 @@ Conventions de la 5a (§ 16).
 | `1-inscriptions` | | api | États `attente-courriel` et `attente-accord`, conditions, réservation, péremption, inscription d'un joueur et d'une team, réponse aux signaux de compte et d'accord ; préfixe `i` | `api:inscriptions/**`, `api:tournois/**` |
 | `2-courriels-tournoi` | 1 | api | Messages du § 8, regroupement, rappels, agenda joint | `api:avis/**`, `api:courriel/**` |
 | `3-demonstration` | 2 | complet | Données du § 11 | `api:{inscriptions,tournois,comptes,accords,teams}/demo*.py`, leurs tests, `api:chiffres/tests/test_chargement.py`, `e2e/tests/{tournois,tournoi,calendrier,accueil,compte}.spec.ts` |
-| `4-page-qr` | 1 | complet | `/i/<code>` rendue par Django : formulaire, bloc mineur, confirmation, états fermés | `api:inscriptions/{pages,formulaires}.py`, `api:inscriptions/templates/**` et leurs tests, `api:inscriptions/urls.py`, `api:liens/**`, `/docker/Caddyfile`, `/tests/**` du proxy, `e2e/tests/inscription-qr.spec.ts`, `poids/inscription-qr.json` |
+| `4-page-qr` | 1, 3 | complet | `/i/<code>` rendue par Django : formulaire, bloc mineur, confirmation, états fermés | `api:inscriptions/{pages,formulaires}.py`, `api:inscriptions/templates/**` et leurs tests, `api:inscriptions/urls.py`, `api:liens/**`, `/docker/Caddyfile`, `/tests/**` du proxy, `e2e/tests/inscription-qr.spec.ts`, `poids/inscription-qr.json` |
 | `5-api-inscription` | 1 | complet | Inscription, retrait, composition ; mes tournois | `api:inscriptions/{serializers,views,routes}.py`, `api:inscriptions/tests/test_api*.py`, fichiers générés |
-| `6-api-ouverture` | 2, 5 | complet | « Inscriptions ouvertes », « Complet », places ; lien à partager ; préférences de messages | `api:tournois/{annuaire,calendrier,fiche,serializers,views}.py` et leurs tests, `api:comptes/{serializers,views}.py` et `api:comptes/tests/test_api*.py`, fichiers générés, `src/api/{tournois,calendrier,fiche-tournoi,compte}*.ts`, `src/fiches/**`, `src/proxy.test.ts` |
+| `6-api-ouverture` | 2, 3, 5 | complet | « Inscriptions ouvertes », « Complet », places ; lien à partager ; préférences de messages | `api:tournois/{annuaire,calendrier,fiche,serializers,views}.py` et leurs tests, `api:comptes/{serializers,views}.py` et `api:comptes/tests/test_api*.py`, fichiers générés, `src/api/{tournois,calendrier,fiche-tournoi,compte}*.ts`, `src/fiches/**`, `src/proxy.test.ts` |
 | `7-inscription-composants` | | complet | `c-registration-summary`, `c-lineup-picker`, `c-registration-list` ; types et textes | `src/api/inscription*.ts`, `src/i18n/dictionnaires/inscription.*`, `src/styles/**` |
 | `8-page-inscription` | 3, 5, 7 | complet | `/tournois/[slug]/inscription`, un joueur ; retour après connexion ; retrait | `src/app/[langue]/(site)/tournois/[slug]/inscription/**`, `src/api/inscription*.ts`, `src/i18n/dictionnaires/inscription.*`, `e2e/tests/inscription.spec.ts`, `poids/inscription.json` |
 | `9-inscription-team` | 8 | complet | Même page, une team ; composition, retrait d'un aligné | Fichiers du lot 8, composants du lot 7, `e2e/tests/inscription-team.spec.ts` |
@@ -167,7 +164,7 @@ Conventions de la 5a (§ 16).
 ```python
 # 1 : apps/inscriptions/services.py, en plus de la 4a ; InscriptionRefusee(ValueError) porte un code :
 #     ferme, complet, deja-inscrit, age, categorie, courriel, accord, non-capitaine, composition, tiree
-def demander(joueur: Joueur, epreuve: TournoiJeu, *, certifie: bool = False, source: str) -> Inscription: ...   # rend l'état obtenu ; source : compte, qr
+def demander(joueur: Joueur, epreuve: TournoiJeu, *, certifie: bool = False, source: str, cle_envoi: str | None = None) -> Inscription: ...   # rend l'état obtenu ; source : compte, qr
 def se_retirer(inscription: Inscription, par: Utilisateur) -> None: ...
 def inscrire_team(team: Team, epreuve: TournoiJeu, par: Utilisateur, titulaires: Sequence[Joueur], remplacants: Sequence[Joueur]) -> Inscription: ...
 def changer_composition(inscription, par, titulaires, remplacants) -> Inscription: ...
@@ -185,12 +182,12 @@ def perimer(maintenant: datetime | None = None) -> int: ...                     
 type EtatInscription = 'inscrit' | 'attente-courriel' | 'attente-accord' | 'retire';
 // 5 : GET /api/v1/tournois/{slug}/inscription?jeu=      200 toujours
 type MonInscription = { epreuves: { jeu: JeuCite; ouverte: boolean; places: { prises: number; total: number } | null; etat: EtatInscription | null; empeche: CodeRefus | null;
-  teams: { slug: string; nom: string; tag: string; inscrite: boolean }[] }[]; certification: 'feminin' | null; meme_jour: { slug: string; nom: string }[] };
+  teams: { slug: string; nom: string; tag: string; inscrite: boolean }[]; retirable: boolean; accord_attendu: boolean; alignement: { team: TeamCitee; retrait_possible: boolean } | null }[]; certification: 'feminin' | null; meme_jour: { slug: string; nom: string }[] };
 // 5 : POST, DELETE /api/v1/tournois/{slug}/inscription { jeu, certifie, reglement, cle }      201 { etat } ; 409 { code: CodeRefus }
 // 5 : GET /api/v1/tournois/{slug}/composition?jeu=&team= ; PUT { jeu, team, titulaires: string[], remplacants: string[] }
 type Composition = { titulaires: number; remplacants: number; membres: { slug: string; pseudo: string; image: ImageServie | null }[]; choisis: { titulaires: string[]; remplacants: string[] };
-  non_alignables: boolean };                                                                         // jamais combien, ni qui, ni pourquoi
-// 5 : GET /api/v1/compte/tournois?page=      { a_venir, passes }
+  non_alignables: boolean; inscrite: boolean; modifiable: boolean; version: number };                                                                         // jamais combien, ni qui, ni pourquoi
+// 5 : GET /api/v1/compte/tournois?page=      { a_venir, passes, total_passes, page, par_page }
 // 6 : StatutTournoi gagne 'ouvert' et 'complet' ; FicheTournoi.lien : prefixe 'i' si les inscriptions sont ouvertes ; inscription: { ouverte: boolean; motif: 'close' | 'complet' | null }
 ```
 
@@ -215,3 +212,15 @@ Rendus au découpage, le 2026-12-28 :
 - **`/i/<code>`** : seul préfixe dont la page est servie sans redirection ; le format des codes et la réponse 404 restent ceux des autres liens.
 - **Deux envois identiques** : reconnus par `cle_envoi`, posée dans le formulaire par le serveur.
 - **Team incomplète à la clôture** : signalée par e-mail à l'adresse de la fédération, en attendant l'écran de la 6b.
+
+Rendus à la relecture croisée des plans (détail dans « Arbitrages reçus » de chaque plan, qui prime sur les contrats ci-dessus) :
+
+- **Responsable légal** : le lien d'annulation de l'e-mail ouvre `/accord/inscription/<jeton>`, rendue par Django (lot 4). Elle ne vaut que pour une inscription individuelle.
+- **Retrait d'un accord** : le mineur quitte aussi les compositions de team des tournois non commencés.
+- **Composition** : elle porte une version ; un formulaire dépassé est refusé, pour ne pas remettre un joueur qui s'est retiré.
+- **Adresse déjà connue, page QR** : une place est tenue de la même façon qu'elle existe ou non ; ni la page ni le compteur ne la trahissent.
+- **Statuts** : `ouvert` et `complet` partout où un tournoi est cité, accueil, jeux, lieux et communautés compris. « Inscriptions closes » se lit sur la page du tournoi seulement.
+- **Messages** : un seul réglage pour le rappel et les résultats (à confirmer par le porteur).
+- **Place non confirmée en 24 heures** : perdue, sans reprise automatique (à confirmer par le porteur).
+- **Démonstration** : aucun mineur sans accord dans un tournoi à venir.
+- **Avis** : gardés 12 mois, effacés avec le compte.

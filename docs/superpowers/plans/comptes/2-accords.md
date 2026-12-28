@@ -47,6 +47,7 @@ Statuts : ⬜ à faire · 🟡 en cours · ✅ terminé. Cocher **après tests v
 
 Rendus à la relecture croisée ; ils priment sur le reste de ce plan.
 
+- `compte_supprime.send(sender=Utilisateur, utilisateur=…)` part **avant** tout effacement, dans la même transaction : chaque app y retire ses propres données.
 - Le signal est `compte_confirme(utilisateur)` ; appeler `effacer_courriel_responsable` après `demander`.
 - `public(joueur, regle)`. `Accord` gagne `demande_le`, `renvois` et `relance_le`. Services : `consulter(jeton) -> Accord | None`, `donner(jeton, *, prenom, nom, lien)`, `refuser(jeton)`, `retirer(jeton)`, `relancer(utilisateur)` (hors des deux renvois) ; `refuser` ne supprime pas le compte, le lot 4 le fait.
 - Un compte non confirmé ou suspendu est retenu ; un compte en attente de suppression reste affiché jusqu'au terme.

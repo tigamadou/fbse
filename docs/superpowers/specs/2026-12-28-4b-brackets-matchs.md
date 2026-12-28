@@ -209,3 +209,191 @@ Départages, règle de disqualification et points du championnat, par la commiss
 ## 15. Laissé au constructeur
 
 Algorithme de tirage, bibliothèque de déplacement et de zoom ou code maison, durée du cache.
+
+## 16. Organisation du travail
+
+Mission devteam `brackets-matchs`, branche `feature/brackets-matchs`, partie de `develop` **après la fusion de la 4a**. Plans :
+[docs/superpowers/plans/brackets-matchs/](../plans/brackets-matchs/README.md). Seize lots. Les plans sont écrits avant le code de la 4a, d'après ses contrats
+(4a, § 17) : **avant le lancement, ils sont confrontés au code réel**.
+
+```
+1-moteur ── 2-modeles-services ─┬─ 3-demonstration ───────────────────────────────┐
+                                └─ 4-api-bracket ── 5-api-matchs ── 6-api-profils ┤ (6 attend aussi 3)
+7-bracket-composants ── 8-bracket-interactif ── 12-page-bracket (3, 4, 8) ────────┤
+9-match-composants ──────────── 13-pages-matchs (3, 5, 9, 10, 12) ────────────────┼─ 16-ouverture
+10-resultats-composants ─────── 14-page-resultats (3, 5, 10) ─────────────────────┤
+11-textes-legaux                15-profils (3, 6, 9) ─────────────────────────────┘
+```
+
+Les lots 1, 7, 9, 10 et 11 démarrent ensemble.
+
+### Lots
+
+Mêmes conventions que la 4a (§ 17) : chemins relatifs à `apps/web/` sauf `api:` (`apps/api/apps/`) ; tout lot possède ses nouveaux composants, leur démonstration, leur test
+`e2e/tests/demo/` et leur fiche `docs/composants/`.
+
+| Lot | Attend | Profil | Contenu | Fichiers exclusifs, en plus de la règle commune |
+|---|---|---|---|---|
+| `1-moteur` | | api | Tirage, placement, byes, avancement, départages, classement final : calcul pur, sans base | `api:matchs/__init__.py`, `api:matchs/moteur/**` |
+| `2-modeles-services` | 1 | api | App `matchs` : modèles, services, verrous, préfixe `b`, garde-fous des inscriptions et de la fin d'un tournoi | `api:matchs/**`, `api:tournois/**`, `api:inscriptions/**` |
+| `3-demonstration` | 2 | complet | Données du § 12 | `api:{matchs,tournois,inscriptions,joueurs,teams}/demo*.py` et leurs `tests/test_demo*.py`, `api:{accueil,lieux,communautes,jeux}/tests/test_demo.py`, `api:chiffres/tests/test_chargement.py`, `e2e/tests/{accueil,jeu,joueurs,joueur,teams,team,lieu,communaute,tournois,tournoi,calendrier,parcours-4a}.spec.ts` |
+| `4-api-bracket` | 2 | complet | Bracket, empreinte, cache, statut « en direct », onglets et phases d'un tournoi, états | `api:matchs/{bracket,cache,noms,apps,signals,serializers,views,urls}.py` et leurs tests, `api:tournois/{annuaire,calendrier,fiche,serializers,views,urls}.py` et `api:tournois/tests/test_api*.py`, `test_schema.py`, `apps/api/openapi.yaml`, `src/api/schema.d.ts`, `src/api/{tournois,calendrier,fiche-tournoi}*.ts`, `src/fiches/**`, `src/proxy.test.ts` |
+| `5-api-matchs` | 4 | complet | Matchs, fiche match, résultats d'un tournoi, fil des résultats, états | `api:matchs/{matchs,fiche,confrontations,resultats,serializers,views,urls}.py` et leurs tests, fichiers générés, `src/fiches/**`, `src/proxy.test.ts` |
+| `6-api-profils` | 3, 5 | complet | Palmarès et matchs d'un joueur et d'une team, tris, vainqueur des tournois passés, chiffre « matchs » | `api:matchs/{palmares,serializers}.py` et leurs tests, `api:{joueurs,teams,chiffres,jeux,lieux,communautes}/**`, `api:{accueil,federation}/tests/**`, fichiers générés, `src/fiches/**`, `src/proxy.test.ts`, `src/api/{annuaires,fiche-joueur,fiche-team,jeux,lieux,communautes}.test.ts`, `e2e/tests/{accueil,federation}.spec.ts` |
+| `7-bracket-composants` | | complet | `c-bracket-match`, `c-bracket-rounds` (tour par tour), `c-group-table`, `c-phase-switch` ; types et textes ; tokens | `src/api/bracket*.ts`, `src/i18n/dictionnaires/bracket.*`, `src/styles/**` |
+| `8-bracket-interactif` | 7 | complet | `c-bracket-canvas` (déplacer, zoomer, mini-carte, panneau, clavier), `c-bracket-display` (mode affichage), rafraîchissement | Fichiers et composants du lot 7 |
+| `9-match-composants` | | complet | `c-match-header`, `c-game-scores`, `c-head-to-head`, `c-match-list` ; types et textes | `src/api/matchs*.ts`, `src/i18n/dictionnaires/match.*`, `src/composants/MatchRow/**`, sa démonstration, son test et sa fiche |
+| `10-resultats-composants` | | complet | `c-result-feed`, `c-final-standings` ; places partagées et absentes dans `c-podium` ; types et textes | `src/api/resultats*.ts`, `src/i18n/dictionnaires/resultats.*`, `src/composants/{Podium,Palmares}/**`, leurs démonstrations, tests et fiches |
+| `11-textes-legaux` | | complet | Nouvelles versions du § 11 (confidentialité, mineurs) | `api:legal/**`, `e2e/tests/legal.spec.ts` et le test de version de `e2e/tests/parcours-4a.spec.ts` (déplacé dans `legal.spec.ts` par le lot 3 s'il existe) |
+| `12-page-bracket` | 3, 4, 8 | complet | `/bracket`, `/bracket/affichage`, onglets du tournoi | `src/app/[langue]/(site)/tournois/[slug]/*`, `…/[slug]/bracket/**`, `src/app/[langue]/(nu)/tournois/**`, fichiers et composants des lots 7 et 8 sauf `src/styles/**`, `src/i18n/dictionnaires/{fiche-tournoi,partage}.*`, `e2e/tests/bracket.spec.ts`, `poids/{bracket,affichage}.json` |
+| `13-pages-matchs` | 3, 5, 9, 10, 12 | complet | Onglets Matchs et Résultats, fiche match, podium en présentation | `src/app/[langue]/(site)/tournois/[slug]/*`, `…/[slug]/{matchs,resultats}/**`, fichiers et composants du lot 9, `src/api/fiche-tournoi*.ts`, `src/i18n/dictionnaires/fiche-tournoi.*`, `e2e/tests/{matchs,match,tournoi}.spec.ts`, `poids/{matchs,match,resultats-tournoi}.json` |
+| `14-page-resultats` | 3, 5, 10 | complet | `/resultats` | `src/app/[langue]/(site)/resultats/**`, `src/api/resultats*.ts`, `src/i18n/dictionnaires/resultats.*`, `src/composants/ResultFeed/**`, `e2e/tests/resultats.spec.ts`, `poids/resultats.json` |
+| `15-profils` | 3, 6, 9 | complet | Onglets et bande du joueur, blocs de la team, titres et tri par palmarès | `src/app/[langue]/(site)/{joueurs,teams}/**`, `src/api/{annuaires,fiche-joueur,fiche-team,tournois-joues,palmares}*.ts`, `src/composants/{PlayerDirectory,TeamDirectory,ProfileHeader,TeamHeader,PlayedTournaments}/**`, leurs démonstrations, tests et fiches, `src/i18n/dictionnaires/{annuaires,fiche-joueur,fiche-team}.*`, `e2e/tests/{joueurs,joueur,teams,team}.spec.ts`, `poids/{joueurs,teams}*.json`, `poids/{joueur,team}*.json` |
+| `16-ouverture` | 1 à 15 | complet | Registre et pied de page, boutons « Voir le bracket » et « Voir les résultats », vainqueurs sur jeu, lieu et communauté, format des phases dans l'annuaire, parcours d'ensemble | `src/config/**`, `src/fiches/**`, `src/proxy.test.ts`, `src/composants/{SiteHeader,SiteFooter,Introuvable,TournamentList,TournamentDirectory,TournamentHeader,Card}/**`, `src/i18n/dictionnaires/*`, `src/api/**` sauf `schema.d.ts`, `src/app/[langue]/(site)/**`, `src/app/[langue]/(nu)/tournois/**`, `src/styles/**`, composants des lots 7 à 10, `e2e/outils/{adresses.json,prechauffage.ts}`, `e2e/tests/*.spec.ts`, `docs/superpowers/specs/README.md` |
+
+### Contrats entre lots
+
+```python
+# 1 : apps/matchs/moteur/ ; n'importe ni Django ni aucune app. Un participant est un entier opaque, reçu dans l'ordre des têtes de série
+@dataclass(frozen=True, kw_only=True)
+class Reglage: format: str; manches: int; manches_finale: int | None = None; petite_finale: bool = False
+               poules: int = 1; qualifies: int = 0; aller_retour: bool = False      # format : poules | championnat | simple | double
+class Origine: genre: str; valeur: int | None         # participant | vainqueur | perdant (valeur : clé d'un match) | exempt
+class MatchPrevu: cle: int; tableau: str; groupe: int | None; tour: int; position: int; journee: int | None; manches: int; a: Origine; b: Origine
+                  conditionnel: bool                  # tableau : gagnants | perdants | grande-finale | petite-finale | poule ; conditionnel : second match de grande finale
+class Issue: a: int; b: int; forfait: str = ""        # forfait : "" | a | b | double ; en élimination « double » élimine les deux
+class Rang: participant: int; de: int; a: int; aleatoire: bool = False   # places partagées : de < a ; aleatoire : départagé par le sort
+def verifier_enchainement(reglages: Sequence[Reglage], participants: int) -> None: ...            # ValueError affichable
+def generer(participants: Sequence[int], reglage: Reglage, origines: Mapping[int, int] | None = None) -> list[MatchPrevu]: ...   # origines : poule de chaque qualifié
+def resoudre(matchs: Sequence[MatchPrevu], issues: Mapping[int, Issue]) -> Resolution: ...        # camps connus, byes, matchs sans objet, phase finie
+def dependants(matchs: Sequence[MatchPrevu], cle: int) -> list[int]: ...
+def verifier_score(a: int, b: int, manches: int, format: str) -> None: ...                       # ValueError affichable
+def table(matchs, issues, groupe: int, tirages: Mapping[int, int], exclus: Collection[int]) -> list[Ligne]: ...   # départages du § 5
+def classer(phases: Sequence[PhaseJouee]) -> list[Rang]: ...
+
+# 2 : apps/matchs/models.py
+#   Phase(epreuve: FK TournoiJeu related_name « phases », ordre, format, manches, manches_finale, petite_finale, poules, qualifies, aller_retour, tiree_le)
+#   Match(phase related_name « matchs », numero (unique par tournoi, contrôlé en base), cle, tableau, groupe, tour, position, journee, manches, conditionnel,
+#     camp_a, camp_b: FK Inscription PROTECT null, origine_a, origine_b (genre, valeur), horaire, poste, etat (a-venir, en-direct, termine, annule, exempte),
+#     score_a, score_b, vainqueur (a, b, vide), forfait, version, corrige_le, capture: FK Image null, capture_publique)
+#   Manche(match, ordre, score_a, score_b, personnage_a, personnage_b, vainqueur) ; ClassementFinal(epreuve, inscription, de, a) ; TirageAuSort(phase, groupe, inscription, rang)
+#   Tournoi : + en_direct: bool, corrige_le ; TournoiJeu : + tirage_le. Les écrit « matchs » ; « tournois » et « inscriptions » les lisent sans importer « matchs »
+# 2 : apps/matchs/services.py ; SaisieRefusee(ValueError) ; SaisieConcurrente(SaisieRefusee) porte le match relu ; SuitesCommencees(SaisieRefusee) porte les matchs
+def configurer(epreuve: TournoiJeu, phases: Sequence[DonneesPhase]) -> list[Phase]: ...
+def tirer(epreuve: TournoiJeu, *, graine: int | None = None) -> None: ...                         # première phase ; les suivantes se tirent quand la précédente finit
+def annuler_tirage(epreuve: TournoiJeu) -> None: ...
+def planifier(match: Match, *, horaire: datetime | None, poste: str = "") -> Match: ...
+def mettre_en_direct(match: Match, en_direct: bool = True) -> Match: ...
+def saisir(match: Match, score: DonneesScore, *, version: int, effacer_suites: bool = False, motif: str = "") -> Match: ...
+def suites(match: Match) -> list[Match]: ...                                                     # ce qu'effacer_suites effacerait
+def disqualifier(inscription: Inscription) -> None: ...
+def departager(phase: Phase, groupe: int, ordre: Sequence[Inscription]) -> None: ...
+#   DonneesScore : a, b, forfait, manches (DonneesManche), capture, capture_publique
+# 2 : inscrire, retirer, placer et modifier_alignement refusent une épreuve tirée ; « termine » est refusé par la base tant qu'un match n'est pas joué
+# 2 : apps/matchs/lecture.py : joues() -> QuerySet[Match] (terminés, ni exemptés, ni forfait, ni annulés) ; phases(epreuve) ; classement(epreuve) -> [] avant « termine »
+
+# 4 : apps/matchs/noms.py, seule règle du § 7 : camp(inscription | None, tournoi) -> CampServi ; tout sérialiseur de match passe par elle
+# 4 : apps/matchs/cache.py : lire(cle, calcul) ; oublier() ; un changement d'un joueur, d'une inscription ou d'un match l'appelle
+```
+
+```ts
+// Un camp. Non affichable : { genre: 'masque' } et rien d'autre. Inconnu : 'attente', avec sa provenance. Exempté : 'exempt'
+type Camp = { genre: 'joueur' | 'team'; slug: string; nom: string; nom_civil: string | null; tag: string; image: ImageServie | null; tete: number | null;
+    departement: DepartementCite | null; team: TeamCitee | null }
+  | { genre: 'masque' } | { genre: 'exempt' } | { genre: 'attente'; issue: 'vainqueur' | 'perdant' | null; match: number | null };
+type EtatMatch = 'a-venir' | 'en-direct' | 'termine' | 'annule' | 'exempte';
+type Tableau = 'gagnants' | 'perdants' | 'grande-finale' | 'petite-finale' | 'poule';
+type FormatPhase = 'poules' | 'championnat' | 'simple' | 'double';
+type MatchServi = { numero: number; tableau: Tableau; groupe: number | null; tour: number; tours: number; journee: number | null; position: number; manches: number;
+  horaire: string | null; poste: string; etat: EtatMatch; a: Camp; b: Camp; score: [number, number] | null; vainqueur: 'a' | 'b' | null;
+  forfait: '' | 'a' | 'b' | 'double'; corrige: boolean; suites: { vainqueur: number | null; perdant: number | null } };
+type Manche = { ordre: number; score: [number, number] | null; personnages: [string, string]; vainqueur: 'a' | 'b' | null };
+
+// 4 : FicheTournoi gagne phases: { jeu: string; ordre: number; format: FormatPhase }[], onglets: { bracket: boolean; matchs: boolean; resultats: boolean },
+//     lien_bracket: { prefixe: 'b'; code: string } | null, corrige_le: string | null ; LigneTournoi gagne phases: FormatPhase[] ([] si plusieurs jeux) ;
+//     StatutTournoi gagne 'en-direct'
+// 4 : GET /api/v1/tournois/{slug}/bracket?jeu=&phase=&langue=      ETag, 304 ; jeu ou phase inconnus : la phase en cours, sinon la dernière
+type Bracket = { tournoi: { slug: string; nom: string; langue: Langue; statut: StatutTournoi }; jeu: string; jeux: JeuCite[]; phase: number;
+  phases: { ordre: number; format: FormatPhase; manches: number; finie: boolean }[]; participants: number; matchs: (MatchServi & { detail: Manche[] })[];
+  groupes: { numero: number; qualifies: number; lignes: LigneGroupe[] }[] };
+type LigneGroupe = { rang: number; camp: Camp; joues: number; gagnes: number; nuls: number; perdus: number; manches: [number, number]; points: number; aleatoire: boolean };
+
+// 5 : GET /api/v1/tournois/{slug}/matchs?jeu=&q=&page=&langue=      par 50 ; en direct d'abord, puis par journée ou horaire
+type MatchsTournoi = Page & { jeu: string; jeux: JeuCite[]; groupes: { journee: number | null; jour: string | null; matchs: MatchServi[] }[] };
+// 5 : GET /api/v1/tournois/{slug}/matchs/{numero}?langue=
+type FicheMatch = MatchServi & { tournoi: { slug: string; nom: string; langue: Langue; debut: string }; jeu: JeuCite; format: FormatPhase; phase: number; detail: Manche[];
+  capture: ImageServie | null; corrige_le: string | null; precedent: number | null; suivant: number | null; confrontations: Confrontations | null };
+type Confrontations = { total: number; gagnes: [number, number]; depuis: number;                 // null : un camp masqué, inconnu ou exempté, ou aucun match
+  derniers: { tournoi: { slug: string; nom: string; langue: Langue }; numero: number; jour: string; tableau: Tableau; tour: number; tours: number; score: [number, number] }[] };
+// 5 : GET /api/v1/tournois/{slug}/resultats?jeu=&page=&langue=      404 avant la fin ; places par 50
+type PlaceFinale = { de: number; a: number; camp: Camp };
+type ResultatsTournoi = Page & { jeu: string; jeux: JeuCite[]; places: PlaceFinale[]; derniers: MatchServi[]; corrige_le: string | null };
+// 5 : GET /api/v1/resultats?jeu=&departement=&label=&periode=&page=&langue=      une ligne par jeu d'un tournoi terminé, par 20
+type FilResultats = Page & { lignes: { tournoi: LigneTournoi; jeu: JeuCite; participants: number; podium: PlaceFinale[] }[];
+  filtres: { jeux: JeuCite[]; departements: DepartementCite[] } };
+
+// 6 : GET /api/v1/{joueurs,teams}/{slug}/{matchs,palmares}?page=&langue=      par 20
+type LignePalmares = { tournoi: { slug: string; nom: string; langue: Langue; fin: string }; jeu: JeuCite; de: number; a: number; participants: number; team: TeamCitee | null };
+type LigneMatch = { tournoi: { slug: string; nom: string; langue: Langue }; jeu: JeuCite; jour: string; match: MatchServi; camp: 'a' | 'b' };
+type PalmaresProfil = Page & { lignes: LignePalmares[] };  type MatchsProfil = Page & { lignes: LigneMatch[] };
+// 6 : FicheJoueur gagne bilan: { titres: number; podiums: number; matchs: number; victoires: number | null } (victoires : part en %, null sous dix matchs) et
+//     palmares: LignePalmares[] (dix) ; FicheTeam gagne aussi prochains et derniers: LigneMatch[] (cinq) ; LigneJoueur et LigneTeam gagnent titres, podiums ;
+//     tri=palmares ; tournois passés d'un jeu, d'un lieu, d'une communauté : vainqueur: Camp | null (null : plusieurs jeux, ou pas de vainqueur)
+// États : 4 : tournois/{slug}/bracket (sert aussi /bracket/affichage) ; 5 : …/matchs, …/matchs/{numero}, …/resultats, resultats ; 6 : {joueurs,teams}/{slug}/{matchs,palmares}
+
+// 7
+export function BracketMatch(p: { match: MatchServi; langue: Langue; adresse?: string; dense?: boolean }): ReactNode;
+export function BracketRounds(p: { bracket: Bracket; langue: Langue; tableau: Tableau; tour: number; adresseTour: (tableau: Tableau, tour: number) => string;
+  adresseMatch: (numero: number) => string }): ReactNode;
+export function GroupTable(p: { groupe: Bracket['groupes'][number]; format: FormatPhase; langue: Langue; adresseCamp: (camp: Camp) => string | undefined }): ReactNode;
+export function PhaseSwitch(p: { bracket: Bracket; langue: Langue; adresse: (jeu: string, phase: number) => string }): ReactNode;
+export function nomTour(m: Pick<MatchServi, 'tableau' | 'tour' | 'tours' | 'journee' | 'groupe'>, langue: Langue): string;   // src/api/bracket-tours.ts ; importé par 9 et 10 après fusion
+export function phraseMatch(match: MatchServi, langue: Langue): string;                                                      // « M12, quart de finale, Kpakpato 2, … »
+// 8 ; composants client ; « source » : adresse de l'API relue toutes les 30 s
+export function BracketCanvas(p: { initial: Bracket; langue: Langue; source: string; base: string }): ReactNode;    // base : adresse du tournoi
+export function BracketDisplay(p: { initial: Bracket; langue: Langue; source: string; qr: ReactNode; lien: string }): ReactNode;
+export function useRafraichi<T>(initial: T, source: string, actif: boolean): { donnees: T; retard: boolean };
+// 9 ; noms de tour reçus en texte : aucun import du lot 7
+export function MatchHeader(p: { match: FicheMatch; tour: string; langue: Langue; adresseCamp: (camp: Camp) => string | undefined }): ReactNode;
+export function GameScores(p: { match: FicheMatch; langue: Langue }): ReactNode;
+export function HeadToHead(p: { match: FicheMatch; langue: Langue; adresseMatch: (slug: string, numero: number) => string | undefined }): ReactNode;
+export function MatchList(p: { lignes: { match: MatchServi; tour: string; tournoi?: string; adresse?: string }[]; langue: Langue }): ReactNode;
+// 10
+export function FinalStandings(p: { places: PlaceFinale[]; langue: Langue; adresseCamp: (camp: Camp) => string | undefined }): ReactNode;
+export function ResultFeed(p: { lignes: FilResultats['lignes']; langue: Langue; adresse: Adresse; adresseCamp: (camp: Camp) => string | undefined }): ReactNode;
+```
+
+Paramètres d'adresse du bracket : `jeu`, `phase`, `tableau`, `tour`. Chaque fichier de types (`bracket`, `matchs`, `resultats`) écrit `Camp` et `MatchServi` en toutes
+lettres ; les lots 12 à 15 prouvent qu'ils correspondent au schéma.
+
+### Table de contrôle
+
+| Producteur | Consommateur | Fichier ou interface | Verdict |
+|---|---|---|---|
+| 1 | 2 | Moteur | Successifs |
+| 2 | 3, 4, 5, 6 | Modèles, services, `lecture` | Successifs |
+| 3 | 4, 5 | `api:{matchs,tournois,inscriptions}/**` | En même temps, sans fichier commun : démonstrations et leurs tests au 3, fichiers nommés aux 4 et 5 |
+| 4, 5, 6 | tous | Fichiers générés, `src/fiches/**`, `src/proxy.test.ts` | Un seul actif à la fois |
+| 4 | 7, 9, 10 | `src/api/` | Fichiers distincts |
+| 7 | 8, 12 | Composants du bracket, tokens | Successifs |
+| 9, 10 | 13, 14, 15 | Composants, types | Successifs ; 13 et 14 peuvent être actifs ensemble : `ResultFeed` au 14, `FinalStandings` figé, un défaut se signale |
+| 9 | 13, 15 | `MatchList` | Au 13 ; le 15 le consomme, un défaut se signale |
+| 12 | 13 | Fichiers directs de `tournois/[slug]/`, `fiche-tournoi` | Successifs |
+| 3 | 13, 15 | `e2e/tests/{tournoi,joueurs,joueur,teams,team}.spec.ts` | Successifs |
+| 3 | 11 | Version légale attendue par un parcours | Le 11 ne touche que `legal.spec.ts` ; aucun parcours ne porte de numéro de version, le 3 y veille |
+
+### Arbitrages
+
+Rendus au découpage, le 2026-12-28 :
+
+- **Numéros** : toutes les places du tableau en ont un, byes compris, comme sur la maquette (M1 à M30 pour treize joueurs). Un bye n'est ni compté, ni joué, ni consultable.
+- **Têtes de série** : publiées dans le bracket pour les camps affichés seulement.
+- **Tournoi Jeunes** : ses camps sont tous « non affichés », règle de la 4a ; ses matchs et ses places n'entrent dans aucun profil ni aucune confrontation.
+- **Team** : le nom de la team seul ; jamais ses alignés, ni leur nombre.
+- **Statut** : « en direct » est un état du tournoi en cours, servi à la place de « en cours » ; le filtre « En cours » le comprend.
+- **Fin d'un tournoi** : la base refuse « terminé » tant qu'un match reste à jouer. Un tournoi sans phase (repris d'avant la 4b) peut finir.
+- **Après le tirage** : une inscription ne change plus ; un absent est disqualifié.
+- **Correction après la fin** : le motif est gardé, jamais publié.
+- **Cache** : trois secondes au plus pour un score ; aucun délai pour un changement de visibilité.
+- **Déplacement et zoom** : code maison, sans dépendance.
+- **Pages avant ouverture** : comme en 4a, aucun lien n'y mène avant le lot 16. Les onglets du tournoi suivent les données : ils paraissent dès le lot 12 sur la branche de la mission.

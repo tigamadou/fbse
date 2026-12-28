@@ -104,6 +104,10 @@ def _completer_l_etape_3(donnees: DonneesTournoi) -> DonneesTournoi:
     )
 
 
+def slugs() -> list[str]:
+    return [exemple.slug for exemple in TOURNOIS]
+
+
 def charger(jour: date | None = None) -> None:
     """`jour` : la date de référence des écarts ; aujourd'hui sans elle."""
     demo_textes_officiels.charger()

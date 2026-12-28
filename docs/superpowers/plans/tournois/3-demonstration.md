@@ -120,7 +120,9 @@ Rendus le 2026-12-28 ; ils l'emportent sur le reste du plan.
 - `mypy` strict, `ruff` avec les règles `S`, `pytest` avec `filterwarnings = error`.
 - Écritures par les **services** seulement. Aucune migration, aucune route, aucune dépendance.
 - Dépôt public : tout participant est fictif ; aucun nom de personnalité, de sportif ou de joueur connu ; aucune vraie
-  adresse, aucun numéro. Les joueurs ajoutés (tous majeurs) reçoivent les photos de démonstration `photo_demo(1..5)` à tour de rôle, sans image nouvelle (issue #440 : remplace « aucune photo pour les joueurs ajoutés »). Une relance laisse le tirage de l’Étape 3 tel quel, même si une photo a été ajoutée depuis.
+  adresse, aucun numéro. Les joueurs ajoutés (tous majeurs) reçoivent les photos de démonstration `photo_demo(1..5)` à tour de
+  rôle, sans image nouvelle (issue #440 : remplace « aucune photo pour les joueurs ajoutés »).
+  Une relance laisse le tirage de l’Étape 3 tel quel, même si une photo a été ajoutée depuis.
 
 ## Ce que les lots amont livrent
 

@@ -13,7 +13,9 @@
   l'autre et retire `page`. Le tri est fait de liens (`tri`, `sens`).
 - Un paramètre à plusieurs valeurs les garde toutes, dans la recherche, les listes et les liens de tri.
 - `puces` : filtres en liens (puces de jeux). Sous 1024 px, entre la recherche et les boutons « Filtres » et « Trier » ;
-  au-delà, sous les listes et avant « Trier par ». Absente, aucun emplacement.
+  au-delà, sous les listes et avant « Trier par ». Elles sont rendues à ces deux places, pour que l'ordre du clavier
+  suive l'écran ; la feuille n'en montre qu'une, l'autre est en `display: none`. Leur contenu ne porte donc aucun `id`.
+  Absente, aucun emplacement.
 - Avec JavaScript, une liste s'applique dès le choix (`FormulaireFiltres`), sans défilement, et une aide l'annonce. Le
   bouton « Appliquer », rendu par le serveur, envoie le formulaire tant que le JavaScript n'est pas là (absent, lent ou
   en échec) ; ensuite il est invisible mais garde sa place, pour que rien ne bouge. Dès

@@ -31,8 +31,11 @@ test.each([
   const html = await rendre(langue);
 
   expect(html).toContain(`>${titre}</h1>`);
-  expect(html).toContain('<div class="c-directory-filters__puces"><ul role="list" class="c-game-filter"');
-  expect(html.match(/c-game-filter__lien"/g)).toHaveLength(7);
+  // Un emplacement par format : la même liste de sept jeux dans chacun
+  for (const format of ['etroit', 'large']) {
+    expect(html).toContain(`c-directory-filters__puces--${format}"><ul role="list" class="c-game-filter"`);
+  }
+  expect(html.match(/c-game-filter__lien"/g)).toHaveLength(14);
   expect(html).toContain(`>${departements}</option><option value="en-ligne">${enLigne}</option>`);
   expect(html).not.toContain('c-filter-chips');
 });
@@ -46,7 +49,7 @@ test('les jeux et les filtres de l’adresse sont marqués et chacun a sa puce',
     sens: 'desc',
   });
 
-  expect(html.match(/c-game-filter__lien is-active/g)).toHaveLength(2);
+  expect(html.match(/c-game-filter__lien is-active/g)).toHaveLength(4);
   expect(html).toContain('<option value="termine" selected="">');
   expect(html).toContain('value="open"');
   expect(html.match(/c-filter-chips__puce/g)).toHaveLength(3);

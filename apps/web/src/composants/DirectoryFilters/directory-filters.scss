@@ -50,25 +50,32 @@
   min-width: 0;
 
   .c-search-box {
-    order: -2;
     flex: 1 1 100%;
 
     @include mq(lg) {
-      order: 0;
       flex: 1 1 $search-width;
       width: auto;
     }
   }
 
-  // Sous 1024 px, la recherche puis les puces passent avant les boutons « Filtres » et « Trier » ; au-delà, ordre du
-  // document
+  // Deux emplacements dans le document, un seul à l'écran : avant « Filtres » sous 1024 px, sous les listes au-delà.
+  // Caché par « display », l'autre ne prend pas le focus et n'est pas lu
   &__puces {
-    order: -1;
     flex: 1 1 100%;
     min-width: 0;
 
+    &--large {
+      display: none;
+    }
+
     @include mq(lg) {
-      order: 0;
+      &--etroit {
+        display: none;
+      }
+
+      &--large {
+        display: block;
+      }
     }
   }
 

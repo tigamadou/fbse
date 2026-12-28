@@ -8,6 +8,10 @@
     padding-block: sp(2) 0;
   }
 
+  &__mention {
+    padding-bottom: sp(3);
+  }
+
   &__blocs {
     display: flex;
     flex-direction: column;

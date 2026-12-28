@@ -48,6 +48,7 @@ const communautes: Traduction<typeof fr> = {
   membres: (v, n) => accorder(v, n, 'member', 'members'),
   voirFiche: 'View profile',
   rejoindre: (plateforme) => `Join · ${plateforme}`,
+  nouvelOnglet: '(opens in a new tab)',
   qr: {
     ouvrir: (nom) => `Show the QR code for ${nom}`,
     fermer: 'Close',

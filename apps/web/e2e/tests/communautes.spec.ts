@@ -336,6 +336,26 @@ test('« Rejoindre » passe par le lien court, à toute largeur', async ({ page,
   }
 });
 
+for (const { prefixe, verbe, onglet } of [
+  { prefixe: '', verbe: 'Rejoindre', onglet: '(nouvel onglet)' },
+  { prefixe: '/en', verbe: 'Join', onglet: '(opens in a new tab)' },
+]) {
+  test(`${prefixe}${CHEMIN} : « ${verbe} » annonce la communauté et le nouvel onglet`, async ({ page, request }) => {
+    const annuaire = await lire(request);
+    await page.goto(`${prefixe}${CHEMIN}`);
+    const echapper = (texte: string) => texte.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const lignes = annuaire.communautes.filter((ligne) => ligne.plateformes.length > 0);
+    expect(lignes.length).toBeGreaterThan(0);
+
+    for (const { nom, plateformes } of lignes) {
+      const attendu = `^${verbe} · ${plateformes[0]!.nom}\\s*, ${echapper(nom)} ${echapper(onglet)}$`;
+      await expect(carte(page, nom).locator('.c-community-directory__actions > a.c-button')).toHaveAccessibleName(
+        new RegExp(attendu),
+      );
+    }
+  });
+}
+
 test('aucun QR à l’ouverture ; l’icône ouvre le code, servi', async ({ page }, info) => {
   const demandes: string[] = [];
   page.on('request', (requete) => {

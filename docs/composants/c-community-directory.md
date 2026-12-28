@@ -16,7 +16,7 @@ sous le titre d'un bloc (« Communautés similaires »).
   « Nationale ».
 - **Plateformes** en pastilles à partir de 768 px ; **membres** masqués à zéro.
 - **« Rejoindre · {plateforme} »** : premier lien publié, par le lien court `/k/<code>/<service>`, jamais l'adresse du
-  groupe ; nouvel onglet, `nofollow`. Sans lien publié : « Voir la fiche », ou rien si la fiche n'est pas ouverte.
+  groupe ; nouvel onglet, annoncé avec le nom de la communauté en `u-sr-only`, `nofollow`. Sans lien publié : « Voir la fiche », ou rien si la fiche n'est pas ouverte.
 - **Icône QR** (`QrGroupe`, seule partie cliente) : modale avec le code, l'adresse et « Voir la fiche ». L'image n'est
   demandée qu'à l'ouverture ; sans JavaScript, l'icône mène au plein écran `/qr/k/<code>/<service>`.
 - Grille d'une colonne, deux à partir de 768 px, trois à partir de 1024 px.

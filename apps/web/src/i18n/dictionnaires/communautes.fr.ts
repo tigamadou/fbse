@@ -47,6 +47,7 @@ const communautes = {
   membres: (v: string, n: number) => accorder(v, n, 'membre', 'membres'),
   voirFiche: 'Voir la fiche',
   rejoindre: (plateforme: string) => `Rejoindre · ${plateforme}`,
+  nouvelOnglet: '(nouvel onglet)',
   qr: {
     ouvrir: (nom: string) => `Afficher le QR de ${nom}`,
     fermer: 'Fermer',

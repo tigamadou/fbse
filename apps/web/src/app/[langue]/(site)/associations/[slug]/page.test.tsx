@@ -158,3 +158,30 @@ test.each([
 test('langue inconnue : 404', async () => {
   await expect(rendre('de')).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
 });
+
+const MENTION = '<p class="c-lang-notice">Available in French only</p>';
+const mentions = (html: string) => html.match(/c-lang-notice/g)?.length ?? 0;
+
+test('en anglais, une présentation en français : la mention, une fois, sous l’en-tête', async () => {
+  const html = await rendre('en');
+
+  expect(mentions(html)).toBe(1);
+  expect(html).toContain(`</header><div class="l-container p-association__mention">${MENTION}</div>`);
+});
+
+test.each([
+  ['en anglais sans présentation', 'en', { presentation: '' }],
+  ['en anglais avec un contenu servi en anglais', 'en', { presentation: 'Fictional.', langue: 'en' as const }],
+  ['en français', 'fr', {}],
+])('aucune mention %s', async (_, langue, autres) => {
+  servir(autres);
+
+  expect(mentions(await rendre(langue))).toBe(0);
+});
+
+test('en panne, aucune mention', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  repondre(500);
+
+  expect(mentions(await rendre('en'))).toBe(0);
+});

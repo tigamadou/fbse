@@ -72,7 +72,7 @@ test('« Rejoindre » passe par le lien court du premier service, sans suivi ni 
   const html = rendre();
 
   expect(html).toMatch(
-    /<a target="_blank" rel="nofollow noopener noreferrer" href="\/k\/tkc\/wa" class="c-button [^"]*">Rejoindre · WhatsApp<span class="u-sr-only">, Alpha<\/span><\/a>/,
+    /<a target="_blank" rel="nofollow noopener noreferrer" href="\/k\/tkc\/wa" class="c-button [^"]*">Rejoindre · WhatsApp<span class="u-sr-only">, Alpha \(nouvel onglet\)<\/span><\/a>/,
   );
   expect(html.match(/href="\/k\//g)).toHaveLength(1);
   expect(html).toContain('href="/qr/k/tkc/wa"');
@@ -82,7 +82,7 @@ test('« Rejoindre » passe par le lien court du premier service, sans suivi ni 
 test('en anglais, seul le plein écran porte la langue', () => {
   const html = rendre({ langue: 'en' });
 
-  expect(html).toContain('Join · WhatsApp<');
+  expect(html).toContain('Join · WhatsApp<span class="u-sr-only">, Alpha (opens in a new tab)</span></a>');
   expect(html).toContain('href="/k/tkc/wa"');
   expect(html).not.toContain('/en/k/');
   expect(html).toContain('href="/en/qr/k/tkc/wa"');

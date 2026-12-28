@@ -5,6 +5,9 @@ const ficheTournoi: Traduction<typeof fr> = {
   filAriane: 'Breadcrumb',
   accueil: 'Home',
   annuaire: 'Tournaments',
+  competitions: 'Competitions',
+  titrePage: (nom) => `${nom} — Tournaments`,
+  description: (nom) => `The ${nom} tournament of the Benin Esports Federation.`,
   onglets: { nom: 'Tournament sections', presentation: 'Overview', participants: 'Participants' },
   blocs: {
     presentation: 'Overview',

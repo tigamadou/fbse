@@ -1,7 +1,13 @@
 import { createServer, type RequestListener, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, expect, type MockInstance, test, vi } from 'vitest';
-import { type Epreuve, type FicheTournoi, lireFicheTournoi, lireParticipants, type ParticipantsTournoi } from './fiche-tournoi';
+import {
+  type Epreuve,
+  type FicheTournoi,
+  lireFicheTournoi,
+  lireParticipants,
+  type ParticipantsTournoi,
+} from './fiche-tournoi';
 import type { paths } from './schema';
 
 const complete = {

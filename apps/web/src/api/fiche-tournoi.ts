@@ -129,9 +129,7 @@ export async function lireParticipants(
       signal: AbortSignal.timeout(3000),
     });
     if (response.status === 404) return { etat: 'introuvable' };
-    return response.status === 200 && data
-      ? { etat: 'ok', participants: data }
-      : indisponible(chemin, response.status);
+    return response.status === 200 && data ? { etat: 'ok', participants: data } : indisponible(chemin, response.status);
   } catch (erreur) {
     return indisponible(chemin, erreur);
   }

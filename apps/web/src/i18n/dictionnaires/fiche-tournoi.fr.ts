@@ -5,6 +5,9 @@ const ficheTournoi = {
   filAriane: 'Fil d’Ariane',
   accueil: 'Accueil',
   annuaire: 'Tournois',
+  competitions: 'Compétitions',
+  titrePage: (nom: string) => `${nom} — Tournois`,
+  description: (nom: string) => `Le tournoi ${nom} de la Fédération Béninoise des Sports Électroniques.`,
   onglets: { nom: 'Sections du tournoi', presentation: 'Présentation', participants: 'Participants' },
   blocs: {
     presentation: 'Présentation',

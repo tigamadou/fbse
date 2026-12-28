@@ -88,7 +88,6 @@ export default async function PageAssociation(proprietes: Proprietes) {
           libelle={communs.filAriane}
           etapes={[
             { libelle: communs.accueil, href: localiser(langue, '/') },
-            // Le registre n'ouvre pas encore la page : elle construit sa propre adresse
             { libelle: textes.titre, href: localiser(langue, '/associations') },
             { libelle: nom },
           ]}

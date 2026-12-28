@@ -97,9 +97,20 @@ def test_l_etape_3() -> None:
     assert set(lignes.values_list("origine", flat=True)) == {"federation", "sur-place"}
 
 
+def test_la_premiere_page_de_l_etape_3_a_des_photos() -> None:
+    charger(REFERENCE)
+
+    premiere = participants(epreuve(ETAPE_3, "TK8"), "1").inscriptions
+
+    photos = [inscription.joueur.image_id is not None for inscription in premiere if inscription.joueur is not None]
+    assert (len(photos), sum(photos) >= 24, photos[:8]) == (48, True, [True] * 8)
+    assert not Joueur.objects.filter(pseudo__in=demo_joueurs.MINEURS - {"Dossou_FC"}, image__isnull=False).exists()
+
+
 def test_les_photos_prennent_les_tetes_de_serie() -> None:
-    dernier = demo_inscrits.charger()[-1]
-    Joueur.objects.filter(pk=dernier.pk).update(image=photo_demo(1))
+    inscrits = demo_inscrits.charger()
+    dernier = inscrits[-1]
+    Joueur.objects.filter(pk__in=[joueur.pk for joueur in inscrits[:-1]]).update(image=None)
 
     charger(REFERENCE)
 

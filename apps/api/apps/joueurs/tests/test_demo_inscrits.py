@@ -24,7 +24,8 @@ def test_les_inscrits_sont_tous_affichables_et_complets() -> None:
 
     assert [joueur.pseudo for joueur in crees] == [inscrit.pseudo for inscrit in demo_inscrits.INSCRITS]
     assert len(crees) == Joueur.objects.count() == affichables().count() == 80
-    assert not Joueur.objects.filter(image__isnull=False).exists()
+    photos = [joueur.image.cle_demo if joueur.image else None for joueur in crees]
+    assert photos == [rang % 5 + 1 for rang in range(80)]
     assert not Joueur.objects.filter(prenom="").exists()
     assert set(Joueur.objects.values_list("departement", flat=True)) == set(Departement.values)
     for inscrit in demo_inscrits.INSCRITS:

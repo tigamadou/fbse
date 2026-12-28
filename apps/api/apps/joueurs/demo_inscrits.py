@@ -1,11 +1,12 @@
-"""Les joueurs fictifs qui remplissent les tournois : tous majeurs et affichables, sans photo. Chargés seulement par la
-démonstration des inscriptions et par leurs teams, jamais par celle des joueurs.
+"""Les joueurs fictifs qui remplissent les tournois : tous majeurs et affichables, avec les photos de démonstration à tour de rôle.
+Chargés seulement par la démonstration des inscriptions et par leurs teams, jamais par celle des joueurs.
 """
 
 from typing import NamedTuple
 
 from django.utils.text import slugify
 
+from apps.images.demo import NUMEROS, photo_demo
 from apps.jeux import demo as demo_jeux
 from apps.jeux.models import Jeu
 from apps.joueurs.models import Joueur
@@ -109,11 +110,15 @@ def charger() -> list[Joueur]:
     """Dans l'ordre d'INSCRITS. Relançable : un joueur est retrouvé par son adresse et laissé tel quel."""
     slugs = [slugify(inscrit.pseudo) for inscrit in INSCRITS]
     joueurs = {joueur.slug: joueur for joueur in Joueur.objects.filter(slug__in=slugs)}
-    absents = [(slug, inscrit) for slug, inscrit in zip(slugs, INSCRITS, strict=True) if slug not in joueurs]
+    absents = [
+        (rang, slug, inscrit)
+        for rang, (slug, inscrit) in enumerate(zip(slugs, INSCRITS, strict=True))
+        if slug not in joueurs
+    ]
     if absents:
         demo_jeux.charger()
         jeux = {jeu.slug: jeu for jeu in Jeu.objects.all()}
-        for slug, inscrit in absents:
+        for rang, slug, inscrit in absents:
             joueurs[slug] = enregistrer_joueur(
                 DonneesJoueur(
                     pseudo=inscrit.pseudo,
@@ -121,6 +126,7 @@ def charger() -> list[Joueur]:
                     nom=inscrit.nom,
                     mineur=False,
                     masque=False,
+                    image=photo_demo(NUMEROS[rang % len(NUMEROS)]),
                     departement=inscrit.departement,
                     jeux=[jeux[jeu] for jeu in inscrit.jeux],
                 )

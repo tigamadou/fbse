@@ -59,13 +59,13 @@ test('les joueurs et les teams des chiffres sont ceux de la base', async ({ page
   ).json();
   const valeurs = Object.fromEntries(donnees.chiffres.map(({ cle, valeur }) => [cle, valeur]));
   // Ceux de la démonstration : les joueurs affichables et toutes les teams
-  expect([valeurs.joueurs, valeurs.teams]).toEqual([35, 13]);
+  expect([valeurs.joueurs, valeurs.teams]).toEqual([115, 19]);
 
   await page.goto('/federation');
 
   // Les deux premiers chiffres
-  await expect(chiffres(page).nth(0).locator('.p-federation__valeur')).toHaveText('35');
-  await expect(chiffres(page).nth(1).locator('.p-federation__valeur')).toHaveText('13');
+  await expect(chiffres(page).nth(0).locator('.p-federation__valeur')).toHaveText('115');
+  await expect(chiffres(page).nth(1).locator('.p-federation__valeur')).toHaveText('19');
 });
 
 test('le chiffre des lieux est celui des lieux publiés', async ({ page, request }) => {

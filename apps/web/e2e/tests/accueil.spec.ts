@@ -214,14 +214,14 @@ test('les joueurs et les teams des chiffres clés sont ceux de la base', async (
   const donnees: { chiffres: { cle: string; valeur: number }[] } = await (await request.get('/api/v1/accueil')).json();
   const valeurs = Object.fromEntries(donnees.chiffres.map(({ cle, valeur }) => [cle, valeur]));
   // Ceux de la démonstration : les joueurs affichables et toutes les teams
-  expect([valeurs.joueurs, valeurs.teams]).toEqual([35, 13]);
+  expect([valeurs.joueurs, valeurs.teams]).toEqual([115, 19]);
 
   await page.goto('/');
 
   // Les deux premières tuiles ; leur texte final est celui lu par les lecteurs d'écran
   const finales = page.locator('.c-stat-tile .u-sr-only');
-  await expect(finales.nth(0)).toHaveText('35');
-  await expect(finales.nth(1)).toHaveText('13');
+  await expect(finales.nth(0)).toHaveText('115');
+  await expect(finales.nth(1)).toHaveText('19');
 });
 
 test('chaque carte de communauté dit ses jeux et sa ville', async ({ page, request }) => {

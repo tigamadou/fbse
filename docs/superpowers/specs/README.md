@@ -14,7 +14,7 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
 | [3b. Joueurs et teams](2026-12-25-3b-joueurs-teams.md) | Annuaires, profil joueur, page team | L3 | 3a | Validée |
 | [3b bis. Noms des joueurs](2026-12-26-3b-bis-noms-joueurs.md) | Nom affiché à côté du pseudo, recherche par nom, confidentialité 0.3 | L3 | 3b | Validée |
 | [3c. Lieux, communautés et associations](2026-12-27-3c-lieux-communautes-associations.md) | Annuaires et fiches, liens de groupe contrôlés | L3 | 3b | Validée |
-| [4a. Tournois](2026-12-28-4a-tournois.md) | Annuaire, calendrier, page tournoi | L2 | 3b, 3c | Proposée |
+| [4a. Tournois](2026-12-28-4a-tournois.md) | Annuaire, calendrier, page tournoi | L2 | 3b, 3c | Validée |
 | [4b. Brackets et matchs](2026-12-28-4b-brackets-matchs.md) | Génération, scores, bracket, fiche match | L2 | 4a | Proposée |
 | [4c. Circuits et classements](2026-12-28-4c-circuits-classements.md) | Circuits, résultats, classements nationaux | L2 | 4b | Proposée |
 | [5a. Comptes](2026-12-28-5a-comptes.md) | Compte, mineurs, réclamation de profil | L5 | 3b | Proposée |

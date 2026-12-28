@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import UTC, date, datetime, time
 from typing import Any
 
 import pytest
@@ -8,7 +8,7 @@ from django.db.models import ProtectedError
 from apps.communautes.tests.fabriques import creer_communaute
 from apps.jeux.tests.fabriques import creer_jeu
 from apps.lieux.tests.fabriques import creer_lieu
-from apps.tournois.models import Tournoi, TournoiJeu
+from apps.tournois.models import Categorie, EtapeDuDeroule, Participants, Tournoi, TournoiJeu
 from apps.tournois.tests.fabriques import creer_tournoi
 
 pytestmark = pytest.mark.django_db
@@ -157,3 +157,129 @@ def test_un_lieu_et_une_communaute_cites_ne_se_suppriment_pas() -> None:
         lieu.delete()
     with pytest.raises(ProtectedError):
         communaute.delete()
+
+
+@pytest.mark.parametrize(
+    ("champs", "contrainte"),
+    [
+        ({"departement": "paris"}, "tournois_departement_connu"),
+        ({"officiel": True, "homologue": True}, "tournois_officiel_ou_homologue"),
+        ({"categorie": "mixte"}, "tournois_categorie_connue"),
+        ({"age_minimum": 12}, "tournois_age_minimum"),
+        ({"annulation_fr": "Salle fermée"}, "tournois_annulation_reservee"),
+        ({"annulation_en": "Venue closed"}, "tournois_annulation_reservee"),
+        ({"points_reglement": [{"fr": "Point", "en": ""}] * 11}, "tournois_points_reglement"),
+        ({"points_reglement": {"fr": "Point"}}, "tournois_points_reglement"),
+        ({"points_reglement": "Point"}, "tournois_points_reglement"),
+    ],
+)
+def test_la_base_refuse_un_champ_hors_regle(champs: dict[str, Any], contrainte: str) -> None:
+    with pytest.raises(IntegrityError, match=contrainte):
+        creer_tournoi(**champs)
+
+
+def test_la_base_accepte_les_valeurs_limites_d_un_tournoi() -> None:
+    tournoi = creer_tournoi(
+        departement="zou",
+        categorie=Categorie.VETERANS,
+        age_minimum=13,
+        statut=Tournoi.Statut.ANNULE,
+        annulation_fr="Salle fermée",
+        points_reglement=[{"fr": "Point", "en": ""}] * 10,
+    )
+
+    tournoi.full_clean()
+    assert Tournoi.Categorie is Categorie
+
+
+# Le Bénin est à une heure de l'heure universelle
+@pytest.mark.parametrize(
+    ("heure", "cloture", "acceptee"),
+    [
+        (time(10), datetime(2027, 3, 6, 9, 0, tzinfo=UTC), True),
+        (time(10), datetime(2027, 3, 6, 9, 1, tzinfo=UTC), False),
+        (None, datetime(2027, 3, 6, 22, 59, tzinfo=UTC), True),
+        (None, datetime(2027, 3, 6, 23, 0, tzinfo=UTC), False),
+    ],
+    ids=["a-l-heure", "une-minute-apres", "fin-du-jour", "lendemain"],
+)
+def test_la_cloture_ne_depasse_pas_le_debut(heure: time | None, cloture: datetime, acceptee: bool) -> None:
+    champs: dict[str, Any] = {
+        "debut": date(2027, 3, 6),
+        "fin": date(2027, 3, 7),
+        "heure": heure,
+        "cloture_inscriptions": cloture,
+    }
+
+    if acceptee:
+        creer_tournoi(**champs).full_clean()
+    else:
+        with pytest.raises(IntegrityError, match="tournois_cloture_avant_debut"):
+            creer_tournoi(**champs)
+
+
+def etape(tournoi: Tournoi, **champs: Any) -> EtapeDuDeroule:
+    valeurs: dict[str, Any] = {"ordre": 1, "titre_fr": "Accueil", "phrase_fr": "Ouverture des portes."}
+    return EtapeDuDeroule.objects.create(tournoi=tournoi, **(valeurs | champs))
+
+
+@pytest.mark.parametrize(
+    ("champs", "contrainte"),
+    [
+        ({"ordre": 0}, "tournois_etape_rang"),
+        ({"ordre": 7}, "tournois_etape_rang"),
+        ({"titre_fr": ""}, "tournois_etape_remplie"),
+        ({"phrase_fr": ""}, "tournois_etape_remplie"),
+    ],
+)
+def test_la_base_refuse_une_etape_hors_regle(champs: dict[str, Any], contrainte: str) -> None:
+    with pytest.raises(IntegrityError, match=contrainte):
+        etape(creer_tournoi(), **champs)
+
+
+def test_la_base_refuse_deux_etapes_au_meme_rang() -> None:
+    tournoi = creer_tournoi()
+    etape(tournoi, ordre=6)
+
+    with pytest.raises(IntegrityError, match="tournois_etape_unique"):
+        etape(tournoi, ordre=6)
+
+
+def test_les_etapes_se_lisent_par_rang_et_s_affichent_par_leur_titre() -> None:
+    tournoi = creer_tournoi(nom_fr="Coupe")
+    etape(tournoi, ordre=2, titre_fr="Finale")
+    etape(tournoi, ordre=1)
+
+    assert [str(e) for e in tournoi.etapes.all()] == ["Coupe · Accueil", "Coupe · Finale"]
+
+
+@pytest.mark.parametrize(
+    ("champs", "contrainte"),
+    [
+        ({"participants": "clubs"}, "tournois_(participants_connus|epreuve_format)"),
+        ({"participants": "teams"}, "tournois_epreuve_format"),
+        ({"participants": "teams", "titulaires": 0}, "tournois_epreuve_format"),
+        ({"titulaires": 5}, "tournois_epreuve_format"),
+        ({"remplacants": 1}, "tournois_epreuve_format"),
+        ({"places": 1}, "tournois_places_bornees"),
+        ({"places": 257}, "tournois_places_bornees"),
+    ],
+)
+def test_la_base_refuse_une_epreuve_hors_regle(champs: dict[str, Any], contrainte: str) -> None:
+    epreuves = creer_tournoi().liaisons.all()
+
+    with pytest.raises(IntegrityError, match=contrainte):
+        epreuves.update(**champs)
+
+
+@pytest.mark.parametrize(
+    "champs",
+    [{"places": 2}, {"places": 256}, {"participants": Participants.TEAMS, "titulaires": 5, "remplacants": 2}],
+)
+def test_la_base_accepte_une_epreuve_dans_les_bornes(champs: dict[str, Any]) -> None:
+    epreuves = creer_tournoi().liaisons.all()
+
+    epreuves.update(**champs)
+
+    epreuves.get().full_clean()
+    assert TournoiJeu.Participants is Participants

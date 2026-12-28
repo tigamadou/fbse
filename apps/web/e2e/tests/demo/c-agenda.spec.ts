@@ -79,6 +79,34 @@ test.describe('sous 1024 px', () => {
       0,
     );
   });
+
+  test('un nom et un lieu longs ne font déborder ni la page ni les lignes', async ({ page }) => {
+    const nomLong = 'Championnat national '.repeat(4).slice(0, 80);
+    for (const prefixe of ['', '/en']) {
+      await page.goto(`${prefixe}${ADRESSE}`);
+      const agenda = exemple(page, 'octobre').locator('.c-agenda');
+      const lignes = agenda.locator('.c-agenda__ligne');
+      const situees = lignes.filter({ has: page.locator('.c-agenda__lieu') });
+      const injections = [
+        [situees.nth(0).locator('.c-agenda__nom'), nomLong],
+        [situees.nth(1).locator('.c-agenda__nom'), 'MotSansEspace'.repeat(8)],
+        [situees.nth(1).locator('.c-agenda__lieu'), 'LieuSansEspace'.repeat(8)],
+      ] as const;
+      for (const [cible, texte] of injections) {
+        await cible.evaluate((element, valeur) => {
+          element.textContent = valeur;
+        }, texte);
+      }
+
+      const debordent = await lignes.evaluateAll((elements) =>
+        elements.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent),
+      );
+      expect(debordent).toEqual([]);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+      ).toBe(0);
+    }
+  });
 });
 
 test('les numéros de jour offrent 44 px au doigt', async ({ page }) => {

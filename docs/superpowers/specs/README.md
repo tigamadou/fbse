@@ -14,16 +14,16 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
 | [3b. Joueurs et teams](2026-12-25-3b-joueurs-teams.md) | Annuaires, profil joueur, page team | L3 | 3a | Validée |
 | [3b bis. Noms des joueurs](2026-12-26-3b-bis-noms-joueurs.md) | Nom affiché à côté du pseudo, recherche par nom, confidentialité 0.3 | L3 | 3b | Validée |
 | [3c. Lieux, communautés et associations](2026-12-27-3c-lieux-communautes-associations.md) | Annuaires et fiches, liens de groupe contrôlés | L3 | 3b | Validée |
-| 4a. Tournois | Annuaire, calendrier, page tournoi | L2 | 3b, 3c | À écrire |
-| 4b. Brackets et matchs | Génération, scores, bracket, fiche match | L2 | 4a | À écrire |
-| 4c. Circuits et classements | Circuits, résultats, classements nationaux | L2 | 4b | À écrire |
-| 5a. Comptes | Compte, mineurs, réclamation de profil | L5 | 3b | À écrire |
-| 5b. Inscription | Inscription en ligne et par QR | L5 | 4a, 5a | À écrire |
-| 6a. Administration : socle et contenus | Accès, rôles, paramètres, SMTP, jeux, contenus | A | 5a | À écrire |
-| 6b. Administration : compétitions et base | Compétitions, base, « À traiter », tableau de bord, journal | A | 4c, 6a | À écrire |
-| 7a. Recherche | Recherche globale | L6 | 4c | À écrire |
-| 7b. Affiches | Affiches imprimables | L7 | 4a, 3c | À écrire |
-| 8. Mise en production | Hébergement, sauvegardes, supervision, contenus réels | aucune | toutes | À écrire |
+| [4a. Tournois](2026-12-28-4a-tournois.md) | Annuaire, calendrier, page tournoi | L2 | 3b, 3c | Proposée |
+| [4b. Brackets et matchs](2026-12-28-4b-brackets-matchs.md) | Génération, scores, bracket, fiche match | L2 | 4a | Proposée |
+| [4c. Circuits et classements](2026-12-28-4c-circuits-classements.md) | Circuits, résultats, classements nationaux | L2 | 4b | Proposée |
+| [5a. Comptes](2026-12-28-5a-comptes.md) | Compte, mineurs, réclamation de profil | L5 | 3b | Proposée |
+| [5b. Inscription](2026-12-28-5b-inscription.md) | Inscription en ligne et par QR | L5 | 4a, 5a | Proposée |
+| [6a. Administration : socle et contenus](2026-12-28-6a-administration-socle-contenus.md) | Accès, rôles, paramètres, SMTP, jeux, contenus | A | 5a | Proposée |
+| [6b. Administration : compétitions et base](2026-12-28-6b-administration-competitions-base.md) | Compétitions, base, « À traiter », tableau de bord, journal | A | 4c, 6a | Proposée |
+| [7a. Recherche](2026-12-28-7a-recherche.md) | Recherche globale | L6 | 4c | Proposée |
+| [7b. Affiches](2026-12-28-7b-affiches.md) | Affiches imprimables | L7 | 4a, 3c | Proposée |
+| [8. Mise en production](2026-12-28-8-mise-en-production.md) | Hébergement, sauvegardes, supervision, contenus réels | aucune | toutes | Proposée |
 
 ## Points à trancher dans les specs à venir
 

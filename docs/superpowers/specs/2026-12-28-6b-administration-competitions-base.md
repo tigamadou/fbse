@@ -1,0 +1,152 @@
+# Spec 6b : Administration, compétitions et base
+
+Statut : proposée, à valider par le porteur.
+
+Complète la [6a](2026-12-28-6a-administration-socle-contenus.md), dont elle reprend l'accès, les rôles, les gabarits et le journal, et les specs [3b](2026-12-25-3b-joueurs-teams.md) à [5b](2026-12-28-5b-inscription.md). Fiche du kit :
+[A](../../kit/lots/A-admin.md). **[décidé]** : choix du porteur. **[à confirmer]** : proposition qui change le produit. Le reste est proposé.
+
+**Obligatoire avant toute mise en ligne** : avant elle, personne ne peut lire un signalement (2b).
+
+## 1. But
+
+Tenir un tournoi du brouillon au podium depuis un téléphone, tenir la base à jour, et ne laisser aucune demande sans réponse.
+
+**Réussi si** : un arbitre saisit un score en trois gestes ; un tournoi de 128 joueurs se lance en quinze minutes ; chaque signalement est lu par la bonne personne et elle seule.
+
+**Échec même si tout fonctionne** : un score saisi sur le mauvais match ; un mineur sans accord pointé présent ; un lien de groupe publié sans avoir été ouvert.
+
+## 2. Périmètre
+
+**Dedans** : tournois, inscriptions, accueil, tirages, scores, circuits, relevés ; joueurs, teams, associations, communautés, lieux ; « À traiter » ; tableau de bord ; écran du journal.
+
+**Dehors** : fonctionnement sans réseau (la saisie en attente est seulement gardée et renvoyée) ; scores déclarés par les joueurs **[décidé]** ; accès d'organisateurs extérieurs **[décidé]** ; import en masse, sauf les joueurs d'un tournoi (§ 5).
+
+## 3. Approches étudiées
+
+| Saisie sur le terrain | Compromis | Choix |
+|---|---|---|
+| **Écrans du panel pensés pour le téléphone** | Un seul outil, rien à installer ; demande du réseau | **Proposée** |
+| Application mobile, ou mode hors ligne complet | Marche sans réseau ; conflits entre arbitres, travail bien plus long | Écartée |
+
+| Tirage | Compromis | Choix |
+|---|---|---|
+| **Aperçu, ajustement à la main, puis validation** | Garde la décision humaine ; une étape de plus | **Proposée** |
+| Entièrement automatique | Rapide ; aucune correction possible | Écartée |
+
+## 4. Quand les sources se contredisent
+
+| Sujet | Contradiction | Règle retenue |
+|---|---|---|
+| « Tournois actifs », « Joueurs référencés » | Comptent-ils les non affichables ? | Oui dans le panel, qui montre la réalité ; non sur le site |
+| « Urgent » | En rouge | Icône et mot ; jamais la couleur seule |
+| Pastilles du menu | Total ou part de chacun | Seulement ce que la personne a le droit de traiter |
+| « L'accord d'un responsable de lieu » | Une écriture rejouée republie (tigamadou/fbse#355) | Acte explicite (§ 7) |
+
+## 5. Compétitions
+
+### Tournois
+
+- Créer, dupliquer un tournoi précédent, prévisualiser, publier. Champs de la 4a ; phases et formats de la 4b avec un réglage conseillé selon le nombre d'inscrits.
+- **Avant de publier**, une liste dit ce qui manque. **Changer date, heure ou lieu** montre combien de personnes seront prévenues (5b). **Annuler** demande un motif.
+- Changer les jeux, le nombre de titulaires ou la catégorie est refusé dès la première inscription.
+
+### Inscriptions et accueil
+
+- **Accueil**, écran pour téléphone : grande recherche par pseudo, nom ou team ; un geste pour pointer. Compteur présents / inscrits.
+- **Alertes visibles avant de pointer** : « Pas d'accord : ne peut pas jouer » (le bouton est absent) ; « E-mail non confirmé » (confirmer après avoir vu une pièce d'identité) ; team incomplète.
+- **Ajouter sur place** : un joueur connu, ou un nouveau profil sans compte (pseudo, jeu, nom si majeur, identifiant de jeu). **Un profil créé sur place est mineur ou d'âge inconnu par défaut**, donc non affiché ; « Majeur, pièce vérifiée » est un acte
+  explicite, inscrit au journal. Un joueur connu comme mineur et sans accord ne peut pas être ajouté. Un inconnu qui se dit mineur doit créer un compte (5b).
+- **Doublons** : la création propose les profils proches (pseudo, identifiant de jeu).
+- **Coller une liste** de pseudos, un par ligne : aperçu avec connus, nouveaux et ambigus, puis validation.
+- **QR de réclamation** : créé depuis la fiche d'un joueur ou l'accueil, plein écran (33c), annulable.
+
+### Tirage, scores
+
+- **Clore l'accueil** propose de retirer les absents. Têtes de série à la main ou d'après le dernier relevé national. Aperçu du tableau, échange de deux places, validation. Refaire un tirage est possible tant qu'aucun match n'a commencé.
+- **Saisie** : liste des matchs prêts, filtre par poste ; grands boutons + et −, vainqueur annoncé avant d'enregistrer ; détail des manches facultatif ; « En direct » ; forfait et disqualification à part, avec confirmation. **Annuler** pendant 10 secondes.
+- **Réseau coupé** : le score est gardé sur le téléphone avec « Non envoyé », puis renvoyé ; si quelqu'un a saisi entre-temps, la personne choisit. Un même envoi reçu deux fois compte une fois.
+- **Correction** : règles de la 4b ; la liste des matchs qui seraient effacés est montrée avant.
+- **Terminer** : contrôle, aperçu du classement final et des points, publication.
+
+### Circuits et classements
+
+Champs de la 4c ; ordonner les étapes, aperçu du cumul. Relevé : voir le prochain avant lundi, le lancer plus tôt avec un motif, relancer un échec.
+
+## 6. Joueurs et teams
+
+- **Joueur** : profil, jeux, teams, compte lié ou non, masquer, fusionner deux profils (aperçu, irréversible pour l'utilisateur, règles de la 5a), noter une date de naissance vérifiée.
+- **Mineur** : l'écran dit ce qui est public et pourquoi ; e-mail du responsable et accord visibles seulement avec la permission ; relancer le responsable. **Personne ne peut accepter à la place du responsable.**
+- **Compte** : suspendre (déconnecte, bloque les inscriptions, laisse les résultats), renvoyer un e-mail, traiter une demande de suppression. Jamais voir ni choisir un mot de passe, ni se connecter à la place de quelqu'un.
+- **Team** : fiche, passages, capitaine ; règles de la 3b.
+- **Chiffres** saisis « joueurs » et « teams » : plus proposés, tout est calculé.
+
+## 7. Associations, communautés, lieux
+
+- **Lieu, accord du responsable** : bouton « Le responsable a donné son accord aujourd'hui », avec la façon (e-mail, écrit, téléphone). Modifier un contact retire l'accord et le dit avant d'enregistrer. Enregistrer deux fois la même fiche ne republie rien.
+- **Lien d'une communauté** : « Ouvrir », puis « Le lien mène au bon groupe » ; le second bouton n'est actif qu'après le premier. Changer l'adresse retire le lien du site. **Contrôle à refaire après six mois** : signalé, jamais retiré tout seul.
+- **Villes** : la saisie propose les villes déjà connues du département ; un outil fusionne deux graphies partout (tigamadou/fbse#302).
+- **Association** : affilier, ne plus affilier, avec ses teams touchées affichées avant.
+
+## 8. À traiter
+
+Une file unique, triée par ancienneté, urgences d'abord ; filtres par type et par personne.
+
+| Type | Actions | Urgent |
+|---|---|---|
+| **Signalement** | Lire, prendre en charge, noter, clore avec une décision | Toujours |
+| **Réclamation de profil** | Comparer les preuves et la fiche, accepter, refuser avec un motif, demander une précision | Plus de 5 jours |
+| **Affiliation, référencement** (messages de contact) | Créer l'association, la communauté ou le lieu à partir du message, répondre, clore | Plus de 10 jours |
+| **Lien à contrôler** | § 7 | Lien signalé |
+| **Autres messages** | Attribuer, noter, marquer répondu ; la réponse part de la boîte e-mail de la fédération | Plus de 5 jours |
+| **Tâche en échec** | Relevé, e-mails refusés : voir la raison, relancer | Toujours |
+
+- Une demande a un état (nouvelle, en cours, close), une personne, des notes internes. Deux personnes ne la prennent pas en même temps.
+- **Signalements** : la commission de discipline seule, y compris pour savoir combien il y en a. Chaque lecture est inscrite au journal, sans contenu. Si le signalement vise un lien, la commission peut créer une tâche « Lien à contrôler » sans en dire plus.
+- **Durées** : 12 et 24 mois (2b). Un signalement **encore ouvert** à 24 mois n'est pas effacé : la commission est prévenue un mois avant, puis chaque mois ; clos, il est effacé 24 mois après sa réception, ou 30 jours après la clôture si ce délai est passé.
+- E-mail quotidien à 8 h aux personnes qui ont des demandes en attente, sans contenu ; aussitôt pour un signalement.
+
+## 9. Tableau de bord et journal
+
+- **Tableau de bord** (écran A1) : périodes 7 j, 30 j, 90 j, 12 mois ; cinq chiffres avec évolution sur la période précédente ; courbe des inscriptions avec son tableau de données ; « À traiter » ; compétitions ; joueurs par jeu ; activité récente. Chacun ne
+  voit que ce que son rôle permet. Une période sans comparaison n'affiche pas de pourcentage. **Aucune mesure de visite** : le site n'en fait pas.
+- **Recherche dans l'administration** : joueurs, teams, tournois, contenus, demandes ; raccourci clavier.
+- **Journal** : filtres par personne, type, objet et dates ; avant et après ; export CSV pour le super administrateur.
+
+## 10. API
+
+Sous `/api/v1/admin/…`, règles de la 6a. Les scores portent un identifiant d'envoi unique et la version du match. Les listes de l'accueil restent rapides avec 256 inscrits : pointage enregistré en moins d'une seconde sur le serveur.
+
+## 11. Textes légaux
+
+Confidentialité, nouvelle version provisoire : profils créés par la fédération lors d'un tournoi, vérification d'une pièce d'identité **sans la copier**, notes internes, durée d'un signalement ouvert. Protection des mineurs : personne à la fédération ne peut donner l'accord à la
+place du responsable.
+
+## 12. Données de démonstration
+
+Un tournoi à chaque étape (brouillon, accueil en cours, tirage à faire, scores en cours, prêt à terminer) ; une demande de chaque type, à chaque état ; un signalement de 23 mois ; un lien contrôlé il y a sept mois ; un relevé en échec.
+
+## 13. Critères d'acceptation
+
+**Terrain**
+- [ ] À 375 px, d'une main : pointer 20 personnes, faire le tirage, saisir tous les scores d'un tableau de 16, corriger, terminer. Le site public suit.
+- [ ] Réseau coupé pendant une saisie, deux arbitres sur un match, double envoi : aucun score perdu ni doublé.
+- [ ] Aucun écran ni route ne permet de pointer, d'aligner ou d'inscrire un mineur sans accord, ni de donner l'accord à sa place.
+- [ ] Un profil créé sur place n'est public nulle part tant que l'âge n'est pas vérifié.
+
+**Base et demandes**
+- [ ] Rejouer une écriture d'un lieu ou d'un lien ne republie rien (tigamadou/fbse#355, à clore) ; fusionner deux villes met à jour lieux, teams, communautés, associations (tigamadou/fbse#302, à clore).
+- [ ] Un signalement est invisible, compte compris, pour quiconque n'est pas de la commission : écran, API, recherche, tableau de bord, journal, e-mails.
+- [ ] Réclamation acceptée, refusée, concurrente, fusion bloquée ; purge à 12 et 24 mois, signalement ouvert gardé.
+- [ ] Tous les contenus des specs 3b à 5b se créent et se modifient sans `make demo`.
+
+**Ensemble**
+- [ ] Tableau de bord conforme à la capture à 1440 px ; graphiques accessibles (titre, description, tableau) ; chiffres vérifiés par un calcul indépendant.
+- [ ] Tous les écrans utilisables de 375 à 1920 px, au clavier ; WCAG 2.1 AA ; `make poids` (type administration) et `ci-ok` verts ; 100 % du code modifié couvert.
+
+## 14. À confirmer par le porteur
+
+Délais qui rendent une demande urgente ; contrôle d'identité à l'accueil ; décisions possibles pour clore un signalement, à fixer par la commission.
+
+## 15. Laissé au constructeur
+
+Détail visuel des écrans non dessinés, mécanisme de renvoi des scores, tracé des graphiques. Mission très large : si le découpage dépasse une quinzaine de lots, la planification peut proposer au porteur une 6b (compétitions) et une 6c (base et demandes).

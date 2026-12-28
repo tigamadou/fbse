@@ -1,0 +1,177 @@
+# Spec 6a : Administration, socle et contenus
+
+Statut : proposée, à valider par le porteur.
+
+Complète la [conception d'ensemble](2026-12-23-plateforme-fbse-v1-design.md), la [2a](2026-12-23-2a-accueil-actualites.md) (format des articles), la [2b](2026-12-24-2b-federation.md), la [2c](2026-12-24-2c-pages-legales-404.md)
+et la [5a](2026-12-28-5a-comptes.md) (comptes). Fiche du kit : [A](../../kit/lots/A-admin.md). **[décidé]** : choix du porteur. **[à confirmer]** : proposition qui change le produit. Le reste est proposé.
+
+## 1. But
+
+Que la fédération fasse vivre son site sans développeur : écrire, publier, corriger, régler.
+
+**Réussi si** : une personne formée en une heure publie un article illustré ; personne ne voit ni ne fait plus que son rôle ; on sait toujours qui a changé quoi.
+
+**Échec même si tout fonctionne** : un compte volé qui ouvre tout ; un texte perdu ; un réglage qui casse les affiches déjà imprimées.
+
+## 2. Périmètre
+
+**Dedans** : accès et invitations, double vérification, rôles et permissions, habillage du panel, paramètres, e-mail SMTP, jeux, actualités et éditeur, contenus de la fédération, sélections, partenaires, textes légaux, médias,
+enregistrement du journal.
+
+**Dehors**
+
+| Sujet | Où |
+|---|---|
+| Tournois, matchs, circuits, joueurs, teams, lieux, communautés, associations, « À traiter », tableau de bord, écran du journal | 6b |
+| Sauvegardes | 8 ; l'onglet Maintenance ne les montre qu'alors |
+| Accès pour des organisateurs extérieurs | Hors v1 **[décidé]** : l'équipe de la fédération saisit tout |
+| Créer librement de nouvelles pages | Hors v1 : « Pages » modifie celles qui existent |
+
+## 3. Approches étudiées
+
+| Éditeur | Compromis | Choix |
+|---|---|---|
+| **Éditeur visuel par blocs fondé sur Tiptap** | Ce qu'on voit est ce qui est publié ; reconnu, accessible ; à limiter aux blocs de la 2a | **Proposée** (« par bloc, avec un éditeur WYSIWYG » **[décidé]**) |
+| Un formulaire par bloc | Simple et sûr ; pas ce qui est demandé | Écartée |
+| Service d'édition externe | Riche ; payant, contenus chez un tiers | Écartée |
+
+| Place du panel | Compromis | Choix |
+|---|---|---|
+| **Dans le site, sous `/admin`** | Composants et connexion partagés ; doit rester séparé du code public | **Proposée** |
+| Application à part | Isolation ; tout en double | Écartée |
+
+## 4. Quand les sources se contredisent
+
+| Sujet | Contradiction | Règle retenue |
+|---|---|---|
+| « Le super administrateur a tous les droits » | Les textes légaux réservent les signalements à la commission de discipline | Droit nominatif à part, que le super administrateur n'a pas d'office (§ 6) |
+| SMS et WhatsApp | Canaux et tableau des messages | Retirés **[décidé]** ; la chaîne WhatsApp des réseaux sociaux reste |
+| Expéditeur seul | Aucun réglage SMTP dessiné | Champs SMTP et message d'essai ajoutés |
+| Nom de domaine modifiable | Les QR imprimés en dépendent | Affiché, non modifiable |
+| Départements modifiables | Les douze sont fixés par la loi et par le code | Affichés, non modifiables |
+| Anglais désactivable | Pages, liens et textes anglais existent déjà | Non modifiable en v1 |
+| Données publiques et signature des mineurs | Réglables | Non réglables (5a) ; seuls les âges le sont, vers le haut |
+| « Vider le cache » | Zone sensible | Gardé, sans mot « sensible » : sans effet sur les données |
+| Desktop 1440 px seulement | Le terrain se fait au téléphone | Tout le panel utilisable dès 375 px ; menu repliable |
+
+## 5. Accès
+
+- **Mêmes comptes que le site**, avec un rôle en plus. Un administrateur n'a pas besoin d'un profil de joueur.
+- **Invitation** par e-mail, valable 7 jours, un rôle choisi. Le premier super administrateur est créé par une commande `make` sur le serveur, avec un lien, jamais un mot de passe.
+- **Double vérification obligatoire** par application (TOTP), dix codes de secours. Sans elle, aucun écran du panel. Google et Discord ne dispensent pas de cette étape. **[à confirmer]**
+- Session du panel : 12 heures, fermée après 2 heures sans activité ; la saisie en cours est gardée. Mot de passe redemandé pour les administrateurs, le SMTP et les droits.
+- **Retirer ou suspendre** coupe l'accès à la requête suivante. On ne peut ni se retirer soi-même, ni retirer le dernier super administrateur.
+- `/admin` : jamais indexé, jamais en cache ; une personne sans rôle reçoit la 404.
+
+## 6. Rôles et permissions
+
+Quatre rôles, ceux de la maquette ; on ne peut pas en créer. Les cases sont modifiables, sauf celles du super administrateur.
+
+| Permission | Super admin | Modérateur | Organisateur | Rédacteur |
+|---|---|---|---|---|
+| Tournois, circuits, tirages, inscriptions, lieux | ✓ | | ✓ | |
+| Résultats | ✓ | ✓ | ✓ | |
+| Relevé du classement, barème | ✓ | | | |
+| Joueurs, teams, communautés, associations | ✓ | ✓ | | |
+| Réclamations de profil | ✓ | ✓ | | |
+| Date de naissance et accord d'un mineur, e-mail d'un compte | ✓ | ✓ | | |
+| Messages de contact (hors signalements) | ✓ | ✓ | | |
+| Actualités, médias, partenaires, sélections, pages de la fédération | ✓ | | | ✓ |
+| Jeux, paramètres, textes légaux | ✓ | | | |
+| Administrateurs et rôles, journal complet | ✓ | | | |
+
+- **Signalements** : droit nominatif « Commission de discipline », hors tableau, donné personne par personne par un super administrateur, inscrit au journal. Ceux qui l'ont reçoivent un e-mail à chaque changement de cette liste.
+- **C'est l'API qui refuse** ; le menu cache seulement ce qui est interdit. Un organisateur voit d'un mineur ce qu'il faut pour l'accueillir : « accord reçu » ou « pas d'accord », jamais la date ni l'e-mail du responsable.
+
+## 7. Règles communes aux écrans
+
+Les maquettes ne dessinent que le menu, le tableau de bord et les paramètres. Tous les autres écrans suivent **deux gabarits**, construits d'abord :
+
+- **Liste** : titre, « + Créer », recherche, filtres, tableau (cartes sous 768 px), 50 par page, état vide.
+- **Fiche** : sections, champs français et anglais côte à côte, aperçu, barre « Modifications non enregistrées » avec Annuler et Enregistrer, dernière modification et son auteur.
+
+Et :
+
+- Enregistrer n'est actif qu'après une modification ; quitter avec des modifications avertit. Les erreurs sont près du champ et résumées en haut.
+- **Deux personnes sur la même fiche** : la seconde est prévenue, voit les différences, choisit ; rien n'est écrasé en silence.
+- **Pas de suppression** de ce qui a été public : on retire ou dépublie. Un brouillon jamais publié se supprime après confirmation.
+- Les écrans appellent les services Django déjà écrits ; aucune règle n'est recopiée dans l'interface.
+- Une publication est visible sur le site en moins d'une minute.
+- **Le panel est en français seulement [à confirmer]** ; les contenus restent dans les deux langues. Il demande JavaScript.
+- **Poids** : un nouveau type « administration » est ajouté à la mesure : 450 Ko de JavaScript, éditeur compris. Les plafonds publics ne changent pas, et aucun code du panel n'entre dans une page publique. **[à confirmer]**
+
+## 8. Contenus
+
+| Écran | Ce qu'on y fait |
+|---|---|
+| **Actualités** | Écrire, enregistrer en brouillon, voir l'aperçu, publier, programmer une date, retirer, mettre en vedette et ordonner le carrousel, lier un tournoi |
+| **Médias** | Importer (JPG, PNG, WebP, 10 Mo ; contenu réel vérifié, données de position retirées), description obligatoire, crédit, droits « acquis » à cocher, où l'image sert ; suppression seulement si elle ne sert nulle part |
+| **Pages** | Dates clés, bureau, commissions, ligues, mandat, questions fréquentes, coordonnées, textes officiels (PDF, famille, date, remplacement) |
+| **Textes légaux** | Rédiger une version, comparer à la précédente, publier ; une version publiée ne se modifie pas (2c) |
+| **Sélections, partenaires** | Effectif, staff, méthode, échéances, résultats ; niveau, logo, ordre |
+| **Jeux officiels** | Fiche de la 3a, images, règlement, individuel ou en équipe, activer, ordonner |
+
+- **Éditeur** : exactement les blocs et mises en forme de la 2a, ni plus ni moins ; un collage depuis Word ou le web est nettoyé. L'API vérifie de nouveau tout ce qu'elle reçoit.
+- **Enregistrement automatique** du brouillon toutes les 30 secondes et à la perte de connexion, sur l'appareil puis sur le serveur. Les dix dernières versions d'un article se restaurent.
+- **Aperçu** : la vraie page du site, par un lien d'une heure réservé aux administrateurs, en français et en anglais, aux tailles téléphone et ordinateur.
+- **Traduction** : chaque liste montre ce qui manque en anglais. Aucune traduction automatique.
+- **Personnes** : ajouter un joueur mineur à une sélection rappelle ce qui sera public.
+
+## 9. Paramètres
+
+Écran de la maquette, onglets : Général et identité, Utilisateurs et rôles, Compétitions, Inscriptions et mineurs, E-mails, Maintenance.
+
+- **Identité** : nom, slogan, année, logo ; le sigle « FBSE » en texte reste employé sans logo, et dans les QR. **Coordonnées, réseaux, destinataires** du contact par objet.
+- **Compétitions** : barème national, coefficient des tournois homologués, seuil de participants, catégories ouvertes. Changer le barème montre qui monte et descend, puis s'applique au relevé suivant (4c).
+- **Inscriptions** : ouvrir ou fermer la création de compte, l'inscription par QR et les réclamations ; âges, jamais sous 13 et 18 ans ; pseudos interdits. Fermer ne touche pas les comptes existants.
+- **E-mails** : serveur, port, sécurité, identifiant, mot de passe, expéditeur, adresse de réponse. **« Envoyer un essai »** avant d'enregistrer, résultat clair. Le mot de passe est chiffré en base, jamais réaffiché. Interrupteur par message
+  facultatif ; ceux de sécurité et d'accord parental ne se coupent pas. En local, Mailpit reste employé quoi qu'on règle.
+- **Maintenance** : message en deux langues ; le site public répond 503 avec ce message ; le panel, la connexion et les QR (qui montrent le message) continuent. « Vider le cache ».
+
+Un réglage absent ou illisible prend sa valeur par défaut : le site ne tombe jamais pour un paramètre.
+
+## 10. Journal
+
+Toute écriture du panel enregistre : qui, quand, quoi, l'objet, les champs changés avec avant et après. **Jamais** de mot de passe, de jeton, de contenu de signalement ni de donnée d'un mineur : seulement « modifié ». Le journal ne se modifie ni ne
+s'efface depuis le panel ; gardé 24 mois **[à confirmer]**. Connexions, échecs et changements de droits y figurent. Écriture et journal réussissent ou échouent ensemble.
+
+## 11. API
+
+Sous `/api/v1/admin/…`, une famille par domaine, dans l'app Django du domaine. Permission déclarée sur chaque route ; un test échoue si une route admin n'en déclare pas. Protection contre les requêtes forgées, limites d'abus à la connexion.
+
+## 12. Textes légaux
+
+Confidentialité, nouvelle version provisoire : les administrateurs qui accèdent aux données, le journal de leurs actions et sa durée. Destinataires : le service d'envoi des e-mails, nommé en spec 8.
+
+## 13. Données de démonstration
+
+Un compte par rôle, un membre de la commission, un invité, un suspendu, avec un secret de double vérification fixe refusé en production ; un article dans chaque état ; une version légale en brouillon ; un journal de deux semaines.
+
+## 14. Critères d'acceptation
+
+**Accès**
+- [ ] Chaque route admin est essayée avec chaque rôle, sans rôle et sans connexion : seules les cases du tableau passent. Une case décochée agit à la requête suivante.
+- [ ] Le super administrateur sans droit nominatif ne lit aucun signalement, ni par l'écran, ni par l'API, ni par le journal.
+- [ ] Sans double vérification : aucun écran ni route. Code déjà employé : refusé. Dernier super administrateur : protégé.
+
+**Contenus**
+- [ ] Écrire un article avec chaque bloc, l'illustrer, le voir en aperçu, le publier, le corriger, le retirer ; la page publique est identique à l'aperçu.
+- [ ] Collage de Word, balise `script`, lien `javascript:`, faux PDF, faux JPG : nettoyés ou refusés, par l'écran et par l'API.
+- [ ] Coupure du réseau et fermeture du navigateur pendant l'écriture : au plus 30 secondes perdues. Deux auteurs : rien d'écrasé.
+- [ ] Chaque contenu des specs 2a à 3a se crée et se modifie sans `make demo` ni commande.
+
+**Paramètres**
+- [ ] Enregistrer actif seulement après modification ; annuler restaure. Essai SMTP réussi, refusé, injoignable : trois messages. Mot de passe absent des réponses et des journaux.
+- [ ] Maintenance : site en 503, panel ouvert. Barème changé : aucun relevé passé modifié.
+
+**Ensemble**
+- [ ] Conforme aux captures à 1440 px ; utilisable à 375, 768, 1024 et 1920 px, au clavier et au lecteur d'écran, éditeur compris (WCAG 2.1 AA).
+- [ ] Le poids des pages publiques n'augmente pas ; `make poids` et `ci-ok` verts ; 100 % du code modifié couvert.
+
+## 15. À fournir par le porteur avant la mise en ligne
+
+Liste des administrateurs et leur rôle ; membres de la commission de discipline ; identifiants SMTP ; logo, s'il en existe un.
+
+## 16. Laissé au constructeur
+
+Détail visuel des écrans non dessinés dans le respect des deux gabarits, extensions de l'éditeur, chiffrement des secrets, stockage des versions. Mission large : le socle et les gabarits forment les premiers lots, puis un lot par domaine.

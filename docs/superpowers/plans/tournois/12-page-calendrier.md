@@ -50,6 +50,7 @@ tâche : cocher ce qui est fini et noter ici `> Reprise :` l'étape en cours, le
 - `apps/web/src/app/[langue]/(site)/calendrier/**` [nouveau]
 - `apps/web/src/api/calendrier*.ts` (types du lot 8, lecture ajoutée ici)
 - `apps/web/src/i18n/dictionnaires/calendrier.*` (textes du lot 8 ; les manquants s'ajoutent ici)
+- `apps/web/src/styles/abstracts/_tokens.scss` (dérogation lead dev : `$calendar-month-width` seul)
 
 Composants du lot 8 (retouche seulement pour un défaut vu sur la vraie page, test d'abord) :
 
@@ -247,8 +248,9 @@ Ni vue
 « Semaine » (§ 4), ni bascule « Mois » en mobile (§ 8).
 
 Mois vide, sous `lg` : quand `nombreDuMois(c, depuisDe(c)) === 0`, `EmptyState` à la place de l'agenda : « Aucun tournoi ce
-mois-ci » si `nombreDuMois(c) === 0`, « Plus de tournoi ce mois-ci » sinon ; action « Mois suivant » si `suivant`. Avec un
-filtre actif : « Aucun tournoi avec ces filtres », action « Effacer les filtres » (garde le mois). À partir de `lg`, la
+mois-ci » si `nombreDuMois(c) === 0`, « Plus de tournoi ce mois-ci » sinon, filtré ou non ; action « Mois suivant » (filtres
+gardés) si `suivant`. Avec un
+filtre actif **et** `nombreDuMois(c) === 0` : « Aucun tournoi avec ces filtres », action « Effacer les filtres » (garde le mois). À partir de `lg`, la
 grille reste, même vide ; le panneau dit que le jour n'a aucun tournoi.
 
 Textes à ajouter sous `page` (ou reprendre l'équivalent du lot 8), FR puis EN : `titre` « Calendrier » / « Calendar » ;

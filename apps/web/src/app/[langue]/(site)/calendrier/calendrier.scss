@@ -35,7 +35,7 @@
     flex: 1;
 
     // « Aujourd’hui » passe à la ligne plutôt que de couper le mois en deux
-    min-width: 9em;
+    min-width: map.get($calendar-month-width, 'base');
     text-align: center;
     font-weight: $weight-bold;
 
@@ -44,7 +44,7 @@
     // La place du plus long des mois : les flèches ne bougent pas d’un mois à l’autre
     @include mq(md) {
       flex: none;
-      min-width: 11em;
+      min-width: map.get($calendar-month-width, 'md');
     }
   }
 

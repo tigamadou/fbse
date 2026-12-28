@@ -28,7 +28,10 @@ export default async function DemoRecherche({ params, searchParams }: Proprietes
   const textes = choisir(langue, { fr, en });
   const { libelle, bouton } = choisir(langue, { fr: actualitesFr, en: actualitesEn }).recherche;
   const action = localiser(langue, CHEMIN);
-  const valeur = premiere(await searchParams, 'q');
+  const parametres = await searchParams;
+  const valeur = premiere(parametres, 'q');
+  // Filtre à plusieurs valeurs : la recherche les garde toutes
+  const jeu = [parametres.jeu ?? []].flat();
 
   return (
     <PageDemo titre={textes.titre} langue={langue}>
@@ -38,7 +41,7 @@ export default async function DemoRecherche({ params, searchParams }: Proprietes
           libelle={libelle}
           bouton={bouton}
           valeur={valeur}
-          caches={{ categorie: 'competition' }}
+          caches={{ categorie: 'competition', jeu }}
         />
       </Exemple>
       <Exemple titre={textes.exemples.long}>

@@ -60,3 +60,20 @@ test('à valeur égale, la frappe en cours est gardée', () => {
 
   expect(champ().value).toBe('frappe');
 });
+
+test('un paramètre à plusieurs valeurs a un champ caché par valeur, dans l’ordre', () => {
+  render(<SearchBox {...commun} caches={{ jeu: ['a', 'b'], statut: 'termine' }} />);
+
+  expect([...new FormData(screen.getByRole<HTMLFormElement>('search'))]).toEqual([
+    ['jeu', 'a'],
+    ['jeu', 'b'],
+    ['statut', 'termine'],
+    ['q', ''],
+  ]);
+});
+
+test('une liste de valeurs vide ne laisse aucun champ caché', () => {
+  render(<SearchBox {...commun} caches={{ jeu: [] }} />);
+
+  expect([...new FormData(screen.getByRole<HTMLFormElement>('search'))]).toEqual([['q', '']]);
+});

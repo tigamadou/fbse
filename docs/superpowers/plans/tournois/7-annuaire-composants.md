@@ -33,10 +33,10 @@ lot 11.
 
 ## Avancement
 
-Statut : en cours · Prochaine tâche : 2
+Statut : en cours · Prochaine tâche : 3
 
 - [x] **Tâche 1** Types et textes des tournois · `feature/tournois-7-annuaire-composants`
-- [ ] **Tâche 2** Paramètres à plusieurs valeurs et emplacement des puces
+- [x] **Tâche 2** Paramètres à plusieurs valeurs et emplacement des puces
 - [ ] **Tâche 3** `c-game-filter`
 - [ ] **Tâche 4** `c-tournament-directory`
 - [ ] **Tâche 5** Vérification du lot

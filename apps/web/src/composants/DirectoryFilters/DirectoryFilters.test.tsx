@@ -165,3 +165,26 @@ test('le titre « Trier par » nomme la liste des liens', () => {
   expect(titre).toBeTruthy();
   expect(html).toContain(`<ul role="list" class="c-directory-filters__choix" aria-labelledby="${titre}">`);
 });
+
+test('la recherche, les listes et les tris gardent toutes les valeurs d’un paramètre', () => {
+  const { html, recherche, listes } = rendre({
+    parametres: { jeu: ['a', 'b'], lieu: 'x', page: '2', q: 'z' },
+    filtres: [proprietes.filtres[1]!],
+  });
+
+  expect(caches(recherche)).toEqual(['jeu=a', 'jeu=b', 'lieu=x']);
+  expect(caches(listes!)).toEqual(['jeu=a', 'jeu=b', 'lieu=x', 'q=z']);
+  expect(html).toContain('href="/demo?jeu=a&jeu=b&lieu=x&q=z&tri=nom&sens=desc"');
+});
+
+test('les puces se placent après le volet des filtres et avant le bouton de tri', () => {
+  const { html } = rendre({ puces: <span>puces</span> });
+
+  expect(html).toMatch(
+    /<\/form><\/div><div class="c-directory-filters__puces"><span>puces<\/span><\/div><button[^>]*c-directory-filters__bouton-tri/,
+  );
+});
+
+test('sans puces, aucun emplacement', () => {
+  expect(rendre().html).not.toContain('c-directory-filters__puces');
+});

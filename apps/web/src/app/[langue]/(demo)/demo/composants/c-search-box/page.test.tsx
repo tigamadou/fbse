@@ -47,3 +47,12 @@ test('une langue inconnue répond 404', async () => {
   await expect(Demo(proprietes('de'))).rejects.toMatchObject(introuvable);
   await expect(generateMetadata(proprietes('de'))).rejects.toMatchObject(introuvable);
 });
+
+test('les jeux de l’adresse sont tous repris dans la recherche', async () => {
+  const html = renderToStaticMarkup(
+    await Demo({ params: Promise.resolve({ langue: 'fr' }), searchParams: Promise.resolve({ jeu: ['a', 'b'] }) }),
+  );
+
+  expect(html).toMatch(/name="categorie" value="competition"\/><input type="hidden" name="jeu" value="a"\/>/);
+  expect(html).toContain('name="jeu" value="b"');
+});

@@ -30,11 +30,11 @@ Critères du § 14 couverts : 2 (calendrier), 3 (rien sur les inscriptions), et 
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 3
+Statut : 🟡 en cours · Prochaine tâche : 4
 
 - [x] **Tâche 1** La lecture de l'API et la preuve des types · `feature/tournois-12-page-calendrier`
 - [x] **Tâche 2** Paramètres d'adresse, jour choisi et liens
-- [ ] **Tâche 3** La page : mois, grille, agenda, mois vide, panne
+- [x] **Tâche 3** La page : mois, grille, agenda, mois vide, panne
 - [ ] **Tâche 4** Filtres et indexation
 - [ ] **Tâche 5** Bout en bout
 - [ ] **Tâche 6** Poids et contrôle visuel

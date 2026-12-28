@@ -1,0 +1,84 @@
+@use 'sass:map';
+@use 'abstracts' as *;
+
+// Aucun « overflow » ici : il décollerait les intitulés de l'agenda
+.p-calendrier {
+  padding-bottom: sp(8);
+  overflow-wrap: anywhere;
+
+  &__tete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp(3) sp(6);
+    padding-block: sp(2) sp(4);
+  }
+
+  &__titre {
+    @include display-title(h1);
+  }
+
+  &__mois {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp(2);
+  }
+
+  &__titre-mois {
+    // La place du plus long des mois : les flèches ne bougent pas d'un mois à l'autre
+    min-width: 11em;
+    text-align: center;
+    font-weight: $weight-bold;
+
+    @include type(lead);
+  }
+
+  // Deux classes : « .c-button--44 » pose aussi les marges
+  .p-calendrier__fleche {
+    min-width: $tap-target;
+    padding-inline: sp(3);
+  }
+
+  &__grille {
+    display: none;
+
+    @include mq(lg) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) map.get($calendar-day-width, 'lg');
+      align-items: start;
+      gap: sp(5);
+    }
+
+    @include mq(xl) {
+      grid-template-columns: minmax(0, 1fr) map.get($calendar-day-width, 'xl');
+    }
+  }
+
+  &__agenda {
+    @include mq(lg) {
+      display: none;
+    }
+  }
+
+  &__liens {
+    padding-top: sp(4);
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: $tap-target;
+      font-weight: $weight-medium;
+    }
+
+    @include mq(lg) {
+      &--etroit {
+        display: none;
+      }
+    }
+  }
+
+  @include mq(md) {
+    padding-bottom: sp(14);
+  }
+}

@@ -33,6 +33,15 @@ const calendrier: Traduction<typeof fr> = {
     titre: 'Calendar unavailable',
     explication: 'The calendar could not be loaded.',
   },
+  page: {
+    titreMois: (mois) => `Calendar — ${mois}`,
+    mois: 'Month',
+    enLigne: 'Online',
+    effacer: 'Clear filters',
+    vide: { titre: 'No tournament this month', explication: 'No tournament is announced for this month.' },
+    reste: { titre: 'No more tournaments this month', explication: 'This month’s tournaments are over.' },
+    videFiltre: { titre: 'No tournament with these filters', explication: 'Clear the filters or change month.' },
+  },
   demo: {
     calendar: {
       titre: 'Calendar grid',

@@ -33,6 +33,15 @@ const calendrier = {
     titre: 'Calendrier indisponible',
     explication: 'Le calendrier n’a pas pu être chargé.',
   },
+  page: {
+    titreMois: (mois: string) => `Calendrier — ${mois}`,
+    mois: 'Mois',
+    enLigne: 'En ligne',
+    effacer: 'Effacer les filtres',
+    vide: { titre: 'Aucun tournoi ce mois-ci', explication: 'Aucun tournoi n’est annoncé pour ce mois.' },
+    reste: { titre: 'Plus de tournoi ce mois-ci', explication: 'Les tournois de ce mois sont passés.' },
+    videFiltre: { titre: 'Aucun tournoi avec ces filtres', explication: 'Effacez les filtres ou changez de mois.' },
+  },
   demo: {
     calendar: {
       titre: 'Grille du calendrier',

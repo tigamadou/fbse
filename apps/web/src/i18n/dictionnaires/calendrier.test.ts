@@ -48,3 +48,10 @@ test('sept jours, du lundi au dimanche', () => {
   expect(en.jours).toHaveLength(7);
   expect(en.jours[6]?.long).toBe('Sunday');
 });
+
+test('les textes de la page', () => {
+  expect(fr.page.titreMois('Octobre 2026')).toBe('Calendrier — Octobre 2026');
+  expect(en.page.titreMois('October 2026')).toBe('Calendar — October 2026');
+  expect([fr.page.mois, fr.page.enLigne, fr.page.effacer]).toEqual(['Mois', 'En ligne', 'Effacer les filtres']);
+  expect([en.page.mois, en.page.enLigne, en.page.effacer]).toEqual(['Month', 'Online', 'Clear filters']);
+});

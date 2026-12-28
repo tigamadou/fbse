@@ -30,15 +30,15 @@ Critères du § 14 couverts : 2 (calendrier), 3 (rien sur les inscriptions), et 
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé · Prochaine tâche : aucune
 
-- [ ] **Tâche 1** La lecture de l'API et la preuve des types · `feature/tournois-12-page-calendrier`
-- [ ] **Tâche 2** Paramètres d'adresse, jour choisi et liens
-- [ ] **Tâche 3** La page : mois, grille, agenda, mois vide, panne
-- [ ] **Tâche 4** Filtres et indexation
-- [ ] **Tâche 5** Bout en bout
-- [ ] **Tâche 6** Poids et contrôle visuel
-- [ ] **Tâche 7** Vérification du lot
+- [x] **Tâche 1** La lecture de l'API et la preuve des types · `feature/tournois-12-page-calendrier`
+- [x] **Tâche 2** Paramètres d'adresse, jour choisi et liens
+- [x] **Tâche 3** La page : mois, grille, agenda, mois vide, panne
+- [x] **Tâche 4** Filtres et indexation
+- [x] **Tâche 5** Bout en bout
+- [x] **Tâche 6** Poids et contrôle visuel
+- [x] **Tâche 7** Vérification du lot
 
 > Reprise : (vide)
 
@@ -50,6 +50,7 @@ tâche : cocher ce qui est fini et noter ici `> Reprise :` l'étape en cours, le
 - `apps/web/src/app/[langue]/(site)/calendrier/**` [nouveau]
 - `apps/web/src/api/calendrier*.ts` (types du lot 8, lecture ajoutée ici)
 - `apps/web/src/i18n/dictionnaires/calendrier.*` (textes du lot 8 ; les manquants s'ajoutent ici)
+- `apps/web/src/styles/abstracts/_tokens.scss` (dérogation lead dev : `$calendar-month-width` seul)
 
 Composants du lot 8 (retouche seulement pour un défaut vu sur la vraie page, test d'abord) :
 
@@ -247,8 +248,9 @@ Ni vue
 « Semaine » (§ 4), ni bascule « Mois » en mobile (§ 8).
 
 Mois vide, sous `lg` : quand `nombreDuMois(c, depuisDe(c)) === 0`, `EmptyState` à la place de l'agenda : « Aucun tournoi ce
-mois-ci » si `nombreDuMois(c) === 0`, « Plus de tournoi ce mois-ci » sinon ; action « Mois suivant » si `suivant`. Avec un
-filtre actif : « Aucun tournoi avec ces filtres », action « Effacer les filtres » (garde le mois). À partir de `lg`, la
+mois-ci » si `nombreDuMois(c) === 0`, « Plus de tournoi ce mois-ci » sinon, filtré ou non ; action « Mois suivant » (filtres
+gardés) si `suivant`. Avec un
+filtre actif **et** `nombreDuMois(c) === 0` : « Aucun tournoi avec ces filtres », action « Effacer les filtres » (garde le mois). À partir de `lg`, la
 grille reste, même vide ; le panneau dit que le jour n'a aucun tournoi.
 
 Textes à ajouter sous `page` (ou reprendre l'équivalent du lot 8), FR puis EN : `titre` « Calendrier » / « Calendar » ;

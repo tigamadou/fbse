@@ -290,3 +290,11 @@ def test_la_base_refuse_un_lieu_incoherent(champs: dict[str, Any]) -> None:
 
     with pytest.raises(IntegrityError, match="tournois_lieu_coherent"):
         creer_tournoi(**champs)
+
+
+def test_la_base_refuse_le_meme_jeu_deux_fois() -> None:
+    jeu = creer_jeu()
+    tournoi = creer_tournoi([jeu])
+
+    with pytest.raises(IntegrityError, match="tournois_jeu_unique"):
+        TournoiJeu.objects.create(tournoi=tournoi, jeu=jeu, ordre=2)

@@ -280,6 +280,25 @@ def test_un_refus_n_ecrit_rien(champ: str, champs: dict[str, Any]) -> None:
     assert releve() == avant
 
 
+# La phrase d'annulation non traduite ne change pas la langue jugée : elle disparaît au rétablissement
+@pytest.mark.parametrize(
+    ("champ", "champs"),
+    [
+        ("etapes", {"etapes": [DonneesEtape(titre_fr="T", phrase_fr="P")]}),
+        ("points_reglement", {"points_reglement": [POINT]}),
+    ],
+)
+def test_un_annule_non_traduit_reste_juge_sur_ses_textes(champ: str, champs: dict[str, Any]) -> None:
+    tournoi = creer_tournoi(statut=Tournoi.Statut.ANNULE, annulation_fr="Salle fermée")
+    refusees = donnees(nom_en="Cup", lieu_en="Hall", **champs)
+    avant = releve()
+
+    with pytest.raises(TournoiRefuse, match=f"^{champ} :"):
+        enregistrer_tournoi(refusees, tournoi)
+
+    assert releve() == avant
+
+
 @pytest.mark.parametrize(
     "champs",
     [

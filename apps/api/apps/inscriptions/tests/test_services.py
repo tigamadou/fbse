@@ -639,3 +639,19 @@ def test_l_objet_rendu_ne_garde_rien_de_perime() -> None:
 
     assert lue.epreuve.remplacants == 1
     assert "alignes_affiches" not in lue.__dict__
+
+
+@pytest.mark.django_db(transaction=True)
+def test_une_inscription_supprimee_pendant_l_attente_est_refusee() -> None:
+    inscription = creer_inscription()
+
+    def supprimer() -> None:
+        Tournoi.objects.select_for_update().get(pk=inscription.epreuve.tournoi_id)
+        Inscription.objects.filter(pk=inscription.pk).delete()
+
+    # Le geste a lu la ligne avant de bloquer sur le tournoi : sa relecture ne la trouve plus
+    erreur = devancer(supprimer, lambda: retirer(Inscription(pk=inscription.pk)))
+
+    assert isinstance(erreur, InscriptionRefusee), erreur
+    assert str(erreur) == "inscription : n'existe plus"
+    assert not Inscription.objects.exists()

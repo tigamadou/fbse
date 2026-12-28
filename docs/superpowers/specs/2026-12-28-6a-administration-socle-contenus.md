@@ -119,14 +119,14 @@ Et :
 |---|---|
 | **Actualités** | Écrire, enregistrer en brouillon, voir l'aperçu, publier, programmer une date, retirer, mettre en vedette, lier un tournoi |
 | **Médias** | Importer (JPG, PNG, WebP, 10 Mo ; contenu réel vérifié, données de position retirées), description obligatoire, crédit, droits « acquis » à cocher, où l'image sert ; suppression seulement si elle ne sert nulle part |
-| **Pages** | Dates clés, bureau, commissions, ligues, mandat, questions fréquentes, coordonnées, textes officiels (PDF ou XLSX, 20 Mo, macros refusées, comme en 2b ; famille, date, remplacement) |
+| **Pages** | Dates clés, bureau, commissions, ligues, mandat, questions fréquentes, textes officiels (PDF ou XLSX, 20 Mo, macros refusées, comme en 2b ; famille, date, remplacement) |
 | **Textes légaux** | Rédiger une version (paragraphes et listes seulement, 2c), comparer à la précédente, publier ; une version publiée ne se modifie pas (2c) |
 | **Sélections, partenaires** | Effectif, staff, méthode, échéances, résultats ; niveau, logo, ordre |
 | **Jeux officiels** | Fiche de la 3a, images, règlement, individuel ou en équipe, activer, ordonner |
 
 - **Éditeur** : exactement les blocs et mises en forme de la 2a, ni plus ni moins ; un collage depuis Word ou le web est nettoyé. L'API vérifie de nouveau tout ce qu'elle reçoit.
 - **Enregistrement automatique** du brouillon toutes les 30 secondes et à la perte de connexion, sur l'appareil puis sur le serveur. Les dix dernières versions d'un article se restaurent.
-- **Aperçu** : la vraie page du site, par un lien d'une heure réservé aux administrateurs, en français et en anglais, aux tailles téléphone et ordinateur.
+- **Aperçu**, pour les actualités seulement : la vraie page du site, par un lien d'une heure réservé aux administrateurs, en français et en anglais, aux tailles téléphone et ordinateur.
 - **Traduction** : chaque liste montre ce qui manque en anglais. Aucune traduction automatique.
 - **Envoi des fichiers** : du navigateur directement vers l'API, sans passer par une action de Next.js, qui refuse au-delà de 1 Mo ; progression, reprise après échec, message clair au-delà de la limite.
 - **Champs bornés** : chaque champ affiche et impose la longueur que son composant public accepte.
@@ -198,16 +198,12 @@ Détail visuel des écrans non dessinés dans le respect des deux gabarits, exte
 ## 17. Organisation du travail
 
 Mission devteam `administration`, branche `feature/administration`, partie de `develop` **après la fusion de la 5b**. Plans : [docs/superpowers/plans/administration/](../plans/administration/README.md).
-Dix-huit lots, confrontés au code réel avant le lancement.
+Vingt lots, confrontés au code réel avant le lancement.
 
 ```
-1-acces ─┬─ 2-parametres ─┬─ 3-contenus (1) ─ 4-demonstration (2, 3) ────────────────────────────┐
-         │                └─ 5-api-acces (2) ─ 6-api-articles (3, 5) ─ 7-api-pages (6) ─ 8-api-fiches (7)
-9-gabarits ─┬─ 10-habillage (4, 5, 9) ─┬─ 12-ecrans-articles (6, 10, 11) ────────────────────────┤
-            └─ 11-editeur (9)          ├─ 13-ecrans-pages (7, 10, 11) ───────────────────────────┼─ 18-ouverture
-                                       ├─ 14-ecrans-fiches (8, 10) ──────────────────────────────┤
-                                       └─ 15-ecrans-parametres (10) ─────────────────────────────┤
-16-maintenance (4, 5) ── 17-textes-legaux (aucun) ───────────────────────────────────────────────┘ (16 et 17 sont indépendants)
+1 → 2 → 5 (2) → 6 (3, 5) → 7 (6, 19) → 8 (7)          1 → 3 → 19 (1, 3)          4 (2, 17, 19)
+9 → 20 → 11 (20)                                       10 (4, 5, 20) → 15 (10), 16 (4, 5, 10)
+12 (6, 10, 11), 13 (7, 10, 11), 14 (8, 10) → 18 (tous)
 ```
 
 Les lots 1, 9 et 17 démarrent ensemble.
@@ -220,22 +216,24 @@ Conventions de la 5a (§ 16). Les composants du panel vont dans `src/composants/
 |---|---|---|---|---|
 | `1-acces` | | api | App `administration` : rôles, permissions, invitations, code par e-mail, session du panel, lien de secours, commission, journal ; base commune des routes du panel | `api:administration/**`, `api:comptes/**`, `/Makefile`, `/make/**` hors `devteam.mk` |
 | `2-parametres` | 1 | api | App `parametres` : réglages, SMTP chiffré, messages facultatifs, maintenance, accès pilote ; branchement dans le contact, les comptes, les inscriptions et le classement | `api:parametres/**`, `api:{courriel,contact,comptes,accords,inscriptions,classements,avis}/**` hors `demo*.py`, `/apps/api/config/settings.py` |
-| `3-contenus` | 1 | api | Services manquants pour écrire tout le § 8 : versions d'un article, publication programmée, médias, remplacement, retrait d'un fichier, version légale en brouillon | `api:{actualites,images,federation,textes,legal,selections,partenaires,jeux,associations}/**` hors `demo*.py`, `serializers.py`, `views.py`, `urls.py`, et hors `api:legal/redaction/**` |
-| `4-demonstration` | 2, 3 | complet | Données du § 13 | `api:{administration,parametres,actualites,legal,comptes}/demo*.py`, leurs tests, `api:chiffres/tests/test_chargement.py`, `e2e/tests/{accueil,actualites}.spec.ts`, `/docs/comptes-de-demonstration.md` |
+| `3-contenus` | 1 | api | Versions d'un article, publication programmée, médias, retrait d'un fichier | `api:{actualites,images}/**` hors `demo*.py`, `serializers.py`, `views.py`, `urls.py` |
+| `19-contenus-federation` | 1, 3 | api | Services des textes, de l'institution, des sélections, des partenaires, des jeux et des versions légales | `api:{federation,textes,legal,selections,partenaires,jeux,associations}/**`, mêmes exclusions, et hors `api:legal/contenus/**` |
+| `4-demonstration` | 2, 17, 19 | complet | Données du § 13 | `api:{administration,parametres,actualites,legal,comptes}/demo*.py`, leurs tests, `api:chiffres/tests/test_chargement.py`, `e2e/tests/{accueil,actualites}.spec.ts`, `/docs/comptes-de-demonstration.md` |
 | `5-api-acces` | 2 | complet | Entrée, code, moi, administrateurs, rôles, paramètres, essai SMTP, maintenance | `api:{administration,parametres}/{serializers,views,urls}.py` et leurs `tests/test_api*.py`, fichiers générés |
 | `6-api-articles` | 3, 5 | complet | Actualités, versions, aperçu, médias, envoi de fichiers | `api:{actualites,images}/admin/**`, fichiers générés |
-| `7-api-pages` | 6 | complet | Pages de la fédération, textes officiels, textes légaux | `api:{federation,textes,legal}/admin/**`, fichiers générés |
+| `7-api-pages` | 6, 19 | complet | Pages de la fédération, textes officiels, textes légaux | `api:{federation,textes,legal}/admin/**`, fichiers générés |
 | `8-api-fiches` | 7 | complet | Sélections, partenaires, jeux | `api:{selections,partenaires,jeux}/admin/**`, fichiers générés |
-| `9-gabarits` | | complet | Les deux gabarits du § 7 : liste, fiche, champs, barre d'enregistrement, conflit, confirmation, menu ; relais vers l'API du panel ; tokens | `src/composants/admin/**` hors `Editor/`, `src/api/admin/{client,types}*.ts`, `src/i18n/dictionnaires/admin.*`, `src/styles/**` |
-| `10-habillage` | 4, 5, 9 | complet | Groupe `(admin)`, entrée et code, menu selon les droits, administrateurs et rôles | `src/app/(admin)/**` hors les dossiers des lots 12 à 15, `src/proxy.ts`, `src/api/admin/acces*.ts`, `e2e/tests/admin/{acces,roles}.spec.ts` |
-| `11-editeur` | 9 | complet | `Editor` : blocs de la 2a, collage nettoyé, enregistrement automatique | `src/composants/admin/Editor/**`, `/apps/web/package.json`, `/apps/web/package-lock.json` |
+| `9-gabarits` | | complet | Gabarit de liste, menu, confirmation ; relais vers l'API du panel ; tokens | Liste dans le plan, `src/api/admin/{client,types}*.ts`, `src/i18n/dictionnaires/admin.*`, `src/styles/**` |
+| `20-saisie` | 9 | complet | Gabarit de fiche : champs, barre d'enregistrement, conflit, envoi de fichiers, choix d'image | Liste dans le plan |
+| `10-habillage` | 4, 5, 20 | complet | Groupe `(admin)`, entrée et code, menu selon les droits, administrateurs et rôles | `src/app/(admin)/**` hors les dossiers des lots 12 à 15, `src/proxy.ts`, `src/api/admin/acces*.ts`, `e2e/tests/admin/{acces,roles}.spec.ts` |
+| `11-editeur` | 20 | complet | `Editor` : blocs de la 2a, collage nettoyé, enregistrement automatique | `src/composants/admin/Editor/**`, `/apps/web/package.json`, `/apps/web/package-lock.json` |
 | `12-ecrans-articles` | 6, 10, 11 | complet | Actualités, aperçu, médias | `src/app/(admin)/admin/{actualites,medias}/**`, `src/app/[langue]/(site)/actualites/**`, `src/api/admin/{articles,medias}*.ts`, `e2e/tests/admin/{actualites,medias}.spec.ts` |
 | `13-ecrans-pages` | 7, 10, 11 | complet | Pages, textes officiels, textes légaux | `src/app/(admin)/admin/{pages,textes-legaux}/**`, `src/api/admin/{pages,textes}*.ts`, `e2e/tests/admin/{pages,textes-legaux}.spec.ts` |
 | `14-ecrans-fiches` | 8, 10 | complet | Sélections, partenaires, jeux | `src/app/(admin)/admin/{selections,partenaires,jeux}/**`, `src/api/admin/fiches*.ts`, `e2e/tests/admin/{selections,partenaires,jeux}.spec.ts` |
 | `15-ecrans-parametres` | 10 | complet | Paramètres du § 9 | `src/app/(admin)/admin/parametres/**`, `src/api/admin/parametres*.ts`, `e2e/tests/admin/parametres.spec.ts` |
 | `16-maintenance` | 4, 5, 10 | complet | Site en 503, accès pilote, inscriptions fermées, logo et coordonnées lus dans les paramètres | `src/proxy*.ts` (après 10), `src/fiches/**`, `src/app/[langue]/(nu)/maintenance/**`, `src/composants/{SiteHeader,SiteFooter}/**`, `api:noyau/{sante,views}.py` et leurs tests, `/docker/Caddyfile`, `e2e/tests/maintenance.spec.ts` |
-| `17-textes-legaux` | | complet | Version du § 12 | `api:legal/redaction/**`, `api:legal/migrations/**`, `e2e/tests/legal.spec.ts` |
-| `18-ouverture` | 1 à 17 | complet | Preuve de chaque critère du § 14, droits par route et par rôle, poids public inchangé, parcours | `src/app/(admin)/**`, `src/composants/admin/**`, `src/api/admin/**`, `src/app/[langue]/(site)/compte/**`, `e2e/tests/**`, `/docs/administration.md`, `docs/superpowers/specs/README.md` |
+| `17-textes-legaux` | | complet | Version du § 12 | `api:legal/contenus/**`, `api:legal/demo.py`, `e2e/tests/legal.spec.ts` |
+| `18-ouverture` | tous | complet | Preuve de chaque critère du § 14, droits par route et par rôle, poids public inchangé, parcours | `src/app/(admin)/**`, `src/composants/admin/**`, `src/api/admin/**`, `src/app/[langue]/(site)/compte/**`, `e2e/tests/**`, `/docs/administration.md`, `docs/superpowers/specs/README.md` |
 
 ### Contrats entre lots
 
@@ -282,7 +280,7 @@ export function Editor(p: { initial: Bloc[]; onChange: (blocs: Bloc[]) => void; 
 | 2 | 3 | Services des domaines | Ensemble, sans app commune |
 | 2 | 5 | `administration`, `parametres` | Successifs : le 5 attend le 2 |
 | 3 | 6, 7, 8 | Services ; dossiers `admin/` | Successifs ; un domaine par lot |
-| 3 | 17 | `api:legal/**` | Rédaction et migrations de contenu au 17 seul ; une migration de structure au 3, avant fusion du 17 si elle existe, se règle à l'intégration |
+| 19 | 17 | `api:legal/**` | Contenus au 17, services au 19 ; aucune migration au 17 |
 | 5 à 8 | tous | Fichiers générés | Un seul actif à la fois |
 | 9 | 10 à 15 | Gabarits, menu | Successifs ; figés ensuite, un défaut se signale |
 | 10 | 12 à 16 | Groupe `(admin)`, `proxy.ts` | Un dossier par lot ; `proxy.ts` au 16 après le 10 |
@@ -292,9 +290,24 @@ export function Editor(p: { initial: Bloc[]; onChange: (blocs: Bloc[]) => void; 
 
 Rendus au découpage, le 2026-12-28 :
 
-- **Menu** : le lot 9 le construit entier, entrées de la 6b comprises ; une entrée sans écran livré est absente, comme sur le site public.
+- **Menu** : le lot 9 le construit entier, entrées de la 6b comprises ; la liste des écrans livrés est au lot 10 ; une entrée sans écran livré est absente, comme sur le site public.
 - **Aperçu** : la vraie page publique, ouverte par un jeton d'une heure ; elle est alors `no-store` et `noindex`.
 - **Écriture atomique** : une route du panel qui écrit sans journal fait échouer un test.
 - **Poids** : un test compare le JavaScript des pages publiques avant et après ; aucun fichier dans `poids/` pour le panel.
 - **`/admin`** n'a pas de préfixe de langue ; `/en/admin` donne la 404.
 - **Barème** : l'onglet Compétitions crée une version de `classements.Bareme` (4c), jamais une modification.
+
+Rendus à la relecture croisée des plans (détail dans « Arbitrages reçus » de chaque plan, qui prime sur les contrats ci-dessus) :
+
+- **Scissions** : les contenus de la fédération quittent le lot 3 pour le lot 19 ; la fiche quitte le lot 9 pour le lot 20.
+- **Entrée** : `/entree`, `/entree/lien/lecture` et `/entree/lien` s'ajoutent (invitation, premier administrateur, secours). Mot de passe redemandé : champ `mot_de_passe_actuel` dans l'écriture.
+- **Rôles** : un super administrateur seul donne un rôle, change les cases ou nomme la commission. À confirmer par le porteur.
+- **Version d'une fiche** : empreinte de ses valeurs ; sans `If-Match`, 428 ; le 409 rend la fiche entière.
+- **Coordonnées** : dans les paramètres seulement, plus dans « Pages ».
+- **Médiathèque** : une photo de joueur n'y paraît jamais.
+- **Aperçu** : actualités seulement en 6a, sur `/actualites/apercu/<jeton>`. À confirmer par le porteur.
+- **Suppression** : les lignes d'une page (dates clés, bureau, commissions, échéances, résultats) se suppriment, avec confirmation et journal ; un partenaire se retire.
+- **Textes légaux** : le dépôt numérote en 0.x, le panel à partir de 1.0.
+- **SMTP** : changer de serveur exige de ressaisir le mot de passe ; en cas d'échec, l'envoi repart par le serveur du déploiement.
+- **Maintenance** : ouverte par défaut, fermée par une valeur écrite sur une base neuve de production ; les lectures directes de l'API ne sont pas fermées.
+- **Action à risque** : une ligne de `compose.apps.yml` au lot 16, à accorder au lancement.

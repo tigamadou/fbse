@@ -89,6 +89,8 @@ for (const { prefixe, langue, accueil, annuaire, actuel } of [
 }
 
 test('deux teams, parti puis revenu, ou sans passage : ni bloc ni titre vide', async ({ page, request }, info) => {
+  // Une fiche lue par joueur affichable
+  test.slow();
   const fiches: Fiche[] = [];
   for (const { slug } of await tous(request)) fiches.push(await lireFiche(request, slug));
   const cas = {
@@ -167,6 +169,8 @@ test('un bloc absent ne laisse aucune colonne vide', async ({ page }) => {
 
 for (const { slug, pseudo, nom, team } of NON_AFFICHABLES) {
   test(`${slug} n’est montré nulle part`, async ({ page, request }) => {
+    // La liste entière des joueurs, page après page
+    test.slow();
     // Ses adresses : celles d'un joueur inconnu, jamais « supprimé »
     // Un code de lien n’admet pas le souligné et le vrai code est tiré au sort : seul « lys » a des adresses courtes à
     // essayer. La protection avec le vrai code est prouvée par apps/api/apps/joueurs/tests/test_liens.py.

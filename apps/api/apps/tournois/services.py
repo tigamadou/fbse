@@ -337,7 +337,8 @@ def _ecrire_les_epreuves(tournoi: Tournoi, epreuves: Sequence[DonneesEpreuve]) -
         raise TournoiRefuse("epreuves : un jeu retiré a des inscriptions") from protegee
     # L'unicité du rang n'est pas différable : les lignes gardées s'écartent avant d'être réordonnées
     TournoiJeu.objects.filter(tournoi=tournoi).update(ordre=F("ordre") + RANG_PROVISOIRE)
-    gardees, nouvelles = [], []
+    gardees: list[TournoiJeu] = []
+    nouvelles: list[TournoiJeu] = []
     for ordre, epreuve in enumerate(epreuves, start=1):
         ligne = lignes.get(epreuve.jeu.pk) or TournoiJeu(tournoi=tournoi, jeu=epreuve.jeu)
         ligne.ordre, ligne.participants = ordre, epreuve.participants

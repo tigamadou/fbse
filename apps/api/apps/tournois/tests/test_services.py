@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 
@@ -119,9 +120,10 @@ def test_la_creation_ecrit_chaque_champ_en_brouillon() -> None:
         None,
         points,
     )
-    assert [
-        (e.jeu, e.ordre, e.participants, e.titulaires, e.remplacants, e.places) for e in lu.liaisons.all()
-    ] == [(mlbb, 1, "teams", 5, 2, 16), (tekken, 2, "joueurs", None, 0, None)]
+    assert [(e.jeu, e.ordre, e.participants, e.titulaires, e.remplacants, e.places) for e in lu.liaisons.all()] == [
+        (mlbb, 1, "teams", 5, 2, 16),
+        (tekken, 2, "joueurs", None, 0, None),
+    ]
     assert [(e.ordre, e.titre_fr, e.titre_en, e.horaire_fr, e.horaire_en) for e in lu.etapes.all()] == [
         (1, "Accueil", "Doors", "9 h", "9 am"),
         (2, "Finale", "Final", "", ""),
@@ -296,7 +298,7 @@ def test_un_refus_n_ecrit_rien(champ: str, champs: dict[str, Any]) -> None:
 def test_une_epreuve_hors_regle_est_refusee(champs: dict[str, Any]) -> None:
     refusees = donnees(epreuves=[DonneesEpreuve(jeu=creer_jeu(), **champs)])
 
-    with pytest.raises(TournoiRefuse, match="^epreuves :"):
+    with pytest.raises(TournoiRefuse, match=r"^epreuves :"):
         enregistrer_tournoi(refusees)
 
     assert not Tournoi.objects.exists()
@@ -305,7 +307,7 @@ def test_une_epreuve_hors_regle_est_refusee(champs: dict[str, Any]) -> None:
 def test_un_jeu_deux_fois_est_refuse() -> None:
     jeu = creer_jeu()
 
-    with pytest.raises(TournoiRefuse, match="^epreuves : le même jeu deux fois"):
+    with pytest.raises(TournoiRefuse, match=r"^epreuves : le même jeu deux fois"):
         enregistrer_tournoi(donnees(epreuves=[DonneesEpreuve(jeu=jeu), DonneesEpreuve(jeu=jeu)]))
 
     assert not Tournoi.objects.exists()
@@ -344,7 +346,7 @@ def test_un_jeu_inscrit_ne_se_retire_pas() -> None:
 
     pre_delete.connect(proteger, sender=TournoiJeu)
     try:
-        with pytest.raises(TournoiRefuse, match="^epreuves : un jeu retiré a des inscriptions"):
+        with pytest.raises(TournoiRefuse, match=r"^epreuves : un jeu retiré a des inscriptions"):
             enregistrer_tournoi(donnees(epreuves=[DonneesEpreuve(jeu=a)]), tournoi)
     finally:
         pre_delete.disconnect(proteger, sender=TournoiJeu)
@@ -356,7 +358,7 @@ def test_un_tournoi_supprime_entre_temps_n_est_pas_recree() -> None:
     tournoi = enregistrer_tournoi(donnees())
     Tournoi.objects.filter(pk=tournoi.pk).delete()
 
-    with pytest.raises(TournoiRefuse, match="^tournoi : n'existe plus"):
+    with pytest.raises(TournoiRefuse, match=r"^tournoi : n'existe plus"):
         enregistrer_tournoi(donnees(), tournoi)
 
     assert not Tournoi.objects.exists()
@@ -374,7 +376,7 @@ def test_une_adresse_prise_au_meme_instant_est_refusee() -> None:
 
     with (
         connection.execute_wrapper(devancer),
-        pytest.raises(TournoiRefuse, match="^nom : adresse prise au même instant, recommencer"),
+        pytest.raises(TournoiRefuse, match=r"^nom : adresse prise au même instant, recommencer"),
     ):
         enregistrer_tournoi(donnees(epreuves=[DonneesEpreuve(jeu=jeu)]))
 
@@ -401,7 +403,7 @@ def test_les_statuts_suivent_leur_ordre(depuis: str, vers: str) -> None:
         assert changer_statut(tournoi, vers) is tournoi
         attendu = vers
     else:
-        with pytest.raises(TournoiRefuse, match="^statut :"):
+        with pytest.raises(TournoiRefuse, match=r"^statut :"):
             changer_statut(tournoi, vers)
         attendu = depuis
 
@@ -409,7 +411,7 @@ def test_les_statuts_suivent_leur_ordre(depuis: str, vers: str) -> None:
 
 
 def test_un_statut_inconnu_est_refuse() -> None:
-    with pytest.raises(TournoiRefuse, match="^statut : inconnu"):
+    with pytest.raises(TournoiRefuse, match=r"^statut : inconnu"):
         changer_statut(creer_tournoi(), "reporte")
 
 
@@ -417,7 +419,7 @@ def test_le_statut_se_lit_dans_la_base_et_non_dans_l_objet() -> None:
     tournoi = creer_tournoi(statut=Tournoi.Statut.TERMINE)
     tournoi.statut = "brouillon"
 
-    with pytest.raises(TournoiRefuse, match="^statut :"):
+    with pytest.raises(TournoiRefuse, match=r"^statut :"):
         changer_statut(tournoi, "a-venir")
 
 
@@ -452,7 +454,7 @@ def test_la_phrase_d_annulation_se_pose_se_remplace_et_s_efface() -> None:
 def test_une_annulation_hors_regle_est_refusee(vers: str, francais: str, anglais: str) -> None:
     tournoi = creer_tournoi()
 
-    with pytest.raises(TournoiRefuse, match="^annulation"):
+    with pytest.raises(TournoiRefuse, match=r"^annulation"):
         changer_statut(tournoi, vers, annulation_fr=francais, annulation_en=anglais)
 
     assert annulation_de(tournoi) == ("a-venir", "", "")
@@ -472,7 +474,7 @@ def test_seul_un_brouillon_se_supprime(statut: str) -> None:
     tournoi = creer_tournoi(statut=statut)
     avant = releve()
 
-    with pytest.raises(TournoiRefuse, match="^statut :"):
+    with pytest.raises(TournoiRefuse, match=r"^statut :"):
         supprimer_brouillon(tournoi)
 
     assert releve() == avant
@@ -487,7 +489,7 @@ def test_un_tournoi_inscrit_ne_se_supprime_pas() -> None:
 
     pre_delete.connect(proteger, sender=TournoiJeu)
     try:
-        with pytest.raises(TournoiRefuse, match="^epreuves : ce tournoi a des inscriptions"):
+        with pytest.raises(TournoiRefuse, match=r"^epreuves : ce tournoi a des inscriptions"):
             supprimer_brouillon(tournoi)
     finally:
         pre_delete.disconnect(proteger, sender=TournoiJeu)
@@ -495,13 +497,14 @@ def test_un_tournoi_inscrit_ne_se_supprime_pas() -> None:
     assert releve() == avant
 
 
-@pytest.mark.parametrize("geste", ["statut", "suppression"])
-def test_un_tournoi_disparu_est_refuse(geste: str) -> None:
+@pytest.mark.parametrize(
+    "geste",
+    [lambda tournoi: changer_statut(tournoi, "a-venir"), supprimer_brouillon],
+    ids=["statut", "suppression"],
+)
+def test_un_tournoi_disparu_est_refuse(geste: Callable[[Tournoi], object]) -> None:
     tournoi = creer_tournoi(statut=Tournoi.Statut.BROUILLON)
     Tournoi.objects.filter(pk=tournoi.pk).delete()
 
-    with pytest.raises(TournoiRefuse, match="^tournoi : n'existe plus"):
-        if geste == "statut":
-            changer_statut(tournoi, "a-venir")
-        else:
-            supprimer_brouillon(tournoi)
+    with pytest.raises(TournoiRefuse, match=r"^tournoi : n'existe plus"):
+        geste(tournoi)

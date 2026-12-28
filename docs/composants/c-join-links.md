@@ -13,7 +13,7 @@ JoinLinks(p: { communaute: FicheCommunaute; langue: Langue; partage: ReactNode; 
 Composant serveur, sans titre : la page le compose avec son `h2` (texte `blocs.rejoindre`).
 
 - **Un lien par plateforme**, dans l'ordre reçu, le premier en sombre ; par le lien court `/k/<code>/<service>`, jamais
-  l'adresse du groupe ; nouvel onglet, `nofollow`. La précision porte `lang` quand elle n'est pas dans la langue de la page.
+  l'adresse du groupe ; nouvel onglet, annoncé par une mention `u-sr-only` à la fin du nom, `nofollow`. La précision porte `lang` quand elle n'est pas dans la langue de la page.
 - **Date** : la plus ancienne des dates de contrôle, au jour près.
 - **Actions** : `partage` (le `SharePanel` posé par la page), puis « Signaler un lien » à l'adresse `signaler`, déjà
   localisée ; en deux colonnes à partir de 768 px.

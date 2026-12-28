@@ -81,7 +81,7 @@ async function lireQr(panneau: Locator): Promise<string> {
   return resultat?.text ?? '';
 }
 
-for (const { prefixe, langue, accueil, annuaire, rejoindre, blocs, controle } of [
+for (const { prefixe, langue, accueil, annuaire, rejoindre, blocs, controle, onglet } of [
   {
     prefixe: '',
     langue: 'fr',
@@ -90,6 +90,7 @@ for (const { prefixe, langue, accueil, annuaire, rejoindre, blocs, controle } of
     rejoindre: 'Rejoindre',
     blocs: ['Rejoindre la communauté', 'Tournois en cours et à venir', 'Tournois passés', 'Communautés similaires'],
     controle: 'dernier contrôle le',
+    onglet: '(nouvel onglet)',
   },
   {
     prefixe: '/en',
@@ -99,6 +100,7 @@ for (const { prefixe, langue, accueil, annuaire, rejoindre, blocs, controle } of
     rejoindre: 'Join',
     blocs: ['Join the community', 'Current and upcoming tournaments', 'Past tournaments', 'Similar communities'],
     controle: 'last check on',
+    onglet: '(opens in a new tab)',
   },
 ] as const) {
   test(`${prefixe}${CHEMIN} : en-tête, liens et blocs, accessible, sans débordement`, async ({
@@ -118,6 +120,11 @@ for (const { prefixe, langue, accueil, annuaire, rejoindre, blocs, controle } of
     await expect(boutons(page).locator('.c-join-links__nom')).toHaveText(
       liens.map(({ nom }) => `${rejoindre} · ${nom}`),
     );
+    for (const [rang, { nom }] of liens.entries()) {
+      // La précision, quand il y en a une, se lit entre la plateforme et la mention
+      const attendu = new RegExp(`^${rejoindre} · ${nom}\\b.*${onglet.replace(/[()]/g, '\\$&')}$`);
+      await expect(boutons(page).nth(rang)).toHaveAccessibleName(attendu);
+    }
     const ancien = liens.map((lien) => lien.controle).sort()[0]!;
     await expect(page.locator('.c-join-links__controle time')).toHaveAttribute('datetime', ancien);
     await expect(page.locator('.c-join-links__controle')).toContainText(controle);

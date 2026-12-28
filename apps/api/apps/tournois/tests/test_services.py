@@ -18,9 +18,11 @@ from apps.tournois.services import (
     DonneesEtape,
     DonneesTournoi,
     TournoiRefuse,
+    changer_statut,
     enregistrer_tournoi,
+    supprimer_brouillon,
 )
-from apps.tournois.tests.fabriques import creer_tournoi
+from apps.tournois.tests.fabriques import creer_etape, creer_tournoi
 
 pytestmark = pytest.mark.django_db
 
@@ -377,3 +379,129 @@ def test_une_adresse_prise_au_meme_instant_est_refusee() -> None:
         enregistrer_tournoi(donnees(epreuves=[DonneesEpreuve(jeu=jeu)]))
 
     assert not TournoiJeu.objects.exists()
+
+
+STATUTS = list(Tournoi.Statut.values)
+PERMIS = {
+    "brouillon": {"a-venir"},
+    "a-venir": {"brouillon", "inscriptions-ouvertes", "en-cours", "annule"},
+    "inscriptions-ouvertes": {"a-venir", "en-cours", "annule"},
+    "en-cours": {"a-venir", "inscriptions-ouvertes", "termine", "annule"},
+    "termine": {"en-cours"},
+    "annule": {"a-venir", "inscriptions-ouvertes", "en-cours"},
+}
+
+
+@pytest.mark.parametrize("vers", STATUTS)
+@pytest.mark.parametrize("depuis", STATUTS)
+def test_les_statuts_suivent_leur_ordre(depuis: str, vers: str) -> None:
+    tournoi = creer_tournoi(statut=depuis)
+
+    if vers == depuis or vers in PERMIS[depuis]:
+        assert changer_statut(tournoi, vers) is tournoi
+        attendu = vers
+    else:
+        with pytest.raises(TournoiRefuse, match="^statut :"):
+            changer_statut(tournoi, vers)
+        attendu = depuis
+
+    assert Tournoi.objects.get(pk=tournoi.pk).statut == attendu
+
+
+def test_un_statut_inconnu_est_refuse() -> None:
+    with pytest.raises(TournoiRefuse, match="^statut : inconnu"):
+        changer_statut(creer_tournoi(), "reporte")
+
+
+def test_le_statut_se_lit_dans_la_base_et_non_dans_l_objet() -> None:
+    tournoi = creer_tournoi(statut=Tournoi.Statut.TERMINE)
+    tournoi.statut = "brouillon"
+
+    with pytest.raises(TournoiRefuse, match="^statut :"):
+        changer_statut(tournoi, "a-venir")
+
+
+def annulation_de(tournoi: Tournoi) -> tuple[str, str, str]:
+    lu = Tournoi.objects.get(pk=tournoi.pk)
+    return lu.statut, lu.annulation_fr, lu.annulation_en
+
+
+def test_la_phrase_d_annulation_se_pose_se_remplace_et_s_efface() -> None:
+    tournoi = creer_tournoi()
+
+    changer_statut(tournoi, "annule", annulation_fr=" Salle fermée ", annulation_en="Venue closed")
+    assert annulation_de(tournoi) == ("annule", "Salle fermée", "Venue closed")
+
+    changer_statut(tournoi, "annule", annulation_fr="Grève")
+    assert annulation_de(tournoi) == ("annule", "Grève", "")
+
+    changer_statut(tournoi, "a-venir")
+    assert annulation_de(tournoi) == ("a-venir", "", "")
+
+
+@pytest.mark.parametrize(
+    ("vers", "francais", "anglais"),
+    [
+        ("en-cours", "Salle fermée", ""),
+        ("en-cours", "", "Venue closed"),
+        ("annule", "a" * 161, ""),
+        ("annule", "<b>Non</b>", ""),
+        ("annule", "", "Venue closed"),
+    ],
+)
+def test_une_annulation_hors_regle_est_refusee(vers: str, francais: str, anglais: str) -> None:
+    tournoi = creer_tournoi()
+
+    with pytest.raises(TournoiRefuse, match="^annulation"):
+        changer_statut(tournoi, vers, annulation_fr=francais, annulation_en=anglais)
+
+    assert annulation_de(tournoi) == ("a-venir", "", "")
+
+
+def test_un_brouillon_se_supprime_avec_ses_epreuves_et_ses_etapes() -> None:
+    tournoi = creer_tournoi(statut=Tournoi.Statut.BROUILLON)
+    creer_etape(tournoi)
+
+    supprimer_brouillon(tournoi)
+
+    assert releve() == ([], [], [])
+
+
+@pytest.mark.parametrize("statut", [statut for statut in STATUTS if statut != "brouillon"])
+def test_seul_un_brouillon_se_supprime(statut: str) -> None:
+    tournoi = creer_tournoi(statut=statut)
+    avant = releve()
+
+    with pytest.raises(TournoiRefuse, match="^statut :"):
+        supprimer_brouillon(tournoi)
+
+    assert releve() == avant
+
+
+def test_un_tournoi_inscrit_ne_se_supprime_pas() -> None:
+    tournoi = creer_tournoi(statut=Tournoi.Statut.BROUILLON)
+    avant = releve()
+
+    def proteger(**_: object) -> None:
+        raise ProtectedError("inscriptions", set())
+
+    pre_delete.connect(proteger, sender=TournoiJeu)
+    try:
+        with pytest.raises(TournoiRefuse, match="^epreuves : ce tournoi a des inscriptions"):
+            supprimer_brouillon(tournoi)
+    finally:
+        pre_delete.disconnect(proteger, sender=TournoiJeu)
+
+    assert releve() == avant
+
+
+@pytest.mark.parametrize("geste", ["statut", "suppression"])
+def test_un_tournoi_disparu_est_refuse(geste: str) -> None:
+    tournoi = creer_tournoi(statut=Tournoi.Statut.BROUILLON)
+    Tournoi.objects.filter(pk=tournoi.pk).delete()
+
+    with pytest.raises(TournoiRefuse, match="^tournoi : n'existe plus"):
+        if geste == "statut":
+            changer_statut(tournoi, "a-venir")
+        else:
+            supprimer_brouillon(tournoi)

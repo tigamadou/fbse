@@ -49,6 +49,16 @@ PAIRES = {
     "materiel": PRATIQUE_MAX,
     "spectateurs": PRATIQUE_MAX,
 }
+Statut = Tournoi.Statut
+# Les statuts qui peuvent suivre chacun, retours compris : aucun score avant la 4b
+SUITES: dict[str, tuple[str, ...]] = {
+    Statut.BROUILLON: (Statut.A_VENIR,),
+    Statut.A_VENIR: (Statut.BROUILLON, Statut.INSCRIPTIONS_OUVERTES, Statut.EN_COURS, Statut.ANNULE),
+    Statut.INSCRIPTIONS_OUVERTES: (Statut.A_VENIR, Statut.EN_COURS, Statut.ANNULE),
+    Statut.EN_COURS: (Statut.A_VENIR, Statut.INSCRIPTIONS_OUVERTES, Statut.TERMINE, Statut.ANNULE),
+    Statut.TERMINE: (Statut.EN_COURS,),
+    Statut.ANNULE: (Statut.A_VENIR, Statut.INSCRIPTIONS_OUVERTES, Statut.EN_COURS),
+}
 
 
 class TournoiRefuse(ValueError):
@@ -360,3 +370,31 @@ def enregistrer_tournoi(donnees: DonneesTournoi, tournoi: Tournoi | None = None)
     )
     _oublier_les_prechargements(tournoi)
     return tournoi
+
+
+@transaction.atomic
+def changer_statut(tournoi: Tournoi, statut: str, *, annulation_fr: str = "", annulation_en: str = "") -> Tournoi:
+    """Suit l'ordre des statuts ; la phrase d'un annulé est remplacée, elle s'efface en quittant ce statut."""
+    if statut not in Tournoi.Statut.values:
+        raise TournoiRefuse("statut : inconnu")
+    francais, anglais = _paire("annulation", annulation_fr, annulation_en, PRATIQUE_MAX)
+    if statut != Tournoi.Statut.ANNULE and francais:
+        raise TournoiRefuse("annulation : réservée à un tournoi annulé")
+    _verrouiller(tournoi)
+    if statut != tournoi.statut and statut not in SUITES[tournoi.statut]:
+        raise TournoiRefuse(f"statut : de « {tournoi.statut} » à « {statut} » n'est pas permis")
+    tournoi.statut, tournoi.annulation_fr, tournoi.annulation_en = statut, francais, anglais
+    tournoi.save(update_fields=["statut", "annulation_fr", "annulation_en"])
+    return tournoi
+
+
+@transaction.atomic
+def supprimer_brouillon(tournoi: Tournoi) -> None:
+    """Un brouillon se supprime, avec ses épreuves et ses étapes ; tout autre tournoi est public et reste."""
+    _verrouiller(tournoi)
+    if tournoi.statut != Tournoi.Statut.BROUILLON:
+        raise TournoiRefuse("statut : seul un brouillon se supprime")
+    try:
+        tournoi.delete()
+    except ProtectedError as protege:
+        raise TournoiRefuse("epreuves : ce tournoi a des inscriptions") from protege

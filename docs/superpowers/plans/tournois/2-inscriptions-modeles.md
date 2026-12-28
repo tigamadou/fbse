@@ -28,13 +28,13 @@ fait autorité). Plan de la mission `tournois`, lot `2-inscriptions-modeles` sur
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 5
+Statut : 🟡 en cours · Prochaine tâche : 6
 
 - [x] **Tâche 1** Modèle, contraintes et fabriques
 - [x] **Tâche 2** Déclencheurs : places, nature, un joueur par épreuve
 - [x] **Tâche 3** `inscrire`
 - [x] **Tâche 4** `retirer`, `pointer`, `modifier_alignement`, `placer`
-- [ ] **Tâche 5** Nombres
+- [x] **Tâche 5** Nombres
 - [ ] **Tâche 6** Participants affichables
 - [ ] **Tâche 7** Vérification du lot
 

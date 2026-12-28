@@ -95,18 +95,22 @@ function Bloc({ nom, titre, children }: { nom: string; titre: string; children: 
   );
 }
 
-/** Un texte saisi que la page sert dans une autre langue que la sienne. */
-function aUnTexteSaisi(lieu: FicheLieu): boolean {
-  const { detail_postes, precision_equipements, connexion, accessibilite, horaires, photos } = lieu;
-
-  return [
+/** Un texte saisi ou un tournoi affiché, servi dans une autre langue que celle de la page. */
+function aUnContenuNonTraduit(lieu: FicheLieu, langue: Langue): boolean {
+  const { detail_postes, precision_equipements, connexion, accessibilite, horaires, photos, tournois } = lieu;
+  const textes = [
     detail_postes,
     precision_equipements,
     connexion,
     accessibilite,
     horaires,
     ...photos.map((p) => p.description),
-  ].some(Boolean);
+  ];
+
+  return (
+    (lieu.langue !== langue && textes.some(Boolean)) ||
+    [...tournois.a_venir, ...tournois.passes].some((tournoi) => tournoi.langue !== langue)
+  );
 }
 
 export default async function PageLieu(proprietes: Proprietes) {
@@ -141,9 +145,9 @@ export default async function PageLieu(proprietes: Proprietes) {
       {/* Hors de tout conteneur : elle porte le sien, et va d'un bord à l'autre sous md */}
       <VenueGallery photos={photos} langue={langue} />
       <VenueHeader lieu={lieu} langue={langue} partage={lien && <SharePanel lien={lien} langue={langue} />} />
-      {lieu.langue !== langue && aUnTexteSaisi(lieu) && (
+      {aUnContenuNonTraduit(lieu, langue) && (
         <div className="l-container p-lieu__mention">
-          <LangNotice langue={langue} langueServie={lieu.langue} />
+          <LangNotice langue={langue} langueServie="fr" />
         </div>
       )}
       {(principal || cote) && (

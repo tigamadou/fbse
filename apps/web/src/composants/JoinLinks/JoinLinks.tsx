@@ -69,6 +69,7 @@ export function JoinLinks({ communaute, langue, partage, signaler }: Proprietes)
                   </span>
                 )}
               </span>
+              <span className="u-sr-only">{` ${t.nouvelOnglet}`}</span>
             </a>
           </li>
         ))}

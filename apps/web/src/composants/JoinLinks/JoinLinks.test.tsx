@@ -112,3 +112,16 @@ test('sans lien publié : le partage seul', () => {
 test('sans lien publié ni partage : rien', () => {
   expect(rendre({ communaute: fiche({ liens: [] }), partage: null, signaler: '/contact' })).toBe('');
 });
+
+test.each([
+  ['fr', '(nouvel onglet)'],
+  ['en', '(opens in a new tab)'],
+] as const)('en %s, chaque lien annonce le nouvel onglet, à la fin et hors de la précision', (langue, mention) => {
+  const liens = LIENS.map((un) => ({ ...un, precision: 'Validation par un admin' }));
+  const html = rendre({ communaute: fiche({ liens }), langue });
+  // Enfant direct du lien, après le texte : ni lu dans le nom affiché, ni dans la langue de la précision
+  const fin = `</span></span><span class="u-sr-only"> ${mention}</span></a>`;
+
+  expect(html.split(fin)).toHaveLength(liens.length + 1);
+  expect(html.match(/u-sr-only/g)).toHaveLength(liens.length);
+});

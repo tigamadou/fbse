@@ -119,7 +119,6 @@ function Resultats({ annuaire, criteres, langue }: Contenu): ReactNode {
             action={{ libelle: communs.effacer, href: localiser(langue, CHEMIN) }}
           />
         ) : (
-          // Le registre n'ouvre pas encore ces pages : l'annuaire construit ses propres adresses
           <AssociationDirectory
             langue={langue}
             associations={annuaire.associations}

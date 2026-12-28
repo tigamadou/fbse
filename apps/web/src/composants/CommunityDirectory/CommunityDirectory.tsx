@@ -87,7 +87,7 @@ export function CommunityDirectory({ langue, communautes, adresse, niveau = 2 }:
                   {/* Le lien court, jamais l'adresse du groupe ; il n'est pas localisé */}
                   <Button href={jonction.chemin} target="_blank" rel="nofollow noopener noreferrer">
                     {t.rejoindre(jonction.nom)}
-                    <span className="u-sr-only">, {nom}</span>
+                    <span className="u-sr-only">{`, ${nom} ${t.nouvelOnglet}`}</span>
                   </Button>
                   <QrGroupe
                     pleinEcran={localiser(langue, `/qr${jonction.chemin}`)}

@@ -119,6 +119,17 @@ const servir = (autres: Partial<FicheLieu>) => {
 };
 const compte = (html: string, texte: string) => html.split(texte).length - 1;
 
+/** Les tournois de la fiche, chacun servi dans la langue donnée. */
+const tournoisEn = (aVenir: 'fr' | 'en', passes: 'fr' | 'en'): FicheLieu['tournois'] => {
+  const { tournois } = ficheLieu();
+  return {
+    ...tournois,
+    a_venir: tournois.a_venir.map((t) => ({ ...t, langue: aVenir })),
+    passes: tournois.passes.map((t) => ({ ...t, langue: passes })),
+  };
+};
+const SANS_TEXTE = { detail_postes: '', connexion: '', photos: [] };
+
 test('demande la fiche puis son lien court, dans la langue de la page', async () => {
   await rendre('en');
 
@@ -283,6 +294,7 @@ test.each([
     detail_postes: '',
     connexion: '',
     photos: nom === 'une description de photo' ? [PHOTO] : [],
+    tournois: tournoisEn('en', 'en'),
     ...autres,
   });
 
@@ -296,10 +308,24 @@ test.each<['fr' | 'en', 'fr' | 'en', Partial<FicheLieu>]>([
   ['fr', 'fr', {}],
   ['en', 'en', {}],
   ['en', 'fr', { detail_postes: '', connexion: '', photos: [{ ...PHOTO, description: '' }] }],
-])('page %s, textes en %s : aucune mention', async (langue, servie, autres) => {
-  servir({ langue: servie, ...autres });
+])('page %s, textes en %s, tournois dans la langue de la page : aucune mention', async (langue, servie, autres) => {
+  servir({ langue: servie, tournois: tournoisEn(langue, langue), ...autres });
 
   expect(await rendre(langue)).not.toContain('c-lang-notice');
+});
+
+test.each<[string, Partial<FicheLieu>]>([
+  ['à venir, textes traduits', { tournois: tournoisEn('fr', 'en') }],
+  ['passé, textes traduits', { tournois: tournoisEn('en', 'fr') }],
+  ['à venir, sans texte saisi', { ...SANS_TEXTE, tournois: tournoisEn('fr', 'en') }],
+  ['passé, sans texte saisi', { ...SANS_TEXTE, tournois: tournoisEn('en', 'fr') }],
+])('page anglaise, tournoi servi en français (%s) : une seule mention', async (_, autres) => {
+  servir({ langue: 'en', ...autres });
+
+  const html = await rendre('en');
+
+  expect(compte(html, 'class="c-lang-notice"')).toBe(1);
+  expect(html).toMatch(/<\/header><div class="l-container p-lieu__mention"><p class="c-lang-notice">/);
 });
 
 test.each(['fr', 'en'])('aucun tournoi n’est lié tant que leurs pages sont fermées (%s)', async (langue) => {

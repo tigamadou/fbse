@@ -4,6 +4,7 @@ import { type FicheTournoi, lireFicheTournoi } from '@/api/fiche-tournoi';
 import type { LienCourt } from '@/api/liens';
 import { Breadcrumb } from '@/composants/Breadcrumb/Breadcrumb';
 import { ErrorState } from '@/composants/ErrorState/ErrorState';
+import type { Parametres } from '@/composants/FilterChips/adresse';
 import { LangNotice } from '@/composants/LangNotice/LangNotice';
 import { SharePanel } from '@/composants/SharePanel/SharePanel';
 import { Tabs } from '@/composants/Tabs/Tabs';
@@ -32,7 +33,16 @@ export async function demander(params: Promise<{ langue: string; slug: string }>
 }
 
 /** Panne survenue après le contrôle du proxy : réponse 200, à ne pas indexer, lisible sans JavaScript. */
-export function Panne({ langue, chemin }: { langue: Langue; chemin: string }): ReactNode {
+export function Panne({
+  langue,
+  chemin,
+  parametres = {},
+}: {
+  langue: Langue;
+  chemin: string;
+  /** Critères de la page, que « Réessayer » redemande. */
+  parametres?: Parametres;
+}): ReactNode {
   const { panne } = textesDe(langue);
 
   return (
@@ -43,7 +53,7 @@ export function Panne({ langue, chemin }: { langue: Langue; chemin: string }): R
         <ErrorState
           langue={langue}
           chemin={chemin}
-          parametres={{}}
+          parametres={parametres}
           titre={panne.indisponible}
           explication={panne.explication}
         />

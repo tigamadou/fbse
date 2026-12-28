@@ -126,7 +126,7 @@ function Liste({
 
 export default async function Participants(proprietes: Proprietes) {
   const { langue, slug, recherche, tournoi, participants } = await demanderParticipants(proprietes);
-  if (!tournoi) return <Panne langue={langue} chemin={cheminDe(slug)} />;
+  if (!tournoi) return <Panne langue={langue} chemin={cheminDe(slug)} parametres={recherche} />;
 
   const t = textesDe(langue);
   const lecture = await lireLien(tournoi.lien.prefixe, tournoi.lien.code, langue);

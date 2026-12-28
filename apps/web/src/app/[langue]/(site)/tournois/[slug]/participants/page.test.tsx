@@ -284,3 +284,31 @@ test.each([404, 500])('lien court en échec (%i) : la liste, sans « Partager »
   expect(html).toContain('c-participant-list');
   expect(html).not.toContain('c-share');
 });
+
+test.each([
+  ['fr', ''],
+  ['en', '/en'],
+])('panne de la fiche (%s) : « Réessayer » garde le jeu et la page', async (langue, prefixe) => {
+  api.fiche.statut = 500;
+
+  const html = await rendre(langue, { jeu: 'jeu-deux', page: '2' });
+
+  expect(liens(html)).toEqual([`${prefixe}/tournois/coupe-fictive/participants?jeu=jeu-deux&page=2`]);
+});
+
+test('panne de la fiche : des paramètres hostiles restent encodés dans l’adresse', async () => {
+  api.fiche.statut = 500;
+
+  const html = await rendre('fr', { jeu: '"><script>alert(1)</script>', '//evil.test': ['a&b', '#c'] });
+
+  expect(html).not.toContain('<script');
+  expect(liens(html)).toEqual([
+    '/tournois/coupe-fictive/participants?jeu=%22%3E%3Cscript%3Ealert%281%29%3C%2Fscript%3E&%2F%2Fevil.test=a%26b&%2F%2Fevil.test=%23c',
+  ]);
+});
+
+test('fiche introuvable avec des critères : toujours 404', async () => {
+  api.fiche.statut = 404;
+
+  await expect(rendre('fr', { jeu: 'jeu-deux', page: '2' })).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
+});

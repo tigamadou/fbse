@@ -1,8 +1,7 @@
-from collections.abc import Sequence
 from datetime import time
 from typing import TypeAlias
 
-from django.db import models, transaction
+from django.db import models
 from django.db.models.functions import Coalesce
 from django.db.models.lookups import Exact, LessThanOrEqual
 
@@ -183,20 +182,6 @@ class Tournoi(models.Model):
     def premier_jeu(self) -> Jeu | None:
         # « all() » et non « first() » : profite de prefetch_related("liaisons__jeu")
         return next((liaison.jeu for liaison in self.liaisons.all()), None)
-
-    def definir_jeux(self, jeux: Sequence[Jeu]) -> None:
-        """Remplace les jeux du tournoi, dans l'ordre donné."""
-        if not jeux:
-            raise ValueError("Un tournoi porte au moins un jeu.")
-        with transaction.atomic():
-            TournoiJeu.objects.filter(tournoi=self).delete()
-            TournoiJeu.objects.bulk_create(
-                TournoiJeu(tournoi=self, jeu=jeu, ordre=ordre) for ordre, jeu in enumerate(jeux, start=1)
-            )
-        # Un préchargement antérieur répondrait avec les anciens jeux
-        prechargements = getattr(self, "_prefetched_objects_cache", {})
-        prechargements.pop("liaisons", None)
-        prechargements.pop("jeux", None)
 
 
 class EtapeDuDeroule(models.Model):

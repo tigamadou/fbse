@@ -12,7 +12,7 @@ from apps.jeux import demo as demo_jeux
 from apps.jeux.models import Jeu
 from apps.lieux import demo as demo_lieux
 from apps.lieux.models import Lieu
-from apps.tournois.models import Tournoi
+from apps.tournois.models import Tournoi, TournoiJeu
 
 Statut = Tournoi.Statut
 
@@ -252,4 +252,7 @@ def charger() -> None:
                 "image": None if exemple.photo is None else photo_demo(exemple.photo),
             },
         )
-        tournoi.definir_jeux([jeux[code] for code in exemple.jeux])
+        TournoiJeu.objects.filter(tournoi=tournoi).delete()
+        TournoiJeu.objects.bulk_create(
+            TournoiJeu(tournoi=tournoi, jeu=jeux[code], ordre=ordre) for ordre, code in enumerate(exemple.jeux, 1)
+        )

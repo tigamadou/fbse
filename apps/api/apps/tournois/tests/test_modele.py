@@ -8,8 +8,8 @@ from django.db.models import ProtectedError
 from apps.communautes.tests.fabriques import creer_communaute
 from apps.jeux.tests.fabriques import creer_jeu
 from apps.lieux.tests.fabriques import creer_lieu
-from apps.tournois.models import Categorie, EtapeDuDeroule, Participants, Tournoi, TournoiJeu
-from apps.tournois.tests.fabriques import creer_tournoi
+from apps.tournois.models import Categorie, Participants, Tournoi, TournoiJeu
+from apps.tournois.tests.fabriques import creer_etape, creer_tournoi
 
 pytestmark = pytest.mark.django_db
 
@@ -37,39 +37,6 @@ def test_le_premier_jeu_profite_du_prechargement(django_assert_num_queries: Any)
 
     with django_assert_num_queries(0):
         assert tournoi.premier_jeu == jeu
-
-
-def test_redefinir_les_jeux_remplace_les_precedents() -> None:
-    a, b = creer_jeu(), creer_jeu()
-    creer_tournoi([a])
-    tournoi = Tournoi.objects.prefetch_related("liaisons__jeu", "jeux").get()
-
-    tournoi.definir_jeux([b])
-
-    # Le préchargement d'avant le remplacement ne doit plus répondre
-    assert tournoi.premier_jeu == b
-    assert list(tournoi.jeux.all()) == [b]
-    assert TournoiJeu.objects.count() == 1
-
-
-def test_definir_les_jeux_refuse_une_liste_vide() -> None:
-    jeu = creer_jeu()
-    tournoi = creer_tournoi([jeu])
-
-    with pytest.raises(ValueError, match="au moins un jeu"):
-        tournoi.definir_jeux([])
-
-    assert tournoi.premier_jeu == jeu
-
-
-def test_un_jeu_en_double_est_refuse_et_les_jeux_restent() -> None:
-    jeu, autre = creer_jeu(), creer_jeu()
-    tournoi = creer_tournoi([jeu])
-
-    with pytest.raises(IntegrityError, match="tournois_jeu_unique"):
-        tournoi.definir_jeux([autre, autre])
-
-    assert [liaison.jeu for liaison in tournoi.liaisons.all()] == [jeu]
 
 
 def test_la_base_refuse_deux_jeux_au_meme_rang() -> None:
@@ -218,11 +185,6 @@ def test_la_cloture_ne_depasse_pas_le_debut(heure: time | None, cloture: datetim
             creer_tournoi(**champs)
 
 
-def etape(tournoi: Tournoi, **champs: Any) -> EtapeDuDeroule:
-    valeurs: dict[str, Any] = {"ordre": 1, "titre_fr": "Accueil", "phrase_fr": "Ouverture des portes."}
-    return EtapeDuDeroule.objects.create(tournoi=tournoi, **(valeurs | champs))
-
-
 @pytest.mark.parametrize(
     ("champs", "contrainte"),
     [
@@ -234,21 +196,21 @@ def etape(tournoi: Tournoi, **champs: Any) -> EtapeDuDeroule:
 )
 def test_la_base_refuse_une_etape_hors_regle(champs: dict[str, Any], contrainte: str) -> None:
     with pytest.raises(IntegrityError, match=contrainte):
-        etape(creer_tournoi(), **champs)
+        creer_etape(creer_tournoi(), **champs)
 
 
 def test_la_base_refuse_deux_etapes_au_meme_rang() -> None:
     tournoi = creer_tournoi()
-    etape(tournoi, ordre=6)
+    creer_etape(tournoi, ordre=6)
 
     with pytest.raises(IntegrityError, match="tournois_etape_unique"):
-        etape(tournoi, ordre=6)
+        creer_etape(tournoi, ordre=6)
 
 
 def test_les_etapes_se_lisent_par_rang_et_s_affichent_par_leur_titre() -> None:
     tournoi = creer_tournoi(nom_fr="Coupe")
-    etape(tournoi, ordre=2, titre_fr="Finale")
-    etape(tournoi, ordre=1)
+    creer_etape(tournoi, ordre=2, titre_fr="Finale")
+    creer_etape(tournoi, ordre=1, titre_fr="Accueil")
 
     assert [str(e) for e in tournoi.etapes.all()] == ["Coupe · Accueil", "Coupe · Finale"]
 

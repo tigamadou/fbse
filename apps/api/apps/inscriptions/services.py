@@ -184,3 +184,79 @@ def inscrire(
     inscription.tete_de_serie, inscription.inscrite_le = tete_de_serie, timezone.now()
     _ecrire(inscription, titulaires, remplacants)
     return inscription
+
+
+def _reserver(inscription: Inscription) -> Tournoi:
+    """Prend les verrous d'`inscrire`, puis relit la ligne ; ses alignés préchargés sont oubliés."""
+    absente = "inscription : n'existe plus"
+    vue = Inscription.objects.select_related("epreuve", "team").filter(pk=inscription.pk).first()
+    if vue is None:
+        raise InscriptionRefusee(absente)
+    tournoi = _verrouiller_le_tournoi(vue.epreuve)
+    if vue.team is not None:
+        _verrouiller_la_team(vue.team)
+    try:
+        inscription.refresh_from_db(from_queryset=Inscription.objects.select_for_update())
+    except Inscription.DoesNotExist as disparue:
+        raise InscriptionRefusee(absente) from disparue
+    getattr(inscription, "_prefetched_objects_cache", {}).pop("alignes", None)
+    return tournoi
+
+
+@transaction.atomic
+def retirer(inscription: Inscription) -> Inscription:
+    """Permis à tout statut : la place et la tête de série se libèrent, les alignés restent."""
+    _reserver(inscription)
+    if inscription.etat == Inscription.Etat.RETIREE:
+        raise InscriptionRefusee("inscription : déjà retirée")
+    inscription.etat, inscription.tete_de_serie = Inscription.Etat.RETIREE, None
+    inscription.save(update_fields=["etat", "tete_de_serie"])
+    return inscription
+
+
+@transaction.atomic
+def pointer(inscription: Inscription) -> Inscription:
+    """Marque présent sur place ; sans effet sur une inscription déjà pointée."""
+    tournoi = _reserver(inscription)
+    if tournoi.statut in (Statut.BROUILLON, Statut.ANNULE):
+        raise InscriptionRefusee("epreuve : aucun pointage pour un tournoi en brouillon ou annulé")
+    if inscription.etat == Inscription.Etat.RETIREE:
+        raise InscriptionRefusee("inscription : retirée")
+    inscription.etat = Inscription.Etat.PRESENTE
+    inscription.save(update_fields=["etat"])
+    return inscription
+
+
+@transaction.atomic
+def modifier_alignement(
+    inscription: Inscription, titulaires: Sequence[Joueur], remplacants: Sequence[Joueur] = ()
+) -> Inscription:
+    """Remplace toute la composition d'une team, tant que le tournoi n'a pas commencé."""
+    tournoi = _reserver(inscription)
+    if inscription.team is None:
+        raise InscriptionRefusee("titulaires : aucun aligné entre joueurs")
+    if inscription.etat == Inscription.Etat.RETIREE:
+        raise InscriptionRefusee("inscription : retirée")
+    if tournoi.statut in (*COMMENCES, Statut.ANNULE):
+        raise InscriptionRefusee("titulaires : composition figée")
+    _verifier_la_composition(inscription.epreuve, inscription.team, titulaires, remplacants)
+    _ecrire(inscription, titulaires, remplacants)
+    return inscription
+
+
+@transaction.atomic
+def placer(inscription: Inscription, tete_de_serie: int | None) -> Inscription:
+    """Pose, déplace ou libère (`None`) une tête de série."""
+    tournoi = _reserver(inscription)
+    if inscription.etat == Inscription.Etat.RETIREE:
+        raise InscriptionRefusee("inscription : retirée")
+    if tournoi.statut == Statut.ANNULE:
+        raise InscriptionRefusee("epreuve : le tournoi est annulé")
+    _verifier_la_tete(tete_de_serie)
+    try:
+        with transaction.atomic():
+            Inscription.objects.filter(pk=inscription.pk).update(tete_de_serie=tete_de_serie)
+    except IntegrityError as erreur:
+        raise InscriptionRefusee(motif_du_refus(erreur, REFUS)) from erreur
+    inscription.tete_de_serie = tete_de_serie
+    return inscription

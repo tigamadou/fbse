@@ -9,7 +9,14 @@ from django.db import OperationalError, connection, models
 from django.utils import timezone
 
 from apps.inscriptions.models import Aligne, Inscription
-from apps.inscriptions.services import InscriptionRefusee, inscrire
+from apps.inscriptions.services import (
+    InscriptionRefusee,
+    inscrire,
+    modifier_alignement,
+    placer,
+    pointer,
+    retirer,
+)
 from apps.inscriptions.tests.concurrence import devancer
 from apps.inscriptions.tests.fabriques import aligner, creer_epreuve, creer_inscription
 from apps.joueurs.models import Joueur
@@ -388,3 +395,233 @@ def test_deux_demandes_du_meme_joueur_au_meme_instant_une_seule_passe() -> None:
     assert isinstance(erreur, InscriptionRefusee), erreur
     assert str(erreur) == "joueur : déjà inscrit à ce jeu"
     assert joueur.inscriptions.count() == 1
+
+
+GESTES: dict[str, Any] = {
+    "retirer": retirer,
+    "pointer": pointer,
+    "recomposer": lambda inscription: modifier_alignement(inscription, [a.joueur for a in inscription.alignes.all()]),
+    "placer": lambda inscription: placer(inscription, 1),
+}
+
+
+def team_inscrite(**champs: Any) -> tuple[Inscription, Team, list[Joueur]]:
+    """Deux titulaires et une place de remplaçant ; la liste donne un troisième membre, non aligné."""
+    epreuve, team = epreuve_de_teams(**champs), creer_team()
+    joueurs = membres(team, 3)
+    inscription = inscrire_la_team(epreuve, team, joueurs[:2])
+    return inscription, team, joueurs
+
+
+def etat_et_tete(inscription: Inscription) -> tuple[str, int | None]:
+    return Inscription.objects.values_list("etat", "tete_de_serie").get(pk=inscription.pk)
+
+
+@pytest.mark.parametrize("statut", STATUTS)
+def test_on_se_retire_a_tout_statut_et_les_alignes_restent(statut: str) -> None:
+    inscription, _, _ = team_inscrite()
+    Inscription.objects.filter(pk=inscription.pk).update(tete_de_serie=1, etat="presente")
+    passer_au(inscription.epreuve, statut)
+    alignes = releve()[1]
+
+    assert retirer(inscription) is inscription
+
+    assert (inscription.etat, inscription.tete_de_serie) == etat_et_tete(inscription) == ("retiree", None)
+    assert releve()[1] == alignes
+
+
+def test_un_retrait_rend_la_place_la_tete_et_les_joueurs() -> None:
+    inscription, team, joueurs = team_inscrite(places=2)
+    placer(inscription, 1)
+    creer_inscription(inscription.epreuve)
+    autre = creer_team()
+    for joueur in joueurs[:2]:
+        creer_passage(autre, joueur)
+    with pytest.raises(InscriptionRefusee, match=r"^epreuve : complet"):
+        inscrire_la_team(inscription.epreuve, autre, joueurs[:2])
+
+    retirer(inscription)
+
+    assert inscrire_la_team(inscription.epreuve, autre, joueurs[:2], tete_de_serie=1).pk
+
+
+def test_on_ne_se_retire_pas_deux_fois() -> None:
+    inscription = creer_inscription(etat="retiree")
+
+    with pytest.raises(InscriptionRefusee, match=r"^inscription : déjà retirée"):
+        retirer(inscription)
+
+
+@pytest.mark.parametrize("etat", ["inscrite", "presente"])
+@pytest.mark.parametrize("statut", ["a-venir", "inscriptions-ouvertes", "en-cours", "termine"])
+def test_pointer_rend_presente(statut: str, etat: str) -> None:
+    inscription = creer_inscription(creer_epreuve(statut=statut), etat=etat)
+
+    assert pointer(inscription) is inscription
+
+    assert inscription.etat == etat_et_tete(inscription)[0] == "presente"
+
+
+@pytest.mark.parametrize(
+    ("champ", "statut", "etat"),
+    [
+        ("inscription", "en-cours", "retiree"),
+        ("epreuve", "brouillon", "inscrite"),
+        ("epreuve", "annule", "inscrite"),
+        ("epreuve", "annule", "presente"),
+    ],
+)
+def test_un_pointage_refuse_n_ecrit_rien(champ: str, statut: str, etat: str) -> None:
+    inscription = creer_inscription(creer_epreuve(statut=statut), etat=etat)
+
+    with pytest.raises(InscriptionRefusee, match=rf"^{champ} : "):
+        pointer(inscription)
+
+    assert etat_et_tete(inscription)[0] == etat
+
+
+@pytest.mark.parametrize("statut", ["brouillon", "a-venir", "inscriptions-ouvertes"])
+def test_la_composition_est_remplacee_tant_que_le_tournoi_n_a_pas_commence(statut: str) -> None:
+    inscription, _, (a, b, c) = team_inscrite()
+    passer_au(inscription.epreuve, statut)
+    lue = Inscription.objects.prefetch_related("alignes").get(pk=inscription.pk)
+    assert [aligne.joueur_id for aligne in lue.alignes.all()] == [a.pk, b.pk]
+
+    rendue = modifier_alignement(lue, [c, a], [b])
+
+    assert rendue is lue
+    assert composition(lue) == [(c.pk, True, 0), (a.pk, True, 1), (b.pk, False, 2)]
+    assert [aligne.joueur_id for aligne in rendue.alignes.all()] == [c.pk, a.pk, b.pk]
+    modifier_alignement(lue, [b, a], [c])
+    assert composition(lue) == [(b.pk, True, 0), (a.pk, True, 1), (c.pk, False, 2)]
+
+
+@pytest.mark.parametrize("statut", ["en-cours", "termine", "annule"])
+def test_la_composition_est_figee_des_le_debut(statut: str) -> None:
+    inscription, _, (a, _b, c) = team_inscrite()
+    passer_au(inscription.epreuve, statut)
+    avant = releve()
+
+    with pytest.raises(InscriptionRefusee, match=r"^titulaires : composition figée"):
+        modifier_alignement(inscription, [a, c])
+
+    assert releve() == avant
+
+
+def test_quitter_la_team_apres_le_debut_ne_reecrit_rien() -> None:
+    inscription, team, (a, _b, _c) = team_inscrite()
+    passer_au(inscription.epreuve, "en-cours")
+    avant = releve()
+
+    Passage.objects.filter(team=team, joueur=a).update(sortie=date(2025, 6, 1))
+
+    assert releve() == avant
+
+
+@pytest.mark.parametrize(
+    ("champ", "faute"),
+    [
+        ("titulaires", lambda a, b, c: ([a], [])),
+        ("remplacants", lambda a, b, c: ([a, b], [c])),
+        ("remplacants", lambda a, b, c: ([b, c], [c])),
+        ("titulaires", lambda a, b, c: ([a, creer_joueur()], [])),
+    ],
+    ids=["en-moins", "aligne-parti", "double", "jamais-membre"],
+)
+def test_une_recomposition_refusee_garde_l_ancienne(champ: str, faute: Any) -> None:
+    inscription, team, (a, b, c) = team_inscrite()
+    Passage.objects.filter(team=team, joueur=c).update(sortie=date(2025, 6, 1))
+    avant = releve()
+
+    with pytest.raises(InscriptionRefusee, match=rf"^{champ} : "):
+        modifier_alignement(inscription, *faute(a, b, c))
+
+    assert releve() == avant
+
+
+def test_recomposer_avec_un_joueur_aligne_ailleurs_est_refuse() -> None:
+    inscription, team, (a, b, _c) = team_inscrite()
+    autre, (d,) = creer_team(), membres(team, 1)
+    aligner(creer_inscription(inscription.epreuve, team=autre), d)
+    avant = releve()
+
+    with pytest.raises(InscriptionRefusee, match=r"^titulaires : un joueur est déjà aligné"):
+        modifier_alignement(inscription, [a, d])
+
+    assert releve() == avant
+
+
+@pytest.mark.parametrize(
+    ("champ", "etat", "participants"),
+    [("inscription", "retiree", "teams"), ("titulaires", "inscrite", "joueurs")],
+)
+def test_on_ne_recompose_ni_une_retiree_ni_un_joueur(champ: str, etat: str, participants: str) -> None:
+    inscription = creer_inscription(creer_epreuve(participants), etat=etat)
+
+    with pytest.raises(InscriptionRefusee, match=rf"^{champ} : "):
+        modifier_alignement(inscription, [creer_joueur(), creer_joueur()])
+
+
+def test_une_tete_se_pose_se_deplace_et_se_vide() -> None:
+    inscription = creer_inscription(etat="presente")
+
+    for numero in (3, 1, None):
+        assert placer(inscription, numero) is inscription
+        assert inscription.tete_de_serie == etat_et_tete(inscription)[1] == numero
+
+
+@pytest.mark.parametrize("numero", [0, -1, 1])
+def test_une_tete_refusee_laisse_l_ancienne(numero: int) -> None:
+    premiere = creer_inscription(tete_de_serie=1)
+    seconde = creer_inscription(premiere.epreuve, tete_de_serie=2)
+
+    with pytest.raises(InscriptionRefusee, match=r"^tete_de_serie : "):
+        placer(seconde, numero)
+
+    assert seconde.tete_de_serie == etat_et_tete(seconde)[1] == 2
+
+
+@pytest.mark.parametrize(
+    ("champ", "statut", "etat"), [("inscription", "a-venir", "retiree"), ("epreuve", "annule", "inscrite")]
+)
+def test_ni_une_retiree_ni_un_tournoi_annule_ne_se_placent(champ: str, statut: str, etat: str) -> None:
+    inscription = creer_inscription(creer_epreuve(statut=statut), etat=etat)
+
+    with pytest.raises(InscriptionRefusee, match=rf"^{champ} : "):
+        placer(inscription, 1)
+
+    assert etat_et_tete(inscription) == (etat, None)
+
+
+@pytest.mark.parametrize("geste", list(GESTES))
+def test_une_inscription_disparue_est_refusee(geste: str) -> None:
+    inscription, _, _ = team_inscrite()
+    lue = Inscription.objects.prefetch_related("alignes__joueur").get(pk=inscription.pk)
+    Inscription.objects.filter(pk=inscription.pk).delete()
+
+    with pytest.raises(InscriptionRefusee, match=r"^inscription : n'existe plus"):
+        GESTES[geste](lue)
+
+    assert not Inscription.objects.exists()
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize(
+    ("geste", "tenu"),
+    [(geste, tenu) for geste in GESTES for tenu in ("tournoi", "team", "inscription")] + [("recomposer", "passage")],
+)
+def test_chaque_geste_attend_chaque_ligne_qu_il_lit(geste: str, tenu: str) -> None:
+    inscription, team, _ = team_inscrite()
+    lignes: dict[str, models.Model] = {
+        "tournoi": inscription.epreuve.tournoi,
+        "team": team,
+        "inscription": inscription,
+        "passage": Passage.objects.filter(team=team).earliest("pk"),
+    }
+    lue = Inscription.objects.prefetch_related("alignes__joueur").get(pk=inscription.pk)
+    avant = releve()
+
+    with tenue(lignes[tenu]), pytest.raises(OperationalError, match="lock timeout"):
+        GESTES[geste](lue)
+
+    assert releve() == avant

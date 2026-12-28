@@ -46,3 +46,27 @@ test('en anglais : liens sous /en, libellés anglais', () => {
   expect(html).toContain('>Clear all</span>');
   expect(adresses(html).every((a) => a.startsWith('/en/joueurs?'))).toBe(true);
 });
+
+const jeux = (valeurs: string[]) =>
+  adresses(
+    renderToStaticMarkup(
+      <FilterChips
+        langue="fr"
+        chemin="/tournois"
+        parametres={{ jeu: valeurs, tri: 'nom' }}
+        filtres={valeurs.map((valeur) => ({ parametre: 'jeu', valeur, libelle: valeur }))}
+      />,
+    ),
+  );
+
+test('parmi trois valeurs, la puce de la deuxième garde les deux autres', () => {
+  expect(jeux(['a', 'b', 'c'])[1]).toBe('/tournois?jeu=a&jeu=c&tri=nom');
+});
+
+test('la dernière valeur retirée, le paramètre disparaît', () => {
+  expect(jeux(['a'])[0]).toBe('/tournois?tri=nom');
+});
+
+test('« Tout effacer » retire toutes les valeurs et garde le tri', () => {
+  expect(jeux(['a', 'b', 'c']).at(-1)).toBe('/tournois?tri=nom');
+});

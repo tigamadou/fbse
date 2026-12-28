@@ -75,3 +75,19 @@ test.describe('sans JavaScript', () => {
     await expect(champ(page)).toHaveValue('coupe');
   });
 });
+
+for (const javaScriptEnabled of [true, false]) {
+  test.describe(javaScriptEnabled ? 'plusieurs valeurs' : 'plusieurs valeurs, sans JavaScript', () => {
+    test.use({ javaScriptEnabled });
+
+    test('la recherche garde les deux jeux de l’adresse', async ({ page }) => {
+      await page.goto(`${ADRESSE}?jeu=a&jeu=b`);
+      if (javaScriptEnabled) await attendreHydratation(champ(page));
+
+      await champ(page).fill('coupe');
+      await champ(page).press('Enter');
+
+      await expect(page).toHaveURL(new RegExp(`${ADRESSE}\\?categorie=competition&jeu=a&jeu=b&q=coupe$`));
+    });
+  });
+}

@@ -202,3 +202,29 @@ test.describe('tant que le JavaScript n’est pas là', () => {
     expect(await places()).toEqual(avant);
   });
 });
+
+for (const javaScriptEnabled of [true, false]) {
+  test.describe(javaScriptEnabled ? 'plusieurs valeurs' : 'plusieurs valeurs, sans JavaScript', () => {
+    test.use({ javaScriptEnabled });
+
+    test('chercher puis choisir une liste garde les deux valeurs d’un paramètre', async ({ page }) => {
+      const gardees = () => new URL(page.url()).searchParams.getAll('plateforme');
+      await page.goto(`${ADRESSE}?plateforme=a&plateforme=b`);
+      if (javaScriptEnabled) await attendreHydratation(listes(page).first());
+      const recherche = page.getByRole('search');
+
+      await recherche.getByRole('searchbox').fill('sena');
+      await recherche.getByRole('searchbox').press('Enter');
+      await expect(page).toHaveURL(/q=sena/);
+      expect(gardees()).toEqual(['a', 'b']);
+
+      await montrerLesListes(page);
+      await jeu(page).selectOption('combat');
+      if (!javaScriptEnabled) await page.getByRole('button', { name: 'Appliquer' }).click();
+
+      await expect(page).toHaveURL(/jeu=combat/);
+      expect(gardees()).toEqual(['a', 'b']);
+      expect(new URL(page.url()).searchParams.get('q')).toBe('sena');
+    });
+  });
+}

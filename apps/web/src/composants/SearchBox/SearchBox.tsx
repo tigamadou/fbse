@@ -11,7 +11,7 @@ type Proprietes = {
   bouton: string;
   valeur?: string;
   /** Paramètres à garder dans la recherche, comme le filtre actif */
-  caches?: Record<string, string>;
+  caches?: Record<string, string | string[]>;
 };
 
 /** Recherche dans une liste : un formulaire ordinaire sans JavaScript, sans rechargement avec. */
@@ -30,9 +30,9 @@ export function SearchBox({ action, libelle, bouton, valeur, caches = {} }: Prop
 
   return (
     <Form className="c-search-box" action={action} role="search" scroll={false} prefetch={false}>
-      {Object.entries(caches).map(([nom, contenu]) => (
-        <input key={nom} type="hidden" name={nom} value={contenu} />
-      ))}
+      {Object.entries(caches).flatMap(([nom, contenu]) =>
+        [contenu].flat().map((v, rang) => <input key={`${nom}-${rang}`} type="hidden" name={nom} value={v} />),
+      )}
       <label className="u-sr-only" htmlFor={id}>
         {libelle}
       </label>

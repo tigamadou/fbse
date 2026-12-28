@@ -5,7 +5,7 @@ import annuairesEn from '@/i18n/dictionnaires/annuaires.en';
 import annuairesFr from '@/i18n/dictionnaires/annuaires.fr';
 import { localiser } from '@/i18n/langues';
 import { Button } from '../Button/Button';
-import { adresseAvec, type Parametres, premiere } from '../FilterChips/adresse';
+import { adresseAvec, type Parametres } from '../FilterChips/adresse';
 import { SearchBox } from '../SearchBox/SearchBox';
 import { lireTri, type Sens, type Tri } from '../Table/tri';
 import { FermerVolets } from './FermerVolets';
@@ -27,6 +27,8 @@ type Proprietes = Liste & {
   filtres: Filtre[];
   /** La première est le défaut */
   tris?: ChoixTri[];
+  /** Filtres en liens, montrés avec les listes */
+  puces?: ReactNode;
 };
 
 const decouper = (valeur: string): Tri => {
@@ -42,7 +44,15 @@ function courant(parametres: Parametres, tris: ChoixTri[]): ChoixTri {
 }
 
 /** Recherche, filtres et tri d'un annuaire : chaque état est un formulaire GET ou un lien. */
-export function DirectoryFilters({ langue, chemin, parametres, recherche, filtres, tris }: Proprietes): ReactNode {
+export function DirectoryFilters({
+  langue,
+  chemin,
+  parametres,
+  recherche,
+  filtres,
+  tris,
+  puces,
+}: Proprietes): ReactNode {
   const id = useId();
   const textes = choisir(langue, { fr: annuairesFr, en: annuairesEn });
   const action = localiser(langue, chemin);
@@ -62,13 +72,10 @@ export function DirectoryFilters({ langue, chemin, parametres, recherche, filtre
         libelle={recherche.libelle}
         bouton={textes.recherche.bouton}
         valeur={recherche.valeur}
-        caches={Object.fromEntries(
-          gardes('q').flatMap((nom) => {
-            const valeur = premiere(parametres, nom);
-            return valeur === undefined ? [] : [[nom, valeur]];
-          }),
-        )}
+        caches={Object.fromEntries(gardes('q').map((nom) => [nom, parametres[nom] ?? []]))}
       />
+      {/* Un emplacement par format : l'ordre du clavier suit l'écran, la feuille n'en montre qu'un */}
+      {puces && <div className="c-directory-filters__puces c-directory-filters__puces--etroit">{puces}</div>}
       {filtres.length > 0 && (
         <>
           <Button variante="tertiaire" className="c-directory-filters__bouton" popoverTarget={idVolet}>
@@ -126,6 +133,7 @@ export function DirectoryFilters({ langue, chemin, parametres, recherche, filtre
           </div>
         </>
       )}
+      {puces && <div className="c-directory-filters__puces c-directory-filters__puces--large">{puces}</div>}
       {tris && triCourant && (
         <>
           <Button variante="tertiaire" className="c-directory-filters__bouton-tri" popoverTarget={idTri}>

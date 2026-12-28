@@ -58,6 +58,27 @@
     }
   }
 
+  // Deux emplacements dans le document, un seul à l'écran : avant « Filtres » sous 1024 px, sous les listes au-delà.
+  // Caché par « display », l'autre ne prend pas le focus et n'est pas lu
+  &__puces {
+    flex: 1 1 100%;
+    min-width: 0;
+
+    &--large {
+      display: none;
+    }
+
+    @include mq(lg) {
+      &--etroit {
+        display: none;
+      }
+
+      &--large {
+        display: block;
+      }
+    }
+  }
+
   // Deux classes : « .c-button » pose aussi « display »
   .c-directory-filters__bouton {
     @include mq(lg) {

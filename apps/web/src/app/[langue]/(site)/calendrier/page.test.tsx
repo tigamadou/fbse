@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { Calendrier, TournoiCalendrier } from '@/api/calendrier';
 import type { Parametres } from '@/composants/FilterChips/adresse';
 import { PAGES } from '@/config/navigation';
-import PageCalendrier from './page';
+import PageCalendrier, { generateMetadata } from './page';
 
 vi.mock('next/navigation', async (original) => ({
   ...(await original<typeof import('next/navigation')>()),
@@ -345,4 +345,157 @@ test('la page ne lit pas l’horloge', async () => {
   vi.setSystemTime('2030-01-01T12:00:00Z');
 
   expect(await rendre()).toBe(avant);
+});
+
+describe('filtres', () => {
+  const liste = (html: string, nom: string) =>
+    new RegExp(`<select [^>]*name="${nom}"[^>]*>(.*?)</select>`).exec(html)?.[1] ?? '';
+  const choix = (html: string, nom: string) =>
+    [...liste(html, nom).matchAll(/<option value="([^"]*)"[^>]*>([^<]*)<\/option>/g)].map(([, v, l]) => [v, l]);
+  const choisie = (html: string, nom: string) => /<option value="([^"]*)" selected="">/.exec(liste(html, nom))?.[1];
+  const cache = (html: string) => /<input type="hidden" name="mois" value="([^"]*)"\/>/.exec(html)?.[1];
+
+  test.each([
+    ['fr', '/calendrier', 'Tous les jeux', 'Tous les départements', 'En ligne', 'Appliquer'],
+    ['en', '/en/calendrier', 'All games', 'All departments', 'Online', 'Apply'],
+  ])('en %s : un envoi ordinaire, les choix servis et « En ligne »', async (langue, cible, jeux, dep, ligne, ok) => {
+    const html = await rendre({}, langue);
+
+    expect(html).toMatch(new RegExp(`<form [^>]*action="${cible}" method="get"`));
+    expect(choix(html, 'jeu')).toEqual([
+      ['', jeux],
+      ['tekken-8', 'Tekken 8'],
+    ]);
+    expect(choix(html, 'departement')).toEqual([
+      ['', dep],
+      ['littoral', 'Littoral'],
+      ['en-ligne', ligne],
+    ]);
+    expect(html).toMatch(new RegExp(`<button type="submit"[^>]*>${ok}</button>`));
+  });
+
+  test('les valeurs appliquées sont choisies', async () => {
+    const html = await rendre({ jeu: 'tekken-8', departement: 'en-ligne' });
+
+    expect([choisie(html, 'jeu'), choisie(html, 'departement')]).toEqual(['tekken-8', 'en-ligne']);
+  });
+
+  test('le mois n’est porté que s’il n’est pas le mois en cours ; jamais le jour', async () => {
+    const courant = await rendre({ mois: '2026-10', jour: '10' });
+
+    expect(cache(courant)).toBeUndefined();
+    expect(courant).not.toContain('name="jour"');
+    servir({ mois: '2026-11' });
+    expect(cache(await rendre({ mois: '2026-11' }))).toBe('2026-11');
+  });
+
+  test('une valeur inconnue : « Tous » choisi, aucun lien ne la reprend', async () => {
+    const parametres = { jeu: 'zz', departement: '..' };
+
+    const html = await rendre(parametres);
+
+    expect([choisie(html, 'jeu'), choisie(html, 'departement')]).toEqual(['', '']);
+    expect(liens(html).filter((href) => href.includes('zz') || href.includes('..'))).toEqual([]);
+    expect((await generateMetadata(proprietes(parametres))).robots).toBeUndefined();
+  });
+});
+
+describe('métadonnées', () => {
+  const lues = async (parametres: Parametres, langue = 'fr') => {
+    const meta = await generateMetadata(proprietes(parametres, langue));
+    return { titre: meta.title, canonique: meta.alternates?.canonical, robots: meta.robots };
+  };
+  const HORS_INDEX = { index: false, follow: false };
+
+  test.each([
+    ['fr', 'https://fbse.bj/calendrier', 'Calendrier', 'Les tournois d’esport au Bénin, mois par mois.'],
+    ['en', 'https://fbse.bj/en/calendrier', 'Calendar', 'Esports tournaments in Benin, month by month.'],
+  ])('page nue en %s : rien n’est demandé', async (langue, canonique, titre, description) => {
+    const meta = await generateMetadata(proprietes({}, langue));
+
+    expect(demandes).toEqual([]);
+    expect(meta.title).toBe(titre);
+    expect(meta.description).toBe(description);
+    expect(meta.alternates).toEqual({
+      canonical: canonique,
+      languages: {
+        fr: 'https://fbse.bj/calendrier',
+        en: 'https://fbse.bj/en/calendrier',
+        'x-default': 'https://fbse.bj/calendrier',
+      },
+    });
+    expect(meta.robots).toBeUndefined();
+  });
+
+  test.each([{ jour: '10' }, { mois: 'abc' }, { jeu: '..' }])(
+    'avec %j : la page nue, sans demande',
+    async (parametres) => {
+      expect(await lues(parametres)).toEqual({
+        titre: 'Calendrier',
+        canonique: 'https://fbse.bj/calendrier',
+        robots: undefined,
+      });
+      expect(demandes).toEqual([]);
+    },
+  );
+
+  test('le mois en cours demandé : canonique sans mois, sans jour', async () => {
+    expect(await lues({ mois: '2026-10', jour: '10' })).toEqual({
+      titre: 'Calendrier',
+      canonique: 'https://fbse.bj/calendrier',
+      robots: undefined,
+    });
+  });
+
+  test.each([
+    ['fr', 'Calendrier — Novembre 2026', 'https://fbse.bj/calendrier?mois=2026-11'],
+    ['en', 'Calendar — November 2026', 'https://fbse.bj/en/calendrier?mois=2026-11'],
+  ])('un autre mois rempli en %s : indexé, à son adresse', async (langue, titre, canonique) => {
+    servir({ mois: '2026-11' }, { '2026-11-07': ['coupe'] });
+
+    expect(await lues({ mois: '2026-11', jour: '7' }, langue)).toEqual({ titre, canonique, robots: undefined });
+  });
+
+  test('un mois vide n’est pas indexé', async () => {
+    servir({ mois: '2030-01' }, { '2029-12-31': ['voisin'] });
+
+    expect(await lues({ mois: '2030-01' })).toEqual({
+      titre: 'Calendrier — Janvier 2030',
+      canonique: 'https://fbse.bj/calendrier?mois=2030-01',
+      robots: HORS_INDEX,
+    });
+  });
+
+  test('le mois en cours vide reste indexé', async () => {
+    servir({}, {});
+
+    expect((await lues({ mois: '2026-10' })).robots).toBeUndefined();
+  });
+
+  test.each([
+    [{ jeu: 'tekken-8' }, {}, 'https://fbse.bj/calendrier?jeu=tekken-8'],
+    [
+      { mois: '2026-11', departement: 'en-ligne' },
+      { mois: '2026-11' },
+      'https://fbse.bj/calendrier?mois=2026-11&departement=en-ligne',
+    ],
+  ] as const)('filtré %j : hors index, à son adresse filtrée', async (parametres, autres, canonique) => {
+    servir(autres);
+
+    expect(await lues(parametres)).toMatchObject({ canonique, robots: HORS_INDEX });
+  });
+
+  test('en panne : le titre et l’adresse nus', async () => {
+    panne();
+
+    expect(await lues({ mois: '2026-11' })).toEqual({
+      titre: 'Calendrier',
+      canonique: 'https://fbse.bj/calendrier',
+      robots: undefined,
+    });
+  });
+
+  test('une langue inconnue donne 404', async () => {
+    await expect(generateMetadata(proprietes({}, 'de'))).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
+  });
 });

@@ -40,6 +40,53 @@
     padding-inline: sp(3);
   }
 
+  // « directory-filters.scss » n'est pas chargée : la disposition du formulaire est écrite ici
+  &__filtres {
+    flex: 1 1 100%;
+    min-width: 0;
+
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: sp(2);
+    }
+
+    @include mq(lg) {
+      flex: 0 1 auto;
+      margin-left: auto;
+    }
+  }
+
+  &__champ {
+    flex: 1 1 0;
+    min-width: 0;
+
+    @include mq(lg) {
+      flex: 0 1 auto;
+    }
+  }
+
+  &__liste {
+    width: 100%;
+    min-width: 0;
+    max-width: $search-width;
+    min-height: $control-md;
+    padding-inline: sp(3);
+    border: 1px solid $color-field-border;
+    border-radius: $radius-button;
+    background: $color-surface;
+    color: $color-ink;
+    text-overflow: ellipsis;
+
+    @include type(field);
+  }
+
+  // La page reprise, « Appliquer » ne sert plus : il se tait mais garde sa place, pour que rien ne bouge
+  form[data-monte] &__appliquer {
+    visibility: hidden;
+  }
+
   &__grille {
     display: none;
 

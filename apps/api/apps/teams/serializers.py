@@ -13,6 +13,7 @@ from apps.joueurs.serializers import (
     JeuCiteSerializer,
     LienFicheSerializer,
     RoleField,
+    TournoisDuProfilSerializer,
     departement_cite,
     image_servie,
     jeux_cites,
@@ -98,6 +99,7 @@ class FicheTeamSerializer(serializers.Serializer[Any]):
     passages = PassageTeamSerializer(many=True)
     absents_historique = serializers.IntegerField(help_text="Personnes absentes de l'historique")
     lien = LienFicheSerializer()
+    tournois = TournoisDuProfilSerializer()
 
     def to_representation(self, instance: FicheLue) -> dict[str, Any]:
         team = instance.team
@@ -117,6 +119,7 @@ class FicheTeamSerializer(serializers.Serializer[Any]):
             "passages": PassageTeamSerializer(instance.passages, many=True).data,
             "absents_historique": instance.absents_historique,
             "lien": {"prefixe": PREFIXE, "code": instance.code_court},
+            "tournois": TournoisDuProfilSerializer(instance.tournois, context=self.context).data,
         }
 
 

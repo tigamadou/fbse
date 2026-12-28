@@ -1112,6 +1112,7 @@ export interface components {
             gamertags: components["schemas"]["Gamertag"][];
             passages: components["schemas"]["PassageJoueur"][];
             lien: components["schemas"]["LienFiche"];
+            tournois: components["schemas"]["TournoisDuProfil"];
         };
         FicheLieu: {
             slug: string;
@@ -1166,6 +1167,7 @@ export interface components {
             /** @description Personnes absentes de l'historique */
             absents_historique: number;
             lien: components["schemas"]["LienFiche"];
+            tournois: components["schemas"]["TournoisDuProfil"];
         };
         FicheTournoi: {
             slug: string;
@@ -1908,6 +1910,20 @@ export interface components {
             slug: string;
             nom: string;
         };
+        /** @description `context["langue"]` est la langue demandée. */
+        TournoiJoue: {
+            slug: string;
+            nom: string;
+            langue: "fr" | "en";
+            /** Format: date */
+            debut: string;
+            /** Format: date */
+            fin: string;
+            statut: "en-cours" | "termine";
+            jeux: components["schemas"]["JeuCite"][];
+            /** @description Celle qui alignait le joueur ; vide pour une team */
+            team: components["schemas"]["TeamCitee"] | null;
+        };
         TournoiLie: {
             slug: string;
             nom: string;
@@ -1927,6 +1943,12 @@ export interface components {
         TournoiLieuFiltre: {
             slug: string;
             nom: string;
+        };
+        TournoisDuProfil: {
+            /** @description Tournois en cours et terminés */
+            nombre: number;
+            /** @description Les dix plus récents */
+            derniers: components["schemas"]["TournoiJoue"][];
         };
         VersionLegale: {
             document: "mentions-legales" | "cgu" | "confidentialite" | "protection-des-mineurs";
@@ -2419,7 +2441,10 @@ export interface operations {
     };
     lire_joueur: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
             header?: never;
             path: {
                 slug: string;
@@ -2782,7 +2807,10 @@ export interface operations {
     };
     lire_team: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
             header?: never;
             path: {
                 slug: string;

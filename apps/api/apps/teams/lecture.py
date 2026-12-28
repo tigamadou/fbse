@@ -10,6 +10,7 @@ from django.db.models.functions import Lower
 
 from apps.associations.models import Association
 from apps.federation.models import Departement
+from apps.inscriptions.joues import Resume, resume_team
 from apps.jeux.models import Jeu
 from apps.joueurs.lecture import cle_de_tri, code_court, passages_ordonnes
 from apps.joueurs.models import Joueur
@@ -48,6 +49,7 @@ class FicheLue:
     passages: list[Passage]
     absents_historique: int
     code_court: str
+    tournois: Resume
 
 
 def _effectif(actuels: list[Passage]) -> list[Membre]:
@@ -85,6 +87,7 @@ def lire_fiche(slug: str) -> FicheLue | None:
         passages=affiches,
         absents_historique=len(retenus),
         code_court=code_court(PREFIXE, team.pk),
+        tournois=resume_team(team),
     )
 
 

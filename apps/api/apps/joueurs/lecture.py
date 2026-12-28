@@ -10,6 +10,7 @@ from django.db.models import F, Prefetch, Q, QuerySet
 from django.db.models.functions import Lower, Substr, Upper
 
 from apps.federation.models import Departement
+from apps.inscriptions.joues import Resume, resume_joueur
 from apps.jeux.models import Jeu
 from apps.joueurs.liens import PREFIXE
 from apps.joueurs.models import JeuDuJoueur, Joueur
@@ -60,6 +61,7 @@ class FicheLue:
     teams: list[Team]
     passages: list[Passage]
     code_court: str
+    tournois: Resume
 
 
 def lire_fiche(slug: str) -> FicheLue | None:
@@ -73,6 +75,7 @@ def lire_fiche(slug: str) -> FicheLue | None:
         teams=teams_actuelles(passages),
         passages=passages,
         code_court=code_court(PREFIXE, joueur.pk),
+        tournois=resume_joueur(joueur),
     )
 
 

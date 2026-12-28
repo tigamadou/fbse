@@ -4,7 +4,7 @@ Un nom de composant est le nom de la classe sans « Serializer ».
 """
 
 from collections.abc import Mapping
-from typing import Any
+from typing import Any, get_args
 
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
@@ -12,17 +12,30 @@ from rest_framework import serializers
 from apps.federation.models import Departement
 from apps.images.models import Image
 from apps.images.serializers import ImageSerializer
+from apps.inscriptions.joues import Joue, Resume
 from apps.jeux.models import Jeu
 from apps.joueurs.lecture import Annuaire, FicheLue, LigneLue
 from apps.joueurs.liens import PREFIXE
 from apps.joueurs.models import Joueur
+from apps.noyau.traduction import Langue, traduit
 from apps.teams.models import Passage, Team
+from apps.tournois.lecture import langue_du_tournoi, statut_public
 
 MOIS = "%Y-%m"
 # Énumération décrite en ligne : sous « oneOf », drf-spectacular n'en tire aucun composant nommé « role »
 RoleField = extend_schema_field({"oneOf": [{"type": "string", "enum": list(Passage.Role.values)}]})(
     type("RolePassageField", (serializers.CharField,), {})
 )
+
+
+def _un_de_chaque(nom: str, valeurs: tuple[str, ...]) -> type[serializers.CharField]:
+    """Énumération en ligne, une valeur par choix : aucun composant nommé."""
+    champ = type(nom, (serializers.CharField,), {})
+    return extend_schema_field({"oneOf": [{"type": "string", "enum": [valeur]} for valeur in valeurs]})(champ)
+
+
+StatutJoueField = _un_de_chaque("StatutJoueField", ("en-cours", "termine"))
+LangueJoueField = _un_de_chaque("LangueJoueField", get_args(Langue))
 
 
 def image_servie(image: Image | None) -> Mapping[str, Any] | None:
@@ -99,6 +112,44 @@ def jeux_cites(porteur: Joueur | Team) -> list[Any]:
     return [JeuCiteSerializer(ligne.jeu).data for ligne in porteur.jeux.all()]
 
 
+class TournoiJoueSerializer(serializers.Serializer[Any]):
+    """`context["langue"]` est la langue demandée."""
+
+    slug = serializers.CharField()
+    nom = serializers.CharField()
+    langue = LangueJoueField()
+    debut = serializers.DateField()
+    fin = serializers.DateField()
+    statut = StatutJoueField()
+    jeux = JeuCiteSerializer(many=True)
+    team = TeamCiteeSerializer(allow_null=True, help_text="Celle qui alignait le joueur ; vide pour une team")
+
+    def to_representation(self, instance: Joue) -> dict[str, Any]:
+        tournoi = instance.tournoi
+        langue = langue_du_tournoi(tournoi, self.context["langue"])
+        return {
+            "slug": tournoi.slug,
+            "nom": traduit(tournoi, "nom", langue),
+            "langue": langue,
+            "debut": tournoi.debut.isoformat(),
+            "fin": tournoi.fin.isoformat(),
+            "statut": statut_public(tournoi),
+            "jeux": [JeuCiteSerializer(liaison.jeu).data for liaison in tournoi.liaisons.all()],
+            "team": None if instance.team is None else TeamCiteeSerializer(instance.team).data,
+        }
+
+
+class TournoisDuProfilSerializer(serializers.Serializer[Any]):
+    nombre = serializers.IntegerField(help_text="Tournois en cours et terminés")
+    derniers = TournoiJoueSerializer(many=True, help_text="Les dix plus récents")
+
+    def to_representation(self, instance: Resume) -> dict[str, Any]:
+        return {
+            "nombre": instance.nombre,
+            "derniers": TournoiJoueSerializer(instance.derniers, many=True, context=self.context).data,
+        }
+
+
 class FicheJoueurSerializer(serializers.Serializer[Any]):
     slug = serializers.CharField()
     pseudo = serializers.CharField()
@@ -111,6 +162,7 @@ class FicheJoueurSerializer(serializers.Serializer[Any]):
     gamertags = GamertagSerializer(many=True)
     passages = PassageJoueurSerializer(many=True)
     lien = LienFicheSerializer()
+    tournois = TournoisDuProfilSerializer()
 
     def to_representation(self, instance: FicheLue) -> dict[str, Any]:
         joueur = instance.joueur
@@ -126,6 +178,7 @@ class FicheJoueurSerializer(serializers.Serializer[Any]):
             "gamertags": GamertagSerializer(joueur.gamertags, many=True).data,
             "passages": PassageJoueurSerializer(instance.passages, many=True).data,
             "lien": {"prefixe": PREFIXE, "code": instance.code_court},
+            "tournois": TournoisDuProfilSerializer(instance.tournois, context=self.context).data,
         }
 
 

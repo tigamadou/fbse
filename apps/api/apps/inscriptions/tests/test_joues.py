@@ -55,9 +55,9 @@ def lignes(joues: list[Joue]) -> list[tuple[str, str | None]]:
 
 def nombres(joueur: Joueur | None = None, team: Team | None = None) -> int:
     if joueur is not None:
-        return Joueur.objects.annotate(n=nombre_joues_joueur()).get(pk=joueur.pk).n  # type: ignore[attr-defined]
+        return int(Joueur.objects.annotate(n=nombre_joues_joueur()).values_list("n", flat=True).get(pk=joueur.pk))
     assert team is not None
-    return Team.objects.annotate(n=nombre_joues_team()).get(pk=team.pk).n  # type: ignore[attr-defined]
+    return int(Team.objects.annotate(n=nombre_joues_team()).values_list("n", flat=True).get(pk=team.pk))
 
 
 def test_un_joueur_inscrit_seul_n_a_pas_de_team() -> None:

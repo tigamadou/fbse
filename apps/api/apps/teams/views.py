@@ -8,6 +8,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.joueurs.serializers import ErreurFicheSerializer
+from apps.noyau.traduction import PARAMETRE_LANGUE, lire_langue
 from apps.selections.lecture import instantane
 from apps.teams.lecture import annuaire, lire_fiche
 from apps.teams.models import Team
@@ -47,13 +48,18 @@ class FicheTeamView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
-    @extend_schema(operation_id="lire_team", responses={200: FicheTeamSerializer, 404: ErreurFicheSerializer})
+    @extend_schema(
+        operation_id="lire_team",
+        parameters=[PARAMETRE_LANGUE],
+        responses={200: FicheTeamSerializer, 404: ErreurFicheSerializer},
+    )
     def get(self, request: Request, slug: str) -> Response:
+        langue = lire_langue(request)
         with instantane():
             fiche = lire_fiche(slug)
             if fiche is None:
                 return Response({"detail": "introuvable"}, status=404)
-            return Response(FicheTeamSerializer(fiche).data)
+            return Response(FicheTeamSerializer(fiche, context={"langue": langue}).data)
 
 
 # Routes d'état, lues par le proxy du site avant le rendu : vues Django simples, sans négociation ni corps

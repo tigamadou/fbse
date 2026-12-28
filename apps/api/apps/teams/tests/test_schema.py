@@ -20,6 +20,7 @@ FICHE = [
     "passages",
     "absents_historique",
     "lien",
+    "tournois",
 ]
 
 

@@ -4,7 +4,20 @@ import pytest
 from drf_spectacular.generators import SchemaGenerator
 
 ROLE_TENU = ["role", "capitaine", "jeu"]
-FICHE = ["slug", "pseudo", "nom", "image", "departement", "jeux", "depuis", "teams", "gamertags", "passages", "lien"]
+FICHE = [
+    "slug",
+    "pseudo",
+    "nom",
+    "image",
+    "departement",
+    "jeux",
+    "depuis",
+    "teams",
+    "gamertags",
+    "passages",
+    "lien",
+    "tournois",
+]
 
 
 @pytest.fixture(scope="module")
@@ -24,6 +37,8 @@ def composants() -> Any:
         ("Gamertag", ["plateforme", "identifiant"]),
         ("FicheJoueur", FICHE),
         ("ErreurFiche", ["detail"]),
+        ("TournoiJoue", ["slug", "nom", "langue", "debut", "fin", "statut", "jeux", "team"]),
+        ("TournoisDuProfil", ["nombre", "derniers"]),
         ("LigneJoueur", ["slug", "pseudo", "nom", "image", "departement", "teams", "jeux"]),
         ("FiltresJoueurs", ["jeux", "departements", "teams"]),
         ("AnnuaireJoueurs", ["base", "total", "page", "par_page", "joueurs", "lettres", "filtres"]),
@@ -44,6 +59,7 @@ def test_champs_obligatoires(composants: Any, composant: str, cles: list[str]) -
         ("PassageJoueur", "sortie"),
         ("LigneJoueur", "image"),
         ("LigneJoueur", "departement"),
+        ("TournoiJoue", "team"),
     ],
 )
 def test_champs_annulables(composants: Any, composant: str, champ: str) -> None:
@@ -54,3 +70,10 @@ def test_le_role_est_decrit_en_ligne(composants: Any) -> None:
     assert composants["PassageJoueur"]["properties"]["role"] == {
         "oneOf": [{"type": "string", "enum": ["joueur", "manager", "entraineur"]}]
     }
+
+
+@pytest.mark.parametrize(("champ", "valeurs"), [("statut", ["en-cours", "termine"]), ("langue", ["fr", "en"])])
+def test_les_choix_d_un_tournoi_joue_sont_decrits_en_ligne(composants: Any, champ: str, valeurs: list[str]) -> None:
+    decrit = composants["TournoiJoue"]["properties"][champ]
+
+    assert decrit == {"oneOf": [{"type": "string", "enum": [valeur]} for valeur in valeurs]}

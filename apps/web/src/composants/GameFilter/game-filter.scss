@@ -4,16 +4,10 @@
   display: flex;
   gap: sp(2);
   min-width: 0;
-
-  // La rangée défilante couperait l'anneau de focus : la marge intérieure le loge, la marge négative la reprend
-  margin: calc(-1 * #{sp(1)});
-  padding: sp(1);
   overflow-x: auto;
 
   @include mq(md) {
     flex-wrap: wrap;
-    margin: 0;
-    padding: 0;
     overflow-x: visible;
   }
 
@@ -34,14 +28,30 @@
 
     @include type(label);
 
-    @include mq(md) {
-      padding-inline-start: sp(2);
+    // La rangée défilante couperait un anneau posé autour de la puce : il passe dedans, clair sur la puce choisie
+    &:focus-visible {
+      outline-offset: calc(-1 * #{sp(1)});
     }
 
     &.is-active {
       border-color: $color-ink;
       background: $color-ink;
       color: $color-on-dark;
+
+      &:focus-visible {
+        outline: $focus-ring-on-dark;
+        outline-offset: calc(-1 * #{sp(1)});
+      }
+    }
+
+    @include mq(md) {
+      padding-inline-start: sp(2);
+
+      // Les puces passent à la ligne, plus rien ne les rogne : l'anneau ordinaire
+      &:focus-visible,
+      &.is-active:focus-visible {
+        @include focus-ring;
+      }
     }
   }
 

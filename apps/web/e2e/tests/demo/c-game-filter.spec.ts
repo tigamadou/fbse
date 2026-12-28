@@ -69,6 +69,62 @@ test('au clavier, le dernier jeu est atteint et vient à l’écran', async ({ p
   await expect(liens.last()).toBeInViewport();
 });
 
+test('sous 768 px, au clavier, la puce qui a le focus vient en entier ou remplit la rangée', async ({ page }) => {
+  test.skip(largeur(page) >= 768, 'Rangée défilante sous 768 px');
+  await page.goto(ADRESSE);
+  const avantDernier = puce(page, 'Puzzle Club');
+  const dernier = puces(page).getByRole('link').last();
+  await attendreHydratation(puces(page));
+  await puces(page).getByRole('link').first().focus();
+
+  for (let rang = 1; rang < (await puces(page).getByRole('link').count()) - 1; rang += 1) {
+    await page.keyboard.press('Tab');
+  }
+  await expect(avantDernier).toBeFocused();
+  await expect(avantDernier).toBeInViewport({ ratio: 1 });
+
+  await page.keyboard.press('Tab');
+  await expect(dernier).toBeFocused();
+  const { visible, attendue } = await dernier.evaluate((lien) => {
+    const rangee = lien.closest('ul')!;
+    const puceBords = lien.getBoundingClientRect();
+    const rangeeBords = rangee.getBoundingClientRect();
+    const gauche = Math.max(puceBords.left, rangeeBords.left, 0);
+    const droite = Math.min(puceBords.right, rangeeBords.right, document.documentElement.clientWidth);
+    return { visible: droite - gauche, attendue: Math.min(puceBords.width, rangee.clientWidth) };
+  });
+  // Un pixel de tolérance : les positions sont fractionnaires, le défilement entier
+  expect(visible).toBeGreaterThanOrEqual(attendue - 1);
+});
+
+test('sous 768 px, la rangée défilante ne rogne pas l’anneau de focus', async ({ page }) => {
+  test.skip(largeur(page) >= 768, 'Rangée défilante sous 768 px');
+  await page.goto(`${ADRESSE}?jeu=chroniques`);
+  await attendreHydratation(puces(page));
+  const liens = puces(page).getByRole('link');
+  await page.getByRole('search').getByRole('button').focus();
+
+  for (let rang = 0; rang < (await liens.count()); rang += 1) {
+    await page.keyboard.press('Tab');
+    const lien = liens.nth(rang);
+    await expect(lien).toBeFocused();
+    const { depasse, anneau, fond } = await lien.evaluate((element) => {
+      const style = getComputedStyle(element);
+      const sortie = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth);
+      const bords = element.getBoundingClientRect();
+      const rangee = element.closest('ul')!.getBoundingClientRect();
+      return {
+        // Haut, bas et côté du début : une puce plus large que la rangée sort forcément par la fin
+        depasse: Math.max(rangee.top - bords.top, bords.bottom - rangee.bottom, rangee.left - bords.left) + sortie,
+        anneau: style.outlineColor,
+        fond: style.backgroundColor,
+      };
+    });
+    expect(depasse).toBeLessThanOrEqual(0.5);
+    expect(anneau).not.toBe(fond);
+  }
+});
+
 test('au clavier, la barre se parcourt dans l’ordre de l’écran', async ({ page }) => {
   await page.goto(ADRESSE);
   // « Appliquer » parti, le JavaScript est là

@@ -43,6 +43,11 @@ Statut : ✅ fait · Prochaine tâche : aucune
 
 > Reprise : (vide)
 
+Reprise de revue (#421), qui prime sur « aucun `'use client'` » et sur la place unique des puces :
+
+- [x] Puces à deux emplacements dans `DirectoryFilters`, sans `order` : l’ordre du clavier suit l’écran
+- [x] Puce qui prend le focus amenée à l’écran (`GameFilter/RangeeJeux`, composant client)
+
 ## Fichiers du lot (exclusifs)
 
 - `apps/web/src/api/tournois.ts` [nouveau]

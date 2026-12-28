@@ -33,10 +33,25 @@ type Participants = {
 };
 
 // Constantes de la démonstration : le brouillon (tournois/demo_liste.py), et ceux qu'aucune page ne doit nommer
-// (joueurs/demo.py : MINEURS et MASQUES, dont les trois seulement comptés de l'Étape 3)
+// (joueurs/demo.py : MINEURS et MASQUES). L'adresse est celle que l'API tire du pseudo : le souligné est gardé.
 const BROUILLON = { slug: 'open-des-collines', nom: 'Open des Collines' };
-const NON_AFFICHABLES = ['Dossou_FC', 'Mini_Striker', 'Kiki229', 'Lys', 'Sans_Age', 'Masque_Demo'];
+const MINEURS = [
+  { pseudo: 'Dossou_FC', slug: 'dossou_fc' },
+  { pseudo: 'Mini_Striker', slug: 'mini_striker' },
+  { pseudo: 'Kiki229', slug: 'kiki229' },
+  { pseudo: 'Lys', slug: 'lys' },
+  { pseudo: 'Sans_Age', slug: 'sans_age' },
+];
+const NON_AFFICHABLES = [...MINEURS, { pseudo: 'Masque_Demo', slug: 'masque_demo' }];
 const NOMS_NON_AFFICHABLES = ['Vodounon'];
+
+const motEntier = (nom: string) => new RegExp(`(?<![\\p{L}\\p{N}_])${nom}(?![\\p{L}\\p{N}_])`, 'u');
+
+/** Les noms et les adresses interdits présents dans un texte. */
+const fuites = (corps: string): string[] => [
+  ...[...NON_AFFICHABLES.map((j) => j.pseudo), ...NOMS_NON_AFFICHABLES].filter((nom) => motEntier(nom).test(corps)),
+  ...NON_AFFICHABLES.map((j) => `/joueurs/${j.slug}`).filter((adresse) => corps.includes(adresse)),
+];
 
 const json = async <T>(request: APIRequestContext, adresse: string): Promise<T> => {
   const reponse = await request.get(adresse);
@@ -162,6 +177,21 @@ const LANGUES = [
   },
 ] as const;
 
+// Les autres cas, chacun dans son test : chargées à la suite, ces pages approchaient la limite d'un seul test
+const AUTRES_PAGES: [keyof typeof CAS, '' | '/participants'][] = [
+  ['teams', ''],
+  ['teams', '/participants'],
+  ['multi', ''],
+  ['multi', '/participants'],
+  ['termine', ''],
+  ['termine', '/participants'],
+  ['jeunes', '/participants'],
+  ['annule', ''],
+  ['sobre', ''],
+  ['payant', ''],
+  ['complet', ''],
+];
+
 for (const { prefixe, langue, fil, blocs } of LANGUES) {
   test(`présentation ${langue} : la page complète, accessible, sans débordement`, async ({ page, request }, info) => {
     const { slug } = await cas(request, 'plein');
@@ -190,29 +220,20 @@ for (const { prefixe, langue, fil, blocs } of LANGUES) {
     expect(await zonesTropPetites(await page.locator(CIBLES).all())).toEqual([]);
     await capturer(page, info, `participants-${langue}`);
   });
+}
 
-  test(`les autres cas en ${langue} : ni bloc vide ni débordement`, async ({ page, request }, info) => {
-    test.slow();
-    const pages: [keyof typeof CAS, string][] = [
-      ['teams', ''],
-      ['teams', '/participants'],
-      ['multi', ''],
-      ['multi', '/participants'],
-      ['termine', ''],
-      ['termine', '/participants'],
-      ['jeunes', '/participants'],
-      ['annule', ''],
-      ['sobre', ''],
-      ['payant', ''],
-      ['complet', ''],
-    ];
-    for (const [nom, suite] of pages) {
+for (const { prefixe, langue } of LANGUES) {
+  for (const [nom, suite] of AUTRES_PAGES) {
+    const partie = suite ? 'participants' : 'présentation';
+    test(`cas « ${nom} », ${partie} ${langue} : ni bloc vide ni débordement`, async ({ page, request }, info) => {
+      // La limite est celle que ces pages avaient ensemble : chacune en reste loin, même sur une machine chargée
+      test.slow();
       const { slug } = await cas(request, nom);
-      expect((await page.goto(`${prefixe}/tournois/${slug}${suite}`))?.status(), nom).toBe(200);
+      expect((await page.goto(`${prefixe}/tournois/${slug}${suite}`))?.status()).toBe(200);
       await verifier(page);
       await capturer(page, info, `${nom}${suite.replace('/', '-')}-${langue}`);
-    }
-  });
+    });
+  }
 }
 
 test.describe('depuis un autre fuseau', () => {
@@ -283,17 +304,25 @@ test('l’événement structuré : en ligne, et sans aucun participant', async (
 test('aucune page ni agenda ne nomme un mineur ou un joueur masqué', async ({ request }, info) => {
   test.skip(info.project.name !== '375', 'Réponses du serveur, sans affichage : une largeur suffit');
   test.setTimeout(300_000);
-  const interdits = [...NON_AFFICHABLES, ...NOMS_NON_AFFICHABLES].map(
-    (nom) => new RegExp(`(?<![\\p{L}\\p{N}_])${nom}(?![\\p{L}\\p{N}_])`, 'u'),
-  );
+  // Le contrôle sait échouer : chacun des six, par son adresse seule, puis par son nom
+  for (const { pseudo, slug } of NON_AFFICHABLES) {
+    expect(fuites(`<a href="/en/joueurs/${slug}">`)).toEqual([`/joueurs/${slug}`]);
+    expect(fuites(`<p>${pseudo}</p>`)).toEqual([pseudo]);
+  }
+  // La liste suit la démonstration : la forme des adresses est celle de l'API (un affichable au souligné répond),
+  // aucun des six n'est montré, et le tournoi Jeunes compte les cinq mineurs sans en montrer un
+  expect((await request.get('/api/v1/joueurs/coffi_fc')).status()).toBe(200);
+  for (const { slug } of NON_AFFICHABLES) {
+    expect((await request.get(`/api/v1/joueurs/${slug}`)).status(), slug).toBe(404);
+  }
+  const jeunes = await cas(request, 'jeunes');
+  expect(jeunes.inscrits).toBe(MINEURS.length);
+  expect((await page1(request, jeunes.slug)).non_affiches).toBe(MINEURS.length);
   const controler = async (adresse: string) => {
     const reponse = await request.get(adresse, { timeout: 60_000 });
     expect(reponse.status(), adresse).toBe(200);
     const corps = await reponse.text();
-    for (const interdit of interdits) expect(corps, adresse).not.toMatch(interdit);
-    for (const nom of NON_AFFICHABLES) {
-      expect(corps, adresse).not.toContain(`/joueurs/${nom.toLowerCase().replaceAll('_', '-')}`);
-    }
+    expect(fuites(corps), adresse).toEqual([]);
   };
   let pages = 0;
 
@@ -365,14 +394,20 @@ test('de l’onglet à la page 2 : les nombres sont ceux de l’API', async ({ p
   await onglet(page, 1).click();
 
   await expect(page).toHaveURL(new RegExp(`/tournois/${slug}/participants$`));
-  await expect(cartes(page)).toHaveCount(Math.min(48, lue.total));
+  // Une seconde page existe, et elle n'est pas vide
+  expect(lue.total).toBeGreaterThan(lue.par_page);
+  await expect(cartes(page)).toHaveCount(lue.par_page);
   expect(await texte(page, '.c-pagination__resume')).toContain(`sur ${lue.total} participants`);
   expect(await texte(page, '.c-participant-list__masques')).toBe(
     `${lue.base} inscrits, dont ${lue.non_affiches} non affichés`,
   );
-  await page.locator('.c-pagination__liste a[aria-label="Page suivante"]').click();
+  const suivante = page.locator('.c-pagination__liste a[aria-label="Page suivante"]');
+  await suivante.focus();
+  await expect(suivante).toBeFocused();
+  // La réponse du serveur peut dépasser les 5 s d'une assertion : attendre la navigation elle-même, puis lire l'adresse
+  await Promise.all([page.waitForURL(/\?page=2$/), page.keyboard.press('Enter')]);
   await expect(page).toHaveURL(/\/participants\?page=2$/);
-  await expect(cartes(page).first()).toBeVisible();
+  await expect(cartes(page)).toHaveCount(Math.min(lue.par_page, lue.total - lue.par_page));
 });
 
 test('le filtre par jeu change la liste, au clavier aussi', async ({ page, request }, info) => {
@@ -384,13 +419,11 @@ test('le filtre par jeu change la liste, au clavier aussi', async ({ page, reque
   await expect(puces.first()).toHaveAttribute('aria-current', 'true');
   await puces.nth(1).focus();
   await capturer(page, info, 'filtre-focus');
-  await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(new RegExp(`\\?jeu=${second.slug}$`));
+  await Promise.all([page.waitForURL(new RegExp(`\\?jeu=${second.slug}$`)), page.keyboard.press('Enter')]);
   await expect(puces.nth(1)).toHaveAttribute('aria-current', 'true');
   await expect(cartes(page)).toHaveCount((await page1(request, slug, `?jeu=${second.slug}`)).total);
   await onglet(page, 0).focus();
-  await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(new RegExp(`/tournois/${slug}$`));
+  await Promise.all([page.waitForURL(new RegExp(`/tournois/${slug}$`)), page.keyboard.press('Enter')]);
 });
 
 test('teams : aucun nombre d’alignés', async ({ page, request }) => {

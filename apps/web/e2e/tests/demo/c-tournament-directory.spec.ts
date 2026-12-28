@@ -117,9 +117,7 @@ test('à partir de 768 px, le jour et le mois les plus longs tiennent sur une li
   const coupees = await lignes(page)
     .first()
     .evaluate((ligne) => {
-      const [semaine, mois] = ['semaine', 'mois'].map((nom) =>
-        ligne.querySelector(`.c-tournament-directory__${nom}`)!,
-      );
+      const [semaine, mois] = ['semaine', 'mois'].map((nom) => ligne.querySelector(`.c-tournament-directory__${nom}`)!);
       const noms = (locale: string, options: Intl.DateTimeFormatOptions, nombre: number) =>
         Array.from({ length: nombre }, (_, rang) =>
           new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...options }).format(

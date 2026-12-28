@@ -66,12 +66,22 @@ async function verifierMois(page: Page, c: Calendrier): Promise<void> {
   if (large(page)) {
     await expect(page.locator('.c-agenda')).toBeHidden();
     await expect(page.getByRole('table')).toBeVisible();
-    for (const { jour, tournois } of joursDuMois(c)) {
-      await expect(caseDu(page, jour).locator('.c-calendar__nom'), jour).toHaveText(nomsDe(c, tournois).slice(0, 3));
-      await expect(caseDu(page, jour), jour).toContainText(
-        tournois.length === 0 ? /aucun tournoi/ : new RegExp(`${tournois.length}\\stournois?`),
+    // Toute la grille lue d'un coup : une attente par case dépasserait le délai du test sur une machine chargée
+    const cases = () =>
+      page.locator('.c-calendar td').evaluateAll((tds) =>
+        tds.map((td) => ({
+          jour: td.querySelector('time')?.dateTime,
+          noms: Array.from(td.querySelectorAll('.c-calendar__nom'), (nom) => nom.textContent),
+          annonce: /(\d+|aucun)\stournois?/.exec(td.querySelector('.c-calendar__numero')?.textContent ?? '')?.[1],
+        })),
       );
-    }
+    await expect.poll(cases).toEqual(
+      c.jours.map(({ jour, tournois }) => ({
+        jour,
+        noms: nomsDe(c, tournois).slice(0, 3),
+        annonce: tournois.length === 0 ? 'aucun' : String(tournois.length),
+      })),
+    );
     return;
   }
   await expect(page.getByRole('table')).toHaveCount(0);
@@ -202,7 +212,8 @@ test('les liens des mois ont des zones tactiles de 44 px', async ({ page }) => {
   expect(await zonesTropPetites(await nav(page).locator('a[href]').all())).toEqual([]);
 });
 
-test('les filtres jeu puis département sont gardés au mois suivant et au jour cliqué', async ({ page, request }) => {
+/** Un jeu puis un département qui gardent au moins un tournoi au mois le plus chargé. */
+async function filtresGarnis(request: APIRequestContext) {
   const charge = await moisCharge(request);
   const adresse = `?mois=${charge.mois}`;
   let jeu = '';
@@ -221,6 +232,11 @@ test('les filtres jeu puis département sont gardés au mois suivant et au jour 
     }
   }
   expect(departement).not.toBe('');
+  return { charge, adresse, jeu, departement };
+}
+
+test('les filtres jeu puis département se choisissent et s’écrivent dans l’adresse', async ({ page, request }) => {
+  const { charge, adresse, jeu, departement } = await filtresGarnis(request);
   await page.goto(`${CHEMIN}${adresse}`);
   await attendreHydratation(liste(page, 'jeu'));
   expect(await zonesTropPetites([liste(page, 'jeu'), liste(page, 'departement')])).toEqual([]);
@@ -232,6 +248,12 @@ test('les filtres jeu puis département sont gardés au mois suivant et au jour 
   expect(parametres(page)).toEqual({ mois: charge.mois, jeu, departement });
   const filtre = await lire(request, `${adresse}&jeu=${jeu}&departement=${departement}`);
   await verifierMois(page, filtre);
+});
+
+test('les filtres sont gardés au jour cliqué et au mois suivant', async ({ page, request }) => {
+  const { charge, adresse, jeu, departement } = await filtresGarnis(request);
+  const filtre = await lire(request, `${adresse}&jeu=${jeu}&departement=${departement}`);
+  await page.goto(`${CHEMIN}${adresse}&jeu=${jeu}&departement=${departement}`);
 
   if (large(page)) {
     const jour = joursDuMois(filtre).find(({ tournois }) => tournois.length > 0)!.jour;

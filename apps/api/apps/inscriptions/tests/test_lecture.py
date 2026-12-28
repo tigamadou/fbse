@@ -1,6 +1,7 @@
 """Les participants qu'une page peut montrer (spec 4a, § 6)."""
 
 from dataclasses import fields
+from datetime import date
 
 import pytest
 from django.db import connection
@@ -125,6 +126,31 @@ def test_les_teams_se_rangent_par_tete_puis_nom_et_les_alignes_par_pseudo() -> N
 
     assert montres(page) == ["Omega", "delta", "Écho", "Zénith"]
     assert alignes(page.inscriptions[1]) == ["Abou", "éric", "Zinsou"]
+
+
+def test_les_alignes_homonymes_sont_departages_par_le_slug() -> None:
+    epreuve = creer_epreuve("teams")
+    inscription = creer_inscription(epreuve, team=creer_team())
+    # Saisis à rebours de leurs slugs
+    homonymes = [creer_joueur(pseudo="Kiki", slug=slug) for slug in ("kiki-2", "kiki-1")]
+    aligner(inscription, *homonymes)
+
+    page = participants(epreuve, "1")
+
+    assert [a.joueur.slug for a in page.inscriptions[0].__dict__["alignes_affiches"]] == ["kiki-1", "kiki-2"]
+
+
+def test_actuels_ne_rend_que_les_passages_en_cours() -> None:
+    epreuve = creer_epreuve()
+    membre = joueur("membre")
+    creer_passage(creer_team(nom="Quittée"), membre, sortie=date(2025, 6, 1))
+    creer_passage(creer_team(nom="Actuelle"), membre, entree=date(2025, 7, 1))
+    creer_inscription(epreuve, joueur=membre)
+
+    inscription = participants(epreuve, "1").inscriptions[0]
+
+    assert inscription.joueur is not None
+    assert [p.team.nom for p in inscription.joueur.__dict__["actuels"]] == ["Actuelle"]
 
 
 @pytest.mark.parametrize(

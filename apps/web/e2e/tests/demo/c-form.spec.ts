@@ -32,8 +32,18 @@ async function saisirIncomplet(page: Page): Promise<void> {
   await page.locator('#champ-alertes').uncheck();
 }
 
-async function envoyer(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Envoyer le message' }).click();
+async function cliquerEnvoyer(page: Page, bouton = 'Envoyer le message'): Promise<void> {
+  await page.getByRole('button', { name: bouton }).click();
+}
+
+/**
+ * Envoie, puis attend la fin de la réponse du POST : le serveur de développement, encore occupé après le préchauffage,
+ * peut mettre plus que les 5 s d'une attente à répondre. Un envoi coupé avant le site passe par « cliquerEnvoyer ».
+ */
+async function envoyer(page: Page, bouton?: string): Promise<void> {
+  const reponse = page.waitForResponse((recue) => recue.request().method() === 'POST');
+  await cliquerEnvoyer(page, bouton);
+  await (await reponse).finished();
 }
 
 async function corriger(page: Page): Promise<void> {
@@ -151,7 +161,7 @@ test('le résumé d’erreurs est accessible', async ({ page }, info) => {
 
 test('en anglais, le refus reste en anglais sous /en', async ({ page }) => {
   await ouvrirHydratee(page, `/en${ADRESSE}`);
-  await page.getByRole('button', { name: 'Send message' }).click();
+  await envoyer(page, 'Send message');
 
   const resume = essai(page).getByRole('group', { name: 'Please fix the following fields' });
   await expect(resume.getByRole('link', { name: 'Invalid email address' })).toBeVisible();
@@ -172,7 +182,7 @@ for (const [panne, casser] of [
     const appel = (route: Route) => (route.request().method() === 'POST' ? casser(route) : route.fallback());
     await page.route(`**${ADRESSE}`, appel);
 
-    await envoyer(page);
+    await cliquerEnvoyer(page);
 
     const blocage = essai(page).getByRole('group', { name: 'Envoi non confirmé' });
     await expect(blocage).toBeFocused();

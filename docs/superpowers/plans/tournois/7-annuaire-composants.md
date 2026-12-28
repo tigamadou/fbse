@@ -24,7 +24,7 @@ lot 11.
 
 ## Exécution
 
-- **Mission** : `tournois` · **Issue** : à compléter au lancement
+- **Mission** : `tournois` · **Issue** : #403
 - **Branche** : `feature/tournois-7-annuaire-composants` · **Base** : `feature/tournois` · **Profil** : complet
 - **Dépendances** : aucune.
 - Toutes les commandes `make` se lancent dans le worktree du lot.
@@ -33,9 +33,9 @@ lot 11.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Types et textes des tournois · `feature/tournois-7-annuaire-composants`
+- [x] **Tâche 1** Types et textes des tournois · `feature/tournois-7-annuaire-composants`
 - [ ] **Tâche 2** Paramètres à plusieurs valeurs et emplacement des puces
 - [ ] **Tâche 3** `c-game-filter`
 - [ ] **Tâche 4** `c-tournament-directory`

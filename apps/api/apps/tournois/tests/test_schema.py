@@ -1,0 +1,69 @@
+"""Le schéma de l'annuaire et du calendrier des tournois : le contrat du § 17."""
+
+from typing import Any
+
+import pytest
+from drf_spectacular.generators import SchemaGenerator
+
+COMMUN = ["slug", "nom", "langue", "debut", "fin", "statut", "jeux", "format", "en_ligne", "lieu"]
+LIGNE = [*COMMUN, "label", "categorie", "departement", "inscrits", "places", "ouverture"]
+
+
+@pytest.fixture(scope="module")
+def composants() -> Any:
+    generateur = SchemaGenerator()  # type: ignore[no-untyped-call]
+    return generateur.get_schema(request=None, public=True)["components"]["schemas"]  # type: ignore[no-untyped-call]
+
+
+@pytest.mark.parametrize(
+    ("composant", "cles"),
+    [
+        ("AnnuaireTournois", ["base", "total", "page", "par_page", "tournois", "filtres"]),
+        ("LigneTournoi", LIGNE),
+        ("FormatEpreuve", ["participants", "titulaires"]),
+        ("FiltresTournois", ["jeux", "departements", "lieu", "communaute"]),
+        ("TournoiLieuFiltre", ["slug", "nom"]),
+        ("TournoiCommunauteFiltre", ["slug", "nom"]),
+        ("Calendrier", ["mois", "precedent", "suivant", "aujourdhui", "jours", "tournois", "filtres"]),
+        ("JourCalendrier", ["jour", "tournois"]),
+        ("TournoiCalendrier", COMMUN),
+        ("FiltresCalendrier", ["jeux", "departements"]),
+    ],
+)
+def test_champs_obligatoires(composants: Any, composant: str, cles: list[str]) -> None:
+    assert sorted(composants[composant]["required"]) == sorted(cles)
+
+
+@pytest.mark.parametrize(
+    ("composant", "annulables"),
+    [
+        ("LigneTournoi", {"format", "departement", "places", "ouverture"}),
+        ("FiltresTournois", {"lieu", "communaute"}),
+        ("Calendrier", {"precedent", "suivant"}),
+        ("TournoiCalendrier", {"format"}),
+    ],
+)
+def test_champs_annulables(composants: Any, composant: str, annulables: set[str]) -> None:
+    proprietes = composants[composant]["properties"]
+
+    assert {champ for champ, forme in proprietes.items() if forme.get("nullable")} == annulables
+
+
+@pytest.mark.parametrize(
+    ("composant", "champ", "valeurs"),
+    [
+        ("LigneTournoi", "statut", ["a-venir", "en-cours", "termine", "annule"]),
+        ("LigneTournoi", "label", ["officiel", "homologue", "communautaire"]),
+        ("LigneTournoi", "categorie", ["open", "feminin", "jeunes", "veterans"]),
+        ("FormatEpreuve", "participants", ["joueurs", "teams"]),
+        ("TournoiCalendrier", "statut", ["a-venir", "en-cours", "termine", "annule"]),
+    ],
+)
+def test_enumerations_en_ligne(composants: Any, composant: str, champ: str, valeurs: list[str]) -> None:
+    assert composants[composant]["properties"][champ]["oneOf"] == [{"type": "string", "enum": valeurs}]
+
+
+def test_calendrier_indexe_les_tournois_par_adresse(composants: Any) -> None:
+    tournois = composants["Calendrier"]["properties"]["tournois"]
+
+    assert tournois["additionalProperties"] == {"$ref": "#/components/schemas/TournoiCalendrier"}

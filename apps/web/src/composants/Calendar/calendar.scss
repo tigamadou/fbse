@@ -1,0 +1,162 @@
+@use 'abstracts' as *;
+
+// Grille du mois : sous lg, l'agenda la remplace (display: none la retire aussi de l'arbre d'accessibilité)
+.c-calendar {
+  display: none;
+  width: 100%;
+  table-layout: fixed;
+  border: 1px solid $color-line;
+
+  @include mq(lg) {
+    display: table;
+  }
+
+  &__colonne {
+    padding: sp(2) sp(3);
+    border-bottom: 1px solid $color-line;
+    background: $color-surface-alt;
+    color: $color-ink-2;
+    font-weight: $weight-medium;
+    letter-spacing: $tracking-button;
+    text-align: left;
+    text-transform: uppercase;
+
+    @include type(meta);
+  }
+
+  &__case {
+    position: relative;
+    height: $calendar-cell-height;
+    padding: sp(1) sp(2) sp(2);
+    border: 1px solid $color-line-soft;
+    vertical-align: top;
+
+    &.is-choisi {
+      background: $color-surface-alt;
+
+      // Un élément, et non une ombre : il reste visible en couleurs forcées
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border: 2px solid $color-ink;
+        pointer-events: none;
+      }
+
+      .c-calendar__numero {
+        font-weight: $weight-bold;
+      }
+    }
+
+    &.is-hors-mois {
+      color: $color-ink-3;
+
+      .c-calendar__entree {
+        background: $color-surface;
+        color: $color-ink-3;
+      }
+    }
+  }
+
+  &__tete {
+    display: flex;
+    align-items: center;
+    gap: sp(1);
+  }
+
+  &__numero {
+    display: inline-flex;
+    align-items: center;
+    min-width: $tap-target;
+    min-height: $tap-target;
+    color: inherit;
+    font-weight: $weight-medium;
+    text-decoration: none;
+
+    @include type(label);
+  }
+
+  &__aujourdhui {
+    // Contre le numéro, malgré les 44 px de son lien, sans prendre ses clics
+    margin-left: -#{sp(6)};
+    pointer-events: none;
+    position: relative;
+    padding: 0 sp(1);
+    border: 1px solid $color-ink;
+    border-radius: $radius-chip;
+    background: $color-ink;
+    color: $color-on-dark;
+    font-weight: $weight-bold;
+    text-transform: uppercase;
+
+    @include type(calendrier-entree);
+  }
+
+  // La pastille tient dans les 44 px du lien d'aujourd'hui : son contour de focus n'entoure que le numéro, sans quoi
+  // l'un recouvrirait l'autre
+  &__case.is-aujourdhui a.c-calendar__numero:focus-visible {
+    outline: none;
+
+    time {
+      @include focus-ring;
+    }
+  }
+
+  &__liste {
+    display: flex;
+    flex-direction: column;
+    gap: sp(1);
+  }
+
+  &__entree {
+    display: flex;
+    align-items: center;
+    gap: sp(1);
+    min-width: 0;
+    min-height: $calendar-entry-height;
+    padding: 0 sp(1);
+    border: 1px solid $color-line;
+    border-radius: $radius-chip;
+    background: $color-surface-alt;
+    color: $color-ink;
+    font-weight: $weight-medium;
+    text-decoration: none;
+
+    @include type(calendrier-entree);
+  }
+
+  &__code {
+    flex: none;
+    font-family: $font-mono;
+    font-weight: $weight-bold;
+
+    @include type(code-jeu);
+  }
+
+  &__nom {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &__plus {
+    display: flex;
+    align-items: center;
+    min-height: $calendar-entry-height;
+    margin-top: sp(1);
+    padding: 0 sp(1);
+    color: inherit;
+    font-weight: $weight-medium;
+
+    @include type(calendrier-entree);
+  }
+
+  a:focus-visible {
+    @include focus-ring;
+  }
+
+  a.c-calendar__entree:hover {
+    border-color: $color-ink;
+  }
+}

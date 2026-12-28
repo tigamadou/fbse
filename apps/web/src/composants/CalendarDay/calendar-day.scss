@@ -1,0 +1,131 @@
+@use 'abstracts' as *;
+
+// Panneau du jour : masqué avec la grille sous lg
+.c-calendar-day {
+  display: none;
+  min-width: 0;
+  border: 1px solid $color-line;
+  border-radius: $radius-box;
+  overflow-wrap: anywhere;
+
+  @include mq(lg) {
+    display: block;
+  }
+
+  &__tete {
+    padding: sp(4) sp(5);
+  }
+
+  &__jour {
+    margin: 0;
+    font-weight: $weight-bold;
+
+    @include type(lead);
+  }
+
+  &__nombre {
+    color: $color-ink-2;
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
+
+    @include type(meta);
+  }
+
+  &__carte {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: sp(2);
+    padding: sp(4) sp(5);
+    border-top: 1px solid $color-line;
+
+    &:has(a):hover {
+      background: $color-surface-alt;
+    }
+  }
+
+  &__entete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp(2);
+  }
+
+  &__code {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: $avatar-sm;
+    height: $avatar-sm;
+    border: 1px solid $color-line;
+    border-radius: $radius-media;
+    background: $color-surface-alt;
+    color: $color-ink-2;
+    font-family: $font-mono;
+    font-weight: $weight-bold;
+    text-align: center;
+
+    @include type(code-jeu);
+  }
+
+  &__nom {
+    font-weight: $weight-bold;
+
+    a {
+      color: inherit;
+      text-decoration: none;
+
+      // Toute la carte est cliquable
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+      }
+
+      &:focus-visible {
+        outline: none;
+
+        &::after {
+          @include focus-ring;
+
+          outline-offset: -2px;
+        }
+      }
+    }
+  }
+
+  &__detail {
+    color: $color-ink-2;
+
+    @include type(meta);
+
+    span + span::before {
+      content: '· ';
+    }
+  }
+
+  &__vide {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: sp(2);
+    padding: sp(6) sp(5);
+    border-top: 1px solid $color-line;
+    color: $color-ink-2;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: $tap-target;
+      color: $color-ink;
+      font-weight: $weight-medium;
+
+      &:focus-visible {
+        @include focus-ring;
+      }
+    }
+  }
+}

@@ -10,6 +10,7 @@ from django.test.utils import CaptureQueriesContext
 
 from apps.inscriptions.tests.donnees import disputer
 from apps.jeux.tests.fabriques import creer_jeu
+from apps.jeux.tests.test_lecture_coherente import lire_pendant
 from apps.joueurs.models import Joueur
 from apps.joueurs.tests.fabriques import creer_joueur
 from apps.teams.tests.donnees import CAS, creer_retenu
@@ -148,3 +149,16 @@ def test_le_nombre_de_requetes_ne_depend_pas_du_volume(client: Client) -> None:
         mesures.append(requetes(client, joueur.slug))
 
     assert mesures[0] == mesures[1]
+
+
+@pytest.mark.django_db(transaction=True)
+def test_une_inscription_ajoutee_pendant_la_lecture_reste_hors_de_la_page(client: Client) -> None:
+    joueur = creer_joueur(slug="nado")
+
+    def ajouter() -> None:
+        disputer(joueur)
+
+    page = lire_pendant(client, "joueurs/nado/tournois", "inscriptions_inscription", ajouter)
+
+    assert (page["total"], page["tournois"]) == (0, [])
+    assert lire(client, "nado")["total"] == 1

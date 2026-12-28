@@ -3,7 +3,7 @@
 Aucun ne compte les alignés : rien ne doit dire combien une team en aligne.
 """
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from django.db.models import Count, IntegerField, OuterRef, Q, QuerySet, Subquery
 
@@ -46,7 +46,7 @@ def _joues(participation: Q) -> QuerySet[Tournoi]:
     return joues.exclude(categorie=Tournoi.Categorie.JEUNES)
 
 
-def _seul_ou_aligne(joueur: object, aligne: object) -> Q:
+def _seul_ou_aligne(joueur: Any, aligne: Any) -> Q:
     return Q(joueur=joueur) | Q(pk__in=Aligne.objects.filter(joueur=aligne).values("inscription"))
 
 

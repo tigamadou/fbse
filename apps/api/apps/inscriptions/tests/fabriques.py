@@ -18,7 +18,7 @@ def creer_epreuve(
     titulaires: int | None = None,
     remplacants: int = 0,
     places: int | None = None,
-    **tournoi: object,
+    **tournoi: Any,
 ) -> TournoiJeu:
     """La seule épreuve d'un nouveau tournoi ; « teams » sans titulaires en demande deux."""
     if participants == "teams" and titulaires is None:

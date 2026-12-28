@@ -82,13 +82,12 @@ def test_huit_demandes_pour_trois_places() -> None:
             creer_inscription(epreuve, joueur=joueurs[numero])
             return "inscrit"
         except IntegrityError as erreur:
-            assert "inscriptions_places" in str(erreur)
-            return "complet"
+            return str(erreur).partition("\n")[0]
         finally:
             connection.close()
 
     with ThreadPoolExecutor(max_workers=8) as fils:
         resultats = list(fils.map(demander, range(8)))
 
-    assert sorted(resultats) == ["complet"] * 5 + ["inscrit"] * 3
+    assert sorted(resultats) == ["inscriptions_places"] * 5 + ["inscrit"] * 3
     assert Inscription.objects.count() == 3

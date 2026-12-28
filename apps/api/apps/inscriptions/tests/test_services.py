@@ -62,7 +62,8 @@ def epreuve_de_teams(**champs: Any) -> TournoiJeu:
 
 
 def inscrire_la_team(epreuve: TournoiJeu, team: Team, titulaires: Sequence[Joueur], **champs: Any) -> Inscription:
-    return inscrire(epreuve, team=team, titulaires=titulaires, **({"origine": "federation"} | champs))
+    valeurs: dict[str, Any] = {"origine": "federation"} | champs
+    return inscrire(epreuve, team=team, titulaires=titulaires, **valeurs)
 
 
 def passer_au(epreuve: TournoiJeu, statut: str) -> None:
@@ -259,12 +260,13 @@ def test_une_tete_de_serie_prise_est_refusee() -> None:
 @pytest.mark.parametrize("disparu", ["tournoi", "epreuve", "team", "joueur"])
 def test_ce_qui_a_disparu_entre_temps_est_refuse(disparu: str) -> None:
     epreuve = creer_epreuve("teams" if disparu == "team" else "joueurs")
-    champs: dict[str, Any] = {"team": creer_team()} if disparu == "team" else {"joueur": creer_joueur()}
+    participant: Joueur | Team = creer_team() if disparu == "team" else creer_joueur()
+    champs: dict[str, Any] = {"team" if disparu == "team" else "joueur": participant}
     ligne: dict[str, models.QuerySet[Any]] = {
         "tournoi": Tournoi.objects.filter(pk=epreuve.tournoi_id),
         "epreuve": TournoiJeu.objects.filter(pk=epreuve.pk),
-        "team": Team.objects.filter(pk=champs["team"].pk if disparu == "team" else None),
-        "joueur": Joueur.objects.filter(pk=champs["joueur"].pk if disparu != "team" else None),
+        "team": Team.objects.filter(pk=participant.pk),
+        "joueur": Joueur.objects.filter(pk=participant.pk),
     }
     ligne[disparu].delete()
 
@@ -431,7 +433,7 @@ def test_on_se_retire_a_tout_statut_et_les_alignes_restent(statut: str) -> None:
 
 
 def test_un_retrait_rend_la_place_la_tete_et_les_joueurs() -> None:
-    inscription, team, joueurs = team_inscrite(places=2)
+    inscription, _, joueurs = team_inscrite(places=2)
     placer(inscription, 1)
     creer_inscription(inscription.epreuve)
     autre = creer_team()
@@ -540,7 +542,7 @@ def test_une_recomposition_refusee_garde_l_ancienne(champ: str, faute: Any) -> N
 
 
 def test_recomposer_avec_un_joueur_aligne_ailleurs_est_refuse() -> None:
-    inscription, team, (a, b, _c) = team_inscrite()
+    inscription, team, (a, _b, _c) = team_inscrite()
     autre, (d,) = creer_team(), membres(team, 1)
     aligner(creer_inscription(inscription.epreuve, team=autre), d)
     avant = releve()
@@ -625,3 +627,15 @@ def test_chaque_geste_attend_chaque_ligne_qu_il_lit(geste: str, tenu: str) -> No
         GESTES[geste](lue)
 
     assert releve() == avant
+
+
+def test_l_objet_rendu_ne_garde_rien_de_perime() -> None:
+    inscription, _, (a, b, c) = team_inscrite(remplacants=0)
+    lue = Inscription.objects.select_related("epreuve").get(pk=inscription.pk)
+    lue.__dict__["alignes_affiches"] = list(lue.alignes.all())
+    TournoiJeu.objects.filter(pk=lue.epreuve_id).update(remplacants=1)
+
+    modifier_alignement(lue, [a, b], [c])
+
+    assert lue.epreuve.remplacants == 1
+    assert "alignes_affiches" not in lue.__dict__

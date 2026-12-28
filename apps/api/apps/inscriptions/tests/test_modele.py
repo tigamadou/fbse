@@ -132,6 +132,6 @@ def test_une_inscription_et_un_aligne_se_nomment() -> None:
     equipe = creer_inscription(creer_epreuve("teams"))
     aligne = aligner(equipe, creer_joueur())[0]
 
-    assert solo.joueur is not None and str(solo.joueur.pseudo) in str(solo)
-    assert equipe.team is not None and equipe.team.nom in str(equipe)
+    assert str(solo).endswith(f" : {solo.joueur}")
+    assert str(equipe).endswith(f" : {equipe.team}")
     assert aligne.joueur.pseudo in str(aligne)

@@ -187,7 +187,7 @@ def inscrire(
 
 
 def _reserver(inscription: Inscription) -> Tournoi:
-    """Prend les verrous d'`inscrire`, puis relit la ligne ; ses alignés préchargés sont oubliés."""
+    """Prend les verrous d'`inscrire`, puis relit la ligne ; les alignés préchargés sont oubliés."""
     absente = "inscription : n'existe plus"
     vue = Inscription.objects.select_related("epreuve", "team").filter(pk=inscription.pk).first()
     if vue is None:
@@ -200,6 +200,7 @@ def _reserver(inscription: Inscription) -> Tournoi:
     except Inscription.DoesNotExist as disparue:
         raise InscriptionRefusee(absente) from disparue
     getattr(inscription, "_prefetched_objects_cache", {}).pop("alignes", None)
+    inscription.__dict__.pop("alignes_affiches", None)
     return tournoi
 
 

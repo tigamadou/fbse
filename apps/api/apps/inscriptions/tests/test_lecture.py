@@ -1,7 +1,6 @@
 """Les participants qu'une page peut montrer (spec 4a, § 6)."""
 
 from dataclasses import fields
-from typing import Any
 
 import pytest
 from django.db import connection
@@ -35,7 +34,7 @@ def retenu(raison: str, pseudo: str) -> Joueur:
 
 
 def montres(page: PageParticipants) -> list[str]:
-    return [i.joueur.pseudo if i.joueur else i.team.nom for i in page.inscriptions if i.joueur or i.team]
+    return [i.joueur.pseudo if i.joueur else str(i.team) for i in page.inscriptions]
 
 
 def alignes(inscription: Inscription) -> list[str]:

@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
 import type { TournoiCalendrier } from '@/api/calendrier';
+import { PAGES } from '@/config/navigation';
 import type { Langue } from '@/i18n/langues';
 import { tournoi } from '../../app/[langue]/(demo)/demo/composants/c-calendar/donnees';
 import { CalendarDay } from './CalendarDay';
@@ -105,4 +106,17 @@ describe('une carte', () => {
     expect(rendre(deux)).toContain('<a href="/t/open">Open fictif</a>');
     expect(rendre(deux, { adresse: () => undefined })).not.toContain('<a ');
   });
+});
+
+test('contact fermé : un jour vide ne mène nulle part', () => {
+  const { disponible } = PAGES.contact;
+  PAGES.contact.disponible = false;
+  try {
+    const html = rendre([]);
+
+    expect(html).toContain('Aucun tournoi ce jour.');
+    expect(html).not.toContain('<a ');
+  } finally {
+    PAGES.contact.disponible = disponible;
+  }
 });

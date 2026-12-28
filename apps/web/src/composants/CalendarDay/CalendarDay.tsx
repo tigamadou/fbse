@@ -2,7 +2,8 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { Adresse } from '@/api/annuaires';
 import type { TournoiCalendrier } from '@/api/calendrier';
-import { type Langue, localiser } from '@/i18n/langues';
+import { adresseDisponible } from '@/config/disponibilite';
+import type { Langue } from '@/i18n/langues';
 import { formaterJour, formaterPeriode } from '../Calendar/dates';
 import { codeDesJeux, langDe, textesDe } from '../Calendar/tournoi';
 import { Status } from '../Status/Status';
@@ -70,6 +71,7 @@ type Proprietes = {
 /** Panneau du jour choisi, à partir de `lg` : en dessous, `c-agenda` le remplace. */
 export function CalendarDay({ langue, jour, tournois, adresse }: Proprietes): ReactNode {
   const textes = textesDe(langue);
+  const contact = adresseDisponible('contact', langue);
 
   return (
     <section className="c-calendar-day">
@@ -80,9 +82,11 @@ export function CalendarDay({ langue, jour, tournois, adresse }: Proprietes): Re
       {tournois.length === 0 ? (
         <div className="c-calendar-day__vide">
           <p>{textes.jourVide}</p>
-          <Link href={localiser(langue, '/contact?objet=tournoi')} prefetch={false}>
-            {textes.organiser}
-          </Link>
+          {contact && (
+            <Link href={`${contact}?objet=tournoi`} prefetch={false}>
+              {textes.organiser}
+            </Link>
+          )}
         </div>
       ) : (
         <ul role="list">

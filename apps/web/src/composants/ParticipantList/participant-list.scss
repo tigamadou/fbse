@@ -68,12 +68,12 @@
       margin: 0;
     }
 
-    // Chaque lien offre 44 px au doigt
+    // Chaque lien offre 44 px au doigt ; 48 px de haut, car une position fractionnaire en perd un
     a {
       display: inline-flex;
       align-items: center;
       min-width: $tap-target;
-      min-height: $tap-target;
+      min-height: $control-lg;
     }
   }
 

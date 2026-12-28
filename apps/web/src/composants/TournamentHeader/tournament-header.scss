@@ -148,11 +148,10 @@
     padding: 0;
     list-style: none;
 
+    // Le jeu, puis ses inscrits dessous : les lignes se lisent toutes de même
     li {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      column-gap: sp(3);
+      flex-direction: column;
 
       & + li {
         margin-top: sp(2);

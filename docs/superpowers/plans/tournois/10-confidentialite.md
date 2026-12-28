@@ -32,10 +32,10 @@ du code modifié couvert » ; aucun critère ne porte sur le texte lui-même.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 2
+Statut : 🟡 en cours · Prochaine tâche : 3
 
 - [x] **Tâche 1** Textes 0.5 en français et en anglais · `feature/tournois-10-confidentialite`
-- [ ] **Tâche 2** Édition 0.5 dans le chargement et test navigateur
+- [x] **Tâche 2** Édition 0.5 dans le chargement et test navigateur
 - [ ] **Tâche 3** Vérification du lot
 
 > Reprise : (vide)

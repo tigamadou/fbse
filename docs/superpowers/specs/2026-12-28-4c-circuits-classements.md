@@ -174,7 +174,7 @@ leur fiche `docs/composants/`.
 | `1-classements` | | api | App `classements` : barème, calcul, relevé, tâche du lundi, lecture ; `Jeu.en_equipe` | `api:classements/**`, `api:jeux/{models,services}.py`, `api:jeux/migrations/**`, `api:jeux/tests/test_modele*.py` |
 | `2-circuits` | | api | App `circuits` : modèles, cumul, services, lecture, préfixe `c` | `api:circuits/**` |
 | `3-demonstration` | 1, 2 | complet | Données du § 11 | `api:{classements,circuits,tournois,inscriptions,matchs,joueurs,teams,jeux,selections}/demo*.py` et leurs `tests/test_demo*.py`, `api:{accueil,lieux,communautes}/tests/test_demo.py`, `api:chiffres/tests/test_chargement.py`, `e2e/tests/*.spec.ts` existants dont les comptes changent (liste dans le plan) |
-| `4-api-classements` | 1 | complet | Classement, détail, CSV, état | `api:classements/{serializers,views,urls,export}.py` et `api:classements/tests/test_api*.py`, `apps/api/openapi.yaml`, `src/api/schema.d.ts`, `src/fiches/**`, `src/proxy.test.ts` |
+| `4-api-classements` | 1 | complet | Classement, détail, CSV, état | `api:classements/{serializers,views,urls,export}.py` et `api:classements/tests/test_api*.py`, `api:noyau/tableur.py` et son test, `apps/api/openapi.yaml`, `src/api/schema.d.ts`, `src/fiches/**`, `src/proxy.test.ts` |
 | `5-api-circuits` | 2, 4 | complet | Annuaire, page, CSV, états | `api:circuits/{serializers,views,urls,export}.py` et `api:circuits/tests/test_api*.py`, fichiers générés, `src/fiches/**`, `src/proxy.test.ts` |
 | `6-api-blocs` | 3, 5 | complet | Rangs et points sur jeu, joueur, team, annuaire, tournoi, sélection | `api:{classements,circuits}/blocs.py` et leurs tests, `api:{joueurs,teams,jeux,selections,tournois,matchs}/**`, `api:{accueil,federation}/tests/**`, fichiers générés, `src/api/*.test.ts` des types touchés |
 | `7-classement-composants` | | complet | `c-ranking-table` (détail compris), `c-trend`, `c-scale` (barème) ; `c-podium` avec points ; types et textes ; tokens | `src/api/classements*.ts`, `src/i18n/dictionnaires/classements.*`, `src/composants/Podium/**`, sa démonstration, son test et sa fiche, `src/styles/**` |
@@ -182,7 +182,7 @@ leur fiche `docs/composants/`.
 | `9-textes-legaux` | | complet | Version du § 10 | `api:legal/**`, `e2e/tests/legal.spec.ts` (version 0.7) |
 | `10-page-classements` | 3, 4, 7 | complet | `/classements`, export | `src/app/[langue]/(site)/classements/**`, fichiers et composants du lot 7 sauf `src/styles/**`, `e2e/tests/classements.spec.ts`, `poids/classements.json` |
 | `11-pages-circuits` | 3, 5, 7, 8 | complet | `/circuits`, `/circuits/[slug]`, exports, partage | `src/app/[langue]/(site)/circuits/**`, fichiers et composants du lot 8, `src/composants/Share*/**`, `src/i18n/dictionnaires/partage.*`, `e2e/tests/{circuits,circuit}.spec.ts`, `poids/{circuits,circuit}.json` |
-| `12-blocs` | 3, 6, 7 | complet | Rangs et points sur les pages d'un jeu, d'un joueur, d'une team, d'une sélection, d'un tournoi et dans l'annuaire des joueurs | `src/app/[langue]/(site)/{jeux,joueurs,teams,selections,tournois}/**`, `src/api/{jeux,annuaires,fiche-joueur,fiche-team,palmares,selections,fiche-tournoi,resultats}*.ts`, `src/composants/{PlayerDirectory,ProfileHeader,TeamHeader,TournamentHeader,FinalStandings,SquadTable}/**`, leurs démonstrations, tests et fiches, `src/i18n/dictionnaires/{fiche-jeu,annuaires,fiche-joueur,fiche-team,fiche-selection,fiche-tournoi,resultats}.*`, `e2e/tests/{jeu,joueurs,joueur,teams,team,selection,tournoi}.spec.ts` et leurs fichiers `poids/` |
+| `12-blocs` | 3, 6, 7 | complet | Rangs et points sur les pages d'un jeu, d'un joueur, d'une team, d'une sélection, d'un tournoi et dans l'annuaire des joueurs | `src/app/[langue]/(site)/{jeux,joueurs,teams,selections,tournois}/**`, `src/api/{jeux,fiche-jeu,annuaires,fiche-joueur,fiche-team,palmares,selections,fiche-tournoi,resultats}*.ts`, `src/composants/{PlayerDirectory,ProfileHeader,ProfileResults,TeamHeader,TournamentHeader,FinalStandings,ResultFeed}/**`, leurs démonstrations, tests et fiches, `src/i18n/dictionnaires/{fiche-jeu,annuaires,fiche-joueur,fiche-team,fiche-selection,fiche-tournoi,resultats}.*`, `e2e/tests/{jeu,joueurs,joueur,teams,team,selection,tournoi}.spec.ts` et leurs fichiers `poids/` |
 | `13-ouverture` | 1 à 12 | complet | Registre, pied de page, liens entre pages, parcours d'ensemble | Comme le lot 16 de la 4b, plus les composants des lots 7 et 8 et `docs/kit/lots/L2-competitions.md` en lecture |
 
 ### Contrats entre lots
@@ -197,7 +197,7 @@ leur fiche `docs/composants/`.
 # 1 : apps/classements/lecture.py : dernier() -> Releve | None ; lignes(jeu, categorie) -> QuerySet[LigneReleve] ; rang(joueur | team, jeu, categorie) ; bareme_modifie_le() -> date | None
 #     points_du_tournoi(epreuve) -> dict[int, int]      # inscription -> points nationaux, avec le barème en vigueur le jour où il a fini
 # 1 : apps/classements/periodique.py : lundi 6 h, Africa/Porto-Novo ; jeux.Jeu + en_equipe: bool, rempli par migration de données d'après « format »
-# 1 lit les résultats par matchs.lecture.classement(epreuve) (ClassementFinal) ; aucune app n'importe classements, sauf par ses modules lecture et blocs
+# 1 lit les résultats par matchs.lecture.classement(epreuve) (ClassementFinal) ; les autres apps n'importent de classements que lecture, blocs et services
 # 2 : apps/circuits/models.py
 #   Circuit(nom_fr, nom_en, slug, type, jeu, categorie, saison, bareme: JSON [[de, points], …], etapes_comptees null = toutes, reglement, officiel, publie)
 #   Etape(circuit related_name « etapes », ordre, epreuve: OneToOne TournoiJeu null, ville_fr, ville_en, mois, coefficient)
@@ -214,19 +214,19 @@ type Evolution = { sens: 'monte' | 'descend' | 'stable' | 'nouveau'; ecart: numb
 // 4 : GET /api/v1/classements?jeu=&categorie=&departement=&page=&langue=      jeu absent : le premier classé ; par 50
 type Retenu = { tournoi: { slug: string; nom: string; langue: Langue; fin: string }; de: number; a: number; participants: number; label: LabelTournoi; coefficient: number; points: number };
 type LigneClassement = { rang: number; camp: Camp; points: number; evolution: Evolution; tournois: number | null; dernier: Retenu | null; retenus: Retenu[] };
-type Classement = Page & { jeu: JeuCite & { en_equipe: boolean }; jeux: JeuCite[]; categorie: CategorieTournoi; categories: CategorieTournoi[]; releve: string | null;
+type Classement = Page & { jeu: (JeuCite & { en_equipe: boolean }) | null; jeux: JeuCite[]; categorie: CategorieTournoi; categories: CategorieTournoi[]; releve: string | null;
   bareme: Bareme; coefficient_homologue: number; minimum_participants: number; resultats_comptes: number; bareme_modifie_le: string | null;
-  podium: LigneClassement[]; lignes: LigneClassement[]; departements: DepartementCite[]; reglement: { slug: string; titre: string } | null };
+  podium: LigneClassement[]; lignes: LigneClassement[]; departements: DepartementCite[]; reglement: { adresse: string; titre: string } | null };
 //     camp masqué : { genre: 'masque' }, rang et points ; tournois null, dernier null, retenus [] ; le podium n'est servi que sans filtre et en page 1
 // 4 : GET /api/v1/classements/export.csv ; état : etats/classements
 // 5 : GET /api/v1/circuits?jeu=&saison=&page=&langue=
-type LigneCircuit = { slug: string; nom: string; langue: Langue; type: 'circuit' | 'ligue' | 'championnat' | 'coupe'; jeu: JeuCite; categorie: CategorieTournoi; saison: string;
+type LigneCircuit = { slug: string; nom: string; langue: Langue; type: 'circuit' | 'ligue' | 'championnat' | 'coupe'; jeu: JeuCite & { en_equipe: boolean }; categorie: CategorieTournoi; saison: string;
   progression: { faites: number; total: number; unite: 'etape' | 'journee' }; participants: number | null; statut: 'a-venir' | 'en-cours' | 'en-direct' | 'termine' };
 type Circuits = Page & { lignes: LigneCircuit[]; filtres: { jeux: JeuCite[]; saisons: string[] } };
 // 5 : GET /api/v1/circuits/{slug}?page=&langue=      et /circuits/{slug}/export.csv ; états : etats/circuits, etats/circuits/{slug}
 type EtapeServie = { ordre: number; tournoi: { slug: string; nom: string; langue: Langue } | null; ville: string; debut: string | null; mois: string | null; coefficient: number;
   statut: 'a-venir' | 'en-cours' | 'en-direct' | 'termine' | 'annule' };
-type LigneCumul = { rang: number; camp: Camp; evolution: Evolution; points: (number | null)[]; retenues: boolean[]; total: number };   // points : un par étape
+type LigneCumul = { rang: number; camp: Camp; evolution: Evolution; points: (number | null)[]; retenues: boolean[]; total: number };   // points : un par entrée de etapes, annulées comprises ; camp masqué : tous null
 type FicheCircuit = LigneCircuit & Page & { officiel: boolean; etapes: EtapeServie[]; bareme: Bareme; etapes_comptees: number | null; apres: number | null;
   cumul: LigneCumul[]; ligue: Bracket['groupes'][number] | null; reglement: { url: string; ko: number } | null; lien: { prefixe: 'c'; code: string } | null };
 // 6 : fiche d'un jeu : classement: LigneClassement[] (dix, Open) et circuits: LigneCircuit[] ; FicheJoueur, FicheTeam : rangs: { jeu: JeuCite; categorie: CategorieTournoi; rang: number;
@@ -272,3 +272,14 @@ Rendus au découpage, le 2026-12-28 :
 - **Rang d'une sélection** : la colonne saisie reste en base sans être lue ; elle sera retirée avec l'écran de la 6b.
 - **`en_equipe`** : seule donnée qui dit si un jeu classe des teams ; le format libre reste un texte d'affichage.
 - **CSV** : servi par l'API et relayé par une route du site ; séparateur « ; », UTF-8 avec BOM.
+
+Rendus à la relecture croisée des treize plans, le même jour. Chaque plan les porte dans « Arbitrages reçus » ; les contrats ci-dessus sont corrigés. Ceux qui changent un comportement :
+
+- **Retrait d'un ancien classement** : possible dès la 4c par une commande de gestion, `anonymiser_classement` ; l'écran vient en 6b.
+- **Relevé à une date passée** : permis avec un motif, sur les seuls tournois finis à cette date ; l'instant réel du calcul est toujours gardé.
+- **Détail des points** : une seconde ligne sous chaque classé, pour marcher sans JavaScript ; les lignes sont plus hautes que sur la maquette.
+- **Cumul d'un circuit à 375 px** : les colonnes d'étapes restent, dans un cadre défilant ; la maquette les retirait.
+- **Sélection** : aucun rang pour un membre non affichable.
+- **Profil** : aucun rang Jeunes ; un tournoi joué au sein d'une team ne montre aucun point sur le profil du joueur.
+- **Exports** : adresses du site sans extension, `/classements/export` et `/circuits/<slug>/export`.
+- **Démonstration** : la ligue EA FC est finie, dix journées sur dix ; la maquette en montrait six.

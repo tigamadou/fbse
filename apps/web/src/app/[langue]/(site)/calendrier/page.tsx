@@ -189,7 +189,9 @@ function MoisVide({ calendrier, demande, langue }: Contenu): ReactNode {
     <EmptyState
       {...(aucun ? textes.page.vide : textes.page.reste)}
       action={
-        suivant ? { libelle: textes.suivant, href: adresseCalendrier(langue, { mois: suivant, ...filtres }) } : undefined
+        suivant
+          ? { libelle: textes.suivant, href: adresseCalendrier(langue, { mois: suivant, ...filtres }) }
+          : undefined
       }
     />
   );

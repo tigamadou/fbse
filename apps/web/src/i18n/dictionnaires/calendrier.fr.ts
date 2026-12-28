@@ -33,6 +33,31 @@ const calendrier = {
     titre: 'Calendrier indisponible',
     explication: 'Le calendrier n’a pas pu être chargé.',
   },
+  demo: {
+    calendar: {
+      titre: 'Grille du calendrier',
+      mention: 'Visible à partir de 1024 px : en dessous, l’agenda la remplace.',
+      octobre: 'Octobre 2026',
+      decembre: 'Décembre 2026, jusqu’au 3 janvier',
+      charge: 'Cinq tournois le même jour',
+      longs: 'Noms longs',
+      sansLien: 'Page d’un tournoi fermée',
+    },
+    day: {
+      titre: 'Panneau du jour',
+      mention: 'Visible à partir de 1024 px : en dessous, l’agenda le remplace.',
+      deux: 'Deux tournois',
+      vide: 'Jour sans tournoi',
+      charge: 'Huit tournois aux textes longs',
+    },
+    agenda: {
+      titre: 'Agenda du calendrier',
+      mention: 'Visible sous 1024 px : au-delà, la grille et son panneau le remplacent.',
+      octobre: 'Octobre à partir du 10',
+      decembre: 'Décembre 2026',
+      ensemble: 'La grille, le panneau et l’agenda ensemble',
+    },
+  },
 };
 
 export default calendrier;

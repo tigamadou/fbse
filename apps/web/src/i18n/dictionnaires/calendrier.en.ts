@@ -33,6 +33,31 @@ const calendrier: Traduction<typeof fr> = {
     titre: 'Calendar unavailable',
     explication: 'The calendar could not be loaded.',
   },
+  demo: {
+    calendar: {
+      titre: 'Calendar grid',
+      mention: 'Shown from 1024 px: below that, the agenda takes its place.',
+      octobre: 'October 2026',
+      decembre: 'December 2026, up to 3 January',
+      charge: 'Five tournaments on the same day',
+      longs: 'Long names',
+      sansLien: 'Tournament page not open',
+    },
+    day: {
+      titre: 'Day panel',
+      mention: 'Shown from 1024 px: below that, the agenda takes its place.',
+      deux: 'Two tournaments',
+      vide: 'Day without a tournament',
+      charge: 'Eight tournaments with long texts',
+    },
+    agenda: {
+      titre: 'Calendar agenda',
+      mention: 'Shown below 1024 px: from there on, the grid and its panel take its place.',
+      octobre: 'October from the 10th',
+      decembre: 'December 2026',
+      ensemble: 'Grid, panel and agenda together',
+    },
+  },
 };
 
 export default calendrier;

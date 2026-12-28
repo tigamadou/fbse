@@ -88,4 +88,16 @@ test.describe('à partir de 1024 px', () => {
     expect(boite.width).toBeGreaterThanOrEqual(44);
     expect(boite.height).toBeGreaterThanOrEqual(44);
   });
+
+  test('les entrées et le « + n » d’une case gardent 24 px de haut', async ({ page }) => {
+    await page.goto(ADRESSE);
+
+    for (const classe of ['.c-calendar__entree', '.c-calendar__plus']) {
+      const hauteurs = await grille(page, 'charge')
+        .locator(classe)
+        .evaluateAll((elements) => elements.map((e) => e.getBoundingClientRect().height));
+      expect(hauteurs.length, classe).toBeGreaterThan(0);
+      expect(Math.min(...hauteurs), classe).toBeGreaterThanOrEqual(24);
+    }
+  });
 });

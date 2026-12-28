@@ -1,0 +1,38 @@
+import type { Traduction } from '../dictionnaire';
+import type fr from './calendrier.fr';
+
+const calendrier: Traduction<typeof fr> = {
+  titre: 'Calendar',
+  description: 'Esports tournaments in Benin, month by month.',
+  precedent: 'Previous month',
+  suivant: 'Next month',
+  aujourdhui: 'Today',
+  aujourdhuiCourt: 'Today',
+  jourAffiche: 'day shown',
+  jours: [
+    { court: 'Mon', long: 'Monday' },
+    { court: 'Tue', long: 'Tuesday' },
+    { court: 'Wed', long: 'Wednesday' },
+    { court: 'Thu', long: 'Thursday' },
+    { court: 'Fri', long: 'Friday' },
+    { court: 'Sat', long: 'Saturday' },
+    { court: 'Sun', long: 'Sunday' },
+  ],
+  nombre: (n) => (n === 0 ? 'no tournament' : `${n}\u00a0${n > 1 ? 'tournaments' : 'tournament'}`),
+  plus: (n) => `+\u00a0${n}`,
+  autres: (n, jour) => `${n}\u00a0${n > 1 ? 'more tournaments' : 'more tournament'} on ${jour}`,
+  du: (debut, fin) => `from ${debut} to ${fin}`,
+  format: {
+    joueurs: '1v1',
+    teams: 'Teams',
+    teamsDe: (n) => `Teams of ${n}`,
+  },
+  jourVide: 'No tournament on this day.',
+  organiser: 'Organise a tournament',
+  panne: {
+    titre: 'Calendar unavailable',
+    explication: 'The calendar could not be loaded.',
+  },
+};
+
+export default calendrier;

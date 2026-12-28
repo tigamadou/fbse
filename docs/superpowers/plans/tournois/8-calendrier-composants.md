@@ -29,9 +29,9 @@ semaines, jour vide, clavier et lecteur d'écran), pas d'« Inscriptions ouverte
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ⬜ à faire · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Types, textes et calculs de dates · `feature/tournois-8-calendrier-composants`
+- [x] **Tâche 1** Types, textes et calculs de dates · `feature/tournois-8-calendrier-composants`
 - [ ] **Tâche 2** Tokens du calendrier
 - [ ] **Tâche 3** `c-calendar`
 - [ ] **Tâche 4** `c-calendar-day`

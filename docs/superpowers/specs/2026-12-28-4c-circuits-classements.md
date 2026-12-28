@@ -147,3 +147,128 @@ Barème, coefficient, seuil de huit participants, égalités, par la commission 
 ## 14. Laissé au constructeur
 
 Forme des relevés en base, format du fichier CSV, tracé des segments de progression.
+
+## 15. Organisation du travail
+
+Mission devteam `circuits-classements`, branche `feature/circuits-classements`, partie de `develop` **après la fusion de la 4b**. Plans :
+[docs/superpowers/plans/circuits-classements/](../plans/circuits-classements/README.md). Treize lots, confrontés au code réel de la 4b avant le lancement.
+
+```
+1-classements ─┬─ 3-demonstration (1, 2) ───────────────────────────────────────┐
+               └─ 4-api-classements ── 5-api-circuits (2, 4) ── 6-api-blocs (3, 5)
+2-circuits ────┘                                                                ├─ 13-ouverture
+7-classement-composants ── 10-page-classements (3, 4, 7) ───────────────────────┤
+8-circuit-composants ───── 11-pages-circuits (3, 5, 7, 8) ──────────────────────┤
+9-textes-legaux ───────────12-blocs (3, 6, 7) ──────────────────────────────────┘ (12 n'attend pas 9)
+```
+
+Les lots 1, 2, 7, 8 et 9 démarrent ensemble.
+
+### Lots
+
+Conventions de la 4a (§ 17) : chemins relatifs à `apps/web/` sauf `api:` (`apps/api/apps/`) ; tout lot possède ses nouveaux composants, leur démonstration, leur test `e2e/tests/demo/` et
+leur fiche `docs/composants/`.
+
+| Lot | Attend | Profil | Contenu | Fichiers exclusifs, en plus de la règle commune |
+|---|---|---|---|---|
+| `1-classements` | | api | App `classements` : barème, calcul, relevé, tâche du lundi, lecture ; `Jeu.en_equipe` | `api:classements/**`, `api:jeux/{models,services}.py`, `api:jeux/migrations/**`, `api:jeux/tests/test_modele*.py` |
+| `2-circuits` | | api | App `circuits` : modèles, cumul, services, lecture, préfixe `c` | `api:circuits/**` |
+| `3-demonstration` | 1, 2 | complet | Données du § 11 | `api:{classements,circuits,tournois,inscriptions,matchs,joueurs,teams,jeux,selections}/demo*.py` et leurs `tests/test_demo*.py`, `api:{accueil,lieux,communautes}/tests/test_demo.py`, `api:chiffres/tests/test_chargement.py`, `e2e/tests/*.spec.ts` existants dont les comptes changent (liste dans le plan) |
+| `4-api-classements` | 1 | complet | Classement, détail, CSV, état | `api:classements/{serializers,views,urls,export}.py` et `api:classements/tests/test_api*.py`, `apps/api/openapi.yaml`, `src/api/schema.d.ts`, `src/fiches/**`, `src/proxy.test.ts` |
+| `5-api-circuits` | 2, 4 | complet | Annuaire, page, CSV, états | `api:circuits/{serializers,views,urls,export}.py` et `api:circuits/tests/test_api*.py`, fichiers générés, `src/fiches/**`, `src/proxy.test.ts` |
+| `6-api-blocs` | 3, 5 | complet | Rangs et points sur jeu, joueur, team, annuaire, tournoi, sélection | `api:{classements,circuits}/blocs.py` et leurs tests, `api:{joueurs,teams,jeux,selections,tournois,matchs}/**`, `api:{accueil,federation}/tests/**`, fichiers générés, `src/api/*.test.ts` des types touchés |
+| `7-classement-composants` | | complet | `c-ranking-table` (détail compris), `c-trend`, `c-scale` (barème) ; `c-podium` avec points ; types et textes ; tokens | `src/api/classements*.ts`, `src/i18n/dictionnaires/classements.*`, `src/composants/Podium/**`, sa démonstration, son test et sa fiche, `src/styles/**` |
+| `8-circuit-composants` | | complet | `c-circuit-list`, `c-progress`, `c-stage-track`, `c-circuit-standings` ; types et textes | `src/api/circuits*.ts`, `src/i18n/dictionnaires/circuits.*` |
+| `9-textes-legaux` | | complet | Version du § 10 | `api:legal/**`, `e2e/tests/legal.spec.ts` |
+| `10-page-classements` | 3, 4, 7 | complet | `/classements`, export | `src/app/[langue]/(site)/classements/**`, fichiers et composants du lot 7 sauf `src/styles/**`, `e2e/tests/classements.spec.ts`, `poids/classements.json` |
+| `11-pages-circuits` | 3, 5, 7, 8 | complet | `/circuits`, `/circuits/[slug]`, exports, partage | `src/app/[langue]/(site)/circuits/**`, fichiers et composants du lot 8, `src/composants/Share*/**`, `src/i18n/dictionnaires/partage.*`, `e2e/tests/{circuits,circuit}.spec.ts`, `poids/{circuits,circuit}.json` |
+| `12-blocs` | 3, 6, 7 | complet | Rangs et points sur les pages d'un jeu, d'un joueur, d'une team, d'une sélection, d'un tournoi et dans l'annuaire des joueurs | `src/app/[langue]/(site)/{jeux,joueurs,teams,selections,tournois}/**`, `src/api/{jeux,annuaires,fiche-joueur,fiche-team,palmares,selections,fiche-tournoi,resultats}*.ts`, `src/composants/{PlayerDirectory,ProfileHeader,TeamHeader,TournamentHeader,FinalStandings,SquadTable}/**`, leurs démonstrations, tests et fiches, `src/i18n/dictionnaires/{fiche-jeu,annuaires,fiche-joueur,fiche-team,fiche-selection,fiche-tournoi,resultats}.*`, `e2e/tests/{jeu,joueurs,joueur,teams,team,selection,tournoi}.spec.ts` et leurs fichiers `poids/` |
+| `13-ouverture` | 1 à 12 | complet | Registre, pied de page, liens entre pages, parcours d'ensemble | Comme le lot 16 de la 4b, plus les composants des lots 7 et 8 et `docs/kit/lots/L2-competitions.md` en lecture |
+
+### Contrats entre lots
+
+```python
+# 1 : apps/classements/models.py
+#   Bareme(debut, places: JSON [[de, points], …], coefficient_homologue: Decimal, minimum_participants, resultats_comptes, auteur_motif) : jamais modifié, un nouveau remplace
+#   Releve(fait_le, jour (unique hors motif), motif, bareme) ; LigneReleve(releve, jeu, categorie, joueur | team, rang, points, tournois, retenus: JSON, evolution, nouveau)
+#   jeu, joueur, team en PROTECT ; un relevé et ses lignes refusent toute modification et toute suppression, en base ; anonymiser(joueur) est la seule exception
+# 1 : apps/classements/calcul.py, sans base : points(place, participants, label, bareme) -> int ; totaliser(resultats, bareme) -> Total ; classer(totaux) -> list[Range]
+# 1 : apps/classements/services.py : relever(jour: date | None = None, *, motif: str = "") -> Releve ; changer_bareme(donnees) -> Bareme
+# 1 : apps/classements/lecture.py : dernier() -> Releve | None ; lignes(jeu, categorie) -> QuerySet[LigneReleve] ; rang(joueur | team, jeu, categorie) ; bareme_modifie_le() -> date | None
+#     points_du_tournoi(epreuve) -> dict[int, int]      # inscription -> points nationaux, avec le barème en vigueur le jour où il a fini
+# 1 : apps/classements/periodique.py : lundi 6 h, Africa/Porto-Novo ; jeux.Jeu + en_equipe: bool, rempli par migration de données d'après « format »
+# 1 lit les résultats par matchs.lecture.classement(epreuve) (ClassementFinal) ; aucune app n'importe classements, sauf par ses modules lecture et blocs
+# 2 : apps/circuits/models.py
+#   Circuit(nom_fr, nom_en, slug, type, jeu, categorie, saison, bareme: JSON [[de, points], …], etapes_comptees null = toutes, reglement, officiel, publie)
+#   Etape(circuit related_name « etapes », ordre, epreuve: OneToOne TournoiJeu null, ville_fr, ville_en, mois, coefficient)
+# 2 : apps/circuits/services.py : creer_circuit, modifier_circuit, enregistrer_etapes(circuit, etapes), publier(circuit)
+# 2 : apps/circuits/cumul.py : cumul(circuit, *, jusqu_a: int | None = None) -> list[LigneCumul] ; progression(circuit) -> Progression ; en cache, vidé à la fin ou à la correction d'une étape
+# 2 : apps/circuits/lecture.py : publies() ; etape_de(epreuve) -> Etape | None ; du_jeu(jeu)
+# Barème (national et de circuit) : [[1, 100], [2, 70], [3, 50], [4, 30], [9, 15], [17, 5]] : points à partir de cette place ; dernier palier 0 si rien au-delà
+```
+
+```ts
+// Camp, LabelTournoi, CategorieTournoi, JeuCite, PlaceFinale : 4a et 4b
+type Bareme = { de: number; a: number | null; points: number }[];
+type Evolution = { sens: 'monte' | 'descend' | 'stable' | 'nouveau'; ecart: number } | null;      // null : camp masqué ou premier relevé
+// 4 : GET /api/v1/classements?jeu=&categorie=&departement=&page=&langue=      jeu absent : le premier classé ; par 50
+type Retenu = { tournoi: { slug: string; nom: string; langue: Langue; fin: string }; de: number; a: number; participants: number; label: LabelTournoi; coefficient: number; points: number };
+type LigneClassement = { rang: number; camp: Camp; points: number; evolution: Evolution; tournois: number | null; dernier: Retenu | null; retenus: Retenu[] };
+type Classement = Page & { jeu: JeuCite & { en_equipe: boolean }; jeux: JeuCite[]; categorie: CategorieTournoi; categories: CategorieTournoi[]; releve: string | null;
+  bareme: Bareme; coefficient_homologue: number; minimum_participants: number; resultats_comptes: number; bareme_modifie_le: string | null;
+  podium: LigneClassement[]; lignes: LigneClassement[]; departements: DepartementCite[]; reglement: { slug: string; titre: string } | null };
+//     camp masqué : { genre: 'masque' }, rang et points ; tournois null, dernier null, retenus [] ; le podium n'est servi que sans filtre et en page 1
+// 4 : GET /api/v1/classements/export.csv ; état : etats/classements
+// 5 : GET /api/v1/circuits?jeu=&saison=&page=&langue=
+type LigneCircuit = { slug: string; nom: string; langue: Langue; type: 'circuit' | 'ligue' | 'championnat' | 'coupe'; jeu: JeuCite; categorie: CategorieTournoi; saison: string;
+  progression: { faites: number; total: number; unite: 'etape' | 'journee' }; participants: number | null; statut: 'a-venir' | 'en-cours' | 'en-direct' | 'termine' };
+type Circuits = Page & { lignes: LigneCircuit[]; filtres: { jeux: JeuCite[]; saisons: string[] } };
+// 5 : GET /api/v1/circuits/{slug}?page=&langue=      et /circuits/{slug}/export.csv ; états : etats/circuits, etats/circuits/{slug}
+type EtapeServie = { ordre: number; tournoi: { slug: string; nom: string; langue: Langue } | null; ville: string; debut: string | null; mois: string | null; coefficient: number;
+  statut: 'a-venir' | 'en-cours' | 'en-direct' | 'termine' | 'annule' };
+type LigneCumul = { rang: number; camp: Camp; evolution: Evolution; points: (number | null)[]; retenues: boolean[]; total: number };   // points : un par étape
+type FicheCircuit = LigneCircuit & Page & { officiel: boolean; etapes: EtapeServie[]; bareme: Bareme; etapes_comptees: number | null; apres: number | null;
+  cumul: LigneCumul[]; ligue: Bracket['groupes'][number] | null; reglement: { url: string; ko: number } | null; lien: { prefixe: 'c'; code: string } | null };
+// 6 : fiche d'un jeu : classement: LigneClassement[] (dix, Open) et circuits: LigneCircuit[] ; FicheJoueur, FicheTeam : rangs: { jeu: JeuCite; categorie: CategorieTournoi; rang: number;
+//     points: number }[] ; LignePalmares et PlaceFinale : points: number | null ; LigneJoueur : rang: number | null, tri=rang (seulement si jeu est donné) ;
+//     FicheTournoi : etapes: { circuit: { slug: string; nom: string; langue: Langue }; ordre: number; total: number }[] ; effectif d'une sélection : rang calculé
+
+// 7
+export function Trend(p: { evolution: Evolution; langue: Langue }): ReactNode;
+export function RankingTable(p: { lignes: LigneClassement[]; enEquipe: boolean; langue: Langue; adresseCamp: (camp: Camp) => string | undefined;
+  adresseTournoi: (slug: string) => string | undefined; compact?: boolean }): ReactNode;
+export function Scale(p: { bareme: Bareme; langue: Langue; note?: ReactNode }): ReactNode;
+// 8
+export function CircuitList(p: { lignes: LigneCircuit[]; langue: Langue; adresse: (slug: string) => string }): ReactNode;
+export function Progress(p: { faites: number; total: number; libelle: string }): ReactNode;
+export function StageTrack(p: { etapes: EtapeServie[]; langue: Langue; adresse: (slug: string) => string }): ReactNode;
+export function CircuitStandings(p: { fiche: FicheCircuit; langue: Langue; adresseCamp: (camp: Camp) => string | undefined; evolution: (evolution: Evolution) => ReactNode }): ReactNode;
+```
+
+Le lot 8 ne tire rien du lot 7 : l'évolution lui est donnée par la page, et la page d'un circuit emploie `Scale` et `Trend` une fois le 7 fusionné.
+
+### Table de contrôle
+
+| Producteur | Consommateur | Fichier ou interface | Verdict |
+|---|---|---|---|
+| 1, 2 | 3 à 6 | Modèles, services, `lecture` | Successifs |
+| 1 | 2 | Résultats d'un tournoi | Chacun lit `matchs.lecture` ; aucun import entre eux |
+| 3 | 4, 5 | `api:{classements,circuits}/**` | En même temps, sans fichier commun : démonstrations au 3 |
+| 4, 5, 6 | tous | Fichiers générés, `src/fiches/**`, `src/proxy.test.ts` | Un seul actif à la fois |
+| 7 | 8 | Tokens, `Trend`, `Scale` | `src/styles/**` au 7 seul ; le 8 reçoit l'évolution en paramètre |
+| 7 | 10, 11, 12 | `RankingTable`, `Trend`, `Scale`, `Podium` | Successifs ; au 10, figés pour 11 et 12, un défaut se signale |
+| 6 | 12 | Types des fiches | Successifs |
+| 9 | tous | Textes légaux | Sans recouvrement |
+
+### Arbitrages
+
+Rendus au découpage, le 2026-12-28 :
+
+- **Podium** : visible sans filtre, en première page ; sous un filtre par département, le tableau commence au premier du filtre.
+- **Un relevé manqué** (serveur arrêté le lundi) est rattrapé au démarrage suivant de la tâche quotidienne de contrôle, à la date du jour réel ; jamais antidaté.
+- **Points montrés sur un tournoi** : ceux du barème en vigueur à sa fin ; un tournoi qui ne compte pas n'en montre aucun.
+- **Barème** : un enregistrement par version ; l'écran de réglage vient en 6b.
+- **Étape annulée** : elle ne compte ni dans la progression, ni dans le cumul.
+- **Rang d'une sélection** : la colonne saisie reste en base sans être lue ; elle sera retirée avec l'écran de la 6b.
+- **`en_equipe`** : seule donnée qui dit si un jeu classe des teams ; le format libre reste un texte d'affichage.
+- **CSV** : servi par l'API et relayé par une route du site ; séparateur « ; », UTF-8 avec BOM.

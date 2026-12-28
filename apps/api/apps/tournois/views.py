@@ -8,12 +8,18 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.joueurs.serializers import ErreurFicheSerializer
 from apps.noyau.traduction import PARAMETRE_LANGUE, lire_langue
 from apps.selections.lecture import instantane
 from apps.tournois.annuaire import annuaire
 from apps.tournois.calendrier import calendrier
+from apps.tournois.fiche import lire_fiche
 from apps.tournois.lecture import publies
-from apps.tournois.serializers import AnnuaireTournoisSerializer, CalendrierSerializer
+from apps.tournois.serializers import (
+    AnnuaireTournoisSerializer,
+    CalendrierSerializer,
+    FicheTournoiSerializer,
+)
 
 
 class ListeTournoisView(APIView):
@@ -82,6 +88,27 @@ class CalendrierView(APIView):
                 aujourdhui=timezone.localdate(),
             )
             return Response(CalendrierSerializer(lu, context={"langue": langue}).data)
+
+
+class FicheTournoiView(APIView):
+    """La page d'un tournoi publié ; un brouillon se dit introuvable."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        operation_id="lire_tournoi",
+        parameters=[PARAMETRE_LANGUE],
+        responses={200: FicheTournoiSerializer, 404: ErreurFicheSerializer},
+    )
+    def get(self, request: Request, slug: str) -> Response:
+        langue = lire_langue(request)
+        with instantane():
+            fiche = lire_fiche(slug)
+            if fiche is None:
+                return Response({"detail": "introuvable"}, status=404)
+            contexte = {"langue": langue, "aujourdhui": timezone.localdate()}
+            return Response(FicheTournoiSerializer(fiche, context=contexte).data)
 
 
 # Routes d'état, lues par le proxy du site avant le rendu : vues Django simples, sans négociation ni corps

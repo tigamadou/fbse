@@ -497,6 +497,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tournois/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description La page d'un tournoi publié ; un brouillon se dit introuvable. */
+        get: operations["lire_tournoi"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -858,6 +875,14 @@ export interface components {
             cle: string;
             nom: string;
         };
+        DocumentReglement: {
+            format: "PDF" | "XLSX";
+            /** @description En octets */
+            taille: number;
+            langue_fichier: "fr" | "en";
+            /** @description Téléchargement du fichier */
+            adresse: string;
+        };
         Echeance: {
             nom: string;
             lieu: string;
@@ -893,6 +918,17 @@ export interface components {
             langue: components["schemas"]["LangueEnum"];
             /** @description Champ piège : laisser vide */
             site_web?: string;
+        };
+        EpreuveTournoi: {
+            slug: string;
+            nom: string;
+            code: string;
+            participants: "joueurs" | "teams";
+            /** @description Vide : des joueurs seuls */
+            titulaires: number | null;
+            /** @description Vide : sans limite */
+            places: number | null;
+            inscrits: number;
         };
         ErreurArticle: {
             detail: string;
@@ -935,6 +971,11 @@ export interface components {
         EtapeSelection: {
             titre: string;
             texte: string;
+        };
+        EtapeTournoi: {
+            titre: string;
+            phrase: string;
+            horaire: string;
         };
         FicheAssociation: {
             slug: string;
@@ -1085,6 +1126,57 @@ export interface components {
             passages: components["schemas"]["PassageTeam"][];
             /** @description Personnes absentes de l'historique */
             absents_historique: number;
+            lien: components["schemas"]["LienFiche"];
+        };
+        FicheTournoi: {
+            slug: string;
+            nom: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** Format: date */
+            debut: string;
+            /** Format: date */
+            fin: string;
+            statut: "a-venir" | "en-cours" | "termine" | "annule";
+            en_ligne: boolean;
+            lieu: string;
+            label: "officiel" | "homologue" | "communautaire";
+            categorie: "open" | "feminin" | "jeunes" | "veterans";
+            departement: components["schemas"]["DepartementCite"] | null;
+            inscrits: number;
+            /**
+             * Format: date
+             * @description Seulement tant qu'elle est à venir
+             */
+            ouverture: string | null;
+            /** @description HH:MM, heure du Bénin */
+            heure: string | null;
+            jeux: components["schemas"]["EpreuveTournoi"][];
+            image: components["schemas"]["Image"] | null;
+            /** @description Vide : la FBSE */
+            organisateur: components["schemas"]["Organisateur"] | null;
+            /** @description Vide aussi si le lieu n'est pas publié */
+            lieu_accueil: components["schemas"]["LieuDAccueil"] | null;
+            presentation: string;
+            deroule: components["schemas"]["EtapeTournoi"][];
+            reglement: components["schemas"]["ReglementTournoi"];
+            accueil: string;
+            materiel: string;
+            spectateurs: string;
+            age_minimum: number;
+            /** @description Francs CFA ; 0 : gratuite */
+            participation: number;
+            /**
+             * Format: date-time
+             * @description À l'heure du Bénin
+             */
+            cloture: string | null;
+            annulation: string;
             lien: components["schemas"]["LienFiche"];
         };
         FiltresAssociations: {
@@ -1317,6 +1409,16 @@ export interface components {
             slug: string;
             nom: string;
         };
+        LieuDAccueil: {
+            slug: string;
+            nom: string;
+            ville: string;
+            adresse: string;
+            /** Format: double */
+            latitude: number | null;
+            /** Format: double */
+            longitude: number | null;
+        };
         LigneAssociation: {
             slug: string;
             nom: string;
@@ -1477,6 +1579,11 @@ export interface components {
             readonly cle: "institutions" | "federations" | "officiels" | "locaux";
             partenaires: components["schemas"]["Partenaire"][];
         };
+        Organisateur: {
+            /** @description Vide avec le nom : communauté non publiée */
+            slug: string;
+            nom: string;
+        };
         Partenaire: {
             nom: string;
             description: string;
@@ -1553,6 +1660,10 @@ export interface components {
         };
         Reference: {
             reference: string;
+        };
+        ReglementTournoi: {
+            points: string[];
+            document: components["schemas"]["DocumentReglement"] | null;
         };
         ResponsableLieu: {
             /** @description Vide : non communiqué */
@@ -2672,6 +2783,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnnuaireTournois"];
+                };
+            };
+        };
+    };
+    lire_tournoi: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FicheTournoi"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurFiche"];
                 };
             };
         };

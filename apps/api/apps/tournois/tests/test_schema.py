@@ -1,4 +1,4 @@
-"""Le schéma de l'annuaire et du calendrier des tournois : le contrat du § 17."""
+"""Le schéma des routes des tournois : le contrat du § 17."""
 
 from typing import Any
 
@@ -67,3 +67,30 @@ def test_calendrier_indexe_les_tournois_par_adresse(composants: Any) -> None:
     tournois = composants["Calendrier"]["properties"]["tournois"]
 
     assert tournois["additionalProperties"] == {"$ref": "#/components/schemas/TournoiCalendrier"}
+
+
+FICHE = [
+    "slug", "nom", "langue", "debut", "fin", "statut", "label", "categorie", "en_ligne", "lieu", "departement",
+    "inscrits", "ouverture", "heure", "jeux", "image", "organisateur", "lieu_accueil", "presentation", "deroule",
+    "reglement", "accueil", "materiel", "spectateurs", "age_minimum", "participation", "cloture", "annulation", "lien",
+]  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("composant", "cles", "annulables"),
+    [
+        ("FicheTournoi", FICHE, {"departement", "ouverture", "heure", "image", "organisateur", "lieu_accueil", "cloture"}),
+        ("EpreuveTournoi", ["slug", "nom", "code", "participants", "titulaires", "places", "inscrits"],
+         {"titulaires", "places"}),
+        ("Organisateur", ["slug", "nom"], set()),
+        ("LieuDAccueil", ["slug", "nom", "ville", "adresse", "latitude", "longitude"], {"latitude", "longitude"}),
+        ("EtapeTournoi", ["titre", "phrase", "horaire"], set()),
+        ("ReglementTournoi", ["points", "document"], {"document"}),
+        ("DocumentReglement", ["format", "taille", "langue_fichier", "adresse"], set()),
+    ],
+)  # fmt: skip
+def test_fiche(composants: Any, composant: str, cles: list[str], annulables: set[str]) -> None:
+    forme = composants[composant]
+
+    assert sorted(forme["required"]) == sorted(cles)
+    assert {champ for champ, propriete in forme["properties"].items() if propriete.get("nullable")} == annulables

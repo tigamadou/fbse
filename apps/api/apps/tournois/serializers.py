@@ -5,18 +5,29 @@ leurs `serializers`.
 """
 
 from collections.abc import Iterable, Sequence
+from datetime import date
 from typing import Any
 
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.actualites.serializers import LANGUES
 from apps.federation.models import Departement
+from apps.images.serializers import ImageSerializer
 from apps.jeux.serializers import JeuTournoiAnnonceSerializer, JeuTournoiPasseSerializer
-from apps.joueurs.serializers import DepartementCiteSerializer, JeuCiteSerializer, departement_cite
+from apps.joueurs.serializers import (
+    DepartementCiteSerializer,
+    JeuCiteSerializer,
+    LienFicheSerializer,
+    departement_cite,
+    image_servie,
+)
 from apps.noyau.traduction import Langue, traduit
 from apps.tournois.annuaire import Annuaire, LigneLue
+from apps.textes.serializers import FormatField, LangueFichierField
 from apps.tournois.calendrier import CalendrierLu
+from apps.tournois.fiche import FicheLue
 from apps.tournois.lecture import (
     Rattaches,
     departement_affiche,
@@ -25,6 +36,7 @@ from apps.tournois.lecture import (
     lieu_affiche,
     statut_public,
 )
+from apps.tournois.liens import PREFIXE
 from apps.tournois.models import Tournoi, TournoiJeu
 
 STATUTS = ["a-venir", "en-cours", "termine", "annule"]
@@ -91,6 +103,19 @@ def commun(tournoi: Tournoi, demandee: Langue) -> dict[str, Any]:
     }
 
 
+def resume(tournoi: Tournoi, demandee: Langue, aujourdhui: date, inscrits: int) -> dict[str, Any]:
+    """Ce que la ligne d'annuaire et la fiche disent d'un tournoi. Le lieu et « liaisons__jeu » sont à précharger."""
+    ouverture = tournoi.ouverture_inscriptions
+    a_venir = ouverture is not None and ouverture > aujourdhui
+    return commun(tournoi, demandee) | {
+        "label": label(tournoi),
+        "categorie": tournoi.categorie,
+        "departement": departement_cite(departement_affiche(tournoi)),
+        "inscrits": inscrits,
+        "ouverture": ouverture.isoformat() if ouverture is not None and a_venir else None,
+    }
+
+
 class LigneTournoiSerializer(serializers.Serializer[Any]):
     slug = serializers.CharField()
     nom = serializers.CharField()
@@ -113,15 +138,8 @@ class LigneTournoiSerializer(serializers.Serializer[Any]):
     def to_representation(self, instance: LigneLue) -> dict[str, Any]:
         tournoi = instance.tournoi
         liaisons = list(tournoi.liaisons.all())
-        ouverture = tournoi.ouverture_inscriptions
-        a_venir = ouverture is not None and ouverture > self.context["aujourdhui"]
-        return commun(tournoi, self.context["langue"]) | {
-            "label": label(tournoi),
-            "categorie": tournoi.categorie,
-            "departement": departement_cite(departement_affiche(tournoi)),
-            "inscrits": instance.inscrits,
+        return resume(tournoi, self.context["langue"], self.context["aujourdhui"], instance.inscrits) | {
             "places": liaisons[0].places if len(liaisons) == 1 else None,
-            "ouverture": ouverture.isoformat() if ouverture is not None and a_venir else None,
         }
 
 
@@ -227,4 +245,148 @@ class CalendrierSerializer(serializers.Serializer[Any]):
                 for slug, tournoi in instance.tournois.items()
             },
             "filtres": FiltresCalendrierSerializer(instance).data,
+        }
+
+
+class EpreuveTournoiSerializer(serializers.Serializer[Any]):
+    slug = serializers.CharField()
+    nom = serializers.CharField()
+    code = serializers.CharField()
+    participants = ParticipantsField()
+    titulaires = serializers.IntegerField(allow_null=True, help_text="Vide : des joueurs seuls")
+    places = serializers.IntegerField(allow_null=True, help_text="Vide : sans limite")
+    inscrits = serializers.IntegerField()
+
+
+class OrganisateurSerializer(serializers.Serializer[Any]):
+    slug = serializers.CharField(help_text="Vide avec le nom : communauté non publiée")
+    nom = serializers.CharField()
+
+
+class LieuDAccueilSerializer(serializers.Serializer[Any]):
+    slug = serializers.CharField()
+    nom = serializers.CharField()
+    ville = serializers.CharField()
+    adresse = serializers.CharField()
+    latitude = serializers.FloatField(allow_null=True)
+    longitude = serializers.FloatField(allow_null=True)
+
+
+class EtapeTournoiSerializer(serializers.Serializer[Any]):
+    titre = serializers.CharField()
+    phrase = serializers.CharField()
+    horaire = serializers.CharField()
+
+
+class DocumentReglementSerializer(serializers.Serializer[Any]):
+    format = FormatField()
+    taille = serializers.IntegerField(help_text="En octets")
+    langue_fichier = LangueFichierField()
+    adresse = serializers.CharField(help_text="Téléchargement du fichier")
+
+
+class ReglementTournoiSerializer(serializers.Serializer[Any]):
+    points = serializers.ListField(child=serializers.CharField())
+    document = DocumentReglementSerializer(allow_null=True)
+
+
+def _organisateur(tournoi: Tournoi) -> dict[str, str] | None:
+    """Rien : la FBSE. Une communauté non publiée ne se nomme pas, sans être attribuée à la FBSE pour autant."""
+    communaute = tournoi.communaute
+    if communaute is None:
+        return None
+    if not communaute.publiee:
+        return {"slug": "", "nom": ""}
+    return {"slug": communaute.slug, "nom": communaute.nom}
+
+
+def _lieu_d_accueil(tournoi: Tournoi) -> dict[str, Any] | None:
+    lieu = tournoi.lieu_accueil
+    if lieu is None or not lieu.publie:
+        return None
+    champs = ("slug", "nom", "ville", "adresse", "latitude", "longitude")
+    return {champ: getattr(lieu, champ) for champ in champs}
+
+
+def _reglement(tournoi: Tournoi, servie: Langue) -> dict[str, Any]:
+    document = tournoi.reglement
+    return {
+        "points": [point[servie] for point in tournoi.points_reglement],
+        "document": None
+        if document is None or not document.publie
+        else {
+            "format": document.format,
+            "taille": document.taille,
+            "langue_fichier": document.langue_fichier,
+            "adresse": document.adresse,
+        },
+    }
+
+
+class FicheTournoiSerializer(serializers.Serializer[Any]):
+    slug = serializers.CharField()
+    nom = serializers.CharField()
+    langue = serializers.ChoiceField(choices=LANGUES, help_text="Langue réellement servie")
+    debut = serializers.DateField()
+    fin = serializers.DateField()
+    statut = StatutField()
+    en_ligne = serializers.BooleanField()
+    lieu = serializers.CharField()
+    # Le contrat nomme ce champ « label », qui masque « Field.label »
+    label = LabelField()  # type: ignore[assignment]
+    categorie = CategorieField()
+    departement = DepartementCiteSerializer(allow_null=True)
+    inscrits = serializers.IntegerField()
+    ouverture = serializers.DateField(allow_null=True, help_text="Seulement tant qu'elle est à venir")
+    heure = serializers.CharField(allow_null=True, help_text="HH:MM, heure du Bénin")
+    jeux = EpreuveTournoiSerializer(many=True)
+    image = ImageSerializer(allow_null=True)
+    organisateur = OrganisateurSerializer(allow_null=True, help_text="Vide : la FBSE")
+    lieu_accueil = LieuDAccueilSerializer(allow_null=True, help_text="Vide aussi si le lieu n'est pas publié")
+    presentation = serializers.CharField()
+    deroule = EtapeTournoiSerializer(many=True)
+    reglement = ReglementTournoiSerializer()
+    accueil = serializers.CharField()
+    materiel = serializers.CharField()
+    spectateurs = serializers.CharField()
+    age_minimum = serializers.IntegerField()
+    participation = serializers.IntegerField(help_text="Francs CFA ; 0 : gratuite")
+    cloture = serializers.DateTimeField(allow_null=True, help_text="À l'heure du Bénin")
+    annulation = serializers.CharField()
+    lien = LienFicheSerializer()
+
+    def to_representation(self, instance: FicheLue) -> dict[str, Any]:
+        tournoi = instance.tournoi
+        servie = langue_du_tournoi(tournoi, self.context["langue"])
+        inscrits = sum(instance.inscrits.values())
+        cloture = tournoi.cloture_inscriptions
+        textes = ("presentation", "accueil", "materiel", "spectateurs", "annulation")
+        fiche = resume(tournoi, self.context["langue"], self.context["aujourdhui"], inscrits)
+        # Le format est celui de chaque épreuve
+        del fiche["format"]
+        return fiche | {
+            "heure": None if tournoi.heure is None else tournoi.heure.strftime("%H:%M"),
+            "jeux": [
+                JeuCiteSerializer(liaison.jeu).data
+                | {
+                    "participants": liaison.participants,
+                    "titulaires": liaison.titulaires,
+                    "places": liaison.places,
+                    "inscrits": instance.inscrits[liaison.pk],
+                }
+                for liaison in tournoi.liaisons.all()
+            ],
+            "image": image_servie(tournoi.image),
+            "organisateur": _organisateur(tournoi),
+            "lieu_accueil": _lieu_d_accueil(tournoi),
+            "deroule": [
+                {champ: traduit(etape, champ, servie) for champ in ("titre", "phrase", "horaire")}
+                for etape in tournoi.etapes.all()
+            ],
+            "reglement": _reglement(tournoi, servie),
+            **{champ: traduit(tournoi, champ, servie) for champ in textes},
+            "age_minimum": tournoi.age_minimum,
+            "participation": tournoi.participation,
+            "cloture": None if cloture is None else timezone.localtime(cloture).isoformat(),
+            "lien": {"prefixe": PREFIXE, "code": instance.code_court},
         }

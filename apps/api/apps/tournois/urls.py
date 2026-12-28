@@ -1,11 +1,18 @@
 from django.urls import path
 from django.views.decorators.cache import never_cache
 
-from apps.tournois.views import CalendrierView, ListeTournoisView, etat_calendrier, etat_tournois
+from apps.tournois.views import (
+    CalendrierView,
+    FicheTournoiView,
+    ListeTournoisView,
+    etat_calendrier,
+    etat_tournois,
+)
 
 # Un tournoi remis en brouillon doit disparaître aussitôt : aucune réponse n'est mise en cache, erreurs comprises
 urlpatterns = [
     path("tournois", never_cache(ListeTournoisView.as_view()), name="lister-tournois"),
+    path("tournois/<slug:slug>", never_cache(FicheTournoiView.as_view()), name="lire-tournoi"),
     path("etats/tournois", never_cache(etat_tournois), name="etat-tournois"),
     path("calendrier", never_cache(CalendrierView.as_view()), name="lire-calendrier"),
     path("etats/calendrier", never_cache(etat_calendrier), name="etat-calendrier"),

@@ -39,6 +39,11 @@ const debordement = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const libelleTotal = (n: number) => new RegExp(`^${n}\\s(tournois?|tournaments?)$`);
 const libelleFiltre = (n: number) => new RegExp(`^${n}\\s(résultats?|results?)$`);
+/** La page est rendue et liste des tournois : sans quoi une panne ou une page vide satisferait une absence. */
+async function attendreAnnuaire(page: Page): Promise<void> {
+  await expect(total(page)).toBeVisible();
+  await expect(noms(page).first()).toBeVisible();
+}
 const capture = (page: Page, nom: string) =>
   page.screenshot({
     path: `resultats/captures/tournois-${nom}.png`,
@@ -119,6 +124,8 @@ for (const requete of [
   test(`le filtre « ${requete} » seul, puis ses puces le retirent`, async ({ page, request }) => {
     const filtre = await lire(request, `?${requete}`);
     const tous = await lire(request);
+    // Un filtre sans donnée de démonstration ne contrôlerait rien
+    expect(filtre.total).toBeGreaterThan(0);
     await page.goto(`${CHEMIN}?${requete}`);
 
     await expect(total(page)).toHaveText(libelleFiltre(filtre.total));
@@ -215,7 +222,9 @@ test('un tournoi annulé ne se voit qu’avec son filtre, un brouillon jamais', 
   expect(await slugs('')).not.toContain(ANNULE);
   expect(await slugs('?statut=annule')).toContain(ANNULE);
   for (const statut of ['', '?statut=a-venir', '?statut=en-cours', '?statut=termine', '?statut=annule']) {
-    expect(await slugs(statut), statut).not.toContain(BROUILLON);
+    const liste = await slugs(statut);
+    expect(liste.length, statut).toBeGreaterThan(0);
+    expect(liste, statut).not.toContain(BROUILLON);
   }
 });
 
@@ -225,6 +234,7 @@ for (const prefixe of ['', '/en']) {
     test(`${prefixe}${CHEMIN}${requete} : aucune inscription n’est proposée`, async ({ page }) => {
       await page.goto(`${prefixe}${CHEMIN}${requete}`);
 
+      await attendreAnnuaire(page);
       await expect(page.locator('main')).not.toContainText(
         /Inscriptions ouvertes|Registration open|S.inscrire|Sign up|Register now/i,
       );
@@ -280,12 +290,18 @@ for (const requete of ['', '?page=2', '?tri=nom', '?jeu=inconnu', '?lieu=inconnu
   test(`sans filtre reconnu, la page reste à l’index : '${requete}'`, async ({ page }) => {
     await page.goto(`${CHEMIN}${requete}`);
 
+    await attendreAnnuaire(page);
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
   });
 }
 
-test('zones tactiles de 44 px : fil, jeux, puces, lignes et pages', async ({ page }) => {
+test('zones tactiles de 44 px : fil, jeux, puces et lignes', async ({ page }) => {
   await page.goto(`${CHEMIN}?jeu=tekken-8&jeu=ea-fc-27`);
+  // Sans élément à mesurer, chaque contrôle passerait
+  await attendreAnnuaire(page);
+  await expect(page.locator('.c-breadcrumb__lien').first()).toBeVisible();
+  await expect(jeux(page).first()).toBeVisible();
+  await expect(puces(page)).toHaveCount(2);
 
   expect(await zonesTropPetites(await page.locator('.c-breadcrumb__lien').all())).toEqual([]);
   expect(await zonesTropPetites(await jeux(page).all())).toEqual([]);
@@ -293,6 +309,14 @@ test('zones tactiles de 44 px : fil, jeux, puces, lignes et pages', async ({ pag
   for (const ligne of await page.locator('.c-tournament-directory__ligne').all()) {
     expect((await ligne.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
+});
+
+test('zones tactiles de 44 px : les pages', async ({ page }) => {
+  await page.goto(`${CHEMIN}?periode=3-mois`);
+  const liens = page.locator('.c-pagination__liste a:visible');
+  await expect(liens.first()).toBeVisible();
+
+  expect(await zonesTropPetites(await liens.all())).toEqual([]);
 });
 
 test('au clavier : chaque puce de jeu vient à l’écran', async ({ page }) => {
@@ -337,8 +361,11 @@ test('choisir dans une liste garde les deux jeux de l’adresse', async ({ page,
 test.describe('sans JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('deux jeux survivent à la recherche, aux listes, au tri, aux puces et aux pages', async ({ page }) => {
-    const deux = ['tekken-8', 'ea-fc-27'];
+  // Trois tests : enchaînées, ces navigations approcheraient le délai sur une machine chargée
+  const deux = ['tekken-8', 'ea-fc-27'];
+  const deuxJeux = 'jeu=tekken-8&jeu=ea-fc-27';
+
+  test('deux jeux survivent aux liens de jeux et à la recherche', async ({ page }) => {
     await page.goto(CHEMIN);
     await jeux(page).filter({ hasText: 'Tekken 8' }).click();
     // « waitForURL » attend aussi la feuille de style, sans laquelle les deux emplacements se voient
@@ -350,14 +377,21 @@ test.describe('sans JavaScript', () => {
     await page.getByRole('button', { name: 'Rechercher' }).click();
     await expect(page).toHaveURL(/q=o/);
     expect(parametres(page).getAll('jeu')).toEqual(deux);
+  });
 
+  test('deux jeux et la recherche survivent aux listes par « Appliquer »', async ({ page }) => {
+    await page.goto(`${CHEMIN}?q=o&${deuxJeux}`);
     await ouvrirFiltres(page);
     await liste(page, 'periode').selectOption('3-mois');
     await page.getByRole('button', { name: 'Appliquer' }).click();
+
     await expect(page).toHaveURL(/periode=3-mois/);
     expect(parametres(page).getAll('jeu')).toEqual(deux);
     expect(parametres(page).get('q')).toBe('o');
+  });
 
+  test('deux jeux survivent au tri et au retrait d’une puce', async ({ page }) => {
+    await page.goto(`${CHEMIN}?q=o&${deuxJeux}&periode=3-mois`);
     await ouvrirTri(page);
     await page.getByRole('link', { name: 'Participants' }).click();
     await expect(page).toHaveURL(/tri=participants/);
@@ -399,6 +433,7 @@ test('des noms très longs ne font rien déborder', async ({ page }) => {
     await page.goto(`${prefixe}${CHEMIN}`);
     // Un texte changé avant la reprise par React ferait une erreur d’hydratation
     await attendreHydratation(page.locator('main'));
+    await expect(noms(page).first()).toBeVisible();
     await page.locator('.c-tournament-directory__nom, .c-tournament-directory__salle').evaluateAll((elements) => {
       for (const element of elements) element.textContent = `Championnatinterdépartemental${'e'.repeat(60)} final`;
     });

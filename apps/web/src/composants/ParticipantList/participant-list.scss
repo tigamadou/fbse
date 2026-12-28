@@ -1,0 +1,106 @@
+@use 'abstracts' as *;
+
+.c-participant-list {
+  &__liste {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: sp(3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @include mq(md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include mq(lg) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @include mq(xl) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  &__carte {
+    display: flex;
+    align-items: flex-start;
+    gap: sp(3);
+    min-width: 0;
+    padding: sp(3);
+    border: 1px solid $color-line;
+    border-radius: $radius-card;
+    overflow-wrap: anywhere;
+  }
+
+  &__vignette {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: $avatar-sm;
+    height: $avatar-sm;
+    overflow: hidden;
+    border-radius: $radius-box;
+    background: $color-surface-neutral;
+    color: $color-ink-2;
+    font-weight: $weight-bold;
+
+    @include type(meta);
+
+    .c-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    @include mq(md) {
+      width: $avatar-md;
+      height: $avatar-md;
+    }
+  }
+
+  &__corps {
+    flex: 1;
+    min-width: 0;
+
+    p {
+      margin: 0;
+    }
+
+    // Chaque lien offre 44 px au doigt ; 48 px de haut, car une position fractionnaire en perd un
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-width: $tap-target;
+      min-height: $control-lg;
+    }
+  }
+
+  &__nom {
+    font-weight: $weight-bold;
+  }
+
+  &__detail {
+    color: $color-ink-3;
+    font-weight: $weight-regular;
+
+    @include type(meta);
+  }
+
+  &__alignes {
+    margin: sp(2) 0 0;
+    padding: sp(1) 0 0;
+    border-top: 1px solid $color-line;
+    list-style: none;
+
+    @include type(label);
+  }
+
+  &__masques {
+    margin: sp(4) 0 0;
+    color: $color-ink-2;
+
+    @include type(label);
+  }
+}

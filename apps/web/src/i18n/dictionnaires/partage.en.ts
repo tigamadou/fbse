@@ -5,6 +5,7 @@ const partage: Traduction<typeof fr> = {
   general: { titre: 'Share', invitation: 'Scan to open the page' },
   prefixes: {
     i: { titre: 'Share the registration link', invitation: 'Scan to register' },
+    t: { titre: 'Share the tournament', invitation: 'Scan to view the tournament' },
     a: { titre: 'Share the article', invitation: 'Scan to read the article' },
     s: { titre: 'Share the national team', invitation: 'Scan to view the national team' },
     g: { titre: 'Share the game', invitation: 'Scan to view the game' },

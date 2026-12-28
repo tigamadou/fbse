@@ -8,12 +8,7 @@ import { CalendarDay } from './CalendarDay';
 type Options = { langue?: Langue; adresse?: (slug: string) => string | undefined };
 const rendre = (tournois: TournoiCalendrier[], { langue = 'fr', adresse }: Options = {}) =>
   renderToStaticMarkup(
-    <CalendarDay
-      langue={langue}
-      jour="2026-10-10"
-      tournois={tournois}
-      adresse={adresse ?? ((slug) => `/t/${slug}`)}
-    />,
+    <CalendarDay langue={langue} jour="2026-10-10" tournois={tournois} adresse={adresse ?? ((slug) => `/t/${slug}`)} />,
   );
 const compte = (html: string, motif: RegExp) => html.match(motif)?.length ?? 0;
 const texte = (html: string) => html.replace(/<[^>]+>/g, '');

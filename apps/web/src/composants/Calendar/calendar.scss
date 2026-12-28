@@ -77,6 +77,10 @@
   }
 
   &__aujourdhui {
+    // Contre le numéro, malgré les 44 px de son lien, sans prendre ses clics
+    margin-left: -#{sp(6)};
+    pointer-events: none;
+    position: relative;
     padding: 0 sp(1);
     border: 1px solid $color-ink;
     border-radius: $radius-chip;

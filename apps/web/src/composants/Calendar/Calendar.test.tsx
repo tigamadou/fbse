@@ -140,9 +140,7 @@ describe('aujourd’hui et le jour choisi', () => {
     expect(texte(caseDu(html, '2026-10-10'))).toContain('10 octobre, aucun tournoi, jour affiché');
     expect(caseDu(html, '2026-10-06')).toContain('is-aujourdhui');
     expect(texte(caseDu(html, '2026-10-06'))).toContain('aujourd’hui');
-    expect(caseDu(html, '2026-10-06')).toContain(
-      '<span class="c-calendar__aujourdhui" aria-hidden="true">Auj.</span>',
-    );
+    expect(caseDu(html, '2026-10-06')).toContain('<span class="c-calendar__aujourdhui" aria-hidden="true">Auj.</span>');
   });
 
   test('la pastille est hors du lien', () => {
@@ -171,9 +169,7 @@ describe('plusieurs jours, deux années', () => {
 
     for (const jour of ['2026-12-14', '2026-12-25', '2026-12-31', '2027-01-01', '2027-01-03']) {
       expect(caseDu(html, jour)).toContain('href="/t/hiver"');
-      expect(caseDu(html, jour)).toContain(
-        '<span class="u-sr-only"> du 14 décembre 2026 au 3 janvier 2027</span>',
-      );
+      expect(caseDu(html, jour)).toContain('<span class="u-sr-only"> du 14 décembre 2026 au 3 janvier 2027</span>');
     }
     expect(caseDu(html, '2026-12-13')).not.toContain('/t/hiver');
     expect(html).toContain('<caption class="u-sr-only">Décembre 2026</caption>');

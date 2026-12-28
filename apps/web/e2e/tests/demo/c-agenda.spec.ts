@@ -75,9 +75,9 @@ test.describe('sous 1024 px', () => {
     await page.goto(ADRESSE);
 
     expect(await zonesTropPetites(await exemple(page, 'octobre').locator('.c-agenda a').all())).toEqual([]);
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
-    ).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
+      0,
+    );
   });
 });
 

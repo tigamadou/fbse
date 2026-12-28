@@ -69,7 +69,13 @@ const combat = { slug: 'combat', nom: 'Jeu de combat', code: 'JC' };
 const football = { slug: 'football', nom: 'Jeu de football', code: 'JF' };
 const strategie = { slug: 'strategie', nom: 'Jeu de stratégie', code: 'JS' };
 
-const ligue = tournoi({ slug: 'ligue', nom: 'Ligue fictive', debut: '2026-10-03', statut: 'termine', jeux: [football] });
+const ligue = tournoi({
+  slug: 'ligue',
+  nom: 'Ligue fictive',
+  debut: '2026-10-03',
+  statut: 'termine',
+  jeux: [football],
+});
 const etape = tournoi({ slug: 'etape', nom: 'Open fictif, étape 3', statut: 'en-cours' });
 const scrims = tournoi({
   slug: 'scrims',

@@ -27,7 +27,10 @@ describe('les jours montrés', () => {
   const calendrier = mois('2026-10', parJour([le('2026-09-29'), le('2026-10-03'), le('2026-10-10'), le('2026-11-01')]));
 
   test('du mois affiché, avec au moins un tournoi', () => {
-    expect(intitules(rendre(calendrier))).toEqual(['Samedi 3 octobre 1\u00a0tournoi', 'Samedi 10 octobre 1\u00a0tournoi']);
+    expect(intitules(rendre(calendrier))).toEqual([
+      'Samedi 3 octobre 1\u00a0tournoi',
+      'Samedi 10 octobre 1\u00a0tournoi',
+    ]);
   });
 
   test('à partir de « depuis », compris', () => {

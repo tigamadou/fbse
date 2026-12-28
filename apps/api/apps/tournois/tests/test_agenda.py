@@ -219,6 +219,15 @@ def test_introuvable(client: Client, statut: str | None) -> None:
     assert "no-store" in servie.headers["Cache-Control"]
 
 
+def test_route_en_une_seule_requete(client: Client, django_assert_num_queries: Any) -> None:
+    tournoi(lieu_accueil=creer_lieu(nom="Salle fictive", ville="Cotonou"))
+
+    with django_assert_num_queries(1):
+        servie = reponse(client)
+
+    assert "LOCATION:Salle fictive\\, Cotonou" in servie.content.decode()
+
+
 def test_post_refuse(client: Client) -> None:
     tournoi()
 

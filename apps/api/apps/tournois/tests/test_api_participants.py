@@ -11,6 +11,7 @@ from django.test.utils import CaptureQueriesContext
 from apps.inscriptions.models import Inscription
 from apps.inscriptions.tests.fabriques import aligner, creer_epreuve, creer_inscription
 from apps.jeux.tests.fabriques import creer_jeu
+from apps.jeux.tests.test_lecture_coherente import lire_pendant
 from apps.joueurs.models import Joueur
 from apps.joueurs.serializers import image_servie
 from apps.joueurs.tests.fabriques import creer_joueur
@@ -211,6 +212,7 @@ def test_pagination(client: Client, demandee: str, servie: int, nombre: int) -> 
 
     assert (lue["page"], len(lue["joueurs"])) == (servie, nombre)
     assert (lue["total"], lue["base"], lue["non_affiches"], lue["par_page"]) == (49, 54, 5, 48)
+    assert pseudos(lue) == [f"J{numero:02}" for numero in range(49)][(servie - 1) * 48 : servie * 48]
 
 
 def test_les_retenus_n_ouvrent_pas_de_page(client: Client) -> None:
@@ -323,6 +325,21 @@ def test_langue_et_methodes(client: Client) -> None:
     assert reponse(client, langue="de").status_code == 400
     assert client.post("/api/v1/tournois/t/participants").status_code == 405
     assert "no-store" in reponse(client).headers["Cache-Control"]
+
+
+@pytest.mark.django_db(transaction=True)
+def test_instantane(client: Client) -> None:
+    cible = epreuve()
+    inscrit(cible, "Alpha")
+
+    def ajouter() -> None:
+        inscrit(cible, "Béta")
+
+    servie = lire_pendant(client, "tournois/t/participants", "inscriptions_inscription", ajouter)
+
+    assert (servie["base"], servie["total"], servie["non_affiches"]) == (1, 1, 0)
+    assert pseudos(servie) == ["Alpha"]
+    assert Inscription.objects.count() == 2
 
 
 def requetes(client: Client, slug: str) -> int:

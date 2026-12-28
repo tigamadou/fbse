@@ -6,6 +6,7 @@ import { AssociationHeader } from '@/composants/AssociationHeader/AssociationHea
 import { Breadcrumb } from '@/composants/Breadcrumb/Breadcrumb';
 import { ClubTeams } from '@/composants/ClubTeams/ClubTeams';
 import { ErrorState } from '@/composants/ErrorState/ErrorState';
+import { LangNotice } from '@/composants/LangNotice/LangNotice';
 import { adresseDisponible } from '@/config/disponibilite';
 import { choisir } from '@/i18n/dictionnaire';
 import annuairesEn from '@/i18n/dictionnaires/annuaires.en';
@@ -94,6 +95,11 @@ export default async function PageAssociation(proprietes: Proprietes) {
         />
       </div>
       <AssociationHeader association={association} langue={langue} />
+      {association.langue !== langue && association.presentation && (
+        <div className="l-container p-association__mention">
+          <LangNotice langue={langue} langueServie={association.langue} />
+        </div>
+      )}
       {teams.length > 0 && (
         <div className="l-container p-association__blocs">
           <section>

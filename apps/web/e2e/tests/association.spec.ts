@@ -48,6 +48,8 @@ for (const { prefixe, langue, accueil, titre, contact } of [
     expect(reponse?.status()).toBe(200);
     await expect(page.locator('html')).toHaveAttribute('lang', langue);
     await expect(page.locator('h1')).toHaveText([fiche.nom]);
+    // Présentation traduite, ou page française : rien à annoncer
+    await expect(page.locator('.c-lang-notice')).toHaveCount(0);
     await expect(page.locator('.c-breadcrumb__etape')).toContainText([accueil, 'Associations', fiche.nom]);
     await expect(contacts(page)).toHaveText([fiche.telephone, fiche.courriel, /^cec\.example/]);
     await expect(page.locator('.c-association-header__contact')).toHaveAccessibleName(contact);
@@ -78,6 +80,9 @@ for (const prefixe of ['', '/en']) {
     // Servie en français faute d'anglais, et dite comme telle sur la page anglaise
     if (prefixe) await expect(presentation).toHaveAttribute('lang', 'fr');
     else await expect(presentation).not.toHaveAttribute('lang');
+    const mention = page.locator('.c-lang-notice');
+    await expect(mention).toHaveText(prefixe ? ['Available in French only'] : []);
+    if (prefixe) await expect(mention).toBeVisible();
     await verifierAccessibilite(page);
     expect(await debordement(page)).toBe(0);
     await capturer(page, `association-depouillee${prefixe ? '-en' : '-fr'}-${info.project.name}`);

@@ -9,6 +9,7 @@ import { CommunityHeader } from '@/composants/CommunityHeader/CommunityHeader';
 import { ErrorState } from '@/composants/ErrorState/ErrorState';
 import { adresseAvec } from '@/composants/FilterChips/adresse';
 import { JoinLinks } from '@/composants/JoinLinks/JoinLinks';
+import { LangNotice } from '@/composants/LangNotice/LangNotice';
 import { SharePanel } from '@/composants/SharePanel/SharePanel';
 import { TournamentList } from '@/composants/TournamentList/TournamentList';
 import { adresseDisponible } from '@/config/disponibilite';
@@ -114,6 +115,10 @@ function Blocs({ communaute, langue }: { communaute: FicheCommunaute; langue: La
   );
 }
 
+/** Un texte saisi à l'écran : la présentation ou la précision d'un lien. */
+const aUnTexteSaisi = ({ presentation, liens }: FicheCommunaute) =>
+  [presentation, ...liens.map(({ precision }) => precision)].some(Boolean);
+
 export default async function PageCommunaute(proprietes: Proprietes) {
   const { langue, slug, communaute } = await demander(proprietes);
   if (!communaute) return <Panne langue={langue} slug={slug} />;
@@ -156,6 +161,11 @@ export default async function PageCommunaute(proprietes: Proprietes) {
           ) : null
         }
       />
+      {communaute.langue !== langue && aUnTexteSaisi(communaute) && (
+        <div className="l-container p-communaute__mention">
+          <LangNotice langue={langue} langueServie={communaute.langue} />
+        </div>
+      )}
       <Blocs communaute={communaute} langue={langue} />
     </main>
   );

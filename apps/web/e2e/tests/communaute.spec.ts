@@ -137,6 +137,25 @@ for (const { prefixe, langue, accueil, annuaire, rejoindre, blocs, controle } of
   });
 }
 
+test('un contenu resté en français est annoncé sur la page anglaise, et là seulement', async ({ page }, info) => {
+  // Présentation saisie en français seulement
+  await page.goto('/en/communautes/tekken-parakou');
+  const mention = page.locator('.c-lang-notice');
+
+  await expect(mention).toHaveText(['Available in French only']);
+  await expect(mention).toBeVisible();
+  await expect(page.locator('.c-community-header__presentation')).toHaveAttribute('lang', 'fr');
+  await verifierAccessibilite(page);
+  expect(await debordement(page)).toBe(0);
+  await capturer(page, `communaute-non-traduite-en-${info.project.name}`);
+
+  for (const chemin of ['/communautes/tekken-parakou', `/en${CHEMIN}`]) {
+    await page.goto(chemin);
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(mention, chemin).toHaveCount(0);
+  }
+});
+
 test('« Rejoindre » vient juste après le nom sous 1024 px, à droite au-delà', async ({ page }) => {
   await page.goto(CHEMIN);
   const nom = (await page.locator('h1').boundingBox())!;

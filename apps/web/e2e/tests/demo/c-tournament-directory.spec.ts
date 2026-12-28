@@ -56,6 +56,21 @@ test('à partir de 1024 px, les colonnes sont alignées d’une ligne à l’aut
   }
 });
 
+test('à partir de 1024 px, la flèche n’est posée que sur les lignes liées', async ({ page }) => {
+  test.skip(largeur(page) < 1024, 'Flèche à partir de 1024 px');
+  await page.goto(ADRESSE);
+
+  const rangees = await lignes(page).evaluateAll((elements) =>
+    elements.map((element) => {
+      const apres = getComputedStyle(element, '::after');
+      return { liee: element.querySelector('a') !== null, fleche: apres.display !== 'none' && apres.content === '"→"' };
+    }),
+  );
+
+  expect(rangees.filter(({ liee }) => !liee)).toHaveLength(1);
+  expect(rangees.map(({ fleche }) => fleche)).toEqual(rangees.map(({ liee }) => liee));
+});
+
 test.describe('sans JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 

@@ -11,12 +11,15 @@ from apps.associations.models import Association
 from apps.associations.tests.fabriques import creer_association
 from apps.federation.models import Departement
 from apps.images.serializers import ImageSerializer
+from apps.inscriptions.tests.donnees import disputer
 from apps.jeux.services import desactiver
 from apps.jeux.tests.fabriques import creer_jeu
 from apps.joueurs.tests.fabriques import creer_joueur
 from apps.selections.tests.fabriques import creer_image
+from apps.teams.models import Team
 from apps.teams.tests.donnees import creer_retenu, passer
 from apps.teams.tests.fabriques import creer_team
+from apps.tournois.models import Tournoi
 
 pytestmark = pytest.mark.django_db
 
@@ -47,7 +50,7 @@ def test_une_base_vide(client: Client) -> None:
 def test_une_ligne_complete_puis_nue(client: Client) -> None:
     jeu = creer_jeu(slug="tekken-8", nom="Tekken 8", code="TK8")
     logo = creer_image()
-    creer_team(
+    alpha = creer_team(
         [jeu],
         nom="Alpha",
         slug="alpha",
@@ -58,6 +61,7 @@ def test_une_ligne_complete_puis_nue(client: Client) -> None:
         logo=logo,
     )
     creer_team(nom="Beta", slug="beta", tag="BET")
+    disputer(team=alpha, jeux=[jeu])
 
     annuaire = lire(client)
 
@@ -73,6 +77,7 @@ def test_une_ligne_complete_puis_nue(client: Client) -> None:
             "jeux": [cite],
             "membres": 0,
             "creation": "2023-05",
+            "tournois": 1,
         },
         {
             "slug": "beta",
@@ -84,6 +89,7 @@ def test_une_ligne_complete_puis_nue(client: Client) -> None:
             "jeux": [],
             "membres": 0,
             "creation": None,
+            "tournois": 0,
         },
     ]
     assert annuaire["filtres"]["jeux"] == [cite]
@@ -221,9 +227,9 @@ def test_la_route_est_en_lecture_seule_et_jamais_mise_en_cache(client: Client) -
     assert "no-store" in client.get("/api/v1/teams")["Cache-Control"]
 
 
-def requetes(client: Client) -> int:
+def requetes(client: Client, **parametres: str) -> int:
     with CaptureQueriesContext(connection) as capture:
-        lire(client)
+        lire(client, **parametres)
     return len(capture)
 
 
@@ -232,9 +238,76 @@ def test_le_nombre_de_requetes_ne_depend_pas_du_volume(client: Client) -> None:
         for _ in range(nombre):
             team = creer_team([creer_jeu()], logo=creer_image())
             passer(team, creer_joueur(), date(2024, 1, 1))
+            disputer(team=team)
 
     remplir(1)
-    reference = requetes(client)
+    references = requetes(client), requetes(client, tri="tournois")
     remplir(12)
 
-    assert requetes(client) == reference
+    assert (requetes(client), requetes(client, tri="tournois")) == references
+
+
+def disputeuse(slug: str, tournois: int, **champs: Any) -> Team:
+    valeurs: dict[str, Any] = {"slug": slug, "nom": slug} | champs
+    team = creer_team(**valeurs)
+    for _ in range(tournois):
+        disputer(team=team)
+    return team
+
+
+def nombres(annuaire: Any) -> list[tuple[str, int]]:
+    return [(ligne["slug"], ligne["tournois"]) for ligne in annuaire["teams"]]
+
+
+def test_le_tri_par_tournois_departage_par_le_nom_dans_les_deux_sens(client: Client) -> None:
+    for slug, tournois in [("zed", 2), ("bio", 1), ("cid", 0), ("ana", 1)]:
+        disputeuse(slug, tournois)
+
+    croissant = [("cid", 0), ("ana", 1), ("bio", 1), ("zed", 2)]
+    assert nombres(lire(client, tri="tournois")) == croissant
+    assert nombres(lire(client, tri="tournois", sens="desc")) == [("zed", 2), ("ana", 1), ("bio", 1), ("cid", 0)]
+
+
+def test_le_tri_par_tournois_se_cumule_avec_les_filtres(client: Client) -> None:
+    jeu = creer_jeu(slug="tekken-8")
+    for slug, tournois in [("a", 1), ("b", 2), ("c", 0)]:
+        disputeuse(slug, tournois, jeux=[jeu], departement="littoral")
+    disputeuse("d", 3)
+
+    annuaire = lire(client, jeu="tekken-8", departement="littoral", tri="tournois", sens="desc")
+
+    assert (nombres(annuaire), annuaire["total"], annuaire["base"]) == ([("b", 2), ("a", 1), ("c", 0)], 3, 4)
+
+
+def test_les_membres_restent_justes_avec_des_tournois(client: Client) -> None:
+    team = disputeuse("titans", 3)
+    passer(team, creer_joueur(), date(2024, 1, 1))
+    passer(team, creer_joueur(), date(2024, 1, 1))
+
+    for tri in ("", "tournois"):
+        [ligne] = lire(client, tri=tri)["teams"]
+        assert (ligne["membres"], ligne["tournois"]) == (2, 3)
+    assert client.get("/api/v1/teams/titans").json()["tournois"]["nombre"] == 3
+
+
+def test_les_tournois_non_montres_ne_changent_ni_nombre_ni_ordre(client: Client) -> None:
+    ana = disputeuse("ana", 0)
+    disputeuse("bio", 1)
+    disputer(team=ana, categorie=Tournoi.Categorie.JEUNES)
+    disputer(team=ana, statut=Tournoi.Statut.ANNULE)
+    disputer(team=ana, statut=Tournoi.Statut.A_VENIR)
+
+    assert nombres(lire(client, tri="tournois", sens="desc")) == [("bio", 1), ("ana", 0)]
+
+
+@pytest.mark.parametrize("sens", ["", "desc"])
+def test_le_tri_par_tournois_est_stable_d_une_page_a_l_autre(client: Client, sens: str) -> None:
+    for rang in range(25):
+        creer_team(nom="Ana", slug=f"ana-{rang:02}")
+    disputeuse("zed", 1)
+
+    pages = [lire(client, tri="tournois", sens=sens, page=str(page)) for page in (1, 2, 3)]
+    servies = [ligne["slug"] for page in pages for ligne in page["teams"]]
+
+    ex_aequo = [f"ana-{rang:02}" for rang in range(25)]
+    assert servies == (["zed", *ex_aequo] if sens else [*ex_aequo, "zed"])

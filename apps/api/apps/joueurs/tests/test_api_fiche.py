@@ -7,8 +7,10 @@ from django.test import Client
 from django.test.utils import CaptureQueriesContext
 
 from apps.images.serializers import ImageSerializer
+from apps.inscriptions.tests.donnees import disputer
 from apps.jeux.services import desactiver
 from apps.jeux.tests.fabriques import creer_jeu
+from apps.jeux.tests.test_lecture_coherente import lire_pendant
 from apps.joueurs.models import JeuDuJoueur, Joueur
 from apps.joueurs.tests.fabriques import creer_joueur
 from apps.liens.services import creer_lien
@@ -55,6 +57,8 @@ def test_la_fiche_complete(client: Client) -> None:
     team = creer_team(nom="Cotonou Titans", slug="cotonou-titans", tag="CTN")
     tekken = joueur.jeux.get(ordre=0).jeu
     passer(team, joueur, date(2025, 2, 1), role="joueur", jeu=tekken, capitaine=True)
+    coupe: dict[str, Any] = {"slug": "coupe", "nom_fr": "Coupe", "debut": date(2025, 3, 1), "fin": date(2025, 3, 2)}
+    disputer(joueur, team, jeux=[tekken], **coupe)
     creer_lien("j", str(joueur.pk), "sena")
 
     cite = {"slug": "tekken-8", "nom": "tekken-8", "code": "tekken-8"}
@@ -73,6 +77,21 @@ def test_la_fiche_complete(client: Client) -> None:
             {"role": "joueur", "capitaine": True, "jeu": cite, "entree": "2025-02", "sortie": None, "team": citee}
         ],
         "lien": {"prefixe": "j", "code": "sena"},
+        "tournois": {
+            "nombre": 1,
+            "derniers": [
+                {
+                    "slug": "coupe",
+                    "nom": "Coupe",
+                    "langue": "fr",
+                    "debut": "2025-03-01",
+                    "fin": "2025-03-02",
+                    "statut": "termine",
+                    "jeux": [cite],
+                    "team": citee,
+                }
+            ],
+        },
     }
 
 
@@ -91,6 +110,7 @@ def test_la_fiche_nue(client: Client) -> None:
         "gamertags": [],
         "passages": [],
         "lien": {"prefixe": "j", "code": ""},
+        "tournois": {"nombre": 0, "derniers": []},
     }
 
 
@@ -200,7 +220,7 @@ def requetes(client: Client, slug: str) -> int:
 
 def test_le_nombre_de_requetes_ne_depend_pas_du_volume(client: Client) -> None:
     mesures = []
-    for nombre in (1, 5):
+    for nombre in (1, 12):
         gamertags = [{"plateforme": "PSN", "identifiant": str(rang)} for rang in range(nombre)]
         noms = {"prenom": "Hermann", "nom": "Zannou"}
         joueur = creer_joueur(slug=f"avec-{nombre}", image=creer_image(), gamertags=gamertags, **noms)
@@ -208,6 +228,54 @@ def test_le_nombre_de_requetes_ne_depend_pas_du_volume(client: Client) -> None:
             jeu = creer_jeu()
             JeuDuJoueur.objects.create(joueur=joueur, jeu=jeu, ordre=rang)
             passer(creer_team(), joueur, date(2024, 1, 1), role="joueur", jeu=jeu)
+            team = creer_team()
+            disputer(joueur, team, jeux=[jeu, creer_jeu()])
+            disputer(joueur)
         mesures.append(requetes(client, joueur.slug))
 
     assert mesures[0] == mesures[1]
+
+
+def test_les_tournois_joues_suivent_la_langue(client: Client) -> None:
+    joueur = creer_joueur(slug="nado")
+    disputer(
+        joueur,
+        slug="traduit",
+        nom_fr="Coupe",
+        nom_en="Cup",
+        lieu_en="Cotonou",
+        debut=date(2025, 5, 1),
+        fin=date(2025, 5, 1),
+    )
+    disputer(joueur, slug="francais", nom_fr="Tournoi", statut="en-cours", debut=date(2025, 4, 1), fin=date(2025, 4, 1))
+
+    def lus(requete: str) -> list[tuple[str, str, str]]:
+        derniers = lire(client, f"nado{requete}")["tournois"]["derniers"]
+        return [(t["nom"], t["langue"], t["statut"]) for t in derniers]
+
+    assert lus("") == lus("?langue=fr") == [("Coupe", "fr", "termine"), ("Tournoi", "fr", "en-cours")]
+    assert lus("?langue=en") == [("Cup", "en", "termine"), ("Tournoi", "fr", "en-cours")]
+    sans = {adresse: lire(client, adresse) for adresse in ("nado", "nado?langue=en")}
+    for fiche in sans.values():
+        del fiche["tournois"]
+    assert sans["nado"] == sans["nado?langue=en"]
+
+
+@pytest.mark.parametrize("slug", ["nado", "inconnu"])
+def test_une_langue_inconnue_est_refusee(client: Client, slug: str) -> None:
+    creer_joueur(slug="nado")
+
+    assert client.get(f"/api/v1/joueurs/{slug}?langue=de").status_code == 400
+
+
+@pytest.mark.django_db(transaction=True)
+def test_une_inscription_ajoutee_pendant_la_lecture_reste_hors_de_la_fiche(client: Client) -> None:
+    joueur = creer_joueur(slug="nado")
+
+    def ajouter() -> None:
+        disputer(joueur)
+
+    fiche = lire_pendant(client, "joueurs/nado", "inscriptions_inscription", ajouter)
+
+    assert fiche["tournois"] == {"nombre": 0, "derniers": []}
+    assert lire(client, "nado")["tournois"]["nombre"] == 1

@@ -44,8 +44,10 @@ def test_les_sections_vides_sont_des_listes_vides(client: Client) -> None:
 
 
 def test_les_chiffres_suivent_l_ordre_fixe_et_masquent_les_nuls(client: Client) -> None:
-    for cle, valeur in [("tournois", 3), ("matchs", 0)]:
+    for cle, valeur in [("matchs", 0)]:
         chiffre(ChiffreCle.Cle(cle), valeur)
+    for _ in range(3):
+        creer_tournoi(statut=Statut.TERMINE)
     creer_joueur()
     creer_team()
     creer_team()
@@ -55,6 +57,12 @@ def test_les_chiffres_suivent_l_ordre_fixe_et_masquent_les_nuls(client: Client) 
         {"cle": "teams", "valeur": 2},
         {"cle": "tournois", "valeur": 3},
     ]
+
+
+def test_les_tournois_saisis_sont_ignores(client: Client) -> None:
+    chiffre(ChiffreCle.Cle.TOURNOIS, 142)
+
+    assert lire(client)["chiffres"] == []
 
 
 def test_les_joueurs_et_les_teams_saisis_sont_ignores(client: Client) -> None:

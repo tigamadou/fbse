@@ -547,6 +547,11 @@ paths:
         schema:
           type: string
         description: Adresse d'une team proposée ; ignorée sinon
+      - in: query
+        name: tri
+        schema:
+          type: string
+        description: tournois, sinon pseudo
       tags:
       - joueurs
       security:
@@ -563,6 +568,14 @@ paths:
       operationId: lire_joueur
       description: Tout le profil d'un joueur en un appel.
       parameters:
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
       - in: path
         name: slug
         schema:
@@ -578,6 +591,46 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/FicheJoueur'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurFiche'
+          description: ''
+  /api/v1/joueurs/{slug}/tournois:
+    get:
+      operationId: lister_tournois_joueur
+      description: Les tournois joués d'un joueur, les plus récents d'abord.
+      parameters:
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: query
+        name: page
+        schema:
+          type: string
+        description: Ramenée dans les bornes
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - joueurs
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TournoisJoues'
           description: ''
         '404':
           content:
@@ -974,7 +1027,7 @@ paths:
         name: tri
         schema:
           type: string
-        description: anciennete, sinon nom
+        description: anciennete ou tournois, sinon nom
       - in: query
         name: ville
         schema:
@@ -996,6 +1049,14 @@ paths:
       operationId: lire_team
       description: Toute la page d'une team en un appel.
       parameters:
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
       - in: path
         name: slug
         schema:
@@ -1011,6 +1072,46 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/FicheTeam'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurFiche'
+          description: ''
+  /api/v1/teams/{slug}/tournois:
+    get:
+      operationId: lister_tournois_team
+      description: Les tournois joués d'une team, les plus récents d'abord.
+      parameters:
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: query
+        name: page
+        schema:
+          type: string
+        description: Ramenée dans les bornes
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - teams
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TournoisJoues'
           description: ''
         '404':
           content:
@@ -2662,6 +2763,8 @@ components:
             $ref: '#/components/schemas/PassageJoueur'
         lien:
           $ref: '#/components/schemas/LienFiche'
+        tournois:
+          $ref: '#/components/schemas/TournoisDuProfil'
       required:
       - departement
       - depuis
@@ -2674,6 +2777,7 @@ components:
       - pseudo
       - slug
       - teams
+      - tournois
     FicheLieu:
       type: object
       properties:
@@ -2811,6 +2915,8 @@ components:
           description: Personnes absentes de l'historique
         lien:
           $ref: '#/components/schemas/LienFiche'
+        tournois:
+          $ref: '#/components/schemas/TournoisDuProfil'
       required:
       - absents_historique
       - club
@@ -2826,6 +2932,7 @@ components:
       - passages
       - slug
       - tag
+      - tournois
       - ville
     FicheTournoi:
       type: object
@@ -3707,6 +3814,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/JeuCite'
+        tournois:
+          type: integer
+          description: Tournois en cours et terminés
       required:
       - departement
       - image
@@ -3715,6 +3825,7 @@ components:
       - pseudo
       - slug
       - teams
+      - tournois
     LigneLieu:
       type: object
       properties:
@@ -3815,6 +3926,9 @@ components:
           type: string
           nullable: true
           description: AAAA-MM
+        tournois:
+          type: integer
+          description: Tournois en cours et terminés
       required:
       - creation
       - departement
@@ -3824,6 +3938,7 @@ components:
       - nom
       - slug
       - tag
+      - tournois
       - ville
     LigneTournoi:
       type: object
@@ -4851,6 +4966,54 @@ components:
       required:
       - nom
       - slug
+    TournoiJoue:
+      type: object
+      description: '`context["langue"]` est la langue demandée.'
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        langue:
+          oneOf:
+          - type: string
+            enum:
+            - fr
+          - type: string
+            enum:
+            - en
+        debut:
+          type: string
+          format: date
+        fin:
+          type: string
+          format: date
+        statut:
+          oneOf:
+          - type: string
+            enum:
+            - en-cours
+          - type: string
+            enum:
+            - termine
+        jeux:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuCite'
+        team:
+          allOf:
+          - $ref: '#/components/schemas/TeamCitee'
+          nullable: true
+          description: Celle qui alignait le joueur ; vide pour une team
+      required:
+      - debut
+      - fin
+      - jeux
+      - langue
+      - nom
+      - slug
+      - statut
+      - team
     TournoiLie:
       type: object
       properties:
@@ -4891,6 +5054,43 @@ components:
       required:
       - nom
       - slug
+    TournoisDuProfil:
+      type: object
+      properties:
+        nombre:
+          type: integer
+          description: Tournois en cours et terminés
+        derniers:
+          type: array
+          items:
+            $ref: '#/components/schemas/TournoiJoue'
+          description: Les dix plus récents
+      required:
+      - derniers
+      - nombre
+    TournoisJoues:
+      type: object
+      description: La page des tournois joués d'un joueur ou d'une team.
+      properties:
+        base:
+          type: integer
+          description: 'Égal au total : la page n''a aucun filtre'
+        total:
+          type: integer
+        page:
+          type: integer
+        par_page:
+          type: integer
+        tournois:
+          type: array
+          items:
+            $ref: '#/components/schemas/TournoiJoue'
+      required:
+      - base
+      - page
+      - par_page
+      - total
+      - tournois
     VersionLegale:
       type: object
       properties:

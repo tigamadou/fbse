@@ -20,6 +20,7 @@ FICHE = [
     "passages",
     "absents_historique",
     "lien",
+    "tournois",
 ]
 
 
@@ -38,7 +39,10 @@ def composants() -> Any:
         ("MembreEffectif", ["joueur", "roles", "depuis"]),
         ("PassageTeam", [*ROLE_TENU, "entree", "sortie", "joueur"]),
         ("FicheTeam", FICHE),
-        ("LigneTeam", ["slug", "nom", "tag", "logo", "ville", "departement", "jeux", "membres", "creation"]),
+        (
+            "LigneTeam",
+            ["slug", "nom", "tag", "logo", "ville", "departement", "jeux", "membres", "creation", "tournois"],
+        ),
         ("FiltresTeams", ["jeux", "villes", "departements"]),
         ("AnnuaireTeams", ["base", "total", "page", "par_page", "teams", "filtres"]),
     ],
@@ -75,3 +79,17 @@ def test_le_role_est_decrit_en_ligne(composants: Any, composant: str) -> None:
     assert composants[composant]["properties"]["role"] == {
         "oneOf": [{"type": "string", "enum": ["joueur", "manager", "entraineur"]}]
     }
+
+
+def test_la_page_des_tournois_joues_est_decrite() -> None:
+    generateur = SchemaGenerator()  # type: ignore[no-untyped-call]
+    chemins = generateur.get_schema(request=None, public=True)["paths"]  # type: ignore[no-untyped-call]
+    operation = chemins["/api/v1/teams/{slug}/tournois"]["get"]
+
+    assert operation["operationId"] == "lister_tournois_team"
+    assert sorted(p["name"] for p in operation["parameters"]) == ["langue", "page", "slug"]
+    schemas = {
+        code: reponse["content"]["application/json"]["schema"]["$ref"].rsplit("/", 1)[1]
+        for code, reponse in operation["responses"].items()
+    }
+    assert schemas == {"200": "TournoisJoues", "404": "ErreurFiche"}

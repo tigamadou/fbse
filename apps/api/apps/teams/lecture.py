@@ -6,10 +6,12 @@ from itertools import groupby
 
 from django.contrib.postgres.lookups import Unaccent
 from django.db.models import Count, F, Prefetch, Q
-from django.db.models.functions import Lower
+from django.db.models.functions import Coalesce, Lower
 
 from apps.associations.models import Association
 from apps.federation.models import Departement
+from apps.inscriptions.joues import Resume, resume_team
+from apps.inscriptions.nombres import nombre_joues_team
 from apps.jeux.models import Jeu
 from apps.joueurs.lecture import cle_de_tri, code_court, passages_ordonnes
 from apps.joueurs.models import Joueur
@@ -48,6 +50,7 @@ class FicheLue:
     passages: list[Passage]
     absents_historique: int
     code_court: str
+    tournois: Resume
 
 
 def _effectif(actuels: list[Passage]) -> list[Membre]:
@@ -85,6 +88,7 @@ def lire_fiche(slug: str) -> FicheLue | None:
         passages=affiches,
         absents_historique=len(retenus),
         code_court=code_court(PREFIXE, team.pk),
+        tournois=resume_team(team),
     )
 
 
@@ -100,6 +104,7 @@ CLUBS = {
 class LigneLue:
     team: Team
     membres: int
+    tournois: int
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -137,7 +142,11 @@ def annuaire(*, q: str, jeu: str, ville: str, departement: str, club: str, tri: 
     page_servie = page_bornee(page, total, PAR_PAGE)
     descendant = sens == "desc"
     nom = Lower(Unaccent("nom"))
-    if tri == "anciennete":
+    if tri == "tournois":
+        nombre = F("nombre_tournois")
+        # À égalité, le nom reste croissant dans les deux sens
+        ordre = [nombre.desc() if descendant else nombre.asc(), nom.asc(), F("slug").asc()]
+    elif tri == "anciennete":
         creation = F("creation")
         premier = creation.desc(nulls_last=True) if descendant else creation.asc(nulls_last=True)
         ordre = [premier, nom.asc(), F("slug").asc()]
@@ -145,7 +154,7 @@ def annuaire(*, q: str, jeu: str, ville: str, departement: str, club: str, tri: 
         ordre = [critere.desc() if descendant else critere.asc() for critere in (nom, F("slug"))]
     debut = (page_servie - 1) * PAR_PAGE
     teams = (
-        selection.annotate(nombre_membres=membres_actuels())
+        selection.annotate(nombre_membres=membres_actuels(), nombre_tournois=Coalesce(nombre_joues_team(), 0))
         .order_by(*ordre)
         .select_related("logo")
         .prefetch_related(jeux_prefetches())
@@ -155,7 +164,10 @@ def annuaire(*, q: str, jeu: str, ville: str, departement: str, club: str, tri: 
         total=total,
         page=page_servie,
         par_page=PAR_PAGE,
-        teams=[LigneLue(team=team, membres=team.__dict__["nombre_membres"]) for team in teams],
+        teams=[
+            LigneLue(team=t, membres=t.__dict__["nombre_membres"], tournois=t.__dict__["nombre_tournois"])
+            for t in teams
+        ],
         jeux=jeux,
         villes=villes,
         departements=list(Departement.values),

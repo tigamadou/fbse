@@ -131,7 +131,10 @@ test('le schéma généré respecte le contrat', () => {
   type Servie = paths['/api/v1/teams/{slug}']['get']['responses'][200]['content']['application/json'];
   // Vérifié par « make typecheck », dans les deux sens : un schéma qui s'écarte ne compile plus
   const lue = (servie: Servie): FicheTeam => servie;
-  const ecrite = (fiche: FicheTeam): Servie => fiche;
+  // « tournois » manque au type tant que les fiches ne le montrent pas : ce sens vise le type servi sans lui
+  const ecrite = (fiche: FicheTeam): Omit<Servie, 'tournois'> => fiche;
 
-  expect(ecrite(lue(FICHE))).toBe(FICHE);
+  const servie = { ...FICHE, tournois: { nombre: 0, derniers: [] } };
+
+  expect(ecrite(lue(servie))).toBe(servie);
 });

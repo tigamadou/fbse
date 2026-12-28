@@ -9,6 +9,7 @@ from django.test.utils import CaptureQueriesContext
 
 from apps.federation.models import Departement
 from apps.images.serializers import ImageSerializer
+from apps.inscriptions.tests.donnees import disputer
 from apps.jeux.models import Jeu
 from apps.jeux.services import desactiver
 from apps.jeux.tests.fabriques import creer_jeu
@@ -18,6 +19,7 @@ from apps.selections.tests.fabriques import creer_image
 from apps.teams.models import Team
 from apps.teams.tests.donnees import CAS, creer_retenu, passer
 from apps.teams.tests.fabriques import creer_team
+from apps.tournois.models import Tournoi
 
 pytestmark = pytest.mark.django_db
 
@@ -61,6 +63,7 @@ def test_une_ligne_complete(client: Client) -> None:
     ancienne, actuelle = creer_team(), creer_team(nom="Cotonou Titans", slug="titans", tag="CTN")
     membre(ancienne, sena, date(2025, 1, 1))
     membre(actuelle, sena)
+    disputer(sena, jeux=[jeu])
 
     annuaire = lire(client)
 
@@ -75,6 +78,7 @@ def test_une_ligne_complete(client: Client) -> None:
             "departement": {"cle": "oueme", "nom": "Ouémé"},
             "teams": [citee],
             "jeux": [cite],
+            "tournois": 1,
         }
     ]
     assert annuaire["filtres"]["jeux"] == [cite]
@@ -264,12 +268,17 @@ def test_le_nombre_de_requetes_ne_depend_pas_du_volume(client: Client) -> None:
             noms = {"prenom": "Rodrigue", "nom": "Ahouansou"}
             cible = joueur("Sam", (jeu,), image=creer_image(), departement="zou", **noms)
             membre(creer_team(), cible)
+            disputer(cible)
+
+    def mesurer() -> list[int]:
+        criteres: list[dict[str, str]] = [{}, {"q": "sam ahouansou"}, {"tri": "tournois"}]
+        return [requetes(client, **parametres) for parametres in criteres]
 
     remplir(1)
-    references = requetes(client), requetes(client, q="sam ahouansou")
+    references = mesurer()
     remplir(24)
 
-    assert (requetes(client), requetes(client, q="sam ahouansou")) == references
+    assert mesurer() == references
 
 
 def nomme(pseudo: str, prenom: str, nom: str, **champs: object) -> Joueur:
@@ -318,3 +327,95 @@ def test_une_ligne_sans_nom(client: Client) -> None:
     joueur("Sika")
 
     assert lire(client)["joueurs"][0]["nom"] is None
+
+
+def disputeur(pseudo: str, tournois: int, jeux: tuple[Jeu, ...] = (), **champs: object) -> Joueur:
+    cree = joueur(pseudo, jeux, **champs)
+    for _ in range(tournois):
+        disputer(cree)
+    return cree
+
+
+def nombres(annuaire: Any) -> list[tuple[str, int]]:
+    return [(ligne["pseudo"], ligne["tournois"]) for ligne in annuaire["joueurs"]]
+
+
+def test_le_tri_par_tournois_departage_par_le_pseudo_dans_les_deux_sens(client: Client) -> None:
+    for pseudo, tournois in [("Zed", 2), ("Bio", 1), ("Cid", 0), ("Ana", 1)]:
+        disputeur(pseudo, tournois)
+
+    croissant = [("Cid", 0), ("Ana", 1), ("Bio", 1), ("Zed", 2)]
+    assert nombres(lire(client, tri="tournois")) == croissant
+    assert nombres(lire(client, tri="tournois", sens="asc")) == croissant
+    assert nombres(lire(client, tri="tournois", sens="desc")) == [("Zed", 2), ("Ana", 1), ("Bio", 1), ("Cid", 0)]
+
+
+def test_un_tri_inconnu_garde_le_pseudo(client: Client) -> None:
+    for pseudo, tournois in [("Zed", 0), ("Ana", 2)]:
+        disputeur(pseudo, tournois)
+
+    for sens in ("", "desc"):
+        defaut = lire(client, sens=sens)
+        for tri in ("x", "pseudo", "\x00"):
+            assert lire(client, sens=sens, tri=tri) == defaut
+
+
+@pytest.mark.parametrize(("lettre", "croissant"), [("K", ["Koffi", "Kim", "Kéké"]), ("#", ["_x", "229Boy"])])
+def test_le_tri_par_tournois_ne_change_ni_le_total_ni_les_lettres(
+    client: Client, lettre: str, croissant: list[str]
+) -> None:
+    for pseudo, tournois in [("Koffi", 0), ("Kéké", 2), ("Kim", 1), ("229Boy", 1), ("_x", 0), ("Zo", 3)]:
+        disputeur(pseudo, tournois)
+    sans = lire(client, lettre=lettre)
+
+    for sens, attendus in (("", croissant), ("desc", croissant[::-1])):
+        avec = lire(client, tri="tournois", sens=sens, lettre=lettre)
+        assert pseudos(avec) == attendus
+        assert (avec["total"], avec["lettres"], avec["base"]) == (sans["total"], sans["lettres"], 6)
+
+
+def test_le_tri_par_tournois_se_cumule_avec_les_filtres(client: Client) -> None:
+    jeu = creer_jeu(slug="tekken-8")
+    team = creer_team(slug="titans")
+    for pseudo, tournois in [("Sam", 1), ("Sara", 2), ("Seb", 0)]:
+        membre(team, disputeur(pseudo, tournois, (jeu,), departement="zou"))
+    disputeur("Sika", 3)
+
+    annuaire = lire(client, jeu="tekken-8", departement="zou", team="titans", q="s", tri="tournois", sens="desc")
+
+    assert (nombres(annuaire), annuaire["total"]) == ([("Sara", 2), ("Sam", 1), ("Seb", 0)], 3)
+
+
+def test_les_tournois_non_montres_ne_changent_ni_nombre_ni_ordre(client: Client) -> None:
+    disputeur("Ana", 0)
+    bio = disputeur("Bio", 1)
+    ana = Joueur.objects.get(pseudo="Ana")
+    disputer(ana, categorie=Tournoi.Categorie.JEUNES)
+    disputer(ana, statut=Tournoi.Statut.ANNULE)
+    disputer(ana, statut=Tournoi.Statut.A_VENIR)
+    disputer(bio, categorie=Tournoi.Categorie.JEUNES)
+
+    assert nombres(lire(client, tri="tournois", sens="desc")) == [("Bio", 1), ("Ana", 0)]
+
+
+def test_le_nombre_d_une_ligne_est_celui_de_la_fiche(client: Client) -> None:
+    team = creer_team()
+    cible = disputeur("Sam", 2, slug="sam")
+    disputer(cible, team)
+    disputeur("Seb", 0, slug="seb")
+
+    for ligne in lire(client)["joueurs"]:
+        fiche = client.get(f"/api/v1/joueurs/{ligne['slug']}").json()
+        assert ligne["tournois"] == fiche["tournois"]["nombre"]
+
+
+@pytest.mark.parametrize("sens", ["", "desc"])
+def test_le_tri_par_tournois_est_stable_d_une_page_a_l_autre(client: Client, sens: str) -> None:
+    for rang in range(25):
+        joueur("Ana", slug=f"ana-{rang:02}")
+    disputeur("Zed", 1, slug="zed")
+
+    servis = [j["slug"] for page in ("1", "2") for j in lire(client, tri="tournois", sens=sens, page=page)["joueurs"]]
+
+    ex_aequo = [f"ana-{rang:02}" for rang in range(25)]
+    assert servis == (["zed", *ex_aequo] if sens else [*ex_aequo, "zed"])

@@ -7,7 +7,9 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.joueurs.serializers import ErreurFicheSerializer
+from apps.inscriptions.joues import page_team
+from apps.joueurs.serializers import ErreurFicheSerializer, TournoisJouesSerializer
+from apps.noyau.traduction import PARAMETRE_LANGUE, lire_langue
 from apps.selections.lecture import instantane
 from apps.teams.lecture import annuaire, lire_fiche
 from apps.teams.models import Team
@@ -28,7 +30,7 @@ class ListeTeamsView(APIView):
             OpenApiParameter("ville", str, description="Une des villes proposées ; ignorée sinon"),
             OpenApiParameter("departement", str, description="Ignoré s'il est inconnu"),
             OpenApiParameter("club", str, description="affilie ou non-affilie ; ignoré sinon"),
-            OpenApiParameter("tri", str, description="anciennete, sinon nom"),
+            OpenApiParameter("tri", str, description="anciennete ou tournois, sinon nom"),
             OpenApiParameter("sens", str, description="desc, sinon croissant"),
             OpenApiParameter("page", str, description="Ramenée dans les bornes"),
         ],
@@ -47,13 +49,39 @@ class FicheTeamView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
-    @extend_schema(operation_id="lire_team", responses={200: FicheTeamSerializer, 404: ErreurFicheSerializer})
+    @extend_schema(
+        operation_id="lire_team",
+        parameters=[PARAMETRE_LANGUE],
+        responses={200: FicheTeamSerializer, 404: ErreurFicheSerializer},
+    )
     def get(self, request: Request, slug: str) -> Response:
+        langue = lire_langue(request)
         with instantane():
             fiche = lire_fiche(slug)
             if fiche is None:
                 return Response({"detail": "introuvable"}, status=404)
-            return Response(FicheTeamSerializer(fiche).data)
+            return Response(FicheTeamSerializer(fiche, context={"langue": langue}).data)
+
+
+class TournoisTeamView(APIView):
+    """Les tournois joués d'une team, les plus récents d'abord."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        operation_id="lister_tournois_team",
+        parameters=[OpenApiParameter("page", str, description="Ramenée dans les bornes"), PARAMETRE_LANGUE],
+        responses={200: TournoisJouesSerializer, 404: ErreurFicheSerializer},
+    )
+    def get(self, request: Request, slug: str) -> Response:
+        langue = lire_langue(request)
+        with instantane():
+            team = Team.objects.filter(slug=slug).first()
+            if team is None:
+                return Response({"detail": "introuvable"}, status=404)
+            page = page_team(team, request.query_params.get("page", ""))
+            return Response(TournoisJouesSerializer(page, context={"langue": langue}).data)
 
 
 # Routes d'état, lues par le proxy du site avant le rendu : vues Django simples, sans négociation ni corps

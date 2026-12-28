@@ -68,6 +68,29 @@ test('les joueurs et les teams des chiffres sont ceux de la base', async ({ page
   await expect(chiffres(page).nth(1).locator('.p-federation__valeur')).toHaveText('19');
 });
 
+test('le chiffre des tournois est celui des tournois en cours et terminés', async ({ page, request }) => {
+  const total = async (statut: string) =>
+    ((await (await request.get(`/api/v1/tournois?statut=${statut}`)).json()) as { total: number }).total;
+  const organises = (await total('en-cours')) + (await total('termine'));
+  // Jamais la valeur saisie à la main avant ce calcul
+  expect(organises).toBeGreaterThan(0);
+  expect(organises).not.toBe(142);
+  const donnees: { chiffres: { cle: string; valeur: number }[] } = await (
+    await request.get('/api/v1/federation')
+  ).json();
+  expect(donnees.chiffres.find(({ cle }) => cle === 'tournois')!.valeur).toBe(organises);
+
+  for (const [adresse, libelle] of [
+    ['/federation', 'tournois organisés'],
+    ['/en/federation', 'tournaments held'],
+  ] as const) {
+    await page.goto(adresse);
+
+    const chiffre = chiffres(page).filter({ hasText: libelle });
+    await expect(chiffre.locator('.p-federation__valeur')).toHaveText(String(organises));
+  }
+});
+
 test('le chiffre des lieux est celui des lieux publiés', async ({ page, request }) => {
   const donnees: { chiffres: { cle: string; valeur: number }[] } = await (
     await request.get('/api/v1/federation')

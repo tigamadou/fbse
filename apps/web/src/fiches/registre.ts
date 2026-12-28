@@ -58,6 +58,8 @@ const FICHES: Fiche[] = [
       cible: (slug) => ({ api: `/api/v1/etats/${annuaire}/${slug}` }),
     },
   ]),
+  { motif: /^\/tournois$/, cible: () => ({ api: '/api/v1/etats/tournois' }) },
+  { motif: /^\/calendrier$/, cible: () => ({ api: '/api/v1/etats/calendrier' }) },
   { motif: /^\/partenaires$/, cible: () => ({ api: '/api/v1/etats/partenaires' }) },
   { motif: /^\/contact$/, cible: () => ({ api: '/api/v1/etats/contact' }) },
   ...LEGAUX.map((document): Fiche => ({

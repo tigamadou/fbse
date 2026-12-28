@@ -45,6 +45,8 @@ test.each([
   ['/teams/..', INTROUVABLE],
   ['/teams/x.png', INTROUVABLE],
   [`/teams/${'a'.repeat(201)}`, INTROUVABLE],
+  ['/tournois', { api: '/api/v1/etats/tournois' }],
+  ['/calendrier', { api: '/api/v1/etats/calendrier' }],
   ['/partenaires', { api: '/api/v1/etats/partenaires' }],
   ['/contact', { api: '/api/v1/etats/contact' }],
   ['/mentions-legales', { api: '/api/v1/etats/legal/mentions-legales' }],
@@ -91,6 +93,13 @@ test.each([
   '/joueurs-x',
   '/teams/',
   '/teams/a/b',
+  '/tournois/',
+  // La fiche d’un tournoi n’est pas encore inscrite
+  '/tournois/x',
+  '/tournois-x',
+  '/calendrier/',
+  '/calendrier/x',
+  '/x/calendrier',
   ...['lieux', 'communautes', 'associations'].flatMap((a) => [`/${a}/`, `/${a}/a/b`, `/${a}-x`]),
 ])('%s n’est pas une fiche', (chemin) => {
   expect(cibleFiche(chemin)).toBeNull();

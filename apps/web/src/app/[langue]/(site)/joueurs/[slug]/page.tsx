@@ -30,7 +30,7 @@ const textesDe = (langue: Langue) => choisir(langue, { fr: ficheJoueurFr, en: fi
 async function demander({ params }: Proprietes) {
   const { langue, slug } = await params;
   if (!estLangue(langue)) notFound();
-  const lecture = await lire(slug);
+  const lecture = await lire(slug, langue);
   // Le proxy a déjà rendu les 404 : seul un retrait survenu depuis arrive ici
   if (lecture.etat === 'introuvable') notFound();
   return { langue, slug, joueur: lecture.etat === 'ok' ? lecture.joueur : null };

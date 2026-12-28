@@ -24,6 +24,7 @@ const joueur = (slug: string, pseudo: string): LigneJoueur => ({
   departement: null,
   teams: [],
   jeux: [],
+  tournois: 0,
 });
 
 const annuaire = (autres: Partial<AnnuaireJoueurs> = {}): AnnuaireJoueurs => ({

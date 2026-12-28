@@ -26,6 +26,7 @@ const fiche = (partiel: Partial<FicheTeam> = {}): FicheTeam => ({
   passages: [],
   absents_historique: 0,
   lien: { prefixe: 'e', code: 'tf' },
+  tournois: { nombre: 0, derniers: [] },
   ...partiel,
 });
 

@@ -9,7 +9,7 @@ const ficheTeam = {
     indisponible: 'Page de la team indisponible',
     explication: 'La page de cette team n’a pas pu être chargée.',
   },
-  blocs: { effectif: 'Effectif actuel', historique: 'Historique des passages' },
+  blocs: { effectif: 'Effectif actuel', historique: 'Historique des passages', tournois: 'Tournois' },
   jeux: 'Jeux',
   club: (nom: string) => `Club affilié\u00a0: ${nom}`,
   creee: (mois: string) => `Créée en ${mois}`,
@@ -25,6 +25,19 @@ const ficheTeam = {
     `${ecrit}\u00a0${n > 1 ? 'personnes ne figurent' : 'personne ne figure'} pas dans cet historique.`,
   joueur: 'Joueur',
   legende: 'Historique des passages',
+  /** `ecrit` est le nombre `n` déjà écrit dans la langue. */
+  tournoisJoues: (ecrit: string, n: number) => `${ecrit}\u00a0${n > 1 ? 'tournois joués' : 'tournoi joué'}`,
+  voirTout: 'Voir tout',
+  voirToutNom: (nom: string) => `Voir tout\u00a0: les tournois de ${nom}`,
+  tournois: {
+    titre: (nom: string) => `Tournois de ${nom}`,
+    description: (nom: string) => `Les tournois joués par ${nom}.`,
+    fil: 'Tournois',
+    nomTotal: (n: number) => (n > 1 ? 'tournois' : 'tournoi'),
+    aucun: 'Aucun tournoi joué',
+    aucunExplication: 'Les tournois joués apparaîtront ici.',
+    panne: { indisponible: 'Tournois indisponibles', explication: 'Ces tournois n’ont pas pu être chargés.' },
+  },
   demo: {
     enTete: {
       titre: 'En-tête d’une team',

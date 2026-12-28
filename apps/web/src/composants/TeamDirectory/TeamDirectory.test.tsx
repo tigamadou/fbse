@@ -16,6 +16,7 @@ const team = (partiel: Partial<LigneTeam> = {}): LigneTeam => ({
   ],
   membres: 8,
   creation: '2025-02',
+  tournois: 0,
   ...partiel,
 });
 

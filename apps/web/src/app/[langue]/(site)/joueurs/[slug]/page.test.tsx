@@ -20,6 +20,7 @@ const FICHE: FicheJoueur = {
   gamertags: [{ plateforme: 'Steam', identifiant: 'kpakpato' }],
   passages: [{ team: TEAM, role: 'joueur', capitaine: true, jeu: JEU, entree: '2026-01', sortie: null }],
   lien: { prefixe: 'j', code: 'kpakpato' },
+  tournois: { nombre: 0, derniers: [] },
 };
 const LIEN = {
   prefixe: 'j',
@@ -85,7 +86,7 @@ const servir = (autres: Partial<FicheJoueur>) => {
 test('demande la fiche puis son lien court', async () => {
   await rendre('en');
 
-  expect(demandes).toEqual(['/api/v1/joueurs/kpakpato', '/api/v1/liens/j/kpakpato?langue=en']);
+  expect(demandes).toEqual(['/api/v1/joueurs/kpakpato?langue=en', '/api/v1/liens/j/kpakpato?langue=en']);
 });
 
 test.each([

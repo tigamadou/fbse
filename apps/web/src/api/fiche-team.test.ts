@@ -53,6 +53,7 @@ const FICHE: FicheTeam = {
   passages: [],
   absents_historique: 0,
   lien: { prefixe: 'e', code: 'ctn' },
+  tournois: { nombre: 0, derniers: [] },
 };
 
 const CHEMIN = '/api/v1/teams';
@@ -60,57 +61,57 @@ const CHEMIN = '/api/v1/teams';
 test('lireFicheTeam demande la fiche et la rend, sans rien journaliser', async () => {
   const chemins = await api(json(200, FICHE));
 
-  expect(await lireFicheTeam('cotonou-titans')).toEqual({ etat: 'ok', team: FICHE });
-  expect(chemins).toEqual([`${CHEMIN}/cotonou-titans`]);
+  expect(await lireFicheTeam('cotonou-titans', 'fr')).toEqual({ etat: 'ok', team: FICHE });
+  expect(chemins).toEqual([`${CHEMIN}/cotonou-titans?langue=fr`]);
   expect(journal).not.toHaveBeenCalled();
 });
 
 test('une adresse à souligné est demandée', async () => {
   const chemins = await api(json(200, FICHE));
 
-  await lireFicheTeam('dossou_fc');
+  await lireFicheTeam('dossou_fc', 'fr');
 
-  expect(chemins).toEqual([`${CHEMIN}/dossou_fc`]);
+  expect(chemins).toEqual([`${CHEMIN}/dossou_fc?langue=fr`]);
 });
 
 test('404 : « introuvable », sans rien journaliser', async () => {
   await api(json(404, { detail: 'introuvable' }));
 
-  expect(await lireFicheTeam('cotonou-titans')).toEqual({ etat: 'introuvable' });
+  expect(await lireFicheTeam('cotonou-titans', 'fr')).toEqual({ etat: 'introuvable' });
   expect(journal).not.toHaveBeenCalled();
 });
 
 test.each([410, 500])('une réponse %i donne « indisponible » et sa cause est écrite', async (statut) => {
   await api(json(statut, { detail: 'panne' }));
 
-  expect(await lireFicheTeam('cotonou-titans')).toEqual({ etat: 'indisponible' });
+  expect(await lireFicheTeam('cotonou-titans', 'fr')).toEqual({ etat: 'indisponible' });
   expect(journal.mock.calls).toEqual([[`Teams indisponibles : ${CHEMIN}/cotonou-titans : statut ${statut}`]]);
 });
 
 test('un 200 vide donne « indisponible »', async () => {
   await api((_, r) => void r.writeHead(200).end());
 
-  expect(await lireFicheTeam('cotonou-titans')).toEqual({ etat: 'indisponible' });
+  expect(await lireFicheTeam('cotonou-titans', 'fr')).toEqual({ etat: 'indisponible' });
 });
 
 test('un 200 en HTML donne « indisponible »', async () => {
   await api((_, r) => void r.writeHead(200, { 'Content-Type': 'text/html' }).end('<h1>Bad Gateway</h1>'));
 
-  expect(await lireFicheTeam('cotonou-titans')).toEqual({ etat: 'indisponible' });
+  expect(await lireFicheTeam('cotonou-titans', 'fr')).toEqual({ etat: 'indisponible' });
   expect(journal.mock.calls).toEqual([[`Teams indisponibles : ${CHEMIN}/cotonou-titans :`, expect.any(Error)]]);
 });
 
 test('API injoignable : « indisponible »', async () => {
   vi.stubEnv('API_URL', 'http://127.0.0.1:1');
 
-  expect(await lireFicheTeam('cotonou-titans')).toEqual({ etat: 'indisponible' });
+  expect(await lireFicheTeam('cotonou-titans', 'fr')).toEqual({ etat: 'indisponible' });
 });
 
 test('pas de réponse en trois secondes : « indisponible »', { timeout: 10_000 }, async () => {
   await api(() => {});
   const debut = performance.now();
 
-  expect(await lireFicheTeam('cotonou-titans')).toEqual({ etat: 'indisponible' });
+  expect(await lireFicheTeam('cotonou-titans', 'fr')).toEqual({ etat: 'indisponible' });
   expect(performance.now() - debut).toBeGreaterThan(2900);
 });
 
@@ -123,7 +124,7 @@ test.each([
 ])('aucune demande pour une adresse mal formée (%s)', async (_nom, adresse) => {
   const chemins = await api(json(200, FICHE));
 
-  expect(await lireFicheTeam(adresse)).toEqual({ etat: 'introuvable' });
+  expect(await lireFicheTeam(adresse, 'fr')).toEqual({ etat: 'introuvable' });
   expect(chemins).toEqual([]);
 });
 
@@ -131,10 +132,16 @@ test('le schéma généré respecte le contrat', () => {
   type Servie = paths['/api/v1/teams/{slug}']['get']['responses'][200]['content']['application/json'];
   // Vérifié par « make typecheck », dans les deux sens : un schéma qui s'écarte ne compile plus
   const lue = (servie: Servie): FicheTeam => servie;
-  // « tournois » manque au type tant que les fiches ne le montrent pas : ce sens vise le type servi sans lui
-  const ecrite = (fiche: FicheTeam): Omit<Servie, 'tournois'> => fiche;
+  const ecrite = (fiche: FicheTeam): Servie => fiche;
 
-  const servie = { ...FICHE, tournois: { nombre: 0, derniers: [] } };
 
-  expect(ecrite(lue(servie))).toBe(servie);
+  expect(ecrite(lue(FICHE))).toBe(FICHE);
+});
+
+test('la langue de la page est transmise', async () => {
+  const chemins = await api(json(200, FICHE));
+
+  await lireFicheTeam('cotonou-titans', 'en');
+
+  expect(chemins).toEqual([`${CHEMIN}/cotonou-titans?langue=en`]);
 });

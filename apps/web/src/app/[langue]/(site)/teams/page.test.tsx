@@ -26,6 +26,7 @@ const team = (slug: string, nom: string, tag: string): LigneTeam => ({
   jeux: [],
   membres: 3,
   creation: null,
+  tournois: 0,
 });
 
 const annuaire = (autres: Partial<AnnuaireTeams> = {}): AnnuaireTeams => ({

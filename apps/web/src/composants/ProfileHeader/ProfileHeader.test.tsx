@@ -25,6 +25,7 @@ const fiche = (partiel: Partial<FicheJoueur> = {}): FicheJoueur => ({
   gamertags: [],
   passages: [],
   lien: { prefixe: 'j', code: 'nova' },
+  tournois: { nombre: 0, derniers: [] },
   ...partiel,
 });
 

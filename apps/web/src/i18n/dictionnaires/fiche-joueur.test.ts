@@ -28,3 +28,28 @@ test('la description nomme le joueur quand son nom est publié, et sinon ne chan
   );
   expect(en.description('Kpakpato', null)).toBe('Profile of Kpakpato at the Benin Esports Federation.');
 });
+
+test('les tournois joués s’accordent à 1 et à 2 (fr, en)', () => {
+  expect([fr.tournoisJoues('1', 1), fr.tournoisJoues('2', 2)]).toEqual(['1\u00a0tournoi joué', '2\u00a0tournois joués']);
+  expect([en.tournoisJoues('1', 1), en.tournoisJoues('2', 2)]).toEqual([
+    '1\u00a0tournament played',
+    '2\u00a0tournaments played',
+  ]);
+  expect([fr.tournois.nomTotal(1), fr.tournois.nomTotal(2)]).toEqual(['tournoi', 'tournois']);
+  expect([en.tournois.nomTotal(1), en.tournois.nomTotal(2)]).toEqual(['tournament', 'tournaments']);
+});
+
+test('les textes de la page des tournois nomment le profil (fr, en)', () => {
+  expect([fr.tournois.titre('Kpakpato'), en.tournois.titre('Kpakpato')]).toEqual([
+    'Tournois de Kpakpato',
+    'Kpakpato’s tournaments',
+  ]);
+  expect([fr.tournois.description('Kpakpato'), en.tournois.description('Kpakpato')]).toEqual([
+    'Les tournois joués par Kpakpato.',
+    'Tournaments played by Kpakpato.',
+  ]);
+  expect([fr.voirToutNom('Kpakpato'), en.voirToutNom('Kpakpato')]).toEqual([
+    'Voir tout\u00a0: les tournois de Kpakpato',
+    'View all: Kpakpato’s tournaments',
+  ]);
+});

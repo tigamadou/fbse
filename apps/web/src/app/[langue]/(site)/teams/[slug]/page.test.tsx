@@ -25,6 +25,7 @@ const FICHE: FicheTeam = {
   passages: [{ ...ROLE, joueur: JOUEUR, entree: '2026-01', sortie: null }],
   absents_historique: 0,
   lien: { prefixe: 'e', code: 'ctn' },
+  tournois: { nombre: 0, derniers: [] },
 };
 const LIEN = {
   prefixe: 'e',
@@ -96,7 +97,7 @@ const compte = (html: string, texte: string) => html.split(texte).length - 1;
 test('demande la fiche puis son lien court', async () => {
   await rendre('en');
 
-  expect(demandes).toEqual(['/api/v1/teams/cotonou-titans', '/api/v1/liens/e/ctn?langue=en']);
+  expect(demandes).toEqual(['/api/v1/teams/cotonou-titans?langue=en', '/api/v1/liens/e/ctn?langue=en']);
 });
 
 test.each([

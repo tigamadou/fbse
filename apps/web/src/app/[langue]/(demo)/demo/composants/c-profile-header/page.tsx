@@ -33,6 +33,7 @@ const JOUEUR: FicheJoueur = {
   gamertags: [],
   passages: [],
   lien: { prefixe: 'j', code: 'demo' },
+  tournois: { nombre: 0, derniers: [] },
 };
 
 // Nom inventé de 121 caractères : deux parties de 60, séparées par une espace

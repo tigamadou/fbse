@@ -14,6 +14,7 @@ const joueur = (partiel: Partial<LigneJoueur> = {}): LigneJoueur => ({
     { slug: 'a', nom: 'Jeu A', code: 'JA' },
     { slug: 'b', nom: 'Jeu B', code: 'JB' },
   ],
+  tournois: 0,
   ...partiel,
 });
 const vide = joueur({ slug: 'seul', pseudo: 'Seul', departement: null, teams: [], jeux: [] });

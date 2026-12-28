@@ -275,3 +275,12 @@ test.each([
 
   expect(meta.alternates?.canonical).toBe(`https://fbse.bj/tournois/coupe-fictive/participants${requete}`);
 });
+
+test.each([404, 500])('lien court en échec (%i) : la liste, sans « Partager »', async (statut) => {
+  api.lien = statut;
+
+  const html = await rendre();
+
+  expect(html).toContain('c-participant-list');
+  expect(html).not.toContain('c-share');
+});

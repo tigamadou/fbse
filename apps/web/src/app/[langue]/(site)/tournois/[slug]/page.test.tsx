@@ -312,3 +312,9 @@ test.each([
   expect(meta.description).toBe(description);
   expect(meta.openGraph?.images).toEqual([expect.objectContaining({ url: 'https://fbse.bj/partage/defaut.jpg' })]);
 });
+
+test('sans image, l’événement structuré n’en porte pas', async () => {
+  servir({ image: null });
+
+  expect(evenements(await rendre())[0]).not.toHaveProperty('image');
+});

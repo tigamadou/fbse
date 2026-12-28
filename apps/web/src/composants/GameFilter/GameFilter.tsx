@@ -5,6 +5,7 @@ import tournoisEn from '@/i18n/dictionnaires/tournois.en';
 import tournoisFr from '@/i18n/dictionnaires/tournois.fr';
 import { localiser } from '@/i18n/langues';
 import { adresseAvec } from '../FilterChips/adresse';
+import { RangeeJeux } from './RangeeJeux';
 import './game-filter.scss';
 
 type Proprietes = Liste & {
@@ -20,7 +21,7 @@ export function GameFilter({ langue, chemin, parametres, jeux, choisis }: Propri
   const demandes = [parametres.jeu ?? []].flat();
 
   return (
-    <ul role="list" className="c-game-filter" aria-label={textes.titre}>
+    <RangeeJeux titre={textes.titre}>
       {jeux.map(({ slug, nom, code }) => {
         const choisi = choisis.includes(slug);
         const autres = demandes.filter((valeur) => valeur !== slug);
@@ -47,6 +48,6 @@ export function GameFilter({ langue, chemin, parametres, jeux, choisis }: Propri
           </li>
         );
       })}
-    </ul>
+    </RangeeJeux>
   );
 }

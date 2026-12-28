@@ -74,6 +74,8 @@ export function DirectoryFilters({
         valeur={recherche.valeur}
         caches={Object.fromEntries(gardes('q').map((nom) => [nom, parametres[nom] ?? []]))}
       />
+      {/* Un emplacement par format : l'ordre du clavier suit l'écran, la feuille n'en montre qu'un */}
+      {puces && <div className="c-directory-filters__puces c-directory-filters__puces--etroit">{puces}</div>}
       {filtres.length > 0 && (
         <>
           <Button variante="tertiaire" className="c-directory-filters__bouton" popoverTarget={idVolet}>
@@ -131,7 +133,7 @@ export function DirectoryFilters({
           </div>
         </>
       )}
-      {puces && <div className="c-directory-filters__puces">{puces}</div>}
+      {puces && <div className="c-directory-filters__puces c-directory-filters__puces--large">{puces}</div>}
       {tris && triCourant && (
         <>
           <Button variante="tertiaire" className="c-directory-filters__bouton-tri" popoverTarget={idTri}>

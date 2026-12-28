@@ -20,18 +20,32 @@
 
   &__mois {
     display: flex;
+    flex: 1 1 100%;
     flex-wrap: wrap;
     align-items: center;
     gap: sp(2);
+
+    @include mq(md) {
+      flex: 0 1 auto;
+    }
   }
 
+  // Sous md, les flèches tiennent les deux bords et « Aujourd’hui » passe dessous
   &__titre-mois {
-    // La place du plus long des mois : les flèches ne bougent pas d'un mois à l'autre
-    min-width: 11em;
+    flex: 1;
+
+    // « Aujourd’hui » passe à la ligne plutôt que de couper le mois en deux
+    min-width: 9em;
     text-align: center;
     font-weight: $weight-bold;
 
     @include type(lead);
+
+    // La place du plus long des mois : les flèches ne bougent pas d’un mois à l’autre
+    @include mq(md) {
+      flex: none;
+      min-width: 11em;
+    }
   }
 
   // Deux classes : « .c-button--44 » pose aussi les marges
@@ -46,6 +60,7 @@
     min-width: 0;
 
     form {
+      position: relative;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -58,19 +73,40 @@
     }
   }
 
+  // Sous md, une liste par rangée : côte à côte, leurs choix seraient coupés à 375 px. « Appliquer » se pose après la
+  // seconde, dans l'ordre de tabulation
   &__champ {
-    flex: 1 1 0;
+    flex: 1 1 100%;
     min-width: 0;
 
-    @include mq(lg) {
-      flex: 0 1 auto;
+    & + & {
+      flex: 1 1 0;
     }
+
+    // Redit pour les deux : « & + & » l'emporterait sur la seule classe
+    @include mq(md) {
+      flex: 0 1 auto;
+
+      & + & {
+        flex: 0 1 auto;
+      }
+    }
+  }
+
+  // Deux classes : « .c-button--44 » pose aussi les marges. Étroit, il laisse sa rangée au libellé des départements
+  .p-calendrier__appliquer {
+    flex: none;
+    padding-inline: sp(3);
   }
 
   &__liste {
     width: 100%;
     min-width: 0;
-    max-width: $search-width;
+
+    @include mq(md) {
+      max-width: $search-width;
+    }
+
     min-height: $control-md;
     padding-inline: sp(3);
     border: 1px solid $color-field-border;
@@ -82,9 +118,14 @@
     @include type(field);
   }
 
-  // La page reprise, « Appliquer » ne sert plus : il se tait mais garde sa place, pour que rien ne bouge
+  // La page reprise, « Appliquer » ne sert plus : il se tait. Sous lg il garde sa place, pour que rien ne bouge ; au-delà
+  // il la rend, les listes se calant au bord droit
   form[data-monte] &__appliquer {
     visibility: hidden;
+
+    @include mq(lg) {
+      position: absolute;
+    }
   }
 
   &__grille {

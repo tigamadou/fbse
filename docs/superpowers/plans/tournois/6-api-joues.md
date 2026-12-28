@@ -43,9 +43,9 @@ ajoutant les champs aux types.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Chiffre « tournois » calculé · `feature/tournois-6-api-joues`
+- [x] **Tâche 1** Chiffre « tournois » calculé · `feature/tournois-6-api-joues`
 - [ ] **Tâche 2** Lecture des tournois joués
 - [ ] **Tâche 3** Bloc « Tournois » des fiches joueur et team, `?langue=`
 - [ ] **Tâche 4** Pages paginées et états

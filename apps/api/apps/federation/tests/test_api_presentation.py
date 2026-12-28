@@ -11,6 +11,8 @@ from apps.federation.tests.fabriques import creer_date_cle, creer_ligue
 from apps.joueurs.tests.fabriques import creer_joueur
 from apps.lieux.tests.fabriques import creer_lieu
 from apps.teams.tests.fabriques import creer_team
+from apps.tournois.models import Tournoi
+from apps.tournois.tests.fabriques import creer_tournoi
 
 pytestmark = pytest.mark.django_db
 
@@ -48,8 +50,9 @@ def test_en_anglais_une_date_a_moitie_traduite_reste_en_francais(client: Client)
 
 
 def test_les_chiffres_suivent_l_ordre_de_la_spec_sans_les_matchs(client: Client) -> None:
-    for cle, valeur in (("matchs", 4), ("tournois", 3)):
-        creer_chiffre(cle=cle, valeur=valeur)
+    creer_chiffre(cle="matchs", valeur=4)
+    for _ in range(3):
+        creer_tournoi(statut=Tournoi.Statut.TERMINE)
     for _ in range(5):
         creer_lieu()
     creer_lieu(publie=False)
@@ -70,6 +73,12 @@ def test_les_chiffres_suivent_l_ordre_de_la_spec_sans_les_matchs(client: Client)
 
 def test_un_chiffre_nul_ou_absent_est_masque(client: Client) -> None:
     creer_chiffre(cle="joueurs", valeur=0)
+
+    assert lire(client)["chiffres"] == []
+
+
+def test_les_tournois_saisis_sont_ignores(client: Client) -> None:
+    creer_chiffre(cle="tournois", valeur=142)
 
     assert lire(client)["chiffres"] == []
 

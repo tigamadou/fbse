@@ -1,0 +1,211 @@
+@use 'abstracts' as *;
+
+.c-tournament-header {
+  &__bandeau {
+    height: sp(14);
+    overflow: hidden;
+    background: $color-surface-neutral;
+
+    .c-photo {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    @include mq(md) {
+      height: sp(22);
+    }
+  }
+
+  &__contenu {
+    display: flex;
+    flex-direction: column;
+    gap: sp(4);
+    padding-block: sp(4);
+
+    @include mq(md) {
+      padding-block: sp(6);
+    }
+
+    // Les actions à droite du nom et des faits (2a)
+    @include mq(lg) {
+      flex-direction: row;
+      align-items: flex-start;
+      column-gap: sp(10);
+    }
+  }
+
+  &__corps {
+    min-width: 0;
+
+    @include mq(lg) {
+      flex: 1;
+    }
+  }
+
+  &__reperes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp(2);
+    margin: 0 0 sp(3);
+  }
+
+  &__categorie {
+    color: $color-ink-2;
+    font-weight: $weight-medium;
+
+    @include type(label);
+  }
+
+  &__titre {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+
+    @include display-title(h1);
+
+    // Un nom de tournoi garde sa casse
+    text-transform: none;
+  }
+
+  &__annulation {
+    margin: sp(3) 0 0;
+    color: $color-ink-2;
+    overflow-wrap: anywhere;
+  }
+
+  // Sous md, une ligne libellé / valeur par fait (2b)
+  &__faits {
+    margin: sp(4) 0 0;
+    font-variant-numeric: tabular-nums;
+
+    @include mq(md) {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: sp(4) sp(6);
+    }
+  }
+
+  &__fait {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: baseline;
+    gap: sp(3);
+    padding-block: sp(3);
+    border-top: 1px solid $color-line;
+
+    @include mq(md) {
+      display: block;
+      padding-block: 0;
+      border-top: 0;
+    }
+
+    dt {
+      color: $color-ink-3;
+      overflow-wrap: anywhere;
+
+      @include type(meta);
+    }
+
+    dd {
+      min-width: 0;
+      margin: 0;
+      font-weight: $weight-medium;
+      overflow-wrap: anywhere;
+
+      @include type(label);
+
+      // La date commence la ligne par une capitale
+      &:has(> time:first-child)::first-letter {
+        text-transform: uppercase;
+      }
+
+      @include mq(md) {
+        margin-top: sp(1);
+      }
+    }
+
+    // La zone tactile dépasse la ligne de texte, sans changer le dessin
+    a {
+      position: relative;
+      display: inline-block;
+
+      &::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        inset-inline: 0;
+        height: $tap-target;
+        translate: 0 -50%;
+      }
+    }
+  }
+
+  &__jeux {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      column-gap: sp(3);
+
+      & + li {
+        margin-top: sp(2);
+      }
+    }
+  }
+
+  &__occupation {
+    display: flex;
+    align-items: center;
+    gap: sp(3);
+
+    @include mq(md) {
+      flex-wrap: wrap;
+      gap: sp(1) sp(3);
+    }
+  }
+
+  &__jauge {
+    flex: 1;
+    min-width: sp(12);
+    height: sp(1);
+    border-radius: $radius-pill;
+    background: linear-gradient(
+      to right,
+      $color-ink var(--c-tournament-header-part),
+      $color-line var(--c-tournament-header-part)
+    );
+  }
+
+  &__cote {
+    display: flex;
+    flex-direction: column;
+    gap: sp(3);
+
+    @include mq(lg) {
+      flex: none;
+      width: $profile-aside-width;
+    }
+  }
+
+  &__ouverture {
+    margin: 0;
+    color: $color-ink-2;
+
+    @include type(label);
+  }
+
+  // Deux colonnes égales ; une action seule prend toute la largeur
+  &__actions {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: sp(3);
+  }
+}

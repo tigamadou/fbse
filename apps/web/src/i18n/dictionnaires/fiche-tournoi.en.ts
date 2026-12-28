@@ -65,6 +65,37 @@ const ficheTournoi: Traduction<typeof fr> = {
     indisponible: 'Tournament page unavailable',
     explication: 'This tournament page could not be loaded.',
   },
+  demo: {
+    partager: 'Share',
+    entete: {
+      titre: 'Tournament header',
+      complet: 'Complete record',
+      multi: 'Three games, long name',
+      annule: 'Cancelled',
+      sobre: 'Online, no image nor time',
+      lieuSansFiche: 'Unpublished venue and community',
+    },
+    etapes: { titre: 'Tournament schedule', trois: 'Three steps', six: 'Six steps, long texts' },
+    reglement: {
+      titre: 'Tournament rules',
+      complet: 'Points and document',
+      points: 'Points only',
+      document: 'Document only',
+    },
+    infos: {
+      titre: 'Tournament practical information',
+      complet: 'Complete record',
+      enLigne: 'Online, no texts',
+      long: 'Long texts, paid entry',
+    },
+    participants: {
+      titre: 'Tournament participants',
+      joueurs: 'Players',
+      teams: 'Teams',
+      masques: 'Some not shown',
+      personne: 'None can be shown',
+    },
+  },
 };
 
 export default ficheTournoi;

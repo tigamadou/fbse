@@ -61,7 +61,10 @@ test('les phrases composées', () => {
     'Opens on 20 October',
   ]);
   expect([fr.infos.ans(13), en.infos.ans(13)]).toEqual(['13\u00a0ans', '13\u00a0years']);
-  expect([fr.infos.francs('2 000'), en.infos.francs('2,000')]).toEqual(['2 000\u00a0F\u00a0CFA', 'CFA\u00a0F\u00a02,000']);
+  expect([fr.infos.francs('2 000'), en.infos.francs('2,000')]).toEqual([
+    '2 000\u00a0F\u00a0CFA',
+    'CFA\u00a0F\u00a02,000',
+  ]);
   expect([fr.homologue, en.homologue]).toEqual(['Homologué FBSE', 'FBSE-approved']);
 });
 

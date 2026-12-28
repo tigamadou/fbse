@@ -16,9 +16,7 @@ const complete = {
   inscrits: 12,
   ouverture: '2026-10-01',
   heure: '10:00',
-  jeux: [
-    { slug: 'jeu', nom: 'Jeu', code: 'JEU', participants: 'teams', titulaires: 5, places: 32, inscrits: 12 },
-  ],
+  jeux: [{ slug: 'jeu', nom: 'Jeu', code: 'JEU', participants: 'teams', titulaires: 5, places: 32, inscrits: 12 }],
   image: { adresse: '/a.webp', largeur: 1440, hauteur: 480, declinaisons: [], partage: '/a.jpg' },
   organisateur: { slug: 'communaute', nom: 'Communauté fictive' },
   lieu_accueil: {
@@ -78,7 +76,12 @@ const participants = {
 test('une fiche complète, une fiche aux champs vides et des participants suivent le contrat', () => {
   const epreuve: Epreuve = complete.jeux[0]!;
 
-  expect([complete.slug, vide.lien.code, participants.par_page, epreuve.code]).toEqual(['coupe-fictive', '', 48, 'JEU']);
+  expect([complete.slug, vide.lien.code, participants.par_page, epreuve.code]).toEqual([
+    'coupe-fictive',
+    '',
+    48,
+    'JEU',
+  ]);
 });
 
 test('le contrat refuse ce que le site ne montre pas', () => {

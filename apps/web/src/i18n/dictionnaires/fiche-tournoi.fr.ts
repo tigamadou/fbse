@@ -67,6 +67,37 @@ const ficheTournoi = {
     indisponible: 'Page du tournoi indisponible',
     explication: 'La page de ce tournoi n’a pas pu être chargée.',
   },
+  demo: {
+    partager: 'Partager',
+    entete: {
+      titre: 'En-tête d’un tournoi',
+      complet: 'Fiche complète',
+      multi: 'Trois jeux, nom long',
+      annule: 'Annulé',
+      sobre: 'En ligne, sans image ni heure',
+      lieuSansFiche: 'Lieu et communauté non publiés',
+    },
+    etapes: { titre: 'Déroulé d’un tournoi', trois: 'Trois étapes', six: 'Six étapes, textes longs' },
+    reglement: {
+      titre: 'Règlement d’un tournoi',
+      complet: 'Points et document',
+      points: 'Points seuls',
+      document: 'Document seul',
+    },
+    infos: {
+      titre: 'Informations pratiques d’un tournoi',
+      complet: 'Fiche complète',
+      enLigne: 'En ligne, sans textes',
+      long: 'Textes longs, participation payante',
+    },
+    participants: {
+      titre: 'Participants d’un tournoi',
+      joueurs: 'Joueurs',
+      teams: 'Teams',
+      masques: 'Certains non affichés',
+      personne: 'Aucun affichable',
+    },
+  },
 };
 
 export default ficheTournoi;

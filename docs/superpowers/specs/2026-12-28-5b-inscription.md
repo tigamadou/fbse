@@ -128,3 +128,90 @@ désinscrire. La page des mineurs dit qu'aucune place n'est donnée sans accord.
 ## 14. Laissé au constructeur
 
 Partage des tokens avec le gabarit Django, mécanisme de réservation, regroupement des messages.
+
+## 15. Organisation du travail
+
+Mission devteam `inscription`, branche `feature/inscription`, partie de `develop` **après la fusion de la 5a**. Plans : [docs/superpowers/plans/inscription/](../plans/inscription/README.md).
+Onze lots, confrontés au code réel des 4a à 5a avant le lancement.
+
+```
+1-inscriptions ─┬─ 2-courriels-tournoi ── 3-demonstration ──────────────────────────────┐
+                ├─ 4-page-qr (1) ───────────────────────────────────────────────────────┤
+                └─ 5-api-inscription (1) ── 6-api-ouverture (2, 5) ─────────────────────┼─ 11-ouverture
+7-inscription-composants ── 8-page-inscription (3, 5, 7) ── 9-inscription-team (8) ─────┤
+10-textes-legaux ───────────────────────────────────────────────────────────────────────┘
+```
+
+Les lots 1, 7 et 10 démarrent ensemble.
+
+### Lots
+
+Conventions de la 5a (§ 16).
+
+| Lot | Attend | Profil | Contenu | Fichiers exclusifs, en plus de la règle commune |
+|---|---|---|---|---|
+| `1-inscriptions` | | api | États `attente-courriel` et `attente-accord`, conditions, réservation, péremption, inscription d'un joueur et d'une team, réponse aux signaux de compte et d'accord ; préfixe `i` | `api:inscriptions/**`, `api:tournois/**` |
+| `2-courriels-tournoi` | 1 | api | Messages du § 8, regroupement, rappels, agenda joint | `api:avis/**`, `api:courriel/**` |
+| `3-demonstration` | 2 | complet | Données du § 11 | `api:{inscriptions,tournois,comptes,accords,teams}/demo*.py`, leurs tests, `api:chiffres/tests/test_chargement.py`, `e2e/tests/{tournois,tournoi,calendrier,accueil,compte}.spec.ts` |
+| `4-page-qr` | 1 | complet | `/i/<code>` rendue par Django : formulaire, bloc mineur, confirmation, états fermés | `api:inscriptions/{pages,formulaires}.py`, `api:inscriptions/templates/**` et leurs tests, `api:inscriptions/urls.py`, `api:liens/**`, `/docker/Caddyfile`, `/tests/**` du proxy, `e2e/tests/inscription-qr.spec.ts`, `poids/inscription-qr.json` |
+| `5-api-inscription` | 1 | complet | Inscription, retrait, composition ; mes tournois | `api:inscriptions/{serializers,views,routes}.py`, `api:inscriptions/tests/test_api*.py`, fichiers générés |
+| `6-api-ouverture` | 2, 5 | complet | « Inscriptions ouvertes », « Complet », places ; lien à partager ; préférences de messages | `api:tournois/{annuaire,calendrier,fiche,serializers,views}.py` et leurs tests, `api:comptes/{serializers,views}.py` et `api:comptes/tests/test_api*.py`, fichiers générés, `src/api/{tournois,calendrier,fiche-tournoi,compte}*.ts`, `src/fiches/**`, `src/proxy.test.ts` |
+| `7-inscription-composants` | | complet | `c-registration-summary`, `c-lineup-picker`, `c-registration-list` ; types et textes | `src/api/inscription*.ts`, `src/i18n/dictionnaires/inscription.*`, `src/styles/**` |
+| `8-page-inscription` | 3, 5, 7 | complet | `/tournois/[slug]/inscription`, un joueur ; retour après connexion ; retrait | `src/app/[langue]/(site)/tournois/[slug]/inscription/**`, `src/api/inscription*.ts`, `src/i18n/dictionnaires/inscription.*`, `e2e/tests/inscription.spec.ts`, `poids/inscription.json` |
+| `9-inscription-team` | 8 | complet | Même page, une team ; composition, retrait d'un aligné | Fichiers du lot 8, composants du lot 7, `e2e/tests/inscription-team.spec.ts` |
+| `10-textes-legaux` | | complet | Versions du § 10 | `api:legal/**`, `e2e/tests/legal.spec.ts` |
+| `11-ouverture` | 1 à 10 | complet | Boutons sur la page d'un tournoi, statuts partout, partage `i`, « Mon compte » (tournois, messages), registre, parcours | Comme le lot 16 de la 4b, plus les composants du lot 7 |
+
+### Contrats entre lots
+
+```python
+# 1 : apps/inscriptions/services.py, en plus de la 4a ; InscriptionRefusee(ValueError) porte un code :
+#     ferme, complet, deja-inscrit, age, categorie, courriel, accord, non-capitaine, composition, tiree
+def demander(joueur: Joueur, epreuve: TournoiJeu, *, certifie: bool = False, source: str) -> Inscription: ...   # rend l'état obtenu ; source : compte, qr
+def se_retirer(inscription: Inscription, par: Utilisateur) -> None: ...
+def inscrire_team(team: Team, epreuve: TournoiJeu, par: Utilisateur, titulaires: Sequence[Joueur], remplacants: Sequence[Joueur]) -> Inscription: ...
+def changer_composition(inscription, par, titulaires, remplacants) -> Inscription: ...
+def alignables(team: Team, epreuve: TournoiJeu) -> tuple[list[Joueur], bool]: ...                    # le booléen : des membres ne peuvent pas l'être
+def confirmer_sur_place(inscription: Inscription, par: Utilisateur) -> Inscription: ...              # écran en 6b
+def perimer(maintenant: datetime | None = None) -> int: ...                                          # chaque minute, et à chaque lecture de places
+#   Inscription : + etats attente-courriel, attente-accord ; + reservee_jusqu_a, demandee_le, accord_le, cle_envoi (unique)
+#   Toute prise de place passe par le verrou du tournoi de la 4a (§ 17) ; signaux compte_confirme, accord_change, compte_supprime (5a) écoutés ici
+#   signaux émis : inscription_changee(inscription, avant), tournoi_deplace, tournoi_annule, resultats_publies
+# 2 : apps/avis : Avis(destinataire, genre, objet, prevu_le, envoye_le ; unique par destinataire, genre et objet) ; planifier, annuler, envoyer_echus
+# 4 : la page lit et écrit par les services de 1 et de comptes ; formulaires.traiter(donnees) -> Resultat ; aucune règle dans la vue
+```
+
+```ts
+type EtatInscription = 'inscrit' | 'attente-courriel' | 'attente-accord' | 'retire';
+// 5 : GET /api/v1/tournois/{slug}/inscription?jeu=      200 toujours
+type MonInscription = { epreuves: { jeu: JeuCite; ouverte: boolean; places: { prises: number; total: number } | null; etat: EtatInscription | null; empeche: CodeRefus | null;
+  teams: { slug: string; nom: string; tag: string; inscrite: boolean }[] }[]; certification: 'feminin' | null; meme_jour: { slug: string; nom: string }[] };
+// 5 : POST, DELETE /api/v1/tournois/{slug}/inscription { jeu, certifie, reglement, cle }      201 { etat } ; 409 { code: CodeRefus }
+// 5 : GET /api/v1/tournois/{slug}/composition?jeu=&team= ; PUT { jeu, team, titulaires: string[], remplacants: string[] }
+type Composition = { titulaires: number; remplacants: number; membres: { slug: string; pseudo: string; image: ImageServie | null }[]; choisis: { titulaires: string[]; remplacants: string[] };
+  non_alignables: boolean };                                                                         // jamais combien, ni qui, ni pourquoi
+// 5 : GET /api/v1/compte/tournois?page=      { a_venir, passes }
+// 6 : StatutTournoi gagne 'ouvert' et 'complet' ; FicheTournoi.lien : prefixe 'i' si les inscriptions sont ouvertes ; inscription: { ouverte: boolean; motif: 'close' | 'complet' | null }
+```
+
+### Table de contrôle
+
+| Producteur | Consommateur | Fichier ou interface | Verdict |
+|---|---|---|---|
+| 1 | 2 à 6 | `inscriptions`, `tournois` | Successifs |
+| 4 | 5 | `api:inscriptions/urls.py` | Actifs ensemble : `urls.py` au 4, qui y inclut `routes.py`, au 5 ; le lot 1 crée les deux fichiers, vides et reliés |
+| 4 | 3 | `api:inscriptions/**` | Sans fichier commun : démonstrations au 3 |
+| 5, 6 | tous | Fichiers générés, `src/fiches/**` | Un seul actif à la fois |
+| 7 | 8, 9 | Composants, types | Successifs |
+| 8 | 9 | Page d'inscription | Successifs |
+| 1 | 6 | `api:tournois/**` | Successifs |
+
+### Arbitrages
+
+Rendus au découpage, le 2026-12-28 :
+
+- **Place à confirmer** : comptée comme prise ; périmée par une tâche chaque minute **et** à la lecture, pour qu'une place rendue se voie même si la tâche est arrêtée.
+- **Demande d'un mineur** : jamais dans un nombre public, y compris pour lui dire son rang d'attente.
+- **`/i/<code>`** : seul préfixe dont la page est servie sans redirection ; le format des codes et la réponse 404 restent ceux des autres liens.
+- **Deux envois identiques** : reconnus par `cle_envoi`, posée dans le formulaire par le serveur.
+- **Team incomplète à la clôture** : signalée par e-mail à l'adresse de la fédération, en attendant l'écran de la 6b.

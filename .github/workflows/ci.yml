@@ -41,7 +41,8 @@ jobs:
         cible:
           - lint
           - typecheck
-          - test-cible T=.
+          - test-cible T=apps/api
+          - test-cible T=apps/web
           - check-generated
           - migrations-check
           - scripts-test

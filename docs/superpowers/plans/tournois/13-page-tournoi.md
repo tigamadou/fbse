@@ -27,9 +27,9 @@ corrigées par le § 4. Plan de la mission `tournois`, lot `13-page-tournoi`, su
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Les deux lectures de l'API et la preuve des types · `feature/tournois-13-page-tournoi`
+- [x] **Tâche 1** Les deux lectures de l'API et la preuve des types · `feature/tournois-13-page-tournoi`
 - [ ] **Tâche 2** Événement structuré et paramètres des participants
 - [ ] **Tâche 3** Le cadre et la page de présentation
 - [ ] **Tâche 4** L'onglet des participants

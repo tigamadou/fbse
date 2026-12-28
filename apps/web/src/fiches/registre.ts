@@ -59,6 +59,16 @@ const FICHES: Fiche[] = [
     },
   ]),
   { motif: /^\/tournois$/, cible: () => ({ api: '/api/v1/etats/tournois' }) },
+  {
+    motif: /^\/tournois\/([^/]+)$/,
+    identifiant: /^[A-Za-z0-9_-]{1,200}$/,
+    cible: (slug) => ({ api: `/api/v1/etats/tournois/${slug}` }),
+  },
+  {
+    motif: /^\/tournois\/([^/]+)\/participants$/,
+    identifiant: /^[A-Za-z0-9_-]{1,200}$/,
+    cible: (slug) => ({ api: `/api/v1/etats/tournois/${slug}/participants` }),
+  },
   { motif: /^\/calendrier$/, cible: () => ({ api: '/api/v1/etats/calendrier' }) },
   { motif: /^\/partenaires$/, cible: () => ({ api: '/api/v1/etats/partenaires' }) },
   { motif: /^\/contact$/, cible: () => ({ api: '/api/v1/etats/contact' }) },

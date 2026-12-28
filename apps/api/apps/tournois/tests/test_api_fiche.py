@@ -473,3 +473,30 @@ def test_instantane(client: Client) -> None:
 
     assert reponse["deroule"] == []
     assert cree.etapes.count() == 1
+
+
+def etat(client: Client, slug: str) -> int:
+    reponse = client.get(f"/api/v1/etats/tournois/{slug}")
+    assert reponse.content == b""
+    assert "no-store" in reponse.headers["Cache-Control"]
+    return reponse.status_code
+
+
+@pytest.mark.parametrize(
+    ("statut", "code"),
+    [
+        ("a-venir", 204),
+        ("inscriptions-ouvertes", 204),
+        ("en-cours", 204),
+        ("termine", 204),
+        ("annule", 204),
+        ("brouillon", 404),
+        (None, 404),
+    ],
+)
+def test_etat(client: Client, statut: str | None, code: int) -> None:
+    if statut is not None:
+        tournoi(slug="t", statut=statut)
+
+    assert etat(client, "t") == code
+    assert client.post("/api/v1/etats/tournois/t").status_code == 405

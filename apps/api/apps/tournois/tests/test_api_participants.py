@@ -360,3 +360,39 @@ def test_requetes_constantes_pour_des_teams(client: Client) -> None:
     peuple("grand", 12)
 
     assert requetes(client, "petit") == requetes(client, "grand")
+
+
+def etat(client: Client, slug: str = "t") -> int:
+    servie = client.get(f"/api/v1/etats/tournois/{slug}/participants")
+    assert servie.content == b""
+    assert "no-store" in servie.headers["Cache-Control"]
+    return servie.status_code
+
+
+@pytest.mark.parametrize(
+    ("statut", "code"), [("a-venir", 204), ("termine", 204), ("annule", 204), ("brouillon", 404)]
+)
+def test_etat_selon_le_statut(client: Client, statut: str, code: int) -> None:
+    inscrit(epreuve(statut=statut), "Alpha")
+
+    assert etat(client) == code
+    assert client.post("/api/v1/etats/tournois/t/participants").status_code == 405
+
+
+def test_etat_sans_inscrit(client: Client) -> None:
+    cible = epreuve()
+    assert (etat(client), etat(client, "inconnu")) == (404, 404)
+
+    inscrit(cible, "Retiré", etat="retiree")
+    assert etat(client) == 404
+
+    seconde = cible.tournoi.liaisons.create(jeu=creer_jeu(), ordre=2)
+    inscrit(seconde, "Présent", etat="presente")
+    assert etat(client) == 204
+
+
+def test_etat_d_un_tournoi_jeunes(client: Client) -> None:
+    """L'onglet dit combien sont inscrits."""
+    inscrit(epreuve(categorie="jeunes"), "Alpha")
+
+    assert etat(client) == 204

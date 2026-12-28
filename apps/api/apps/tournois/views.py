@@ -14,6 +14,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.inscriptions.nombres import COMPTEES
 from apps.inscriptions.serializers import ParticipantsTournoiSerializer
 from apps.joueurs.serializers import ErreurFicheSerializer
 from apps.noyau.traduction import PARAMETRE_LANGUE, lire_langue
@@ -196,3 +197,17 @@ def etat_calendrier(request: HttpRequest) -> HttpResponse:
     # Comme pour l'annuaire : un calendrier vide est présent
     publies().exists()
     return HttpResponse(status=204)
+
+
+@csrf_exempt
+@require_safe
+def etat_tournoi(request: HttpRequest, slug: str) -> HttpResponse:
+    return HttpResponse(status=204 if publies().filter(slug=slug).exists() else 404)
+
+
+@csrf_exempt
+@require_safe
+def etat_participants(request: HttpRequest, slug: str) -> HttpResponse:
+    """Absent sans inscrit ; un tournoi Jeunes a sa page, qui dit combien le sont."""
+    inscrits = publies().filter(slug=slug, liaisons__inscriptions__etat__in=COMPTEES)
+    return HttpResponse(status=204 if inscrits.exists() else 404)

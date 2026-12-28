@@ -357,6 +357,8 @@ describe('fiches', () => {
     '/tournois',
     '/en/tournois',
     '/calendrier',
+    '/tournois/x',
+    '/tournois/x/participants',
   ])('API injoignable : %s répond 503', async (chemin) => {
     vi.stubEnv('API_URL', 'http://127.0.0.1:1');
 
@@ -404,6 +406,10 @@ describe('fiches', () => {
     ['/tournois', '/api/v1/etats/tournois'],
     ['/en/tournois', '/api/v1/etats/tournois'],
     ['/calendrier', '/api/v1/etats/calendrier'],
+    ['/tournois/x', '/api/v1/etats/tournois/x'],
+    ['/en/tournois/x', '/api/v1/etats/tournois/x'],
+    ['/tournois/x/participants', '/api/v1/etats/tournois/x/participants'],
+    ['/en/tournois/x/participants', '/api/v1/etats/tournois/x/participants'],
   ])('GET sur %s lit %s', async (chemin, route) => {
     statuts[route] = 410;
 
@@ -420,6 +426,8 @@ describe('fiches', () => {
     ['/lieux/x', '/api/v1/etats/lieux/x', '/fr/_fiche-introuvable'],
     ['/en/communautes/x', '/api/v1/etats/communautes/x', '/en/_fiche-introuvable'],
     ['/associations/x', '/api/v1/etats/associations/x', '/fr/_fiche-introuvable'],
+    ['/tournois/x/participants', '/api/v1/etats/tournois/x/participants', '/fr/_fiche-introuvable'],
+    ['/en/tournois/x/participants', '/api/v1/etats/tournois/x/participants', '/en/_fiche-introuvable'],
   ])('une fiche absente répond 404 : %s', async (chemin, route, cible) => {
     statuts[route] = 404;
 

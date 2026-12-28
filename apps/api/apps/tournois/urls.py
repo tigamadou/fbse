@@ -8,6 +8,8 @@ from apps.tournois.views import (
     ListeTournoisView,
     ParticipantsTournoiView,
     etat_calendrier,
+    etat_participants,
+    etat_tournoi,
     etat_tournois,
 )
 
@@ -26,6 +28,8 @@ urlpatterns = [
         name="lire-agenda-tournoi",
     ),
     path("etats/tournois", never_cache(etat_tournois), name="etat-tournois"),
+    path("etats/tournois/<slug:slug>", never_cache(etat_tournoi), name="etat-tournoi"),
+    path("etats/tournois/<slug:slug>/participants", never_cache(etat_participants), name="etat-participants"),
     path("calendrier", never_cache(CalendrierView.as_view()), name="lire-calendrier"),
     path("etats/calendrier", never_cache(etat_calendrier), name="etat-calendrier"),
 ]

@@ -1,10 +1,12 @@
+from collections.abc import Iterator
 from datetime import date, timedelta
 
 import pytest
 from django.core.management import call_command
-from django.db import connection
+from django.db import connection, transaction
 from django.db.models import Count, Q
 from django.test.utils import CaptureQueriesContext
+from pytest_django import DjangoDbBlocker
 
 from apps.images.demo import photo_demo
 from apps.inscriptions.demo import charger
@@ -49,62 +51,114 @@ def pseudos_montres(ligne: TournoiJeu) -> list[str]:
         numero += 1
 
 
-def test_les_nombres_d_inscrits_par_epreuve() -> None:
-    charger(REFERENCE)
-
-    nombres = TournoiJeu.objects.annotate(
-        nombre=Count("inscriptions", filter=Q(inscriptions__etat__in=COMPTEES))
-    ).filter(nombre__gt=0)
-    assert {(slug, code): n for slug, code, n in nombres.values_list("tournoi__slug", "jeu__code", "nombre")} == {
-        (ETAPE_3, "TK8"): 112,
-        ("nuit-des-combattants", "SF6"): 21,
-        ("nuit-des-combattants", "TK8"): 20,
-        ("coupe-du-benin-ea-fc-27", "FC27"): 96,
-        ("tekken-cotonou-monthly-10", "TK8"): 18,
-        ("open-national-tekken-8-etape-2", "TK8"): 64,
-        ("open-national-tekken-8-etape-1", "TK8"): 32,
-        ("tekken-cotonou-monthly-8", "TK8"): 16,
-        ("coupe-de-l-oueme-tekken", "TK8"): 16,
-        ("ligue-du-littoral-ea-fc-j6", "FC27"): 3,
-        ("championnat-national-mlbb-saison-1", "MLBB"): 6,
-        ("clash-royale-abomey-open", "CR"): 16,
-        ("coupe-jeunes-ea-fc", "FC27"): 5,
-    }
+@pytest.fixture(scope="class")
+def demonstration(django_db_setup: None, django_db_blocker: DjangoDbBlocker) -> Iterator[None]:
+    """Un chargement pour la classe : chaque test s'y déroule dans un point de reprise, annulé à sa fin."""
+    with django_db_blocker.unblock(), transaction.atomic():
+        charger(REFERENCE)
+        yield
+        transaction.set_rollback(True)
 
 
-def test_l_etape_3() -> None:
-    charger(REFERENCE)
-    ligne = epreuve(ETAPE_3, "TK8")
+@pytest.mark.usefixtures("demonstration")
+class TestDemonstrationChargee:
+    def test_les_nombres_d_inscrits_par_epreuve(self) -> None:
+        nombres = TournoiJeu.objects.annotate(
+            nombre=Count("inscriptions", filter=Q(inscriptions__etat__in=COMPTEES))
+        ).filter(nombre__gt=0)
+        assert {(slug, code): n for slug, code, n in nombres.values_list("tournoi__slug", "jeu__code", "nombre")} == {
+            (ETAPE_3, "TK8"): 112,
+            ("nuit-des-combattants", "SF6"): 21,
+            ("nuit-des-combattants", "TK8"): 20,
+            ("coupe-du-benin-ea-fc-27", "FC27"): 96,
+            ("tekken-cotonou-monthly-10", "TK8"): 18,
+            ("open-national-tekken-8-etape-2", "TK8"): 64,
+            ("open-national-tekken-8-etape-1", "TK8"): 32,
+            ("tekken-cotonou-monthly-8", "TK8"): 16,
+            ("coupe-de-l-oueme-tekken", "TK8"): 16,
+            ("ligue-du-littoral-ea-fc-j6", "FC27"): 3,
+            ("championnat-national-mlbb-saison-1", "MLBB"): 6,
+            ("clash-royale-abomey-open", "CR"): 16,
+            ("coupe-jeunes-ea-fc", "FC27"): 5,
+        }
 
-    assert inscrits_par_epreuve(ligne.tournoi) == {ligne.pk: 112}
-    premiere, derniere = participants(ligne, "1"), participants(ligne, "3")
-    assert (premiere.inscrits, premiere.non_affiches, premiere.total) == (112, 3, 109)
-    assert (len(premiere.inscriptions), len(derniere.inscriptions)) == (48, 13)
-    assert [i.tete_de_serie for i in premiere.inscriptions[:9]] == [1, 2, 3, 4, 5, 6, 7, 8, None]
-    montres = pseudos_montres(ligne)
-    assert len(montres) == 109
-    assert "Kpakpato" in montres
-    lignes = Inscription.objects.filter(epreuve=ligne)
-    assert set(lignes.filter(joueur__pseudo__in=CACHES).values_list("joueur__pseudo", flat=True)) == {
-        "Masque_Demo",
-        "Mini_Striker",
-        "Kiki229",
-    }
-    retiree = lignes.select_related("joueur").get(etat="retiree")
-    assert retiree.joueur is not None
-    assert retiree.joueur.pseudo not in montres
-    assert lignes.filter(etat="presente").count() == 40
-    assert set(lignes.values_list("origine", flat=True)) == {"federation", "sur-place"}
+    def test_l_etape_3(self) -> None:
+        ligne = epreuve(ETAPE_3, "TK8")
 
+        assert inscrits_par_epreuve(ligne.tournoi) == {ligne.pk: 112}
+        premiere, derniere = participants(ligne, "1"), participants(ligne, "3")
+        assert (premiere.inscrits, premiere.non_affiches, premiere.total) == (112, 3, 109)
+        assert (len(premiere.inscriptions), len(derniere.inscriptions)) == (48, 13)
+        assert [i.tete_de_serie for i in premiere.inscriptions[:9]] == [1, 2, 3, 4, 5, 6, 7, 8, None]
+        montres = pseudos_montres(ligne)
+        assert len(montres) == 109
+        assert "Kpakpato" in montres
+        lignes = Inscription.objects.filter(epreuve=ligne)
+        assert set(lignes.filter(joueur__pseudo__in=CACHES).values_list("joueur__pseudo", flat=True)) == {
+            "Masque_Demo",
+            "Mini_Striker",
+            "Kiki229",
+        }
+        retiree = lignes.select_related("joueur").get(etat="retiree")
+        assert retiree.joueur is not None
+        assert retiree.joueur.pseudo not in montres
+        assert lignes.filter(etat="presente").count() == 40
+        assert set(lignes.values_list("origine", flat=True)) == {"federation", "sur-place"}
 
-def test_la_premiere_page_de_l_etape_3_a_des_photos() -> None:
-    charger(REFERENCE)
+    def test_la_premiere_page_de_l_etape_3_a_des_photos(self) -> None:
+        premiere = participants(epreuve(ETAPE_3, "TK8"), "1").inscriptions
 
-    premiere = participants(epreuve(ETAPE_3, "TK8"), "1").inscriptions
+        photos = [inscription.joueur.image_id is not None for inscription in premiere if inscription.joueur is not None]
+        assert (len(photos), sum(photos) >= 24, photos[:8]) == (48, True, [True] * 8)
+        assert not Joueur.objects.filter(pseudo__in=demo_joueurs.MINEURS - {"Dossou_FC"}, image__isnull=False).exists()
 
-    photos = [inscription.joueur.image_id is not None for inscription in premiere if inscription.joueur is not None]
-    assert (len(photos), sum(photos) >= 24, photos[:8]) == (48, True, [True] * 8)
-    assert not Joueur.objects.filter(pseudo__in=demo_joueurs.MINEURS - {"Dossou_FC"}, image__isnull=False).exists()
+    def test_aucune_epreuve_ne_depasse_ses_places(self) -> None:
+        for ligne in TournoiJeu.objects.exclude(places=None):
+            nombre = Inscription.objects.filter(epreuve=ligne, etat__in=COMPTEES).count()
+            assert nombre <= (ligne.places or 0), str(ligne.pk)
+        complet = epreuve("clash-royale-abomey-open", "CR")
+        assert (inscrits_par_epreuve(complet.tournoi)[complet.pk], complet.places) == (16, 16)
+
+    def test_kpakpato_est_des_tournois_passes_de_tekken(self) -> None:
+        for slug in (
+            "open-national-tekken-8-etape-2",
+            "open-national-tekken-8-etape-1",
+            "tekken-cotonou-monthly-8",
+            "coupe-de-l-oueme-tekken",
+        ):
+            assert "Kpakpato" in [i.joueur.pseudo for i in comptees(slug) if i.joueur], slug
+            assert {i.origine for i in comptees(slug)} == {"federation"}
+
+    def test_la_coupe_jeunes_ne_montre_personne(self) -> None:
+        page = participants(epreuve("coupe-jeunes-ea-fc", "FC27"), "1")
+
+        assert (page.inscrits, page.non_affiches, page.total, page.inscriptions) == (5, 5, 0, [])
+        assert {i.joueur.pseudo for i in comptees("coupe-jeunes-ea-fc") if i.joueur} == demo_joueurs.MINEURS
+
+    def test_aucun_mineur_ni_masque_n_est_montre(self) -> None:
+        for ligne in TournoiJeu.objects.select_related("tournoi"):
+            assert not CACHES & set(pseudos_montres(ligne)), str(ligne.pk)
+
+    def test_les_teams(self) -> None:
+        saison = comptees("championnat-national-mlbb-saison-1")
+        assert [i.alignes.filter(titulaire=True).count() for i in saison] == [5] * 6
+        assert sorted(i.alignes.filter(titulaire=False).count() for i in saison) == [0, 0, 0, 0, 0, 1]
+        assert {i.origine for i in saison} == {"federation"}
+        ligue = {i.team.tag: i for i in comptees("ligue-du-littoral-ea-fc-j6") if i.team}
+        assert {
+            tag: sorted(a.joueur.pseudo for a in i.alignes.select_related("joueur")) for tag, i in ligue.items()
+        } == {
+            "CTN": ["Akpovi", "Dossou_FC"],
+            "OUI": ["Codjo", "Tchokpon"],
+            "ABM": ["Coffi_FC", "Sans_Age"],
+        }
+        page = participants(epreuve("ligue-du-littoral-ea-fc-j6", "FC27"), "1")
+        montres = {
+            i.team.tag: [a.joueur.pseudo for a in i.__dict__["alignes_affiches"]]
+            for i in page.inscriptions
+            if i.team is not None
+        }
+        assert montres["CTN"] == ["Akpovi"]
 
 
 def test_les_photos_prennent_les_tetes_de_serie() -> None:
@@ -130,67 +184,6 @@ def test_la_relance_apres_l_ajout_d_une_photo() -> None:
     charger(REFERENCE)
 
     assert etat() == avant
-
-
-def test_aucune_epreuve_ne_depasse_ses_places() -> None:
-    charger(REFERENCE)
-
-    for ligne in TournoiJeu.objects.exclude(places=None):
-        nombre = Inscription.objects.filter(epreuve=ligne, etat__in=COMPTEES).count()
-        assert nombre <= (ligne.places or 0), str(ligne.pk)
-    complet = epreuve("clash-royale-abomey-open", "CR")
-    assert (inscrits_par_epreuve(complet.tournoi)[complet.pk], complet.places) == (16, 16)
-
-
-def test_kpakpato_est_des_tournois_passes_de_tekken() -> None:
-    charger(REFERENCE)
-
-    for slug in (
-        "open-national-tekken-8-etape-2",
-        "open-national-tekken-8-etape-1",
-        "tekken-cotonou-monthly-8",
-        "coupe-de-l-oueme-tekken",
-    ):
-        assert "Kpakpato" in [i.joueur.pseudo for i in comptees(slug) if i.joueur], slug
-        assert {i.origine for i in comptees(slug)} == {"federation"}
-
-
-def test_la_coupe_jeunes_ne_montre_personne() -> None:
-    charger(REFERENCE)
-
-    page = participants(epreuve("coupe-jeunes-ea-fc", "FC27"), "1")
-
-    assert (page.inscrits, page.non_affiches, page.total, page.inscriptions) == (5, 5, 0, [])
-    assert {i.joueur.pseudo for i in comptees("coupe-jeunes-ea-fc") if i.joueur} == demo_joueurs.MINEURS
-
-
-def test_aucun_mineur_ni_masque_n_est_montre() -> None:
-    charger(REFERENCE)
-
-    for ligne in TournoiJeu.objects.select_related("tournoi"):
-        assert not CACHES & set(pseudos_montres(ligne)), str(ligne.pk)
-
-
-def test_les_teams() -> None:
-    charger(REFERENCE)
-
-    saison = comptees("championnat-national-mlbb-saison-1")
-    assert [i.alignes.filter(titulaire=True).count() for i in saison] == [5] * 6
-    assert sorted(i.alignes.filter(titulaire=False).count() for i in saison) == [0, 0, 0, 0, 0, 1]
-    assert {i.origine for i in saison} == {"federation"}
-    ligue = {i.team.tag: i for i in comptees("ligue-du-littoral-ea-fc-j6") if i.team}
-    assert {tag: sorted(a.joueur.pseudo for a in i.alignes.select_related("joueur")) for tag, i in ligue.items()} == {
-        "CTN": ["Akpovi", "Dossou_FC"],
-        "OUI": ["Codjo", "Tchokpon"],
-        "ABM": ["Coffi_FC", "Sans_Age"],
-    }
-    page = participants(epreuve("ligue-du-littoral-ea-fc-j6", "FC27"), "1")
-    montres = {
-        i.team.tag: [a.joueur.pseudo for a in i.__dict__["alignes_affiches"]]
-        for i in page.inscriptions
-        if i.team is not None
-    }
-    assert montres["CTN"] == ["Akpovi"]
 
 
 def etat() -> tuple[list[object], list[object]]:

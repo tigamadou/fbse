@@ -13,8 +13,11 @@ from apps.jeux import demo as demo_jeux
 from apps.jeux.models import Jeu
 from apps.lieux import demo as demo_lieux
 from apps.lieux.models import Lieu
+from apps.noyau.stockage import preparer_bucket
 from apps.textes import demo as demo_textes_officiels
+from apps.textes import demo_fichiers
 from apps.textes.models import Document
+from apps.textes.services import DonneesDocument, enregistrer_document, publier
 from apps.tournois import demo_textes
 from apps.tournois.demo_liste import TOURNOIS, Exemple
 from apps.tournois.models import FUSEAU_DU_BENIN, Tournoi
@@ -91,6 +94,23 @@ def _epreuve(jeu: Jeu, exemple: Exemple) -> DonneesEpreuve:
     )
 
 
+def _reglement() -> Document:
+    """L'annexe des textes officiels, seule dont les tournois ont besoin : publier les quatorze à chaque chargement
+    coûterait. Créée comme « textes.demo » la créerait, qui la laisse ensuite telle quelle.
+    """
+    document = Document.objects.filter(titre_fr=demo_textes.REGLEMENT).first()
+    if document is not None:
+        return document
+    preparer_bucket()
+    textes = demo_textes_officiels.DOCUMENTS
+    famille, titre_fr, titre_en, version, adopte_le = next(t for t in textes if t[1] == demo_textes.REGLEMENT)
+    rang = [titre for autre, titre, *_ in textes if autre == famille].index(titre_fr) + 1
+    donnees = DonneesDocument(
+        famille=famille, titre_fr=titre_fr, titre_en=titre_en, version=version, adopte_le=adopte_le, ordre=rang
+    )
+    return publier(enregistrer_document(donnees, demo_fichiers.pdf_demo(titre_fr)))
+
+
 def _completer_l_etape_3(donnees: DonneesTournoi) -> DonneesTournoi:
     veille = donnees.debut - timedelta(days=1)
     presentation_fr, presentation_en = demo_textes.PRESENTATION
@@ -102,7 +122,7 @@ def _completer_l_etape_3(donnees: DonneesTournoi) -> DonneesTournoi:
         cloture_inscriptions=datetime.combine(veille, time(23, 59), tzinfo=ZoneInfo(FUSEAU_DU_BENIN)),
         etapes=demo_textes.ETAPES,
         points_reglement=demo_textes.POINTS,
-        reglement=Document.objects.get(titre_fr=demo_textes.REGLEMENT),
+        reglement=_reglement(),
         presentation_fr=presentation_fr,
         presentation_en=presentation_en,
         accueil_fr=accueil_fr,
@@ -120,7 +140,6 @@ def slugs() -> list[str]:
 
 def charger(jour: date | None = None) -> None:
     """`jour` : la date de référence des écarts ; aujourd'hui sans elle."""
-    demo_textes_officiels.charger()
     demo_jeux.charger()
     demo_lieux.charger()
     demo_communautes.charger()

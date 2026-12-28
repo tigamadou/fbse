@@ -30,6 +30,7 @@ const team = (partiel: Partial<FicheTeam> = {}): FicheTeam => ({
   effectif: [membre('Alpha')],
   passages: [],
   absents_historique: 0,
+  tournois: { nombre: 0, derniers: [] },
   lien: { prefixe: 'e', code: 'tf' },
   ...partiel,
 });

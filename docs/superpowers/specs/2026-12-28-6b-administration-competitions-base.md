@@ -190,32 +190,33 @@ Branche `feature/administration-competitions`, plans dans [administration-compet
 | `11-ecrans-circuits` | 2, 6, 14 | complet | Circuits, relevés | `src/app/(admin)/admin/{circuits,classements}/**`, `src/api/admin/circuits*.ts`, `e2e/tests/admin/{circuits,classements}.spec.ts` |
 | `12-ouverture` | tous | complet | Menu, critères « Terrain », tournoi entier au téléphone | `src/app/(admin)/**`, `src/composants/admin/**`, `src/api/admin/**`, `e2e/tests/**`, `/docs/administration.md`, `docs/superpowers/specs/README.md` |
 
-### Mission 6c : base et demandes (onze lots)
+### Mission 6c : base et demandes (seize lots)
 
 Branche `feature/administration-base`, plans dans [administration-base/](../plans/administration-base/README.md).
 
 ```
-1-demandes ─┬─ 2-services-base (1) ─┬─ 3-demonstration (2) ────────────────────────────────┐
-            │                       └─ 5-api-base (4) ─ 6-api-pilotage (5) ────────────────┤
-            └─ 4-api-demandes (1) ──┘                                                      │
-7-composants-pilotage ─┬─ 8-ecrans-base (3, 5, 7) ─────────────────────────────────────────┼─ 11-ouverture
-                       └─ 9-ecrans-pilotage (3, 4, 6, 7) ──────────────────────────────────┤
-10-textes-legaux ──────────────────────────────────────────────────────────────────────────┘
+1 → 2 et 15 (1) → 3 (2, 15)        1 → 4 (1) → 5 (4, 15) → 16 (2, 5) → 6 (16)        7, 10 et 12 : sans attente
+8 (3, 5, 7, 16), 14 (3, 7, 16), 9 (3, 4, 7, 16), 13 (3, 6, 7, 12) → 11 (tous)
 ```
 
 | Lot | Attend | Profil | Contenu | Fichiers exclusifs, en plus de la règle commune |
 |---|---|---|---|---|
 | `1-demandes` | | api | App `demandes` : file du § 8, prise en charge, notes, décisions, durées des signalements, e-mail du matin, tâches en échec | `api:demandes/**`, `api:{contact,reclamations,courriel}/**` |
-| `2-services-base` | 1 | api | Accord d'un lieu et contrôle d'un lien en actes explicites (tigamadou/fbse#355), contrôle à six mois, villes (tigamadou/fbse#302), fusion, date vérifiée, suspension | `api:{lieux,communautes,associations,joueurs,teams,comptes,accords,villes}/**` hors `demo*.py` et `admin/` |
-| `3-demonstration` | 2 | complet | Demandes, journal et liens du § 12 | `api:{demandes,contact,reclamations,lieux,communautes,associations,administration}/demo*.py`, leurs tests, `api:chiffres/tests/test_chargement.py`, `e2e/tests/{lieux,lieu,communautes,communaute,associations,association}.spec.ts` |
+| `2-services-base` | 1 | api | Accord d'un lieu et contrôle d'un lien en actes explicites (tigamadou/fbse#355), contrôle à six mois, villes (tigamadou/fbse#302), date d'ajout d'une team | `api:{lieux,communautes,associations,teams,villes}/**`, liste dans le plan |
+| `15-services-personnes` | 1 | api | Fusion de joueurs, date vérifiée, suspension | `api:{joueurs,comptes,accords}/**`, `api:reclamations/{fusion,services}.py`, liste dans le plan |
+| `3-demonstration` | 2, 15 | complet | Demandes, journal et liens du § 12 ; données réservées aux tests (`essais.py`) | `api:{demandes,contact,reclamations,lieux,communautes,associations,administration}/demo*.py`, leurs tests, `api:chiffres/tests/test_chargement.py`, `e2e/tests/{lieux,lieu,communautes,communaute,associations,association}.spec.ts` |
 | `4-api-demandes` | 1 | complet | File, signalements, réclamations, preuves | `api:demandes/admin/**`, `api:reclamations/admin/**`, fichiers générés |
-| `5-api-base` | 2, 4 | complet | Joueurs, teams, comptes, mineurs, associations, communautés, lieux, villes | `api:{joueurs,teams,comptes,accords,associations,communautes,lieux,villes}/admin/**`, fichiers générés |
-| `6-api-pilotage` | 5 | complet | Tableau de bord, recherche, journal et son export | `api:pilotage/**`, `api:administration/admin/**`, fichiers générés |
-| `7-composants-pilotage` | | complet | `AreaChart` et `BarList` avec tableau de données, `TaskQueue`, `MergePreview`, `ActivityFeed`, `EvidenceViewer`, `CommandSearch` | Nouveaux composants, `src/i18n/dictionnaires/{admin-base,admin-pilotage}.*`, `src/styles/**` |
-| `8-ecrans-base` | 3, 5, 7 | complet | Écrans des § 6 et 7 | `src/app/(admin)/admin/{joueurs,teams,associations,communautes,lieux}/**`, `src/api/admin/base*.ts`, `e2e/tests/admin/{joueurs,teams,associations,communautes,lieux}.spec.ts` |
-| `9-ecrans-pilotage` | 3, 4, 6, 7 | complet | À traiter, tableau de bord, recherche, journal | `src/app/(admin)/admin/{a-traiter,journal}/**`, `src/app/(admin)/admin/page*`, `src/api/admin/{demandes,pilotage}*.ts`, `e2e/tests/admin/{a-traiter,tableau-de-bord,journal}.spec.ts` |
-| `10-textes-legaux` | | complet | Versions du § 11 | `api:legal/redaction/**`, `api:legal/migrations/**`, `e2e/tests/legal.spec.ts` |
-| `11-ouverture` | 1 à 10 | complet | Menu et pastilles, critères « Base et demandes » et « Ensemble », secret des signalements partout | Comme le lot 12 de la 6b |
+| `5-api-base` | 4, 15 | complet | Joueurs, comptes, mineurs | `api:{joueurs,comptes,accords}/admin/**`, fichiers générés |
+| `16-api-structures` | 2, 5 | complet | Teams, associations, communautés, lieux, villes | `api:{teams,associations,communautes,lieux,villes}/admin/**`, fichiers générés |
+| `6-api-pilotage` | 16 | complet | Tableau de bord, recherche, journal et son export | `api:pilotage/**`, `api:administration/admin/**`, fichiers générés |
+| `7-composants-pilotage` | | complet | `TaskQueue`, `MergePreview`, `EvidenceViewer`, `CommandSearch`, `ApercuPublic`, `ChampVille` | Nouveaux composants, `src/i18n/dictionnaires/admin-base.*` |
+| `12-composants-chiffres` | | complet | `AreaChart` et `BarList` avec tableau de données, `ActivityFeed`, tuiles de chiffres, période | Nouveaux composants, `src/i18n/dictionnaires/admin-pilotage.*`, `src/styles/**` |
+| `8-ecrans-base` | 3, 5, 7, 16 | complet | Joueurs, teams | `src/app/(admin)/admin/{joueurs,teams}/**`, `src/api/admin/base-personnes*.ts`, `e2e/tests/admin/{joueurs,teams}.spec.ts` |
+| `14-ecrans-structures` | 3, 7, 16 | complet | Associations, communautés, lieux, villes | `src/app/(admin)/admin/{associations,communautes,lieux,villes}/**`, `src/api/admin/base-structures*.ts`, leurs e2e |
+| `9-ecrans-pilotage` | 3, 4, 7, 16 | complet | À traiter | `src/app/(admin)/admin/a-traiter/**`, `src/api/admin/demandes*.ts`, `e2e/tests/admin/a-traiter.spec.ts` |
+| `13-ecrans-tableau-journal` | 3, 6, 7, 12 | complet | Tableau de bord, recherche, journal | `src/app/(admin)/admin/journal/**`, `src/app/(admin)/admin/page*`, `src/api/admin/pilotage*.ts`, leurs e2e |
+| `10-textes-legaux` | | complet | Versions du § 11 | `api:legal/contenus/**`, `api:legal/demo.py`, `e2e/tests/legal.spec.ts` |
+| `11-ouverture` | tous | complet | Menu et pastilles, critères « Base et demandes » et « Ensemble », secret des signalements partout | Comme le lot 12 de la 6b |
 
 ### Contrats entre lots
 
@@ -250,10 +251,10 @@ Les types des réponses reprennent `ListeAdmin`, `FicheAdmin`, le 409 et le 422 
 | 6b | 8 | 9, 10 | `tournois/[id]/` | Le 8 a les fichiers directs, 9, 10 et 13 leurs sous-dossiers ; le menu de la fiche vient du 14 |
 | 6b | 7, 14 | 8 à 11, 13 | Composants, `Outbox` | Successifs ; figés ensuite |
 | 6b | 4 | 6c | `api:reclamations/admin/` | Le 4 de la 6b n'écrit que `qr*.py` |
-| 6c | 1 | 2, 4 | `demandes`, `reclamations`, `contact` | Successifs |
-| 6c | 2 | 4 | Services | Sans app commune |
-| 6c | 4 à 6 | tous | Fichiers générés | Un seul actif à la fois |
-| 6c | 8 | 9 | Écrans | Un dossier chacun ; `(admin)/admin/page*` au 9 |
+| 6c | 1 | 2, 4, 15 | `demandes`, `reclamations`, `contact` | Successifs |
+| 6c | 15 | 4 | `api:reclamations/` | Le 15 a `fusion.py` et `services.py`, le 4 `admin/` |
+| 6c | 4, 5, 16, 6 | tous | Fichiers générés | Un seul actif à la fois |
+| 6c | 8, 14 | 9, 13 | Écrans | Un dossier chacun ; `(admin)/admin/page*` au 13 |
 
 ### Arbitrages
 
@@ -276,3 +277,16 @@ Rendus à la relecture croisée des plans de la 6b (détail dans « Arbitrages r
 - **Accord retiré après le tirage** : le joueur reste au tableau, l'arbitre le disqualifie. *À confirmer par le porteur.*
 - **Étape de circuit jouée** : ni retirée ni remplacée ; motif demandé si le cumul d'un circuit publié change. *À confirmer par le porteur.*
 - **Démonstration** : `make demo` gagne trois tournois ; les tournois d'essai ne sont chargés que pour les tests.
+
+Rendus à la relecture croisée des plans de la 6c (même règle) :
+
+- **Scissions** : services des personnes (15), API des structures (16), graphiques et chiffres (12), écrans des structures (14), tableau de bord et journal (13).
+- **Secret des signalements** : identifiants tirés au hasard, 404 identique, aucun compte ni filtre qui les trahisse. L'export du journal ne les contient jamais.
+- **Commission vide** : les super administrateurs reçoivent un rappel quotidien, signalement ou non ; l'avis d'un signalement ne va qu'aux membres. Remplace la règle de la 6a.
+- **Membre visé par un signalement** : écarté, il ne le voit plus ; l'avis de réception lui est déjà parvenu. *À confirmer par le porteur.*
+- **Signalement ouvert** : jamais effacé. **Réclamation traitée** : effacée après 12 mois. *À confirmer par le porteur.*
+- **Profil créé à l'accueil, jamais réclamé** : durée de conservation *à fixer par le porteur*.
+- **Preuve** : servie par l'API sous session, droit relu à chaque lecture ; jamais d'adresse directe.
+- **Joueur suspendu** : profil masqué, ligne gardée dans les tableaux et classements, nom masqué. *À confirmer par le porteur.*
+- **Villes** : écran `/admin/villes`, droit « Joueurs, teams, communautés, associations » seul. Pas de fusion de teams.
+- **Association qui n'affilie plus** : dépubliée, ses teams restent rattachées. *À confirmer par le porteur.*

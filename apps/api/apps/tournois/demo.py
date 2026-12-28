@@ -1,7 +1,9 @@
-"""Les tournois des maquettes, datés par rapport au jour du chargement : « à venir » le reste."""
+"""Les tournois de démonstration, datés par rapport à une date de référence : le jour du chargement, ou celle donnée."""
 
-from datetime import timedelta
+from dataclasses import replace
+from datetime import date, datetime, time, timedelta
 from typing import NamedTuple
+from zoneinfo import ZoneInfo
 
 from django.utils import timezone
 
@@ -12,7 +14,10 @@ from apps.jeux import demo as demo_jeux
 from apps.jeux.models import Jeu
 from apps.lieux import demo as demo_lieux
 from apps.lieux.models import Lieu
-from apps.tournois.models import Tournoi
+from apps.textes import demo as demo_textes_officiels
+from apps.textes.models import Document
+from apps.tournois import demo_textes
+from apps.tournois.models import FUSEAU_DU_BENIN, Tournoi
 from apps.tournois.services import DonneesEpreuve, DonneesTournoi, changer_statut, enregistrer_tournoi
 
 Statut = Tournoi.Statut
@@ -23,14 +28,21 @@ class Exemple(NamedTuple):
     nom_fr: str
     nom_en: str
     jeux: tuple[str, ...]  # codes, le premier en tête
-    debut: int  # en jours à partir d'aujourd'hui
+    debut: int  # en jours à partir de la date de référence
     fin: int
     lieu_fr: str
     lieu_en: str
     statut: Tournoi.Statut
     officiel: bool
     photo: int | None
+    heure: int | None = None  # heure pleine, au Bénin
+    places: int | None = None  # pour chaque jeu
+    # Titulaires et remplaçants par team ; None : entre joueurs
+    equipes: tuple[int, int] | None = None
+    ouverture: int | None = None  # des inscriptions, en jours à partir de la référence
 
+
+ETAPE_3 = "open-national-tekken-8-etape-3"
 
 TOURNOIS = [
     Exemple(
@@ -45,6 +57,8 @@ TOURNOIS = [
         Statut.EN_COURS,
         True,
         2,
+        heure=10,
+        places=128,
     ),
     Exemple(
         "nuit-des-combattants",
@@ -58,6 +72,8 @@ TOURNOIS = [
         Statut.INSCRIPTIONS_OUVERTES,
         False,
         5,
+        heure=14,
+        places=32,
     ),
     Exemple(
         "coupe-du-benin-ea-fc-27",
@@ -71,6 +87,8 @@ TOURNOIS = [
         Statut.INSCRIPTIONS_OUVERTES,
         True,
         3,
+        heure=9,
+        places=128,
     ),
     Exemple(
         "championnat-national-mlbb-saison-1",
@@ -84,6 +102,9 @@ TOURNOIS = [
         Statut.INSCRIPTIONS_OUVERTES,
         True,
         1,
+        heure=15,
+        places=16,
+        equipes=(5, 1),
     ),
     Exemple(
         "clash-royale-parakou-cup",
@@ -97,6 +118,9 @@ TOURNOIS = [
         Statut.A_VENIR,
         False,
         4,
+        heure=10,
+        places=128,
+        ouverture=10,
     ),
     Exemple(
         "efootball-ligue-atlantique",
@@ -110,6 +134,8 @@ TOURNOIS = [
         Statut.A_VENIR,
         True,
         2,
+        heure=10,
+        places=64,
     ),
     Exemple(
         "open-national-tekken-8-etape-2",
@@ -123,6 +149,8 @@ TOURNOIS = [
         Statut.TERMINE,
         True,
         None,
+        heure=10,
+        places=64,
     ),
     Exemple(
         "open-des-collines",
@@ -151,6 +179,7 @@ TOURNOIS = [
         Statut.TERMINE,
         True,
         None,
+        heure=10,
     ),
     Exemple(
         "tekken-cotonou-monthly-8",
@@ -164,6 +193,7 @@ TOURNOIS = [
         Statut.TERMINE,
         False,
         None,
+        heure=14,
     ),
     Exemple(
         "coupe-de-l-oueme-tekken",
@@ -190,6 +220,8 @@ TOURNOIS = [
         Statut.INSCRIPTIONS_OUVERTES,
         False,
         4,
+        heure=14,
+        places=48,
     ),
     Exemple(
         "open-national-tekken-8-etape-4",
@@ -203,6 +235,9 @@ TOURNOIS = [
         Statut.A_VENIR,
         True,
         5,
+        heure=10,
+        places=128,
+        ouverture=10,
     ),
 ]
 
@@ -237,20 +272,38 @@ def _amener(tournoi: Tournoi, voulu: Tournoi.Statut) -> None:
         changer_statut(tournoi, CHAINE[rang + (1 if CHAINE.index(voulu) > rang else -1)])
 
 
-def _epreuve(jeu: Jeu) -> DonneesEpreuve:
-    if jeu.code == "MLBB":
-        return DonneesEpreuve(jeu=jeu, participants="teams", titulaires=5)
-    return DonneesEpreuve(jeu=jeu)
+def _epreuve(jeu: Jeu, exemple: Exemple) -> DonneesEpreuve:
+    if exemple.equipes is None:
+        return DonneesEpreuve(jeu=jeu, places=exemple.places)
+    titulaires, remplacants = exemple.equipes
+    return DonneesEpreuve(
+        jeu=jeu, participants="teams", titulaires=titulaires, remplacants=remplacants, places=exemple.places
+    )
 
 
-def charger() -> None:
+def _completer_l_etape_3(donnees: DonneesTournoi) -> DonneesTournoi:
+    veille = donnees.debut - timedelta(days=1)
+    return replace(
+        donnees,
+        cloture_inscriptions=datetime.combine(veille, time(23, 59), tzinfo=ZoneInfo(FUSEAU_DU_BENIN)),
+        etapes=demo_textes.ETAPES,
+        points_reglement=demo_textes.POINTS,
+        reglement=Document.objects.get(titre_fr=demo_textes.REGLEMENT),
+        **demo_textes.PRESENTATION,
+        **demo_textes.PRATIQUE,
+    )
+
+
+def charger(jour: date | None = None) -> None:
+    """`jour` : la date de référence des écarts ; aujourd'hui sans elle."""
+    demo_textes_officiels.charger()
     demo_jeux.charger()
     demo_lieux.charger()
     demo_communautes.charger()
     jeux = {jeu.code: jeu for jeu in Jeu.objects.all()}
     lieux = {texte: Lieu.objects.get(nom=nom) for texte, nom in LIEUX.items()}
     communautes = {slug: Communaute.objects.get(slug=communaute) for slug, communaute in COMMUNAUTES.items()}
-    aujourdhui = timezone.localdate()
+    reference = jour or timezone.localdate()
     for exemple in TOURNOIS:
         en_ligne, lieu = exemple.lieu_fr == EN_LIGNE, lieux.get(exemple.lieu_fr)
         libre = not (en_ligne or lieu)
@@ -258,8 +311,8 @@ def charger() -> None:
             slug=exemple.slug,
             nom_fr=exemple.nom_fr,
             nom_en=exemple.nom_en,
-            debut=aujourdhui + timedelta(days=exemple.debut),
-            fin=aujourdhui + timedelta(days=exemple.fin),
+            debut=reference + timedelta(days=exemple.debut),
+            fin=reference + timedelta(days=exemple.fin),
             en_ligne=en_ligne,
             lieu_fr=exemple.lieu_fr if libre else "",
             lieu_en=exemple.lieu_en if libre else "",
@@ -268,7 +321,11 @@ def charger() -> None:
             communaute=communautes.get(exemple.slug),
             officiel=exemple.officiel,
             image=None if exemple.photo is None else photo_demo(exemple.photo),
-            epreuves=[_epreuve(jeux[code]) for code in exemple.jeux],
+            heure=None if exemple.heure is None else time(exemple.heure),
+            ouverture_inscriptions=None if exemple.ouverture is None else reference + timedelta(days=exemple.ouverture),
+            epreuves=[_epreuve(jeux[code], exemple) for code in exemple.jeux],
             code=CODES.get(exemple.slug),
         )
+        if exemple.slug == ETAPE_3:
+            donnees = _completer_l_etape_3(donnees)
         _amener(enregistrer_tournoi(donnees, Tournoi.objects.filter(slug=exemple.slug).first()), exemple.statut)

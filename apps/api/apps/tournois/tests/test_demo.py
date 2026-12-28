@@ -1,4 +1,6 @@
 from collections import Counter
+from datetime import date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
 import pytest
 from django.utils import timezone
@@ -13,6 +15,13 @@ from apps.tournois.models import Tournoi, TournoiJeu
 
 pytestmark = pytest.mark.django_db
 
+REFERENCE = date(2026, 10, 10)
+ETAPE_3 = "open-national-tekken-8-etape-3"
+
+
+def etape_3() -> Tournoi:
+    return Tournoi.objects.get(slug=ETAPE_3)
+
 
 def test_la_demonstration_se_charge_sans_les_jeux_au_prealable() -> None:
     charger()
@@ -21,7 +30,7 @@ def test_la_demonstration_se_charge_sans_les_jeux_au_prealable() -> None:
 
 
 def test_la_demonstration_montre_chaque_statut_attendu() -> None:
-    charger()
+    charger(REFERENCE)
 
     assert Counter(Tournoi.objects.values_list("statut", flat=True)) == {
         "en-cours": 1,
@@ -33,8 +42,8 @@ def test_la_demonstration_montre_chaque_statut_attendu() -> None:
 
 
 def test_les_dates_de_demonstration_concordent_avec_le_statut() -> None:
-    charger()
-    jour = timezone.localdate()
+    charger(REFERENCE)
+    jour = REFERENCE
 
     for tournoi in Tournoi.objects.all():
         match tournoi.statut:
@@ -47,7 +56,7 @@ def test_les_dates_de_demonstration_concordent_avec_le_statut() -> None:
 
 
 def test_les_tournois_affichables_ont_une_photo_et_les_jeux_aucune() -> None:
-    charger()
+    charger(REFERENCE)
     sans_photo = set(Tournoi.objects.filter(image__isnull=True).values_list("statut", flat=True))
 
     assert sans_photo == {"termine", "brouillon"}
@@ -56,8 +65,8 @@ def test_les_tournois_affichables_ont_une_photo_et_les_jeux_aucune() -> None:
 
 
 def test_la_demonstration_se_relance_sans_doublon() -> None:
-    charger()
-    charger()
+    charger(REFERENCE)
+    charger(REFERENCE)
 
     assert Tournoi.objects.count() == 13
     assert TournoiJeu.objects.count() == 14
@@ -84,8 +93,8 @@ LIEUX_DES_TOURNOIS = {
 
 
 def test_les_tournois_de_demonstration_sont_rattaches_a_leur_lieu_et_communaute() -> None:
-    charger()
-    charger()
+    charger(REFERENCE)
+    charger(REFERENCE)
 
     tournois = Tournoi.objects.select_related("lieu_accueil", "communaute")
     assert len(tournois) == 13
@@ -104,7 +113,7 @@ def test_les_tournois_de_demonstration_sont_rattaches_a_leur_lieu_et_communaute(
 
 
 def test_les_lieux_de_demonstration_suivent_le_modele() -> None:
-    charger()
+    charger(REFERENCE)
 
     assert list(Tournoi.objects.filter(en_ligne=True).values_list("slug", flat=True)) == [
         "championnat-national-mlbb-saison-1"
@@ -119,7 +128,7 @@ def test_les_lieux_de_demonstration_suivent_le_modele() -> None:
 
 
 def test_la_relance_detache_un_tournoi_que_la_demonstration_ne_rattache_pas() -> None:
-    charger()
+    charger(REFERENCE)
     Tournoi.objects.filter(slug="coupe-de-l-oueme-tekken").update(
         lieu_accueil=Lieu.objects.get(nom="Cyber Akpakpa"),
         communaute=Communaute.objects.get(slug="tekken-cotonou"),
@@ -128,7 +137,7 @@ def test_la_relance_detache_un_tournoi_que_la_demonstration_ne_rattache_pas() ->
         departement="",
     )
 
-    charger()
+    charger(REFERENCE)
 
     detache = Tournoi.objects.get(slug="coupe-de-l-oueme-tekken")
     assert (detache.lieu_accueil, detache.communaute) == (None, None)
@@ -136,10 +145,10 @@ def test_la_relance_detache_un_tournoi_que_la_demonstration_ne_rattache_pas() ->
 
 
 def test_la_relance_garde_les_epreuves_et_les_liens() -> None:
-    charger()
+    charger(REFERENCE)
     epreuves = set(TournoiJeu.objects.values_list("pk", "tournoi_id", "jeu_id"))
 
-    charger()
+    charger(REFERENCE)
 
     assert set(TournoiJeu.objects.values_list("pk", "tournoi_id", "jeu_id")) == epreuves
     assert len(epreuves) == 14
@@ -150,7 +159,7 @@ def test_la_relance_garde_les_epreuves_et_les_liens() -> None:
 
 
 def test_le_championnat_mlbb_se_joue_en_teams_de_cinq() -> None:
-    charger()
+    charger(REFERENCE)
 
     formats = {(e.jeu.code == "MLBB", e.participants, e.titulaires) for e in TournoiJeu.objects.select_related("jeu")}
     assert formats == {(True, "teams", 5), (False, "joueurs", None)}
@@ -159,11 +168,78 @@ def test_le_championnat_mlbb_se_joue_en_teams_de_cinq() -> None:
 
 @pytest.mark.parametrize("modifie", ["termine", "annule", "brouillon", "en-cours"])
 def test_la_relance_retablit_un_statut_modifie(modifie: str) -> None:
-    charger()
+    charger(REFERENCE)
     slugs = ["clash-royale-parakou-cup", "coupe-du-benin-ea-fc-27", "open-national-tekken-8-etape-2"]
     avant = dict(Tournoi.objects.values_list("slug", "statut"))
     Tournoi.objects.filter(slug__in=slugs).update(statut=modifie)
 
-    charger()
+    charger(REFERENCE)
 
     assert dict(Tournoi.objects.values_list("slug", "statut")) == avant
+
+
+def test_la_date_de_reference_date_tout() -> None:
+    charger(REFERENCE)
+
+    cloture = datetime(2026, 10, 9, 23, 59, tzinfo=ZoneInfo("Africa/Porto-Novo"))
+    assert (etape_3().debut, etape_3().cloture_inscriptions) == (REFERENCE, cloture)
+
+
+def test_sans_date_de_reference_le_jour_du_chargement_date_tout() -> None:
+    charger()
+
+    assert etape_3().debut == timezone.localdate()
+
+
+def test_l_etape_3_est_complete() -> None:
+    charger(REFERENCE)
+
+    tournoi = etape_3()
+    assert (tournoi.heure, tournoi.age_minimum, tournoi.participation) == (time(10), 13, 0)
+    assert [epreuve.places for epreuve in tournoi.liaisons.all()] == [128]
+    assert tournoi.etapes.count() == 3
+    assert len(tournoi.points_reglement) == 4
+    assert all(point["fr"] and point["en"] for point in tournoi.points_reglement)
+    assert tournoi.reglement is not None
+    assert tournoi.reglement.titre_fr == "Annexe 1 — Tekken 8"
+    for champ in ("presentation", "accueil", "materiel", "spectateurs"):
+        assert getattr(tournoi, f"{champ}_fr"), champ
+        assert getattr(tournoi, f"{champ}_en"), champ
+    assert (tournoi.accueil_fr, tournoi.materiel_fr, tournoi.spectateurs_fr) == (
+        "9 h 00 – 9 h 45",
+        "24 postes PS5 fournis",
+        "Entrée libre et gratuite",
+    )
+    assert Lien.objects.get(prefixe="t", code="otk3").cible == str(tournoi.pk)
+
+
+def test_le_championnat_mlbb_est_en_ligne_et_par_teams() -> None:
+    charger(REFERENCE)
+
+    tournoi = Tournoi.objects.get(slug="championnat-national-mlbb-saison-1")
+    assert (tournoi.en_ligne, tournoi.lieu_accueil, tournoi.lieu_fr, tournoi.departement) == (True, None, "", "")
+    assert [(e.titulaires, e.remplacants, e.places) for e in tournoi.liaisons.all()] == [(5, 1, 16)]
+    assert (tournoi.debut, tournoi.fin - tournoi.debut) == (REFERENCE + timedelta(days=22), timedelta(days=42))
+
+
+def test_les_places_et_les_ouvertures_des_autres_tournois() -> None:
+    charger(REFERENCE)
+
+    places = dict(TournoiJeu.objects.exclude(places=None).values_list("tournoi__slug", "places"))
+    assert places == {
+        ETAPE_3: 128,
+        "nuit-des-combattants": 32,
+        "coupe-du-benin-ea-fc-27": 128,
+        "championnat-national-mlbb-saison-1": 16,
+        "clash-royale-parakou-cup": 128,
+        "efootball-ligue-atlantique": 64,
+        "open-national-tekken-8-etape-2": 64,
+        "tekken-cotonou-monthly-10": 48,
+        "open-national-tekken-8-etape-4": 128,
+    }
+    assert TournoiJeu.objects.filter(tournoi__slug="nuit-des-combattants", places=32).count() == 2
+    ouvertures = Tournoi.objects.exclude(ouverture_inscriptions=None)
+    assert dict(ouvertures.values_list("slug", "ouverture_inscriptions")) == {
+        "clash-royale-parakou-cup": REFERENCE + timedelta(days=10),
+        "open-national-tekken-8-etape-4": REFERENCE + timedelta(days=10),
+    }

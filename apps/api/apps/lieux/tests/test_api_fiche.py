@@ -72,7 +72,7 @@ def test_la_fiche_complete(client: Client) -> None:
     creer_tournoi(lieu_accueil=lieu, statut=Statut.ANNULE)
 
     def annonce(tournoi: Tournoi, statut: str) -> dict[str, Any]:
-        return cite(tournoi) | {"lieu": "Cotonou", "statut": statut}
+        return cite(tournoi) | {"lieu": f"{lieu.nom}, {lieu.ville}", "statut": statut}
 
     def cite(tournoi: Tournoi) -> dict[str, Any]:
         return {

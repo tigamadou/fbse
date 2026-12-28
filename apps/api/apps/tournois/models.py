@@ -83,7 +83,7 @@ class Tournoi(models.Model):
     lieu_fr = models.CharField("lieu (français)", max_length=120, blank=True)
     lieu_en = models.CharField("lieu (anglais)", max_length=120, blank=True)
     statut = models.CharField("statut", max_length=24, choices=Statut, default=Statut.BROUILLON)
-    # Le texte du lieu reste montré : le rattachement ne sert qu'aux fiches de l'annuaire et des communautés
+    # Rattaché, le tournoi n'a pas de texte de lieu : le nom et la ville du lieu sont montrés
     lieu_accueil = models.ForeignKey(
         "lieux.Lieu",
         verbose_name="lieu d'accueil",
@@ -143,6 +143,13 @@ class Tournoi(models.Model):
             models.CheckConstraint(
                 condition=models.Q(statut__in=StatutTournoi.values),
                 name="tournois_statut_connu",
+            ),
+            # Exactement une forme : en ligne, lieu de l'annuaire ou texte libre
+            models.CheckConstraint(
+                condition=models.Q(en_ligne=True, lieu_accueil__isnull=True, lieu_fr="", lieu_en="", departement="")
+                | models.Q(en_ligne=False, lieu_accueil__isnull=False, lieu_fr="", lieu_en="", departement="")
+                | (models.Q(en_ligne=False, lieu_accueil__isnull=True) & ~models.Q(lieu_fr="")),
+                name="tournois_lieu_coherent",
             ),
             models.CheckConstraint(
                 condition=models.Q(departement="") | models.Q(departement__in=Departement.values),

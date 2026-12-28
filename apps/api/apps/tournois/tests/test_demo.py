@@ -102,13 +102,33 @@ def test_les_tournois_de_demonstration_sont_rattaches_a_leur_lieu_et_communaute(
     assert rattaches(Communaute.objects.get(slug="tekken-cotonou").tournois.all()).nombre == 1
 
 
+def test_les_lieux_de_demonstration_suivent_le_modele() -> None:
+    charger()
+
+    assert list(Tournoi.objects.filter(en_ligne=True).values_list("slug", flat=True)) == [
+        "championnat-national-mlbb-saison-1"
+    ]
+    assert not Tournoi.objects.filter(lieu_accueil__isnull=False).exclude(lieu_fr="", lieu_en="", departement="")
+    libres = Tournoi.objects.filter(lieu_accueil__isnull=True, en_ligne=False)
+    assert dict(libres.values_list("slug", "departement")) == {
+        "coupe-du-benin-ea-fc-27": "littoral",
+        "coupe-de-l-oueme-tekken": "oueme",
+        "open-des-collines": "collines",
+    }
+
+
 def test_la_relance_detache_un_tournoi_que_la_demonstration_ne_rattache_pas() -> None:
     charger()
     Tournoi.objects.filter(slug="coupe-de-l-oueme-tekken").update(
-        lieu_accueil=Lieu.objects.get(nom="Cyber Akpakpa"), communaute=Communaute.objects.get(slug="tekken-cotonou")
+        lieu_accueil=Lieu.objects.get(nom="Cyber Akpakpa"),
+        communaute=Communaute.objects.get(slug="tekken-cotonou"),
+        lieu_fr="",
+        lieu_en="",
+        departement="",
     )
 
     charger()
 
     detache = Tournoi.objects.get(slug="coupe-de-l-oueme-tekken")
     assert (detache.lieu_accueil, detache.communaute) == (None, None)
+    assert (detache.lieu_fr, detache.departement) == ("Porto-Novo", "oueme")

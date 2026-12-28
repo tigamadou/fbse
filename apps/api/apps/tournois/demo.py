@@ -213,6 +213,9 @@ LIEUX = {
     "Salle Pahou, Ouidah": "Salle Pahou",
     "Palais des Congrès, Parakou": "Palais des Congrès",
 }
+EN_LIGNE = "En ligne"
+# Textes libres : leur département ne se déduit d'aucun lieu
+DEPARTEMENTS = {"Stade de l'Amitié, Cotonou": "littoral", "Porto-Novo": "oueme", "Dassa-Zoumè": "collines"}
 # Slug du tournoi : slug de la communauté qui l'organise
 COMMUNAUTES = {
     "tekken-cotonou-monthly-8": "tekken-cotonou",
@@ -229,6 +232,8 @@ def charger() -> None:
     communautes = {slug: Communaute.objects.get(slug=communaute) for slug, communaute in COMMUNAUTES.items()}
     aujourdhui = timezone.localdate()
     for exemple in TOURNOIS:
+        en_ligne, lieu = exemple.lieu_fr == EN_LIGNE, lieux.get(exemple.lieu_fr)
+        libre = not (en_ligne or lieu)
         tournoi, _ = Tournoi.objects.update_or_create(
             slug=exemple.slug,
             defaults={
@@ -236,9 +241,11 @@ def charger() -> None:
                 "nom_en": exemple.nom_en,
                 "debut": aujourdhui + timedelta(days=exemple.debut),
                 "fin": aujourdhui + timedelta(days=exemple.fin),
-                "lieu_fr": exemple.lieu_fr,
-                "lieu_en": exemple.lieu_en,
-                "lieu_accueil": lieux.get(exemple.lieu_fr),
+                "en_ligne": en_ligne,
+                "lieu_fr": exemple.lieu_fr if libre else "",
+                "lieu_en": exemple.lieu_en if libre else "",
+                "lieu_accueil": lieu,
+                "departement": DEPARTEMENTS[exemple.lieu_fr] if libre else "",
                 "communaute": communautes.get(exemple.slug),
                 "statut": exemple.statut,
                 "officiel": exemple.officiel,

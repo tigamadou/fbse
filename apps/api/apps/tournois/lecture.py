@@ -38,7 +38,8 @@ def nombre_organises() -> Count:
 def rattaches(tournois: QuerySet[Tournoi]) -> Rattaches:
     """Les tournois en cours viennent en tête des annoncés. À lire dans un instantané."""
     en_cours_d_abord = Case(When(statut=Tournoi.Statut.EN_COURS, then=Value(0)), default=Value(1))
-    a_venir = tournois.filter(statut__in=ANNONCES).order_by(en_cours_d_abord, "debut", "pk")
+    annonces = tournois.filter(statut__in=ANNONCES).select_related("lieu_accueil")
+    a_venir = annonces.order_by(en_cours_d_abord, "debut", "pk")
     passes = tournois.filter(statut=Tournoi.Statut.TERMINE).order_by("-fin", "-debut", "-pk")
     return Rattaches(
         nombre=tournois.filter(statut__in=ORGANISES).count(),

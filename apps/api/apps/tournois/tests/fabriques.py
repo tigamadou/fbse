@@ -23,6 +23,11 @@ def creer_tournoi(jeux: Sequence[Jeu] | None = None, **champs: object) -> Tourno
         "lieu_fr": "Cotonou",
         "statut": Tournoi.Statut.A_VENIR,
     }
+    # Les champs qui en excluent d'autres, sauf valeur donnée par l'appelant
+    if champs.get("lieu_accueil") or champs.get("en_ligne"):
+        valeurs["lieu_fr"] = ""
+    if champs.get("homologue"):
+        valeurs["officiel"] = False
     tournoi = Tournoi.objects.create(**(valeurs | champs))
     tournoi.definir_jeux([creer_jeu()] if jeux is None else jeux)
     return tournoi

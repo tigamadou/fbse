@@ -36,7 +36,7 @@ def remplir_un_de_chaque(images: list[Image]) -> None:
     joueur = creer_joueur()
     JeuDuJoueur.objects.create(joueur=joueur, jeu=jeu, ordre=0)
     creer_team([jeu])
-    creer_tournoi(jeux=[jeu], image=images[0])
+    creer_tournoi(jeux=[jeu], image=images[0], lieu_accueil=creer_lieu())
     creer_communaute(jeu=jeu, image=images[0])
     creer_association(image=images[0])
     creer_partenaire(image=images[0])
@@ -57,7 +57,7 @@ def completer(images: list[Image]) -> None:
         creer_joueur()
         creer_team([jeux[rang]])
     for rang in range(5):
-        creer_tournoi(jeux=[jeux[rang], jeux[(rang + 1) % 5]], image=images[rang])
+        creer_tournoi(jeux=[jeux[rang], jeux[(rang + 1) % 5]], image=images[rang], lieu_accueil=creer_lieu())
         creer_association(image=images[rang])
         creer_partenaire(image=images[rang])
     for rang in range(3):

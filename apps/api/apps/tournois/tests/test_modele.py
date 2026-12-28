@@ -283,3 +283,48 @@ def test_la_base_accepte_une_epreuve_dans_les_bornes(champs: dict[str, Any]) -> 
 
     epreuves.get().full_clean()
     assert TournoiJeu.Participants is Participants
+
+
+@pytest.mark.parametrize(
+    "champs",
+    [
+        {"en_ligne": True},
+        {"lieu_accueil": True},
+        {"lieu_fr": "Salle", "lieu_en": "Hall", "departement": "zou"},
+    ],
+    ids=["en-ligne", "rattache", "texte-libre"],
+)
+def test_la_base_accepte_chaque_forme_de_lieu(champs: dict[str, Any]) -> None:
+    if "lieu_accueil" in champs:
+        champs = {"lieu_accueil": creer_lieu()}
+
+    creer_tournoi(**champs).full_clean()
+
+
+@pytest.mark.parametrize(
+    "champs",
+    [
+        {"en_ligne": True, "lieu_accueil": True},
+        {"en_ligne": True, "lieu_fr": "En ligne"},
+        {"en_ligne": True, "departement": "zou"},
+        {"lieu_accueil": True, "lieu_fr": "Salle"},
+        {"lieu_accueil": True, "lieu_en": "Hall"},
+        {"lieu_accueil": True, "departement": "zou"},
+        {"lieu_fr": ""},
+    ],
+    ids=[
+        "en-ligne-rattache",
+        "en-ligne-texte",
+        "en-ligne-departement",
+        "rattache-texte-fr",
+        "rattache-texte-en",
+        "rattache-departement",
+        "sans-lieu",
+    ],
+)
+def test_la_base_refuse_un_lieu_incoherent(champs: dict[str, Any]) -> None:
+    if "lieu_accueil" in champs:
+        champs = champs | {"lieu_accueil": creer_lieu()}
+
+    with pytest.raises(IntegrityError, match="tournois_lieu_coherent"):
+        creer_tournoi(**champs)

@@ -181,3 +181,14 @@ def test_chaque_texte_non_traduit_garde_le_tournoi_en_francais(champ: str) -> No
     valeurs: dict[str, Any] = {"nom_fr": "Coupe", "nom_en": "Cup", f"{champ}_fr": "Texte", f"{champ}_en": ""}
 
     assert langue_du_tournoi(Tournoi(**valeurs), "en") == "fr"
+
+
+def test_les_annonces_rattaches_ont_leur_lieu_precharge(django_assert_num_queries: DjangoAssertNumQueries) -> None:
+    lieu = creer_lieu(nom="Palais")
+    creer_tournoi(lieu_accueil=lieu)
+    lus = rattaches(lieu.tournois.all())
+    # Lu sans le gestionnaire du lieu, qui garderait l'objet déjà connu
+    autres = rattaches(Tournoi.objects.all())
+
+    with django_assert_num_queries(0):
+        assert [lieu_affiche(t, "fr") for t in lus.a_venir + autres.a_venir] == ["Palais, Cotonou"] * 2

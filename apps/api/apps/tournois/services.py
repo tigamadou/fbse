@@ -14,10 +14,12 @@ from apps.communautes.models import Communaute
 from apps.federation.models import Departement
 from apps.images.models import Image
 from apps.jeux.models import Jeu
-from apps.joueurs.services import motif_du_refus
+from apps.joueurs.services import creer_lien_court, motif_du_refus
+from apps.liens.models import Lien
 from apps.lieux.models import Lieu
 from apps.textes.models import Document
 from apps.tournois.lecture import langue_du_tournoi
+from apps.tournois.liens import PREFIXE, code_souhaite
 from apps.tournois.models import (
     AGE_MINIMUM,
     ETAPES_MAX,
@@ -122,6 +124,8 @@ class DonneesTournoi:
     points_reglement: Sequence[Mapping[str, str]] = ()
     reglement: Document | None = None
     image: Image | None = None
+    # Code souhaité du lien court ; None, pris ou mal formé : tiré au sort
+    code: str | None = None
 
 
 def _texte(champ: str, valeur: str, maximum: int, *, obligatoire: bool = False) -> str:
@@ -317,6 +321,12 @@ def _verrouiller(tournoi: Tournoi) -> None:
         raise TournoiRefuse("tournoi : n'existe plus") from absent
 
 
+def _lier(tournoi: Tournoi, code: str | None = None) -> None:
+    """Crée le lien court s'il manque : un tournoi n'en a jamais deux."""
+    if not Lien.objects.filter(prefixe=PREFIXE, cible=str(tournoi.pk)).exists():
+        creer_lien_court(PREFIXE, str(tournoi.pk), None if code is None else code_souhaite(code))
+
+
 def _ecrire_les_epreuves(tournoi: Tournoi, epreuves: Sequence[DonneesEpreuve]) -> None:
     """Chaque épreuve se retrouve par son jeu et garde sa ligne : les inscriptions en dépendent."""
     lignes = {ligne.jeu_id: ligne for ligne in TournoiJeu.objects.filter(tournoi=tournoi)}
@@ -369,6 +379,7 @@ def enregistrer_tournoi(donnees: DonneesTournoi, tournoi: Tournoi | None = None)
         EtapeDuDeroule(tournoi=tournoi, ordre=ordre, **etape) for ordre, etape in enumerate(etapes, start=1)
     )
     _oublier_les_prechargements(tournoi)
+    _lier(tournoi, donnees.code)
     return tournoi
 
 
@@ -385,6 +396,7 @@ def changer_statut(tournoi: Tournoi, statut: str, *, annulation_fr: str = "", an
         raise TournoiRefuse(f"statut : de « {tournoi.statut} » à « {statut} » n'est pas permis")
     tournoi.statut, tournoi.annulation_fr, tournoi.annulation_en = statut, francais, anglais
     tournoi.save(update_fields=["statut", "annulation_fr", "annulation_en"])
+    _lier(tournoi)
     return tournoi
 
 

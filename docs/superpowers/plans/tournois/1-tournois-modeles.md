@@ -23,13 +23,13 @@ fait autorité). Plan de la mission `tournois`, lot `1-tournois-modeles` sur 15.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 5
+Statut : ⬜ à faire · Prochaine tâche : 6
 
 - [x] **Tâche 1** Champs, étapes et règles de lecture
 - [x] **Tâche 2** Lieu : reprise des lignes, contrainte et affichage partout
 - [x] **Tâche 3** Service d'écriture, `definir_jeux` retiré
 - [x] **Tâche 4** Statuts et suppression d'un brouillon
-- [ ] **Tâche 5** Lien court « t »
+- [x] **Tâche 5** Lien court « t »
 - [ ] **Tâche 6** Démonstration par le service
 - [ ] **Tâche 7** Vérification du lot
 

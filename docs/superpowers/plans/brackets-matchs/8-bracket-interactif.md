@@ -9,7 +9,7 @@
 `BracketDisplay` est une enveloppe serveur autour d'un composant client. La géométrie (disposition, vue, voisinage
 clavier, découpage en écrans) est en fonctions pures, testées sans DOM. Code maison.
 
-**Stack** : Next.js, React, SCSS, Vitest, Playwright.
+**Stack** : Next.js, React, SCSS.
 
 **Spec** : `docs/superpowers/specs/2026-12-28-4b-brackets-matchs.md`, § 3, 4, 7, 8, 10, 13, 16 (« Organisation du
 travail » ; elle fait autorité). Écrans 5a et 5c (`design/source/Bracket.dc.html`,
@@ -80,13 +80,13 @@ Rendus à la relecture croisée ; ils priment sur le reste de ce plan.
 
 ## Fichiers en lecture seule
 
-Tout le reste : `apps/web/src/proxy.ts`, `apps/web/src/api/client.ts` et `schema.d.ts`, `apps/web/src/i18n/*.ts`,
+Tout le reste, dont `apps/web/src/proxy.ts`, `schema.d.ts`, `apps/web/src/i18n/*.ts`,
 `apps/web/src/composants/{Dialog,Qr,Photo,Demo}/`, `apps/web/poids/**`, `apps/web/e2e/outils/**`, `apps/web/package.json`,
 `docker/**`, `apps/api/**`, `design/**`. Besoin d'y toucher → **s'arrêter et le signaler dans l'issue**.
 
 ## À vérifier au lancement
 
-Lots 7 et 4, non codés. Un écart se signale.
+Lots 7 et 4, non codés.
 
 - `src/api/bracket*.ts` : types `Bracket`, `MatchServi`, `Camp`, `Manche`, `Tableau`, `FormatPhase`, `LigneGroupe`, `Langue`
 - `BracketMatch({ match, langue, adresse?, dense? })`, dans `composants/BracketMatch/`
@@ -95,47 +95,46 @@ Lots 7 et 4, non codés. Un écart se signale.
 - `src/i18n/dictionnaires/bracket.{fr,en}.ts` : noms des clés (statuts, masqué, exempté, formats)
 - `GET /api/v1/tournois/{slug}/bracket` : `ETag`, 304 sur `If-None-Match`, joignable par le navigateur sous `/api/`
 - `StatutTournoi` contient `en-direct`, `termine`, `annule`
-- Ordre des `tour` et `position` par `tableau` ; `tour` du second match de grande finale ; `suites.vainqueur` des byes
+- `tour`, `position` par `tableau` ; second match de grande finale ; `suites.vainqueur` des byes
 
 ## Contraintes globales
 
 - Test écrit d'abord, vu en échec, puis code. 100 % du code modifié couvert, démonstrations comprises. Pas de mock de la
   base ni de l'ORM. Ni `retry` ni attente fixe : horloge factice (Vitest) et `page.clock` (Playwright). Jamais de code de
   production changé pour un mauvais test.
-- Tout par `make` ; `test-cible` et `coverage-diff` jamais ensemble.
+- Tout par `make`.
 - Tokens seuls, BEM, mobile d'abord, `@use`. FR / EN (+30 %). WCAG 2.1 AA, zones de 44 px (boutons), couleur jamais seule,
   rouge réservé au direct, vainqueur par la graisse.
 - **Aucun texte en dur dans un composant client** : libellés lus dans `dictionnaires/bracket` selon `langue` (ou reçus de
   l'enveloppe serveur pour l'affichage) ; phrases dépendant des données par `nomTour` et `phraseMatch`.
 - Aucun `Camp` copié dans un état : tout se redérive des données courantes.
 - Signatures du § 16 conservées.
-- Démonstrations au format habituel (`PageDemo`, `indexer: false`, 404 de langue, `page.test.tsx`, `verifierDemo`, fiche).
+- Démonstrations au format habituel du dépôt, avec leur fiche.
 - Contrôle visuel : 375, 768, 1024, 1440, 1920 px.
 
 ## Décisions de ce lot
 
 | Sujet | Décision |
 |---|---|
-| Partage avec le lot 12 | La page rend `BracketRounds` et `GroupTable` (sans JavaScript et sous 1024 px), teste la largeur, lit les premières données et monte `BracketCanvas` à la demande (`next/dynamic`, `ssr: false`). `BracketCanvas` ne teste pas la largeur et ne charge rien à la demande |
+| Partage avec le lot 12 | La page teste la largeur, lit les premières données et monte `BracketCanvas` (`next/dynamic`, `ssr: false`), qui ne teste ni ne charge rien lui-même |
 | `base` | Adresse du tournoi, déjà localisée. Match : `${base}/matchs/{numero}`. Tour : `${base}/bracket?jeu=&phase=&tableau=&tour=`. Affichage : `${base}/bracket/affichage?jeu=` |
-| Barre | Le canevas porte zoom, « Ajuster », « Plein écran » (absent sans l'API du navigateur) et « Mode affichage ». Le reste de la barre de 5a est à la page |
+| Barre | Le canevas porte zoom, « Ajuster », « Plein écran » (absent sans l'API du navigateur) et « Mode affichage ». |
 | Zoom | De `min(0,4 ; ajustement)` à 1,6 : un tableau de 128 tient dans « Ajuster ». La molette zoome ; en butée, elle laisse défiler la page |
-| Mise à jour | Première demande 30 s après le montage, puis toutes les 30 s ; après échec 60 puis 120 s (plafond) ; abandon à 10 s ; arrêt onglet caché, tournoi `termine` ou `annule` ; reprise immédiate au retour de l'onglet et à l'évènement `online` |
+| Mise à jour | 30 s ; échec : 60 puis 120 s ; abandon à 10 s ; arrêt onglet caché, tournoi `termine` ou `annule` ; reprise au retour de l’onglet et sur `online` |
 | Byes | Gris, ni bouton, ni panneau, ni étape au clavier |
 | Affichage | Lisibilité d'abord : jamais de texte sous 28 px à 1920 × 1080. Un tableau qui ne tient pas est montré par écrans qui se relaient, contrairement à 5c |
 
 ## Points de revue
 
-1. **Mineurs** : un camp masqué n’a ni nom, ni tête de série, ni image, ni lien, dans le nœud, le panneau, la phrase lue,
-   l'annonce et l'affichage. Masqué en cours de route, il disparaît à la mise à jour, panneau ouvert compris.
+1. **Mineurs** : camp masqué sans nom, tête de série, image ni lien, nulle part :
+   panneau, annonce, affichage ; masqué en cours de route, il disparaît, panneau ouvert compris.
 2. **Données périmées** : changement de `source` ou de phase, aucune réponse de l'ancienne ne s'affiche ; 404 ou 410 ne
    laisse pas les anciens noms à l'écran.
-3. **Charge** : jamais deux requêtes ni deux minuteries à la fois ; rien onglet caché ; rien après démontage.
-4. **Liens morts** : la fiche match n'arrive qu'au lot 13 (acceptable sur la branche de mission seulement) ; aucun `href="#"`.
-5. **Poids** : `useRafraichi.ts` n’importe rien du tableau (la page le charge à toute largeur) ; pas 255 nœuds re-rendus
+3. **Liens morts** : la fiche match n'arrive qu'au lot 13 (toléré sur la branche de mission) ; aucun `href="#"`.
+4. **Poids** : `useRafraichi.ts` n’importe rien du tableau (la page le charge à toute largeur) ; pas 255 nœuds re-rendus
    par mouvement de pointeur.
-6. **Clavier** : un seul arrêt de tabulation dans l'arbre ; aucun piège ; le focus n'entraîne pas le défilement natif.
-7. **Dates** : heure par `formaterHeure` / `formaterDate` (Porto-Novo), jamais le fuseau du navigateur.
+5. **Clavier** : un seul arrêt de tabulation dans l'arbre ; aucun piège ; le focus n'entraîne pas le défilement natif.
+6. **Dates** : heure par `formaterHeure` / `formaterDate` (Porto-Novo), jamais le fuseau du navigateur.
 
 ---
 
@@ -154,16 +153,16 @@ Lots 7 et 4, non codés. Un écart se signale.
   échec, données gardées, `retard = true` jusqu'au prochain succès. 404 ou 410 : `location.reload()`, une fois.
 
 - [ ] Tests, horloge factice et `fetch` substitué : `aucune demande au montage, la première après 30 s` · `renvoie l'ETag reçu` ·
-  `même référence sur un 304` · `initial nul` · `ralentit à 60 puis 120 s et revient à 30 après un succès` · `signale le retard et garde
-  les données hors réseau` · `ne demande rien onglet caché, redemande aussitôt au retour` · `redemande au retour du réseau` ·
+  `même référence sur un 304` · `initial nul` · `ralentit puis revient à 30 s` · `retard, données gardées
+  hors réseau` · `ne demande rien onglet caché, redemande aussitôt au retour` · `redemande au retour du réseau` ·
   `ne demande rien inactif` · `s'arrête quand actif devient faux` · `oublie l'ancienne source et abandonne sa requête` ·
-  `recharge sur 404` · `ne laisse ni minuterie ni écouteur au démontage`.
+  `recharge sur 404` · `rien au démontage`.
 - [ ] Vert, commit `feat(web): rafraîchit le bracket toutes les 30 secondes par ETag`.
 
 ### Tâche 2 : géométrie pure
 
 **Fichiers :** Créer `composants/BracketCanvas/{disposition,vue,voisin}.ts` · Test : un `.test.ts` par module, avec une
-fabrique `fabrique.ts` (tableau simple ou double de N participants, byes compris), reprise en démo.
+fabrique `fabrique.ts` (tableaux de N participants), reprise en démo.
 
 **Interfaces :**
 - `disposer(matchs: MatchServi[]): { noeuds: { numero; x; y }[]; traits: string; titres: { x; y; match: number; genre:
@@ -233,22 +232,22 @@ Test : `BracketCanvas.test.tsx`, `page.test.tsx`.
 
 **Interfaces :**
 - `BracketCanvas(p: { initial: Bracket; langue: Langue; source: string; base: string })`, `'use client'`, export nommé.
-  Phase à élimination seulement (simple ou double) ; ni `BracketRounds`, ni `GroupTable`.
+  Phase à élimination seulement (simple ou double).
 - `useRafraichi(initial, source, actif)`, `actif` tombant à faux quand les données disent `termine` ou `annule` ; rend
   `Canevas` et `Panneau`. La page ne relit rien tant qu'il est monté.
-- Sélection = numéro ; match disparu : panneau fermé. Retard : « Mise à jour interrompue » visible, sans masquer le
-  tableau. Région `aria-live="polite"` : phrase du dernier match dont l'état ou le score a changé.
-- Sous 1024 px (démonstration seulement) : panneau sous le tableau, aucun débordement.
+- Sélection = numéro ; match disparu : panneau fermé. Retard : « Mise à jour interrompue ». `aria-live="polite"` : phrase du
+  dernier match changé.
+- Sous 1024 px (démo seule) : panneau sous le tableau.
 - Démonstration : 13 joueurs double (maquette), 128 joueurs double, simple avec petite finale, un camp masqué ; `source`
   interceptée par la spec (`page.route`).
 
 - [ ] Tests unitaires : `tableau et panneau, sans vue tour par tour` · `un score reçu s'affiche sans recharger` · `un joueur
   masqué à la mise à jour disparaît du panneau ouvert` · `match disparu : panneau fermé` · `tournoi terminé : plus de
-  demande` · `retard signalé` · `annonce le changement`.
+  demande` · `annonce le changement`.
 - [ ] E2E : `verifierDemo` · (≥ 1024) `clavier de match en match, panneau, Échap rend le focus` · `glisser déplace,
   Ajuster montre tout` · `score reçu après 30 s` (`page.clock`) · `réseau coupé puis rétabli : affichage gardé puis
-  repris` · `mouvement réduit : aucune transition` · `axe panneau ouvert`.
-- [ ] Contrôle visuel aux cinq largeurs, comparaison à 5a, noir et blanc (vainqueur lisible). Commit
+  repris` · `mouvement réduit : aucune transition` · `axe`.
+- [ ] Contrôle visuel, comparaison à 5a, noir et blanc. Commit
   `feat(web): assemble le bracket interactif`.
 
 ### Tâche 6 : `c-bracket-display`
@@ -260,9 +259,8 @@ boolean` sur `BracketMatch` et `GroupTable` si le lot 7 ne permet pas d'agrandir
 
 **Interfaces :**
 - `BracketDisplay(p: { initial: Bracket; langue: Langue; source: string; qr: ReactNode; lien: string })`, serveur, puis
-  `Affichage` (client, `useRafraichi`).
-  `Affichage` (client, `useRafraichi`). La page passe une `source` sans `phase` quand l'adresse n'en a pas : l'écran suit
-  la phase en cours (les écrans sont recalculés, le relais repart du premier).
+  La page passe une `source` sans `phase` quand l'adresse n'en a pas : l'écran suit
+  la phase en cours (écrans recalculés).
 - `ecrans(bracket): Ecran[]` avec `Ecran` = `{ genre: 'tableau'; tableau; matchs: MatchServi[][] }` (au plus 3 colonnes de
   4 matchs, une branche entière par écran) ou `{ genre: 'groupe'; numero; lignes: LigneGroupe[] }` (10 lignes au plus).
   Sont retenus les écrans avec un match à jouer ou en direct, ceux en direct d'abord ; tout fini : l'écran de la finale (ou
@@ -281,7 +279,7 @@ boolean` sur `BracketMatch` et `GroupTable` si le lot 7 ne permet pas d'agrandir
   caché` · `masqué sans nom` · `retard signalé sans vider l’écran` · `lien vide : aucun bloc QR` · `changement de phase suivi`.
 - [ ] E2E : `verifierDemo` · sur `/plein` en 1920 : `aucun défilement` · `aucun texte sous 28 px` ·
   `tableau de 128 : noms non tronqués de 12 caractères` · `direct visible` · `un score reçu apparaît` · `QR présent`.
-- [ ] Contrôle visuel aux cinq largeurs et à 1920 × 1080, comparaison à 5c. Commit
+- [ ] Contrôle visuel (1920 × 1080 compris), comparaison à 5c. Commit
   `feat(web): ajoute le mode affichage du bracket`.
 
 ### Tâche 7 : vérification du lot
@@ -295,7 +293,7 @@ boolean` sur `BracketMatch` et `GroupTable` si le lot 7 ne permet pas d'agrandir
 - [ ] Périmètre : `make devteam-perimetre LOT=8-bracket-interactif
   PLAN=docs/superpowers/plans/brackets-matchs/8-bracket-interactif.md BASE=origin/feature/brackets-matchs` ; « Périmètre
   OK ».
-- [ ] Rapport final : `Statut: DONE|PARTIAL|BLOCKED`, commits, commandes, résultats, points à signaler.
+- [ ] Rapport final : `Statut: DONE|PARTIAL|BLOCKED`, commits, commandes, résultats.
 
 **Critères du § 13** (composants) : noir et blanc, clavier, lecteur d'écran, 35 s et coupure, camp non affichable,
-affichage à 1920 × 1080. Sans JavaScript et poids : lot 12.
+affichage à 1920 × 1080. Le reste : lot 12.

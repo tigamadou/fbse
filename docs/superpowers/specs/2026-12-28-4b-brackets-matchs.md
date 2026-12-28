@@ -225,7 +225,7 @@ Mission devteam `brackets-matchs`, branche `feature/brackets-matchs`, partie de 
 11-textes-legaux                15-profils (3, 6, 9) ─────────────────────────────┘
 ```
 
-Les lots 1, 7, 9, 10 et 11 démarrent ensemble.
+Les lots 1, 7 et 11 démarrent ensemble ; 9 et 10 attendent le 7 (tokens, noms de tours), 3 attend aussi le 11, 15 aussi le 7.
 
 ### Lots
 
@@ -236,19 +236,19 @@ Mêmes conventions que la 4a (§ 17) : chemins relatifs à `apps/web/` sauf `api
 |---|---|---|---|---|
 | `1-moteur` | | api | Tirage, placement, byes, avancement, départages, classement final : calcul pur, sans base | `api:matchs/__init__.py`, `api:matchs/moteur/**` |
 | `2-modeles-services` | 1 | api | App `matchs` : modèles, services, verrous, préfixe `b`, garde-fous des inscriptions et de la fin d'un tournoi | `api:matchs/**`, `api:tournois/**`, `api:inscriptions/**` |
-| `3-demonstration` | 2 | complet | Données du § 12 | `api:{matchs,tournois,inscriptions,joueurs,teams}/demo*.py` et leurs `tests/test_demo*.py`, `api:{accueil,lieux,communautes,jeux}/tests/test_demo.py`, `api:chiffres/tests/test_chargement.py`, `e2e/tests/{accueil,jeu,joueurs,joueur,teams,team,lieu,communaute,tournois,tournoi,calendrier,parcours-4a}.spec.ts` |
+| `3-demonstration` | 2, 11 | complet | Données du § 12 | `api:{matchs,tournois,inscriptions,joueurs,teams}/demo*.py` et leurs `tests/test_demo*.py`, `api:{accueil,lieux,communautes,jeux}/tests/test_demo.py`, `api:chiffres/tests/test_chargement.py`, `e2e/tests/{accueil,jeu,joueurs,joueur,teams,team,lieu,communaute,tournois,tournoi,calendrier,parcours-4a}.spec.ts` |
 | `4-api-bracket` | 2 | complet | Bracket, empreinte, cache, statut « en direct », onglets et phases d'un tournoi, états | `api:matchs/{bracket,cache,noms,apps,signals,serializers,views,urls}.py` et leurs tests, `api:tournois/{annuaire,calendrier,fiche,serializers,views,urls}.py` et `api:tournois/tests/test_api*.py`, `test_schema.py`, `apps/api/openapi.yaml`, `src/api/schema.d.ts`, `src/api/{tournois,calendrier,fiche-tournoi}*.ts`, `src/fiches/**`, `src/proxy.test.ts` |
 | `5-api-matchs` | 4 | complet | Matchs, fiche match, résultats d'un tournoi, fil des résultats, états | `api:matchs/{matchs,fiche,confrontations,resultats,serializers,views,urls}.py` et leurs tests, fichiers générés, `src/fiches/**`, `src/proxy.test.ts` |
 | `6-api-profils` | 3, 5 | complet | Palmarès et matchs d'un joueur et d'une team, tris, vainqueur des tournois passés, chiffre « matchs » | `api:matchs/{palmares,serializers}.py` et leurs tests, `api:{joueurs,teams,chiffres,jeux,lieux,communautes}/**`, `api:{accueil,federation}/tests/**`, fichiers générés, `src/fiches/**`, `src/proxy.test.ts`, `src/api/{annuaires,fiche-joueur,fiche-team,jeux,lieux,communautes}.test.ts`, `e2e/tests/{accueil,federation}.spec.ts` |
 | `7-bracket-composants` | | complet | `c-bracket-match`, `c-bracket-rounds` (tour par tour), `c-group-table`, `c-phase-switch` ; types et textes ; tokens | `src/api/bracket*.ts`, `src/i18n/dictionnaires/bracket.*`, `src/styles/**` |
 | `8-bracket-interactif` | 7 | complet | `c-bracket-canvas` (déplacer, zoomer, mini-carte, panneau, clavier), `c-bracket-display` (mode affichage), rafraîchissement | Fichiers et composants du lot 7 |
-| `9-match-composants` | | complet | `c-match-header`, `c-game-scores`, `c-head-to-head`, `c-match-list` ; types et textes | `src/api/matchs*.ts`, `src/i18n/dictionnaires/match.*`, `src/composants/MatchRow/**`, sa démonstration, son test et sa fiche |
-| `10-resultats-composants` | | complet | `c-result-feed`, `c-final-standings` ; places partagées et absentes dans `c-podium` ; types et textes | `src/api/resultats*.ts`, `src/i18n/dictionnaires/resultats.*`, `src/composants/{Podium,Palmares}/**`, leurs démonstrations, tests et fiches |
-| `11-textes-legaux` | | complet | Nouvelles versions du § 11 (confidentialité, mineurs) | `api:legal/**`, `e2e/tests/legal.spec.ts` et le test de version de `e2e/tests/parcours-4a.spec.ts` (déplacé dans `legal.spec.ts` par le lot 3 s'il existe) |
+| `9-match-composants` | 7 | complet | `c-match-header`, `c-game-scores`, `c-head-to-head`, `c-match-list` ; types et textes | `src/api/matchs*.ts`, `src/i18n/dictionnaires/match.*`, `src/composants/MatchRow/**`, sa démonstration, son test et sa fiche |
+| `10-resultats-composants` | 7 | complet | `c-result-feed`, `c-final-standings` ; places partagées et absentes dans `c-podium` ; types et textes | `src/api/resultats*.ts`, `src/i18n/dictionnaires/resultats.*`, `src/composants/{Podium,Palmares}/**`, leurs démonstrations, tests et fiches |
+| `11-textes-legaux` | | complet | Nouvelles versions du § 11 (confidentialité, mineurs) | `api:legal/**`, `e2e/tests/{legal,parcours-3c,parcours-4a}.spec.ts` |
 | `12-page-bracket` | 3, 4, 8 | complet | `/bracket`, `/bracket/affichage`, onglets du tournoi | `src/app/[langue]/(site)/tournois/[slug]/*`, `…/[slug]/bracket/**`, `src/app/[langue]/(nu)/tournois/**`, fichiers et composants des lots 7 et 8 sauf `src/styles/**`, `src/i18n/dictionnaires/{fiche-tournoi,partage}.*`, `e2e/tests/bracket.spec.ts`, `poids/{bracket,affichage}.json` |
 | `13-pages-matchs` | 3, 5, 9, 10, 12 | complet | Onglets Matchs et Résultats, fiche match, podium en présentation | `src/app/[langue]/(site)/tournois/[slug]/*`, `…/[slug]/{matchs,resultats}/**`, fichiers et composants du lot 9, `src/api/fiche-tournoi*.ts`, `src/i18n/dictionnaires/fiche-tournoi.*`, `e2e/tests/{matchs,match,tournoi}.spec.ts`, `poids/{matchs,match,resultats-tournoi}.json` |
 | `14-page-resultats` | 3, 5, 10 | complet | `/resultats` | `src/app/[langue]/(site)/resultats/**`, `src/api/resultats*.ts`, `src/i18n/dictionnaires/resultats.*`, `src/composants/ResultFeed/**`, `e2e/tests/resultats.spec.ts`, `poids/resultats.json` |
-| `15-profils` | 3, 6, 9 | complet | Onglets et bande du joueur, blocs de la team, titres et tri par palmarès | `src/app/[langue]/(site)/{joueurs,teams}/**`, `src/api/{annuaires,fiche-joueur,fiche-team,tournois-joues,palmares}*.ts`, `src/composants/{PlayerDirectory,TeamDirectory,ProfileHeader,TeamHeader,PlayedTournaments}/**`, leurs démonstrations, tests et fiches, `src/i18n/dictionnaires/{annuaires,fiche-joueur,fiche-team}.*`, `e2e/tests/{joueurs,joueur,teams,team}.spec.ts`, `poids/{joueurs,teams}*.json`, `poids/{joueur,team}*.json` |
+| `15-profils` | 3, 6, 7, 9 | complet | Onglets et bande du joueur, blocs de la team, titres et tri par palmarès | `src/app/[langue]/(site)/{joueurs,teams}/**`, `src/api/{annuaires,fiche-joueur,fiche-team,tournois-joues,palmares}*.ts`, `src/composants/{PlayerDirectory,TeamDirectory,ProfileHeader,TeamHeader,PlayedTournaments}/**`, leurs démonstrations, tests et fiches, `src/i18n/dictionnaires/{annuaires,fiche-joueur,fiche-team}.*`, `e2e/tests/{joueurs,joueur,teams,team}.spec.ts`, `poids/{joueurs,teams}*.json`, `poids/{joueur,team}*.json` |
 | `16-ouverture` | 1 à 15 | complet | Registre et pied de page, boutons « Voir le bracket » et « Voir les résultats », vainqueurs sur jeu, lieu et communauté, format des phases dans l'annuaire, parcours d'ensemble | `src/config/**`, `src/fiches/**`, `src/proxy.test.ts`, `src/composants/{SiteHeader,SiteFooter,Introuvable,TournamentList,TournamentDirectory,TournamentHeader,Card}/**`, `src/i18n/dictionnaires/*`, `src/api/**` sauf `schema.d.ts`, `src/app/[langue]/(site)/**`, `src/app/[langue]/(nu)/tournois/**`, `src/styles/**`, composants des lots 7 à 10, `e2e/outils/{adresses.json,prechauffage.ts}`, `e2e/tests/*.spec.ts`, `docs/superpowers/specs/README.md` |
 
 ### Contrats entre lots
@@ -304,7 +304,7 @@ type Camp = { genre: 'joueur' | 'team'; slug: string; nom: string; nom_civil: st
 type EtatMatch = 'a-venir' | 'en-direct' | 'termine' | 'annule' | 'exempte';
 type Tableau = 'gagnants' | 'perdants' | 'grande-finale' | 'petite-finale' | 'poule';
 type FormatPhase = 'poules' | 'championnat' | 'simple' | 'double';
-type MatchServi = { numero: number; tableau: Tableau; groupe: number | null; tour: number; tours: number; journee: number | null; position: number; manches: number;
+type MatchServi = { numero: number; tableau: Tableau; groupe: number | null; tour: number; tours: number; journee: number | null; position: number; manches: number; format: FormatPhase;
   horaire: string | null; poste: string; etat: EtatMatch; a: Camp; b: Camp; score: [number, number] | null; vainqueur: 'a' | 'b' | null;
   forfait: '' | 'a' | 'b' | 'double'; corrige: boolean; suites: { vainqueur: number | null; perdant: number | null } };
 type Manche = { ordre: number; score: [number, number] | null; personnages: [string, string]; vainqueur: 'a' | 'b' | null };
@@ -319,12 +319,13 @@ type Bracket = { tournoi: { slug: string; nom: string; langue: Langue; statut: S
 type LigneGroupe = { rang: number; camp: Camp; joues: number; gagnes: number; nuls: number; perdus: number; manches: [number, number]; points: number; aleatoire: boolean };
 
 // 5 : GET /api/v1/tournois/{slug}/matchs?jeu=&q=&page=&langue=      par 50 ; en direct d'abord, puis par journée ou horaire
-type MatchsTournoi = Page & { jeu: string; jeux: JeuCite[]; groupes: { journee: number | null; jour: string | null; matchs: MatchServi[] }[] };
+type MatchsTournoi = Page & { jeu: string; jeux: JeuCite[]; groupes: { phase: number; journee: number | null; jour: string | null; matchs: MatchServi[] }[] };
 // 5 : GET /api/v1/tournois/{slug}/matchs/{numero}?langue=
 type FicheMatch = MatchServi & { tournoi: { slug: string; nom: string; langue: Langue; debut: string }; jeu: JeuCite; format: FormatPhase; phase: number; detail: Manche[];
   capture: ImageServie | null; corrige_le: string | null; precedent: number | null; suivant: number | null; confrontations: Confrontations | null };
 type Confrontations = { total: number; gagnes: [number, number]; depuis: number;                 // null : un camp masqué, inconnu ou exempté, ou aucun match
-  derniers: { tournoi: { slug: string; nom: string; langue: Langue }; numero: number; jour: string; tableau: Tableau; tour: number; tours: number; score: [number, number] }[] };
+  derniers: { tournoi: { slug: string; nom: string; langue: Langue }; numero: number; jour: string; format: FormatPhase; tableau: Tableau; tour: number; tours: number;
+    groupe: number | null; journee: number | null; score: [number, number] }[] };
 // 5 : GET /api/v1/tournois/{slug}/resultats?jeu=&page=&langue=      404 avant la fin ; places par 50
 type PlaceFinale = { de: number; a: number; camp: Camp };
 type ResultatsTournoi = Page & { jeu: string; jeux: JeuCite[]; places: PlaceFinale[]; derniers: MatchServi[]; corrige_le: string | null };
@@ -347,10 +348,10 @@ export function BracketRounds(p: { bracket: Bracket; langue: Langue; tableau: Ta
   adresseMatch: (numero: number) => string }): ReactNode;
 export function GroupTable(p: { groupe: Bracket['groupes'][number]; format: FormatPhase; langue: Langue; adresseCamp: (camp: Camp) => string | undefined }): ReactNode;
 export function PhaseSwitch(p: { bracket: Bracket; langue: Langue; adresse: (jeu: string, phase: number) => string }): ReactNode;
-export function nomTour(m: Pick<MatchServi, 'tableau' | 'tour' | 'tours' | 'journee' | 'groupe'>, langue: Langue): string;   // src/api/bracket-tours.ts ; importé par 9 et 10 après fusion
+export function nomTour(m: Pick<MatchServi, 'format' | 'tableau' | 'tour' | 'tours' | 'journee' | 'groupe'>, langue: Langue): string;   // src/api/bracket-tours.ts ; importé par 9 et 10 après fusion
 export function phraseMatch(match: MatchServi, langue: Langue): string;                                                      // « M12, quart de finale, Kpakpato 2, … »
 // 8 ; composants client ; « source » : adresse de l'API relue toutes les 30 s
-export function BracketCanvas(p: { initial: Bracket; langue: Langue; source: string; base: string }): ReactNode;    // base : adresse du tournoi
+export function BracketCanvas(p: { initial: Bracket | null; langue: Langue; source: string; base: string }): ReactNode;    // base : adresse du tournoi
 export function BracketDisplay(p: { initial: Bracket; langue: Langue; source: string; qr: ReactNode; lien: string }): ReactNode;
 export function useRafraichi<T>(initial: T, source: string, actif: boolean): { donnees: T; retard: boolean };
 // 9 ; noms de tour reçus en texte : aucun import du lot 7
@@ -380,7 +381,7 @@ lettres ; les lots 12 à 15 prouvent qu'ils correspondent au schéma.
 | 9 | 13, 15 | `MatchList` | Au 13 ; le 15 le consomme, un défaut se signale |
 | 12 | 13 | Fichiers directs de `tournois/[slug]/`, `fiche-tournoi` | Successifs |
 | 3 | 13, 15 | `e2e/tests/{tournoi,joueurs,joueur,teams,team}.spec.ts` | Successifs |
-| 3 | 11 | Version légale attendue par un parcours | Le 11 ne touche que `legal.spec.ts` ; aucun parcours ne porte de numéro de version, le 3 y veille |
+| 11 | 3 | `parcours-4a.spec.ts`, version légale attendue | Successifs ; plus aucun numéro de version hors de `legal.spec.ts` |
 
 ### Arbitrages
 
@@ -397,3 +398,14 @@ Rendus au découpage, le 2026-12-28 :
 - **Cache** : trois secondes au plus pour un score ; aucun délai pour un changement de visibilité.
 - **Déplacement et zoom** : code maison, sans dépendance.
 - **Pages avant ouverture** : comme en 4a, aucun lien n'y mène avant le lot 16. Les onglets du tournoi suivent les données : ils paraissent dès le lot 12 sur la branche de la mission.
+
+Rendus à la relecture croisée des seize plans, le même jour. Chaque plan les porte dans sa section « Arbitrages reçus » ; les contrats ci-dessus sont corrigés. Ceux qui changent un comportement :
+
+- **Bracket** : la page rend la vue tour par tour ; le tableau interactif et ses données ne se chargent qu'à partir de 1024 px. Le poids en 3G ne dépend donc pas de la taille du tableau interactif.
+- **Affichage en salle** : la lisibilité à dix mètres prime sur la capture 5c ; un tableau trop grand se montre en écrans qui se relaient.
+- **Équipe** : un joueur aligné par une team a la place de la team à son palmarès ; ses matchs et sa part de victoires ne comptent que ses inscriptions en son nom.
+- **Capture d'un match** : gardée en privé ; sa copie publique disparaît dès qu'un camp n'est plus affichable.
+- **Disqualifié en poule** : dernier de sa poule, jamais qualifié. Double forfait : aucun rang vide. À confirmer par la commission sportive.
+- **Titre et podium** : première place non partagée ; places 1 à 3.
+- **Démonstration** : le tableau de 128 est celui de l'Étape 3 ; les numéros de match viennent du calcul, pas de la maquette.
+- **Textes légaux** : version 0.6 ; la 4c prend la 0.7.

@@ -158,11 +158,11 @@ Mission devteam `circuits-classements`, branche `feature/circuits-classements`, 
                └─ 4-api-classements ── 5-api-circuits (2, 4) ── 6-api-blocs (3, 5)
 2-circuits ────┘                                                                ├─ 13-ouverture
 7-classement-composants ── 10-page-classements (3, 4, 7) ───────────────────────┤
-8-circuit-composants ───── 11-pages-circuits (3, 5, 7, 8) ──────────────────────┤
+8-circuit-composants (7) ─ 11-pages-circuits (3, 5, 7, 8) ──────────────────────┤
 9-textes-legaux ───────────12-blocs (3, 6, 7) ──────────────────────────────────┘ (12 n'attend pas 9)
 ```
 
-Les lots 1, 2, 7, 8 et 9 démarrent ensemble.
+Les lots 1, 2, 7 et 9 démarrent ensemble ; le 8 attend le 7 (tokens, `Trend`, `Scale`).
 
 ### Lots
 
@@ -178,8 +178,8 @@ leur fiche `docs/composants/`.
 | `5-api-circuits` | 2, 4 | complet | Annuaire, page, CSV, états | `api:circuits/{serializers,views,urls,export}.py` et `api:circuits/tests/test_api*.py`, fichiers générés, `src/fiches/**`, `src/proxy.test.ts` |
 | `6-api-blocs` | 3, 5 | complet | Rangs et points sur jeu, joueur, team, annuaire, tournoi, sélection | `api:{classements,circuits}/blocs.py` et leurs tests, `api:{joueurs,teams,jeux,selections,tournois,matchs}/**`, `api:{accueil,federation}/tests/**`, fichiers générés, `src/api/*.test.ts` des types touchés |
 | `7-classement-composants` | | complet | `c-ranking-table` (détail compris), `c-trend`, `c-scale` (barème) ; `c-podium` avec points ; types et textes ; tokens | `src/api/classements*.ts`, `src/i18n/dictionnaires/classements.*`, `src/composants/Podium/**`, sa démonstration, son test et sa fiche, `src/styles/**` |
-| `8-circuit-composants` | | complet | `c-circuit-list`, `c-progress`, `c-stage-track`, `c-circuit-standings` ; types et textes | `src/api/circuits*.ts`, `src/i18n/dictionnaires/circuits.*` |
-| `9-textes-legaux` | | complet | Version du § 10 | `api:legal/**`, `e2e/tests/legal.spec.ts` |
+| `8-circuit-composants` | 7 | complet | `c-circuit-list`, `c-progress`, `c-stage-track`, `c-circuit-standings` ; types et textes | `src/api/circuits*.ts`, `src/i18n/dictionnaires/circuits.*` |
+| `9-textes-legaux` | | complet | Version du § 10 | `api:legal/**`, `e2e/tests/legal.spec.ts` (version 0.7) |
 | `10-page-classements` | 3, 4, 7 | complet | `/classements`, export | `src/app/[langue]/(site)/classements/**`, fichiers et composants du lot 7 sauf `src/styles/**`, `e2e/tests/classements.spec.ts`, `poids/classements.json` |
 | `11-pages-circuits` | 3, 5, 7, 8 | complet | `/circuits`, `/circuits/[slug]`, exports, partage | `src/app/[langue]/(site)/circuits/**`, fichiers et composants du lot 8, `src/composants/Share*/**`, `src/i18n/dictionnaires/partage.*`, `e2e/tests/{circuits,circuit}.spec.ts`, `poids/{circuits,circuit}.json` |
 | `12-blocs` | 3, 6, 7 | complet | Rangs et points sur les pages d'un jeu, d'un joueur, d'une team, d'une sélection, d'un tournoi et dans l'annuaire des joueurs | `src/app/[langue]/(site)/{jeux,joueurs,teams,selections,tournois}/**`, `src/api/{jeux,annuaires,fiche-joueur,fiche-team,palmares,selections,fiche-tournoi,resultats}*.ts`, `src/composants/{PlayerDirectory,ProfileHeader,TeamHeader,TournamentHeader,FinalStandings,SquadTable}/**`, leurs démonstrations, tests et fiches, `src/i18n/dictionnaires/{fiche-jeu,annuaires,fiche-joueur,fiche-team,fiche-selection,fiche-tournoi,resultats}.*`, `e2e/tests/{jeu,joueurs,joueur,teams,team,selection,tournoi}.spec.ts` et leurs fichiers `poids/` |
@@ -245,7 +245,7 @@ export function StageTrack(p: { etapes: EtapeServie[]; langue: Langue; adresse: 
 export function CircuitStandings(p: { fiche: FicheCircuit; langue: Langue; adresseCamp: (camp: Camp) => string | undefined; evolution: (evolution: Evolution) => ReactNode }): ReactNode;
 ```
 
-Le lot 8 ne tire rien du lot 7 : l'évolution lui est donnée par la page, et la page d'un circuit emploie `Scale` et `Trend` une fois le 7 fusionné.
+L'évolution est donnée à `CircuitStandings` par la page, qui emploie aussi `Scale`.
 
 ### Table de contrôle
 

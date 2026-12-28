@@ -5,9 +5,9 @@
 **Objectif** : livrer `c-bracket-canvas` (déplacer, zoomer, mini-carte, panneau de détail, clavier), `c-bracket-display`
 (mode affichage) et le rafraîchissement `useRafraichi`.
 
-**Architecture** : chaque composant public est une enveloppe **serveur** qui lit les textes et les passe à un composant
-client. La géométrie (disposition, vue, voisinage clavier, découpage en écrans) est en fonctions pures, testées sans DOM.
-Code maison. Le code du canevas n'est chargé qu'à partir de 1024 px.
+**Architecture** : `BracketCanvas` est un composant client, monté par la page (lot 12) à partir de 1024 px ;
+`BracketDisplay` est une enveloppe serveur autour d'un composant client. La géométrie (disposition, vue, voisinage
+clavier, découpage en écrans) est en fonctions pures, testées sans DOM. Code maison.
 
 **Stack** : Next.js, React, SCSS, Vitest, Playwright.
 
@@ -32,7 +32,7 @@ Statut : ⬜ à faire · Prochaine tâche : 1
 - [ ] **Tâche 2** Géométrie pure
 - [ ] **Tâche 3** Canevas : déplacer, zoomer, mini-carte, clavier
 - [ ] **Tâche 4** Panneau de détail
-- [ ] **Tâche 5** `c-bracket-canvas` : assemblage, repli, démonstration
+- [ ] **Tâche 5** `c-bracket-canvas` : assemblage, rafraîchissement, démonstration
 - [ ] **Tâche 6** `c-bracket-display`
 - [ ] **Tâche 7** Vérification du lot
 
@@ -90,8 +90,6 @@ Lots 7 et 4, non codés. Un écart se signale.
 
 - `src/api/bracket*.ts` : types `Bracket`, `MatchServi`, `Camp`, `Manche`, `Tableau`, `FormatPhase`, `LigneGroupe`, `Langue`
 - `BracketMatch({ match, langue, adresse?, dense? })`, dans `composants/BracketMatch/`
-- `BracketRounds({ bracket, langue, tableau, tour, adresseTour, adresseMatch })`, dans `composants/BracketRounds/`
-- `GroupTable({ groupe, format, langue, adresseCamp })`, dans `composants/GroupTable/`
 - `nomTour(m, langue)` (`src/api/bracket-tours.ts`) et `phraseMatch(match, langue)` (emplacement à relever)
 - Les composants du lot 7 sont importables par un composant client (ni `async` ni `server-only`)
 - `src/i18n/dictionnaires/bracket.{fr,en}.ts` : noms des clés (statuts, masqué, exempté, formats)
@@ -107,10 +105,10 @@ Lots 7 et 4, non codés. Un écart se signale.
 - Tout par `make` ; `test-cible` et `coverage-diff` jamais ensemble.
 - Tokens seuls, BEM, mobile d'abord, `@use`. FR / EN (+30 %). WCAG 2.1 AA, zones de 44 px (boutons), couleur jamais seule,
   rouge réservé au direct, vainqueur par la graisse.
-- **Aucun texte écrit dans un composant client** : libellés reçus en props depuis l'enveloppe serveur, en chaînes seulement
-  (gabarits `{n}`, aucune fonction) ; phrases dépendant des données par `nomTour` et `phraseMatch`.
+- **Aucun texte en dur dans un composant client** : libellés lus dans `dictionnaires/bracket` selon `langue` (ou reçus de
+  l'enveloppe serveur pour l'affichage) ; phrases dépendant des données par `nomTour` et `phraseMatch`.
 - Aucun `Camp` copié dans un état : tout se redérive des données courantes.
-- Signatures du § 16 conservées ; seuls ajouts permis : les props **facultatives** nommées ci-dessous.
+- Signatures du § 16 conservées.
 - Démonstrations au format habituel (`PageDemo`, `indexer: false`, 404 de langue, `page.test.tsx`, `verifierDemo`, fiche).
 - Contrôle visuel : 375, 768, 1024, 1440, 1920 px.
 
@@ -118,12 +116,11 @@ Lots 7 et 4, non codés. Un écart se signale.
 
 | Sujet | Décision |
 |---|---|
-| Repli | `BracketCanvas` rend au serveur la vue tour par tour (`BracketRounds`), ou les poules et leurs matchs : c'est la vue sans JavaScript **et** sous 1024 px, rafraîchie elle aussi. Le canevas la remplace après hydratation à partir de 1024 px, en élimination seulement |
-| Props ajoutées | `BracketCanvas` : `tableau?: Tableau` (défaut : premier présent), `tour?: number` (défaut : premier tour non fini). La page les lit dans l'adresse |
+| Partage avec le lot 12 | La page rend `BracketRounds` et `GroupTable` (sans JavaScript et sous 1024 px), teste la largeur, lit les premières données et monte `BracketCanvas` à la demande (`next/dynamic`, `ssr: false`). `BracketCanvas` ne teste pas la largeur et ne charge rien à la demande |
 | `base` | Adresse du tournoi, déjà localisée. Match : `${base}/matchs/{numero}`. Tour : `${base}/bracket?jeu=&phase=&tableau=&tour=`. Affichage : `${base}/bracket/affichage?jeu=` |
 | Barre | Le canevas porte zoom, « Ajuster », « Plein écran » (absent sans l'API du navigateur) et « Mode affichage ». Le reste de la barre de 5a est à la page |
 | Zoom | De `min(0,4 ; ajustement)` à 1,6 : un tableau de 128 tient dans « Ajuster ». La molette zoome ; en butée, elle laisse défiler la page |
-| Mise à jour | 30 s ; après échec 60 puis 120 s (plafond) ; requête abandonnée à 10 s ; arrêt onglet caché, tournoi `termine` ou `annule` ; reprise immédiate au retour de l'onglet et à l'évènement `online` |
+| Mise à jour | Première demande 30 s après le montage, puis toutes les 30 s ; après échec 60 puis 120 s (plafond) ; abandon à 10 s ; arrêt onglet caché, tournoi `termine` ou `annule` ; reprise immédiate au retour de l'onglet et à l'évènement `online` |
 | Byes | Gris, ni bouton, ni panneau, ni étape au clavier |
 | Affichage | Lisibilité d'abord : jamais de texte sous 28 px à 1920 × 1080. Un tableau qui ne tient pas est montré par écrans qui se relaient, contrairement à 5c |
 
@@ -135,7 +132,8 @@ Lots 7 et 4, non codés. Un écart se signale.
    laisse pas les anciens noms à l'écran.
 3. **Charge** : jamais deux requêtes ni deux minuteries à la fois ; rien onglet caché ; rien après démontage.
 4. **Liens morts** : la fiche match n'arrive qu'au lot 13 (acceptable sur la branche de mission seulement) ; aucun `href="#"`.
-5. **Poids** : canevas à la demande ; pas 255 nœuds re-rendus par mouvement de pointeur.
+5. **Poids** : `useRafraichi.ts` n’importe rien du tableau (la page le charge à toute largeur) ; pas 255 nœuds re-rendus
+   par mouvement de pointeur.
 6. **Clavier** : un seul arrêt de tabulation dans l'arbre ; aucun piège ; le focus n'entraîne pas le défilement natif.
 7. **Dates** : heure par `formaterHeure` / `formaterDate` (Porto-Novo), jamais le fuseau du navigateur.
 
@@ -146,13 +144,17 @@ Lots 7 et 4, non codés. Un écart se signale.
 **Fichiers :** Créer `composants/BracketCanvas/useRafraichi.ts` · Test : `useRafraichi.test.tsx` (jsdom).
 
 **Interfaces :**
-- Produit : `useRafraichi<T>(initial: T, source: string, actif: boolean): { donnees: T; retard: boolean }` (lots 8 et 12).
+- Produit, dans un module `'use client'` autonome, utilisé aussi seul par la page (lot 12) :
+  `useRafraichi<T>(initial: T, source: string, actif: boolean): { donnees: T; retard: boolean }`. `initial` peut être
+  `null` (`useRafraichi<Bracket | null>`) ; seul un changement de `source` remet à zéro.
+- `donnees` garde **la même référence** tant qu'aucun 200 n'arrive (304 compris) : la page s'en sert pour décider d'un
+  `router.refresh()`.
 - `fetch(source, { cache: 'no-store', headers, signal })` ; `If-None-Match` reprend l'`ETag` reçu, tel quel.
 - Chaîne de `setTimeout` (pas d'intervalle). 200 : remplace ; 304 : garde ; réseau, délai, autre statut ou JSON illisible :
   échec, données gardées, `retard = true` jusqu'au prochain succès. 404 ou 410 : `location.reload()`, une fois.
 
-- [ ] Tests, horloge factice et `fetch` substitué : `attend 30 s avant la première demande` · `renvoie l'ETag reçu` ·
-  `garde les données sur 304` · `ralentit à 60 puis 120 s et revient à 30 après un succès` · `signale le retard et garde
+- [ ] Tests, horloge factice et `fetch` substitué : `aucune demande au montage, la première après 30 s` · `renvoie l'ETag reçu` ·
+  `même référence sur un 304` · `initial nul` · `ralentit à 60 puis 120 s et revient à 30 après un succès` · `signale le retard et garde
   les données hors réseau` · `ne demande rien onglet caché, redemande aussitôt au retour` · `redemande au retour du réseau` ·
   `ne demande rien inactif` · `s'arrête quand actif devient faux` · `oublie l'ancienne source et abandonne sa requête` ·
   `recharge sur 404` · `ne laisse ni minuterie ni écouteur au démontage`.
@@ -226,30 +228,28 @@ Test : `Panneau.test.tsx`.
 
 ### Tâche 5 : `c-bracket-canvas`
 
-**Fichiers :** Créer `composants/BracketCanvas/{BracketCanvas,Toile,Repli}.tsx`, `bracket-canvas.scss`, démonstration, spec
-e2e, fiche · Test : `BracketCanvas.test.tsx`, `page.test.tsx`.
+**Fichiers :** Créer `composants/BracketCanvas/BracketCanvas.tsx`, `bracket-canvas.scss`, démonstration, spec e2e, fiche ·
+Test : `BracketCanvas.test.tsx`, `page.test.tsx`.
 
 **Interfaces :**
-- `BracketCanvas(p: { initial: Bracket; langue: Langue; source: string; base: string; tableau?: Tableau; tour?: number })`,
-  serveur : lit `dictionnaires/bracket`, rend `Toile` (client).
-- `Toile` : `useRafraichi` (`actif` tombe à faux quand les données reçues disent `termine` ou `annule`) ; `Repli`
-  (élimination : `BracketRounds` ; poules et championnat : `GroupTable` puis `BracketMatch` liés, par tour ou journée) ; à
-  partir de 1024 px (`matchMedia`, `useSyncExternalStore`, faux au serveur) et en élimination : `Canevas` et `Panneau`,
-  importés à la demande (`next/dynamic`).
+- `BracketCanvas(p: { initial: Bracket; langue: Langue; source: string; base: string })`, `'use client'`, export nommé.
+  Phase à élimination seulement (simple ou double) ; ni `BracketRounds`, ni `GroupTable`.
+- `useRafraichi(initial, source, actif)`, `actif` tombant à faux quand les données disent `termine` ou `annule` ; rend
+  `Canevas` et `Panneau`. La page ne relit rien tant qu'il est monté.
 - Sélection = numéro ; match disparu : panneau fermé. Retard : « Mise à jour interrompue » visible, sans masquer le
   tableau. Région `aria-live="polite"` : phrase du dernier match dont l'état ou le score a changé.
-- Démonstration : 13 joueurs double (maquette), 128 joueurs double, poules, championnat, un camp masqué ; `source`
+- Sous 1024 px (démonstration seulement) : panneau sous le tableau, aucun débordement.
+- Démonstration : 13 joueurs double (maquette), 128 joueurs double, simple avec petite finale, un camp masqué ; `source`
   interceptée par la spec (`page.route`).
 
-- [ ] Tests unitaires : `rendu serveur : tour par tour, sans canevas` · `poules : tableaux et matchs, sans canevas` ·
-  `un score reçu s'affiche sans recharger` · `un joueur masqué à la mise à jour disparaît du panneau ouvert` · `tournoi
-  terminé : plus de demande` · `annonce le changement`.
-- [ ] E2E : `verifierDemo` · `sans JavaScript : vue tour par tour à toutes les largeurs, liens de tour et de match` · `sous
-  1024 px : pas de canevas` · (≥ 1024) `clavier de match en match, panneau, Échap rend le focus` · `glisser déplace, Ajuster
-  montre tout` · `score reçu après 30 s` (`page.clock`) · `réseau coupé puis rétabli : affichage gardé puis repris` ·
-  `mouvement réduit : aucune transition` · `axe panneau ouvert`.
+- [ ] Tests unitaires : `tableau et panneau, sans vue tour par tour` · `un score reçu s'affiche sans recharger` · `un joueur
+  masqué à la mise à jour disparaît du panneau ouvert` · `match disparu : panneau fermé` · `tournoi terminé : plus de
+  demande` · `retard signalé` · `annonce le changement`.
+- [ ] E2E : `verifierDemo` · (≥ 1024) `clavier de match en match, panneau, Échap rend le focus` · `glisser déplace,
+  Ajuster montre tout` · `score reçu après 30 s` (`page.clock`) · `réseau coupé puis rétabli : affichage gardé puis
+  repris` · `mouvement réduit : aucune transition` · `axe panneau ouvert`.
 - [ ] Contrôle visuel aux cinq largeurs, comparaison à 5a, noir et blanc (vainqueur lisible). Commit
-  `feat(web): assemble le bracket interactif et son repli tour par tour`.
+  `feat(web): assemble le bracket interactif`.
 
 ### Tâche 6 : `c-bracket-display`
 
@@ -261,13 +261,16 @@ boolean` sur `BracketMatch` et `GroupTable` si le lot 7 ne permet pas d'agrandir
 **Interfaces :**
 - `BracketDisplay(p: { initial: Bracket; langue: Langue; source: string; qr: ReactNode; lien: string })`, serveur, puis
   `Affichage` (client, `useRafraichi`).
+  `Affichage` (client, `useRafraichi`). La page passe une `source` sans `phase` quand l'adresse n'en a pas : l'écran suit
+  la phase en cours (les écrans sont recalculés, le relais repart du premier).
 - `ecrans(bracket): Ecran[]` avec `Ecran` = `{ genre: 'tableau'; tableau; matchs: MatchServi[][] }` (au plus 3 colonnes de
   4 matchs, une branche entière par écran) ou `{ genre: 'groupe'; numero; lignes: LigneGroupe[] }` (10 lignes au plus).
   Sont retenus les écrans avec un match à jouer ou en direct, ceux en direct d'abord ; tout fini : l'écran de la finale (ou
   les classements).
 - Bandeau : nom (`lang` du tournoi), format, « EN DIRECT · tour » ; matchs en direct en grand (deux au plus à la fois, les
-  autres au relais), sinon le prochain match, sinon la finale. Colonne de droite : QR, « Suivez le bracket sur votre
-  téléphone », `lien`.
+  autres au relais), sinon le prochain match, sinon la finale. Colonne de droite : `qr`, « Suivez le bracket sur votre
+  téléphone » (écrit ici, jamais par la page), `lien` ; bloc entier absent si `lien` est vide.
+- Poules et championnat : `GroupTable`, sans lien.
 - Relais toutes les 15 s, arrêté onglet caché ; Espace met en pause, flèches changent d'écran, bouton « Pause » visible au
   focus (WCAG 2.2.2) ; aucune animation.
 - Racine en `container-type: size`, hauteur `100dvh` ; tailles en `min(cqw, cqh)` rapportées à 1920 × 1080 (noms et scores
@@ -275,7 +278,7 @@ boolean` sur `BracketMatch` et `GroupTable` si le lot 7 ne permet pas d'agrandir
 
 - [ ] Tests unitaires : `128 joueurs : chaque match à jouer est dans un écran, jamais plus de 12 matchs` · `direct d'abord` ·
   `tout fini : la finale` · `poule de 8 et championnat de 20 découpés` · `met le direct en avant` · `relais, pause, onglet
-  caché` · `masqué sans nom` · `retard signalé sans vider l'écran`.
+  caché` · `masqué sans nom` · `retard signalé sans vider l’écran` · `lien vide : aucun bloc QR` · `changement de phase suivi`.
 - [ ] E2E : `verifierDemo` · sur `/plein` en 1920 : `aucun défilement` · `aucun texte sous 28 px` ·
   `tableau de 128 : noms non tronqués de 12 caractères` · `direct visible` · `un score reçu apparaît` · `QR présent`.
 - [ ] Contrôle visuel aux cinq largeurs et à 1920 × 1080, comparaison à 5c. Commit
@@ -294,4 +297,5 @@ boolean` sur `BracketMatch` et `GroupTable` si le lot 7 ne permet pas d'agrandir
   OK ».
 - [ ] Rapport final : `Statut: DONE|PARTIAL|BLOCKED`, commits, commandes, résultats, points à signaler.
 
-**Critères du § 13** (composants) : pages, ensemble ; poids au lot 12.
+**Critères du § 13** (composants) : noir et blanc, clavier, lecteur d'écran, 35 s et coupure, camp non affichable,
+affichage à 1920 × 1080. Sans JavaScript et poids : lot 12.

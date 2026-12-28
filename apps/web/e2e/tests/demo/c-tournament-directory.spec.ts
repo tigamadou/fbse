@@ -38,11 +38,75 @@ test('sous 768 px, le département et le format sont masqués et le statut est s
   await page.goto(ADRESSE);
   const ligne = lignes(page).nth(1);
 
-  for (const element of ['departement', 'format', 'origine']) await expect(dans(ligne, element)).toBeHidden();
+  for (const element of ['departement', 'format']) await expect(dans(ligne, element)).toBeHidden();
+  await expect(ligne.locator('.c-label')).toBeHidden();
   const nom = (await dans(ligne, 'nom').boundingBox())!;
   const statut = (await dans(ligne, 'statut').boundingBox())!;
   expect(statut.y).toBeGreaterThanOrEqual(nom.y + nom.height);
 });
+
+test('le nom des jeux reste dans l’arbre d’accessibilité à toutes les largeurs', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const ligne = lignes(page).filter({ hasText: 'Grand week-end fictif' });
+
+  expect(await ligne.ariaSnapshot()).toContain('Duel Arena, Foot Virtuel, Course Néon');
+  // Écran 7b : sous 768 px, le nom ne se voit pas, seul le code reste
+  const { width } = (await dans(ligne, 'jeux').boundingBox())!;
+  if (largeur(page) < 768) expect(width).toBeLessThanOrEqual(1);
+  else expect(width).toBeGreaterThan(1);
+});
+
+/** Pour chaque ligne : la place du lieu, sous le nom, et les mots coupés en deux. */
+const lieux = (page: Page) =>
+  lignes(page).evaluateAll((elements) =>
+    elements.map((ligne) => {
+      const boite = (element: string) => ligne.querySelector(`.c-tournament-directory__${element}`)!;
+      const [nom, date, lieu] = ['nom', 'date', 'lieu'].map((element) => boite(element).getBoundingClientRect());
+      const texte = boite('salle').firstChild!;
+      // La coupure après un trait d’union est normale
+      const coupes = [...texte.textContent!.matchAll(/[^\s-]+-?/g)].filter(({ 0: mot, index }) => {
+        const etendue = document.createRange();
+        etendue.setStart(texte, index);
+        etendue.setEnd(texte, index + mot.length);
+        return etendue.getClientRects().length > 1;
+      });
+      const ligneDeTexte = parseFloat(getComputedStyle(boite('lieu')).lineHeight);
+      return {
+        nom: boite('nom').textContent,
+        largeur: Math.round(lieu!.width),
+        // À côté de la date, sur une seule ligne ; sinon sur toute la largeur du texte
+        aLAise:
+          (Math.abs(lieu!.y - date!.y) < ligneDeTexte / 2 && lieu!.height < ligneDeTexte * 1.5) ||
+          Math.abs(lieu!.width - nom!.width) <= 1,
+        coupes: coupes.map(([mot]) => mot),
+      };
+    }),
+  );
+
+for (const [langue, prefixe] of [
+  ['fr', ''],
+  ['en', '/en'],
+] as const) {
+  test(`à 375 et 320 px, le lieu n’est pas comprimé à côté de la date, en ${langue}`, async ({ page }) => {
+    test.skip(largeur(page) !== 375, 'La largeur est fixée par le test');
+    await page.goto(`${prefixe}${ADRESSE}`);
+
+    for (const width of [375, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      const mesures = await lieux(page);
+
+      expect
+        .soft(
+          mesures.filter(({ aLAise, coupes }) => !aLAise || coupes.length > 0),
+          `à ${width} px`,
+        )
+        .toEqual([]);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+      ).toBe(0);
+    }
+  });
+}
 
 test('à partir de 1024 px, les colonnes sont alignées d’une ligne à l’autre', async ({ page }) => {
   test.skip(largeur(page) < 1024, 'Une rangée de colonnes à partir de 1024 px');

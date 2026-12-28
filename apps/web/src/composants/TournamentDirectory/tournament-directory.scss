@@ -89,7 +89,9 @@
 
   &__lieu {
     order: 2;
-    flex: 1;
+
+    // À côté de la date s'il y tient en entier, sinon dessous, sur toute la largeur du texte
+    flex: 1 1 auto;
     overflow-wrap: anywhere;
 
     @include separateur;
@@ -122,10 +124,23 @@
     background: $color-surface-alt;
   }
 
-  &__origine,
   &__departement,
   &__format {
     display: none;
+  }
+
+  // Le code du jeu, seul montré ici, est caché aux lecteurs d'écran : les noms restent lus. Hors du flux, la boîte
+  // ne prend aucune place
+  &__origine {
+    position: absolute;
+
+    .c-label {
+      display: none;
+    }
+  }
+
+  &__jeux {
+    @include visually-hidden;
   }
 
   &__statut,
@@ -207,6 +222,7 @@
     }
 
     &__origine {
+      position: static;
       display: flex;
       flex-wrap: wrap;
       grid-area: 2 / 3;
@@ -215,13 +231,23 @@
       min-width: 0;
 
       .c-label {
+        display: inline-flex;
+
         @include type(meta);
       }
     }
 
     &__jeux {
+      // !important : celui de visually-hidden
+      position: static !important;
+      width: auto;
+      height: auto;
       min-width: 0;
+      margin: 0;
+      overflow: visible;
+      clip-path: none;
       color: $color-ink-2;
+      white-space: normal;
       overflow-wrap: anywhere;
 
       @include type(meta);

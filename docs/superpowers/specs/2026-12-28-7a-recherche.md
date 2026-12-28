@@ -94,14 +94,14 @@ lancement.
 | Lot | Attend | Profil | Contenu | Fichiers exclusifs, en plus de la règle commune (4a, § 17) |
 |---|---|---|---|---|
 | `1-moteur` | | api | Index, fonctions de recherche par type, ordre, correction, démonstration, volume du § 7 | `api:recherche/**` hors `{serializers,views,urls}.py`, un `recherche.py` et une migration d'index par app cherchée (`api:*/recherche.py`, `api:*/migrations/*_recherche.py`, `api:*/tests/test_recherche.py`), `api:joueurs/demo*.py` et leurs tests |
-| `2-api-recherche` | 1 | complet | Route, limite, journaux sans terme cherché | `api:recherche/{serializers,views,urls}.py` et `tests/test_api*.py`, `/docker/Caddyfile`, `/tests/**` du proxy, `/apps/api/config/settings.py`, fichiers générés |
+| `2-api-recherche` | 1 | complet | Route, limite, journaux sans terme cherché | `api:recherche/{serializers,views,urls}.py` et `tests/test_api*.py`, `/docker/Caddyfile`, `/apps/api/config/settings.py`, `/apps/web/next.config.ts`, `/scripts/journaux-recherche.sh`, `/make/standard.mk`, `/.github/workflows/ci.yml`, fichiers générés |
 | `3-recherche-composants` | | complet | `c-search-field`, `c-search-results`, `c-search-suggestion` ; types et textes | `src/composants/SearchBox/**`, sa démonstration, son test et sa fiche, `src/api/recherche*.ts`, `src/i18n/dictionnaires/recherche.*`, `src/styles/**` |
 | `4-page-recherche` | 2, 3 | complet | `/recherche`, frappe, sans JavaScript, erreurs | `src/app/[langue]/(site)/recherche/**`, fichiers et composants du lot 3 sauf `src/styles/**`, `e2e/tests/recherche.spec.ts`, `poids/recherche.json` |
-| `5-ouverture` | 4 | complet | Bouton de l'en-tête, champ de la 404, confidentialité, parcours du § 9 | `src/composants/{SiteHeader,Introuvable}/**`, `src/app/global-not-found*`, `src/config/**`, `src/fiches/**`, `src/proxy*.ts`, `api:legal/**`, `e2e/tests/**`, `docs/superpowers/specs/README.md` |
+| `5-ouverture` | 4 | complet | Bouton de l'en-tête, champ de la 404, confidentialité, parcours du § 9 | `src/composants/{SiteHeader,Introuvable}/**`, `src/app/global-not-found*`, `src/config/**`, `src/fiches/**`, `src/proxy*.ts`, `api:legal/**`, `e2e/tests/**`, `e2e/outils/adresses.json`, `src/i18n/dictionnaires/erreurs.*`, `docs/superpowers/specs/README.md` |
 
 ```python
-# 1 : chaque app cherchée déclare dans recherche.py : SOURCE = Source(type, publiables: Callable[[], QuerySet], champs: Sequence[Champ], activite) ; découverte comme les routes ; publiables est la fonction de sa propre liste
-# 1 : apps/recherche/moteur.py : chercher(terme: str, *, type: str | None, page: int, langue: Langue) -> Resultats ; proposer(terme) -> str | None, seulement d'après des fiches publiables et si la correction donne des résultats
+# 1 : chaque app cherchée déclare dans recherche.py : SOURCE = Source(type, publiables: Callable[[], QuerySet], champs: Sequence[Champ], activite, tri, presenter) ; découverte comme les routes ; publiables est la fonction de sa propre liste
+# 1 : apps/recherche/moteur.py : chercher(terme: str, *, type: str | None, page: str, langue: Langue) -> Resultats ; proposer(terme) -> str | None, seulement d'après des fiches publiables et si la correction donne des résultats
 ```
 
 ```ts
@@ -120,3 +120,12 @@ type Recherche = { q: string; trop: 'court' | 'long' | null; total: number; prop
 
 **Arbitrages** : la limite compte par adresse IP, avec `noyau.limites` ; en panne de Redis, la recherche répond. La frappe appelle l'API depuis le navigateur ; le terme n'est écrit que dans l'adresse de la page, que les journaux
 masquent. `SearchBox`, déjà livré, est étendu, pas doublé.
+
+Rendus à la relecture croisée des plans, le 2026-12-28 (le détail est dans les « Arbitrages reçus » de chaque plan) :
+
+- **Onglets** : la réponse garde tous les types trouvés avec leur nombre ; seul le type demandé porte des lignes.
+- **« tekan »** trouve « Tekken 8 » par ressemblance ; « vouliez-vous dire » sert aux fautes plus éloignées.
+- **Limite de 60 recherches par minute et par adresse** : elle peut gêner des visiteurs d'un même opérateur mobile. *À confirmer par le porteur.*
+- **Journaux** : le terme est absent de ceux du proxy, de l'API, de Next.js et de PostgreSQL ; `make journaux-recherche` le prouve.
+- **En-tête sur téléphone** : celui du site est gardé, sans la barre « retour » de la maquette 34b. *À confirmer par le porteur.*
+- **Actions à risque à accorder au lancement** : extension PostgreSQL `pg_trgm`, `docker/Caddyfile`, `.github/workflows/ci.yml`.

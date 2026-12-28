@@ -94,3 +94,22 @@ def test_fiche(composants: Any, composant: str, cles: list[str], annulables: set
 
     assert sorted(forme["required"]) == sorted(cles)
     assert {champ for champ, propriete in forme["properties"].items() if propriete.get("nullable")} == annulables
+
+
+@pytest.mark.parametrize(
+    ("composant", "cles", "annulables"),
+    [
+        ("ParticipantsTournoi",
+         ["base", "total", "page", "par_page", "jeu", "format", "non_affiches", "joueurs", "teams"], set()),
+        ("JoueurParticipant", ["slug", "pseudo", "nom", "image", "departement", "teams"],
+         {"nom", "image", "departement"}),
+        ("TeamParticipante", ["slug", "nom", "tag", "logo", "alignes"], {"logo"}),
+        ("AligneCite", ["slug", "pseudo", "nom"], {"nom"}),
+        ("FormatEpreuve", ["participants", "titulaires"], {"titulaires"}),
+    ],
+)  # fmt: skip
+def test_participants(composants: Any, composant: str, cles: list[str], annulables: set[str]) -> None:
+    forme = composants[composant]
+
+    assert sorted(forme["required"]) == sorted(cles)
+    assert {champ for champ, propriete in forme["properties"].items() if propriete.get("nullable")} == annulables

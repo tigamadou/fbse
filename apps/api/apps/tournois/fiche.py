@@ -2,11 +2,12 @@
 
 from dataclasses import dataclass
 
+from apps.inscriptions.lecture import PageParticipants, participants
 from apps.inscriptions.nombres import inscrits_par_epreuve
 from apps.joueurs.lecture import code_court
 from apps.tournois.lecture import publies
 from apps.tournois.liens import PREFIXE
-from apps.tournois.models import Tournoi
+from apps.tournois.models import Tournoi, TournoiJeu
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -30,3 +31,20 @@ def lire_fiche(slug: str) -> FicheLue | None:
     if tournoi is None:
         return None
     return FicheLue(tournoi=tournoi, inscrits=inscrits_par_epreuve(tournoi), code_court=code_court(PREFIXE, tournoi.pk))
+
+
+@dataclass(frozen=True, kw_only=True)
+class ParticipantsLus:
+    # « jeu » et « tournoi » préchargés
+    epreuve: TournoiJeu
+    page: PageParticipants
+
+
+def lire_participants(slug: str, jeu: str, page: str) -> ParticipantsLus | None:
+    """L'épreuve du jeu demandé, la première à défaut. None : tournoi absent, en brouillon ou sans épreuve."""
+    tournoi = publies().filter(slug=slug).prefetch_related("liaisons__jeu").first()
+    epreuves = [] if tournoi is None else list(tournoi.liaisons.all())
+    if not epreuves:
+        return None
+    epreuve = next((choisie for choisie in epreuves if choisie.jeu.slug == jeu), epreuves[0])
+    return ParticipantsLus(epreuve=epreuve, page=participants(epreuve, page))

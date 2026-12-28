@@ -8,12 +8,13 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.inscriptions.serializers import ParticipantsTournoiSerializer
 from apps.joueurs.serializers import ErreurFicheSerializer
 from apps.noyau.traduction import PARAMETRE_LANGUE, lire_langue
 from apps.selections.lecture import instantane
 from apps.tournois.annuaire import annuaire
 from apps.tournois.calendrier import calendrier
-from apps.tournois.fiche import lire_fiche
+from apps.tournois.fiche import lire_fiche, lire_participants
 from apps.tournois.lecture import publies
 from apps.tournois.serializers import (
     AnnuaireTournoisSerializer,
@@ -109,6 +110,32 @@ class FicheTournoiView(APIView):
                 return Response({"detail": "introuvable"}, status=404)
             contexte = {"langue": langue, "aujourdhui": timezone.localdate()}
             return Response(FicheTournoiSerializer(fiche, context=contexte).data)
+
+
+class ParticipantsTournoiView(APIView):
+    """Une page des participants d'une épreuve."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        operation_id="lire_participants",
+        parameters=[
+            OpenApiParameter("jeu", str, description="Adresse d'un jeu du tournoi ; absent ou inconnu : le premier"),
+            OpenApiParameter("page", str, description="Ramenée dans les bornes"),
+            PARAMETRE_LANGUE,
+        ],
+        responses={200: ParticipantsTournoiSerializer, 404: ErreurFicheSerializer},
+    )
+    def get(self, request: Request, slug: str) -> Response:
+        # La réponse n'a aucun texte traduit : seule une langue inconnue est refusée
+        lire_langue(request)
+        parametres = request.query_params
+        with instantane():
+            lu = lire_participants(slug, parametres.get("jeu", ""), parametres.get("page", ""))
+            if lu is None:
+                return Response({"detail": "introuvable"}, status=404)
+            return Response(ParticipantsTournoiSerializer(lu).data)
 
 
 # Routes d'état, lues par le proxy du site avant le rendu : vues Django simples, sans négociation ni corps

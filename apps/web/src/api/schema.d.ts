@@ -514,6 +514,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tournois/{slug}/participants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Une page des participants d'une épreuve. */
+        get: operations["lire_participants"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -576,6 +593,11 @@ export interface components {
              */
             langue: components["schemas"]["LangueEnum"];
             image: components["schemas"]["Image"] | null;
+        };
+        AligneCite: {
+            slug: string;
+            pseudo: string;
+            nom: string | null;
         };
         /**
          * @description * `gauche` - gauche
@@ -1335,6 +1357,14 @@ export interface components {
             nom: string | null;
             image: components["schemas"]["Image"] | null;
         };
+        JoueurParticipant: {
+            slug: string;
+            pseudo: string;
+            nom: string | null;
+            image: components["schemas"]["Image"] | null;
+            departement: components["schemas"]["DepartementCite"] | null;
+            teams: components["schemas"]["TeamCitee"][];
+        };
         JourCalendrier: {
             /** Format: date */
             jour: string;
@@ -1601,6 +1631,20 @@ export interface components {
         Partenaires: {
             niveaux: components["schemas"]["NiveauPartenaires"][];
         };
+        ParticipantsTournoi: {
+            /** @description Inscrits de l'épreuve */
+            base: number;
+            /** @description Participants qui peuvent être montrés */
+            total: number;
+            page: number;
+            par_page: number;
+            /** @description Adresse du jeu servi */
+            jeu: string;
+            format: components["schemas"]["FormatEpreuve"];
+            non_affiches: number;
+            joueurs: components["schemas"]["JoueurParticipant"][];
+            teams: components["schemas"]["TeamParticipante"][];
+        };
         PassageJoueur: {
             role: "joueur" | "manager" | "entraineur";
             capitaine: boolean;
@@ -1782,6 +1826,13 @@ export interface components {
             /** @description Personnes de l'effectif actuel */
             membres: number;
             jeux: components["schemas"]["JeuCite"][];
+        };
+        TeamParticipante: {
+            slug: string;
+            nom: string;
+            tag: string;
+            logo: components["schemas"]["Image"] | null;
+            alignes: components["schemas"]["AligneCite"][];
         };
         TexteOfficiel: {
             famille: "statuts" | "reglement-interieur" | "reglement-sportif" | "reglement-disciplinaire" | "politiques" | "assemblees";
@@ -2807,6 +2858,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FicheTournoi"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurFiche"];
+                };
+            };
+        };
+    };
+    lire_participants: {
+        parameters: {
+            query?: {
+                /** @description Adresse d'un jeu du tournoi ; absent ou inconnu : le premier */
+                jeu?: string;
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+                /** @description Ramenée dans les bornes */
+                page?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParticipantsTournoi"];
                 };
             };
             404: {

@@ -5,6 +5,7 @@ from apps.tournois.views import (
     CalendrierView,
     FicheTournoiView,
     ListeTournoisView,
+    ParticipantsTournoiView,
     etat_calendrier,
     etat_tournois,
 )
@@ -13,6 +14,11 @@ from apps.tournois.views import (
 urlpatterns = [
     path("tournois", never_cache(ListeTournoisView.as_view()), name="lister-tournois"),
     path("tournois/<slug:slug>", never_cache(FicheTournoiView.as_view()), name="lire-tournoi"),
+    path(
+        "tournois/<slug:slug>/participants",
+        never_cache(ParticipantsTournoiView.as_view()),
+        name="lire-participants",
+    ),
     path("etats/tournois", never_cache(etat_tournois), name="etat-tournois"),
     path("calendrier", never_cache(CalendrierView.as_view()), name="lire-calendrier"),
     path("etats/calendrier", never_cache(etat_calendrier), name="etat-calendrier"),

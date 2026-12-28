@@ -1139,6 +1139,51 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErreurFiche'
           description: ''
+  /api/v1/tournois/{slug}/participants:
+    get:
+      operationId: lire_participants
+      description: Une page des participants d'une épreuve.
+      parameters:
+      - in: query
+        name: jeu
+        schema:
+          type: string
+        description: 'Adresse d''un jeu du tournoi ; absent ou inconnu : le premier'
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: query
+        name: page
+        schema:
+          type: string
+        description: Ramenée dans les bornes
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - tournois
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParticipantsTournoi'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurFiche'
+          description: ''
 components:
   schemas:
     Accueil:
@@ -1322,6 +1367,20 @@ components:
       - nom
       - slug
       - statut
+    AligneCite:
+      type: object
+      properties:
+        slug:
+          type: string
+        pseudo:
+          type: string
+        nom:
+          type: string
+          nullable: true
+      required:
+      - nom
+      - pseudo
+      - slug
     AlignementEnum:
       enum:
       - gauche
@@ -3305,6 +3364,35 @@ components:
       - nom
       - pseudo
       - slug
+    JoueurParticipant:
+      type: object
+      properties:
+        slug:
+          type: string
+        pseudo:
+          type: string
+        nom:
+          type: string
+          nullable: true
+        image:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+        departement:
+          allOf:
+          - $ref: '#/components/schemas/DepartementCite'
+          nullable: true
+        teams:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeamCitee'
+      required:
+      - departement
+      - image
+      - nom
+      - pseudo
+      - slug
+      - teams
     JourCalendrier:
       type: object
       properties:
@@ -4009,6 +4097,44 @@ components:
             $ref: '#/components/schemas/NiveauPartenaires'
       required:
       - niveaux
+    ParticipantsTournoi:
+      type: object
+      properties:
+        base:
+          type: integer
+          description: Inscrits de l'épreuve
+        total:
+          type: integer
+          description: Participants qui peuvent être montrés
+        page:
+          type: integer
+        par_page:
+          type: integer
+        jeu:
+          type: string
+          description: Adresse du jeu servi
+        format:
+          $ref: '#/components/schemas/FormatEpreuve'
+        non_affiches:
+          type: integer
+        joueurs:
+          type: array
+          items:
+            $ref: '#/components/schemas/JoueurParticipant'
+        teams:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeamParticipante'
+      required:
+      - base
+      - format
+      - jeu
+      - joueurs
+      - non_affiches
+      - page
+      - par_page
+      - teams
+      - total
     PassageJoueur:
       type: object
       properties:
@@ -4510,6 +4636,29 @@ components:
       - slug
       - tag
       - ville
+    TeamParticipante:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        tag:
+          type: string
+        logo:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+        alignes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AligneCite'
+      required:
+      - alignes
+      - logo
+      - nom
+      - slug
+      - tag
     TexteOfficiel:
       type: object
       properties:

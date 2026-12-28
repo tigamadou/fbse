@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { verifierDemo } from '../../outils/demo';
+import { attendreHydratation } from '../../outils/hydratation';
 import { zonesTropPetites } from '../../outils/zone-tactile';
 
 const ADRESSE = '/demo/composants/c-tournament-directory';
@@ -107,6 +108,37 @@ for (const [langue, prefixe] of [
     }
   });
 }
+
+test('à partir de 768 px, le jour et le mois les plus longs tiennent sur une ligne', async ({ page }) => {
+  test.skip(largeur(page) < 768, 'Colonne de date à partir de 768 px');
+  await page.goto(ADRESSE);
+  await attendreHydratation(page.locator('main'));
+  // Toutes les abréviations des deux langues : les dates de la planche ne les montrent pas toutes
+  const coupees = await lignes(page)
+    .first()
+    .evaluate((ligne) => {
+      const [semaine, mois] = ['semaine', 'mois'].map((nom) =>
+        ligne.querySelector(`.c-tournament-directory__${nom}`)!,
+      );
+      const noms = (locale: string, options: Intl.DateTimeFormatOptions, nombre: number) =>
+        Array.from({ length: nombre }, (_, rang) =>
+          new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...options }).format(
+            new Date(Date.UTC(2001, options.month ? rang : 0, options.month ? 1 : rang + 1)),
+          ),
+        );
+      return ['fr-FR', 'en-GB'].flatMap((locale) =>
+        noms(locale, { weekday: 'short' }, 7).flatMap((jour) =>
+          noms(locale, { month: 'short' }, 12).flatMap((nom) => {
+            semaine!.textContent = jour;
+            mois!.textContent = nom;
+            // Sinon le point qui les sépare ouvre une ligne
+            return semaine!.getBoundingClientRect().y === mois!.getBoundingClientRect().y ? [] : [`${jour} ${nom}`];
+          }),
+        ),
+      );
+    });
+  expect(coupees).toEqual([]);
+});
 
 test('à partir de 1024 px, les colonnes sont alignées d’une ligne à l’autre', async ({ page }) => {
   test.skip(largeur(page) < 1024, 'Une rangée de colonnes à partir de 1024 px');

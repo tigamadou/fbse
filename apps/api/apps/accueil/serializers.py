@@ -10,7 +10,8 @@ from rest_framework import serializers
 
 from apps.actualites.serializers import LANGUES, ArticleResumeSerializer
 from apps.images.serializers import ImageSerializer
-from apps.noyau.traduction import langue_servie, traduit
+from apps.noyau.traduction import traduit
+from apps.tournois.lecture import langue_du_tournoi, statut_public
 from apps.tournois.models import Tournoi
 
 STATUTS_PUBLICS = ["en-cours", "a-venir"]
@@ -33,11 +34,10 @@ class AccueilTournoiSerializer(serializers.Serializer[Any]):
     # « statut » de plus renommerait celle de la route de santé
     @extend_schema_field({"oneOf": [{"type": "string", "enum": [valeur]} for valeur in STATUTS_PUBLICS]})
     def get_statut(self, tournoi: Tournoi) -> str:
-        return "en-cours" if tournoi.statut == Tournoi.Statut.EN_COURS else "a-venir"
+        return statut_public(tournoi)
 
     def to_representation(self, instance: Tournoi) -> dict[str, Any]:
-        # Même règle que le tournoi lié d'un article : une seule langue par tournoi sur tout le site
-        servie = langue_servie(instance, ["nom", "lieu"], self.context["langue"])
+        servie = langue_du_tournoi(instance, self.context["langue"])
         jeu = instance.premier_jeu
         image = instance.image
         return {

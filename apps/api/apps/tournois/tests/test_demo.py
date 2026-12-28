@@ -5,6 +5,7 @@ from django.utils import timezone
 
 from apps.communautes.models import Communaute
 from apps.jeux.models import Jeu
+from apps.liens.models import Lien
 from apps.lieux.models import Lieu
 from apps.tournois.demo import charger
 from apps.tournois.lecture import rattaches
@@ -102,13 +103,67 @@ def test_les_tournois_de_demonstration_sont_rattaches_a_leur_lieu_et_communaute(
     assert rattaches(Communaute.objects.get(slug="tekken-cotonou").tournois.all()).nombre == 1
 
 
+def test_les_lieux_de_demonstration_suivent_le_modele() -> None:
+    charger()
+
+    assert list(Tournoi.objects.filter(en_ligne=True).values_list("slug", flat=True)) == [
+        "championnat-national-mlbb-saison-1"
+    ]
+    assert not Tournoi.objects.filter(lieu_accueil__isnull=False).exclude(lieu_fr="", lieu_en="", departement="")
+    libres = Tournoi.objects.filter(lieu_accueil__isnull=True, en_ligne=False)
+    assert dict(libres.values_list("slug", "departement")) == {
+        "coupe-du-benin-ea-fc-27": "littoral",
+        "coupe-de-l-oueme-tekken": "oueme",
+        "open-des-collines": "collines",
+    }
+
+
 def test_la_relance_detache_un_tournoi_que_la_demonstration_ne_rattache_pas() -> None:
     charger()
     Tournoi.objects.filter(slug="coupe-de-l-oueme-tekken").update(
-        lieu_accueil=Lieu.objects.get(nom="Cyber Akpakpa"), communaute=Communaute.objects.get(slug="tekken-cotonou")
+        lieu_accueil=Lieu.objects.get(nom="Cyber Akpakpa"),
+        communaute=Communaute.objects.get(slug="tekken-cotonou"),
+        lieu_fr="",
+        lieu_en="",
+        departement="",
     )
 
     charger()
 
     detache = Tournoi.objects.get(slug="coupe-de-l-oueme-tekken")
     assert (detache.lieu_accueil, detache.communaute) == (None, None)
+    assert (detache.lieu_fr, detache.departement) == ("Porto-Novo", "oueme")
+
+
+def test_la_relance_garde_les_epreuves_et_les_liens() -> None:
+    charger()
+    epreuves = set(TournoiJeu.objects.values_list("pk", "tournoi_id", "jeu_id"))
+
+    charger()
+
+    assert set(TournoiJeu.objects.values_list("pk", "tournoi_id", "jeu_id")) == epreuves
+    assert len(epreuves) == 14
+    cibles = list(Lien.objects.filter(prefixe="t").values_list("cible", flat=True))
+    assert sorted(cibles) == sorted(str(pk) for pk in Tournoi.objects.values_list("pk", flat=True))
+    etape_3 = Tournoi.objects.get(slug="open-national-tekken-8-etape-3")
+    assert Lien.objects.get(prefixe="t", code="otk3").cible == str(etape_3.pk)
+
+
+def test_le_championnat_mlbb_se_joue_en_teams_de_cinq() -> None:
+    charger()
+
+    formats = {(e.jeu.code == "MLBB", e.participants, e.titulaires) for e in TournoiJeu.objects.select_related("jeu")}
+    assert formats == {(True, "teams", 5), (False, "joueurs", None)}
+    assert not Tournoi.objects.filter(homologue=True).exists()
+
+
+@pytest.mark.parametrize("modifie", ["termine", "annule", "brouillon", "en-cours"])
+def test_la_relance_retablit_un_statut_modifie(modifie: str) -> None:
+    charger()
+    slugs = ["clash-royale-parakou-cup", "coupe-du-benin-ea-fc-27", "open-national-tekken-8-etape-2"]
+    avant = dict(Tournoi.objects.values_list("slug", "statut"))
+    Tournoi.objects.filter(slug__in=slugs).update(statut=modifie)
+
+    charger()
+
+    assert dict(Tournoi.objects.values_list("slug", "statut")) == avant

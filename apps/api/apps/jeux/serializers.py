@@ -19,6 +19,7 @@ from apps.noyau.traduction import langue_servie, traduit
 from apps.teams.models import Team
 from apps.textes.models import Document
 from apps.textes.serializers import FormatField, LangueFichierField
+from apps.tournois.lecture import langue_du_tournoi, lieu_affiche, statut_public
 from apps.tournois.models import Tournoi
 
 STATUTS_PUBLICS = ["en-cours", "a-venir"]
@@ -123,8 +124,7 @@ class JeuTournoiPasseSerializer(serializers.Serializer[Any]):
     fin = serializers.DateField()
 
     def to_representation(self, instance: Tournoi) -> dict[str, Any]:
-        # Même règle que l'accueil : une seule langue par tournoi sur tout le site
-        servie = langue_servie(instance, ["nom", "lieu"], self.context["langue"])
+        servie = langue_du_tournoi(instance, self.context["langue"])
         return {
             "slug": instance.slug,
             "nom": traduit(instance, "nom", servie),
@@ -141,11 +141,11 @@ class JeuTournoiAnnonceSerializer(JeuTournoiPasseSerializer):
     # Un choix par valeur, comme l'accueil : une énumération « statut » de plus renommerait celle de la route de santé
     @extend_schema_field({"oneOf": [{"type": "string", "enum": [valeur]} for valeur in STATUTS_PUBLICS]})
     def get_statut(self, tournoi: Tournoi) -> str:
-        return "en-cours" if tournoi.statut == Tournoi.Statut.EN_COURS else "a-venir"
+        return statut_public(tournoi)
 
     def to_representation(self, instance: Tournoi) -> dict[str, Any]:
         commun = super().to_representation(instance)
-        return commun | {"lieu": traduit(instance, "lieu", commun["langue"]), "statut": self.get_statut(instance)}
+        return commun | {"lieu": lieu_affiche(instance, commun["langue"]), "statut": self.get_statut(instance)}
 
 
 class JeuCommunauteSerializer(serializers.Serializer[Any]):

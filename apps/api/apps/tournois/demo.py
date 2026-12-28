@@ -13,6 +13,7 @@ from apps.jeux.models import Jeu
 from apps.lieux import demo as demo_lieux
 from apps.lieux.models import Lieu
 from apps.tournois.models import Tournoi
+from apps.tournois.services import DonneesEpreuve, DonneesTournoi, changer_statut, enregistrer_tournoi
 
 Statut = Tournoi.Statut
 
@@ -213,11 +214,33 @@ LIEUX = {
     "Salle Pahou, Ouidah": "Salle Pahou",
     "Palais des Congrès, Parakou": "Palais des Congrès",
 }
+EN_LIGNE = "En ligne"
+# Textes libres : leur département ne se déduit d'aucun lieu
+DEPARTEMENTS = {"Stade de l'Amitié, Cotonou": "littoral", "Porto-Novo": "oueme", "Dassa-Zoumè": "collines"}
+# Slug du tournoi : code de son lien court ; les autres sont tirés au sort
+CODES = {"open-national-tekken-8-etape-3": "otk3"}
+# L'ordre des statuts, chacun atteignable depuis ses voisins
+CHAINE = (Statut.BROUILLON, Statut.A_VENIR, Statut.INSCRIPTIONS_OUVERTES, Statut.EN_COURS, Statut.TERMINE)
 # Slug du tournoi : slug de la communauté qui l'organise
 COMMUNAUTES = {
     "tekken-cotonou-monthly-8": "tekken-cotonou",
     "tekken-cotonou-monthly-10": "tekken-cotonou",
 }
+
+
+def _amener(tournoi: Tournoi, voulu: Tournoi.Statut) -> None:
+    """Un pas à la fois : le service ne saute pas de statut. Un annulé repasse d'abord par « à venir »."""
+    if tournoi.statut == Statut.ANNULE:
+        changer_statut(tournoi, Statut.A_VENIR)
+    while tournoi.statut != voulu:
+        rang = CHAINE.index(Statut(tournoi.statut))
+        changer_statut(tournoi, CHAINE[rang + (1 if CHAINE.index(voulu) > rang else -1)])
+
+
+def _epreuve(jeu: Jeu) -> DonneesEpreuve:
+    if jeu.code == "MLBB":
+        return DonneesEpreuve(jeu=jeu, participants="teams", titulaires=5)
+    return DonneesEpreuve(jeu=jeu)
 
 
 def charger() -> None:
@@ -229,20 +252,23 @@ def charger() -> None:
     communautes = {slug: Communaute.objects.get(slug=communaute) for slug, communaute in COMMUNAUTES.items()}
     aujourdhui = timezone.localdate()
     for exemple in TOURNOIS:
-        tournoi, _ = Tournoi.objects.update_or_create(
+        en_ligne, lieu = exemple.lieu_fr == EN_LIGNE, lieux.get(exemple.lieu_fr)
+        libre = not (en_ligne or lieu)
+        donnees = DonneesTournoi(
             slug=exemple.slug,
-            defaults={
-                "nom_fr": exemple.nom_fr,
-                "nom_en": exemple.nom_en,
-                "debut": aujourdhui + timedelta(days=exemple.debut),
-                "fin": aujourdhui + timedelta(days=exemple.fin),
-                "lieu_fr": exemple.lieu_fr,
-                "lieu_en": exemple.lieu_en,
-                "lieu_accueil": lieux.get(exemple.lieu_fr),
-                "communaute": communautes.get(exemple.slug),
-                "statut": exemple.statut,
-                "officiel": exemple.officiel,
-                "image": None if exemple.photo is None else photo_demo(exemple.photo),
-            },
+            nom_fr=exemple.nom_fr,
+            nom_en=exemple.nom_en,
+            debut=aujourdhui + timedelta(days=exemple.debut),
+            fin=aujourdhui + timedelta(days=exemple.fin),
+            en_ligne=en_ligne,
+            lieu_fr=exemple.lieu_fr if libre else "",
+            lieu_en=exemple.lieu_en if libre else "",
+            lieu_accueil=lieu,
+            departement=DEPARTEMENTS[exemple.lieu_fr] if libre else "",
+            communaute=communautes.get(exemple.slug),
+            officiel=exemple.officiel,
+            image=None if exemple.photo is None else photo_demo(exemple.photo),
+            epreuves=[_epreuve(jeux[code]) for code in exemple.jeux],
+            code=CODES.get(exemple.slug),
         )
-        tournoi.definir_jeux([jeux[code] for code in exemple.jeux])
+        _amener(enregistrer_tournoi(donnees, Tournoi.objects.filter(slug=exemple.slug).first()), exemple.statut)

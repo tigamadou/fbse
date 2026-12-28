@@ -164,6 +164,28 @@ def test_le_tournoi_n_est_en_anglais_que_si_nom_et_lieu_le_sont(
     assert [(t["nom"], t["langue"]) for t in tournois] == [attendu]
 
 
+@pytest.mark.parametrize(
+    ("champs", "attendu"),
+    [
+        ({"lieu_accueil": True}, ("Cup", "en")),
+        ({"en_ligne": True}, ("Cup", "en")),
+        ({"en_ligne": True, "presentation_fr": "Texte"}, ("Coupe", "fr")),
+    ],
+    ids=["rattache", "en-ligne", "presentation non traduite"],
+)
+def test_la_langue_du_tournoi_suit_la_regle_commune(
+    client: Client, champs: dict[str, Any], attendu: tuple[str, str]
+) -> None:
+    if "lieu_accueil" in champs:
+        champs = {"lieu_accueil": creer_lieu()}
+    creer_tournoi(nom_fr="Coupe", nom_en="Cup", **champs)
+
+    [tournoi] = lire(client, "?langue=en")["tournois"]
+
+    assert (tournoi["nom"], tournoi["langue"]) == attendu
+    assert set(tournoi) == {"slug", "nom", "code", "statut", "langue", "image"}
+
+
 @pytest.mark.parametrize("nombre", [0, 2, 6])
 def test_seuls_les_jeux_actifs_dans_l_ordre_choisi(client: Client, nombre: int) -> None:
     for rang in range(nombre, 0, -1):

@@ -273,7 +273,7 @@ lignes semées le sont). Les entrées que les services écrivent eux-mêmes à l
 **Fichiers :** créer `parametres/demo.py`, `parametres/tests/test_demo.py`.
 
 Une base neuve peut démarrer en maintenance (§ 9) : la démonstration, les e2e et `make poids` demandent le site ouvert.
-`def charger() -> None` : garde locale, `administration.demo.charger()`, puis, seulement si `maintenance()` est active,
+`def charger() -> None` : garde locale, `administration.demo.charger()`, puis, seulement si `maintenance().active`,
 `modifier("maintenance", {…inactive}, par=compte("super"))`. Aucun autre réglage : identité, barème, inscriptions et
 destinataires gardent leurs valeurs ; SMTP vide (Mailpit en local) ; aucun accès pilote.
 

@@ -39,7 +39,7 @@ Ouvrir `fbse.bj` au public, le garder ouvert, et pouvoir tout retrouver après u
 ## 4. Serveur
 
 - Départ : 4 processeurs, 8 Go de mémoire, 160 Go de disque, Linux avec mises à jour de sécurité automatiques. Taille vérifiée par le test de charge. **Lieu** : à choisir par le porteur avec l'avis du juriste, car des données de mineurs peuvent sortir du Bénin.
-- Accès par clé seulement, pas de compte `root` à distance, pare-feu : 80, 443 et l'accès d'administration. Base, Redis, S3 et Mailpit jamais joignables de l'extérieur ; **Mailpit n'est pas installé**.
+- Accès par clé seulement, pas de compte `root` à distance, pare-feu : 80, 443 et l'accès d'administration. Base, Redis, S3 et Mailpit jamais joignables de l'extérieur ; **Mailpit n'est pas installé en production**. Sur la pile d'essai seulement, il reçoit les e-mails, derrière le mot de passe de cette pile : aucun n'en sort.
 - Fichier Compose de production à part : images construites par la CI et figées par empreinte, aucun code monté, conteneurs sans droits d'administrateur, limites de mémoire, redémarrage automatique, journaux limités en taille.
 - **Secrets** dans un fichier du serveur, jamais dans le dépôt ni dans une image ; liste documentée, procédure de remplacement. Le démarrage échoue avec un message clair si un secret manque, est celui du développement, ou si `FBSE_ENV` n'est ni « production » ni « essai ».
 - **`FBSE_ENV=essai`**, valeur nouvelle : tous les réglages de la production, sauf que `make demo` y est permis et qu'aucun e-mail ne sort. Tout contrôle existant qui compare à « local » la traite comme la production.
@@ -136,35 +136,33 @@ Outils de sauvegarde et de surveillance, forme des scripts, outil de charge.
 
 **Deux temps.** D'abord une mission devteam `mise-en-production`, branche `feature/mise-en-production`, partie de `develop` **après la fusion de la 7b** : elle prépare et prouve tout **en local**, sans compte, paiement, DNS ni
 serveur. Ensuite une session avec le porteur, décrite étape par étape dans [ouverture.md](../plans/mise-en-production/ouverture.md) : aucune tâche planifiée ne l'exécute. Plans :
-[docs/superpowers/plans/mise-en-production/](../plans/mise-en-production/README.md). Dix lots.
+[docs/superpowers/plans/mise-en-production/](../plans/mise-en-production/README.md). Onze lots.
 
 ```
-1-images ─┬─ 2-durcissement (1) ──────────┬─ 5-deploiement (1, 2) ─ 7-surveillance (3, 5) ─┐
-          └─ 3-sauvegardes (1) ───────────┘                                                │
-4-controle-ouverture ── 6-ecran-maintenance (3, 4) ────────────────────────────────────────┼─ 10-repetition
-8-charge (1) ──────────────────────────────────────────────────────────────────────────────┤
-9-textes-definitifs ───────────────────────────────────────────────────────────────────────┘
+1 → 2 (1)        1, 4 → 3        1, 2 → 5        3, 4 → 6        3, 5 → 7        1 → 8        2, 6 → 11
+1 → 9        4 : sans attente        10 : tous les autres
 ```
 
 | Lot | Attend | Profil | Contenu | Fichiers exclusifs, chemins depuis la racine |
 |---|---|---|---|---|
-| `1-images` | | complet | Images de production, Compose de production et d'essai, `FBSE_ENV=essai`, refus de démarrer sans secret | `docker/prod/**`, `compose.prod.yml`, `compose.essai.yml`, `apps/api/config/**`, `apps/web/next.config.ts`, `apps/web/src/config/**`, `.env.production.example`, `Makefile`, `docs/exploitation/secrets.md` |
-| `2-durcissement` | 1 | complet | En-têtes, politique de contenu, page de secours, limites de débit, adresse IP du visiteur, journaux masqués, erreur 500 sans corps | `docker/Caddyfile*`, `docker/secours/**`, `apps/api/apps/noyau/**`, `apps/web/src/proxy*.ts`, `apps/web/src/app/{qr,affiche}/**`, `apps/web/src/app/global-error*`, `tests/**`, `apps/web/e2e/tests/securite.spec.ts` |
-| `3-sauvegardes` | 1 | api | Sauvegarde chiffrée vers un S3 externe (faux service en local), garde, restauration isolée, effacements rejoués | `scripts/sauvegarde/**`, `docker/sauvegarde/**`, `compose.sauvegarde.yml`, `apps/api/apps/effacements/**`, `apps/api/apps/sauvegardes/**`, `docs/exploitation/sauvegardes.md` |
+| `1-images` | | complet | Images de production, Compose de production et d'essai, `FBSE_ENV=essai`, refus de démarrer sans secret | `docker/prod/**`, `compose.prod.yml`, `compose.essai.yml`, `apps/api/config/**`, `apps/web/next.config.ts`, `apps/web/src/config/**`, `.env.production.example`, `Makefile`, `.gitignore`, `docs/exploitation/secrets.md`, `api:noyau/management/commands/donnees_demo.py`, `api:*/demo*.py` |
+| `2-durcissement` | 1 | complet | En-têtes, politique de contenu, page de secours, limites de débit, adresse IP du visiteur, journaux masqués, erreur 500 sans corps | `docker/Caddyfile*`, `docker/prod/{Caddyfile*,routes.caddy}`, `make/securite.mk`, `apps/api/apps/noyau/**`, `apps/web/src/proxy*.ts`, `apps/web/src/app/{qr,affiche}/**`, `apps/web/src/app/global-error*`, `tests/**`, `apps/web/e2e/tests/securite.spec.ts` |
+| `3-sauvegardes` | 1, 4 | api | Sauvegarde chiffrée vers un S3 externe (faux service en local), garde, restauration isolée et restauration complète, effacements rejoués | `scripts/sauvegarde/**`, `docker/sauvegarde/**`, `compose.sauvegarde.yml`, `make/sauvegarde.mk`, `apps/api/apps/ouverture/tests/test_ensemble.py`, `apps/api/apps/effacements/**`, `apps/api/apps/sauvegardes/**`, `docs/exploitation/sauvegardes.md` |
 | `4-controle-ouverture` | | api | Commande du § 10 : tout ce qui bloque l'ouverture | `apps/api/apps/ouverture/**`, `docs/exploitation/ouverture.md` |
 | `5-deploiement` | 1, 2 | complet | Construction en CI, déploiement validé à la main, contrôles, retour en arrière, migrations compatibles | `.github/workflows/**`, `scripts/deploiement/**`, `scripts/migrations-compatibles*`, `Makefile`, `make/production.mk`, `docs/exploitation/deployer.md` |
 | `6-ecran-maintenance` | 3, 4 | complet | Sauvegardes et contrôle d'ouverture dans l'onglet Maintenance | `apps/api/apps/{sauvegardes,ouverture}/admin/**`, `apps/web/src/app/(admin)/admin/parametres/**`, `apps/web/src/api/admin/maintenance*.ts`, `apps/web/e2e/tests/admin/maintenance.spec.ts`, fichiers générés |
-| `7-surveillance` | 3, 5 | complet | Adresse de santé détaillée, alertes, erreurs regroupées sans donnée personnelle, fiches d'intervention | `apps/api/apps/surveillance/**`, `docker/surveillance/**`, `compose.surveillance.yml`, `docs/exploitation/alertes/**` |
+| `7-surveillance` | 3, 5 | complet | Adresse de santé détaillée, alertes, erreurs regroupées sans donnée personnelle, fiches d'intervention | `apps/api/apps/surveillance/**`, `docker/surveillance/**`, `compose.surveillance.yml`, `apps/web/src/instrumentation*.ts`, `docs/exploitation/alertes/**` |
 | `8-charge` | 1 | complet | Scénarios du § 8, mesurés sur les images de production | `charge/**`, `make/charge.mk`, `docs/exploitation/charge.md` |
-| `9-textes-definitifs` | | complet | Emplacements des informations légales à fournir, versions 1.0 prêtes à recevoir les textes du juriste | `apps/api/apps/legal/**`, `docs/exploitation/textes.md` |
-| `10-repetition` | 1 à 9 | complet | Répétition entière en local : serveur vide, déploiement, panne, retour, restauration ; revue de sécurité ; guide `ouverture.md` | `docs/exploitation/**`, `docs/superpowers/plans/mise-en-production/ouverture.md`, `apps/web/e2e/tests/**`, `docs/superpowers/specs/README.md`, `README.md` |
+| `9-textes-definitifs` | 1 | complet | Emplacements des informations légales à fournir, versions 1.0 prêtes à recevoir les textes du juriste | `apps/api/apps/legal/**`, `docs/exploitation/textes.md` |
+| `11-moteurs-de-recherche` | 2, 6 | complet | `robots.txt`, plan du site, aperçus de partage | Liste dans le plan ; fichiers générés après le 6 |
+| `10-repetition` | tous | complet | Répétition entière en local : serveur vide, déploiement, panne, retour, restauration ; revue de sécurité ; guide `ouverture.md` | `docs/exploitation/**`, `docs/superpowers/plans/mise-en-production/ouverture.md`, `apps/web/e2e/tests/**`, `docs/superpowers/specs/README.md`, `README.md`, `docs/administration.md` |
 
 ### Contrats entre lots
 
 - **Variables** : le lot 1 dresse la liste unique dans `.env.production.example`, sans valeur ; les autres n'en ajoutent pas, ils la demandent.
 - **Commandes** : `make prod-construire`, `make prod-demarrer`, `make sauvegarder`, `make restaurer-essai`, `make controle-ouverture`, `make deployer VERSION=…`, `make revenir`. Aucune ne vise une machine distante sans adresse donnée
   par le porteur au moment du lancement.
-- `sauvegardes.lecture.etat() -> list[Sauvegarde]` (date, taille, réussie, essai de restauration) ; `ouverture.controler() -> list[Point]` (cle, bloquant, detail) ; `noyau.sante` garde sa réponse actuelle, le détail passe par
+- `sauvegardes.lecture.etat() -> list[Sauvegarde]` (`date`, `taille`, `reussie`, `complete`, `essai_le`, `essai_reussi`) ; `ouverture.controles.controler() -> list[Point]` (`cle`, `bloquant`, `detail` ; seulement ce qui manque) ; `noyau.sante` garde sa réponse actuelle, le détail passe par
   `surveillance`.
 
 ### Table de contrôle
@@ -173,7 +171,9 @@ serveur. Ensuite une session avec le porteur, décrite étape par étape dans [o
 |---|---|---|---|
 | 1 | 2, 3, 5, 8 | Images, Compose | Successifs ; chaque service ajouté a son fichier Compose |
 | 2 | 5 | Caddy | Successifs |
+| 4 | 3 | Type `Point`, contrôles découverts | Successifs |
 | 3, 4 | 6 | Lecture des états | Successifs |
+| 6 | 11 | Fichiers générés | Successifs |
 | 5 | 8 | `Makefile` | Au 5 ; le lot 1 y met l'inclusion de `make/*.mk` si elle manque, avant lui |
 | 9 | 4 | Version légale provisoire | Le 4 lit la base, aucun fichier commun |
 
@@ -185,3 +185,12 @@ Rendus au découpage, le 2026-12-28 :
 - **Images construites par la CI** : gardées comme artefacts tant que le porteur n'a pas choisi où les publier.
 - **Workflow de déploiement** : livré inactif, sans environnement ni clé ; le porteur l'active pendant la session d'ouverture.
 - **Revue de sécurité extérieure** : prévue sur la pile d'essai, à la décision du porteur.
+
+Rendus à la relecture croisée des plans, le 2026-12-28 (le détail est dans les « Arbitrages reçus » de chaque plan) :
+
+- **Lot 11 ajouté** : aucune mission ne livrait `robots.txt` ni le plan du site, promis au § 10.
+- **Serveur perdu** : la restauration complète vers une machine vide est écrite et répétée, pas seulement l'essai mensuel.
+- **Copies horaires des jours de tournoi** : base seule, gardées 30 jours. Un fichier envoyé le jour d'une panne est perdu. *À confirmer par le porteur.*
+- **Contrôle d'ouverture** : il avertit mais n'empêche pas de rouvrir après une maintenance ordinaire. *À confirmer par le porteur.*
+- **Journaux** : purgés à 29 jours ; PostgreSQL n'écrit plus ses instructions en échec, car elles recopient les valeurs.
+- **À fournir en plus du § 12** : un point de surveillance hors du serveur et un compte d'envoi distinct pour les alertes.

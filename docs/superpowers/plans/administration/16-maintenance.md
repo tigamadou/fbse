@@ -88,7 +88,7 @@ Un nom différent s'adapte ; une capacité absente arrête la tâche et se signa
 
 - Lot 2 : `parametres.lecture.lire() -> Parametres` et les noms de ses champs : maintenance active, message FR et EN,
   comptes ouverts, réclamations ouvertes, nom, logo, réseaux (WhatsApp compris).
-- Lot 2 : `lecture.maintenance()` rend un booléen ; `lecture.pilote(jeton) -> bool` (faux pour un jeton vide, inconnu ou
+- Lot 2 : `lecture.maintenance()` rend un objet `Maintenance` (lire `.active`) ; `lecture.pilote(jeton) -> bool` (faux pour un jeton vide, inconnu ou
   révoqué) ; alphabet et longueur du jeton (supposés `token_urlsafe`, 16 à 128 caractères).
 - Lot 2 : la valeur **par défaut** de la maintenance est « ouvert » ; la base neuve de production démarre fermée par une
   valeur écrite (migration), jamais par le défaut. Sinon un réglage illisible fermerait le site.

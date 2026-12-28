@@ -12,7 +12,11 @@ test.each<[string, Record<string, string | string[]>, CriteresTournois]>([
   ['la première valeur d’un paramètre répété', { statut: ['termine', 'annule'] }, { statut: 'termine' }],
   ['jeu répété, sans doublon ni vide', { jeu: ['', 'b', 'a', 'b'] }, { jeu: ['b', 'a'] }],
   ['jeu mal formé', { jeu: '..' }, {}],
-  ['vingt jeux au plus', { jeu: Array.from({ length: 21 }, (_, i) => `j${i}`) }, { jeu: Array.from({ length: 20 }, (_, i) => `j${i}`) }],
+  [
+    'vingt jeux au plus',
+    { jeu: Array.from({ length: 21 }, (_, i) => `j${i}`) },
+    { jeu: Array.from({ length: 20 }, (_, i) => `j${i}`) },
+  ],
   ['en ligne', { departement: 'en-ligne' }, { departement: 'en-ligne' }],
   ['des adresses mal formées', { departement: '..', lieu: 'a/b', communaute: "'" }, {}],
   ['des adresses bien formées', { lieu: 'salle', communaute: 'club' }, { lieu: 'salle', communaute: 'club' }],

@@ -43,6 +43,11 @@ const tournois = {
   },
   aucunPour: (recherche: string) => `Aucun tournoi trouvé pour «\u00a0${recherche}\u00a0»`,
   effacerFiltres: 'Effacer les filtres',
+  aVenirVide: {
+    titre: 'Aucun tournoi en cours ni à venir',
+    explication: 'Les tournois terminés restent consultables.',
+    action: 'Voir les tournois terminés',
+  },
   vide: { titre: 'Aucun tournoi pour le moment', explication: 'Aucun tournoi n’est annoncé.' },
   panne: { titre: 'Annuaire indisponible', explication: 'L’annuaire des tournois n’a pas pu être chargé.' },
   demo: {

@@ -71,3 +71,16 @@ test('« Inscriptions ouvertes » n’est écrit nulle part', () => {
   expect(chaines(fr).filter((texte) => /inscriptions ouvertes/i.test(texte))).toEqual([]);
   expect(chaines(en).filter((texte) => /registration(s)? (is |are )?open/i.test(texte))).toEqual([]);
 });
+
+test('rien à venir se distingue d’aucun résultat', () => {
+  expect(fr.aVenirVide).toEqual({
+    titre: 'Aucun tournoi en cours ni à venir',
+    explication: 'Les tournois terminés restent consultables.',
+    action: 'Voir les tournois terminés',
+  });
+  expect(en.aVenirVide).toEqual({
+    titre: 'No ongoing or upcoming tournament',
+    explication: 'Finished tournaments are still available.',
+    action: 'See finished tournaments',
+  });
+});

@@ -1,5 +1,5 @@
-"""Les joueurs fictifs qui remplissent les tournois : tous majeurs et affichables, avec les photos de démonstration à tour de rôle.
-Chargés seulement par la démonstration des inscriptions et par leurs teams, jamais par celle des joueurs.
+"""Les joueurs fictifs qui remplissent les tournois : tous majeurs et affichables, avec les photos de démonstration à
+tour de rôle. Chargés seulement par la démonstration des inscriptions et par leurs teams, jamais par celle des joueurs.
 """
 
 from typing import NamedTuple

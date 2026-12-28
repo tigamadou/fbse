@@ -89,6 +89,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/calendrier": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Un mois en semaines entières, ses tournois et les choix des filtres. */
+        get: operations["lire_calendrier"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/communautes": {
         parameters: {
             query?: never;
@@ -743,6 +760,25 @@ export interface components {
             commissions: components["schemas"]["Commission"][];
             ligues: components["schemas"]["Ligue"][];
         };
+        Calendrier: {
+            /** @description AAAA-MM */
+            mois: string;
+            /** @description AAAA-MM ; vide : rien avant */
+            precedent: string | null;
+            /** @description AAAA-MM ; vide : rien après */
+            suivant: string | null;
+            /**
+             * Format: date
+             * @description À l'heure du Bénin
+             */
+            aujourdhui: string;
+            /** @description Du lundi au dimanche, semaines entières */
+            jours: components["schemas"]["JourCalendrier"][];
+            tournois: {
+                [key: string]: components["schemas"]["TournoiCalendrier"];
+            };
+            filtres: components["schemas"]["FiltresCalendrier"];
+        };
         /**
          * @description * `competition` - competition
          *     * `institution` - institution
@@ -1056,6 +1092,10 @@ export interface components {
             villes: string[];
             jeux: components["schemas"]["JeuCite"][];
         };
+        FiltresCalendrier: {
+            jeux: components["schemas"]["JeuCite"][];
+            departements: components["schemas"]["DepartementCite"][];
+        };
         FiltresCommunautes: {
             jeux: components["schemas"]["JeuCite"][];
             villes: string[];
@@ -1202,6 +1242,12 @@ export interface components {
             pseudo: string;
             nom: string | null;
             image: components["schemas"]["Image"] | null;
+        };
+        JourCalendrier: {
+            /** Format: date */
+            jour: string;
+            /** @description Adresses des tournois de ce jour */
+            tournois: string[];
         };
         /**
          * @description * `fr` - fr
@@ -1658,6 +1704,27 @@ export interface components {
             /** @description Textes publiés de la famille, sans filtre ni recherche */
             total: number;
         };
+        TournoiCalendrier: {
+            slug: string;
+            nom: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** Format: date */
+            debut: string;
+            /** Format: date */
+            fin: string;
+            statut: "a-venir" | "en-cours" | "termine" | "annule";
+            jeux: components["schemas"]["JeuCite"][];
+            /** @description Vide : épreuves de formats différents */
+            format: components["schemas"]["FormatEpreuve"] | null;
+            en_ligne: boolean;
+            lieu: string;
+        };
         TournoiCommunauteFiltre: {
             slug: string;
             nom: string;
@@ -1855,6 +1922,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErreurFiche"];
+                };
+            };
+        };
+    };
+    lire_calendrier: {
+        parameters: {
+            query?: {
+                /** @description Un département ou en-ligne ; ignoré sinon */
+                departement?: string;
+                /** @description Adresses de jeux actifs ; inconnues ignorées */
+                jeu?: string[];
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+                /** @description AAAA-MM, de 2000 à 2100 ; sinon le mois en cours au Bénin */
+                mois?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Calendrier"];
                 };
             };
         };

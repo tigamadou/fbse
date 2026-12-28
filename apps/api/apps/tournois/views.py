@@ -11,8 +11,9 @@ from rest_framework.views import APIView
 from apps.noyau.traduction import PARAMETRE_LANGUE, lire_langue
 from apps.selections.lecture import instantane
 from apps.tournois.annuaire import annuaire
+from apps.tournois.calendrier import calendrier
 from apps.tournois.lecture import publies
-from apps.tournois.serializers import AnnuaireTournoisSerializer
+from apps.tournois.serializers import AnnuaireTournoisSerializer, CalendrierSerializer
 
 
 class ListeTournoisView(APIView):
@@ -54,10 +55,47 @@ class ListeTournoisView(APIView):
             return Response(AnnuaireTournoisSerializer(lu, context=contexte).data)
 
 
-# Route d'état, lue par le proxy du site avant le rendu : vue Django simple, sans négociation ni corps
+class CalendrierView(APIView):
+    """Un mois en semaines entières, ses tournois et les choix des filtres."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        operation_id="lire_calendrier",
+        parameters=[
+            OpenApiParameter("mois", str, description="AAAA-MM, de 2000 à 2100 ; sinon le mois en cours au Bénin"),
+            OpenApiParameter("jeu", str, many=True, description="Adresses de jeux actifs ; inconnues ignorées"),
+            OpenApiParameter("departement", str, description="Un département ou en-ligne ; ignoré sinon"),
+            PARAMETRE_LANGUE,
+        ],
+        responses={200: CalendrierSerializer},
+    )
+    def get(self, request: Request) -> Response:
+        langue = lire_langue(request)
+        parametres = request.query_params
+        with instantane():
+            lu = calendrier(
+                mois=parametres.get("mois", ""),
+                jeux=parametres.getlist("jeu"),
+                departement=parametres.get("departement", ""),
+                aujourdhui=timezone.localdate(),
+            )
+            return Response(CalendrierSerializer(lu, context={"langue": langue}).data)
+
+
+# Routes d'état, lues par le proxy du site avant le rendu : vues Django simples, sans négociation ni corps
 @csrf_exempt
 @require_safe
 def etat_tournois(request: HttpRequest) -> HttpResponse:
     # La lecture ne décide de rien, un annuaire vide est présent : une base en panne doit donner une erreur, donc un 503
+    publies().exists()
+    return HttpResponse(status=204)
+
+
+@csrf_exempt
+@require_safe
+def etat_calendrier(request: HttpRequest) -> HttpResponse:
+    # Comme pour l'annuaire : un calendrier vide est présent
     publies().exists()
     return HttpResponse(status=204)

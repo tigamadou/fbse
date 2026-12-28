@@ -184,6 +184,47 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErreurFiche'
           description: ''
+  /api/v1/calendrier:
+    get:
+      operationId: lire_calendrier
+      description: Un mois en semaines entières, ses tournois et les choix des filtres.
+      parameters:
+      - in: query
+        name: departement
+        schema:
+          type: string
+        description: Un département ou en-ligne ; ignoré sinon
+      - in: query
+        name: jeu
+        schema:
+          type: array
+          items:
+            type: string
+        description: Adresses de jeux actifs ; inconnues ignorées
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: query
+        name: mois
+        schema:
+          type: string
+        description: AAAA-MM, de 2000 à 2100 ; sinon le mois en cours au Bénin
+      tags:
+      - calendrier
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Calendrier'
+          description: ''
   /api/v1/communautes:
     get:
       operationId: lister_communautes
@@ -1722,6 +1763,43 @@ components:
       - ligues
       - mandat
       - membres
+    Calendrier:
+      type: object
+      properties:
+        mois:
+          type: string
+          description: AAAA-MM
+        precedent:
+          type: string
+          nullable: true
+          description: 'AAAA-MM ; vide : rien avant'
+        suivant:
+          type: string
+          nullable: true
+          description: 'AAAA-MM ; vide : rien après'
+        aujourdhui:
+          type: string
+          format: date
+          description: À l'heure du Bénin
+        jours:
+          type: array
+          items:
+            $ref: '#/components/schemas/JourCalendrier'
+          description: Du lundi au dimanche, semaines entières
+        tournois:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/TournoiCalendrier'
+        filtres:
+          $ref: '#/components/schemas/FiltresCalendrier'
+      required:
+      - aujourdhui
+      - filtres
+      - jours
+      - mois
+      - precedent
+      - suivant
+      - tournois
     CategorieEnum:
       enum:
       - competition
@@ -2567,6 +2645,20 @@ components:
       - departements
       - jeux
       - villes
+    FiltresCalendrier:
+      type: object
+      properties:
+        jeux:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuCite'
+        departements:
+          type: array
+          items:
+            $ref: '#/components/schemas/DepartementCite'
+      required:
+      - departements
+      - jeux
     FiltresCommunautes:
       type: object
       properties:
@@ -2967,6 +3059,20 @@ components:
       - nom
       - pseudo
       - slug
+    JourCalendrier:
+      type: object
+      properties:
+        jour:
+          type: string
+          format: date
+        tournois:
+          type: array
+          items:
+            type: string
+          description: Adresses des tournois de ce jour
+      required:
+      - jour
+      - tournois
     LangueEnum:
       enum:
       - fr
@@ -4201,6 +4307,59 @@ components:
       required:
       - cle
       - total
+    TournoiCalendrier:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+        debut:
+          type: string
+          format: date
+        fin:
+          type: string
+          format: date
+        statut:
+          oneOf:
+          - type: string
+            enum:
+            - a-venir
+            - en-cours
+            - termine
+            - annule
+        jeux:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuCite'
+        format:
+          allOf:
+          - $ref: '#/components/schemas/FormatEpreuve'
+          nullable: true
+          description: 'Vide : épreuves de formats différents'
+        en_ligne:
+          type: boolean
+        lieu:
+          type: string
+      required:
+      - debut
+      - en_ligne
+      - fin
+      - format
+      - jeux
+      - langue
+      - lieu
+      - nom
+      - slug
+      - statut
     TournoiCommunauteFiltre:
       type: object
       properties:

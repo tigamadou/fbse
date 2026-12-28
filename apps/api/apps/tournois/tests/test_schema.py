@@ -24,6 +24,10 @@ def composants() -> Any:
         ("FiltresTournois", ["jeux", "departements", "lieu", "communaute"]),
         ("TournoiLieuFiltre", ["slug", "nom"]),
         ("TournoiCommunauteFiltre", ["slug", "nom"]),
+        ("Calendrier", ["mois", "precedent", "suivant", "aujourdhui", "jours", "tournois", "filtres"]),
+        ("JourCalendrier", ["jour", "tournois"]),
+        ("TournoiCalendrier", COMMUN),
+        ("FiltresCalendrier", ["jeux", "departements"]),
     ],
 )
 def test_champs_obligatoires(composants: Any, composant: str, cles: list[str]) -> None:
@@ -32,7 +36,12 @@ def test_champs_obligatoires(composants: Any, composant: str, cles: list[str]) -
 
 @pytest.mark.parametrize(
     ("composant", "annulables"),
-    [("LigneTournoi", {"format", "departement", "places", "ouverture"}), ("FiltresTournois", {"lieu", "communaute"})],
+    [
+        ("LigneTournoi", {"format", "departement", "places", "ouverture"}),
+        ("FiltresTournois", {"lieu", "communaute"}),
+        ("Calendrier", {"precedent", "suivant"}),
+        ("TournoiCalendrier", {"format"}),
+    ],
 )
 def test_champs_annulables(composants: Any, composant: str, annulables: set[str]) -> None:
     proprietes = composants[composant]["properties"]
@@ -47,7 +56,14 @@ def test_champs_annulables(composants: Any, composant: str, annulables: set[str]
         ("LigneTournoi", "label", ["officiel", "homologue", "communautaire"]),
         ("LigneTournoi", "categorie", ["open", "feminin", "jeunes", "veterans"]),
         ("FormatEpreuve", "participants", ["joueurs", "teams"]),
+        ("TournoiCalendrier", "statut", ["a-venir", "en-cours", "termine", "annule"]),
     ],
 )
 def test_enumerations_en_ligne(composants: Any, composant: str, champ: str, valeurs: list[str]) -> None:
     assert composants[composant]["properties"][champ]["oneOf"] == [{"type": "string", "enum": valeurs}]
+
+
+def test_calendrier_indexe_les_tournois_par_adresse(composants: Any) -> None:
+    tournois = composants["Calendrier"]["properties"]["tournois"]
+
+    assert tournois["additionalProperties"] == {"$ref": "#/components/schemas/TournoiCalendrier"}

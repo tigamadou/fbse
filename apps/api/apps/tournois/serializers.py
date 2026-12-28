@@ -1,4 +1,4 @@
-"""Formes JSON des tournois : l'annuaire (spec 4a, § 11) et les rattachés d'un lieu ou d'une communauté (3c, § 8).
+"""Formes JSON des tournois : annuaire et calendrier (spec 4a, § 11), rattachés d'un lieu ou d'une communauté (3c, § 8).
 
 `context["langue"]` est la langue **demandée**. `lieux` et `communautes` importent ce module : il n'importe jamais
 leurs `serializers`.
@@ -16,6 +16,7 @@ from apps.jeux.serializers import JeuTournoiAnnonceSerializer, JeuTournoiPasseSe
 from apps.joueurs.serializers import DepartementCiteSerializer, JeuCiteSerializer, departement_cite
 from apps.noyau.traduction import Langue, traduit
 from apps.tournois.annuaire import Annuaire, LigneLue
+from apps.tournois.calendrier import CalendrierLu
 from apps.tournois.lecture import (
     Rattaches,
     departement_affiche,
@@ -124,6 +125,11 @@ class LigneTournoiSerializer(serializers.Serializer[Any]):
         }
 
 
+def _departements() -> list[dict[str, str] | None]:
+    """Les douze ; « en ligne » est un choix que les pages ajoutent."""
+    return [departement_cite(cle) for cle in Departement.values]
+
+
 class TournoiLieuFiltreSerializer(serializers.Serializer[Any]):
     slug = serializers.CharField()
     nom = serializers.CharField()
@@ -146,7 +152,7 @@ class FiltresTournoisSerializer(serializers.Serializer[Any]):
         lieu, communaute = instance.lieu, instance.communaute
         return {
             "jeux": JeuCiteSerializer(instance.jeux, many=True).data,
-            "departements": [departement_cite(cle) for cle in Departement.values],
+            "departements": _departements(),
             "lieu": None if lieu is None else TournoiLieuFiltreSerializer(lieu).data,
             "communaute": None if communaute is None else TournoiCommunauteFiltreSerializer(communaute).data,
         }
@@ -168,4 +174,57 @@ class AnnuaireTournoisSerializer(serializers.Serializer[Any]):
             "par_page": instance.par_page,
             "tournois": LigneTournoiSerializer(instance.tournois, many=True, context=self.context).data,
             "filtres": FiltresTournoisSerializer(instance).data,
+        }
+
+
+class TournoiCalendrierSerializer(serializers.Serializer[Any]):
+    slug = serializers.CharField()
+    nom = serializers.CharField()
+    langue = serializers.ChoiceField(choices=LANGUES, help_text="Langue réellement servie")
+    debut = serializers.DateField()
+    fin = serializers.DateField()
+    statut = StatutField()
+    jeux = JeuCiteSerializer(many=True)
+    format = FormatEpreuveSerializer(allow_null=True, help_text="Vide : épreuves de formats différents")
+    en_ligne = serializers.BooleanField()
+    lieu = serializers.CharField()
+
+    def to_representation(self, instance: Tournoi) -> dict[str, Any]:
+        return commun(instance, self.context["langue"])
+
+
+class JourCalendrierSerializer(serializers.Serializer[Any]):
+    jour = serializers.DateField()
+    tournois = serializers.ListField(child=serializers.CharField(), help_text="Adresses des tournois de ce jour")
+
+
+class FiltresCalendrierSerializer(serializers.Serializer[Any]):
+    jeux = JeuCiteSerializer(many=True)
+    departements = DepartementCiteSerializer(many=True)
+
+    def to_representation(self, instance: CalendrierLu) -> dict[str, Any]:
+        return {"jeux": JeuCiteSerializer(instance.jeux, many=True).data, "departements": _departements()}
+
+
+class CalendrierSerializer(serializers.Serializer[Any]):
+    mois = serializers.CharField(help_text="AAAA-MM")
+    precedent = serializers.CharField(allow_null=True, help_text="AAAA-MM ; vide : rien avant")
+    suivant = serializers.CharField(allow_null=True, help_text="AAAA-MM ; vide : rien après")
+    aujourdhui = serializers.DateField(help_text="À l'heure du Bénin")
+    jours = JourCalendrierSerializer(many=True, help_text="Du lundi au dimanche, semaines entières")
+    tournois = serializers.DictField(child=TournoiCalendrierSerializer())
+    filtres = FiltresCalendrierSerializer()
+
+    def to_representation(self, instance: CalendrierLu) -> dict[str, Any]:
+        return {
+            "mois": instance.mois,
+            "precedent": instance.precedent,
+            "suivant": instance.suivant,
+            "aujourdhui": instance.aujourdhui.isoformat(),
+            "jours": [{"jour": jour.isoformat(), "tournois": slugs} for jour, slugs in instance.jours],
+            "tournois": {
+                slug: TournoiCalendrierSerializer(tournoi, context=self.context).data
+                for slug, tournoi in instance.tournois.items()
+            },
+            "filtres": FiltresCalendrierSerializer(instance).data,
         }

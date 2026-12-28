@@ -178,6 +178,11 @@ describe('tokens', () => {
     ["map.get($venue-photo-mobile, 'width')", '300px'],
     ["map.get($venue-photo-mobile, 'height')", '180px'],
     ['$venue-spec-label-width', '220px'],
+    ["map.get($calendar-day-width, 'lg')", '260px'],
+    ["map.get($calendar-day-width, 'xl')", '340px'],
+    ['$calendar-cell-height', '118px'],
+    ['$calendar-entry-height', '24px'],
+    ['$agenda-day-height', '36px'],
   ])('expose %s avec la valeur %s', (token, attendu) => {
     expect(valeur(token)).toBe(valeur(attendu));
   });
@@ -208,6 +213,8 @@ describe('tokens', () => {
     ['chiffre', '24px', '40px', '1'],
     ['stat-clair', '22px', '30px', '1.2'],
     ['doc-ext', '8px', '9px', '1'],
+    ['calendrier-entree', '12px', '12px', '1.3'],
+    ['code-jeu', '9px', '9px', '1'],
   ])("ajoute %s à l'échelle typographique", (cle, mobile, desktop, lh) => {
     expect([valeur(echelle(cle, 'mobile')), valeur(echelle(cle, 'desktop')), valeur(echelle(cle, 'lh'))]).toEqual([
       mobile,

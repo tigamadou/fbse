@@ -65,6 +65,8 @@ Rendus le 2026-12-28 ; ils l'emportent sur le reste du plan.
 
 - `apps/api/apps/lieux/tests/test_api_fiche.py` est à ce lot, pour la seule attente du texte « lieu ».
 - `departement_affiche` rend la **clé** (`""` sans département).
+- Revue de la PR #424 (arbitrage du lead dev) : le retour de `0004` n'est plus `noop`, il rend un texte de lieu à chaque
+  tournoi, sans quoi la remontée était bloquée. La perte des colonnes ajoutées par `0003` au retour est admise.
 - Les refus venus de la base sur une épreuve déjà inscrite (`IntegrityError`) sont traduits par le lot 2, qui complète `tournois/services.py`.
 
 ## Contraintes globales
@@ -170,7 +172,9 @@ Contraintes ajoutées dans `0003` (dépend de `0002`, `textes.0001_initial`) :
   `actualites/{serializers,lecture}.py`, `actualites/tests/test_api_article.py`
 
 **Interfaces :**
-- `0004` : `RunPython(reprendre, noop)`, modèles historiques, dans cet ordre :
+- `0004` : `RunPython(reprendre, rendre)`, modèles historiques. Au retour (`rendre`) : rattaché, `lieu_fr` et `lieu_en` =
+  « <nom>, <ville> » du lieu coupé à 120 caractères ; en ligne, « En ligne » / « Online » ; texte libre inchangé. À
+  l'aller (`reprendre`), dans cet ordre :
   1. lignes rattachées (`lieu_accueil` non nul) : `lieu_fr` et `lieu_en` vidés (**le rattachement l'emporte**, même si
      le texte disait « En ligne ») ;
   2. non rattachées dont `lieu_fr.strip().casefold() == "en ligne"` : `en_ligne=True`, textes vidés ;

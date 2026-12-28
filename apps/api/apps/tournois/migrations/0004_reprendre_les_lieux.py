@@ -22,7 +22,19 @@ def reprendre(apps: StateApps, schema_editor: BaseDatabaseSchemaEditor) -> None:
         )
 
 
+def rendre(apps: StateApps, schema_editor: BaseDatabaseSchemaEditor) -> None:
+    """Retour : le schéma d'avant n'affiche que le texte, et la remontée refuse un lieu vide."""
+    Tournoi = apps.get_model("tournois", "Tournoi")
+    longueur = Tournoi._meta.get_field("lieu_fr").max_length
+    for tournoi in Tournoi.objects.filter(lieu_accueil__isnull=False).select_related("lieu_accueil"):
+        # Nom et ville peuvent dépasser ensemble la colonne
+        texte = f"{tournoi.lieu_accueil.nom}, {tournoi.lieu_accueil.ville}"[:longueur]
+        Tournoi.objects.filter(pk=tournoi.pk).update(lieu_fr=texte, lieu_en=texte)
+    # La montée reconnaît « En ligne »
+    Tournoi.objects.filter(en_ligne=True).update(lieu_fr="En ligne", lieu_en="Online")
+
+
 class Migration(migrations.Migration):
     dependencies = [("tournois", "0003_enrichi")]
 
-    operations = [migrations.RunPython(reprendre, migrations.RunPython.noop)]
+    operations = [migrations.RunPython(reprendre, rendre)]

@@ -93,3 +93,35 @@ def test_une_ligne_sans_lieu_arrete_la_migration_et_se_nomme(avant: Any) -> None
     migrer_aux_feuilles()
 
     assert Tournoi.objects.count() == 3
+
+
+def releve_des_lieux(tournois: Any) -> dict[str, tuple[Any, ...]]:
+    champs = ("slug", "pk", "en_ligne", "lieu_accueil_id", "lieu_fr", "lieu_en")
+    return {slug: tuple(reste) for slug, *reste in tournois.objects.values_list(*champs)}
+
+
+def test_un_aller_retour_garde_les_lieux(avant: Any) -> None:
+    lieu = creer_lieu(nom="Palais", ville="Cotonou")
+    long = creer_lieu(nom="n" * 80, ville="v" * 60)
+    ancien(avant, "rattache", "Palais, Cotonou", lieu_accueil_id=lieu.pk)
+    ancien(avant, "rattache-long", "Ancien texte", lieu_accueil_id=long.pk)
+    ancien(avant, "en-ligne", "En ligne")
+    ancien(avant, "libre", "Salle des fêtes", lieu_en="Village hall")
+    migrer_aux_feuilles()
+    premier_aller = releve_des_lieux(Tournoi)
+
+    MigrationExecutor(connection).migrate([AVANT])
+
+    textes = {slug: (fr, en) for slug, fr, en in modele(AVANT).objects.values_list("slug", "lieu_fr", "lieu_en")}
+    # Nom et ville dépassent ensemble la colonne : le texte est coupé
+    coupe = f"{'n' * 80}, {'v' * 38}"
+    assert textes == {
+        "rattache": ("Palais, Cotonou", "Palais, Cotonou"),
+        "rattache-long": (coupe, coupe),
+        "en-ligne": ("En ligne", "Online"),
+        "libre": ("Salle des fêtes", "Village hall"),
+    }
+
+    migrer_aux_feuilles()
+
+    assert releve_des_lieux(Tournoi) == premier_aller

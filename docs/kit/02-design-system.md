@@ -14,6 +14,7 @@ Valeurs exactes : `apps/web/src/styles/abstracts/_tokens.scss` (source unique). 
 |---|---|---|---|
 | Titres, sigle, chiffres, boutons, onglets | Rajdhani | 600–700, capitales | hero 84 px desktop / 38 px mobile ; sections 48 / 32 ; cartes 23–24 / 20 |
 | Texte courant, formulaires, tableaux | Geist | 400–600 | corps 16 px desktop, 15 px mobile |
+| Lettres béninoises absentes des deux autres (ɖ ɔ ɛ, capitales et tons) | Noto Sans, repli réduit à ces lettres | 400–700 | noms propres, en texte et en titre |
 | Liens courts, codes | monospace système | 500–700 | fbse.bj/i/otk3 |
 
 Chiffres tabulaires partout (`font-variant-numeric: tabular-nums`). Sur-titres en Geist 13 px, capitales, interlettrage .08em.

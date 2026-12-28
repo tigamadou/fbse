@@ -299,8 +299,9 @@ Départ connu : une page presque vide envoie aujourd'hui 176 Ko de JavaScript, s
 
 - **Graisses permises** : Geist 400, 500 et 700 ; Rajdhani 600 et 700, soit 170 Ko. Geist 600, employé par quelques
   maquettes, devient 700. Ces fichiers sont limités dès le premier lot, pas à la fin.
-- Les fichiers Rajdhani « ext » (13 Ko chacun) ne se chargent que si un titre contient une lettre comme `ɖ` ou `ɔ` ;
-  ils ne comptent pas dans le plafond.
+- Les fichiers Rajdhani « ext » (13 Ko chacun) ne se chargent que si un titre contient une lettre comme `ŋ` ou `ā` ;
+  ils ne comptent pas dans le plafond. `ɖ`, `ɔ`, `ɛ`, leurs capitales et leurs tons, absents de Geist et de Rajdhani,
+  viennent de `NotoSans-ext.woff2` (3 Ko), chargé de la même façon.
 - Cette mission mesure la page provisoire et une page de démonstration avec formulaire et panneau Partager.
 - Une nouvelle commande `make poids` mesure et échoue au-delà. Elle tourne dans la CI, sous `ci-ok`.
 - Chaque page livrée ajoute sa ligne à la mesure, dans son propre fichier.

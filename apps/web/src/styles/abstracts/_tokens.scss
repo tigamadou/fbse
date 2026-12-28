@@ -53,13 +53,15 @@ $color-silver: #a3a8ad;
 $color-bronze: #a86b3c;
 
 // ---- Typographie
+// 'Noto Sans' ne porte que les lettres béninoises absentes des deux autres (voir base/_fonts.scss)
 $font-text:
   'Geist',
+  'Noto Sans',
   system-ui,
   -apple-system,
   'Segoe UI',
   sans-serif;
-$font-display: 'Rajdhani', 'Geist', system-ui, sans-serif; // titres, sigle, chiffres, boutons
+$font-display: 'Rajdhani', 'Geist', 'Noto Sans', system-ui, sans-serif; // titres, sigle, chiffres, boutons
 $font-mono: ui-monospace, menlo, consolas, monospace; // liens courts (fbse.bj/…)
 
 $weight-regular: 400;

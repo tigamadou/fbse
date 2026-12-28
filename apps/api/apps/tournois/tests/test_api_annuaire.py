@@ -228,9 +228,12 @@ def test_instantane(client: Client) -> None:
 
 
 def test_etat(client: Client) -> None:
-    etat = client.get("/api/v1/etats/tournois")
+    with CaptureQueriesContext(connection) as capture:
+        etat = client.get("/api/v1/etats/tournois")
 
     assert (etat.status_code, etat.content) == (204, b"")
+    # La base est interrogée : en panne, la route répond 503
+    assert len(capture) == 1
     assert client.post("/api/v1/etats/tournois").status_code == 405
     assert client.post("/api/v1/tournois").status_code == 405
     for reponse in (etat, client.get("/api/v1/tournois")):
@@ -362,7 +365,8 @@ def test_filtres_cumules(client: Client) -> None:
         "lieu_accueil": salle,
         "communaute": club,
     }
-    tournoi("2026-10-05", slug="survivant", **valeurs)
+    # Commencé avant aujourd'hui et pas fini : dans les 30 jours
+    tournoi("2026-10-05", "2026-10-07", slug="survivant", **valeurs)
     # Un témoin par filtre : il ne manque que celui-là. Le département vient ici du lieu
     temoins: dict[str, dict[str, Any]] = {
         "q": {"nom_fr": "Ligue"},
@@ -377,6 +381,7 @@ def test_filtres_cumules(client: Client) -> None:
         tournoi("2026-10-06", slug=f"sans-{nom}", **(valeurs | ecart))
     ailleurs: dict[str, Any] = {"lieu_accueil": creer_lieu()}
     tournoi("2026-10-06", slug="sans-departement", **(valeurs | ailleurs))
+    tournoi("2026-12-01", slug="sans-periode", **valeurs)
     criteres = {
         "q": "coupe",
         "jeu": "tekken",
@@ -386,14 +391,15 @@ def test_filtres_cumules(client: Client) -> None:
         "departement": "borgou",
         "lieu": "salle",
         "communaute": "club",
+        "periode": "30-jours",
     }
 
     reponse = lire(client, **criteres)
 
-    assert (slugs(reponse), reponse["total"], reponse["base"]) == (["survivant"], 1, 9)
+    assert (slugs(reponse), reponse["total"], reponse["base"]) == (["survivant"], 1, 10)
     assert reponse["filtres"]["lieu"] == {"slug": "salle", "nom": salle.nom}
     assert reponse["filtres"]["communaute"] == {"slug": "club", "nom": club.nom}
-    for nom in temoins:
+    for nom in (*temoins, "periode"):
         # Sans le statut, la liste par défaut garde les deux ; « lieu » retiré, « departement » garde le survivant
         sans = lire(client, **{cle: valeur for cle, valeur in criteres.items() if cle != nom})
         assert f"sans-{nom}" in slugs(sans), nom
@@ -475,8 +481,10 @@ def test_periode_a_venir(client: Client, periode: str, borne: str) -> None:
     periodique("veille", "2026-10-05")
     periodique("sur-la-borne", borne)
     periodique("au-dela", (haut + JOUR).isoformat())
+    # Ni son début ni sa fin ne sont dans la fenêtre
+    periodique("englobe", "2026-10-01", (haut + 10 * JOUR).isoformat(), statut=Tournoi.Statut.EN_COURS)
 
-    assert slugs(lire(client, periode=periode)) == ["commence", "jour-meme", "sur-la-borne"]
+    assert slugs(lire(client, periode=periode)) == ["commence", "englobe", "jour-meme", "sur-la-borne"]
 
 
 @pytest.mark.parametrize(
@@ -490,8 +498,44 @@ def test_periode_passee(client: Client, periode: str, borne: str) -> None:
     periodique("a-cheval", (bas - 5 * JOUR).isoformat(), (bas + JOUR).isoformat(), **termine)
     periodique("sur-la-borne", borne, **termine)
     periodique("avant", (bas - JOUR).isoformat(), **termine)
+    # Ni son début ni sa fin ne sont dans la fenêtre
+    periodique("englobe", (bas - 5 * JOUR).isoformat(), "2026-10-07", **termine)
 
-    assert slugs(lire(client, periode=periode, statut="termine")) == ["jour-meme", "a-cheval", "sur-la-borne"]
+    attendus = ["englobe", "jour-meme", "a-cheval", "sur-la-borne"]
+    assert slugs(lire(client, periode=periode, statut="termine")) == attendus
+
+
+@pytest.mark.parametrize(
+    ("instant", "borne"), [("2027-05-31T12:00Z", "2027-02-28"), ("2027-01-15T12:00Z", "2026-10-15")]
+)
+def test_trois_mois_vers_le_passe(client: Client, maintenant: Fixer, instant: str, borne: str) -> None:
+    maintenant(instant)
+    termine: dict[str, Any] = {"statut": Tournoi.Statut.TERMINE}
+    periodique("sur-la-borne", borne, **termine)
+    periodique("avant", (date.fromisoformat(borne) - JOUR).isoformat(), **termine)
+
+    assert slugs(lire(client, periode="3-mois", statut="termine")) == ["sur-la-borne"]
+
+
+def test_periode_des_annules(client: Client) -> None:
+    """Un annulé se lit vers l'avenir : fenêtre à partir d'aujourd'hui, date croissante."""
+    annule: dict[str, Any] = {"statut": Tournoi.Statut.ANNULE}
+    periodique("plus-tard", "2026-10-30", **annule)
+    periodique("proche", "2026-10-08", **annule)
+    periodique("passe", "2026-10-05", **annule)
+    periodique("trop-loin", "2026-11-06", **annule)
+
+    assert slugs(lire(client, statut="annule", periode="30-jours")) == ["proche", "plus-tard"]
+
+
+def test_label_de_la_ligne(client: Client) -> None:
+    tournoi("2026-10-10", slug="federal")
+    tournoi("2026-10-11", slug="reconnu", homologue=True)
+    tournoi("2026-10-12", slug="libre", officiel=False)
+
+    labels = [(ligne["slug"], ligne["label"]) for ligne in lire(client)["tournois"]]
+
+    assert labels == [("federal", "officiel"), ("reconnu", "homologue"), ("libre", "communautaire")]
 
 
 @pytest.mark.parametrize(

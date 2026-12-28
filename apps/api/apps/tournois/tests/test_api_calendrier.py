@@ -84,6 +84,29 @@ def test_plusieurs_semaines(client: Client) -> None:
     assert jours_de(reponse, "ligue") == plage("2026-09-28", "2026-10-14")
 
 
+def test_bords_de_la_grille(client: Client) -> None:
+    """Grille d'octobre 2026 : du 28 septembre au 1er novembre, un seul jour suffit pour y figurer."""
+    tournoi("2026-09-20", "2026-09-28", slug="finit-au-premier-jour")
+    tournoi("2026-11-01", "2026-11-05", slug="commence-au-dernier-jour")
+    tournoi("2026-09-20", "2026-09-27", slug="finit-la-veille")
+    tournoi("2026-11-02", "2026-11-05", slug="commence-le-lendemain")
+
+    reponse = lire(client, mois="2026-10")
+
+    assert set(reponse["tournois"]) == {"finit-au-premier-jour", "commence-au-dernier-jour"}
+    assert jours_de(reponse, "finit-au-premier-jour") == ["2026-09-28"]
+    assert jours_de(reponse, "commence-au-dernier-jour") == ["2026-11-01"]
+
+
+def test_tournoi_qui_couvre_toute_la_grille(client: Client) -> None:
+    tournoi("2026-09-27", "2026-11-02", slug="saison")
+
+    reponse = lire(client, mois="2026-10")
+
+    assert list(reponse["tournois"]) == ["saison"]
+    assert jours_de(reponse, "saison") == plage("2026-09-28", "2026-11-01")
+
+
 def test_ordre_dans_un_jour(client: Client) -> None:
     tournoi("2026-10-20", slug="zoo", nom_fr="Zoo")
     tournoi("2026-10-20", slug="b", nom_fr="Épée")
@@ -191,14 +214,15 @@ def test_filtres(client: Client, parametres: dict[str, Any], attendus: set[str])
 
 def test_visibles(client: Client) -> None:
     tournoi(slug="ouvert", statut=Tournoi.Statut.INSCRIPTIONS_OUVERTES)
+    tournoi(slug="en-cours", statut=Tournoi.Statut.EN_COURS)
     tournoi(slug="termine", statut=Tournoi.Statut.TERMINE)
     tournoi(slug="annule", statut=Tournoi.Statut.ANNULE)
     tournoi(slug="brouillon", statut=Tournoi.Statut.BROUILLON)
 
     reponse = lire(client)
 
-    assert set(reponse["tournois"]) == {"ouvert", "termine"}
-    assert {fiche["statut"] for fiche in reponse["tournois"].values()} == {"a-venir", "termine"}
+    assert set(reponse["tournois"]) == {"ouvert", "en-cours", "termine"}
+    assert {fiche["statut"] for fiche in reponse["tournois"].values()} == {"a-venir", "en-cours", "termine"}
     assert "inscriptions-ouvertes" not in str(reponse)
 
 
@@ -271,9 +295,12 @@ def test_instantane(client: Client) -> None:
 
 
 def test_etat(client: Client) -> None:
-    etat = client.get("/api/v1/etats/calendrier")
+    with CaptureQueriesContext(connection) as capture:
+        etat = client.get("/api/v1/etats/calendrier")
 
     assert (etat.status_code, etat.content) == (204, b"")
+    # La base est interrogée : en panne, la route répond 503
+    assert len(capture) == 1
     assert client.post("/api/v1/etats/calendrier").status_code == 405
     assert client.post("/api/v1/calendrier").status_code == 405
     for reponse in (etat, client.get("/api/v1/calendrier")):

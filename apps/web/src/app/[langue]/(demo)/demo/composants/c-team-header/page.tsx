@@ -34,7 +34,7 @@ const TEAM: FicheTeam = {
   passages: [],
   absents_historique: 0,
   lien: { prefixe: 'e', code: 'demo' },
-  tournois: { nombre: 0, derniers: [] },
+  tournois: { nombre: 3, derniers: [] },
 };
 
 export async function generateMetadata({ params }: Proprietes): Promise<Metadata> {
@@ -53,7 +53,7 @@ export default async function DemoEnTeteTeam({ params }: Proprietes) {
   const cas: { repere: string; titre: string; team: Partial<FicheTeam> }[] = [
     { repere: 'complet', titre: enTete.cas.complet, team: {} },
     { repere: 'logo', titre: enTete.cas.logo, team: { logo: imageDemo(2) } },
-    { repere: 'minimal', titre: enTete.cas.minimal, team: { jeux: [], club: null, creation: null } },
+    { repere: 'minimal', titre: enTete.cas.minimal, team: { jeux: [], club: null, creation: null, tournois: { nombre: 0, derniers: [] } } },
     {
       repere: 'long',
       titre: enTete.cas.long,

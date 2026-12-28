@@ -36,11 +36,11 @@ Profil/team et Annuaires) ; participant non affichable absent ; Jeunes absent (t
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 3
+Statut : 🟡 en cours · Prochaine tâche : 4
 
 - [x] **Tâche 1** Types, lectures, textes et jeux d'essai existants
 - [x] **Tâche 2** `PlayedTournaments`
-- [ ] **Tâche 3** Nombre de tournois joués dans les en-têtes
+- [x] **Tâche 3** Nombre de tournois joués dans les en-têtes
 - [ ] **Tâche 4** Annuaires : colonne et tri
 - [ ] **Tâche 5** Bloc « Tournois » des deux fiches
 - [ ] **Tâche 6** Pages paginées et poids

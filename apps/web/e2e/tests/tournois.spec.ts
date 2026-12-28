@@ -219,16 +219,18 @@ test('un tournoi annulé ne se voit qu’avec son filtre, un brouillon jamais', 
   }
 });
 
-test('aucune inscription n’est proposée, quel que soit le statut', async ({ page }) => {
-  for (const prefixe of ['', '/en']) {
-    for (const requete of ['', '?statut=a-venir', '?statut=en-cours', '?statut=termine', '?statut=annule']) {
+// Une page par test : enchaînées, elles dépasseraient le délai sur une machine chargée
+for (const prefixe of ['', '/en']) {
+  for (const requete of ['', '?statut=a-venir', '?statut=en-cours', '?statut=termine', '?statut=annule']) {
+    test(`${prefixe}${CHEMIN}${requete} : aucune inscription n’est proposée`, async ({ page }) => {
       await page.goto(`${prefixe}${CHEMIN}${requete}`);
-      await expect(page.locator('main'), requete).not.toContainText(
+
+      await expect(page.locator('main')).not.toContainText(
         /Inscriptions ouvertes|Registration open|S.inscrire|Sign up|Register now/i,
       );
-    }
+    });
   }
-});
+}
 
 for (const [prefixe, message, action] of [
   ['', 'Aucun tournoi trouvé pour « zzzz »', 'Effacer les filtres'],
@@ -266,16 +268,21 @@ test('des valeurs hostiles : 200, aucune erreur, aucune puce', async ({ page, re
   expect(erreurs).toEqual([]);
 });
 
-test('seuls les filtres reconnus retirent la page de l’index', async ({ page }) => {
-  for (const requete of ['?q=a', '?jeu=tekken-8', '?statut=termine', '?departement=en-ligne', '?periode=saison']) {
+for (const requete of ['?q=a', '?jeu=tekken-8', '?statut=termine', '?departement=en-ligne', '?periode=saison']) {
+  test(`un filtre reconnu retire la page de l’index : ${requete}`, async ({ page }) => {
     await page.goto(`${CHEMIN}${requete}`);
-    await expect(page.locator('meta[name="robots"]'), requete).toHaveAttribute('content', /noindex/);
-  }
-  for (const requete of ['', '?page=2', '?tri=nom', '?jeu=inconnu', '?lieu=inconnu']) {
+
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  });
+}
+
+for (const requete of ['', '?page=2', '?tri=nom', '?jeu=inconnu', '?lieu=inconnu']) {
+  test(`sans filtre reconnu, la page reste à l’index : '${requete}'`, async ({ page }) => {
     await page.goto(`${CHEMIN}${requete}`);
-    await expect(page.locator('meta[name="robots"][content*="noindex"]'), requete).toHaveCount(0);
-  }
-});
+
+    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+  });
+}
 
 test('zones tactiles de 44 px : fil, jeux, puces, lignes et pages', async ({ page }) => {
   await page.goto(`${CHEMIN}?jeu=tekken-8&jeu=ea-fc-27`);

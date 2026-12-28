@@ -34,6 +34,18 @@ def importes(fichier: str) -> set[str]:
     [
         ("models.py", {"django"}),
         ("nombres.py", {"django", "apps.inscriptions.models", "apps.tournois.models", "apps.tournois.lecture"}),
+        (
+            "joues.py",
+            {
+                "django",
+                "apps.inscriptions.models",
+                "apps.inscriptions.nombres",
+                "apps.joueurs.models",
+                "apps.joueurs.recherche",
+                "apps.teams.models",
+                "apps.tournois.models",
+            },
+        ),
     ],
 )
 def test_les_imports_restent_sans_cycle(fichier: str, attendus: set[str]) -> None:

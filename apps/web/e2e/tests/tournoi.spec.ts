@@ -176,7 +176,7 @@ for (const { prefixe, langue, fil, blocs } of LANGUES) {
     await expect(page.locator('.c-tabs__onglet')).toHaveCount(2);
     await verifier(page);
     expect(await zonesTropPetites(await page.locator(CIBLES).all())).toEqual([]);
-    await capturer(page, info, `complet-${langue}`);
+    await capturer(page, info, `presentation-${langue}`);
   });
 
   test(`participants ${langue} : la liste, accessible, sans débordement`, async ({ page, request }, info) => {
@@ -331,7 +331,7 @@ test('tournoi Jeunes : les inscrits comptés, personne nommé', async ({ page, r
   }
 });
 
-test('« Partager » : le lien du tournoi, son invitation et son QR', async ({ page, request }) => {
+test('« Partager » : le lien du tournoi, son invitation et son QR', async ({ page, request }, info) => {
   const { slug, lien } = await cas(request, 'plein');
   await page.goto(`/tournois/${slug}`);
   await attendreHydratation(partager(page));
@@ -339,6 +339,10 @@ test('« Partager » : le lien du tournoi, son invitation et son QR', async ({ p
 
   await expect(page.locator('dialog[open] .c-share-panel__champ')).toHaveValue(new RegExp(`/t/${lien.code}$`));
   await expect(page.locator('dialog[open] .c-qr')).toBeVisible();
+  await page.screenshot({
+    path: `resultats/captures/tournoi-panneau-${info.project.name}.png`,
+    style: 'nextjs-portal { display: none }',
+  });
   await page.keyboard.press('Escape');
   await expect(page.locator('dialog[open]')).toHaveCount(0);
 
@@ -347,6 +351,11 @@ test('« Partager » : le lien du tournoi, son invitation et son QR', async ({ p
   expect(redirection.headers().location).toMatch(new RegExp(`/tournois/${slug}$`));
   await page.goto(`/qr/t/${lien.code}`);
   await expect(page.getByText('Scannez pour voir le tournoi')).toBeVisible();
+  await page.screenshot({
+    path: `resultats/captures/tournoi-plein-ecran-${info.project.name}.png`,
+    fullPage: true,
+    style: 'nextjs-portal { display: none }',
+  });
 });
 
 test('de l’onglet à la page 2 : les nombres sont ceux de l’API', async ({ page, request }) => {

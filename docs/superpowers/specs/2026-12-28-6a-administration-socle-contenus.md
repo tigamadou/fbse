@@ -194,3 +194,107 @@ Liste des administrateurs et leur rôle ; membres de la commission de discipline
 ## 16. Laissé au constructeur
 
 Détail visuel des écrans non dessinés dans le respect des deux gabarits, extensions de l'éditeur, chiffrement des secrets, stockage des versions. Mission large : le socle et les gabarits forment les premiers lots, puis un lot par domaine.
+
+## 17. Organisation du travail
+
+Mission devteam `administration`, branche `feature/administration`, partie de `develop` **après la fusion de la 5b**. Plans : [docs/superpowers/plans/administration/](../plans/administration/README.md).
+Dix-huit lots, confrontés au code réel avant le lancement.
+
+```
+1-acces ─┬─ 2-parametres ─┬─ 3-contenus (1) ─ 4-demonstration (2, 3) ────────────────────────────┐
+         │                └─ 5-api-acces (2) ─ 6-api-articles (3, 5) ─ 7-api-pages (6) ─ 8-api-fiches (7)
+9-gabarits ─┬─ 10-habillage (4, 5, 9) ─┬─ 12-ecrans-articles (6, 10, 11) ────────────────────────┤
+            └─ 11-editeur (9)          ├─ 13-ecrans-pages (7, 10, 11) ───────────────────────────┼─ 18-ouverture
+                                       ├─ 14-ecrans-fiches (8, 10) ──────────────────────────────┤
+                                       └─ 15-ecrans-parametres (10) ─────────────────────────────┤
+16-maintenance (4, 5) ── 17-textes-legaux (aucun) ───────────────────────────────────────────────┘ (16 et 17 sont indépendants)
+```
+
+Les lots 1, 9 et 17 démarrent ensemble.
+
+### Lots
+
+Conventions de la 5a (§ 16). Les composants du panel vont dans `src/composants/admin/<Nom>/`, leur démonstration sous `/demo/composants/admin/` ; aucune page publique ne les importe, un test le prouve.
+
+| Lot | Attend | Profil | Contenu | Fichiers exclusifs, en plus de la règle commune |
+|---|---|---|---|---|
+| `1-acces` | | api | App `administration` : rôles, permissions, invitations, code par e-mail, session du panel, lien de secours, commission, journal ; base commune des routes du panel | `api:administration/**`, `api:comptes/**`, `/Makefile`, `/make/**` hors `devteam.mk` |
+| `2-parametres` | 1 | api | App `parametres` : réglages, SMTP chiffré, messages facultatifs, maintenance, accès pilote ; branchement dans le contact, les comptes, les inscriptions et le classement | `api:parametres/**`, `api:{courriel,contact,comptes,accords,inscriptions,classements,avis}/**` hors `demo*.py`, `/apps/api/config/settings.py` |
+| `3-contenus` | 1 | api | Services manquants pour écrire tout le § 8 : versions d'un article, publication programmée, médias, remplacement, retrait d'un fichier, version légale en brouillon | `api:{actualites,images,federation,textes,legal,selections,partenaires,jeux,associations}/**` hors `demo*.py`, `serializers.py`, `views.py`, `urls.py`, et hors `api:legal/redaction/**` |
+| `4-demonstration` | 2, 3 | complet | Données du § 13 | `api:{administration,parametres,actualites,legal,comptes}/demo*.py`, leurs tests, `api:chiffres/tests/test_chargement.py`, `e2e/tests/{accueil,actualites}.spec.ts`, `/docs/comptes-de-demonstration.md` |
+| `5-api-acces` | 2 | complet | Entrée, code, moi, administrateurs, rôles, paramètres, essai SMTP, maintenance | `api:{administration,parametres}/{serializers,views,urls}.py` et leurs `tests/test_api*.py`, fichiers générés |
+| `6-api-articles` | 3, 5 | complet | Actualités, versions, aperçu, médias, envoi de fichiers | `api:{actualites,images}/admin/**`, fichiers générés |
+| `7-api-pages` | 6 | complet | Pages de la fédération, textes officiels, textes légaux | `api:{federation,textes,legal}/admin/**`, fichiers générés |
+| `8-api-fiches` | 7 | complet | Sélections, partenaires, jeux | `api:{selections,partenaires,jeux}/admin/**`, fichiers générés |
+| `9-gabarits` | | complet | Les deux gabarits du § 7 : liste, fiche, champs, barre d'enregistrement, conflit, confirmation, menu ; relais vers l'API du panel ; tokens | `src/composants/admin/**` hors `Editor/`, `src/api/admin/{client,types}*.ts`, `src/i18n/dictionnaires/admin.*`, `src/styles/**` |
+| `10-habillage` | 4, 5, 9 | complet | Groupe `(admin)`, entrée et code, menu selon les droits, administrateurs et rôles | `src/app/(admin)/**` hors les dossiers des lots 12 à 15, `src/proxy.ts`, `src/api/admin/acces*.ts`, `e2e/tests/admin/{acces,roles}.spec.ts` |
+| `11-editeur` | 9 | complet | `Editor` : blocs de la 2a, collage nettoyé, enregistrement automatique | `src/composants/admin/Editor/**`, `/apps/web/package.json`, `/apps/web/package-lock.json` |
+| `12-ecrans-articles` | 6, 10, 11 | complet | Actualités, aperçu, médias | `src/app/(admin)/admin/{actualites,medias}/**`, `src/app/[langue]/(site)/actualites/**`, `src/api/admin/{articles,medias}*.ts`, `e2e/tests/admin/{actualites,medias}.spec.ts` |
+| `13-ecrans-pages` | 7, 10, 11 | complet | Pages, textes officiels, textes légaux | `src/app/(admin)/admin/{pages,textes-legaux}/**`, `src/api/admin/{pages,textes}*.ts`, `e2e/tests/admin/{pages,textes-legaux}.spec.ts` |
+| `14-ecrans-fiches` | 8, 10 | complet | Sélections, partenaires, jeux | `src/app/(admin)/admin/{selections,partenaires,jeux}/**`, `src/api/admin/fiches*.ts`, `e2e/tests/admin/{selections,partenaires,jeux}.spec.ts` |
+| `15-ecrans-parametres` | 10 | complet | Paramètres du § 9 | `src/app/(admin)/admin/parametres/**`, `src/api/admin/parametres*.ts`, `e2e/tests/admin/parametres.spec.ts` |
+| `16-maintenance` | 4, 5, 10 | complet | Site en 503, accès pilote, inscriptions fermées, logo et coordonnées lus dans les paramètres | `src/proxy*.ts` (après 10), `src/fiches/**`, `src/app/[langue]/(nu)/maintenance/**`, `src/composants/{SiteHeader,SiteFooter}/**`, `api:noyau/{sante,views}.py` et leurs tests, `/docker/Caddyfile`, `e2e/tests/maintenance.spec.ts` |
+| `17-textes-legaux` | | complet | Version du § 12 | `api:legal/redaction/**`, `api:legal/migrations/**`, `e2e/tests/legal.spec.ts` |
+| `18-ouverture` | 1 à 17 | complet | Preuve de chaque critère du § 14, droits par route et par rôle, poids public inchangé, parcours | `src/app/(admin)/**`, `src/composants/admin/**`, `src/api/admin/**`, `src/app/[langue]/(site)/compte/**`, `e2e/tests/**`, `/docs/administration.md`, `docs/superpowers/specs/README.md` |
+
+### Contrats entre lots
+
+```python
+# 1 : apps/administration/droits.py
+class Permission(TextChoices): TOURNOIS, RESULTATS, ACCUEIL, RELEVES, BASE, RECLAMATIONS, LIENS, TACHES, MINEURS, MESSAGES, CONTENUS, JEUX, PARAMETRES, ADMINISTRATEURS     # une par ligne du § 6
+def autorise(utilisateur: Utilisateur, permission: Permission) -> bool: ...      # lu en base à chaque requête
+def commission(utilisateur: Utilisateur) -> bool: ...                            # droit nominatif, jamais déduit d'un rôle
+# 1 : apps/administration/routes.py : class VueAdmin(APIView): permission: Permission | Sequence[Permission] ; sans « permission » déclarée, le démarrage échoue ;
+#     non connecté, sans rôle, sans code validé ou suspendu : 404 ; rôle insuffisant : 403
+# 1 : apps/administration/journal.py : inscrire(auteur, action: str, objet: Model, avant: Mapping, apres: Mapping, *, reserve: bool = False) -> None ; atomique avec l'écriture ;
+#     CHAMPS_SECRETS et CHAMPS_MINEURS remplacés par « modifié » ; reserve : visible de la commission seule ; table refusant modification et suppression, hors purge à 24 mois
+# 1 : apps/administration/ecriture.py : enregistrer(vue, objet, version: str, ecrire: Callable[[], T]) -> T ; version périmée : Conflit(409) porte la valeur actuelle ; journal compris
+# 1 : make admin-premier COURRIEL=… ; make admin-secours COURRIEL=…
+# 2 : apps/parametres/lecture.py : lire() -> Parametres (dataclass figée ; valeur par défaut pour tout champ absent ou illisible) ; en cache, vidé à l'écriture ; maintenance() ; pilote(jeton) -> bool
+# 2 : apps/parametres/services.py : modifier(section: str, donnees, par) ; essayer_smtp(donnees, vers) -> Resultat ; apercu_bareme(donnees) -> list[Mouvement]
+# 3 : images.services : importer(fichier, *, description_fr, description_en, credit, droits: bool) -> Image ; usages(image) -> list[Usage] ; supprimer(image) refuse si employée
+#     actualites.services : enregistrer_brouillon, versions(article), restaurer(article, version), programmer(article, le) ; apercu.creer(objet) -> jeton d'une heure
+```
+
+```ts
+// Routes sous /api/v1/admin ; no-store ; CSRF ; 422 { champs } ; 409 { actuel, auteur, le } ; écriture : en-tête If-Match, version de la fiche lue
+type Moi = { nom: string; courriel: string; role: 'super-admin' | 'moderateur' | 'organisateur' | 'redacteur'; permissions: string[]; commission: boolean };
+type ListeAdmin<T> = Page & { lignes: T[] };                          // ?q=&etat=&page= ; par 50
+type FicheAdmin<T> = { valeurs: T; version: string; modifie: { par: string | null; le: string } | null; bornes: Record<string, number>; anglais_manquant: string[] };
+// 5 : /entree/code (POST), /entree/verification (POST { code }), /moi, /administrateurs, /administrateurs/{id}, /roles, /parametres/{section}, /parametres/courriel/essai, /cache (DELETE)
+// 6 : /articles, /articles/{id}, …/versions, …/publication, …/apercu ; /medias, /medias/{id} ; envoi multipart direct du navigateur vers l'API, progression par le navigateur
+// 7 : /pages/{cle}, /documents, /textes-legaux, /textes-legaux/{cle}/brouillon, …/publication ; 8 : /selections, /partenaires, /jeux, chacun avec /{id}
+
+// 9
+export function AdminList<T>(p: { titre: string; creer?: string; colonnes: Colonne<T>[]; lignes: T[]; filtres: Filtre[]; page: Page }): ReactNode;
+export function RecordForm(p: { fiche: FicheAdmin<object>; enregistrer: (valeurs: object, version: string) => Promise<ResultatEcriture>; children: ReactNode }): ReactNode;   // garde, conflit, barre
+export function BilingualField(p: { nom: string; libelle: string; borne: number; multiligne?: boolean }): ReactNode;
+export function MediaPicker, FileUpload, ConfirmDialog, SortableList, AdminMenu, StatusTag …          // une fiche par composant
+// 11
+export function Editor(p: { initial: Bloc[]; onChange: (blocs: Bloc[]) => void; choisirImage: () => Promise<ImageChoisie | null> }): ReactNode;   // Bloc : contrat de la 2a, inchangé
+```
+
+### Table de contrôle
+
+| Producteur | Consommateur | Fichier ou interface | Verdict |
+|---|---|---|---|
+| 1 | tous | Droits, journal, écriture | Successifs |
+| 2 | 3 | Services des domaines | Ensemble, sans app commune |
+| 2 | 5 | `administration`, `parametres` | Successifs : le 5 attend le 2 |
+| 3 | 6, 7, 8 | Services ; dossiers `admin/` | Successifs ; un domaine par lot |
+| 3 | 17 | `api:legal/**` | Rédaction et migrations de contenu au 17 seul ; une migration de structure au 3, avant fusion du 17 si elle existe, se règle à l'intégration |
+| 5 à 8 | tous | Fichiers générés | Un seul actif à la fois |
+| 9 | 10 à 15 | Gabarits, menu | Successifs ; figés ensuite, un défaut se signale |
+| 10 | 12 à 16 | Groupe `(admin)`, `proxy.ts` | Un dossier par lot ; `proxy.ts` au 16 après le 10 |
+| 11 | 12, 13 | `Editor` | Successifs ; les textes légaux emploient le même éditeur, réduit aux paragraphes et listes |
+
+### Arbitrages
+
+Rendus au découpage, le 2026-12-28 :
+
+- **Menu** : le lot 9 le construit entier, entrées de la 6b comprises ; une entrée sans écran livré est absente, comme sur le site public.
+- **Aperçu** : la vraie page publique, ouverte par un jeton d'une heure ; elle est alors `no-store` et `noindex`.
+- **Écriture atomique** : une route du panel qui écrit sans journal fait échouer un test.
+- **Poids** : un test compare le JavaScript des pages publiques avant et après ; aucun fichier dans `poids/` pour le panel.
+- **`/admin`** n'a pas de préfixe de langue ; `/en/admin` donne la 404.
+- **Barème** : l'onglet Compétitions crée une version de `classements.Bareme` (4c), jamais une modification.

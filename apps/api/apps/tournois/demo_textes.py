@@ -2,25 +2,17 @@
 
 from apps.tournois.services import DonneesEtape
 
-PRESENTATION = {
-    "presentation_fr": (
-        "Troisième étape du circuit national Tekken 8. Ouverte à tous les joueurs référencés dans la base FBSE, "
-        "à partir de 13 ans. Les points obtenus comptent pour le classement national et la sélection aux "
-        "Championnats d'Afrique 2027."
-    ),
-    "presentation_en": (
-        "Third stage of the national Tekken 8 circuit. Open to every player listed in the FBSE database, aged 13 "
-        "and over. Points count towards the national ranking and the selection for the 2027 African Championships."
-    ),
-}
-PRATIQUE = {
-    "accueil_fr": "9 h 00 – 9 h 45",
-    "accueil_en": "9:00 – 9:45 am",
-    "materiel_fr": "24 postes PS5 fournis",
-    "materiel_en": "24 PS5 stations provided",
-    "spectateurs_fr": "Entrée libre et gratuite",
-    "spectateurs_en": "Free entry",
-}
+# Chaque texte : le français, puis l'anglais
+PRESENTATION = (
+    "Troisième étape du circuit national Tekken 8. Ouverte à tous les joueurs référencés dans la base FBSE, "
+    "à partir de 13 ans. Les points obtenus comptent pour le classement national et la sélection aux "
+    "Championnats d'Afrique 2027.",
+    "Third stage of the national Tekken 8 circuit. Open to every player listed in the FBSE database, aged 13 "
+    "and over. Points count towards the national ranking and the selection for the 2027 African Championships.",
+)
+ACCUEIL = ("9 h 00 – 9 h 45", "9:00 – 9:45 am")
+MATERIEL = ("24 postes PS5 fournis", "24 PS5 stations provided")
+SPECTATEURS = ("Entrée libre et gratuite", "Free entry")
 ETAPES = (
     DonneesEtape(
         titre_fr="Poules",

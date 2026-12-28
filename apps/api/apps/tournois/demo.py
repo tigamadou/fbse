@@ -93,14 +93,24 @@ def _epreuve(jeu: Jeu, exemple: Exemple) -> DonneesEpreuve:
 
 def _completer_l_etape_3(donnees: DonneesTournoi) -> DonneesTournoi:
     veille = donnees.debut - timedelta(days=1)
+    presentation_fr, presentation_en = demo_textes.PRESENTATION
+    accueil_fr, accueil_en = demo_textes.ACCUEIL
+    materiel_fr, materiel_en = demo_textes.MATERIEL
+    spectateurs_fr, spectateurs_en = demo_textes.SPECTATEURS
     return replace(
         donnees,
         cloture_inscriptions=datetime.combine(veille, time(23, 59), tzinfo=ZoneInfo(FUSEAU_DU_BENIN)),
         etapes=demo_textes.ETAPES,
         points_reglement=demo_textes.POINTS,
         reglement=Document.objects.get(titre_fr=demo_textes.REGLEMENT),
-        **demo_textes.PRESENTATION,
-        **demo_textes.PRATIQUE,
+        presentation_fr=presentation_fr,
+        presentation_en=presentation_en,
+        accueil_fr=accueil_fr,
+        accueil_en=accueil_en,
+        materiel_fr=materiel_fr,
+        materiel_en=materiel_en,
+        spectateurs_fr=spectateurs_fr,
+        spectateurs_en=spectateurs_en,
     )
 
 

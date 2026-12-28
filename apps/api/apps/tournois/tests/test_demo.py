@@ -199,7 +199,7 @@ def test_les_championnats_se_jouent_en_teams() -> None:
     charger(REFERENCE)
 
     teams = TournoiJeu.objects.filter(participants="teams")
-    assert dict((slug, (t, r)) for slug, t, r in teams.values_list("tournoi__slug", "titulaires", "remplacants")) == {
+    assert {slug: (t, r) for slug, t, r in teams.values_list("tournoi__slug", "titulaires", "remplacants")} == {
         "championnat-national-mlbb-saison-1": (5, 1),
         "mlbb-cup-porto-novo": (5, 1),
         "ligue-du-littoral-ea-fc-j6": (2, 0),

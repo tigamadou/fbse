@@ -42,7 +42,7 @@ def pseudos_montres(ligne: TournoiJeu) -> list[str]:
             if inscription.joueur is not None:
                 pseudos.append(inscription.joueur.pseudo)
             else:
-                pseudos.extend(aligne.joueur.pseudo for aligne in inscription.alignes_affiches)
+                pseudos.extend(aligne.joueur.pseudo for aligne in inscription.__dict__["alignes_affiches"])
         lus += len(page.inscriptions)
         if lus >= page.total:
             return pseudos
@@ -160,7 +160,9 @@ def test_les_teams() -> None:
     }
     page = participants(epreuve("ligue-du-littoral-ea-fc-j6", "FC27"), "1")
     montres = {
-        i.team.tag: [a.joueur.pseudo for a in i.alignes_affiches] for i in page.inscriptions if i.team is not None
+        i.team.tag: [a.joueur.pseudo for a in i.__dict__["alignes_affiches"]]
+        for i in page.inscriptions
+        if i.team is not None
     }
     assert montres["CTN"] == ["Akpovi"]
 

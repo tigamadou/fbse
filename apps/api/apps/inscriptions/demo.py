@@ -60,7 +60,9 @@ class _Chargement:
     def __init__(self) -> None:
         epreuves = TournoiJeu.objects.filter(tournoi__slug__in=demo_tournois.slugs()).select_related("tournoi", "jeu")
         self.epreuves = {(epreuve.tournoi.slug, epreuve.jeu.code): epreuve for epreuve in epreuves}
-        self.presentes = set(Inscription.objects.values_list("epreuve_id", "joueur_id", "team_id"))
+        self.presentes: set[tuple[int, int | None, int | None]] = set(
+            Inscription.objects.values_list("epreuve_id", "joueur_id", "team_id")
+        )
 
     def joueur(
         self,

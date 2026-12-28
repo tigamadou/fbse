@@ -25,16 +25,16 @@ carte, e-mail ou affiche. Mission `tournois`, lot 9-tournoi-composants, sur 15.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ fait · en revue
 
-- [ ] **Tâche 1** Types et textes · `feature/tournois-9-tournoi-composants`
-- [ ] **Tâche 2** `c-tournament-header`
-- [ ] **Tâche 3** `c-tournament-steps`
-- [ ] **Tâche 4** `c-tournament-rules`
-- [ ] **Tâche 5** `c-tournament-info`
-- [ ] **Tâche 6** `c-participant-list`
-- [ ] **Tâche 7** Textes de partage `t`
-- [ ] **Tâche 8** Vérification du lot
+- [x] **Tâche 1** Types et textes · `feature/tournois-9-tournoi-composants`
+- [x] **Tâche 2** `c-tournament-header`
+- [x] **Tâche 3** `c-tournament-steps`
+- [x] **Tâche 4** `c-tournament-rules`
+- [x] **Tâche 5** `c-tournament-info`
+- [x] **Tâche 6** `c-participant-list`
+- [x] **Tâche 7** Textes de partage `t`
+- [x] **Tâche 8** Vérification du lot
 
 > Reprise : (vide)
 

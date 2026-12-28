@@ -49,6 +49,11 @@ const ficheTournoi: Traduction<typeof fr> = {
   nouvelOnglet: '(opens in a new tab)',
   participants: {
     filtre: 'Game',
+    titrePage: (nom) => `Participants — ${nom} — Tournaments`,
+    description: (nom) => `Participants of the ${nom} tournament.`,
+    jeuVide: 'No one has registered for this game yet.',
+    nomParticipants: (n) => (n > 1 ? 'participants' : 'participant'),
+    nomTeams: (n) => (n > 1 ? 'teams' : 'team'),
     team: 'Team',
     teams: 'Teams',
     alignes: 'Line-up',

@@ -47,7 +47,13 @@ const tournois: Traduction<typeof fr> = {
   effacerFiltres: 'Clear filters',
   vide: { titre: 'No tournament yet', explication: 'No tournament has been announced.' },
   panne: { titre: 'Directory unavailable', explication: 'The tournament directory could not be loaded.' },
-  demo: {},
+  demo: {
+    jeux: {
+      titre: 'Game filter',
+      exemple: 'Game chips, filters and sorting',
+      nomLong: 'The Chronicles of the Ancient Kingdoms, champions edition',
+    },
+  },
 };
 
 export default tournois;

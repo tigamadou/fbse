@@ -1,0 +1,67 @@
+@use 'abstracts' as *;
+
+.c-game-filter {
+  display: flex;
+  gap: sp(2);
+  min-width: 0;
+
+  // La rangée défilante couperait l'anneau de focus : la marge intérieure le loge, la marge négative la reprend
+  margin: calc(-1 * #{sp(1)});
+  padding: sp(1);
+  overflow-x: auto;
+
+  @include mq(md) {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    overflow-x: visible;
+  }
+
+  &__lien {
+    // Retient la mention masquée : absolue, elle sortirait de la rangée défilante et élargirait la page
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: sp(2);
+    min-width: $tap-target;
+    min-height: $tap-target;
+    padding-inline: sp(3);
+    border: 1px solid $color-line;
+    border-radius: $radius-pill;
+    white-space: nowrap;
+    font-weight: $weight-medium;
+    text-decoration: none;
+
+    @include type(label);
+
+    @include mq(md) {
+      padding-inline-start: sp(2);
+    }
+
+    &.is-active {
+      border-color: $color-ink;
+      background: $color-ink;
+      color: $color-on-dark;
+    }
+  }
+
+  &__code {
+    display: none;
+
+    @include mq(md) {
+      display: flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      width: $avatar-xs;
+      height: $avatar-xs;
+      border-radius: 50%;
+      background: $color-surface-alt;
+      color: $color-ink-2;
+      font-family: $font-mono;
+      font-weight: $weight-bold;
+
+      @include type(doc-ext);
+    }
+  }
+}

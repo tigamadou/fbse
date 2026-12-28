@@ -45,7 +45,13 @@ const tournois = {
   effacerFiltres: 'Effacer les filtres',
   vide: { titre: 'Aucun tournoi pour le moment', explication: 'Aucun tournoi n’est annoncé.' },
   panne: { titre: 'Annuaire indisponible', explication: 'L’annuaire des tournois n’a pas pu être chargé.' },
-  demo: {},
+  demo: {
+    jeux: {
+      titre: 'Filtre par jeu',
+      exemple: 'Puces de jeux, filtres et tri',
+      nomLong: 'Les Chroniques des royaumes anciens, édition des champions',
+    },
+  },
 };
 
 export default tournois;

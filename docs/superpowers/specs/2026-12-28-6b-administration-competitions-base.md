@@ -157,39 +157,38 @@ Détail visuel des écrans non dessinés, mécanisme de renvoi des scores, trac�
 
 ## 16. Organisation du travail
 
-Vingt-deux lots seraient nécessaires en une fois. Comme le § 15 le prévoit, le travail se fait en **deux missions successives** : **6b**, `administration-competitions`, puis **6c**, `administration-base`. Chacune part de `develop`
+Plus de vingt lots seraient nécessaires en une fois. Comme le § 15 le prévoit, le travail se fait en **deux missions successives** : **6b**, `administration-competitions`, puis **6c**, `administration-base`. Chacune part de `develop`
 après la fusion de la précédente (la 6b après la 6a), et est confrontée au code réel avant son lancement. La mise en ligne attend les deux.
 
 Conventions de la 6a (§ 17) : `api:` = `apps/api/apps/` ; écrans sous `src/app/(admin)/admin/<entrée>/`, composants sous `src/composants/admin/<Nom>/`, lecture sous `src/api/admin/`, tests sous `e2e/tests/admin/`.
 Une route du panel vit dans le dossier `admin/` de l'app de son domaine.
 
-### Mission 6b : compétitions (douze lots)
+### Mission 6b : compétitions (quinze lots)
 
 Branche `feature/administration-competitions`, plans dans [administration-competitions/](../plans/administration-competitions/README.md).
 
 ```
-1-services-tournoi ─┬─ 2-demonstration (1) ───────────────────────────────────────────────┐
-                    └─ 3-api-tournois ─ 4-api-accueil ─ 5-api-matchs ─ 6-api-circuits ─────┤
-7-composants-terrain ─┬─ 8-ecrans-tournois (2, 3, 7) ──────────────────────────────────────┼─ 12-ouverture
-                      ├─ 9-ecran-accueil (2, 4, 7) ────────────────────────────────────────┤
-                      ├─ 10-ecrans-matchs (2, 5, 7) ───────────────────────────────────────┤
-                      └─ 11-ecrans-circuits (2, 6, 7) ─────────────────────────────────────┘
+1 → 3 (1) → 4 (3) → 5 (4, 15) → 6 (5)        1 → 15 (1) → 2 (1, 15)        7 et 14 : sans attente
+8 (2, 3, 14), 9 (2, 4, 7), 10 (2, 5, 7), 13 (2, 4, 5, 14), 11 (2, 6, 14) → 12 (tous)
 ```
 
 | Lot | Attend | Profil | Contenu | Fichiers exclusifs, en plus de la règle commune |
 |---|---|---|---|---|
-| `1-services-tournoi` | | api | Ce qui manque aux services : dupliquer, contrôle avant publication, pointage, majorité vérifiée, profil créé sur place, liste collée, clore l'accueil, aperçu du tirage, horaires en série, envoi unique d'un score, préparation de la fin | `api:{tournois,inscriptions,matchs,circuits,classements,joueurs}/**` hors `demo*.py` et `admin/` |
-| `2-demonstration` | 1 | complet | Tournois du § 12 | `api:{tournois,inscriptions,matchs,circuits,classements,joueurs}/demo*.py`, leurs tests, `api:chiffres/tests/test_chargement.py`, `e2e/tests/*.spec.ts` dont les comptes changent (liste dans le plan) |
+| `1-services-tournoi` | | api | Ce qui manque aux services : dupliquer, contrôle avant publication, pointage, majorité vérifiée, profil créé sur place, liste collée, clore l'accueil | `api:{tournois,inscriptions,joueurs}/**` |
+| `15-services-matchs` | 1 | api | Aperçu du tirage, horaires en série, envoi unique d'un score, préparation de la fin, calcul d'un relevé, retrait d'un nom | `api:{matchs,circuits,classements}/**`, liste dans le plan |
+| `2-demonstration` | 1, 15 | complet | Tournois du § 12 ; tournois réservés aux tests, hors de `make demo` (commande `donnees_essais`) | `api:{tournois,inscriptions,matchs,circuits,classements,joueurs}/demo*.py`, leurs tests, `api:chiffres/tests/test_chargement.py`, `e2e/tests/*.spec.ts` dont les comptes changent (liste dans le plan) |
 | `3-api-tournois` | 1 | complet | Tournois, phases, conséquences d'un changement | `api:tournois/admin/**`, fichiers générés |
 | `4-api-accueil` | 3 | complet | Inscrits, pointage, ajout, QR de réclamation | `api:inscriptions/admin/**`, `api:reclamations/admin/qr*.py`, fichiers générés |
-| `5-api-matchs` | 4 | complet | Tirage, matchs, scores, corrections, fin | `api:matchs/admin/**`, fichiers générés |
+| `5-api-matchs` | 4, 15 | complet | Tirage, matchs, scores, corrections, fin | `api:matchs/admin/**`, fichiers générés |
 | `6-api-circuits` | 5 | complet | Circuits, étapes, relevés | `api:{circuits,classements}/admin/**`, fichiers générés |
-| `7-composants-terrain` | | complet | `CheckInList`, `ScorePad`, `DrawPreview`, `StageOrder`, `ImpactNotice`, file d'envoi `Outbox` (score gardé et renvoyé) | Nouveaux composants, `src/api/admin/envois*.ts`, `src/i18n/dictionnaires/admin-competitions.*`, `src/styles/**` |
-| `8-ecrans-tournois` | 2, 3, 7 | complet | Liste, fiche, publier, annuler, dupliquer | `src/app/(admin)/admin/tournois/*`, `…/tournois/{nouveau,[id]}/*`, `src/api/admin/tournois*.ts`, `e2e/tests/admin/tournois.spec.ts` |
+| `7-composants-terrain` | | complet | `CheckInList`, `ScorePad`, file d'envoi `Outbox` (score et pointage gardés et renvoyés) | Nouveaux composants, `src/api/admin/envois*.ts`, `src/i18n/dictionnaires/admin-competitions.*`, `src/styles/**` |
+| `14-composants-preparation` | | complet | `DrawPreview`, `StageOrder`, `ImpactNotice`, `TournamentNav` | Nouveaux composants, `src/i18n/dictionnaires/admin-competitions-preparation.*` |
+| `8-ecrans-tournois` | 2, 3, 14 | complet | Liste, fiche, publier, annuler, dupliquer | `src/app/(admin)/admin/tournois/*`, `…/tournois/{nouveau,[id]}/*`, `src/api/admin/tournois*.ts`, `e2e/tests/admin/tournois.spec.ts` |
 | `9-ecran-accueil` | 2, 4, 7 | complet | Accueil au téléphone, ajout, liste collée, QR plein écran | `…/tournois/[id]/accueil/**`, `src/api/admin/accueil*.ts`, `e2e/tests/admin/accueil.spec.ts` |
-| `10-ecrans-matchs` | 2, 5, 7 | complet | Tirage, saisie, horaires, correction, fin | `…/tournois/[id]/{tirage,matchs,fin}/**`, `src/app/(admin)/admin/matchs/**`, `src/api/admin/matchs*.ts`, `e2e/tests/admin/{tirage,scores}.spec.ts` |
-| `11-ecrans-circuits` | 2, 6, 7 | complet | Circuits, relevés | `src/app/(admin)/admin/{circuits,classements}/**`, `src/api/admin/circuits*.ts`, `e2e/tests/admin/{circuits,classements}.spec.ts` |
-| `12-ouverture` | 1 à 11 | complet | Menu, critères « Terrain », tournoi entier au téléphone | `src/app/(admin)/**`, `src/composants/admin/**`, `src/api/admin/**`, `e2e/tests/**`, `/docs/administration.md`, `docs/superpowers/specs/README.md` |
+| `10-ecrans-matchs` | 2, 5, 7 | complet | Saisie, horaires, correction | `…/tournois/[id]/matchs/**`, `src/app/(admin)/admin/matchs/**`, `src/api/admin/matchs*.ts`, `e2e/tests/admin/scores.spec.ts` |
+| `13-ecrans-tirage` | 2, 4, 5, 14 | complet | Clore l'accueil, tirage, départage, fin | `…/tournois/[id]/{tirage,fin}/**`, `src/api/admin/tirage*.ts`, `e2e/tests/admin/{tirage,fin}.spec.ts` |
+| `11-ecrans-circuits` | 2, 6, 14 | complet | Circuits, relevés | `src/app/(admin)/admin/{circuits,classements}/**`, `src/api/admin/circuits*.ts`, `e2e/tests/admin/{circuits,classements}.spec.ts` |
+| `12-ouverture` | tous | complet | Menu, critères « Terrain », tournoi entier au téléphone | `src/app/(admin)/**`, `src/composants/admin/**`, `src/api/admin/**`, `e2e/tests/**`, `/docs/administration.md`, `docs/superpowers/specs/README.md` |
 
 ### Mission 6c : base et demandes (onze lots)
 
@@ -238,8 +237,8 @@ Les types des réponses reprennent `ListeAdmin`, `FicheAdmin`, le 409 et le 422 
 
 ```ts
 // 6b-5 : GET /admin/tournois/{id}/matchs?etat=&poste= ; POST /admin/matchs/{id}/score { a, b, forfait, manches, version, envoi, effacer_suites, motif } ;
-//        409 { genre: 'concurrente'; actuel: MatchServi } | { genre: 'suites'; matchs: MatchServi[] }
-// 6b-7 : Outbox : envoyer(envoi: Envoi) ; etat : 'envoye' | 'non-envoye' | 'conflit' ; garde sur l'appareil, renvoi au retour du réseau, vidé à la déconnexion
+//        409 { genre: 'concurrente'; actuel: MatchPanel } | { genre: 'suites'; matchs: MatchPanel[] }
+// 6b-7 : Outbox : envoyer(envoi: Envoi) ; etat : 'envoye' | 'non-envoye' | 'conflit' ; garde sur l'appareil, renvoi au retour du réseau, vidé après confirmation à la déconnexion du panel
 ```
 
 ### Table de contrôle
@@ -248,8 +247,8 @@ Les types des réponses reprennent `ListeAdmin`, `FicheAdmin`, le 409 et le 422 
 |---|---|---|---|---|
 | 6b | 1 | 3 à 6 | Services ; dossiers `admin/` | Successifs ; un dossier par lot |
 | 6b | 3 à 6 | tous | Fichiers générés | Un seul actif à la fois |
-| 6b | 8 | 9, 10 | `tournois/[id]/` | Le 8 a les fichiers directs, 9 et 10 leurs sous-dossiers ; le menu de la fiche vient du 7 |
-| 6b | 7 | 8 à 11 | Composants, `Outbox` | Successifs ; figés ensuite |
+| 6b | 8 | 9, 10 | `tournois/[id]/` | Le 8 a les fichiers directs, 9, 10 et 13 leurs sous-dossiers ; le menu de la fiche vient du 14 |
+| 6b | 7, 14 | 8 à 11, 13 | Composants, `Outbox` | Successifs ; figés ensuite |
 | 6b | 4 | 6c | `api:reclamations/admin/` | Le 4 de la 6b n'écrit que `qr*.py` |
 | 6c | 1 | 2, 4 | `demandes`, `reclamations`, `contact` | Successifs |
 | 6c | 2 | 4 | Services | Sans app commune |
@@ -265,3 +264,15 @@ Rendus au découpage, le 2026-12-28 :
 - **Dix secondes pour annuler** : côté serveur aussi ; au-delà, c'est une correction.
 - **Graphiques** : tracés en SVG par nos composants, sans bibliothèque.
 - **Pastille du menu** : la commission voit les signalements dans la sienne ; pour les autres, rien ne change quand il en arrive un.
+
+Rendus à la relecture croisée des plans de la 6b (détail dans « Arbitrages reçus » de chaque plan, qui prime sur les contrats ci-dessus) :
+
+- **Scissions** : services des matchs (15), composants de préparation (14), écrans du tirage et de la fin (13).
+- **Pointage hors réseau** : l'appareil garde un identifiant, la présence et l'instant du geste, jamais un nom ; le geste le plus récent gagne.
+- **Double envoi** : reconnu avant tout contrôle, même après une correction.
+- **Avis aux inscrits** : le serveur refuse de les envoyer sans confirmation du nombre de personnes prévenues.
+- **Tournoi publié avec des inscrits** : ne repasse pas en brouillon ; il s'annule. **Tournoi terminé** : se rouvre avec un motif.
+- **Inscription faite par erreur sur place** : retirée avant le tirage. **Team incomplète** : recomposée par son capitaine ; aucun ajout de team sur place.
+- **Accord retiré après le tirage** : le joueur reste au tableau, l'arbitre le disqualifie. *À confirmer par le porteur.*
+- **Étape de circuit jouée** : ni retirée ni remplacée ; motif demandé si le cumul d'un circuit publié change. *À confirmer par le porteur.*
+- **Démonstration** : `make demo` gagne trois tournois ; les tournois d'essai ne sont chargés que pour les tests.

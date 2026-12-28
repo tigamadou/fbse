@@ -53,6 +53,7 @@ const tournois: Traduction<typeof fr> = {
       exemple: 'Game chips, filters and sorting',
       nomLong: 'The Chronicles of the Ancient Kingdoms, champions edition',
     },
+    annuaire: { titre: 'Tournament directory', exemple: 'Statuses, labels and edge cases', vide: 'With no tournament' },
   },
 };
 

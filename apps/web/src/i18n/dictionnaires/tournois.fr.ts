@@ -51,6 +51,7 @@ const tournois = {
       exemple: 'Puces de jeux, filtres et tri',
       nomLong: 'Les Chroniques des royaumes anciens, édition des champions',
     },
+    annuaire: { titre: 'Annuaire des tournois', exemple: 'Statuts, labels et cas limites', vide: 'Sans tournoi' },
   },
 };
 

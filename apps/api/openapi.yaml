@@ -593,6 +593,46 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErreurFiche'
           description: ''
+  /api/v1/joueurs/{slug}/tournois:
+    get:
+      operationId: lister_tournois_joueur
+      description: Les tournois joués d'un joueur, les plus récents d'abord.
+      parameters:
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: query
+        name: page
+        schema:
+          type: string
+        description: Ramenée dans les bornes
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - joueurs
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TournoisJoues'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurFiche'
+          description: ''
   /api/v1/legal/{document}:
     get:
       operationId: lire_version_legale
@@ -1027,6 +1067,46 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/FicheTeam'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurFiche'
+          description: ''
+  /api/v1/teams/{slug}/tournois:
+    get:
+      operationId: lister_tournois_team
+      description: Les tournois joués d'une team, les plus récents d'abord.
+      parameters:
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: query
+        name: page
+        schema:
+          type: string
+        description: Ramenée dans les bornes
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - teams
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TournoisJoues'
           description: ''
         '404':
           content:
@@ -4975,6 +5055,29 @@ components:
       required:
       - derniers
       - nombre
+    TournoisJoues:
+      type: object
+      description: La page des tournois joués d'un joueur ou d'une team.
+      properties:
+        base:
+          type: integer
+          description: 'Égal au total : la page n''a aucun filtre'
+        total:
+          type: integer
+        page:
+          type: integer
+        par_page:
+          type: integer
+        tournois:
+          type: array
+          items:
+            $ref: '#/components/schemas/TournoiJoue'
+      required:
+      - base
+      - page
+      - par_page
+      - total
+      - tournois
     VersionLegale:
       type: object
       properties:

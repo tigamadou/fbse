@@ -12,7 +12,7 @@ from rest_framework import serializers
 from apps.federation.models import Departement
 from apps.images.models import Image
 from apps.images.serializers import ImageSerializer
-from apps.inscriptions.joues import Joue, Resume
+from apps.inscriptions.joues import Joue, PageJouee, Resume
 from apps.jeux.models import Jeu
 from apps.joueurs.lecture import Annuaire, FicheLue, LigneLue
 from apps.joueurs.liens import PREFIXE
@@ -147,6 +147,25 @@ class TournoisDuProfilSerializer(serializers.Serializer[Any]):
         return {
             "nombre": instance.nombre,
             "derniers": TournoiJoueSerializer(instance.derniers, many=True, context=self.context).data,
+        }
+
+
+class TournoisJouesSerializer(serializers.Serializer[Any]):
+    """La page des tournois joués d'un joueur ou d'une team."""
+
+    base = serializers.IntegerField(help_text="Égal au total : la page n'a aucun filtre")
+    total = serializers.IntegerField()
+    page = serializers.IntegerField()
+    par_page = serializers.IntegerField()
+    tournois = TournoiJoueSerializer(many=True)
+
+    def to_representation(self, instance: PageJouee) -> dict[str, Any]:
+        return {
+            "base": instance.total,
+            "total": instance.total,
+            "page": instance.page,
+            "par_page": instance.par_page,
+            "tournois": TournoiJoueSerializer(instance.tournois, many=True, context=self.context).data,
         }
 
 

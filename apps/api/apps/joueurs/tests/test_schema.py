@@ -39,6 +39,7 @@ def composants() -> Any:
         ("ErreurFiche", ["detail"]),
         ("TournoiJoue", ["slug", "nom", "langue", "debut", "fin", "statut", "jeux", "team"]),
         ("TournoisDuProfil", ["nombre", "derniers"]),
+        ("TournoisJoues", ["base", "total", "page", "par_page", "tournois"]),
         ("LigneJoueur", ["slug", "pseudo", "nom", "image", "departement", "teams", "jeux"]),
         ("FiltresJoueurs", ["jeux", "departements", "teams"]),
         ("AnnuaireJoueurs", ["base", "total", "page", "par_page", "joueurs", "lettres", "filtres"]),
@@ -77,3 +78,17 @@ def test_les_choix_d_un_tournoi_joue_sont_decrits_en_ligne(composants: Any, cham
     decrit = composants["TournoiJoue"]["properties"][champ]
 
     assert decrit == {"oneOf": [{"type": "string", "enum": [valeur]} for valeur in valeurs]}
+
+
+def test_la_page_des_tournois_joues_est_decrite() -> None:
+    generateur = SchemaGenerator()  # type: ignore[no-untyped-call]
+    chemins = generateur.get_schema(request=None, public=True)["paths"]  # type: ignore[no-untyped-call]
+    operation = chemins["/api/v1/joueurs/{slug}/tournois"]["get"]
+
+    assert operation["operationId"] == "lister_tournois_joueur"
+    assert sorted(p["name"] for p in operation["parameters"]) == ["langue", "page", "slug"]
+    schemas = {
+        code: reponse["content"]["application/json"]["schema"]["$ref"].rsplit("/", 1)[1]
+        for code, reponse in operation["responses"].items()
+    }
+    assert schemas == {"200": "TournoisJoues", "404": "ErreurFiche"}

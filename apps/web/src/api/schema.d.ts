@@ -293,6 +293,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/joueurs/{slug}/tournois": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Les tournois joués d'un joueur, les plus récents d'abord. */
+        get: operations["lister_tournois_joueur"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/legal/{document}": {
         parameters: {
             query?: never;
@@ -472,6 +489,23 @@ export interface paths {
         };
         /** @description Toute la page d'une team en un appel. */
         get: operations["lire_team"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{slug}/tournois": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Les tournois joués d'une team, les plus récents d'abord. */
+        get: operations["lister_tournois_team"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1950,6 +1984,15 @@ export interface components {
             /** @description Les dix plus récents */
             derniers: components["schemas"]["TournoiJoue"][];
         };
+        /** @description La page des tournois joués d'un joueur ou d'une team. */
+        TournoisJoues: {
+            /** @description Égal au total : la page n'a aucun filtre */
+            base: number;
+            total: number;
+            page: number;
+            par_page: number;
+            tournois: components["schemas"]["TournoiJoue"][];
+        };
         VersionLegale: {
             document: "mentions-legales" | "cgu" | "confidentialite" | "protection-des-mineurs";
             numero: string;
@@ -2471,6 +2514,40 @@ export interface operations {
             };
         };
     };
+    lister_tournois_joueur: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+                /** @description Ramenée dans les bornes */
+                page?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournoisJoues"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurFiche"];
+                };
+            };
+        };
+    };
     lire_version_legale: {
         parameters: {
             query?: {
@@ -2825,6 +2902,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FicheTeam"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurFiche"];
+                };
+            };
+        };
+    };
+    lister_tournois_team: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+                /** @description Ramenée dans les bornes */
+                page?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournoisJoues"];
                 };
             };
             404: {

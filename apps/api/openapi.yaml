@@ -1104,6 +1104,121 @@ paths:
               schema:
                 $ref: '#/components/schemas/AnnuaireTournois'
           description: ''
+  /api/v1/tournois/{slug}:
+    get:
+      operationId: lire_tournoi
+      description: La page d'un tournoi publié ; un brouillon se dit introuvable.
+      parameters:
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - tournois
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FicheTournoi'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurFiche'
+          description: ''
+  /api/v1/tournois/{slug}/agenda.ics:
+    get:
+      operationId: lire_agenda_tournoi
+      description: Le fichier d'agenda d'un tournoi à venir ou en cours.
+      parameters:
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - tournois
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            text/calendar:
+              schema:
+                type: string
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurFiche'
+          description: ''
+  /api/v1/tournois/{slug}/participants:
+    get:
+      operationId: lire_participants
+      description: Une page des participants d'une épreuve.
+      parameters:
+      - in: query
+        name: jeu
+        schema:
+          type: string
+        description: 'Adresse d''un jeu du tournoi ; absent ou inconnu : le premier'
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: query
+        name: page
+        schema:
+          type: string
+        description: Ramenée dans les bornes
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - tournois
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParticipantsTournoi'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurFiche'
+          description: ''
 components:
   schemas:
     Accueil:
@@ -1287,6 +1402,20 @@ components:
       - nom
       - slug
       - statut
+    AligneCite:
+      type: object
+      properties:
+        slug:
+          type: string
+        pseudo:
+          type: string
+        nom:
+          type: string
+          nullable: true
+      required:
+      - nom
+      - pseudo
+      - slug
     AlignementEnum:
       enum:
       - gauche
@@ -1984,6 +2113,32 @@ components:
       required:
       - cle
       - nom
+    DocumentReglement:
+      type: object
+      properties:
+        format:
+          anyOf:
+          - type: string
+            enum:
+            - PDF
+            - XLSX
+        taille:
+          type: integer
+          description: En octets
+        langue_fichier:
+          anyOf:
+          - type: string
+            enum:
+            - fr
+            - en
+        adresse:
+          type: string
+          description: Téléchargement du fichier
+      required:
+      - adresse
+      - format
+      - langue_fichier
+      - taille
     Echeance:
       type: object
       properties:
@@ -2084,6 +2239,39 @@ components:
       - message
       - nom
       - objet
+    EpreuveTournoi:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        code:
+          type: string
+        participants:
+          oneOf:
+          - type: string
+            enum:
+            - joueurs
+            - teams
+        titulaires:
+          type: integer
+          nullable: true
+          description: 'Vide : des joueurs seuls'
+        places:
+          type: integer
+          nullable: true
+          description: 'Vide : sans limite'
+        inscrits:
+          type: integer
+      required:
+      - code
+      - inscrits
+      - nom
+      - participants
+      - places
+      - slug
+      - titulaires
     ErreurArticle:
       type: object
       properties:
@@ -2183,6 +2371,19 @@ components:
           type: string
       required:
       - texte
+      - titre
+    EtapeTournoi:
+      type: object
+      properties:
+        titre:
+          type: string
+        phrase:
+          type: string
+        horaire:
+          type: string
+      required:
+      - horaire
+      - phrase
       - titre
     FicheAssociation:
       type: object
@@ -2626,6 +2827,145 @@ components:
       - slug
       - tag
       - ville
+    FicheTournoi:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+        debut:
+          type: string
+          format: date
+        fin:
+          type: string
+          format: date
+        statut:
+          oneOf:
+          - type: string
+            enum:
+            - a-venir
+            - en-cours
+            - termine
+            - annule
+        en_ligne:
+          type: boolean
+        lieu:
+          type: string
+        label:
+          oneOf:
+          - type: string
+            enum:
+            - officiel
+            - homologue
+            - communautaire
+        categorie:
+          oneOf:
+          - type: string
+            enum:
+            - open
+            - feminin
+            - jeunes
+            - veterans
+        departement:
+          allOf:
+          - $ref: '#/components/schemas/DepartementCite'
+          nullable: true
+        inscrits:
+          type: integer
+        ouverture:
+          type: string
+          format: date
+          nullable: true
+          description: Seulement tant qu'elle est à venir
+        heure:
+          type: string
+          nullable: true
+          description: HH:MM, heure du Bénin
+        jeux:
+          type: array
+          items:
+            $ref: '#/components/schemas/EpreuveTournoi'
+        image:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+        organisateur:
+          allOf:
+          - $ref: '#/components/schemas/Organisateur'
+          nullable: true
+          description: 'Vide : la FBSE'
+        lieu_accueil:
+          allOf:
+          - $ref: '#/components/schemas/LieuDAccueil'
+          nullable: true
+          description: Vide aussi si le lieu n'est pas publié
+        presentation:
+          type: string
+        deroule:
+          type: array
+          items:
+            $ref: '#/components/schemas/EtapeTournoi'
+        reglement:
+          $ref: '#/components/schemas/ReglementTournoi'
+        accueil:
+          type: string
+        materiel:
+          type: string
+        spectateurs:
+          type: string
+        age_minimum:
+          type: integer
+        participation:
+          type: integer
+          description: 'Francs CFA ; 0 : gratuite'
+        cloture:
+          type: string
+          format: date-time
+          nullable: true
+          description: À l'heure du Bénin
+        annulation:
+          type: string
+        lien:
+          $ref: '#/components/schemas/LienFiche'
+      required:
+      - accueil
+      - age_minimum
+      - annulation
+      - categorie
+      - cloture
+      - debut
+      - departement
+      - deroule
+      - en_ligne
+      - fin
+      - heure
+      - image
+      - inscrits
+      - jeux
+      - label
+      - langue
+      - lien
+      - lieu
+      - lieu_accueil
+      - materiel
+      - nom
+      - organisateur
+      - ouverture
+      - participation
+      - presentation
+      - reglement
+      - slug
+      - spectateurs
+      - statut
     FiltresAssociations:
       type: object
       properties:
@@ -3059,6 +3399,35 @@ components:
       - nom
       - pseudo
       - slug
+    JoueurParticipant:
+      type: object
+      properties:
+        slug:
+          type: string
+        pseudo:
+          type: string
+        nom:
+          type: string
+          nullable: true
+        image:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+        departement:
+          allOf:
+          - $ref: '#/components/schemas/DepartementCite'
+          nullable: true
+        teams:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeamCitee'
+      required:
+      - departement
+      - image
+      - nom
+      - pseudo
+      - slug
+      - teams
     JourCalendrier:
       type: object
       properties:
@@ -3209,6 +3578,32 @@ components:
       required:
       - nom
       - slug
+    LieuDAccueil:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        ville:
+          type: string
+        adresse:
+          type: string
+        latitude:
+          type: number
+          format: double
+          nullable: true
+        longitude:
+          type: number
+          format: double
+          nullable: true
+      required:
+      - adresse
+      - latitude
+      - longitude
+      - nom
+      - slug
+      - ville
     LigneAssociation:
       type: object
       properties:
@@ -3689,6 +4084,17 @@ components:
       required:
       - cle
       - partenaires
+    Organisateur:
+      type: object
+      properties:
+        slug:
+          type: string
+          description: 'Vide avec le nom : communauté non publiée'
+        nom:
+          type: string
+      required:
+      - nom
+      - slug
     Partenaire:
       type: object
       properties:
@@ -3726,6 +4132,44 @@ components:
             $ref: '#/components/schemas/NiveauPartenaires'
       required:
       - niveaux
+    ParticipantsTournoi:
+      type: object
+      properties:
+        base:
+          type: integer
+          description: Inscrits de l'épreuve
+        total:
+          type: integer
+          description: Participants qui peuvent être montrés
+        page:
+          type: integer
+        par_page:
+          type: integer
+        jeu:
+          type: string
+          description: Adresse du jeu servi
+        format:
+          $ref: '#/components/schemas/FormatEpreuve'
+        non_affiches:
+          type: integer
+        joueurs:
+          type: array
+          items:
+            $ref: '#/components/schemas/JoueurParticipant'
+        teams:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeamParticipante'
+      required:
+      - base
+      - format
+      - jeu
+      - joueurs
+      - non_affiches
+      - page
+      - par_page
+      - teams
+      - total
     PassageJoueur:
       type: object
       properties:
@@ -3882,6 +4326,20 @@ components:
           type: string
       required:
       - reference
+    ReglementTournoi:
+      type: object
+      properties:
+        points:
+          type: array
+          items:
+            type: string
+        document:
+          allOf:
+          - $ref: '#/components/schemas/DocumentReglement'
+          nullable: true
+      required:
+      - document
+      - points
     ResponsableLieu:
       type: object
       properties:
@@ -4213,6 +4671,29 @@ components:
       - slug
       - tag
       - ville
+    TeamParticipante:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        tag:
+          type: string
+        logo:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+        alignes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AligneCite'
+      required:
+      - alignes
+      - logo
+      - nom
+      - slug
+      - tag
     TexteOfficiel:
       type: object
       properties:

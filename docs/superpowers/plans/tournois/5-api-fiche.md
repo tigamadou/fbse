@@ -29,13 +29,13 @@ la mission `tournois`, lot `5-api-fiche` sur 15.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé
 
-- [ ] **Tâche 1** Fiche d'un tournoi · `feature/tournois-5-api-fiche`
-- [ ] **Tâche 2** Participants
-- [ ] **Tâche 3** Fichier d'agenda
-- [ ] **Tâche 4** États et registre des fiches
-- [ ] **Tâche 5** Vérification du lot
+- [x] **Tâche 1** Fiche d'un tournoi · `feature/tournois-5-api-fiche`
+- [x] **Tâche 2** Participants
+- [x] **Tâche 3** Fichier d'agenda
+- [x] **Tâche 4** États et registre des fiches
+- [x] **Tâche 5** Vérification du lot
 
 > Reprise : (vide)
 

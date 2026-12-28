@@ -1,4 +1,5 @@
-"""Le chiffre saisi de la maquette ; « joueurs », « teams », « tournois » et « lieux » sont calculés (voir `lecture`)."""
+"""Le chiffre saisi de la maquette ; « joueurs », « teams », « tournois » et « lieux » sont calculés (voir `lecture`).
+"""
 
 from apps.chiffres.models import ChiffreCle
 

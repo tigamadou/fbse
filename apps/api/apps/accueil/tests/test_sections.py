@@ -65,7 +65,6 @@ def test_les_tournois_saisis_sont_ignores(client: Client) -> None:
     assert lire(client)["chiffres"] == []
 
 
-
 def test_les_joueurs_et_les_teams_saisis_sont_ignores(client: Client) -> None:
     chiffre(ChiffreCle.Cle.JOUEURS, 4812)
     chiffre(ChiffreCle.Cle.TEAMS, 386)

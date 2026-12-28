@@ -17,7 +17,7 @@ fait autorité). Plan de la mission `tournois`, lot `2-inscriptions-modeles` sur
 
 ## Exécution
 
-- **Mission** : `tournois` · **Issue** : à compléter au lancement
+- **Mission** : `tournois` · **Issue** : #398
 - **Branche** : `feature/tournois-2-inscriptions-modeles` · **Base** : `feature/tournois` · **Profil** : api
 - **Dépendances** : `1-tournois-modeles`, fusionné dans la base.
 - Toutes les commandes `make` se lancent dans le worktree du lot.
@@ -28,9 +28,9 @@ fait autorité). Plan de la mission `tournois`, lot `2-inscriptions-modeles` sur
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Modèle, contraintes et fabriques
+- [x] **Tâche 1** Modèle, contraintes et fabriques
 - [ ] **Tâche 2** Déclencheurs : places, nature, un joueur par épreuve
 - [ ] **Tâche 3** `inscrire`
 - [ ] **Tâche 4** `retirer`, `pointer`, `modifier_alignement`, `placer`

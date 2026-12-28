@@ -1,7 +1,7 @@
 """L'annuaire des tournois : lignes, filtres, tris, pagination et état (spec 4a, § 7 et § 11)."""
 
 from collections.abc import Callable
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -456,3 +456,153 @@ def test_requetes_constantes_avec_filtres(client: Client) -> None:
 
     assert requetes(client, **criteres) == reference
     assert lire(client, **criteres)["total"] == 21
+
+
+JOUR = timedelta(days=1)
+
+
+def periodique(slug: str, debut: str, fin: str | None = None, **champs: Any) -> None:
+    tournoi(debut, fin, slug=slug, **champs)
+
+
+@pytest.mark.parametrize(
+    ("periode", "borne"), [("30-jours", "2026-11-05"), ("3-mois", "2027-01-06"), ("saison", "2026-12-31")]
+)
+def test_periode_a_venir(client: Client, periode: str, borne: str) -> None:
+    haut = date.fromisoformat(borne)
+    periodique("commence", "2026-09-22", "2026-10-13", statut=Tournoi.Statut.EN_COURS)
+    periodique("jour-meme", "2026-10-06")
+    periodique("veille", "2026-10-05")
+    periodique("sur-la-borne", borne)
+    periodique("au-dela", (haut + JOUR).isoformat())
+
+    assert slugs(lire(client, periode=periode)) == ["commence", "jour-meme", "sur-la-borne"]
+
+
+@pytest.mark.parametrize(
+    ("periode", "borne"), [("30-jours", "2026-09-06"), ("3-mois", "2026-07-06"), ("saison", "2026-01-01")]
+)
+def test_periode_passee(client: Client, periode: str, borne: str) -> None:
+    bas = date.fromisoformat(borne)
+    termine: dict[str, Any] = {"statut": Tournoi.Statut.TERMINE}
+    periodique("jour-meme", "2026-10-06", **termine)
+    periodique("demain", "2026-10-07", **termine)
+    periodique("a-cheval", (bas - 5 * JOUR).isoformat(), (bas + JOUR).isoformat(), **termine)
+    periodique("sur-la-borne", borne, **termine)
+    periodique("avant", (bas - JOUR).isoformat(), **termine)
+
+    assert slugs(lire(client, periode=periode, statut="termine")) == ["jour-meme", "a-cheval", "sur-la-borne"]
+
+
+@pytest.mark.parametrize(
+    ("instant", "dernier"),
+    [("2026-11-30T12:00Z", "2027-02-28"), ("2027-11-30T12:00Z", "2028-02-29"), ("2026-10-31T12:00Z", "2027-01-31")],
+)
+def test_trois_mois_fin_de_mois(client: Client, maintenant: Fixer, instant: str, dernier: str) -> None:
+    maintenant(instant)
+    periodique("dedans", dernier)
+    periodique("dehors", (date.fromisoformat(dernier) + JOUR).isoformat())
+
+    assert slugs(lire(client, periode="3-mois")) == ["dedans"]
+
+
+@pytest.mark.parametrize(
+    ("instant", "attendus"),
+    [
+        ("2026-12-28T12:00Z", ["decembre"]),
+        # Il est déjà 2027 au Bénin : la saison a changé
+        ("2026-12-31T23:30Z", ["janvier"]),
+    ],
+)
+def test_saison_fin_decembre(client: Client, maintenant: Fixer, instant: str, attendus: list[str]) -> None:
+    maintenant(instant)
+    periodique("decembre", "2026-12-31")
+    periodique("janvier", "2027-01-02")
+
+    assert slugs(lire(client, periode="saison")) == attendus
+    assert slugs(lire(client, periode="x")) == ["decembre", "janvier"]
+
+
+def classement(statut: str = Tournoi.Statut.A_VENIR) -> None:
+    """Dates, noms et inscrits se contredisent : chaque tri donne un ordre différent."""
+    en_cours = Tournoi.Statut.EN_COURS if statut == Tournoi.Statut.A_VENIR else statut
+    for slug, nom, debut, fin, nombre, etat in (
+        ("zoo", "Zoo", "2026-10-08", "2026-10-09", 1, statut),
+        ("epee", "Épée", "2026-10-08", "2026-10-12", 0, statut),
+        ("arc", "arc", "2026-10-07", "2026-10-20", 2, statut),
+        ("mue", "Mue", "2026-10-09", "2026-10-10", 1, en_cours),
+    ):
+        epreuve = creer_epreuve(
+            slug=slug, nom_fr=nom, debut=date.fromisoformat(debut), fin=date.fromisoformat(fin), statut=etat
+        )
+        for _ in range(nombre):
+            creer_inscription(epreuve)
+
+
+DATE_CROISSANTE = ["mue", "arc", "zoo", "epee"]
+DATE_DECROISSANTE = ["epee", "zoo", "arc", "mue"]
+PARTICIPANTS = ["arc", "mue", "zoo", "epee"]
+NOMS = ["arc", "epee", "mue", "zoo"]
+
+
+@pytest.mark.parametrize(
+    ("parametres", "attendus"),
+    [
+        ({}, DATE_CROISSANTE),
+        ({"sens": "asc"}, DATE_CROISSANTE),
+        ({"sens": "desc"}, DATE_DECROISSANTE),
+        ({"tri": "x"}, DATE_CROISSANTE),
+        ({"sens": "x"}, DATE_CROISSANTE),
+        ({"tri": "participants"}, PARTICIPANTS),
+        ({"tri": "participants", "sens": "desc"}, PARTICIPANTS),
+        # Les égalités gardent le nom croissant dans les deux sens
+        ({"tri": "participants", "sens": "asc"}, ["epee", "mue", "zoo", "arc"]),
+        ({"tri": "nom"}, NOMS),
+        ({"tri": "nom", "sens": "desc"}, NOMS[::-1]),
+    ],
+)
+def test_tri(client: Client, parametres: dict[str, str], attendus: list[str]) -> None:
+    classement()
+
+    assert slugs(lire(client, **parametres)) == attendus
+
+
+@pytest.mark.parametrize(
+    ("sens", "attendus"),
+    [
+        ("", ["arc", "epee", "mue", "zoo"]),
+        ("desc", ["arc", "epee", "mue", "zoo"]),
+        ("asc", ["zoo", "mue", "epee", "arc"]),
+    ],
+)
+def test_tri_des_termines_par_date(client: Client, sens: str, attendus: list[str]) -> None:
+    classement(Tournoi.Statut.TERMINE)
+
+    assert slugs(lire(client, statut="termine", sens=sens)) == attendus
+
+
+@pytest.mark.parametrize("tri", ["", "participants", "nom"])
+def test_tri_departage_par_nom_puis_slug(client: Client, tri: str) -> None:
+    for slug, nom in (("b", "Coupe"), ("c", "Arène"), ("a", "coupe")):
+        periodique(slug, "2026-10-08", nom_fr=nom)
+
+    assert slugs(lire(client, tri=tri)) == ["c", "a", "b"]
+
+
+def test_tri_cumule(client: Client) -> None:
+    jeu = creer_jeu(slug="tekken")
+    for rang in range(25):
+        epreuve = creer_epreuve(
+            jeux=[jeu], slug=f"t{rang:02}", nom_fr="Coupe", debut=date(2026, 10, 8), fin=date(2026, 10, 8)
+        )
+        for _ in range(rang % 3):
+            creer_inscription(epreuve)
+    periodique("autre-jeu", "2026-10-08")
+    periodique("trop-tard", "2026-12-08", jeux=[jeu])
+    criteres = {"tri": "participants", "jeu": "tekken", "periode": "30-jours"}
+
+    premiere, seconde = lire(client, **criteres), lire(client, **criteres, page="2")
+
+    assert premiere["total"] == 25
+    attendus = [f"t{rang:02}" for rang in sorted(range(25), key=lambda r: (-(r % 3), r))]
+    assert slugs(premiere) + slugs(seconde) == attendus

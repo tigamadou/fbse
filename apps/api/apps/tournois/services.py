@@ -44,6 +44,11 @@ RACINE_MAX = 110
 # Rang que prennent les épreuves conservées le temps d'être réordonnées
 RANG_PROVISOIRE = 1000
 REFUS = {"tournois_tournoi_slug_key": "nom : adresse prise au même instant, recommencer"}
+# Posés par la base sur une épreuve inscrite : les noms sont ceux de l'app « inscriptions », jamais importée ici
+REFUS_EPREUVES = {
+    "inscriptions_places": "places : moins de places que d'inscrits",
+    "inscriptions_epreuve_occupee": "epreuves : des participants sont déjà inscrits",
+}
 # Les textes facultatifs en deux langues et leur longueur
 PAIRES = {
     "presentation": PRESENTATION_MAX,
@@ -344,7 +349,10 @@ def _ecrire_les_epreuves(tournoi: Tournoi, epreuves: Sequence[DonneesEpreuve]) -
         ligne.ordre, ligne.participants = ordre, epreuve.participants
         ligne.titulaires, ligne.remplacants, ligne.places = epreuve.titulaires, epreuve.remplacants, epreuve.places
         (nouvelles if ligne.pk is None else gardees).append(ligne)
-    TournoiJeu.objects.bulk_update(gardees, ["ordre", "participants", "titulaires", "remplacants", "places"])
+    try:
+        TournoiJeu.objects.bulk_update(gardees, ["ordre", "participants", "titulaires", "remplacants", "places"])
+    except IntegrityError as erreur:
+        raise TournoiRefuse(motif_du_refus(erreur, REFUS_EPREUVES)) from erreur
     TournoiJeu.objects.bulk_create(nouvelles)
 
 

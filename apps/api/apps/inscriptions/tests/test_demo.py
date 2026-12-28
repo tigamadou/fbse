@@ -106,6 +106,21 @@ def test_les_photos_prennent_les_tetes_de_serie() -> None:
     assert Inscription.objects.get(epreuve=epreuve(ETAPE_3, "TK8"), joueur=dernier).tete_de_serie == 1
 
 
+def test_la_relance_apres_l_ajout_d_une_photo() -> None:
+    # Une base chargée quand les joueurs ajoutés n'avaient pas de photo : en poser une change l'ordre des tirages
+    inscrits = demo_inscrits.charger()
+    Joueur.objects.filter(pk__in=[joueur.pk for joueur in inscrits]).update(image=None)
+    charger(REFERENCE)
+    vortex = Joueur.objects.get(pseudo="Vortex_GG")
+    assert not Inscription.objects.filter(epreuve=epreuve(ETAPE_3, "TK8"), joueur=vortex).exists()
+    Joueur.objects.filter(pk=vortex.pk).update(image=photo_demo(1))
+    avant = etat()
+
+    charger(REFERENCE)
+
+    assert etat() == avant
+
+
 def test_aucune_epreuve_ne_depasse_ses_places() -> None:
     charger(REFERENCE)
 

@@ -64,6 +64,9 @@ class _Chargement:
             Inscription.objects.values_list("epreuve_id", "joueur_id", "team_id")
         )
 
+    def remplie(self, epreuve: TournoiJeu) -> bool:
+        return any(presente == epreuve.pk for presente, _, _ in self.presentes)
+
     def joueur(
         self,
         epreuve: TournoiJeu,
@@ -95,6 +98,9 @@ def _joue_a(joueur: Joueur, code: str) -> bool:
 
 def _etape_3(chargement: _Chargement, joueurs: dict[str, Joueur], affichables: list[Joueur]) -> None:
     epreuve = chargement.epreuves[(ETAPE_3, "TK8")]
+    # Les rangs dépendent des photos : en poser une après coup ne doit pas rejouer le tirage
+    if chargement.remplie(epreuve):
+        return
     # Ceux qui ont une photo prennent les têtes de série et la première page, celle que « make poids » mesure
     classes = sorted(affichables, key=lambda joueur: joueur.image_id is None)
     inscrits = classes[:MONTRES_ETAPE_3] + [joueurs[pseudo] for pseudo in CACHES_ETAPE_3]

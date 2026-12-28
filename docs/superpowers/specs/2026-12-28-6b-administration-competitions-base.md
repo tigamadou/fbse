@@ -154,3 +154,114 @@ Délais qui rendent une demande urgente ; contrôle d'identité à l'accueil ; d
 ## 15. Laissé au constructeur
 
 Détail visuel des écrans non dessinés, mécanisme de renvoi des scores, tracé des graphiques. Mission très large : si le découpage dépasse une quinzaine de lots, la planification peut proposer au porteur une 6b (compétitions) et une 6c (base et demandes).
+
+## 16. Organisation du travail
+
+Vingt-deux lots seraient nécessaires en une fois. Comme le § 15 le prévoit, le travail se fait en **deux missions successives** : **6b**, `administration-competitions`, puis **6c**, `administration-base`. Chacune part de `develop`
+après la fusion de la précédente (la 6b après la 6a), et est confrontée au code réel avant son lancement. La mise en ligne attend les deux.
+
+Conventions de la 6a (§ 17) : `api:` = `apps/api/apps/` ; écrans sous `src/app/(admin)/admin/<entrée>/`, composants sous `src/composants/admin/<Nom>/`, lecture sous `src/api/admin/`, tests sous `e2e/tests/admin/`.
+Une route du panel vit dans le dossier `admin/` de l'app de son domaine.
+
+### Mission 6b : compétitions (douze lots)
+
+Branche `feature/administration-competitions`, plans dans [administration-competitions/](../plans/administration-competitions/README.md).
+
+```
+1-services-tournoi ─┬─ 2-demonstration (1) ───────────────────────────────────────────────┐
+                    └─ 3-api-tournois ─ 4-api-accueil ─ 5-api-matchs ─ 6-api-circuits ─────┤
+7-composants-terrain ─┬─ 8-ecrans-tournois (2, 3, 7) ──────────────────────────────────────┼─ 12-ouverture
+                      ├─ 9-ecran-accueil (2, 4, 7) ────────────────────────────────────────┤
+                      ├─ 10-ecrans-matchs (2, 5, 7) ───────────────────────────────────────┤
+                      └─ 11-ecrans-circuits (2, 6, 7) ─────────────────────────────────────┘
+```
+
+| Lot | Attend | Profil | Contenu | Fichiers exclusifs, en plus de la règle commune |
+|---|---|---|---|---|
+| `1-services-tournoi` | | api | Ce qui manque aux services : dupliquer, contrôle avant publication, pointage, majorité vérifiée, profil créé sur place, liste collée, clore l'accueil, aperçu du tirage, horaires en série, envoi unique d'un score, préparation de la fin | `api:{tournois,inscriptions,matchs,circuits,classements,joueurs}/**` hors `demo*.py` et `admin/` |
+| `2-demonstration` | 1 | complet | Tournois du § 12 | `api:{tournois,inscriptions,matchs,circuits,classements,joueurs}/demo*.py`, leurs tests, `api:chiffres/tests/test_chargement.py`, `e2e/tests/*.spec.ts` dont les comptes changent (liste dans le plan) |
+| `3-api-tournois` | 1 | complet | Tournois, phases, conséquences d'un changement | `api:tournois/admin/**`, fichiers générés |
+| `4-api-accueil` | 3 | complet | Inscrits, pointage, ajout, QR de réclamation | `api:inscriptions/admin/**`, `api:reclamations/admin/qr*.py`, fichiers générés |
+| `5-api-matchs` | 4 | complet | Tirage, matchs, scores, corrections, fin | `api:matchs/admin/**`, fichiers générés |
+| `6-api-circuits` | 5 | complet | Circuits, étapes, relevés | `api:{circuits,classements}/admin/**`, fichiers générés |
+| `7-composants-terrain` | | complet | `CheckInList`, `ScorePad`, `DrawPreview`, `StageOrder`, `ImpactNotice`, file d'envoi `Outbox` (score gardé et renvoyé) | Nouveaux composants, `src/api/admin/envois*.ts`, `src/i18n/dictionnaires/admin-competitions.*`, `src/styles/**` |
+| `8-ecrans-tournois` | 2, 3, 7 | complet | Liste, fiche, publier, annuler, dupliquer | `src/app/(admin)/admin/tournois/*`, `…/tournois/{nouveau,[id]}/*`, `src/api/admin/tournois*.ts`, `e2e/tests/admin/tournois.spec.ts` |
+| `9-ecran-accueil` | 2, 4, 7 | complet | Accueil au téléphone, ajout, liste collée, QR plein écran | `…/tournois/[id]/accueil/**`, `src/api/admin/accueil*.ts`, `e2e/tests/admin/accueil.spec.ts` |
+| `10-ecrans-matchs` | 2, 5, 7 | complet | Tirage, saisie, horaires, correction, fin | `…/tournois/[id]/{tirage,matchs,fin}/**`, `src/app/(admin)/admin/matchs/**`, `src/api/admin/matchs*.ts`, `e2e/tests/admin/{tirage,scores}.spec.ts` |
+| `11-ecrans-circuits` | 2, 6, 7 | complet | Circuits, relevés | `src/app/(admin)/admin/{circuits,classements}/**`, `src/api/admin/circuits*.ts`, `e2e/tests/admin/{circuits,classements}.spec.ts` |
+| `12-ouverture` | 1 à 11 | complet | Menu, critères « Terrain », tournoi entier au téléphone | `src/app/(admin)/**`, `src/composants/admin/**`, `src/api/admin/**`, `e2e/tests/**`, `/docs/administration.md`, `docs/superpowers/specs/README.md` |
+
+### Mission 6c : base et demandes (onze lots)
+
+Branche `feature/administration-base`, plans dans [administration-base/](../plans/administration-base/README.md).
+
+```
+1-demandes ─┬─ 2-services-base (1) ─┬─ 3-demonstration (2) ────────────────────────────────┐
+            │                       └─ 5-api-base (4) ─ 6-api-pilotage (5) ────────────────┤
+            └─ 4-api-demandes (1) ──┘                                                      │
+7-composants-pilotage ─┬─ 8-ecrans-base (3, 5, 7) ─────────────────────────────────────────┼─ 11-ouverture
+                       └─ 9-ecrans-pilotage (3, 4, 6, 7) ──────────────────────────────────┤
+10-textes-legaux ──────────────────────────────────────────────────────────────────────────┘
+```
+
+| Lot | Attend | Profil | Contenu | Fichiers exclusifs, en plus de la règle commune |
+|---|---|---|---|---|
+| `1-demandes` | | api | App `demandes` : file du § 8, prise en charge, notes, décisions, durées des signalements, e-mail du matin, tâches en échec | `api:demandes/**`, `api:{contact,reclamations,courriel}/**` |
+| `2-services-base` | 1 | api | Accord d'un lieu et contrôle d'un lien en actes explicites (tigamadou/fbse#355), contrôle à six mois, villes (tigamadou/fbse#302), fusion, date vérifiée, suspension | `api:{lieux,communautes,associations,joueurs,teams,comptes,accords,villes}/**` hors `demo*.py` et `admin/` |
+| `3-demonstration` | 2 | complet | Demandes, journal et liens du § 12 | `api:{demandes,contact,reclamations,lieux,communautes,associations,administration}/demo*.py`, leurs tests, `api:chiffres/tests/test_chargement.py`, `e2e/tests/{lieux,lieu,communautes,communaute,associations,association}.spec.ts` |
+| `4-api-demandes` | 1 | complet | File, signalements, réclamations, preuves | `api:demandes/admin/**`, `api:reclamations/admin/**`, fichiers générés |
+| `5-api-base` | 2, 4 | complet | Joueurs, teams, comptes, mineurs, associations, communautés, lieux, villes | `api:{joueurs,teams,comptes,accords,associations,communautes,lieux,villes}/admin/**`, fichiers générés |
+| `6-api-pilotage` | 5 | complet | Tableau de bord, recherche, journal et son export | `api:pilotage/**`, `api:administration/admin/**`, fichiers générés |
+| `7-composants-pilotage` | | complet | `AreaChart` et `BarList` avec tableau de données, `TaskQueue`, `MergePreview`, `ActivityFeed`, `EvidenceViewer`, `CommandSearch` | Nouveaux composants, `src/i18n/dictionnaires/{admin-base,admin-pilotage}.*`, `src/styles/**` |
+| `8-ecrans-base` | 3, 5, 7 | complet | Écrans des § 6 et 7 | `src/app/(admin)/admin/{joueurs,teams,associations,communautes,lieux}/**`, `src/api/admin/base*.ts`, `e2e/tests/admin/{joueurs,teams,associations,communautes,lieux}.spec.ts` |
+| `9-ecrans-pilotage` | 3, 4, 6, 7 | complet | À traiter, tableau de bord, recherche, journal | `src/app/(admin)/admin/{a-traiter,journal}/**`, `src/app/(admin)/admin/page*`, `src/api/admin/{demandes,pilotage}*.ts`, `e2e/tests/admin/{a-traiter,tableau-de-bord,journal}.spec.ts` |
+| `10-textes-legaux` | | complet | Versions du § 11 | `api:legal/redaction/**`, `api:legal/migrations/**`, `e2e/tests/legal.spec.ts` |
+| `11-ouverture` | 1 à 10 | complet | Menu et pastilles, critères « Base et demandes » et « Ensemble », secret des signalements partout | Comme le lot 12 de la 6b |
+
+### Contrats entre lots
+
+```python
+# 6b-1 : tournois.services : dupliquer(tournoi, par) ; manques(tournoi) -> list[Manque] ; consequences(tournoi, donnees) -> Consequences (personnes prévenues, champs refusés)
+# 6b-1 : inscriptions.services : pointer(inscription, present: bool) ; verifier_majorite(joueur, par) ; creer_sur_place(donnees, par) -> Joueur ; proches(pseudo, identifiant) -> list[Joueur] ;
+#        analyser_liste(texte, epreuve) -> list[LigneAnalysee] (connu, nouveau, ambigu, age-a-verifier) ; clore_accueil(epreuve, retirer_absents: bool)
+# 6b-1 : matchs.services : apercu_tirage(epreuve, ordre) -> Apercu ; echanger(apercu, a, b) ; tirer d'après l'aperçu validé ; planifier_serie(phase, debut, minutes, postes) ;
+#        saisir(…, envoi: UUID) : même envoi reçu deux fois, même réponse ; annuler_saisie(match, envoi) pendant dix secondes ; preparer_fin(tournoi) -> Fin (manques, classement, points)
+# Un joueur « mineur ou d'âge inconnu, sans accord » est refusé par les services, jamais seulement par l'écran : pointer, aligner et inscrire passent par une même garde, joueurs.garde.peut_jouer
+# 6c-1 : demandes.models.Demande(type, objet, etat (nouvelle, en-cours, close), personne, urgente_le, decision) ; Note ; les signalements ne sont ni comptés, ni listés, ni cherchés hors
+#        demandes.lecture.signalements(utilisateur), qui exige administration.droits.commission
+# 6c-1 : demandes.sources : chaque app déclare ses demandes dans un module `demandes.py` découvert ; la file ne duplique rien
+# 6c-2 : lieux.services.donner_accord(lieu, facon, par), modifier un contact retire l'accord ; communautes.services.ouvrir_lien, controler_lien(lien, par) ; villes.services.fusionner(de, vers)
+# 6c-6 : pilotage.lecture : chiffres(periode, droits) ; courbe(periode) ; chercher(terme, utilisateur)
+```
+
+Les types des réponses reprennent `ListeAdmin`, `FicheAdmin`, le 409 et le 422 de la 6a. S'y ajoutent, côté écran :
+
+```ts
+// 6b-5 : GET /admin/tournois/{id}/matchs?etat=&poste= ; POST /admin/matchs/{id}/score { a, b, forfait, manches, version, envoi, effacer_suites, motif } ;
+//        409 { genre: 'concurrente'; actuel: MatchServi } | { genre: 'suites'; matchs: MatchServi[] }
+// 6b-7 : Outbox : envoyer(envoi: Envoi) ; etat : 'envoye' | 'non-envoye' | 'conflit' ; garde sur l'appareil, renvoi au retour du réseau, vidé à la déconnexion
+```
+
+### Table de contrôle
+
+| Mission | Producteur | Consommateur | Fichier ou interface | Verdict |
+|---|---|---|---|---|
+| 6b | 1 | 3 à 6 | Services ; dossiers `admin/` | Successifs ; un dossier par lot |
+| 6b | 3 à 6 | tous | Fichiers générés | Un seul actif à la fois |
+| 6b | 8 | 9, 10 | `tournois/[id]/` | Le 8 a les fichiers directs, 9 et 10 leurs sous-dossiers ; le menu de la fiche vient du 7 |
+| 6b | 7 | 8 à 11 | Composants, `Outbox` | Successifs ; figés ensuite |
+| 6b | 4 | 6c | `api:reclamations/admin/` | Le 4 de la 6b n'écrit que `qr*.py` |
+| 6c | 1 | 2, 4 | `demandes`, `reclamations`, `contact` | Successifs |
+| 6c | 2 | 4 | Services | Sans app commune |
+| 6c | 4 à 6 | tous | Fichiers générés | Un seul actif à la fois |
+| 6c | 8 | 9 | Écrans | Un dossier chacun ; `(admin)/admin/page*` au 9 |
+
+### Arbitrages
+
+Rendus au découpage, le 2026-12-28 :
+
+- **Joueur créé sur place** : `mineur=True` jusqu'à la vérification ; donc non affiché, non inscrit, non pointé.
+- **« Majeur, pièce vérifiée »** : au journal avec l'auteur et l'heure ; aucune copie, aucun numéro de pièce.
+- **Dix secondes pour annuler** : côté serveur aussi ; au-delà, c'est une correction.
+- **Graphiques** : tracés en SVG par nos composants, sans bibliothèque.
+- **Pastille du menu** : la commission voit les signalements dans la sienne ; pour les autres, rien ne change quand il en arrive un.

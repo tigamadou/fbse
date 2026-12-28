@@ -294,6 +294,7 @@ test.each([
     detail_postes: '',
     connexion: '',
     photos: nom === 'une description de photo' ? [PHOTO] : [],
+    tournois: tournoisEn('en', 'en'),
     ...autres,
   });
 

@@ -78,11 +78,22 @@ for (const { prefixe, langue, pegi } of [
     expect(fiche.teams.length).toBeLessThanOrEqual(4);
     await expect(page.locator('.p-jeu__teams .c-team-list__nom')).toHaveText(fiche.teams.map(({ nom }) => nom));
     await expect(page.locator('.p-jeu__a-venir .c-tournament-list__ligne')).toHaveCount(3);
-    await expect(page.locator('.p-jeu__communautes .c-community-list__ligne')).toHaveCount(2);
+    expect(fiche.communautes).toHaveLength(3);
+    await expect(page.locator('.p-jeu__communautes .c-community-list__ligne')).toHaveCount(fiche.communautes.length);
     await expect(page.locator('.p-jeu__passes .c-tournament-list__ligne')).toHaveCount(4);
-    // Les pages des tournois et des communautés ne sont pas ouvertes : ni « Voir tout », ni lien
-    const fermees = ['tournois', 'communautes'].map((page) => `main a[href*="/${page}"]`);
-    await expect(page.locator(fermees.join(', '))).toHaveCount(0);
+    // La page des tournois n'est pas ouverte : ni « Voir tout », ni lien
+    await expect(page.locator('main a[href*="/tournois"]')).toHaveCount(0);
+    await expect(page.locator('.p-jeu__communautes .p-jeu__tout')).toHaveAttribute(
+      'href',
+      `${prefixe}/communautes?jeu=${COMPLET}`,
+    );
+    const lignes = page.locator('.p-jeu__communautes a.c-community-list__ligne');
+    await expect(lignes).toHaveCount(fiche.communautes.length);
+    for (const ligne of await lignes.all()) {
+      const href = (await ligne.getAttribute('href'))!;
+      expect(href.startsWith(`${prefixe}/communautes/`), href).toBe(true);
+      expect((await request.get(href, { maxRedirects: 0 })).status(), href).toBe(200);
+    }
     await expect(page.locator('.p-jeu__teams .p-jeu__tout')).toHaveAttribute('href', `${prefixe}/teams?jeu=${COMPLET}`);
     const vignettes = page.locator('.p-jeu__teams a.c-team-list__ligne');
     await expect(vignettes).toHaveCount(fiche.teams.length);
@@ -215,7 +226,8 @@ test('un jeu désactivé quitte la liste et l’accueil, sa page et son lien cou
   expect(reponse?.status()).toBe(200);
   await expect(page.getByText('Ce jeu ne fait plus partie des titres officiels.')).toBeVisible();
   await expect(page.getByText('Titre officiel FBSE')).toHaveCount(0);
-  // L'annuaire filtré n'a pas de jeu désactivé
+  // Les annuaires filtrés n'ont pas de jeu désactivé. Celui-ci n'a aucune communauté en démonstration : leur
+  // « Voir tout » absent est prouvé par « jeux/[slug]/page.test.tsx »
   await expect(page.locator('.p-jeu__teams .p-jeu__tout')).toHaveCount(0);
   await verifierAccessibilite(page);
   expect(await debordement(page)).toBe(0);

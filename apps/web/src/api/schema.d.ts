@@ -55,6 +55,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/associations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Une page de l'annuaire et les choix des filtres. */
+        get: operations["lister_associations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/associations/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Toute la page d'une association en un appel. */
+        get: operations["lire_association"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/communautes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Une page de l'annuaire, ses totaux et les choix des filtres. */
+        get: operations["lister_communautes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/communautes/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Toute la page d'une communauté en un appel. */
+        get: operations["lire_communaute"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/contact": {
         parameters: {
             query?: never;
@@ -242,6 +310,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/liens/{prefixe}/{code}/{service}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Comme la lecture d'un lien court, pour un service externe ; l'adresse du groupe n'est pas rendue. */
+        get: operations["lire_lien_service"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lieux": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Une page de l'annuaire et les choix des filtres. */
+        get: operations["lister_lieux"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lieux/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Toute la page d'un lieu en un appel, contact du responsable compris s'il a donné son accord. */
+        get: operations["lire_lieu"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/partenaires": {
         parameters: {
             query?: never;
@@ -372,9 +491,10 @@ export interface components {
             slug: string;
             nom: string;
             sigle: string;
-            /** @description Nom du jeu */
-            jeu: string;
-            ville: string;
+            /** @description Noms courts, dans l'ordre saisi */
+            jeux: string[];
+            /** @description Vide : nationale */
+            ville: string | null;
             membres: number;
             plateformes: string[];
             image: components["schemas"]["Image"] | null;
@@ -412,6 +532,32 @@ export interface components {
          * @enum {string}
          */
         AlignementEnum: "gauche" | "droite";
+        AnnuaireAssociations: {
+            /** @description Sans recherche ni filtre */
+            base: number;
+            /** @description Après recherche et filtres */
+            total: number;
+            page: number;
+            par_page: number;
+            /** @description Départements couverts, sans filtre */
+            departements: number;
+            associations: components["schemas"]["LigneAssociation"][];
+            filtres: components["schemas"]["FiltresAssociations"];
+        };
+        AnnuaireCommunautes: {
+            /** @description Sans recherche ni filtre */
+            base: number;
+            /** @description Après recherche et filtres */
+            total: number;
+            page: number;
+            par_page: number;
+            /** @description Membres déclarés, sans filtre */
+            membres: number;
+            /** @description Départements des communautés non nationales, sans filtre */
+            departements: number;
+            communautes: components["schemas"]["LigneCommunaute"][];
+            filtres: components["schemas"]["FiltresCommunautes"];
+        };
         AnnuaireJoueurs: {
             /** @description Sans recherche ni filtre */
             base: number;
@@ -422,6 +568,18 @@ export interface components {
             joueurs: components["schemas"]["LigneJoueur"][];
             lettres: string[];
             filtres: components["schemas"]["FiltresJoueurs"];
+        };
+        AnnuaireLieux: {
+            /** @description Sans recherche ni filtre */
+            base: number;
+            /** @description Après recherche et filtres */
+            total: number;
+            page: number;
+            par_page: number;
+            /** @description Départements couverts, sans filtre */
+            departements: number;
+            lieux: components["schemas"]["LigneLieu"][];
+            filtres: components["schemas"]["FiltresLieux"];
         };
         AnnuaireTeams: {
             /** @description Sans recherche ni filtre */
@@ -571,6 +729,7 @@ export interface components {
             valeur: number;
         };
         ClubCite: {
+            slug: string;
             nom: string;
             sigle: string;
         };
@@ -653,7 +812,7 @@ export interface components {
             selections: components["schemas"]["SelectionConcernee"][];
         };
         Envoi: {
-            objet: "general" | "presse" | "partenariat" | "affiliation" | "tournoi" | "signalement";
+            objet: "general" | "presse" | "partenariat" | "affiliation" | "tournoi" | "referencement" | "signalement";
             /** @description Objet « presse » : obligatoire */
             media?: string;
             /** @description Objet « signalement » seulement */
@@ -714,6 +873,58 @@ export interface components {
             titre: string;
             texte: string;
         };
+        FicheAssociation: {
+            slug: string;
+            nom: string;
+            sigle: string;
+            logo: components["schemas"]["Image"] | null;
+            ville: string;
+            departement: components["schemas"]["DepartementCite"];
+            presentation: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** @description Vide : non communiqué */
+            telephone: string;
+            /** @description Vide : non communiqué */
+            courriel: string;
+            /** @description Vide : aucun */
+            site: string;
+            teams: components["schemas"]["TeamDuClub"][];
+        };
+        /** @description `context["langue"]` est la langue **demandée**. */
+        FicheCommunaute: {
+            slug: string;
+            nom: string;
+            sigle: string;
+            jeux: components["schemas"]["JeuCite"][];
+            /** @description Vide : nationale */
+            ville: string | null;
+            departement: components["schemas"]["DepartementCite"] | null;
+            type: "joueurs" | "feminine" | "scolaire";
+            /** @description Déclarés par la communauté */
+            membres: number;
+            lien: components["schemas"]["LienFiche"];
+            image: components["schemas"]["Image"] | null;
+            presentation: string;
+            /**
+             * @description Langue servie de la présentation et des précisions
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** @description Année */
+            creation: number | null;
+            lieu: components["schemas"]["LieuCite"] | null;
+            liens: components["schemas"]["LienCommunaute"][];
+            tournois: components["schemas"]["Rattaches"];
+            similaires: components["schemas"]["LigneCommunaute"][];
+        };
         FicheJeu: {
             slug: string;
             /** @description Nom complet, sinon nom */
@@ -759,6 +970,39 @@ export interface components {
             passages: components["schemas"]["PassageJoueur"][];
             lien: components["schemas"]["LienFiche"];
         };
+        FicheLieu: {
+            slug: string;
+            nom: string;
+            ville: string;
+            departement: components["schemas"]["DepartementCite"];
+            capacite: number | null;
+            postes: number | null;
+            /** @description Adresse postale */
+            adresse: string;
+            /** Format: double */
+            latitude: number | null;
+            /** Format: double */
+            longitude: number | null;
+            homologue: boolean;
+            detail_postes: string;
+            equipements: string[];
+            precision_equipements: string;
+            connexion: string;
+            accessibilite: string;
+            horaires: string;
+            /**
+             * @description Langue servie de tous les textes
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            photos: components["schemas"]["PhotoDeLieu"][];
+            responsable: components["schemas"]["ResponsableLieu"] | null;
+            accueille_tournois: boolean;
+            tournois: components["schemas"]["Rattaches"];
+            lien: components["schemas"]["LienFiche"];
+        };
         FicheTeam: {
             slug: string;
             nom: string;
@@ -780,10 +1024,25 @@ export interface components {
             absents_historique: number;
             lien: components["schemas"]["LienFiche"];
         };
+        FiltresAssociations: {
+            departements: components["schemas"]["DepartementCite"][];
+            villes: string[];
+            jeux: components["schemas"]["JeuCite"][];
+        };
+        FiltresCommunautes: {
+            jeux: components["schemas"]["JeuCite"][];
+            villes: string[];
+            departements: components["schemas"]["DepartementCite"][];
+        };
         FiltresJoueurs: {
             jeux: components["schemas"]["JeuCite"][];
             departements: components["schemas"]["DepartementCite"][];
             teams: components["schemas"]["TeamCitee"][];
+        };
+        FiltresLieux: {
+            departements: components["schemas"]["DepartementCite"][];
+            villes: string[];
+            equipements: string[];
         };
         FiltresTeams: {
             jeux: components["schemas"]["JeuCite"][];
@@ -914,6 +1173,16 @@ export interface components {
             prefixe: string;
             code: string;
         };
+        LienCommunaute: {
+            service: string;
+            nom: string;
+            precision: string;
+            /**
+             * Format: date
+             * @description Dernier contrôle du lien
+             */
+            controle: string;
+        };
         LienCourt: {
             prefixe: string;
             code: string;
@@ -940,6 +1209,53 @@ export interface components {
             prefixe: string;
             code: string;
         };
+        LienService: {
+            prefixe: string;
+            code: string;
+            /** @description Adresse complète, http(s):// compris */
+            adresse_courte: string;
+            /** @description Chemin interne, sans langue */
+            page: string;
+            titre: string;
+            surtitre: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            service: components["schemas"]["ServiceExterne"];
+        };
+        LieuCite: {
+            slug: string;
+            nom: string;
+        };
+        LigneAssociation: {
+            slug: string;
+            nom: string;
+            sigle: string;
+            logo: components["schemas"]["Image"] | null;
+            ville: string;
+            departement: components["schemas"]["DepartementCite"];
+            /** @description Nombre de teams du club */
+            teams: number;
+        };
+        LigneCommunaute: {
+            slug: string;
+            nom: string;
+            sigle: string;
+            jeux: components["schemas"]["JeuCite"][];
+            /** @description Vide : nationale */
+            ville: string | null;
+            departement: components["schemas"]["DepartementCite"] | null;
+            type: "joueurs" | "feminine" | "scolaire";
+            /** @description Déclarés par la communauté */
+            membres: number;
+            /** @description Liens publiés, dans l'ordre */
+            plateformes: components["schemas"]["PlateformeLiee"][];
+            lien: components["schemas"]["LienFiche"];
+        };
         LigneJoueur: {
             slug: string;
             pseudo: string;
@@ -948,6 +1264,17 @@ export interface components {
             departement: components["schemas"]["DepartementCite"] | null;
             teams: components["schemas"]["TeamCitee"][];
             jeux: components["schemas"]["JeuCite"][];
+        };
+        LigneLieu: {
+            slug: string;
+            nom: string;
+            ville: string;
+            departement: components["schemas"]["DepartementCite"];
+            capacite: number | null;
+            postes: number | null;
+            /** @description Tournois accueillis, en cours et terminés */
+            tournois: number;
+            photo: components["schemas"]["PhotoDeLieu"] | null;
         };
         LigneSelection: {
             pseudo: string;
@@ -1069,6 +1396,21 @@ export interface components {
             sortie: string | null;
             joueur: components["schemas"]["JoueurCite"];
         };
+        PhotoDeLieu: {
+            image: components["schemas"]["Image"];
+            description: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+        };
+        PlateformeLiee: {
+            service: string;
+            nom: string;
+        };
         Presentation: {
             dates: components["schemas"]["DateCle"][];
             chiffres: components["schemas"]["ChiffreFederation"][];
@@ -1085,8 +1427,22 @@ export interface components {
              */
             langue: components["schemas"]["LangueEnum"];
         };
+        Rattaches: {
+            /** @description Tournois en cours et terminés */
+            nombre: number;
+            a_venir: components["schemas"]["JeuTournoiAnnonce"][];
+            passes: components["schemas"]["JeuTournoiPasse"][];
+        };
         Reference: {
             reference: string;
+        };
+        ResponsableLieu: {
+            /** @description Vide : non communiqué */
+            nom: string;
+            /** @description Vide : non communiqué */
+            telephone: string;
+            /** @description Vide : non communiqué */
+            courriel: string;
         };
         Resultat: {
             rang: number;
@@ -1156,6 +1512,11 @@ export interface components {
             palmares: components["schemas"]["Resultat"][];
             echeances: components["schemas"]["Echeance"][];
         };
+        ServiceExterne: {
+            /** @description Code de deux lettres du service */
+            cle: string;
+            nom: string;
+        };
         Services: {
             base: boolean;
             cache: boolean;
@@ -1182,6 +1543,16 @@ export interface components {
             slug: string;
             nom: string;
             tag: string;
+        };
+        TeamDuClub: {
+            slug: string;
+            nom: string;
+            tag: string;
+            logo: components["schemas"]["Image"] | null;
+            ville: string;
+            /** @description Personnes de l'effectif actuel */
+            membres: number;
+            jeux: components["schemas"]["JeuCite"][];
         };
         TexteOfficiel: {
             famille: "statuts" | "reglement-interieur" | "reglement-sportif" | "reglement-disciplinaire" | "politiques" | "assemblees";
@@ -1342,6 +1713,134 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErreurArticle"];
+                };
+            };
+        };
+    };
+    lister_associations: {
+        parameters: {
+            query?: {
+                /** @description Ignoré s'il est inconnu */
+                departement?: string;
+                /** @description Jeu actif d'une de ses teams ; ignoré s'il est inconnu */
+                jeu?: string;
+                /** @description Ramenée dans les bornes */
+                page?: string;
+                /** @description Parties du nom ou du sigle, sans accents ni casse */
+                q?: string;
+                /** @description Une des villes proposées ; ignorée sinon */
+                ville?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnuaireAssociations"];
+                };
+            };
+        };
+    };
+    lire_association: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FicheAssociation"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurFiche"];
+                };
+            };
+        };
+    };
+    lister_communautes: {
+        parameters: {
+            query?: {
+                /** @description Ignoré s'il est inconnu */
+                departement?: string;
+                /** @description Adresse d'un jeu actif ; ignorée si elle est inconnue */
+                jeu?: string;
+                /** @description Ramenée dans les bornes */
+                page?: string;
+                /** @description Parties du nom ou du sigle, sans accents ni casse */
+                q?: string;
+                /** @description nom, sinon membres */
+                tri?: string;
+                /** @description joueurs, feminine ou scolaire ; ignoré sinon */
+                type?: string;
+                /** @description Une des villes proposées ; ignorée sinon */
+                ville?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnuaireCommunautes"];
+                };
+            };
+        };
+    };
+    lire_communaute: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FicheCommunaute"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurFiche"];
                 };
             };
         };
@@ -1662,6 +2161,116 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErreurLien"];
+                };
+            };
+        };
+    };
+    lire_lien_service: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path: {
+                code: string;
+                prefixe: string;
+                service: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LienService"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurLien"];
+                };
+            };
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurLien"];
+                };
+            };
+        };
+    };
+    lister_lieux: {
+        parameters: {
+            query?: {
+                /** @description Au moins 50, 100, 300 ou 1000 places ; ignorée sinon */
+                capacite?: string;
+                /** @description Ignoré s'il est inconnu */
+                departement?: string;
+                /** @description Ignoré s'il est inconnu */
+                equipement?: string;
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+                /** @description Ramenée dans les bornes */
+                page?: string;
+                /** @description Parties du nom, sans accents ni casse */
+                q?: string;
+                /** @description nom, sinon tournois accueillis */
+                tri?: string;
+                /** @description Une des villes proposées ; ignorée sinon */
+                ville?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnuaireLieux"];
+                };
+            };
+        };
+    };
+    lire_lieu: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FicheLieu"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurFiche"];
                 };
             };
         };

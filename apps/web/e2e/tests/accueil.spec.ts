@@ -179,7 +179,8 @@ for (const { adresse, langue } of PAGES) {
       test(`le bouton de la section ${section} préremplit l’objet du contact`, async ({ page }) => {
         await page.goto(adresse);
         const cible = `${prefixe}/contact?objet=${objet}`;
-        const lien = page.locator(`.p-accueil__${section} .p-accueil__action a`);
+        // La section des associations porte aussi le lien vers son annuaire : le bouton se vise par son objet
+        const lien = page.locator(`.p-accueil__${section} .p-accueil__action a[href*="?objet="]`);
         await expect(lien).toHaveAttribute('href', cible);
 
         await lien.click();
@@ -221,6 +222,74 @@ test('les joueurs et les teams des chiffres clés sont ceux de la base', async (
   const finales = page.locator('.c-stat-tile .u-sr-only');
   await expect(finales.nth(0)).toHaveText('35');
   await expect(finales.nth(1)).toHaveText('13');
+});
+
+test('chaque carte de communauté dit ses jeux et sa ville', async ({ page, request }) => {
+  for (const { adresse, langue } of PAGES) {
+    const donnees: { communautes: { jeux: string[]; ville: string | null }[] } = await (
+      await request.get(`/api/v1/accueil?langue=${langue}`)
+    ).json();
+    const multijeux = langue === 'fr' ? 'Multi-jeux' : 'Multi-game';
+    const nationale = langue === 'fr' ? 'Nationale' : 'National';
+    // Ceux de la démonstration : les deux plus grandes sont nationales, et l'une des quatre a trois jeux
+    expect(donnees.communautes.map(({ ville }) => ville === null)).toEqual([true, true, false, false]);
+    expect(donnees.communautes.some(({ jeux }) => jeux.length >= 3)).toBe(true);
+    const lignes = donnees.communautes.map(({ jeux, ville }) =>
+      [jeux.length >= 3 ? multijeux : jeux.join(' · '), ville ?? nationale].join(' · '),
+    );
+
+    await page.goto(adresse);
+
+    await expect(page.locator('.p-accueil__communautes .c-community-card__lieu')).toHaveText(lignes);
+    expect(await debordement(page)).toBe(0);
+  }
+});
+
+test('une carte de communauté garde entier un sigle de six lettres larges', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const pastilles = page.locator('.p-accueil__communautes .c-community-card__sigle');
+  const mesurer = (pastille: Locator) =>
+    pastille.evaluate((element) => {
+      const plage = document.createRange();
+      plage.selectNodeContents(element);
+      const { width, height } = element.getBoundingClientRect();
+      return {
+        largeur: width,
+        hauteur: height,
+        // L'intérieur de la bordure
+        place: element.clientWidth,
+        texte: plage.getBoundingClientRect().width,
+        lignes: new Set(Array.from(plage.getClientRects()).map(({ top }) => Math.round(top))).size,
+      };
+    });
+  // Un sigle courant garde la pastille ronde
+  const courant = await mesurer(pastilles.first());
+  expect(courant.largeur, JSON.stringify(courant)).toBe(courant.hauteur);
+
+  // La démonstration n'a pas de sigle aussi large : il est posé sur une carte de la page
+  await pastilles.first().evaluate((element) => (element.textContent = 'MMMMMM'));
+
+  const long = await mesurer(pastilles.first());
+  expect(long.lignes, JSON.stringify(long)).toBe(1);
+  expect(long.texte, JSON.stringify(long)).toBeLessThanOrEqual(long.place);
+  expect(long.hauteur).toBe(courant.hauteur);
+});
+
+test('le chiffre des lieux est celui des lieux publiés', async ({ page, request }) => {
+  for (const { adresse, langue } of PAGES) {
+    const donnees: { chiffres: { cle: string; valeur: number }[] } = await (
+      await request.get(`/api/v1/accueil?langue=${langue}`)
+    ).json();
+    const lieux = donnees.chiffres.find(({ cle }) => cle === 'lieux')!.valeur;
+    // Ceux de la démonstration : les 13 lieux publiés, jamais une valeur saisie
+    expect(lieux).toBe(13);
+
+    await page.goto(adresse);
+
+    const tuile = page.locator('.c-stat-tile', { hasText: langue === 'fr' ? 'lieux référencés' : 'listed venues' });
+    await expect(tuile.locator('.u-sr-only')).toHaveText(String(lieux));
+  }
 });
 
 test('mise en page : colonnes, lien de section et chiffres entiers', async ({ page }) => {
@@ -620,3 +689,95 @@ test.describe('sans JavaScript, les jeux', () => {
     }
   });
 });
+
+for (const { prefixe, annuaireCommunautes, annuaireAssociations } of [
+  { prefixe: '', annuaireCommunautes: 'Annuaire des communautés', annuaireAssociations: 'Toutes les associations' },
+  { prefixe: '/en', annuaireCommunautes: 'Community directory', annuaireAssociations: 'All associations' },
+]) {
+  test(`les communautés et les associations de l’accueil mènent à leurs pages (${prefixe || '/'})`, async ({
+    page,
+    request,
+  }) => {
+    await page.goto(prefixe || '/');
+    const cartes = page.locator('.p-accueil__communautes a.c-community-card__lien');
+    const logos = page.locator('.p-accueil__associations a.c-logo-row__case');
+    await expect(cartes).toHaveCount(4);
+    await expect(logos).toHaveCount(6);
+
+    for (const [liens, rubrique] of [
+      [cartes, 'communautes'],
+      [logos, 'associations'],
+    ] as const) {
+      for (const lien of await liens.all()) {
+        const href = (await lien.getAttribute('href'))!;
+        expect(href.startsWith(`${prefixe}/${rubrique}/`), href).toBe(true);
+        expect((await request.get(href, { maxRedirects: 0 })).status(), href).toBe(200);
+      }
+    }
+
+    for (const [cible, nom, adresse] of [
+      ['.p-accueil__communautes .p-accueil__tout', annuaireCommunautes, `${prefixe}/communautes`],
+      ['.p-accueil__associations .p-accueil__annuaire', annuaireAssociations, `${prefixe}/associations`],
+    ]) {
+      const tout = page.locator(cible!);
+      await expect(tout).toHaveAccessibleName(nom!);
+      await expect(tout).toHaveAttribute('href', adresse!);
+      expect((await tout.boundingBox())!.height, nom).toBeGreaterThanOrEqual(44);
+      expect((await request.get(adresse!, { maxRedirects: 0 })).status(), adresse).toBe(200);
+    }
+  });
+
+  test(`le lien vers toutes les associations accompagne le bouton d’affiliation (${prefixe || '/'})`, async ({
+    page,
+  }) => {
+    await page.goto(prefixe || '/');
+    await page.evaluate(() => document.fonts.ready);
+    const section = page.locator('.p-accueil__associations');
+    // Un seul lien à toutes les largeurs : ni doublon à l'écoute, ni deux arrêts clavier
+    await expect(page.locator(`main a[href="${prefixe}/associations"]`)).toHaveCount(1);
+    const annuaire = section.locator('.p-accueil__action a').first();
+    const affiliation = section.locator(`.p-accueil__action a[href="${prefixe}/contact?objet=affiliation"]`);
+    await expect(annuaire).toHaveAccessibleName(annuaireAssociations);
+
+    // Sans JavaScript, les jeux sont en rangée ; la perspective ajoute ses commandes au-dessus de cette section, qui
+    // descend (#299). On attend cet état, puis on lit les quatre rectangles au même instant.
+    await expect(page.locator('.c-games-coverflow')).toHaveClass(/is-perspective/);
+    const reperes = [annuaire, affiliation, section.locator('.p-accueil__tete'), section.locator('.c-logo-row')];
+    for (const repere of reperes) await expect(repere).toBeVisible();
+
+    const [lien, bouton, titre, logos] = await page.evaluate(
+      (elements) => elements.map((element) => element!.getBoundingClientRect().toJSON() as DOMRect),
+      await Promise.all(reperes.map((repere) => repere.elementHandle())),
+    );
+    // Les deux boutons ne serrent pas le titre au point d'y couper un mot
+    const coupes = await section.locator('h2').evaluate((h2) => {
+      const texte = h2.firstChild!;
+      return [...texte.textContent!.matchAll(/\S+/g)].flatMap((mot) => {
+        const plage = document.createRange();
+        plage.setStart(texte, mot.index);
+        plage.setEnd(texte, mot.index + mot[0].length);
+        return plage.getClientRects().length > 1 ? [mot[0]] : [];
+      });
+    });
+    expect(coupes).toEqual([]);
+    if (page.viewportSize()!.width >= 768) {
+      // À droite du titre, au-dessus des logos : côte à côte dès « lg », l'un sous l'autre avant
+      if (page.viewportSize()!.width >= 1024) {
+        expect(Math.round(lien.y)).toBe(Math.round(bouton.y));
+        expect(lien.x + lien.width).toBeLessThanOrEqual(bouton.x);
+      } else {
+        expect(lien.y + lien.height).toBeLessThanOrEqual(bouton.y);
+      }
+      expect(lien.x).toBeGreaterThanOrEqual(titre.x + titre.width);
+      expect(lien.y + lien.height).toBeLessThanOrEqual(logos.y);
+    } else {
+      // Sous les logos, avant le bouton
+      expect(lien.y).toBeGreaterThanOrEqual(logos.y + logos.height);
+      expect(lien.y + lien.height).toBeLessThanOrEqual(bouton.y);
+    }
+    // Le clavier suit le même ordre : le lien puis le bouton
+    await annuaire.focus();
+    await page.keyboard.press('Tab');
+    await expect(affiliation).toBeFocused();
+  });
+}

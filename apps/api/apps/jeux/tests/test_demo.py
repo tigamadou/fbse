@@ -110,7 +110,8 @@ def test_le_jeu_de_donnees_complet_rattache_les_annexes(client: Client) -> None:
     joueurs = affichables().filter(jeux__jeu=tekken).count()
     teams = Team.objects.filter(jeux__jeu=tekken).count()
     assert joueurs > 0
-    assert fiche["chiffres"] == {"tournois": 5, "joueurs": joueurs, "teams": teams, "communautes": 2}
+    assert fiche["chiffres"] == {"tournois": 5, "joueurs": joueurs, "teams": teams, "communautes": 5}
+    assert [c["nom"] for c in fiche["communautes"]] == ["FGC Bénin", "Tekken Cotonou", "UAC Esport"]
     [resume] = [jeu for jeu in client.get("/api/v1/jeux").json()["jeux"] if jeu["slug"] == "tekken-8"]
     assert resume["joueurs"] == joueurs
     assert [tournoi["slug"] for tournoi in fiche["a_venir"]] == [

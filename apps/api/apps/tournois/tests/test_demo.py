@@ -3,8 +3,11 @@ from collections import Counter
 import pytest
 from django.utils import timezone
 
+from apps.communautes.models import Communaute
 from apps.jeux.models import Jeu
+from apps.lieux.models import Lieu
 from apps.tournois.demo import charger
+from apps.tournois.lecture import rattaches
 from apps.tournois.models import Tournoi, TournoiJeu
 
 pytestmark = pytest.mark.django_db
@@ -60,3 +63,52 @@ def test_la_demonstration_se_relance_sans_doublon() -> None:
     premier = Tournoi.objects.get(slug="nuit-des-combattants").premier_jeu
     assert premier is not None
     assert premier.code == "SF6"
+
+
+LIEUX_DES_TOURNOIS = {
+    "open-national-tekken-8-etape-3": "Palais des Sports",
+    "nuit-des-combattants": "Cyber Akpakpa",
+    "coupe-du-benin-ea-fc-27": None,
+    "championnat-national-mlbb-saison-1": None,
+    "clash-royale-parakou-cup": "Espace Jeunes",
+    "efootball-ligue-atlantique": "Salle Pahou",
+    "open-national-tekken-8-etape-2": "Palais des Sports",
+    "open-des-collines": None,
+    "open-national-tekken-8-etape-1": "Palais des Sports",
+    "tekken-cotonou-monthly-8": "Cyber Akpakpa",
+    "coupe-de-l-oueme-tekken": None,
+    "tekken-cotonou-monthly-10": "Cyber Akpakpa",
+    "open-national-tekken-8-etape-4": "Palais des Congrès",
+}
+
+
+def test_les_tournois_de_demonstration_sont_rattaches_a_leur_lieu_et_communaute() -> None:
+    charger()
+    charger()
+
+    tournois = Tournoi.objects.select_related("lieu_accueil", "communaute")
+    assert len(tournois) == 13
+    lieux = {t.slug: None if t.lieu_accueil is None else t.lieu_accueil.nom for t in tournois}
+    assert lieux == LIEUX_DES_TOURNOIS
+    assert {t.slug: t.communaute.slug for t in tournois if t.communaute is not None} == {
+        "tekken-cotonou-monthly-8": "tekken-cotonou",
+        "tekken-cotonou-monthly-10": "tekken-cotonou",
+    }
+    akpakpa = rattaches(Lieu.objects.get(nom="Cyber Akpakpa").tournois.all())
+    assert (akpakpa.nombre, [t.slug for t in akpakpa.a_venir]) == (
+        1,
+        ["nuit-des-combattants", "tekken-cotonou-monthly-10"],
+    )
+    assert rattaches(Communaute.objects.get(slug="tekken-cotonou").tournois.all()).nombre == 1
+
+
+def test_la_relance_detache_un_tournoi_que_la_demonstration_ne_rattache_pas() -> None:
+    charger()
+    Tournoi.objects.filter(slug="coupe-de-l-oueme-tekken").update(
+        lieu_accueil=Lieu.objects.get(nom="Cyber Akpakpa"), communaute=Communaute.objects.get(slug="tekken-cotonou")
+    )
+
+    charger()
+
+    detache = Tournoi.objects.get(slug="coupe-de-l-oueme-tekken")
+    assert (detache.lieu_accueil, detache.communaute) == (None, None)

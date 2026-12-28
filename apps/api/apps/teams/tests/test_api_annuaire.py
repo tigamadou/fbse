@@ -8,6 +8,7 @@ from django.test import Client
 from django.test.utils import CaptureQueriesContext
 
 from apps.associations.models import Association
+from apps.associations.tests.fabriques import creer_association
 from apps.federation.models import Departement
 from apps.images.serializers import ImageSerializer
 from apps.jeux.services import desactiver
@@ -31,7 +32,7 @@ def slugs(annuaire: Any) -> list[str]:
 
 
 def club() -> Association:
-    return Association.objects.create(slug="cec", sigle="CEC", nom="Cotonou Esports Club", ville="Cotonou")
+    return creer_association(slug="cec", sigle="CEC", nom="Cotonou Esports Club")
 
 
 def test_une_base_vide(client: Client) -> None:
@@ -127,6 +128,19 @@ def test_la_recherche_par_nom_ou_tag(client: Client) -> None:
     for signe in ("%", "_", "\\", "'", '"', "％", "z" * 300):
         assert lire(client, q=signe)["total"] == 0
     assert lire(client, q="\x00")["total"] == 2
+
+
+def test_une_association_non_publiee_compte_comme_non_affiliee(client: Client) -> None:
+    cache = creer_association(publiee=False)
+    creer_team(slug="a", nom="Ana", association=club())
+    creer_team(slug="b", nom="Bio", association=cache)
+    creer_team(slug="c", nom="Cadja")
+
+    affiliees = lire(client, club="affilie")
+
+    assert (slugs(affiliees), affiliees["total"]) == (["a"], 1)
+    assert slugs(lire(client, club="non-affilie")) == ["b", "c"]
+    assert slugs(lire(client)) == ["a", "b", "c"]
 
 
 def test_les_filtres_seuls_puis_cumules(client: Client) -> None:

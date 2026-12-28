@@ -24,6 +24,11 @@ def poster(client: Client, corps: object = None, ip: str = "203.0.113.7", **cham
     return client.post(URL, json.dumps(donnees), content_type="application/json", HTTP_X_FORWARDED_FOR=ip)
 
 
+def test_un_referencement_est_recu(client: Client) -> None:
+    assert poster(client, objet="referencement").status_code == 201
+    assert Message.objects.get().objet == "referencement"
+
+
 def test_un_envoi_valide_rend_la_reference_seule(client: Client) -> None:
     reponse = poster(client, site_web="")
 

@@ -9,6 +9,16 @@ import { metadonnees } from '@/i18n/metadonnees';
 
 type Proprietes = { params: Promise<{ langue: string }> };
 
+// Des noms de marque : les mêmes dans les deux langues
+const SERVICES = [
+  { service: 'wa', nom: 'WhatsApp' },
+  { service: 'dc', nom: 'Discord' },
+  { service: 'tg', nom: 'Telegram' },
+  { service: 'fb', nom: 'Facebook' },
+  { service: 'tt', nom: 'TikTok' },
+  { service: 'ig', nom: 'Instagram' },
+];
+
 export async function generateMetadata({ params }: Proprietes): Promise<Metadata> {
   const { langue } = await params;
   if (!estLangue(langue)) notFound();
@@ -20,7 +30,7 @@ export async function generateMetadata({ params }: Proprietes): Promise<Metadata
 export default async function DemoPartage({ params }: Proprietes) {
   const { langue } = await params;
   if (!estLangue(langue)) notFound();
-  const { titre, cas, inscriptionSansPage, surtitre, nom, nomLong } = textesPartage(langue).demo;
+  const { titre, cas, inscriptionSansPage, choixSansPage, surtitre, nom, nomLong } = textesPartage(langue).demo;
 
   // Liens fictifs, sans appel à l'API ; « d/otk3 » et « a/sel-tk » existent dans les données de démonstration
   const exemples = [
@@ -37,6 +47,17 @@ export default async function DemoPartage({ params }: Proprietes) {
       surtitre,
       declencheur: 'compact' as const,
     },
+    // « d » ne publie que WhatsApp et Discord, en local
+    { repere: 'choix', titre: cas.choix, prefixe: 'd', code: 'otk3', nom, surtitre, services: SERVICES.slice(0, 2) },
+    {
+      repere: 'choix-complet',
+      titre: cas.choixComplet,
+      prefixe: 'k',
+      code: 'demo',
+      nom,
+      surtitre,
+      services: SERVICES,
+    },
   ];
 
   return (
@@ -45,9 +66,11 @@ export default async function DemoPartage({ params }: Proprietes) {
         <Exemple key={exemple.repere} titre={exemple.titre}>
           <div data-cas={exemple.repere}>
             {exemple.repere === 'inscription' && <p>{inscriptionSansPage}</p>}
+            {exemple.repere === 'choix-complet' && <p>{choixSansPage}</p>}
             <SharePanel
               langue={langue}
               declencheur={exemple.declencheur}
+              services={exemple.services}
               lien={{
                 prefixe: exemple.prefixe,
                 code: exemple.code,

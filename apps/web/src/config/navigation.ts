@@ -9,6 +9,7 @@ export type ClePage =
   | 'teams'
   | 'lieux'
   | 'communautes'
+  | 'associations'
   | 'federation'
   | 'bureau'
   | 'textes'
@@ -45,8 +46,9 @@ export const PAGES: Record<ClePage, Page> = {
   jeux: { ...page('jeux', 'base'), disponible: true },
   joueurs: { ...page('joueurs', 'base'), disponible: true },
   teams: { ...page('teams', 'base'), disponible: true },
-  lieux: page('lieux', 'base'),
-  communautes: page('communautes', 'base'),
+  lieux: { ...page('lieux', 'base'), disponible: true },
+  communautes: { ...page('communautes', 'base'), disponible: true },
+  associations: { ...page('associations', 'base'), disponible: true },
   federation: { ...page('federation', 'federation'), disponible: true },
   bureau: { ...page('bureau', 'federation', '/federation/bureau'), disponible: true },
   textes: { ...page('textes', 'federation', '/federation/textes'), disponible: true },
@@ -79,6 +81,6 @@ export const NAVIGATION: ClePage[] = [
 export const PIED: { rubrique: Rubrique; pages: ClePage[] }[] = [
   { rubrique: 'federation', pages: ['federation', 'bureau', 'textes', 'contact'] },
   { rubrique: 'competitions', pages: ['tournois', 'circuits', 'calendrier', 'classements'] },
-  { rubrique: 'base', pages: ['joueurs', 'teams', 'lieux', 'communautes', 'jeux'] },
+  { rubrique: 'base', pages: ['joueurs', 'teams', 'lieux', 'communautes', 'jeux', 'associations'] },
   { rubrique: 'legal', pages: ['mentions-legales', 'cgu', 'confidentialite', 'protection-des-mineurs'] },
 ];

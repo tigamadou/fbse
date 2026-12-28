@@ -28,6 +28,7 @@ test('le registre suit les adresses du § 4', () => {
     teams: ['/teams', 'base'],
     lieux: ['/lieux', 'base'],
     communautes: ['/communautes', 'base'],
+    associations: ['/associations', 'base'],
     federation: ['/federation', 'federation'],
     bureau: ['/federation/bureau', 'federation'],
     textes: ['/federation/textes', 'federation'],
@@ -55,7 +56,7 @@ test("l'en-tête et le pied de page suivent les maquettes", () => {
   expect(PIED).toEqual([
     { rubrique: 'federation', pages: ['federation', 'bureau', 'textes', 'contact'] },
     { rubrique: 'competitions', pages: ['tournois', 'circuits', 'calendrier', 'classements'] },
-    { rubrique: 'base', pages: ['joueurs', 'teams', 'lieux', 'communautes', 'jeux'] },
+    { rubrique: 'base', pages: ['joueurs', 'teams', 'lieux', 'communautes', 'jeux', 'associations'] },
     { rubrique: 'legal', pages: ['mentions-legales', 'cgu', 'confidentialite', 'protection-des-mineurs'] },
   ]);
 });
@@ -69,11 +70,14 @@ test.each([
 });
 
 describe('pages disponibles', () => {
-  test('les jeux, les joueurs, les teams, les actualités, la fédération et les pages légales sont livrés', () => {
+  test('les jeux, les joueurs, les teams, les lieux, les communautés, les associations, les actualités, la fédération et les pages légales sont livrés', () => {
     expect(Object.values(PAGES).flatMap(({ cle, disponible }) => (disponible ? [cle] : []))).toEqual([
       'jeux',
       'joueurs',
       'teams',
+      'lieux',
+      'communautes',
+      'associations',
       'federation',
       'bureau',
       'textes',
@@ -121,4 +125,8 @@ describe('pages disponibles', () => {
 
 test('la page d’accueil est bien sous (site)', () => {
   expect(aUnePage(SITE, '/')).toBe(true);
+});
+
+test.each(['lieux', 'communautes', 'associations'] as const)('« %s » est ouverte', (cle) => {
+  expect(PAGES[cle].disponible).toBe(true);
 });

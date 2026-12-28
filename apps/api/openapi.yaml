@@ -108,6 +108,168 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErreurArticle'
           description: ''
+  /api/v1/associations:
+    get:
+      operationId: lister_associations
+      description: Une page de l'annuaire et les choix des filtres.
+      parameters:
+      - in: query
+        name: departement
+        schema:
+          type: string
+        description: Ignoré s'il est inconnu
+      - in: query
+        name: jeu
+        schema:
+          type: string
+        description: Jeu actif d'une de ses teams ; ignoré s'il est inconnu
+      - in: query
+        name: page
+        schema:
+          type: string
+        description: Ramenée dans les bornes
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Parties du nom ou du sigle, sans accents ni casse
+      - in: query
+        name: ville
+        schema:
+          type: string
+        description: Une des villes proposées ; ignorée sinon
+      tags:
+      - associations
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnuaireAssociations'
+          description: ''
+  /api/v1/associations/{slug}:
+    get:
+      operationId: lire_association
+      description: Toute la page d'une association en un appel.
+      parameters:
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - associations
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FicheAssociation'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurFiche'
+          description: ''
+  /api/v1/communautes:
+    get:
+      operationId: lister_communautes
+      description: Une page de l'annuaire, ses totaux et les choix des filtres.
+      parameters:
+      - in: query
+        name: departement
+        schema:
+          type: string
+        description: Ignoré s'il est inconnu
+      - in: query
+        name: jeu
+        schema:
+          type: string
+        description: Adresse d'un jeu actif ; ignorée si elle est inconnue
+      - in: query
+        name: page
+        schema:
+          type: string
+        description: Ramenée dans les bornes
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Parties du nom ou du sigle, sans accents ni casse
+      - in: query
+        name: tri
+        schema:
+          type: string
+        description: nom, sinon membres
+      - in: query
+        name: type
+        schema:
+          type: string
+        description: joueurs, feminine ou scolaire ; ignoré sinon
+      - in: query
+        name: ville
+        schema:
+          type: string
+        description: Une des villes proposées ; ignorée sinon
+      tags:
+      - communautes
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnuaireCommunautes'
+          description: ''
+  /api/v1/communautes/{slug}:
+    get:
+      operationId: lire_communaute
+      description: Toute la page d'une communauté en un appel.
+      parameters:
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - communautes
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FicheCommunaute'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurFiche'
+          description: ''
   /api/v1/contact:
     get:
       operationId: lire_contact
@@ -464,6 +626,153 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErreurLien'
           description: ''
+  /api/v1/liens/{prefixe}/{code}/{service}:
+    get:
+      operationId: lire_lien_service
+      description: Comme la lecture d'un lien court, pour un service externe ; l'adresse
+        du groupe n'est pas rendue.
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: path
+        name: prefixe
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: service
+        schema:
+          type: string
+        required: true
+      tags:
+      - liens
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LienService'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurLien'
+          description: ''
+        '410':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurLien'
+          description: ''
+  /api/v1/lieux:
+    get:
+      operationId: lister_lieux
+      description: Une page de l'annuaire et les choix des filtres.
+      parameters:
+      - in: query
+        name: capacite
+        schema:
+          type: string
+        description: Au moins 50, 100, 300 ou 1000 places ; ignorée sinon
+      - in: query
+        name: departement
+        schema:
+          type: string
+        description: Ignoré s'il est inconnu
+      - in: query
+        name: equipement
+        schema:
+          type: string
+        description: Ignoré s'il est inconnu
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: query
+        name: page
+        schema:
+          type: string
+        description: Ramenée dans les bornes
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Parties du nom, sans accents ni casse
+      - in: query
+        name: tri
+        schema:
+          type: string
+        description: nom, sinon tournois accueillis
+      - in: query
+        name: ville
+        schema:
+          type: string
+        description: Une des villes proposées ; ignorée sinon
+      tags:
+      - lieux
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnuaireLieux'
+          description: ''
+  /api/v1/lieux/{slug}:
+    get:
+      operationId: lire_lieu
+      description: Toute la page d'un lieu en un appel, contact du responsable compris
+        s'il a donné son accord.
+      parameters:
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - lieux
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FicheLieu'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErreurFiche'
+          description: ''
   /api/v1/partenaires:
     get:
       operationId: lister_partenaires
@@ -751,11 +1060,15 @@ components:
           type: string
         sigle:
           type: string
-        jeu:
-          type: string
-          description: Nom du jeu
+        jeux:
+          type: array
+          items:
+            type: string
+          description: Noms courts, dans l'ordre saisi
         ville:
           type: string
+          nullable: true
+          description: 'Vide : nationale'
         membres:
           type: integer
         plateformes:
@@ -768,7 +1081,7 @@ components:
           nullable: true
       required:
       - image
-      - jeu
+      - jeux
       - membres
       - nom
       - plateformes
@@ -855,6 +1168,70 @@ components:
       description: |-
         * `gauche` - gauche
         * `droite` - droite
+    AnnuaireAssociations:
+      type: object
+      properties:
+        base:
+          type: integer
+          description: Sans recherche ni filtre
+        total:
+          type: integer
+          description: Après recherche et filtres
+        page:
+          type: integer
+        par_page:
+          type: integer
+        departements:
+          type: integer
+          description: Départements couverts, sans filtre
+        associations:
+          type: array
+          items:
+            $ref: '#/components/schemas/LigneAssociation'
+        filtres:
+          $ref: '#/components/schemas/FiltresAssociations'
+      required:
+      - associations
+      - base
+      - departements
+      - filtres
+      - page
+      - par_page
+      - total
+    AnnuaireCommunautes:
+      type: object
+      properties:
+        base:
+          type: integer
+          description: Sans recherche ni filtre
+        total:
+          type: integer
+          description: Après recherche et filtres
+        page:
+          type: integer
+        par_page:
+          type: integer
+        membres:
+          type: integer
+          description: Membres déclarés, sans filtre
+        departements:
+          type: integer
+          description: Départements des communautés non nationales, sans filtre
+        communautes:
+          type: array
+          items:
+            $ref: '#/components/schemas/LigneCommunaute'
+        filtres:
+          $ref: '#/components/schemas/FiltresCommunautes'
+      required:
+      - base
+      - communautes
+      - departements
+      - filtres
+      - membres
+      - page
+      - par_page
+      - total
     AnnuaireJoueurs:
       type: object
       properties:
@@ -883,6 +1260,36 @@ components:
       - filtres
       - joueurs
       - lettres
+      - page
+      - par_page
+      - total
+    AnnuaireLieux:
+      type: object
+      properties:
+        base:
+          type: integer
+          description: Sans recherche ni filtre
+        total:
+          type: integer
+          description: Après recherche et filtres
+        page:
+          type: integer
+        par_page:
+          type: integer
+        departements:
+          type: integer
+          description: Départements couverts, sans filtre
+        lieux:
+          type: array
+          items:
+            $ref: '#/components/schemas/LigneLieu'
+        filtres:
+          $ref: '#/components/schemas/FiltresLieux'
+      required:
+      - base
+      - departements
+      - filtres
+      - lieux
       - page
       - par_page
       - total
@@ -1243,6 +1650,8 @@ components:
     ClubCite:
       type: object
       properties:
+        slug:
+          type: string
         nom:
           type: string
         sigle:
@@ -1250,6 +1659,7 @@ components:
       required:
       - nom
       - sigle
+      - slug
     ColonneTableau:
       type: object
       properties:
@@ -1448,6 +1858,9 @@ components:
             - tournoi
           - type: string
             enum:
+            - referencement
+          - type: string
+            enum:
             - signalement
         media:
           type: string
@@ -1581,6 +1994,143 @@ components:
       required:
       - texte
       - titre
+    FicheAssociation:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        sigle:
+          type: string
+        logo:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+        ville:
+          type: string
+        departement:
+          $ref: '#/components/schemas/DepartementCite'
+        presentation:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+        telephone:
+          type: string
+          description: 'Vide : non communiqué'
+        courriel:
+          type: string
+          description: 'Vide : non communiqué'
+        site:
+          type: string
+          description: 'Vide : aucun'
+        teams:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeamDuClub'
+      required:
+      - courriel
+      - departement
+      - langue
+      - logo
+      - nom
+      - presentation
+      - sigle
+      - site
+      - slug
+      - teams
+      - telephone
+      - ville
+    FicheCommunaute:
+      type: object
+      description: '`context["langue"]` est la langue **demandée**.'
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        sigle:
+          type: string
+        jeux:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuCite'
+        ville:
+          type: string
+          nullable: true
+          description: 'Vide : nationale'
+        departement:
+          allOf:
+          - $ref: '#/components/schemas/DepartementCite'
+          nullable: true
+        type:
+          oneOf:
+          - type: string
+            enum:
+            - joueurs
+            - feminine
+            - scolaire
+        membres:
+          type: integer
+          description: Déclarés par la communauté
+        lien:
+          $ref: '#/components/schemas/LienFiche'
+        image:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+        presentation:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue servie de la présentation et des précisions
+
+            * `fr` - fr
+            * `en` - en
+        creation:
+          type: integer
+          nullable: true
+          description: Année
+        lieu:
+          allOf:
+          - $ref: '#/components/schemas/LieuCite'
+          nullable: true
+        liens:
+          type: array
+          items:
+            $ref: '#/components/schemas/LienCommunaute'
+        tournois:
+          $ref: '#/components/schemas/Rattaches'
+        similaires:
+          type: array
+          items:
+            $ref: '#/components/schemas/LigneCommunaute'
+      required:
+      - creation
+      - departement
+      - image
+      - jeux
+      - langue
+      - lien
+      - liens
+      - lieu
+      - membres
+      - nom
+      - presentation
+      - sigle
+      - similaires
+      - slug
+      - tournois
+      - type
+      - ville
     FicheJeu:
       type: object
       properties:
@@ -1733,6 +2283,95 @@ components:
       - pseudo
       - slug
       - teams
+    FicheLieu:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        ville:
+          type: string
+        departement:
+          $ref: '#/components/schemas/DepartementCite'
+        capacite:
+          type: integer
+          nullable: true
+        postes:
+          type: integer
+          nullable: true
+        adresse:
+          type: string
+          description: Adresse postale
+        latitude:
+          type: number
+          format: double
+          nullable: true
+        longitude:
+          type: number
+          format: double
+          nullable: true
+        homologue:
+          type: boolean
+        detail_postes:
+          type: string
+        equipements:
+          type: array
+          items:
+            type: string
+        precision_equipements:
+          type: string
+        connexion:
+          type: string
+        accessibilite:
+          type: string
+        horaires:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue servie de tous les textes
+
+            * `fr` - fr
+            * `en` - en
+        photos:
+          type: array
+          items:
+            $ref: '#/components/schemas/PhotoDeLieu'
+        responsable:
+          allOf:
+          - $ref: '#/components/schemas/ResponsableLieu'
+          nullable: true
+        accueille_tournois:
+          type: boolean
+        tournois:
+          $ref: '#/components/schemas/Rattaches'
+        lien:
+          $ref: '#/components/schemas/LienFiche'
+      required:
+      - accessibilite
+      - accueille_tournois
+      - adresse
+      - capacite
+      - connexion
+      - departement
+      - detail_postes
+      - equipements
+      - homologue
+      - horaires
+      - langue
+      - latitude
+      - lien
+      - longitude
+      - nom
+      - photos
+      - postes
+      - precision_equipements
+      - responsable
+      - slug
+      - tournois
+      - ville
     FicheTeam:
       type: object
       properties:
@@ -1797,6 +2436,44 @@ components:
       - slug
       - tag
       - ville
+    FiltresAssociations:
+      type: object
+      properties:
+        departements:
+          type: array
+          items:
+            $ref: '#/components/schemas/DepartementCite'
+        villes:
+          type: array
+          items:
+            type: string
+        jeux:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuCite'
+      required:
+      - departements
+      - jeux
+      - villes
+    FiltresCommunautes:
+      type: object
+      properties:
+        jeux:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuCite'
+        villes:
+          type: array
+          items:
+            type: string
+        departements:
+          type: array
+          items:
+            $ref: '#/components/schemas/DepartementCite'
+      required:
+      - departements
+      - jeux
+      - villes
     FiltresJoueurs:
       type: object
       properties:
@@ -1816,6 +2493,25 @@ components:
       - departements
       - jeux
       - teams
+    FiltresLieux:
+      type: object
+      properties:
+        departements:
+          type: array
+          items:
+            $ref: '#/components/schemas/DepartementCite'
+        villes:
+          type: array
+          items:
+            type: string
+        equipements:
+          type: array
+          items:
+            type: string
+      required:
+      - departements
+      - equipements
+      - villes
     FiltresTeams:
       type: object
       properties:
@@ -2135,6 +2831,24 @@ components:
       required:
       - code
       - prefixe
+    LienCommunaute:
+      type: object
+      properties:
+        service:
+          type: string
+        nom:
+          type: string
+        precision:
+          type: string
+        controle:
+          type: string
+          format: date
+          description: Dernier contrôle du lien
+      required:
+      - controle
+      - nom
+      - precision
+      - service
     LienCourt:
       type: object
       properties:
@@ -2189,6 +2903,129 @@ components:
       required:
       - code
       - prefixe
+    LienService:
+      type: object
+      properties:
+        prefixe:
+          type: string
+        code:
+          type: string
+        adresse_courte:
+          type: string
+          description: Adresse complète, http(s):// compris
+        page:
+          type: string
+          description: Chemin interne, sans langue
+        titre:
+          type: string
+        surtitre:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+        service:
+          $ref: '#/components/schemas/ServiceExterne'
+      required:
+      - adresse_courte
+      - code
+      - langue
+      - page
+      - prefixe
+      - service
+      - surtitre
+      - titre
+    LieuCite:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+      required:
+      - nom
+      - slug
+    LigneAssociation:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        sigle:
+          type: string
+        logo:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+        ville:
+          type: string
+        departement:
+          $ref: '#/components/schemas/DepartementCite'
+        teams:
+          type: integer
+          description: Nombre de teams du club
+      required:
+      - departement
+      - logo
+      - nom
+      - sigle
+      - slug
+      - teams
+      - ville
+    LigneCommunaute:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        sigle:
+          type: string
+        jeux:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuCite'
+        ville:
+          type: string
+          nullable: true
+          description: 'Vide : nationale'
+        departement:
+          allOf:
+          - $ref: '#/components/schemas/DepartementCite'
+          nullable: true
+        type:
+          oneOf:
+          - type: string
+            enum:
+            - joueurs
+            - feminine
+            - scolaire
+        membres:
+          type: integer
+          description: Déclarés par la communauté
+        plateformes:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlateformeLiee'
+          description: Liens publiés, dans l'ordre
+        lien:
+          $ref: '#/components/schemas/LienFiche'
+      required:
+      - departement
+      - jeux
+      - lien
+      - membres
+      - nom
+      - plateformes
+      - sigle
+      - slug
+      - type
+      - ville
     LigneJoueur:
       type: object
       properties:
@@ -2223,6 +3060,39 @@ components:
       - pseudo
       - slug
       - teams
+    LigneLieu:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        ville:
+          type: string
+        departement:
+          $ref: '#/components/schemas/DepartementCite'
+        capacite:
+          type: integer
+          nullable: true
+        postes:
+          type: integer
+          nullable: true
+        tournois:
+          type: integer
+          description: Tournois accueillis, en cours et terminés
+        photo:
+          allOf:
+          - $ref: '#/components/schemas/PhotoDeLieu'
+          nullable: true
+      required:
+      - capacite
+      - departement
+      - nom
+      - photo
+      - postes
+      - slug
+      - tournois
+      - ville
     LigneSelection:
       type: object
       properties:
@@ -2571,6 +3441,35 @@ components:
       - joueur
       - role
       - sortie
+    PhotoDeLieu:
+      type: object
+      properties:
+        image:
+          $ref: '#/components/schemas/Image'
+        description:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+      required:
+      - description
+      - image
+      - langue
+    PlateformeLiee:
+      type: object
+      properties:
+        service:
+          type: string
+        nom:
+          type: string
+      required:
+      - nom
+      - service
     Presentation:
       type: object
       properties:
@@ -2609,6 +3508,24 @@ components:
       - langue
       - question
       - reponse
+    Rattaches:
+      type: object
+      properties:
+        nombre:
+          type: integer
+          description: Tournois en cours et terminés
+        a_venir:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuTournoiAnnonce'
+        passes:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuTournoiPasse'
+      required:
+      - a_venir
+      - nombre
+      - passes
     Reference:
       type: object
       properties:
@@ -2616,6 +3533,22 @@ components:
           type: string
       required:
       - reference
+    ResponsableLieu:
+      type: object
+      properties:
+        nom:
+          type: string
+          description: 'Vide : non communiqué'
+        telephone:
+          type: string
+          description: 'Vide : non communiqué'
+        courriel:
+          type: string
+          description: 'Vide : non communiqué'
+      required:
+      - courriel
+      - nom
+      - telephone
     Resultat:
       type: object
       properties:
@@ -2837,6 +3770,17 @@ components:
       - jeux
       - palmares
       - selections
+    ServiceExterne:
+      type: object
+      properties:
+        cle:
+          type: string
+          description: Code de deux lettres du service
+        nom:
+          type: string
+      required:
+      - cle
+      - nom
     Services:
       type: object
       properties:
@@ -2890,6 +3834,36 @@ components:
       - nom
       - slug
       - tag
+    TeamDuClub:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        tag:
+          type: string
+        logo:
+          allOf:
+          - $ref: '#/components/schemas/Image'
+          nullable: true
+        ville:
+          type: string
+        membres:
+          type: integer
+          description: Personnes de l'effectif actuel
+        jeux:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuCite'
+      required:
+      - jeux
+      - logo
+      - membres
+      - nom
+      - slug
+      - tag
+      - ville
     TexteOfficiel:
       type: object
       properties:

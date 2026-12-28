@@ -13,7 +13,7 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
 | [3a. Jeux](2026-12-25-3a-jeux.md) | Liste et page jeu | L3 | 2a | Validée |
 | [3b. Joueurs et teams](2026-12-25-3b-joueurs-teams.md) | Annuaires, profil joueur, page team | L3 | 3a | Validée |
 | [3b bis. Noms des joueurs](2026-12-26-3b-bis-noms-joueurs.md) | Nom affiché à côté du pseudo, recherche par nom, confidentialité 0.3 | L3 | 3b | Validée |
-| 3c. Lieux et communautés | Annuaires et fiches, associations | L3 | 3a | À écrire |
+| [3c. Lieux, communautés et associations](2026-12-27-3c-lieux-communautes-associations.md) | Annuaires et fiches, liens de groupe contrôlés | L3 | 3b | Validée |
 | 4a. Tournois | Annuaire, calendrier, page tournoi | L2 | 3b, 3c | À écrire |
 | 4b. Brackets et matchs | Génération, scores, bracket, fiche match | L2 | 4a | À écrire |
 | 4c. Circuits et classements | Circuits, résultats, classements nationaux | L2 | 4b | À écrire |
@@ -54,3 +54,7 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
   obligatoire avant toute mise en ligne : avant elle, aucun écran ne montre les signalements reçus.
 - 3b à 4c : chaque spec ajoute son bloc à la grille de `/jeux/<adresse>` (`p-jeu__blocs`) et son chiffre à la bande (`p-jeu__chiffres`).
 - 4a à 5a : les blocs des joueurs et des teams s’ajoutent à `/joueurs/<adresse>` et `/teams/<adresse>` sans les refaire.
+- 4a : lier les tournois des fiches d'un lieu et d'une communauté, et leur ajouter « Voir tout » ; décider du texte « lieu »
+  d'un tournoi.
+- 6b : la spec 6b traite #355 : l'accord d'un responsable de lieu et le contrôle d'un lien sont des actes explicites ; une
+  écriture rejouée ne doit rien publier.

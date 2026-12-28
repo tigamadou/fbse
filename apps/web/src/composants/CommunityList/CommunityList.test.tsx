@@ -40,3 +40,13 @@ test('une adresse : un lien qui la porte ; sans adresse : aucun', () => {
   expect(html).toContain('<a class="c-community-list__ligne" href="/en/communautes/deux">');
   expect(html).toContain('<div class="c-community-list__ligne">');
 });
+
+// Spec 3c, § 6 : zéro membre déclaré n'est pas affiché
+test.each(['fr', 'en'] as const)('à zéro membre (%s) : la ligne porte le nom seul, liée ou non', (langue) => {
+  for (const adresses of [[], ['/communautes/club']]) {
+    const html = rendre([communaute('Club', 0)], langue, adresses);
+
+    expect(html).not.toContain('c-community-list__membres');
+    expect(html).toContain('<span class="c-community-list__nom">Club</span></');
+  }
+});

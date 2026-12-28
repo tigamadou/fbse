@@ -82,3 +82,18 @@ for (const prefixe of ['', '/en']) {
     expect((await boite(long.locator('.c-team-header__tag'))).y).toBeGreaterThanOrEqual(nomLong.y + nomLong.height - 1);
   });
 }
+
+test('le nom du club est un lien d’au moins 44 px, sans déplacer les autres informations', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const club = exemple(page).locator('.c-team-header__club');
+
+  await expect(club).toHaveText('Club fictif du Lac');
+  await expect(club).toHaveCSS('text-decoration-line', 'underline');
+  expect(await zonesTropPetites([club])).toEqual([]);
+  // La ligne du club garde la hauteur des autres
+  const hauteurs = await exemple(page)
+    .locator('.c-team-header__infos li')
+    .evaluateAll((lignes) => lignes.map((ligne) => Math.round(ligne.getBoundingClientRect().height)));
+  expect(new Set(hauteurs).size, String(hauteurs)).toBe(1);
+  await expect(exemple(page, 'long').locator('.c-team-header__infos a')).toHaveCount(0);
+});

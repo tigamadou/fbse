@@ -13,5 +13,6 @@ def creer_association(**champs: object) -> Association:
         "sigle": f"A{numero}",
         "slug": f"association-{numero}",
         "ville": "Cotonou",
+        "departement": "littoral",
     }
     return Association.objects.create(**(valeurs | champs))

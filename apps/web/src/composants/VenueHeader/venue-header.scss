@@ -1,0 +1,77 @@
+@use 'abstracts' as *;
+
+.c-venue-header {
+  &__contenu {
+    display: flex;
+    flex-direction: column;
+    gap: sp(3);
+    padding-block: sp(4);
+
+    // Les actions à droite quand le texte leur laisse la place, sinon dessous
+    @include mq(md) {
+      flex-flow: row wrap;
+      align-items: flex-end;
+      column-gap: sp(6);
+      padding-block: sp(6);
+    }
+  }
+
+  &__texte {
+    min-width: 0;
+
+    @include mq(md) {
+      flex: 1 1 auto;
+    }
+
+    p {
+      margin: sp(2) 0 0;
+      color: $color-ink-2;
+      overflow-wrap: anywhere;
+    }
+
+    p + p {
+      margin-top: sp(1);
+    }
+  }
+
+  &__texte &__homologue {
+    display: flex;
+    align-items: center;
+    gap: sp(2);
+    margin: 0 0 sp(2);
+
+    @include type(meta);
+  }
+
+  &__pastille {
+    flex: none;
+    width: sp(2);
+    height: sp(2);
+    border-radius: $radius-pill;
+    background: $color-green;
+  }
+
+  &__titre {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+
+    @include display-title(h1);
+
+    // Un nom de lieu garde sa casse
+    text-transform: none;
+  }
+
+  // Deux boutons de même largeur sous md
+  &__actions {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: sp(3);
+
+    @include mq(md) {
+      display: flex;
+      flex: none;
+    }
+  }
+}

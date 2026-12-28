@@ -135,8 +135,11 @@ export default async function PageJeu(proprietes: Proprietes) {
   const { presentation, a_venir, teams, communautes, passes } = jeu;
   const lien = await lireLien(jeu.lien.prefixe, jeu.lien.code, langue);
   const tournois = adresseDisponible('tournois', langue);
-  // L'annuaire filtré n'a pas de jeu désactivé ; les vignettes, elles, gardent leur lien
-  const annuaire = jeu.actif ? adresseDisponible('teams', langue) : undefined;
+  // Les annuaires filtrés n'ont pas de jeu désactivé ; les vignettes et les lignes, elles, gardent leur lien
+  const annuaire = (cle: 'teams' | 'communautes') => {
+    const adresse = jeu.actif ? adresseDisponible(cle, langue) : undefined;
+    return adresse && `${adresse}?jeu=${jeu.slug}`;
+  };
   const adresses = (cle: 'tournois' | 'communautes', liste: { slug: string }[]) =>
     liste.map((element) => adresseDisponible(cle, langue, element.slug));
 
@@ -165,22 +168,12 @@ export default async function PageJeu(proprietes: Proprietes) {
             </Bloc>
           )}
           {teams.length > 0 && (
-            <Bloc
-              classe="p-jeu__teams"
-              titre={t.teams}
-              tout={annuaire && `${annuaire}?jeu=${jeu.slug}`}
-              langue={langue}
-            >
+            <Bloc classe="p-jeu__teams" titre={t.teams} tout={annuaire('teams')} langue={langue}>
               <TeamList teams={teams} langue={langue} adresse={(slug) => adresseDisponible('teams', langue, slug)} />
             </Bloc>
           )}
           {communautes.length > 0 && (
-            <Bloc
-              classe="p-jeu__communautes"
-              titre={t.communautes}
-              tout={adresseDisponible('communautes', langue)}
-              langue={langue}
-            >
+            <Bloc classe="p-jeu__communautes" titre={t.communautes} tout={annuaire('communautes')} langue={langue}>
               <CommunityList
                 communautes={communautes}
                 langue={langue}

@@ -144,6 +144,12 @@ def test_la_page_concernee_est_facultative() -> None:
     assert valider(saisie(objet="signalement")).page_concernee == ""
 
 
+def test_un_referencement_n_a_ni_media_ni_page() -> None:
+    valide = valider(saisie(objet="referencement", media="Journal", page_concernee="/communautes/x"))
+
+    assert (valide.objet, valide.media, valide.page_concernee) == ("referencement", "", "")
+
+
 def test_toutes_les_erreurs_sont_rendues_ensemble() -> None:
     with pytest.raises(SaisieRefusee) as refus:
         valider({"objet": "presse"})

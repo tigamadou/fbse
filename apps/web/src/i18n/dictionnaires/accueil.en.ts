@@ -12,7 +12,7 @@ const accueil: Traduction<typeof accueilFr> = {
       teams: 'teams',
       tournois: 'tournaments held',
       matchs: 'matches played',
-      lieux: 'partner venues',
+      lieux: 'listed venues',
     },
   },
   tournois: { surtitre: 'Official calendar', titre: 'Upcoming competitions', tout: 'All tournaments' },
@@ -28,6 +28,7 @@ const accueil: Traduction<typeof accueilFr> = {
     intro:
       'Clubs, student associations and local organisations that keep esports alive in Benin alongside the federation.',
     action: 'Affiliate my association',
+    tout: 'All associations',
   },
   partenaires: { surtitre: 'They support us', titre: 'Our partners', action: 'Become a partner' },
 };

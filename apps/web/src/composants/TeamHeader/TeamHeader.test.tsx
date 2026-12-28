@@ -19,7 +19,7 @@ const fiche = (partiel: Partial<FicheTeam> = {}): FicheTeam => ({
     { slug: 'a', nom: 'Jeu A', code: 'A' },
   ],
   creation: '2025-01',
-  club: { nom: 'Club fictif', sigle: 'CF' },
+  club: { slug: 'club-fictif', nom: 'Club fictif', sigle: 'CF' },
   membres: 0,
   non_affiches: 0,
   effectif: [],
@@ -112,4 +112,35 @@ test('sans lien court : aucune action ; jamais d’affiche de recrutement', () =
 
   expect(html).not.toContain('__actions');
   expect(rendre()).not.toContain('recrutement');
+});
+
+const avecClub = (
+  adresseClub: (slug: string) => string | undefined,
+  partiel: Partial<FicheTeam> = {},
+  langue: Langue = 'fr',
+) => renderToStaticMarkup(<TeamHeader team={fiche(partiel)} langue={langue} lien={LIEN} adresseClub={adresseClub} />);
+
+test.each([
+  ['fr', 'Club affilié\u00a0: Club fictif', '/associations/club-fictif'],
+  ['en', 'Affiliated club: Club fictif', '/en/associations/club-fictif'],
+] as const)('avec une adresse de club, le nom seul est un lien (%s)', (langue, phrase, href) => {
+  const adresse = vi.fn((slug: string) => `${langue === 'en' ? '/en' : ''}/associations/${slug}`);
+  const html = avecClub(adresse, {}, langue);
+  const liens = [...lire(html).querySelectorAll('.c-team-header__infos a')];
+
+  expect(liens.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([['Club fictif', href]]);
+  expect(liens[0]!.className).toBe('c-team-header__club');
+  expect(infos(html)).toContain(phrase);
+  expect(adresse).toHaveBeenCalledWith('club-fictif');
+});
+
+test('adresse de club absente : aucun lien, et le même HTML qu’avant', () => {
+  expect(avecClub(() => undefined)).toBe(rendre());
+});
+
+test('sans club, l’adresse n’est pas demandée', () => {
+  const adresse = vi.fn(() => '/associations/x');
+
+  expect(avecClub(adresse, { club: null })).toBe(rendre({ club: null }));
+  expect(adresse).not.toHaveBeenCalled();
 });

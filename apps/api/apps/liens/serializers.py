@@ -11,5 +11,14 @@ class LienCourtSerializer(serializers.Serializer[dict[str, str]]):
     langue = serializers.ChoiceField(choices=["fr", "en"], help_text="Langue réellement servie")
 
 
+class ServiceExterneSerializer(serializers.Serializer[dict[str, str]]):
+    cle = serializers.CharField(help_text="Code de deux lettres du service")
+    nom = serializers.CharField()
+
+
+class LienServiceSerializer(LienCourtSerializer):
+    service = ServiceExterneSerializer()
+
+
 class ErreurLienSerializer(serializers.Serializer[dict[str, str]]):
     detail = serializers.CharField()

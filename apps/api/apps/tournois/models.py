@@ -29,6 +29,23 @@ class Tournoi(models.Model):
     lieu_fr = models.CharField("lieu (français)", max_length=120)
     lieu_en = models.CharField("lieu (anglais)", max_length=120, blank=True)
     statut = models.CharField("statut", max_length=24, choices=Statut, default=Statut.BROUILLON)
+    # Le texte du lieu reste montré : le rattachement ne sert qu'aux fiches de l'annuaire et des communautés
+    lieu_accueil = models.ForeignKey(
+        "lieux.Lieu",
+        verbose_name="lieu d'accueil",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="tournois",
+    )
+    communaute = models.ForeignKey(
+        "communautes.Communaute",
+        verbose_name="communauté organisatrice",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="tournois",
+    )
     officiel = models.BooleanField("officiel", default=True)
     image = models.ForeignKey(
         "images.Image", verbose_name="image", on_delete=models.PROTECT, null=True, blank=True, related_name="+"

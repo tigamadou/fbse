@@ -8,11 +8,12 @@ from django.utils import timezone
 from apps.accueil.tests.fabriques import chiffre
 from apps.associations.tests.fabriques import creer_association
 from apps.chiffres.models import ChiffreCle
-from apps.communautes.tests.fabriques import creer_communaute
+from apps.communautes.tests.fabriques import creer_communaute, creer_lien_de_jonction
 from apps.images.demo import photo_demo
 from apps.jeux.services import desactiver
 from apps.jeux.tests.fabriques import creer_jeu
 from apps.joueurs.tests.fabriques import creer_joueur
+from apps.lieux.tests.fabriques import creer_lieu
 from apps.partenaires.tests.fabriques import creer_partenaire
 from apps.teams.tests.fabriques import creer_team
 from apps.tournois.models import Tournoi
@@ -72,6 +73,17 @@ def test_les_joueurs_affichables_et_toutes_les_teams_sont_comptes(client: Client
     creer_team()
 
     assert lire(client)["chiffres"] == [{"cle": "joueurs", "valeur": 1}, {"cle": "teams", "valeur": 2}]
+
+
+def test_les_lieux_saisis_sont_ignores_et_les_publies_comptes(client: Client) -> None:
+    chiffre(ChiffreCle.Cle.LIEUX, 57)
+    assert lire(client)["chiffres"] == []
+
+    creer_lieu()
+    creer_lieu()
+    creer_lieu(publie=False)
+
+    assert lire(client)["chiffres"] == [{"cle": "lieux", "valeur": 2}]
 
 
 def test_les_tournois_en_cours_passent_devant_puis_par_date(client: Client) -> None:
@@ -167,15 +179,17 @@ def test_les_quatre_communautes_les_plus_nombreuses(client: Client) -> None:
     creer_communaute(slug="beta", nom="Beta", membres=50, jeu=jeu)
     creer_communaute(slug="moyenne", membres=20, jeu=jeu)
     creer_communaute(slug="alpha", nom="Alpha", membres=50, jeu=jeu)
-    creer_communaute(
+    grande = creer_communaute(
         slug="grande",
         nom="Tekken Cotonou",
         sigle="TKC",
         jeu=jeu,
         ville="Cotonou",
         membres=312,
-        plateformes=["WhatsApp", "Discord"],
     )
+    creer_lien_de_jonction(grande, service="wa")
+    creer_lien_de_jonction(grande, service="dc")
+    creer_lien_de_jonction(grande, service="tg", controle_le=None)
 
     communautes = lire(client)["communautes"]
 
@@ -184,12 +198,32 @@ def test_les_quatre_communautes_les_plus_nombreuses(client: Client) -> None:
         "slug": "grande",
         "nom": "Tekken Cotonou",
         "sigle": "TKC",
-        "jeu": "Tekken 8",
+        "jeux": ["Tekken 8"],
         "ville": "Cotonou",
         "membres": 312,
         "plateformes": ["WhatsApp", "Discord"],
         "image": None,
     }
+
+
+def test_les_jeux_d_une_communaute_suivent_l_ordre_saisi(client: Client) -> None:
+    premier, second = creer_jeu(nom="Premier", ordre=2), creer_jeu(nom="Second", ordre=1)
+    creer_communaute(jeux=[premier, second])
+
+    assert [c["jeux"] for c in lire(client)["communautes"]] == [["Premier", "Second"]]
+
+
+def test_une_communaute_non_publiee_reste_absente(client: Client) -> None:
+    creer_communaute(slug="visible", membres=1)
+    creer_communaute(slug="cachee", membres=1000, publiee=False)
+
+    assert [c["slug"] for c in lire(client)["communautes"]] == ["visible"]
+
+
+def test_une_communaute_nationale_n_a_pas_de_ville(client: Client) -> None:
+    creer_communaute(ville="", departement="")
+
+    assert [c["ville"] for c in lire(client)["communautes"]] == [None]
 
 
 def test_six_associations_par_ordre_alphabetique(client: Client) -> None:
@@ -199,6 +233,13 @@ def test_six_associations_par_ordre_alphabetique(client: Client) -> None:
     associations = lire(client)["associations"]
 
     assert [a["nom"] for a in associations] == ["Alpha", "béta", "delta", "Élan", "gamma", "zeta"]
+
+
+def test_une_association_non_publiee_reste_absente(client: Client) -> None:
+    creer_association(nom="Alpha", publiee=False)
+    creer_association(nom="Zeta")
+
+    assert [a["nom"] for a in lire(client)["associations"]] == ["Zeta"]
 
 
 def test_tous_les_partenaires_dans_l_ordre_choisi_puis_par_nom(client: Client) -> None:
@@ -268,4 +309,4 @@ def test_un_jeu_desactive_quitte_les_jeux_et_garde_ses_tournois_et_communautes(c
     accueil = lire(client)
     assert accueil["jeux"] == []
     assert [tournoi["code"] for tournoi in accueil["tournois"]] == ["TK8"]
-    assert [communaute["jeu"] for communaute in accueil["communautes"]] == ["Tekken 8"]
+    assert [communaute["jeux"] for communaute in accueil["communautes"]] == [["Tekken 8"]]

@@ -1,7 +1,7 @@
 import { createServer, type RequestListener, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, expect, test } from 'vitest';
-import { lireLien, type LienCourt } from './liens';
+import { lireLien, lireLienService, type LienCourt } from './liens';
 
 let serveur: Server | undefined;
 
@@ -86,5 +86,56 @@ test.each([
   const chemins = await api(json(200, LIEN));
 
   expect(await lireLien(prefixe, code, 'fr')).toEqual({ etat: 'introuvable' });
+  expect(chemins).toEqual([]);
+});
+
+const SERVICE = {
+  ...LIEN,
+  adresse_courte: 'https://fbse.bj/d/otk3/wa',
+  surtitre: 'WhatsApp',
+  service: { cle: 'wa', nom: 'WhatsApp' },
+};
+
+test('rend le lien d’un service', async () => {
+  const chemins = await api(json(200, SERVICE));
+
+  expect(await lireLienService('d', 'otk3', 'wa', 'en')).toEqual({ etat: 'ok', lien: SERVICE });
+  expect(chemins).toEqual(['/api/v1/liens/d/otk3/wa?langue=en']);
+});
+
+test.each([
+  [404, 'introuvable'],
+  [410, 'supprime'],
+  [500, 'indisponible'],
+])('pour un service, une réponse %i donne « %s »', async (code, etat) => {
+  await api(json(code, { detail: etat }));
+
+  expect(await lireLienService('d', 'otk3', 'wa', 'fr')).toEqual({ etat });
+});
+
+test.each([502, 200])('pour un service, une réponse %i hors API rend indisponible', async (code) => {
+  await api((_, reponse) => reponse.writeHead(code, { 'Content-Type': 'text/html' }).end('<h1>Bad Gateway</h1>'));
+
+  expect(await lireLienService('d', 'otk3', 'wa', 'fr')).toEqual({ etat: 'indisponible' });
+});
+
+test('pour un service, une API injoignable rend indisponible', async () => {
+  process.env.API_URL = 'http://127.0.0.1:1';
+
+  expect(await lireLienService('d', 'otk3', 'wa', 'fr')).toEqual({ etat: 'indisponible' });
+});
+
+test.each([
+  ['d', 'otk3', '..'],
+  ['d', 'otk3', 'w'],
+  ['d', 'otk3', 'wap'],
+  ['d', 'otk3', 'w1'],
+  ['d', 'otk3', 'w/'],
+  ['dd', 'otk3', 'wa'],
+  ['d', '..', 'wa'],
+])("n'appelle pas l'API pour un service mal formé (%s/%s/%s)", async (prefixe, code, service) => {
+  const chemins = await api(json(200, SERVICE));
+
+  expect(await lireLienService(prefixe, code, service, 'fr')).toEqual({ etat: 'introuvable' });
   expect(chemins).toEqual([]);
 });

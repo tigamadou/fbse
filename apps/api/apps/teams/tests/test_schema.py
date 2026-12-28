@@ -33,7 +33,7 @@ def composants() -> Any:
     ("composant", "cles"),
     [
         ("JoueurCite", ["slug", "pseudo", "nom", "image"]),
-        ("ClubCite", ["nom", "sigle"]),
+        ("ClubCite", ["slug", "nom", "sigle"]),
         ("RoleTenu", ROLE_TENU),
         ("MembreEffectif", ["joueur", "roles", "depuis"]),
         ("PassageTeam", [*ROLE_TENU, "entree", "sortie", "joueur"]),

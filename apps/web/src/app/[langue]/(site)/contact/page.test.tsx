@@ -77,6 +77,46 @@ test('préremplit l’objet depuis ?objet=partenariat', async () => {
   expect(html).toContain('<option value="partenariat" selected="">Partenariat</option>');
 });
 
+test('préremplit l’objet depuis ?objet=referencement', async () => {
+  const html = await rendre({ objet: 'referencement' });
+
+  expect(objetChoisi(html)).toBe('referencement');
+  expect(html).toContain('<option value="referencement" selected="">Référencer une communauté ou un lieu</option>');
+});
+
+const champPage = (html: string) => /<input[^>]*name="page_concernee"[^>]*>/.exec(html)![0];
+
+test.each(['fr', 'en'])('préremplit la page d’un signalement (%s)', async (langue) => {
+  const html = await rendre({ objet: 'signalement', page: '/communautes/tekken-cotonou' }, langue);
+
+  expect(champPage(html)).toContain('value="/communautes/tekken-cotonou"');
+  // Aucun reflet ailleurs : ni lien, ni titre, ni métadonnée
+  expect(html.split('/communautes/tekken-cotonou')).toHaveLength(2);
+});
+
+test.each([
+  { page: '/marqueur' },
+  { objet: 'presse', page: '/marqueur' },
+  { objet: 'signalement', page: 'https://exemple.test/marqueur' },
+  { objet: 'signalement', page: '//exemple.test/marqueur' },
+  { objet: 'signalement', page: ['/marqueur', '/marqueur'] },
+] as Record<string, string | string[]>[])(
+  'ignore la page hors signalement ou hors du site (%j)',
+  async (parametres) => {
+    const html = await rendre(parametres);
+
+    expect(champPage(html)).not.toContain('value=');
+    expect(html).not.toContain('marqueur');
+  },
+);
+
+test('la page reçue est échappée', async () => {
+  const html = await rendre({ objet: 'signalement', page: '/a"><b>' });
+
+  expect(champPage(html)).toContain('value="/a&quot;&gt;&lt;b&gt;"');
+  expect(html).not.toContain('<b>');
+});
+
 test.each([{}, { objet: 'autre' }, { objet: ['presse', 'presse'] }] as Record<string, string | string[]>[])(
   'ignore un objet inconnu, absent ou répété (%j)',
   async (parametres) => {
@@ -186,7 +226,7 @@ test('les pages disponibles sont liées', async () => {
 });
 
 test('canonique sans ?objet', async () => {
-  expect(await generateMetadata(proprietes({ objet: 'presse' }, 'en'))).toMatchObject({
+  expect(await generateMetadata(proprietes({ objet: 'signalement', page: '/communautes/x' }, 'en'))).toMatchObject({
     title: 'Contact',
     alternates: { canonical: 'https://fbse.bj/en/contact' },
   });

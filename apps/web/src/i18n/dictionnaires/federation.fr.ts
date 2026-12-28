@@ -22,7 +22,7 @@ const federation = {
       teams: 'teams',
       tournois: 'tournois organisés',
       departements: 'départements',
-      lieux: 'lieux partenaires',
+      lieux: 'lieux référencés',
     },
   },
   affiliation: {

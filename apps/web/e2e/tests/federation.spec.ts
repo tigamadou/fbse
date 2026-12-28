@@ -68,6 +68,25 @@ test('les joueurs et les teams des chiffres sont ceux de la base', async ({ page
   await expect(chiffres(page).nth(1).locator('.p-federation__valeur')).toHaveText('13');
 });
 
+test('le chiffre des lieux est celui des lieux publiés', async ({ page, request }) => {
+  const donnees: { chiffres: { cle: string; valeur: number }[] } = await (
+    await request.get('/api/v1/federation')
+  ).json();
+  const lieux = donnees.chiffres.find(({ cle }) => cle === 'lieux')!.valeur;
+  // Ceux de la démonstration : les 13 lieux publiés, jamais une valeur saisie
+  expect(lieux).toBe(13);
+
+  for (const [adresse, libelle] of [
+    ['/federation', 'lieux référencés'],
+    ['/en/federation', 'listed venues'],
+  ] as const) {
+    await page.goto(adresse);
+
+    const chiffre = chiffres(page).filter({ hasText: libelle });
+    await expect(chiffre.locator('.p-federation__valeur')).toHaveText(String(lieux));
+  }
+});
+
 test('la phrase compte les ligues actives', async ({ page }) => {
   await page.goto('/federation');
   const phrase = await page.locator('.p-federation__phrase--implantation').innerText();

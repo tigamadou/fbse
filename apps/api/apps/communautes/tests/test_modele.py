@@ -1,11 +1,14 @@
+from datetime import date
 from typing import Any
 
 import pytest
 from django.db import IntegrityError
+from django.db.models import ProtectedError
 
-from apps.communautes.models import Communaute
-from apps.communautes.tests.fabriques import creer_communaute
+from apps.communautes.models import Communaute, JeuDeLaCommunaute, LienDeJonction
+from apps.communautes.tests.fabriques import creer_communaute, creer_lien_de_jonction
 from apps.jeux.tests.fabriques import creer_jeu
+from apps.lieux.tests.fabriques import creer_lieu
 
 pytestmark = pytest.mark.django_db
 
@@ -17,19 +20,69 @@ def test_les_plus_nombreuses_viennent_d_abord() -> None:
     assert list(Communaute.objects.all()) == [grande, petite]
 
 
-def test_la_base_refuse_une_plateforme_inconnue() -> None:
-    with pytest.raises(IntegrityError, match="communautes_plateformes_connues"):
-        creer_communaute(plateformes=["Signal"])
+@pytest.mark.parametrize(
+    ("champs", "contrainte"),
+    [
+        ({"departement": "paris"}, "communautes_departement_connu"),
+        ({"departement": ""}, "communautes_ville_et_departement"),
+        ({"ville": ""}, "communautes_ville_et_departement"),
+        ({"type": "pro"}, "communautes_type_connu"),
+    ],
+)
+def test_la_base_refuse_un_departement_une_ville_seule_ou_un_type_inconnu(
+    champs: dict[str, Any], contrainte: str
+) -> None:
+    with pytest.raises(IntegrityError, match=contrainte):
+        creer_communaute(**champs)
 
 
-@pytest.mark.parametrize("plateformes", ["Discord", {}])
-def test_la_base_refuse_des_plateformes_qui_ne_sont_pas_une_liste(plateformes: object) -> None:
-    with pytest.raises(IntegrityError, match="communautes_plateformes_"):
-        creer_communaute(plateformes=plateformes)
+def test_une_communaute_peut_etre_nationale() -> None:
+    nationale = creer_communaute(ville="", departement="")
+
+    assert (nationale.ville, nationale.departement) == ("", "")
 
 
-def test_une_communaute_peut_n_avoir_aucune_plateforme() -> None:
-    assert creer_communaute(plateformes=[]).plateformes == []
+def test_la_base_refuse_un_service_inconnu() -> None:
+    with pytest.raises(IntegrityError, match="communautes_service_connu"):
+        creer_lien_de_jonction(service="xx")
+
+
+def test_la_base_refuse_deux_liens_vers_la_meme_plateforme() -> None:
+    communaute = creer_communaute()
+    creer_lien_de_jonction(communaute)
+
+    with pytest.raises(IntegrityError, match="communautes_un_lien_par_plateforme"):
+        creer_lien_de_jonction(communaute)
+
+
+def test_la_base_refuse_deux_fois_le_meme_jeu() -> None:
+    jeu = creer_jeu()
+
+    with pytest.raises(IntegrityError, match="communautes_jeu_une_fois"):
+        creer_communaute(jeux=[jeu, jeu])
+
+
+def test_un_jeu_liste_et_un_lieu_habituel_ne_se_suppriment_pas() -> None:
+    jeu, lieu = creer_jeu(), creer_lieu()
+    creer_communaute(jeu=jeu, lieu_habituel=lieu)
+
+    with pytest.raises(ProtectedError):
+        jeu.delete()
+    with pytest.raises(ProtectedError):
+        lieu.delete()
+
+
+def test_les_jeux_suivent_l_ordre_choisi() -> None:
+    premier, second = creer_jeu(nom="Premier", ordre=1), creer_jeu(nom="Second", ordre=2)
+
+    communaute = creer_communaute(jeux=[second, premier])
+
+    assert [liste.jeu for liste in communaute.jeux.all()] == [second, premier]
+    assert communaute.noms_jeux == ["Second", "Premier"]
+
+
+def test_les_noms_des_jeux_sont_vides_sans_jeu() -> None:
+    assert creer_communaute(jeux=[]).noms_jeux == []
 
 
 def test_la_base_refuse_un_slug_deja_pris() -> None:
@@ -47,5 +100,10 @@ def test_la_base_refuse_un_nom_un_sigle_ou_un_slug_vide(champ: str) -> None:
         creer_communaute(**vide)
 
 
-def test_une_communaute_s_affiche_par_son_nom() -> None:
-    assert str(creer_communaute(nom="Tekken Cotonou", jeu=creer_jeu())) == "Tekken Cotonou"
+def test_une_communaute_ses_jeux_et_ses_liens_s_affichent_par_leurs_noms() -> None:
+    communaute = creer_communaute(nom="Tekken Cotonou", jeu=creer_jeu(nom="Tekken 8"))
+    lien = creer_lien_de_jonction(communaute, controle_le=date(2026, 12, 1))
+
+    assert str(communaute) == "Tekken Cotonou"
+    assert str(JeuDeLaCommunaute.objects.get()) == "Tekken Cotonou · Tekken 8"
+    assert str(LienDeJonction.objects.get(pk=lien.pk)) == "Tekken Cotonou · WhatsApp"

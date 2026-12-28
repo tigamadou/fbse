@@ -44,3 +44,9 @@ test('moins de quatre pages ouvertes : celles-là seules', () => {
 
   expect(raccourcis('fr')).toEqual([{ cle: 'contact', href: '/contact' }]);
 });
+
+test('registre réel : « Communautés » est le deuxième raccourci, « Équipes nationales » sort de la liste', () => {
+  LISTE.forEach((cle, rang) => (PAGES[cle].disponible = initial[rang]!));
+
+  expect(raccourcis('fr').map(({ cle }) => cle)).toEqual(['joueurs', 'communautes', 'federation', 'actualites']);
+});

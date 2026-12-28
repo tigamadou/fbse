@@ -1,5 +1,5 @@
-/** Téléchargements du QR, hors langue : « /qr/t/otk3.svg » et « .png ». */
-import { lireLien } from '@/api/liens';
+/** Réponses communes aux téléchargements du QR, à deux et à trois parties. */
+import type { LectureLien } from '@/api/liens';
 import { adresseComplete } from '@/composants/SharePanel/adresses';
 import { qrPng, qrSvg } from '@/qr/generer';
 
@@ -16,27 +16,22 @@ const REFUS = {
   indisponible: [503, 'Momentanément indisponible'],
 } as const;
 
-function refuser(etat: keyof typeof REFUS): Response {
+export type Format = keyof typeof TYPES;
+
+export function refuser(etat: keyof typeof REFUS): Response {
   const [status, message] = REFUS[etat];
   return new Response(message, { status, headers: { ...ENTETES, 'Content-Type': 'text/plain; charset=utf-8' } });
 }
 
-export async function GET(
-  _requete: Request,
-  { params }: { params: Promise<{ prefixe: string; fichier: string }> },
-): Promise<Response> {
-  const { prefixe, fichier } = await params;
-  const [, code, extension] = /^([A-Za-z0-9-]{2,16})\.(svg|png)$/.exec(fichier) ?? [];
-  if (!code || !/^[A-Za-z]$/.test(prefixe)) return refuser('introuvable');
-
-  const lecture = await lireLien(prefixe, code, 'fr');
+/** Le refus ou le fichier ; son nom est tiré du lien lu, pas de l'adresse demandée. */
+export async function servir(lecture: LectureLien, format: Format): Promise<Response> {
   if (lecture.etat !== 'ok') return refuser(lecture.etat);
 
   const { lien } = lecture;
-  const format = extension as keyof typeof TYPES;
   const adresse = adresseComplete(lien);
   const corps = format === 'svg' ? qrSvg(adresse) : new Uint8Array(await qrPng(adresse, COTE_PNG));
-  const nom = `fbse-${lien.prefixe}-${lien.code}.${format}`.toLowerCase();
+  const parties = ['fbse', lien.prefixe, lien.code, ...(lien.service ? [lien.service.cle] : [])];
+  const nom = `${parties.join('-')}.${format}`.toLowerCase();
 
   return new Response(corps, {
     headers: { ...ENTETES, 'Content-Type': TYPES[format], 'Content-Disposition': `attachment; filename="${nom}"` },

@@ -18,6 +18,8 @@ const cartes = {
   membre: 'membre',
   membres: 'membres',
   plateformes: 'Plateformes',
+  multiJeux: 'Multi-jeux',
+  nationale: 'Nationale',
   direct: 'Direct',
   vainqueur: 'Vainqueur :',
   contre: 'contre',

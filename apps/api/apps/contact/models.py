@@ -7,6 +7,7 @@ class Objet(models.TextChoices):
     PARTENARIAT = "partenariat", "Partenariat"
     AFFILIATION = "affiliation", "Affiliation d'une association"
     TOURNOI = "tournoi", "Organisation d'un tournoi"
+    REFERENCEMENT = "referencement", "Référencer une communauté ou un lieu"
     SIGNALEMENT = "signalement", "Signalement"
 
 

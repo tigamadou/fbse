@@ -9,7 +9,7 @@ const accueil = {
       teams: 'teams',
       tournois: 'tournois organisés',
       matchs: 'matchs disputés',
-      lieux: 'lieux partenaires',
+      lieux: 'lieux référencés',
     },
   },
   tournois: { surtitre: 'Calendrier officiel', titre: 'Compétitions à venir', tout: 'Tous les tournois' },
@@ -24,6 +24,7 @@ const accueil = {
     titre: 'Associations affiliées',
     intro: 'Clubs, associations étudiantes et structures locales qui font vivre l’esport au Bénin avec la fédération.',
     action: 'Affilier mon association',
+    tout: 'Toutes les associations',
   },
   partenaires: { surtitre: 'Ils nous soutiennent', titre: 'Nos partenaires', action: 'Devenir partenaire' },
 };

@@ -1,6 +1,14 @@
 import { ETAT_INITIAL, type EtatFormulaire } from '@/composants/Form/etat';
 
-export const OBJETS = ['general', 'presse', 'partenariat', 'affiliation', 'tournoi', 'signalement'] as const;
+export const OBJETS = [
+  'general',
+  'presse',
+  'partenariat',
+  'affiliation',
+  'tournoi',
+  'referencement',
+  'signalement',
+] as const;
 export type Objet = (typeof OBJETS)[number];
 
 /** Champs rendus après un refus, dans l'ordre du formulaire ; leurs noms sont ceux de l'API. */

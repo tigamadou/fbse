@@ -95,7 +95,12 @@ export default async function PageTeam(proprietes: Proprietes) {
           ]}
         />
       </div>
-      <TeamHeader team={team} langue={langue} lien={lecture.etat === 'ok' ? lecture.lien : null} />
+      <TeamHeader
+        team={team}
+        langue={langue}
+        lien={lecture.etat === 'ok' ? lecture.lien : null}
+        adresseClub={(club) => adresseDisponible('associations', langue, club)}
+      />
       {(effectif || historique) && (
         <div className="l-container p-team__blocs">
           {/* Le nombre de membres et la phrase des absents sont écrits par les composants */}

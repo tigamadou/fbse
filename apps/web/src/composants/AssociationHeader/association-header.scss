@@ -1,0 +1,164 @@
+@use 'sass:map';
+@use 'abstracts' as *;
+
+.c-association-header {
+  &__contenu {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'logo nom'
+      'corps corps';
+    align-items: center;
+    gap: sp(3);
+    padding-block: sp(5);
+
+    @include mq(md) {
+      grid-template-areas:
+        'logo nom'
+        'logo corps';
+      grid-template-rows: auto 1fr;
+      column-gap: sp(7);
+      padding-block: sp(8);
+    }
+  }
+
+  // Le carré du logo s'allonge pour un sigle de huit lettres larges, la longueur maximale
+  &__logo {
+    display: flex;
+    grid-area: logo;
+    align-items: center;
+    align-self: start;
+    justify-content: center;
+    min-width: map.get($team-logo-size, 'base');
+    height: map.get($team-logo-size, 'base');
+    overflow: hidden;
+    border-radius: $radius-card;
+
+    @include mq(md) {
+      min-width: map.get($team-logo-size, 'md');
+      height: map.get($team-logo-size, 'md');
+    }
+
+    .c-photo {
+      width: map.get($team-logo-size, 'base');
+      height: 100%;
+      object-fit: contain;
+
+      @include mq(md) {
+        width: map.get($team-logo-size, 'md');
+      }
+    }
+  }
+
+  &__repli {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding-inline: sp(2);
+    background: $color-dark-2;
+    color: $color-on-dark;
+    font-family: $font-display;
+    font-weight: $weight-bold;
+    white-space: nowrap;
+
+    @include type(label);
+
+    @include mq(md) {
+      @include type(h3);
+    }
+  }
+
+  &__nom {
+    grid-area: nom;
+    min-width: 0;
+
+    // Le sigle à la suite du nom, sur la même ligne de base ; un nom long le renvoie à la ligne
+    @include mq(md) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: sp(1) sp(3);
+    }
+  }
+
+  &__titre {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+
+    @include display-title(h1);
+
+    // Un nom d'association garde sa casse
+    text-transform: none;
+  }
+
+  &__sigle {
+    margin: sp(1) 0 0;
+    color: $color-ink-3;
+
+    @include type(label);
+
+    @include mq(md) {
+      margin: 0;
+
+      @include type(h3);
+    }
+  }
+
+  &__corps {
+    display: flex;
+    flex-direction: column;
+    grid-area: corps;
+    align-self: start;
+    gap: sp(3);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__lieu,
+  &__presentation {
+    margin: 0;
+    color: $color-ink-2;
+  }
+
+  &__lieu {
+    @include type(label);
+  }
+
+  &__presentation {
+    max-width: $reading-width;
+
+    @include type(body);
+  }
+
+  &__contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: sp(1) sp(8);
+    margin: 0;
+
+    dt {
+      color: $color-ink-3;
+
+      @include type(meta);
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+
+  &__ligne {
+    min-width: 0;
+  }
+
+  &__lien {
+    display: inline-flex;
+    align-items: center;
+    min-width: $tap-target;
+    max-width: 100%;
+    min-height: $tap-target;
+  }
+}

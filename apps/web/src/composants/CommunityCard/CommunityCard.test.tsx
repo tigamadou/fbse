@@ -9,7 +9,7 @@ const communaute: Accueil['communautes'][number] = {
   slug: 'tekken-cotonou',
   nom: 'Tekken Cotonou',
   sigle: 'TKC',
-  jeu: 'Tekken 8',
+  jeux: ['Tekken 8'],
   ville: 'Cotonou',
   membres: 312,
   plateformes: ['WhatsApp', 'Discord'],
@@ -35,17 +35,24 @@ test('avec href, un seul lien sur le nom ; sans href, aucun', () => {
   expect(sans).toContain('<h3 class="c-community-card__titre">Tekken Cotonou</h3>');
 });
 
-test('écrit le jeu et la ville', () => {
-  expect(rendre(<CommunityCard communaute={communaute} langue="fr" />)).toContain('>Tekken 8 · Cotonou</p>');
+test.each([
+  ['fr', ['Tekken 8'], 'Cotonou', 'Tekken 8 · Cotonou'],
+  ['fr', ['SF6', 'Tekken 8'], 'Porto-Novo', 'SF6 · Tekken 8 · Porto-Novo'],
+  ['fr', ['SF6', 'Tekken 8', 'MLBB'], 'Cotonou', 'Multi-jeux · Cotonou'],
+  ['fr', ['Tekken 8'], null, 'Tekken 8 · Nationale'],
+  ['en', ['SF6', 'Tekken 8', 'MLBB'], 'Cotonou', 'Multi-game · Cotonou'],
+  ['en', ['Tekken 8'], null, 'Tekken 8 · National'],
+] as const)('écrit les jeux et la ville (%s, %j, %s)', (langue, jeux, ville, ligne) => {
+  const html = rendre(<CommunityCard communaute={{ ...communaute, jeux: [...jeux], ville }} langue={langue} />);
+
+  expect(html).toContain(`>${ligne}</p>`);
 });
 
 test.each([
   ['fr', 1, 'membre'],
   ['fr', 312, 'membres'],
-  ['fr', 0, 'membre'],
   ['fr', 4812, 'membres'],
   ['en', 1, 'member'],
-  ['en', 0, 'members'],
   ['en', 312, 'members'],
 ] as const)('accorde membre selon la langue (%s, %i)', (langue, membres, mot) => {
   const html = rendre(<CommunityCard communaute={{ ...communaute, membres }} langue={langue} />);
@@ -81,4 +88,21 @@ test('la couverture est décorative et différée ; sans image, aucune balise im
   expect(avec).toContain('loading="lazy"');
 
   expect(rendre(<CommunityCard communaute={{ ...communaute, image: null }} langue="fr" />)).not.toContain('<img');
+});
+
+// Spec 3c, § 6 : zéro membre déclaré n'est pas affiché
+test.each(['fr', 'en'] as const)('à zéro membre (%s) : pas de ligne d’effectif, les plateformes restent', (langue) => {
+  const html = rendre(<CommunityCard communaute={{ ...communaute, membres: 0 }} langue={langue} />);
+
+  expect(html).not.toContain('c-community-card__membres');
+  expect(html).not.toMatch(/\b0 (membre|member)/);
+  expect(html).toContain('c-community-card__pied');
+  expect(html).toContain('<li>WhatsApp</li><li>Discord</li>');
+});
+
+test.each(['fr', 'en'] as const)('à zéro membre et sans plateforme (%s) : aucun pied de carte', (langue) => {
+  const html = rendre(<CommunityCard communaute={{ ...communaute, membres: 0, plateformes: [] }} langue={langue} />);
+
+  expect(html).not.toContain('c-community-card__pied');
+  expect(html).not.toMatch(/\b0 (membre|member)/);
 });

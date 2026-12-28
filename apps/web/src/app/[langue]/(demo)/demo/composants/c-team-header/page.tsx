@@ -27,7 +27,7 @@ const TEAM: FicheTeam = {
     { slug: 'jeu-b', nom: 'Jeu de course', code: 'JR' },
   ],
   creation: '2025-01',
-  club: { nom: 'Club fictif du Lac', sigle: 'CFL' },
+  club: { slug: 'demo', nom: 'Club fictif du Lac', sigle: 'CFL' },
   membres: 0,
   non_affiches: 0,
   effectif: [],
@@ -63,7 +63,7 @@ export default async function DemoEnTeteTeam({ params }: Proprietes) {
         jeux: ['de combat', 'de course', 'de stratégie', 'de football virtuel', 'de tir en équipe'].map(
           (genre, rang) => ({ slug: `jeu-${rang}`, nom: `Jeu ${genre}`, code: `J${rang}` }),
         ),
-        club: { nom: enTete.clubLong, sigle: 'USCF' },
+        club: { slug: 'demo', nom: enTete.clubLong, sigle: 'USCF' },
       },
     },
   ];
@@ -76,6 +76,7 @@ export default async function DemoEnTeteTeam({ params }: Proprietes) {
             <TeamHeader
               team={{ ...TEAM, ...team }}
               langue={langue}
+              adresseClub={repere === 'complet' ? () => '#' : undefined}
               // Lien fictif : aucun appel à l'API. Le cas « minimal » n'en a pas.
               lien={
                 repere === 'minimal'

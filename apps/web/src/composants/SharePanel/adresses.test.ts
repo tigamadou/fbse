@@ -20,3 +20,11 @@ test.each([
 test('le chemin du QR', () => {
   expect(cheminQr(LIEN)).toBe('/qr/t/otk3');
 });
+
+test('le service est la troisième partie', () => {
+  vi.stubEnv('SITE_URL', 'https://fbse.bj');
+  const lien = { prefixe: 'k', code: 'tkc', service: { cle: 'wa' } };
+
+  expect(adresseComplete(lien)).toBe('https://fbse.bj/k/tkc/wa');
+  expect(cheminQr(lien)).toBe('/qr/k/tkc/wa');
+});

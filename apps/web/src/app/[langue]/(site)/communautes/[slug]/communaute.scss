@@ -1,0 +1,42 @@
+@use 'abstracts' as *;
+
+.p-communaute {
+  padding-bottom: sp(10);
+  overflow-wrap: anywhere;
+
+  &__fil {
+    padding-block: sp(2) 0;
+  }
+
+  &__mention {
+    padding-bottom: sp(3);
+  }
+
+  &__blocs {
+    display: flex;
+    flex-direction: column;
+    gap: sp(10);
+  }
+
+  &__tournois,
+  &__passes,
+  &__similaires {
+    min-width: 0;
+  }
+
+  &__titre {
+    margin-bottom: sp(3);
+
+    @include display-title(h3);
+  }
+
+  &__titre-panne {
+    padding-top: sp(8);
+
+    @include display-title(h1);
+  }
+
+  @include mq(md) {
+    padding-bottom: sp(14);
+  }
+}

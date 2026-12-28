@@ -11,7 +11,7 @@ export type FicheTeam = TeamCitee & {
   departement: DepartementCite;
   jeux: JeuCite[];
   creation: Mois | null;
-  club: { nom: string; sigle: string } | null;
+  club: { slug: string; nom: string; sigle: string } | null;
   /** Personnes de l'effectif actuel, puis celles retenues. */
   membres: number;
   non_affiches: number;

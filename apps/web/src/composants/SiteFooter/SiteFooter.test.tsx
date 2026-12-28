@@ -38,7 +38,10 @@ test('registre réel : les colonnes Fédération, Base et Légal, avec sigle, pr
   expect(Array.from(base.split('</nav>')[0]!.matchAll(/href="([^"]+)"/g), (m) => m[1])).toEqual([
     '/joueurs',
     '/teams',
+    '/lieux',
+    '/communautes',
     '/jeux',
+    '/associations',
   ]);
   const legal = html.slice(html.lastIndexOf('<nav'), html.lastIndexOf('</nav>'));
   expect(legal).toContain('>Légal</h2>');

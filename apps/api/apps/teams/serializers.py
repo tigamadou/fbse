@@ -40,11 +40,12 @@ class JoueurCiteSerializer(serializers.Serializer[Any]):
 
 
 class ClubCiteSerializer(serializers.Serializer[Any]):
+    slug = serializers.CharField()
     nom = serializers.CharField()
     sigle = serializers.CharField()
 
     def to_representation(self, instance: Association) -> dict[str, Any]:
-        return {"nom": instance.nom, "sigle": instance.sigle}
+        return {"slug": instance.slug, "nom": instance.nom, "sigle": instance.sigle}
 
 
 class RoleTenuSerializer(serializers.Serializer[Any]):
@@ -109,7 +110,7 @@ class FicheTeamSerializer(serializers.Serializer[Any]):
             "departement": departement_cite(team.departement),
             "jeux": jeux_cites(team),
             "creation": None if team.creation is None else team.creation.strftime(MOIS),
-            "club": None if team.association is None else ClubCiteSerializer(team.association).data,
+            "club": None if instance.club is None else ClubCiteSerializer(instance.club).data,
             "membres": instance.membres,
             "non_affiches": instance.non_affiches,
             "effectif": MembreEffectifSerializer(instance.effectif, many=True).data,

@@ -1,11 +1,13 @@
 /** Côté serveur : l'adresse du site est lue à chaque requête. */
 import { adresseSite } from '@/config/site';
 
-type Lien = { prefixe: string; code: string };
+type Lien = { prefixe: string; code: string; service?: { cle: string } };
+
+const chemin = ({ prefixe, code, service }: Lien) => `/${prefixe}/${code}${service ? `/${service.cle}` : ''}`;
 
 /** Adresse courte complète, celle du QR, de la copie et des canaux. */
-export function adresseComplete({ prefixe, code }: Lien): string {
-  return `${adresseSite()}/${prefixe}/${code}`;
+export function adresseComplete(lien: Lien): string {
+  return `${adresseSite()}${chemin(lien)}`;
 }
 
 /** Forme affichée d'une adresse. */
@@ -14,6 +16,6 @@ export function sansSchema(adresse: string): string {
 }
 
 /** Page QR plein écran, et base des téléchargements. */
-export function cheminQr({ prefixe, code }: Lien): string {
-  return `/qr/${prefixe}/${code}`;
+export function cheminQr(lien: Lien): string {
+  return `/qr${chemin(lien)}`;
 }

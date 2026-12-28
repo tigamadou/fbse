@@ -15,10 +15,12 @@ type Proprietes = {
   href?: string;
 };
 
-/** Carte d'une communauté : couverture, sigle, nom, jeu, ville, membres et plateformes. */
+/** Carte d'une communauté : couverture, sigle, nom, jeux, ville, membres (s'il y en a) et plateformes. */
 export function CommunityCard({ communaute, langue, href }: Proprietes): ReactNode {
   const textes = choisir(langue, { fr: cartesFr, en: cartesEn });
-  const { nom, sigle, jeu, ville, membres, plateformes, image } = communaute;
+  const { nom, sigle, jeux, ville, membres, plateformes, image } = communaute;
+  // À partir de trois jeux, la ligne n'en nomme aucun
+  const cites = jeux.length > 2 ? textes.multiJeux : jeux.join(' · ');
   const mot = new Intl.PluralRules(langue).select(membres) === 'one' ? textes.membre : textes.membres;
 
   return (
@@ -33,20 +35,25 @@ export function CommunityCard({ communaute, langue, href }: Proprietes): ReactNo
           nom
         )}
       </h3>
-      <p className="c-community-card__lieu">{`${jeu} · ${ville}`}</p>
-      <div className="c-community-card__pied">
-        <p className="c-community-card__membres">
-          <b>{formaterNombre(membres, langue)}</b>
-          {` ${mot}`}
-        </p>
-        {plateformes.length > 0 && (
-          <ul className="c-community-card__plateformes" aria-label={textes.plateformes}>
-            {plateformes.map((plateforme) => (
-              <li key={plateforme}>{plateforme}</li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <p className="c-community-card__lieu">{`${cites} · ${ville ?? textes.nationale}`}</p>
+      {/* Zéro membre déclaré n'est pas affiché ; sans plateforme non plus, aucun pied */}
+      {(membres > 0 || plateformes.length > 0) && (
+        <div className="c-community-card__pied">
+          {membres > 0 && (
+            <p className="c-community-card__membres">
+              <b>{formaterNombre(membres, langue)}</b>
+              {` ${mot}`}
+            </p>
+          )}
+          {plateformes.length > 0 && (
+            <ul className="c-community-card__plateformes" aria-label={textes.plateformes}>
+              {plateformes.map((plateforme) => (
+                <li key={plateforme}>{plateforme}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
       <div className="c-community-card__media">
         <div className="c-community-card__couverture">
           {image && <Photo image={image} sizes="(min-width: 1024px) 25vw, (min-width: 768px) 46vw, 260px" />}

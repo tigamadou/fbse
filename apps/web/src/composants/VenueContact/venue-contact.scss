@@ -1,0 +1,27 @@
+@use 'abstracts' as *;
+
+.c-venue-contact {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: sp(4) sp(5);
+  border: 1px solid $color-line;
+  border-radius: $radius-box;
+  font-style: normal;
+  overflow-wrap: anywhere;
+
+  &__nom {
+    margin: 0;
+    font-weight: $weight-medium;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: $tap-target;
+    color: $color-ink-2;
+
+    @include type(label);
+  }
+}

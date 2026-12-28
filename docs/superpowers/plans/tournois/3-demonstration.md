@@ -28,11 +28,11 @@ autorité). Plan de la mission `tournois`, lot `3-demonstration` sur 15.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 3
+Statut : ⬜ à faire · Prochaine tâche : 4
 
 - [x] **Tâche 1** Tournois existants complétés, date de référence · `feature/tournois-3-demonstration`
 - [x] **Tâche 2** Tournois ajoutés : deux pages d'annuaire et le calendrier
-- [ ] **Tâche 3** Joueurs et teams fictifs en nombre
+- [x] **Tâche 3** Joueurs et teams fictifs en nombre
 - [ ] **Tâche 4** Inscriptions
 - [ ] **Tâche 5** Effets sur les tests de la démonstration complète et les tests navigateur
 - [ ] **Tâche 6** Vérification du lot

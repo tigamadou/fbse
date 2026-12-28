@@ -49,7 +49,7 @@ export const tournoi = (partiel: Partial<FicheTournoi> = {}): FicheTournoi => ({
   ],
   reglement: {
     points: ['Version du jeu à jour.', 'Pointage obligatoire sur place.', 'Manettes personnelles autorisées.'],
-    document: { format: 'PDF', taille: 240_000, langue_fichier: 'fr', adresse: '/demo/reglement.pdf' },
+    document: { format: 'PDF', taille: 240_000, langue_fichier: 'fr', adresse: '/partage/defaut.jpg' },
   },
   accueil: '9 h 00 – 9 h 45',
   materiel: '24 postes fournis',

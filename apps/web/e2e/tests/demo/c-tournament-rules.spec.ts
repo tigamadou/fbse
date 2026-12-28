@@ -14,7 +14,9 @@ test('le document se télécharge, sur au moins 44 px, en pleine largeur sous 76
   await page.goto(ADRESSE);
 
   await expect(document_(page)).toHaveAttribute('download', '');
-  await expect(document_(page)).toHaveAttribute('href', '/demo/reglement.pdf');
+  // Le fichier de démonstration est réellement servi : le lien ne mène pas à une 404
+  const href = (await document_(page).getAttribute('href'))!;
+  expect((await page.request.get(href)).status()).toBe(200);
   expect(await zonesTropPetites([document_(page)])).toEqual([]);
   const lien = (await document_(page).boundingBox())!;
   const bloc = (await page.locator('[data-cas="complet"] .c-tournament-rules').boundingBox())!;

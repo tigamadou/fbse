@@ -31,9 +31,9 @@ ouvertes » nulle part, brouillon absent et annulé hors des nombres.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🟡 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Liste par défaut, ligne, pagination et état · `feature/tournois-4-api-annuaire`
+- [x] **Tâche 1** Liste par défaut, ligne, pagination et état · `feature/tournois-4-api-annuaire`
 - [ ] **Tâche 2** Recherche et filtres
 - [ ] **Tâche 3** Périodes et tris
 - [ ] **Tâche 4** Calendrier et son état

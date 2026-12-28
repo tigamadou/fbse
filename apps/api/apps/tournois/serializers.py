@@ -1,11 +1,45 @@
-"""Forme JSON des tournois d'un lieu ou d'une communauté (spec 3c, § 8). `context["langue"]` est la langue demandée."""
+"""Formes JSON des tournois : l'annuaire (spec 4a, § 11) et les rattachés d'un lieu ou d'une communauté (3c, § 8).
 
+`context["langue"]` est la langue **demandée**. `lieux` et `communautes` importent ce module : il n'importe jamais
+leurs `serializers`.
+"""
+
+from collections.abc import Iterable, Sequence
 from typing import Any
 
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from apps.actualites.serializers import LANGUES
+from apps.federation.models import Departement
 from apps.jeux.serializers import JeuTournoiAnnonceSerializer, JeuTournoiPasseSerializer
-from apps.tournois.lecture import Rattaches
+from apps.joueurs.serializers import DepartementCiteSerializer, JeuCiteSerializer, departement_cite
+from apps.noyau.traduction import Langue, traduit
+from apps.tournois.annuaire import Annuaire, LigneLue
+from apps.tournois.lecture import (
+    Rattaches,
+    departement_affiche,
+    label,
+    langue_du_tournoi,
+    lieu_affiche,
+    statut_public,
+)
+from apps.tournois.models import Tournoi, TournoiJeu
+
+STATUTS = ["a-venir", "en-cours", "termine", "annule"]
+LABELS = ["officiel", "homologue", "communautaire"]
+
+
+def _un_de(nom: str, valeurs: Iterable[str]) -> type[serializers.CharField]:
+    """Énumération décrite en ligne : aucun composant nouveau (voir « accueil/serializers.py »)."""
+    champ = type(nom, (serializers.CharField,), {})
+    return extend_schema_field({"oneOf": [{"type": "string", "enum": list(valeurs)}]})(champ)
+
+
+StatutField = _un_de("StatutTournoiField", STATUTS)
+LabelField = _un_de("LabelTournoiField", LABELS)
+CategorieField = _un_de("CategorieTournoiField", Tournoi.Categorie.values)
+ParticipantsField = _un_de("ParticipantsField", TournoiJeu.Participants.values)
 
 
 class RattachesSerializer(serializers.Serializer[Any]):
@@ -18,4 +52,120 @@ class RattachesSerializer(serializers.Serializer[Any]):
             "nombre": instance.nombre,
             "a_venir": JeuTournoiAnnonceSerializer(instance.a_venir, many=True, context=self.context).data,
             "passes": JeuTournoiPasseSerializer(instance.passes, many=True, context=self.context).data,
+        }
+
+
+class FormatEpreuveSerializer(serializers.Serializer[Any]):
+    participants = ParticipantsField()
+    titulaires = serializers.IntegerField(allow_null=True, help_text="Vide : des joueurs seuls")
+
+
+def format_commun(liaisons: Sequence[TournoiJeu]) -> dict[str, Any] | None:
+    """Le format partagé par toutes les épreuves ; rien s'il diffère de l'une à l'autre."""
+    formats = {(liaison.participants, liaison.titulaires) for liaison in liaisons}
+    if len(formats) != 1:
+        return None
+    participants, titulaires = formats.pop()
+    return {"participants": participants, "titulaires": titulaires}
+
+
+def commun(tournoi: Tournoi, demandee: Langue) -> dict[str, Any]:
+    """Ce que la ligne d'annuaire et le calendrier disent d'un tournoi.
+
+    Le lieu et « liaisons__jeu » sont à précharger.
+    """
+    servie = langue_du_tournoi(tournoi, demandee)
+    liaisons = list(tournoi.liaisons.all())
+    return {
+        "slug": tournoi.slug,
+        "nom": traduit(tournoi, "nom", servie),
+        "langue": servie,
+        "debut": tournoi.debut.isoformat(),
+        "fin": tournoi.fin.isoformat(),
+        "statut": statut_public(tournoi),
+        "jeux": JeuCiteSerializer([liaison.jeu for liaison in liaisons], many=True).data,
+        "format": format_commun(liaisons),
+        "en_ligne": tournoi.en_ligne,
+        "lieu": lieu_affiche(tournoi, servie),
+    }
+
+
+class LigneTournoiSerializer(serializers.Serializer[Any]):
+    slug = serializers.CharField()
+    nom = serializers.CharField()
+    langue = serializers.ChoiceField(choices=LANGUES, help_text="Langue réellement servie")
+    debut = serializers.DateField()
+    fin = serializers.DateField()
+    statut = StatutField()
+    jeux = JeuCiteSerializer(many=True)
+    format = FormatEpreuveSerializer(allow_null=True, help_text="Vide : épreuves de formats différents")
+    en_ligne = serializers.BooleanField()
+    lieu = serializers.CharField()
+    # Le contrat nomme ce champ « label », qui masque « Field.label »
+    label = LabelField()  # type: ignore[assignment]
+    categorie = CategorieField()
+    departement = DepartementCiteSerializer(allow_null=True)
+    inscrits = serializers.IntegerField()
+    places = serializers.IntegerField(allow_null=True, help_text="Vide : sans limite, ou plusieurs jeux")
+    ouverture = serializers.DateField(allow_null=True, help_text="Seulement tant qu'elle est à venir")
+
+    def to_representation(self, instance: LigneLue) -> dict[str, Any]:
+        tournoi = instance.tournoi
+        liaisons = list(tournoi.liaisons.all())
+        ouverture = tournoi.ouverture_inscriptions
+        a_venir = ouverture is not None and ouverture > self.context["aujourdhui"]
+        return commun(tournoi, self.context["langue"]) | {
+            "label": label(tournoi),
+            "categorie": tournoi.categorie,
+            "departement": departement_cite(departement_affiche(tournoi)),
+            "inscrits": instance.inscrits,
+            "places": liaisons[0].places if len(liaisons) == 1 else None,
+            "ouverture": ouverture.isoformat() if ouverture is not None and a_venir else None,
+        }
+
+
+class TournoiLieuFiltreSerializer(serializers.Serializer[Any]):
+    slug = serializers.CharField()
+    nom = serializers.CharField()
+
+
+class TournoiCommunauteFiltreSerializer(serializers.Serializer[Any]):
+    slug = serializers.CharField()
+    nom = serializers.CharField()
+
+
+class FiltresTournoisSerializer(serializers.Serializer[Any]):
+    jeux = JeuCiteSerializer(many=True)
+    departements = DepartementCiteSerializer(many=True)
+    lieu = TournoiLieuFiltreSerializer(allow_null=True, help_text="Le lieu dont le filtre est appliqué")
+    communaute = TournoiCommunauteFiltreSerializer(
+        allow_null=True, help_text="La communauté dont le filtre est appliqué"
+    )
+
+    def to_representation(self, instance: Annuaire) -> dict[str, Any]:
+        lieu, communaute = instance.lieu, instance.communaute
+        return {
+            "jeux": JeuCiteSerializer(instance.jeux, many=True).data,
+            "departements": [departement_cite(cle) for cle in Departement.values],
+            "lieu": None if lieu is None else TournoiLieuFiltreSerializer(lieu).data,
+            "communaute": None if communaute is None else TournoiCommunauteFiltreSerializer(communaute).data,
+        }
+
+
+class AnnuaireTournoisSerializer(serializers.Serializer[Any]):
+    base = serializers.IntegerField(help_text="Publiés hors annulés, sans recherche ni filtre")
+    total = serializers.IntegerField(help_text="Après recherche et filtres")
+    page = serializers.IntegerField()
+    par_page = serializers.IntegerField()
+    tournois = LigneTournoiSerializer(many=True)
+    filtres = FiltresTournoisSerializer()
+
+    def to_representation(self, instance: Annuaire) -> dict[str, Any]:
+        return {
+            "base": instance.base,
+            "total": instance.total,
+            "page": instance.page,
+            "par_page": instance.par_page,
+            "tournois": LigneTournoiSerializer(instance.tournois, many=True, context=self.context).data,
+            "filtres": FiltresTournoisSerializer(instance).data,
         }

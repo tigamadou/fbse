@@ -977,6 +977,92 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErreurFiche'
           description: ''
+  /api/v1/tournois:
+    get:
+      operationId: lister_tournois
+      description: Une page de l'annuaire, ses totaux et les choix des filtres.
+      parameters:
+      - in: query
+        name: categorie
+        schema:
+          type: string
+        description: Ignorée si elle est inconnue
+      - in: query
+        name: communaute
+        schema:
+          type: string
+        description: Adresse d'une communauté publiée ; ignorée sinon
+      - in: query
+        name: departement
+        schema:
+          type: string
+        description: Un département ou en-ligne ; ignoré sinon
+      - in: query
+        name: jeu
+        schema:
+          type: array
+          items:
+            type: string
+        description: Adresses de jeux actifs ; inconnues ignorées
+      - in: query
+        name: label
+        schema:
+          type: string
+        description: officiel ou communautaire (homologués compris)
+      - in: query
+        name: langue
+        schema:
+          type: string
+          enum:
+          - en
+          - fr
+        description: Français à défaut
+      - in: query
+        name: lieu
+        schema:
+          type: string
+        description: Adresse d'un lieu publié ; ignorée sinon
+      - in: query
+        name: page
+        schema:
+          type: string
+        description: Ramenée dans les bornes
+      - in: query
+        name: periode
+        schema:
+          type: string
+        description: 30-jours, 3-mois ou saison ; ignorée sinon
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Parties du nom ou du lieu, sans accents ni casse
+      - in: query
+        name: sens
+        schema:
+          type: string
+        description: asc ou desc ; sinon celui de la colonne triée
+      - in: query
+        name: statut
+        schema:
+          type: string
+        description: a-venir, en-cours, termine ou annule ; sinon en cours et à venir
+      - in: query
+        name: tri
+        schema:
+          type: string
+        description: participants ou nom, sinon la date
+      tags:
+      - tournois
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnuaireTournois'
+          description: ''
 components:
   schemas:
     Accueil:
@@ -1319,6 +1405,32 @@ components:
       - par_page
       - teams
       - total
+    AnnuaireTournois:
+      type: object
+      properties:
+        base:
+          type: integer
+          description: Publiés hors annulés, sans recherche ni filtre
+        total:
+          type: integer
+          description: Après recherche et filtres
+        page:
+          type: integer
+        par_page:
+          type: integer
+        tournois:
+          type: array
+          items:
+            $ref: '#/components/schemas/LigneTournoi'
+        filtres:
+          $ref: '#/components/schemas/FiltresTournois'
+      required:
+      - base
+      - filtres
+      - page
+      - par_page
+      - total
+      - tournois
     Article:
       type: object
       properties:
@@ -2531,6 +2643,48 @@ components:
       - departements
       - jeux
       - villes
+    FiltresTournois:
+      type: object
+      properties:
+        jeux:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuCite'
+        departements:
+          type: array
+          items:
+            $ref: '#/components/schemas/DepartementCite'
+        lieu:
+          allOf:
+          - $ref: '#/components/schemas/TournoiLieuFiltre'
+          nullable: true
+          description: Le lieu dont le filtre est appliqué
+        communaute:
+          allOf:
+          - $ref: '#/components/schemas/TournoiCommunauteFiltre'
+          nullable: true
+          description: La communauté dont le filtre est appliqué
+      required:
+      - communaute
+      - departements
+      - jeux
+      - lieu
+    FormatEpreuve:
+      type: object
+      properties:
+        participants:
+          oneOf:
+          - type: string
+            enum:
+            - joueurs
+            - teams
+        titulaires:
+          type: integer
+          nullable: true
+          description: 'Vide : des joueurs seuls'
+      required:
+      - participants
+      - titulaires
     Gamertag:
       type: object
       properties:
@@ -3170,6 +3324,95 @@ components:
       - slug
       - tag
       - ville
+    LigneTournoi:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+        langue:
+          allOf:
+          - $ref: '#/components/schemas/LangueEnum'
+          description: |-
+            Langue réellement servie
+
+            * `fr` - fr
+            * `en` - en
+        debut:
+          type: string
+          format: date
+        fin:
+          type: string
+          format: date
+        statut:
+          oneOf:
+          - type: string
+            enum:
+            - a-venir
+            - en-cours
+            - termine
+            - annule
+        jeux:
+          type: array
+          items:
+            $ref: '#/components/schemas/JeuCite'
+        format:
+          allOf:
+          - $ref: '#/components/schemas/FormatEpreuve'
+          nullable: true
+          description: 'Vide : épreuves de formats différents'
+        en_ligne:
+          type: boolean
+        lieu:
+          type: string
+        label:
+          oneOf:
+          - type: string
+            enum:
+            - officiel
+            - homologue
+            - communautaire
+        categorie:
+          oneOf:
+          - type: string
+            enum:
+            - open
+            - feminin
+            - jeunes
+            - veterans
+        departement:
+          allOf:
+          - $ref: '#/components/schemas/DepartementCite'
+          nullable: true
+        inscrits:
+          type: integer
+        places:
+          type: integer
+          nullable: true
+          description: 'Vide : sans limite, ou plusieurs jeux'
+        ouverture:
+          type: string
+          format: date
+          nullable: true
+          description: Seulement tant qu'elle est à venir
+      required:
+      - categorie
+      - debut
+      - departement
+      - en_ligne
+      - fin
+      - format
+      - inscrits
+      - jeux
+      - label
+      - langue
+      - lieu
+      - nom
+      - ouverture
+      - places
+      - slug
+      - statut
     Ligue:
       type: object
       properties:
@@ -3958,6 +4201,16 @@ components:
       required:
       - cle
       - total
+    TournoiCommunauteFiltre:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+      required:
+      - nom
+      - slug
     TournoiLie:
       type: object
       properties:
@@ -3986,6 +4239,16 @@ components:
       - debut
       - langue
       - lieu
+      - nom
+      - slug
+    TournoiLieuFiltre:
+      type: object
+      properties:
+        slug:
+          type: string
+        nom:
+          type: string
+      required:
       - nom
       - slug
     VersionLegale:

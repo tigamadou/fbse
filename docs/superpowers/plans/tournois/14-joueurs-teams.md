@@ -36,7 +36,7 @@ Profil/team et Annuaires) ; participant non affichable absent ; Jeunes absent (t
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 7
+Statut : ✅ terminé
 
 - [x] **Tâche 1** Types, lectures, textes et jeux d'essai existants
 - [x] **Tâche 2** `PlayedTournaments`
@@ -44,7 +44,7 @@ Statut : 🟡 en cours · Prochaine tâche : 7
 - [x] **Tâche 4** Annuaires : colonne et tri
 - [x] **Tâche 5** Bloc « Tournois » des deux fiches
 - [x] **Tâche 6** Pages paginées et poids
-- [ ] **Tâche 7** Vérification du lot
+- [x] **Tâche 7** Vérification du lot
 
 > Reprise : (vide)
 

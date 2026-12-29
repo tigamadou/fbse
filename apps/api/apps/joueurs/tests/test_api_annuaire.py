@@ -242,7 +242,8 @@ def test_le_tri_dans_les_deux_sens(client: Client) -> None:
 
 
 def test_le_tri_est_stable_d_une_page_a_l_autre(client: Client) -> None:
-    for rang in range(25):
+    # Saisis dans le désordre : seul le slug peut les ranger
+    for rang in (7 * saisi % 25 for saisi in range(25)):
         joueur("Ana", slug=f"ana-{rang:02}")
 
     servis = [j["slug"] for page in ("1", "2") for j in lire(client, page=page)["joueurs"]]
@@ -411,7 +412,8 @@ def test_le_nombre_d_une_ligne_est_celui_de_la_fiche(client: Client) -> None:
 
 @pytest.mark.parametrize("sens", ["", "desc"])
 def test_le_tri_par_tournois_est_stable_d_une_page_a_l_autre(client: Client, sens: str) -> None:
-    for rang in range(25):
+    # Saisis dans le désordre : seul le slug peut les ranger
+    for rang in (7 * saisi % 25 for saisi in range(25)):
         joueur("Ana", slug=f"ana-{rang:02}")
     disputeur("Zed", 1, slug="zed")
 

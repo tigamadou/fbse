@@ -302,7 +302,8 @@ def test_les_tournois_non_montres_ne_changent_ni_nombre_ni_ordre(client: Client)
 
 @pytest.mark.parametrize("sens", ["", "desc"])
 def test_le_tri_par_tournois_est_stable_d_une_page_a_l_autre(client: Client, sens: str) -> None:
-    for rang in range(25):
+    # Saisis dans le désordre : seul le slug peut les ranger
+    for rang in (7 * saisi % 25 for saisi in range(25)):
         creer_team(nom="Ana", slug=f"ana-{rang:02}")
     disputeuse("zed", 1)
 

@@ -43,10 +43,10 @@ def seul(epreuve: TournoiJeu, joueur: Joueur, **champs: object) -> None:
     creer_inscription(epreuve, joueur=joueur, **champs)
 
 
-def avec(epreuve: TournoiJeu, team: Team, joueur: Joueur, *, titulaire: bool = True, **champs: object) -> None:
+def avec(epreuve: TournoiJeu, team: Team, *joueurs: Joueur, titulaire: bool = True, **champs: object) -> None:
     TournoiJeu.objects.filter(pk=epreuve.pk).update(participants=TournoiJeu.Participants.TEAMS, titulaires=1)
     epreuve.refresh_from_db()
-    aligner(creer_inscription(epreuve, team=team, **champs), joueur, titulaire=titulaire)
+    aligner(creer_inscription(epreuve, team=team, **champs), *joueurs, titulaire=titulaire)
 
 
 def lignes(joues: list[Joue]) -> list[tuple[str, str | None]]:
@@ -108,6 +108,38 @@ def test_une_team_inscrite_a_deux_epreuves_compte_le_tournoi_une_fois() -> None:
     resume = resume_team(team)
 
     assert (resume.nombre, lignes(resume.derniers), nombres(team=team)) == (1, [("coupe", None)], 1)
+
+
+def citees(joueur: Joueur) -> tuple[list[tuple[str, str | None]], list[tuple[str, str | None]]]:
+    """Les lignes du bloc de la fiche et celles de la page."""
+    return lignes(resume_joueur(joueur).derniers), lignes(page_joueur(joueur, "").tournois)
+
+
+def test_une_inscription_retiree_ne_fait_pas_citer_sa_team() -> None:
+    joueur, mineur = creer_joueur(), creer_joueur(mineur=True)
+    premiere, seconde = tournoi(2, slug="coupe")
+    avec(premiere, creer_team(slug="titans"), joueur, mineur, creer_joueur(), etat="retiree")
+    seul(seconde, joueur)
+
+    assert citees(joueur) == ([("coupe", None)], [("coupe", None)])
+
+
+def test_la_team_de_l_inscription_retiree_cede_a_celle_de_l_inscription_comptee() -> None:
+    joueur, mineur = creer_joueur(), creer_joueur(mineur=True)
+    premiere, seconde = tournoi(2, slug="coupe")
+    avec(premiere, creer_team(slug="a"), joueur, mineur, etat="retiree")
+    avec(seconde, creer_team(slug="b"), joueur, mineur)
+
+    assert citees(joueur) == ([("coupe", "b")], [("coupe", "b")])
+
+
+def test_la_team_qui_aligne_d_autres_joueurs_n_est_pas_citee() -> None:
+    joueur = creer_joueur()
+    premiere, seconde = tournoi(2, slug="coupe")
+    avec(premiere, creer_team(slug="titans"), creer_joueur(), creer_joueur(mineur=True))
+    seul(seconde, joueur)
+
+    assert citees(joueur) == ([("coupe", None)], [("coupe", None)])
 
 
 @pytest.mark.parametrize(
@@ -177,7 +209,10 @@ def test_le_bloc_garde_les_dix_derniers(nombre: int) -> None:
     joueur, team = inscrire(nombre)
 
     for resume in (resume_joueur(joueur), resume_team(team)):
-        assert (resume.nombre, len(resume.derniers)) == (nombre, min(nombre, DERNIERS))
+        # Aux mêmes dates, le plus ancien est le premier saisi : à onze, il sort du bloc
+        saisis = sorted(Tournoi.objects.values_list("pk", flat=True), reverse=True)
+        assert resume.nombre == nombre
+        assert [joue.tournoi.pk for joue in resume.derniers] == saisis[:DERNIERS]
 
 
 @pytest.mark.parametrize(

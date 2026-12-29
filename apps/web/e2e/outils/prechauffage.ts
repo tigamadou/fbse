@@ -20,6 +20,7 @@ const DE_FRONT = 4;
 
 // Listes dont chacune mène à des fiches « <liste>/<adresse> », qui ont leur propre route
 const LISTES_A_FICHES = [
+  '/tournois',
   '/actualites',
   '/jeux',
   '/joueurs',
@@ -96,6 +97,8 @@ export default async function prechauffer(config: FullConfig): Promise<void> {
       }
       // Une démonstration par composant, mais une seule fiche par liste : les fiches d'une liste partagent leur route
       fiches.push(...(liste === DEMONSTRATIONS ? trouvees : trouvees.slice(0, 1)));
+      // L'onglet des participants a sa propre route
+      if (liste === '/tournois' && trouvees[0]) fiches.push(`${trouvees[0]}/participants`);
     });
     await compiler(fiches);
   } finally {

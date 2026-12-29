@@ -9,7 +9,8 @@
 `LigneJoueur[]` ; `vue` : `'tableau' | 'cartes'` ; `adresse(slug)` rend l'adresse localisée du profil, ou `undefined`
 tant que la page n'est pas ouverte (aucun lien).
 
-- **Il ne trie ni ne filtre** : l'ordre est celui reçu. L'en-tête « Pseudo » est un lien de tri (`c-table`).
+- **Il ne trie ni ne filtre** : l'ordre est celui reçu. Les en-têtes « Pseudo » et « Tournois » sont des liens de tri
+  (`c-table`, `tri=pseudo` et `tri=tournois`) ; la vue cartes ne montre pas le nombre de tournois.
 - **Sous 768 px** : une liste de lignes, quelle que soit la vue. Au-delà : cartes (2, 3 puis 4 colonnes) ou tableau.
   La présentation masquée est en `display: none` : jamais deux copies annoncées.
 - **Nom du joueur** : sous le pseudo, hors du lien, dans la même cellule en tableau et sur la carte ; sans nom, rien.

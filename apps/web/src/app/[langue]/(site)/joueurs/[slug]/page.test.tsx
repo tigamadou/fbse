@@ -291,16 +291,17 @@ test.each([
 
 test('registre des tournois fermé : aucun lien vers un tournoi ; ouvert : un lien vers sa fiche', async () => {
   servir({ tournois: JOUES });
-  PAGES.tournois.disponible = false;
-
-  expect(await rendre()).not.toContain('href="/tournois');
-
-  PAGES.tournois.disponible = true;
+  const ouvert = PAGES.tournois.disponible;
   try {
+    PAGES.tournois.disponible = false;
+    expect(await rendre()).not.toContain('href="/tournois');
+    expect(await rendre('en')).not.toContain('href="/en/tournois');
+
+    PAGES.tournois.disponible = true;
     expect(await rendre()).toContain('href="/tournois/coupe"');
     expect(await rendre('en')).toContain('href="/en/tournois/coupe"');
   } finally {
-    PAGES.tournois.disponible = false;
+    PAGES.tournois.disponible = ouvert;
   }
 });
 

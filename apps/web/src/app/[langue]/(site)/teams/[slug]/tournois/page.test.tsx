@@ -102,14 +102,21 @@ test.each(['abc', '1', '-2', '0', '1e3'])('?page=%s : aucune page demandée', as
   expect(demandes).toContain('/api/v1/teams/cotonou-titans/tournois?langue=fr');
 });
 
-test('registre des tournois fermé : aucun lien vers un tournoi ; ouvert : des liens', async () => {
-  expect(await rendre()).not.toContain('href="/tournois');
-
-  PAGES.tournois.disponible = true;
+test.each([
+  ['fr', ''],
+  ['en', '/en'],
+])('en %s, les tournois ne sont liés qu’une fois leur page ouverte', async (langue, prefixe) => {
+  const ouvert = PAGES.tournois.disponible;
   try {
-    expect(await rendre()).toContain('href="/tournois/b"');
-  } finally {
     PAGES.tournois.disponible = false;
+    const ferme = await rendre({}, langue);
+    expect(ferme).toContain('Zèbre');
+    expect(ferme).not.toContain(`href="${prefixe}/tournois/`);
+
+    PAGES.tournois.disponible = true;
+    expect(await rendre({}, langue)).toContain(`href="${prefixe}/tournois/b"`);
+  } finally {
+    PAGES.tournois.disponible = ouvert;
   }
 });
 

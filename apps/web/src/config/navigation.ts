@@ -38,8 +38,8 @@ const page = (cle: ClePage, rubrique: Rubrique | null, chemin = `/${cle}`): Page
 });
 
 export const PAGES: Record<ClePage, Page> = {
-  tournois: page('tournois', 'competitions'),
-  calendrier: page('calendrier', 'competitions'),
+  tournois: { ...page('tournois', 'competitions'), disponible: true },
+  calendrier: { ...page('calendrier', 'competitions'), disponible: true },
   circuits: page('circuits', 'competitions'),
   resultats: page('resultats', 'competitions'),
   classements: page('classements', 'competitions'),

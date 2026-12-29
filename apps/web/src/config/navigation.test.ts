@@ -70,8 +70,10 @@ test.each([
 });
 
 describe('pages disponibles', () => {
-  test('les jeux, les joueurs, les teams, les lieux, les communautés, les associations, les actualités, la fédération et les pages légales sont livrés', () => {
+  test('les tournois, le calendrier, la base, les actualités, la fédération et les pages légales sont livrés', () => {
     expect(Object.values(PAGES).flatMap(({ cle, disponible }) => (disponible ? [cle] : []))).toEqual([
+      'tournois',
+      'calendrier',
       'jeux',
       'joueurs',
       'teams',
@@ -129,4 +131,9 @@ test('la page d’accueil est bien sous (site)', () => {
 
 test.each(['lieux', 'communautes', 'associations'] as const)('« %s » est ouverte', (cle) => {
   expect(PAGES[cle].disponible).toBe(true);
+});
+
+test('« tournois » et « calendrier » sont ouvertes, « circuits », « resultats » et « classements » fermées', () => {
+  expect([PAGES.tournois.disponible, PAGES.calendrier.disponible]).toEqual([true, true]);
+  expect(['circuits', 'resultats', 'classements'].filter((cle) => PAGES[cle as 'circuits'].disponible)).toEqual([]);
 });

@@ -397,9 +397,12 @@ test('une image de tournoi sans déclinaison garde son adresse', async () => {
 });
 
 test('un tournoi non traduit est marqué lang="fr" sous /en, pas en français', async () => {
+  PAGES.tournois.disponible = true;
   servir(complet());
 
-  expect(section(await rendrePage('en'), 'tournois')).toContain('lang="fr">Tournoi t1');
+  expect(section(await rendrePage('en'), 'tournois')).toContain(
+    'lang="fr"><a class="c-card__lien" href="/en/tournois/t1">Tournoi t1',
+  );
   expect(section(await rendrePage('fr'), 'tournois')).not.toContain('lang="fr"');
 });
 

@@ -19,13 +19,23 @@ const reseaux = [
   { cle: 'tiktok', nom: 'TikTok', sigle: 'TT', adresse: null },
 ];
 
-test('registre réel : les colonnes Fédération, Base et Légal, avec sigle, présentation, tutelle, année et FR / EN', () => {
+test('registre réel : les colonnes Fédération, Compétitions, Base et Légal, avec sigle, présentation, tutelle, année et FR / EN', () => {
   vi.setSystemTime(new Date('2026-06-01T12:00:00Z'));
   const html = renderToStaticMarkup(<SiteFooter langue="fr" />);
 
-  const colonne = html.slice(html.indexOf('<nav'), html.indexOf('</nav>'));
+  // Les colonnes se repèrent par leur titre, jamais par leur rang
+  const parTitre = (titre: string) =>
+    html
+      .split('<nav')
+      .find((nav) => nav.includes(`>${titre}</h2>`))!
+      .split('</nav>')[0]!;
+  const colonne = parTitre('Fédération');
 
-  expect(html.match(/<nav/g)).toHaveLength(3);
+  expect(html.match(/<nav/g)).toHaveLength(4);
+  expect(Array.from(parTitre('Compétitions').matchAll(/href="([^"]+)"/g), (m) => m[1])).toEqual([
+    '/tournois',
+    '/calendrier',
+  ]);
   expect(colonne).toContain('>Fédération</h2>');
   expect(Array.from(colonne.matchAll(/href="([^"]+)"/g), (m) => m[1])).toEqual([
     '/federation',
@@ -33,9 +43,8 @@ test('registre réel : les colonnes Fédération, Base et Légal, avec sigle, pr
     '/federation/textes',
     '/contact',
   ]);
-  const base = html.split('<nav')[2]!;
-  expect(base).toContain('>Base</h2>');
-  expect(Array.from(base.split('</nav>')[0]!.matchAll(/href="([^"]+)"/g), (m) => m[1])).toEqual([
+  const base = parTitre('Base');
+  expect(Array.from(base.matchAll(/href="([^"]+)"/g), (m) => m[1])).toEqual([
     '/joueurs',
     '/teams',
     '/lieux',

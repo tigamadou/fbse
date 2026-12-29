@@ -51,6 +51,7 @@ const habillage: Traduction<typeof habillageFr> = {
   connexion: 'Log in',
   inscription: 'Create an account',
   nonTraduit: 'Available in French only',
+  vues: { titre: 'View', liste: 'List', calendrier: 'Calendar', mois: 'Month' },
   navigation,
   pages,
   rubriques,
@@ -58,6 +59,7 @@ const habillage: Traduction<typeof habillageFr> = {
   tutelle: 'Under the authority of the Ministry of Sports and Civic Engagement',
   reseaux: 'Social media',
   demo: {
+    vues: { titre: 'List and calendar switch', liste: 'On the list', calendrier: 'On the calendar' },
     ariane: {
       titre: 'Breadcrumb',
       courant: 'Three steps',

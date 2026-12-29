@@ -339,10 +339,17 @@ test('seuls les filtres retirent le mois en cours de l’index, et le jour ne s�
   await expect(robots(page)).toHaveCount(1);
 });
 
-test('aucun lien vers les tournois, et « Organiser un tournoi » mène au contact', async ({ page, request }) => {
+test('les tournois du mois mènent à leurs pages, et « Organiser un tournoi » au contact', async ({ page, request }) => {
   const c = await moisCharge(request);
   await page.goto(`${CHEMIN}?mois=${c.mois}`);
-  await expect(page.locator('main a[href*="/tournois"]')).toHaveCount(0);
+  const fiches = await page
+    .locator('main a[href^="/tournois/"]')
+    .evaluateAll((liens) => [...new Set(liens.map((a) => a.getAttribute('href')!))]);
+  expect(fiches.length).toBeGreaterThan(0);
+  for (const href of fiches) {
+    expect(Object.keys(c.tournois), href).toContain(href.slice('/tournois/'.length));
+    expect((await request.get(href, { maxRedirects: 0 })).status(), href).toBe(200);
+  }
 
   const lien = page.locator('main').getByRole('link', { name: 'Organiser un tournoi' });
   await page.goto(CHEMIN);

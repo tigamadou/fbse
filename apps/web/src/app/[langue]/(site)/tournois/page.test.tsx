@@ -400,3 +400,17 @@ test('langue inconnue : 404', async () => {
   await expect(generateMetadata(proprietes({}, 'xx'))).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
   await expect(PageTournois(proprietes({}, 'xx'))).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
 });
+
+test.each([
+  ['fr', '/tournois', '/calendrier'],
+  ['en', '/en/tournois', '/en/calendrier'],
+])('en %s, la bascule est présente et ne garde que les filtres appliqués', async (langue, liste, calendrier) => {
+  PAGES.tournois.disponible = true;
+  PAGES.calendrier.disponible = true;
+  const bascule = (html: string) => liens(/<nav class="c-tournament-view-switch".*?<\/nav>/.exec(html)?.[0] ?? '');
+
+  expect(bascule(await rendre({}, langue))).toEqual([liste, calendrier]);
+  const filtree = await rendre({ jeu: 'jeu-a', departement: 'littoral', statut: 'termine' }, langue);
+  expect(bascule(filtree)).toEqual([liste, calendrier].map((a) => `${a}?jeu=jeu-a&departement=littoral`));
+  expect(bascule(await rendre({ jeu: 'inconnu', departement: 'nulle-part' }, langue))).toEqual([liste, calendrier]);
+});

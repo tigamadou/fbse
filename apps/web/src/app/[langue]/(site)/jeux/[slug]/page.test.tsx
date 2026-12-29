@@ -236,7 +236,7 @@ test('registre fermé : aucun « Voir tout », aucun lien de tournoi ni de commu
 
 const liensVoirTout = (html: string) =>
   [...html.matchAll(/<a class="p-jeu__tout" href="([^"]*)">(.*?)<\/a>/g)].map(([, adresse, contenu]) => [
-    adresse,
+    adresse!.replaceAll('&amp;', '&'),
     contenu!.replace(/<span aria-hidden="true">.*?<\/span>/g, '').replace(/<[^>]+>/g, ''),
   ]);
 
@@ -249,9 +249,9 @@ test.each([
   const html = await rendre(langue);
 
   expect(liensVoirTout(html)).toEqual([
-    [`${prefixe}/tournois`, noms[0]],
+    [`${prefixe}/tournois?jeu=tekken-8`, noms[0]],
     [`${prefixe}/communautes?jeu=tekken-8`, noms[1]],
-    [`${prefixe}/tournois`, noms[2]],
+    [`${prefixe}/tournois?jeu=tekken-8&statut=termine`, noms[2]],
   ]);
   expect(html).toContain(`href="${prefixe}/tournois/etape-3"`);
   expect(html).toContain(`href="${prefixe}/tournois/etape-2"`);
@@ -259,7 +259,7 @@ test.each([
 });
 
 test.each([
-  [true, false, ['/tournois', '/tournois']],
+  [true, false, ['/tournois?jeu=tekken-8', '/tournois?jeu=tekken-8&statut=termine']],
   [false, true, ['/communautes?jeu=tekken-8']],
 ])('tournois %s, communautés %s : chaque famille suit sa page', async (tournois, communautes, adresses) => {
   ouvrir(tournois, communautes);
@@ -306,10 +306,10 @@ test('tout ouvert : « Voir tout » dans l’ordre des blocs', async () => {
   ouvrirProfils(true);
 
   expect(liensVoirTout(await rendre()).map(([adresse]) => adresse)).toEqual([
-    '/tournois',
+    '/tournois?jeu=tekken-8',
     '/teams?jeu=tekken-8',
     '/communautes?jeu=tekken-8',
-    '/tournois',
+    '/tournois?jeu=tekken-8&statut=termine',
   ]);
 });
 
@@ -421,4 +421,15 @@ test('une langue inconnue répond 404 sans rien demander', async () => {
   await expect(PageJeu(proprietes('de'))).rejects.toMatchObject(introuvable);
   await expect(generateMetadata(proprietes('de'))).rejects.toMatchObject(introuvable);
   expect(demandes).toEqual([]);
+});
+
+test('tournois ouverts, jeu désactivé : aucun « Voir tout » de tournois, les lignes gardent leur lien', async () => {
+  ouvrir(true, false);
+  servir({ actif: false });
+
+  const html = await rendre();
+
+  expect(liensVoirTout(html)).toEqual([]);
+  expect(html).toContain('href="/tournois/etape-3"');
+  expect(html).toContain('href="/tournois/etape-2"');
 });

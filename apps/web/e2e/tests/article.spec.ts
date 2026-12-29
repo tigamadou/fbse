@@ -57,7 +57,7 @@ for (const { prefixe, langue } of [
   });
 }
 
-test('tous les blocs de 30a sont là', async ({ page }) => {
+test('tous les blocs de 30a sont là', async ({ page, request }) => {
   await page.goto(adresse());
   const corps = page.locator('.c-article-body');
 
@@ -71,8 +71,12 @@ test('tous les blocs de 30a sont là', async ({ page }) => {
   }
   await expect(tournoi(page)).toContainText('Tournoi lié');
   await expect(tournoi(page)).toContainText('Open National Tekken 8');
-  // La page des tournois n'existe pas encore : ni lien ni « Voir »
-  await expect(page.locator('a.p-article__tournoi')).toHaveCount(0);
+  const lien = page.locator('a.p-article__tournoi');
+  await expect(lien).toHaveCount(1);
+  await expect(lien).toContainText('Voir');
+  const href = (await lien.getAttribute('href'))!;
+  expect(href).toMatch(/^\/tournois\/[a-z0-9-]+$/);
+  expect((await request.get(href, { maxRedirects: 0 })).status(), href).toBe(200);
   await expect(page.locator('.p-article__lies .c-news-card')).toHaveCount(3);
 });
 

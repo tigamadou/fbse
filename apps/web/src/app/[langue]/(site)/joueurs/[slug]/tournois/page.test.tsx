@@ -102,14 +102,21 @@ test.each(['abc', '1', '-2', '0', '1e3'])('?page=%s : aucune page demandée', as
   expect(demandes).toContain('/api/v1/joueurs/kpakpato/tournois?langue=fr');
 });
 
-test('registre des tournois fermé : aucun lien vers un tournoi ; ouvert : des liens', async () => {
-  expect(await rendre()).not.toContain('href="/tournois');
-
-  PAGES.tournois.disponible = true;
+test.each([
+  ['fr', ''],
+  ['en', '/en'],
+])('en %s, les tournois ne sont liés qu’une fois leur page ouverte', async (langue, prefixe) => {
+  const ouvert = PAGES.tournois.disponible;
   try {
-    expect(await rendre()).toContain('href="/tournois/b"');
-  } finally {
     PAGES.tournois.disponible = false;
+    const ferme = await rendre({}, langue);
+    expect(ferme).toContain('Zèbre');
+    expect(ferme).not.toContain(`href="${prefixe}/tournois/`);
+
+    PAGES.tournois.disponible = true;
+    expect(await rendre({}, langue)).toContain(`href="${prefixe}/tournois/b"`);
+  } finally {
+    PAGES.tournois.disponible = ouvert;
   }
 });
 
@@ -180,4 +187,13 @@ test('la team qui alignait le joueur a son lien', async () => {
   };
 
   expect(await rendre({}, 'en')).toContain('href="/en/teams/cotonou-titans"');
+});
+
+test('une page demandée trop loin : la page servie est la courante, pas la dernière', async () => {
+  joues.corps = { ...JOUES, total: 41, base: 41, page: 2 };
+
+  const html = await rendre({ page: '999' });
+
+  expect(html).toMatch(/aria-label="Page 2" aria-current="page"/);
+  expect(html).not.toMatch(/aria-label="Page 3" aria-current="page"/);
 });

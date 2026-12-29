@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache, type ReactNode } from 'react';
 import { type FicheCommunaute, lireFicheCommunaute } from '@/api/communautes';
@@ -77,6 +78,24 @@ function Panne({ langue, slug }: { langue: Langue; slug: string }): ReactNode {
   );
 }
 
+/** Titre d'un bloc de tournois, avec son « Voir tout » une fois l'annuaire ouvert. */
+function Tete({ titre, tout, langue }: { titre: string; tout?: string; langue: Langue }): ReactNode {
+  return (
+    <div className="p-communaute__tete">
+      <h2 className="p-communaute__titre">{titre}</h2>
+      {tout && (
+        // Sans préchargement : il pèserait dans le poids de la page
+        <Link className="p-communaute__tout" href={tout} prefetch={false}>
+          {textesDe(langue).blocs.voirTout}
+          {/* Deux « Voir tout » sur la page : le titre du bloc les distingue */}
+          <span className="u-sr-only">{`, ${titre}`}</span>
+          <span aria-hidden="true"> →</span>
+        </Link>
+      )}
+    </div>
+  );
+}
+
 /** Tournois et communautés similaires : un bloc vide disparaît avec son titre. */
 function Blocs({ communaute, langue }: { communaute: FicheCommunaute; langue: Langue }): ReactNode {
   const { blocs } = textesDe(langue);
@@ -85,18 +104,22 @@ function Blocs({ communaute, langue }: { communaute: FicheCommunaute; langue: La
   if (a_venir.length + passes.length + similaires.length === 0) return null;
   const adresses = (tournois: { slug: string }[]) =>
     tournois.map(({ slug }) => adresseDisponible('tournois', langue, slug));
+  const voirTout = (statut?: 'termine') => {
+    const annuaire = adresseDisponible('tournois', langue);
+    return annuaire && adresseAvec(annuaire, { communaute: communaute.slug, statut });
+  };
 
   return (
     <div className="l-container p-communaute__blocs">
       {a_venir.length > 0 && (
         <section className="p-communaute__tournois">
-          <h2 className="p-communaute__titre">{blocs.aVenir}</h2>
+          <Tete titre={blocs.aVenir} tout={voirTout()} langue={langue} />
           <TournamentList type="a-venir" tournois={a_venir} langue={langue} adresses={adresses(a_venir)} />
         </section>
       )}
       {passes.length > 0 && (
         <section className="p-communaute__passes">
-          <h2 className="p-communaute__titre">{blocs.passes}</h2>
+          <Tete titre={blocs.passes} tout={voirTout('termine')} langue={langue} />
           <TournamentList type="passes" tournois={passes} langue={langue} adresses={adresses(passes)} />
         </section>
       )}

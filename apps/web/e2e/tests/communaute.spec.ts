@@ -344,15 +344,33 @@ test('inconnue, non publiée ou lien absent : 404', async ({ page, request }) =>
   }
 });
 
-test('le lieu habituel mène à sa fiche ; aucun lien vers une page fermée', async ({ page, request }) => {
+test('le lieu habituel et les tournois mènent à leurs pages, « Voir tout » à l’annuaire filtré', async ({
+  page,
+  request,
+}) => {
   for (const prefixe of ['', '/en']) {
     await page.goto(`${prefixe}${CHEMIN}`);
 
     const lieu = page.locator('.c-community-header').getByRole('link', { name: 'Cyber Akpakpa' });
     await expect(lieu).toHaveAttribute('href', `${prefixe}/lieux/cyber-akpakpa`);
     expect((await request.get((await lieu.getAttribute('href'))!, { maxRedirects: 0 })).status()).toBe(200);
-    // La page des tournois n'est pas ouverte
-    await expect(page.locator('main a[href*="/tournois"]')).toHaveCount(0);
+    const { tournois } = await lireFiche(request, SLUG, 'fr');
+    for (const [bloc, suite, liste] of [
+      ['tournois', '', tournois.a_venir],
+      ['passes', '&statut=termine', tournois.passes],
+    ] as const) {
+      expect(liste.length, bloc).toBeGreaterThan(0);
+      const tout = page.locator(`.p-communaute__${bloc} .p-communaute__tout`);
+      await expect(tout).toHaveAttribute('href', `${prefixe}/tournois?communaute=${SLUG}${suite}`);
+      expect((await tout.boundingBox())!.height, bloc).toBeGreaterThanOrEqual(44);
+      const lignes = page.locator(`.p-communaute__${bloc} a.c-tournament-list__ligne`);
+      await expect(lignes).toHaveCount(liste.length);
+      for (const ligne of await lignes.all()) {
+        const href = (await ligne.getAttribute('href'))!;
+        expect(href.startsWith(`${prefixe}/tournois/`), href).toBe(true);
+        expect((await request.get(href, { maxRedirects: 0 })).status(), href).toBe(200);
+      }
+    }
   }
 });
 

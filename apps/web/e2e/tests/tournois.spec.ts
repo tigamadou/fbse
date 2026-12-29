@@ -85,8 +85,15 @@ for (const { prefixe, langue, accueil, titre } of [
     await expect(total(page)).toHaveText(libelleTotal(annuaire.total));
     await expect(noms(page)).toHaveText(attendus(annuaire));
     expect(annuaire.tournois.map(({ slug }) => slug)).not.toContain(BROUILLON);
-    // Aucun lien mort tant que les fiches et le calendrier sont fermés
-    await expect(page.locator('main a[href*="/tournois/"], main a[href$="/calendrier"]')).toHaveCount(0);
+    const fiches = await page
+      .locator('.c-tournament-directory__nom a')
+      .evaluateAll((liens) => liens.map((a) => a.getAttribute('href')!));
+    expect(fiches).toEqual(annuaire.tournois.map(({ slug }) => `${prefixe}/tournois/${slug}`));
+    const calendrier = page.locator('main .c-tournament-view-switch a:not([aria-current])');
+    await expect(calendrier).toHaveAttribute('href', `${prefixe}/calendrier`);
+    for (const href of [...fiches, `${prefixe}/calendrier`]) {
+      expect((await request.get(href, { maxRedirects: 0 })).status(), href).toBe(200);
+    }
     await verifierAccessibilite(page);
     expect(await debordement(page)).toBe(0);
     await capture(page, `${langue}-${info.project.name}`);

@@ -17,7 +17,6 @@ ProfileHeader(p: { joueur: FicheJoueur; langue: Langue; lien: LienCourt | null; 
   ligne du département, séparé par « · ». Un nom long passe à la ligne ; sans nom, ni élément ni séparateur.
 - **Données absentes** : département, teams et jeux disparaissent sans laisser de libellé ni de séparateur.
 - **Tournois joués** : « 3 tournois joués », avant l'ancienneté ; aucune mention à zéro.
-- **Tournois joués** : « 3 tournois joués », avant l'ancienneté ; aucune mention à zéro.
 - **Teams** : tag en tuile décorative puis nom ; `adresseTeam(slug)` à `undefined` : aucun lien.
 - **Partage** : `c-share-panel` ; `lien: null` : pas de bouton. À droite de l'avatar en mobile, sous le texte à partir de
   768 px, à droite à partir de 1280 px.

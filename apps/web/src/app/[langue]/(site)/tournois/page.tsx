@@ -11,6 +11,7 @@ import { FilterChips } from '@/composants/FilterChips/FilterChips';
 import { GameFilter } from '@/composants/GameFilter/GameFilter';
 import { Pagination } from '@/composants/Pagination/Pagination';
 import { TournamentDirectory } from '@/composants/TournamentDirectory/TournamentDirectory';
+import { TournamentViewSwitch } from '@/composants/TournamentViewSwitch/TournamentViewSwitch';
 import { adresseDisponible } from '@/config/disponibilite';
 import { choisir } from '@/i18n/dictionnaire';
 import annuairesEn from '@/i18n/dictionnaires/annuaires.en';
@@ -169,6 +170,7 @@ function Resultats({ annuaire, criteres, langue }: Contenu): ReactNode {
           puces={
             filtres.jeux.length > 0 && <GameFilter {...sansPage} jeux={filtres.jeux} choisis={criteres.jeu ?? []} />
           }
+          vues={<TournamentViewSwitch langue={langue} vue="liste" parametres={sansPage.parametres} />}
         />
         <FilterChips {...liste} filtres={puces} />
       </div>

@@ -199,3 +199,12 @@ test('sans filtres, les deux emplacements restent avant le bouton de tri', () =>
 test('sans puces, aucun emplacement', () => {
   expect(rendre().html).not.toContain('c-directory-filters__puces');
 });
+
+test('la bascule de vue vient après le volet de tri, dans son propre emplacement', () => {
+  const { html } = rendre({ vues: <span>vues</span> });
+
+  expect(html).toMatch(
+    /c-directory-filters__lien".*<\/ul><\/div><div class="c-directory-filters__vues"><span>vues<\/span><\/div>/,
+  );
+  expect(rendre().html).not.toContain('c-directory-filters__vues');
+});

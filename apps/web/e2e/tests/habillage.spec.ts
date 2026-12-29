@@ -118,7 +118,13 @@ const SIMULTANEES = 4;
 // Un parcours par langue, pour tenir largement dans le délai : chacun contrôle le statut de tout ce qu'il trouve,
 // l'autre langue comprise, et n'ouvre que les pages de la sienne
 for (const depart of ['/', '/en']) {
-  test(`aucun lien affiché ne mène ailleurs qu’en 200, pages ouvertes depuis ${depart}`, async ({ page, request }) => {
+  test(`aucun lien affiché ne mène ailleurs qu’en 200, pages ouvertes depuis ${depart}`, async ({
+    page,
+    request,
+  }, info) => {
+    // Tous les « a[href] » du HTML sont relevés, masqués compris : d'une largeur à l'autre, rien ne change. Deux
+    // suffisent, de part et d'autre de 1280 px, où l'en-tête passe dans le menu
+    test.skip(!['375', '1440'].includes(info.project.name), 'Liens relevés en mobile et en grand écran');
     // Les annuaires ajoutent leurs filtres, leurs lettres et leurs fiches, les tournois leur calendrier jour par jour.
     // Serveur de développement : 75 s mesurées seul (51 s sans les tournois), jusqu’à 108 s avec d’autres parcours
     test.setTimeout(180_000);

@@ -14,8 +14,14 @@ type Fiche = Ligne & {
   lieu_accueil: { slug: string } | null;
   lien: { prefixe: string; code: string };
 };
-type Participants = { non_affiches: number; teams: { slug: string }[] };
-type Calendrier = { mois: string; jours: { jour: string; tournois: string[] }[]; tournois: Record<string, unknown> };
+type Participants = { non_affiches: number; joueurs: { pseudo: string }[]; teams: { slug: string; nom: string }[] };
+type Calendrier = {
+  mois: string;
+  suivant: string | null;
+  aujourdhui: string;
+  jours: { jour: string; tournois: string[] }[];
+  tournois: Record<string, unknown>;
+};
 
 // Constantes de la démonstration : le brouillon (tournois/demo_liste.py) et ceux qu'aucune page ne doit nommer
 // (joueurs/demo.py : MINEURS et MASQUES).
@@ -49,9 +55,33 @@ async function trouver(request: APIRequestContext, critere: (f: Fiche) => boolea
   throw new Error('Cas de démonstration manquant');
 }
 
+/**
+ * Le premier jour occupé que l'agenda mobile montre : à partir d'aujourd'hui dans le mois en cours, sinon au mois
+ * suivant. Un jour passé y manque, et l'agenda peut alors être vide.
+ */
+async function prochainJourOccupe(request: APIRequestContext) {
+  const courant = await lire<Calendrier>(request, 'calendrier');
+  for (const { mois, jours } of [courant, await lire<Calendrier>(request, `calendrier?mois=${courant.suivant}`)]) {
+    const occupe = jours.find(
+      ({ jour, tournois }) => jour.startsWith(mois) && jour >= courant.aujourdhui && tournois.length > 0,
+    );
+    if (occupe) return { mois, ...occupe };
+  }
+  throw new Error('Aucun tournoi d’aujourd’hui à la fin du mois prochain');
+}
+
 const lignes = (page: Page) => page.locator('.c-tournament-directory__nom a');
 const adresses = (page: Page, selecteur: string) =>
   page.locator(selecteur).evaluateAll((liens) => liens.map((a) => a.getAttribute('href')!));
+
+/**
+ * À lire la page sans attente (visible ou non, liste d'adresses), il la faut chargée : l'adresse change dès la réponse,
+ * et avant ses feuilles de style les deux emplacements des puces de jeux sont visibles.
+ */
+async function arriver(page: Page, adresse: string | RegExp): Promise<void> {
+  await expect(page).toHaveURL(adresse);
+  await page.waitForLoadState();
+}
 
 /** Le lien de l'en-tête, rangé dans le menu sous 1280 px : un « popover », qui s'ouvre sans JavaScript. */
 async function entete(page: Page, nom: string): Promise<void> {
@@ -102,7 +132,7 @@ for (const { prefixe, largeur, competitions, calendrier, agenda, inscription } o
       await page.locator(`.p-accueil__tournois a[href="${tournoi}"]`).click();
       await expect(page).toHaveURL(tournoi);
       await page.locator(`.c-tabs a[href="${tournoi}/participants"]`).click();
-      await expect(page).toHaveURL(`${tournoi}/participants`);
+      await arriver(page, `${tournoi}/participants`);
       // Le premier joueur dont le bloc « Tournois » montre encore ce tournoi
       let joueur = '';
       for (const href of await adresses(page, `.c-participant-list a[href^="${prefixe}/joueurs/"]`)) {
@@ -130,15 +160,15 @@ for (const { prefixe, largeur, competitions, calendrier, agenda, inscription } o
 
       await page.goto(accueil);
       await entete(page, competitions);
-      await expect(page).toHaveURL(`${prefixe}/tournois`);
+      await arriver(page, `${prefixe}/tournois`);
       await page.locator('.c-game-filter__lien:visible[href*="jeu=' + jeux[0]!.slug + '"]').click();
-      await expect(page).toHaveURL(new RegExp(`jeu=${jeux[0]!.slug}`));
+      await arriver(page, new RegExp(`jeu=${jeux[0]!.slug}`));
       // Sous 1024 px, les listes sont dans le volet « Filtres »
       const volet = page.locator('.c-directory-filters__bouton');
       if (await volet.isVisible()) await volet.click();
       await page.locator('select[name="departement"]').selectOption(departement.cle);
       await page.locator('.c-directory-filters__appliquer').click();
-      await expect(page).toHaveURL(new RegExp(`departement=${departement.cle}`));
+      await arriver(page, new RegExp(`departement=${departement.cle}`));
 
       const filtre = `jeu=${jeux[0]!.slug}&departement=${departement.cle}`;
       const attendus = await annuaire(request, `${filtre}&langue=${prefixe ? 'en' : 'fr'}`);
@@ -152,21 +182,17 @@ for (const { prefixe, largeur, competitions, calendrier, agenda, inscription } o
     });
 
     test('de la liste au calendrier avec le même jeu, à un jour, puis à son tournoi', async ({ page, request }) => {
-      const courant = await lire<Calendrier>(request, 'calendrier');
-      const jour = courant.jours.find((j) => j.jour.startsWith(courant.mois) && j.tournois.length > 0)!;
-      expect(jour, 'un jour occupé ce mois-ci').toBeDefined();
-      const jeu = (await lire<Fiche>(request, `tournois/${jour.tournois[0]}`)).jeux[0]!.slug;
+      const { mois, jour, tournois } = await prochainJourOccupe(request);
+      const jeu = (await lire<Fiche>(request, `tournois/${tournois[0]}`)).jeux[0]!.slug;
 
       await page.goto(`${prefixe}/tournois?jeu=${jeu}`);
       await page.locator('.c-tournament-view-switch').getByRole('link', { name: calendrier }).click();
       await expect(page).toHaveURL(`${prefixe}/calendrier?jeu=${jeu}`);
-      await page.goto(`${prefixe}/calendrier?mois=${courant.mois}&jour=${Number(jour.jour.slice(8))}&jeu=${jeu}`);
+      await page.goto(`${prefixe}/calendrier?mois=${mois}&jour=${Number(jour.slice(8))}&jeu=${jeu}`);
       // Le panneau du jour à partir de 1024 px, l'agenda en dessous
-      const lien = page.locator(`.c-calendar-day a[href="${prefixe}/tournois/${jour.tournois[0]}"]:visible`);
-      const ligne = page.locator(`.c-agenda a[href^="${prefixe}/tournois/"]:visible`);
-      const choisi = Number(largeur) >= 1024 ? lien : ligne.first();
-      const adresse = (await choisi.getAttribute('href'))!;
-      await choisi.click();
+      const cadre = Number(largeur) >= 1024 ? '.c-calendar-day' : '.c-agenda';
+      const adresse = `${prefixe}/tournois/${tournois[0]}`;
+      await page.locator(`${cadre} a[href="${adresse}"]:visible`).first().click();
       await expect(page).toHaveURL(adresse);
       await expect(page.locator('h1')).toHaveCount(1);
     });
@@ -184,7 +210,7 @@ for (const { prefixe, largeur, competitions, calendrier, agenda, inscription } o
           const cible = `${prefixe}/tournois?${filtre}${statut}`;
           await page.goto(`${prefixe}${depart}`);
           await page.locator(`.${classe}__tout[href="${cible}"]`).click();
-          await expect(page).toHaveURL(cible);
+          await arriver(page, cible);
 
           const attendus = (await annuaire(request, `${filtre}${statut}`)).map((t) => `${prefixe}/tournois/${t.slug}`);
           expect(attendus.length, cible).toBeGreaterThan(0);
@@ -223,7 +249,7 @@ for (const { prefixe, largeur, competitions, calendrier, agenda, inscription } o
       await page.goto(`${prefixe}/tournois/${parEquipes.slug}/participants`);
       const team = (await adresses(page, `.c-participant-list a[href^="${prefixe}/teams/"]`))[0]!;
       await page.locator(`.c-participant-list a[href="${team}"]`).first().click();
-      await expect(page).toHaveURL(team);
+      await arriver(page, team);
       const joue = (await adresses(page, '.p-team__tournois a.c-played-tournaments__nom'))[0]!;
       await page.locator(`.p-team__tournois a[href="${joue}"]`).click();
       await expect(page).toHaveURL(joue);
@@ -253,22 +279,40 @@ for (const { prefixe, largeur, competitions, calendrier, agenda, inscription } o
     }
     expect((await request.get(`/api/v1/tournois/${BROUILLON.slug}/agenda.ics`)).status()).toBe(404);
     await page.goto(`${prefixe}/tournois?q=${encodeURIComponent(BROUILLON.nom)}`);
+    // La recherche a répondu : son état vide la nomme, une panne n'en a pas
+    await expect(page.locator('.c-empty-state__titre')).toContainText(BROUILLON.nom);
     await expect(lignes(page)).toHaveCount(0);
 
     // Annulé : hors de la liste et du calendrier, montré à qui le demande, sa page gardée
     const annule = (await annuaire(request, 'statut=annule'))[0]!;
     expect((await annuaire(request)).map(({ slug }) => slug)).not.toContain(annule.slug);
-    const { debut } = await lire<Fiche>(request, `tournois/${annule.slug}`);
-    const mois = await lire<Calendrier>(request, `calendrier?mois=${debut.slice(0, 7)}`);
-    expect(Object.keys(mois.tournois)).not.toContain(annule.slug);
-    expect(Object.keys(mois.tournois)).not.toContain(BROUILLON.slug);
+    const { debut, nom } = await lire<Fiche>(request, `tournois/${annule.slug}?langue=${prefixe ? 'en' : 'fr'}`);
+    // Le brouillon commence dix jours après l'annulé : dans le même mois ou au suivant
+    const deLAnnule = await lire<Calendrier>(request, `calendrier?mois=${debut.slice(0, 7)}`);
+    expect(deLAnnule.suivant).not.toBeNull();
+    const suivant = await lire<Calendrier>(request, `calendrier?mois=${deLAnnule.suivant}`);
+    for (const { mois, tournois } of [deLAnnule, suivant]) {
+      expect(Object.keys(tournois).length, mois).toBeGreaterThan(0);
+      expect(Object.keys(tournois), mois).not.toContain(annule.slug);
+      expect(Object.keys(tournois), mois).not.toContain(BROUILLON.slug);
+    }
     await page.goto(`${prefixe}/tournois?statut=annule`);
     await page.locator(`.c-tournament-directory__nom a[href="${prefixe}/tournois/${annule.slug}"]`).click();
     await expect(page).toHaveURL(`${prefixe}/tournois/${annule.slug}`);
+    await expect(page.locator('h1')).toHaveText(nom);
     await expect(page.getByRole('link', { name: agenda })).toHaveCount(0);
 
-    for (const chemin of ['/', '/tournois', '/calendrier', `/tournois/${avecHeure.slug}`]) {
-      await page.goto(`${prefixe}${chemin}`);
+    // Chaque absence est précédée d'un contenu propre à la page : ni une 404 ni une panne ne la satisfont
+    const { mois } = await prochainJourOccupe(request);
+    for (const [chemin, contenu] of [
+      ['/', '.p-accueil__tournois a.c-card__lien'],
+      ['/tournois', '.c-tournament-directory__nom a'],
+      [`/calendrier?mois=${mois}`, '.c-calendar__nom, .c-agenda__nom'],
+      [`/tournois/${avecHeure.slug}`, '.c-tournament-header'],
+    ] as const) {
+      const reponse = await page.goto(`${prefixe}${chemin}`);
+      expect(reponse?.status(), chemin).toBe(200);
+      await expect(page.locator(contenu).filter({ visible: true }).first(), chemin).toBeVisible();
       const principal = page.locator('main');
       await expect(principal.getByRole('button', { name: inscription.action }), chemin).toHaveCount(0);
       await expect(principal.getByRole('link', { name: inscription.action }), chemin).toHaveCount(0);
@@ -276,7 +320,7 @@ for (const { prefixe, largeur, competitions, calendrier, agenda, inscription } o
     }
   });
 
-  test(`aucun chemin ouvert ne nomme un mineur ou un joueur masqué (${accueil})`, async ({ request }, info) => {
+  test(`aucun chemin ouvert ne nomme un mineur ou un joueur masqué (${accueil})`, async ({ page, request }, info) => {
     test.skip(info.project.name !== largeur, 'Réponses du serveur : une largeur par langue');
     // Le contrôle sait échouer
     expect(fuites(INTERDITS.map((nom) => `<p>${nom}</p>`).join(''))).toEqual(INTERDITS);
@@ -286,24 +330,35 @@ for (const { prefixe, largeur, competitions, calendrier, agenda, inscription } o
       request,
       `tournois/${(await trouver(request, (f) => f.inscrits > 0 && f.jeux[0]!.participants === 'teams')).slug}/participants`,
     );
-    const { non_affiches } = await lire<Participants>(request, `tournois/${plein.slug}/participants`);
+    expect(teams.length).toBeGreaterThan(0);
+    const { non_affiches, joueurs } = await lire<Participants>(request, `tournois/${plein.slug}/participants`);
     expect(non_affiches).toBeGreaterThan(0);
+    const compte = (n: number) => new RegExp(`(?<!\\d)${n}(?!\\d)`);
 
-    // Les pages d'où l'ouverture mène désormais aux participants, et celles-ci : le HTML entier, données comprises
-    for (const chemin of [
-      '/',
-      '/tournois',
-      '/calendrier',
-      '/jeux/tekken-8',
-      '/lieux/cyber-akpakpa',
-      '/communautes/tekken-cotonou',
-      `/tournois/${plein.slug}`,
-      `/tournois/${plein.slug}/participants`,
-      `/tournois/${jeunes.slug}/participants`,
-      ...teams.slice(0, 3).flatMap(({ slug }) => [`/teams/${slug}`, `/teams/${slug}/tournois`]),
-    ]) {
-      const reponse = await request.get(`${prefixe}${chemin}`);
+    // Les pages d'où l'ouverture mène désormais aux participants, et celles-ci : le HTML entier, données comprises.
+    // Chacune montre aussi ce qu'on en attend : une page « indisponible » répond 200 et ne nomme personne
+    const attendus: [chemin: string, selecteur: string, texte?: string | RegExp][] = [
+      ['/', '.p-accueil__tournois a.c-card__lien'],
+      ['/tournois', '.c-tournament-directory__nom a'],
+      ['/calendrier', '.p-calendrier__grille, .p-calendrier__agenda'],
+      ['/jeux/tekken-8', '.p-jeu__tout'],
+      ['/lieux/cyber-akpakpa', '.p-lieu__tout'],
+      ['/communautes/tekken-cotonou', '.p-communaute__tout'],
+      [`/tournois/${plein.slug}`, '.c-tournament-header'],
+      [`/tournois/${plein.slug}/participants`, '.c-participant-list__nom', joueurs[0]!.pseudo],
+      [`/tournois/${plein.slug}/participants`, '.c-participant-list__masques', compte(non_affiches)],
+      [`/tournois/${jeunes.slug}/participants`, '.c-participant-list__masques', compte(jeunes.inscrits)],
+      ...teams.slice(0, 3).flatMap(({ slug, nom }): typeof attendus => [
+        [`/teams/${slug}`, 'h1', nom],
+        [`/teams/${slug}/tournois`, 'h1', nom],
+      ]),
+    ];
+    for (const [chemin, selecteur, texte = /\S/] of attendus) {
+      const reponse = (await page.goto(`${prefixe}${chemin}`))!;
       expect(reponse.status(), chemin).toBe(200);
+      const contenu = page.locator(selecteur).filter({ visible: true }).first();
+      await expect(contenu, chemin).toBeVisible();
+      await expect(contenu, chemin).toContainText(texte);
       expect(fuites(await reponse.text()), chemin).toEqual([]);
     }
     // Aucune page n'est prévue pour un non affichable : son profil ne répond pas

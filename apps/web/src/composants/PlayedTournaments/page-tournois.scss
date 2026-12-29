@@ -1,0 +1,31 @@
+@use 'abstracts' as *;
+
+.p-tournois-joues {
+  padding-bottom: sp(10);
+  overflow-wrap: anywhere;
+
+  &__fil {
+    padding-block: sp(2);
+  }
+
+  &__titre {
+    margin-bottom: sp(4);
+
+    @include display-title(h1);
+
+    // Un pseudo et un nom de team gardent leur casse
+    text-transform: none;
+  }
+
+  &__titre--panne {
+    padding-top: sp(8);
+  }
+
+  &__pagination {
+    padding-top: sp(5);
+  }
+
+  @include mq(md) {
+    padding-bottom: sp(14);
+  }
+}

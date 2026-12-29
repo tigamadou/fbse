@@ -11,6 +11,9 @@ PlayedTournaments(p: { tournois: TournoiJoue[]; langue: Langue; adresse: Adresse
 
 Ni titre, ni conteneur, ni marge extérieure : la page les pose.
 
+`pageTournois.tsx` porte les deux pages `/joueurs/{slug}/tournois` et `/teams/{slug}/tournois` : fil, titre, liste,
+pagination, état vide et panne.
+
 - **Ordre et contenu** : ceux de l'API ; rien n'est trié, filtré ni compté.
 - **Ligne** : nom, jeux joints par « · », « Avec [TAG] Nom » quand une team alignait le joueur ; date ou période, statut.
 - **Langue** : un nom servi dans une autre langue que la page porte `lang`.

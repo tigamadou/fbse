@@ -237,3 +237,55 @@ test('sans tournoi joué : ni bloc ni mention dans l’en-tête', async ({ page,
   await expect(page.locator('.p-team__tournois')).toHaveCount(0);
   await expect(page.locator('.c-team-header__infos li').filter({ hasText: /tournoi/ })).toHaveCount(0);
 });
+
+for (const { prefixe, langue, titre } of [
+  { prefixe: '', langue: 'fr', titre: 'Tournois de Cotonou Titans' },
+  { prefixe: '/en', langue: 'en', titre: 'Cotonou Titans’s tournaments' },
+] as const) {
+  test(`${prefixe}/teams/cotonou-titans/tournois : la liste, accessible, sans débordement`, async ({ page, request }, info) => {
+    const joues = await (await request.get(`/api/v1/teams/cotonou-titans/tournois?langue=${langue}`)).json();
+    expect(joues.total).toBeGreaterThan(0);
+    const reponse = await page.goto(`${prefixe}/teams/cotonou-titans/tournois`);
+
+    expect(reponse?.status()).toBe(200);
+    await expect(page.locator('html')).toHaveAttribute('lang', langue);
+    await expect(page.locator('h1')).toHaveText([titre]);
+    await expect(page.locator('.c-played-tournaments > li')).toHaveCount(joues.tournois.length);
+    await verifierAccessibilite(page);
+    expect(await debordement(page)).toBe(0);
+    expect(await zonesTropPetites(await page.locator('.c-breadcrumb__lien').all())).toEqual([]);
+    await page.evaluate(() => document.fonts.ready);
+    await capturer(page, `team-tournois-page-${langue}-${info.project.name}`);
+  });
+
+  test(`${prefixe} : « Voir tout » mène à la page des tournois, et ?page=999 montre la dernière`, async ({
+    page,
+  }) => {
+    await page.goto(`${prefixe}/teams/cotonou-titans`);
+    await page.locator('.p-team__voir-tout').click();
+    await expect(page).toHaveURL(new RegExp(`${prefixe}/teams/cotonou-titans/tournois$`));
+    await expect(page.locator('h1')).toHaveText(titre);
+
+    const reponse = await page.goto(`${prefixe}/teams/cotonou-titans/tournois?page=999`);
+    expect(reponse?.status()).toBe(200);
+    await expect(page.locator('.c-played-tournaments > li').first()).toBeVisible();
+  });
+}
+
+test.describe('tournois sans JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('tout se lit', async ({ page }) => {
+    await page.goto('/teams/cotonou-titans/tournois');
+
+    await expect(page.locator('h1')).toHaveText('Tournois de Cotonou Titans');
+    await expect(page.locator('.c-played-tournaments > li').first()).toBeVisible();
+    await expect(page.locator('.c-pagination__resume')).toBeVisible();
+  });
+});
+
+test('un profil inconnu : 404 sur la page des tournois', async ({ request }) => {
+  for (const prefixe of ['', '/en']) {
+    expect((await request.get(`${prefixe}/teams/inconnu/tournois`)).status(), prefixe).toBe(404);
+  }
+});

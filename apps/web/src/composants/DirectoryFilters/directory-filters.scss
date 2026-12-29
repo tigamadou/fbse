@@ -154,6 +154,11 @@
   // Dès 1024 px, « Appliquer » ne prend aucune largeur à la rangée des listes : sa boîte s'efface, et il se pose au
   // bout de la rangée « Trier par », libre à droite. Sans tri, pas de rangée libre : il reste à la suite des listes.
   @include mq(lg) {
+    // La rangée « Trier par » lui laisse sa place : ses choix ne passent pas dessous
+    &:has(&__tri) &__tri {
+      padding-inline-end: calc(#{sp(16)} * 2);
+    }
+
     &:has(&__tri) &__actions {
       display: contents;
     }

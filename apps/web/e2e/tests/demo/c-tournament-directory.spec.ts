@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { verifierDemo } from '../../outils/demo';
+import { attendreHydratation } from '../../outils/hydratation';
 import { zonesTropPetites } from '../../outils/zone-tactile';
 
 const ADRESSE = '/demo/composants/c-tournament-directory';
@@ -105,6 +106,76 @@ for (const [langue, prefixe] of [
         await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
       ).toBe(0);
     }
+  });
+}
+
+test('à partir de 768 px, le jour et le mois les plus longs tiennent sur une ligne', async ({ page }) => {
+  test.skip(largeur(page) < 768, 'Colonne de date à partir de 768 px');
+  await page.goto(ADRESSE);
+  await attendreHydratation(page.locator('main'));
+  // Toutes les abréviations des deux langues : les dates de la planche ne les montrent pas toutes
+  const coupees = await lignes(page)
+    .first()
+    .evaluate((ligne) => {
+      const [semaine, mois] = ['semaine', 'mois'].map((nom) => ligne.querySelector(`.c-tournament-directory__${nom}`)!);
+      const noms = (locale: string, options: Intl.DateTimeFormatOptions, nombre: number) =>
+        Array.from({ length: nombre }, (_, rang) =>
+          new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...options }).format(
+            new Date(Date.UTC(2001, options.month ? rang : 0, options.month ? 1 : rang + 1)),
+          ),
+        );
+      return ['fr-FR', 'en-GB'].flatMap((locale) =>
+        noms(locale, { weekday: 'short' }, 7).flatMap((jour) =>
+          noms(locale, { month: 'short' }, 12).flatMap((nom) => {
+            semaine!.textContent = jour;
+            mois!.textContent = nom;
+            // Sinon le point qui les sépare ouvre une ligne
+            return semaine!.getBoundingClientRect().y === mois!.getBoundingClientRect().y ? [] : [`${jour} ${nom}`];
+          }),
+        ),
+      );
+    });
+  expect(coupees).toEqual([]);
+});
+
+for (const [langue, prefixe, liaison] of [
+  ['fr-FR', '', 'au'],
+  ['en-GB', '/en', 'to'],
+] as const) {
+  test(`à partir de 768 px, l’année a sa ligne et la date de fin tient sur une seule, en ${langue}`, async ({
+    page,
+  }) => {
+    test.skip(largeur(page) < 768, 'Colonne de date à partir de 768 px');
+    await page.goto(`${prefixe}${ADRESSE}`);
+    await attendreHydratation(page.locator('main'));
+
+    // Les dates de la planche sont d’une année lointaine : toutes la portent
+    const unJour = lignes(page).first();
+    const plusieursJours = lignes(page).filter({ has: page.locator('.c-tournament-directory__fin') });
+    await expect(plusieursJours).toHaveCount(1);
+    for (const ligne of [unJour, plusieursJours]) {
+      const mois = (await dans(ligne, 'mois').boundingBox())!;
+      const annee = (await dans(ligne, 'annee').boundingBox())!;
+      // Voulu à toutes les dates, et non au hasard de la longueur du mois
+      expect(annee.y).toBeGreaterThanOrEqual(mois.y + mois.height - 1);
+    }
+
+    const coupees = await dans(plusieursJours, 'fin').evaluate(
+      (fin, [locale, mot]) => {
+        const texte = fin.querySelector('time')!;
+        const hauteurDeLigne = parseFloat(getComputedStyle(fin).lineHeight);
+        return Array.from({ length: 12 }, (_, mois) =>
+          new Intl.DateTimeFormat(locale, { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(
+            new Date(Date.UTC(2001, mois, 28)),
+          ),
+        ).filter((date) => {
+          texte.textContent = `${mot} ${date}`;
+          return Math.round(fin.getBoundingClientRect().height / hauteurDeLigne) !== 1;
+        });
+      },
+      [langue, liaison] as const,
+    );
+    expect(coupees).toEqual([]);
   });
 }
 

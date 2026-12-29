@@ -160,12 +160,15 @@
     @include separateur;
   }
 
+  // La date de fin avec son année tient sur une ligne, pour toutes les abréviations
+  $date-width: sp(22) + sp(8);
+
   @include mq(md) {
     // Date, code, texte, statut : le lieu, le format et les inscrits sous le nom
     &__ligne {
       align-items: center;
       display: grid;
-      grid-template-columns: sp(18) $control-md minmax(0, 1fr) auto;
+      grid-template-columns: $date-width $control-md minmax(0, 1fr) auto;
       gap: 0 sp(4);
       padding-left: 0;
 
@@ -200,6 +203,11 @@
         text-transform: uppercase;
 
         @include separateur;
+      }
+
+      // Sa ligne à toutes les dates : sinon elle y tombe au gré de la longueur du mois
+      .c-tournament-directory__annee {
+        flex-basis: 100%;
       }
     }
 
@@ -288,8 +296,11 @@
     // Une rangée de colonnes fixes ou proportionnelles, alignées d'une ligne à l'autre
     &__ligne {
       grid-template-columns:
-        sp(18) $control-md minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr)
+        $date-width $control-md minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 0.8fr) minmax(0, 1.2fr)
         minmax(0, 1fr) sp(5);
+
+      // Reprend aux gouttières ce que la date a gagné
+      column-gap: sp(3);
       grid-template-rows: auto auto;
 
       &:has(a)::after {

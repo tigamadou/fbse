@@ -45,6 +45,11 @@ const tournois: Traduction<typeof fr> = {
   },
   aucunPour: (recherche: string) => `No tournament found for “${recherche}”`,
   effacerFiltres: 'Clear filters',
+  aVenirVide: {
+    titre: 'No ongoing or upcoming tournament',
+    explication: 'Finished tournaments are still available.',
+    action: 'See finished tournaments',
+  },
   vide: { titre: 'No tournament yet', explication: 'No tournament has been announced.' },
   panne: { titre: 'Directory unavailable', explication: 'The tournament directory could not be loaded.' },
   demo: {

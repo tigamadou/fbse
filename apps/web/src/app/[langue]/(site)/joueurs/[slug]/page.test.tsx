@@ -274,17 +274,20 @@ test('sans tournoi : ni titre, ni section, ni « Voir tout »', async () => {
 test.each([
   ['fr', '', 'Voir tout', 'Voir tout\u00a0: les tournois de Kpakpato'],
   ['en', '/en', 'View all', 'View all: Kpakpato’s tournaments'],
-])('le bloc des tournois en %s : la liste, puis « Voir tout » vers la page paginée', async (langue, prefixe, texte, nom) => {
-  servir({ tournois: JOUES });
+])(
+  'le bloc des tournois en %s : la liste, puis « Voir tout » vers la page paginée',
+  async (langue, prefixe, texte, nom) => {
+    servir({ tournois: JOUES });
 
-  const html = await rendre(langue);
+    const html = await rendre(langue);
 
-  expect(titres(html)).toContain(langue === 'fr' ? 'Tournois' : 'Tournaments');
-  expect(html).toContain('c-played-tournaments');
-  expect(html).toContain('Coupe fictive');
-  expect(html).toMatch(new RegExp(`<a [^>]*href="${prefixe}/joueurs/kpakpato/tournois"[^>]*>${texte}</a>`));
-  expect(html).toContain(`aria-label="${nom}"`);
-});
+    expect(titres(html)).toContain(langue === 'fr' ? 'Tournois' : 'Tournaments');
+    expect(html).toContain('c-played-tournaments');
+    expect(html).toContain('Coupe fictive');
+    expect(html).toMatch(new RegExp(`<a [^>]*href="${prefixe}/joueurs/kpakpato/tournois"[^>]*>${texte}</a>`));
+    expect(html).toContain(`aria-label="${nom}"`);
+  },
+);
 
 test('registre des tournois fermé : aucun lien vers un tournoi ; ouvert : un lien vers sa fiche', async () => {
   servir({ tournois: JOUES });
@@ -313,14 +316,17 @@ test('des tournois sans passage ni gamertag : le bloc seul, dans le conteneur pr
   expect(html).not.toContain('p-joueur__cote');
 });
 
-test.each([true, false])('tournois après les passages (%s) ; sans les deux, aucun conteneur principal', async (avec) => {
-  servir({ passages: avec ? FICHE.passages : [], tournois: avec ? JOUES : { nombre: 0, derniers: [] } });
+test.each([true, false])(
+  'tournois après les passages (%s) ; sans les deux, aucun conteneur principal',
+  async (avec) => {
+    servir({ passages: avec ? FICHE.passages : [], tournois: avec ? JOUES : { nombre: 0, derniers: [] } });
 
-  const html = await rendre();
+    const html = await rendre();
 
-  expect(titres(html)).toEqual([...(avec ? ['Teams', 'Tournois'] : []), 'Gamertags', 'Partager ce profil']);
-  expect(html.includes('p-joueur__principal')).toBe(avec);
-});
+    expect(titres(html)).toEqual([...(avec ? ['Teams', 'Tournois'] : []), 'Gamertags', 'Partager ce profil']);
+    expect(html.includes('p-joueur__principal')).toBe(avec);
+  },
+);
 
 test('la team qui alignait a son lien', async () => {
   servir({ passages: [], teams: [], tournois: JOUES });

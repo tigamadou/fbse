@@ -29,7 +29,10 @@ const ficheJoueur: Traduction<typeof fr> = {
     panne: { indisponible: 'Tournaments unavailable', explication: 'These tournaments could not be loaded.' },
   },
   demo: {
-    joues: { titre: 'Played tournaments', cas: { complet: 'Full list', sansLiens: 'Pages not open yet', long: 'Long names' } },
+    joues: {
+      titre: 'Played tournaments',
+      cas: { complet: 'Full list', sansLiens: 'Pages not open yet', long: 'Long names' },
+    },
     enTete: {
       titre: 'Profile header',
       cas: {

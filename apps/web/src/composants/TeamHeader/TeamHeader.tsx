@@ -60,9 +60,7 @@ export function TeamHeader({ team, langue, lien, adresseClub }: Proprietes): Rea
               )}
             </li>
           )}
-          {tournois.nombre > 0 && (
-            <li>{t.tournoisJoues(formaterNombre(tournois.nombre, langue), tournois.nombre)}</li>
-          )}
+          {tournois.nombre > 0 && <li>{t.tournoisJoues(formaterNombre(tournois.nombre, langue), tournois.nombre)}</li>}
           {creation && (
             <li>
               {avant}

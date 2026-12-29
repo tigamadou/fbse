@@ -242,7 +242,10 @@ for (const { prefixe, langue, titre } of [
   { prefixe: '', langue: 'fr', titre: 'Tournois de Cotonou Titans' },
   { prefixe: '/en', langue: 'en', titre: 'Cotonou Titans’s tournaments' },
 ] as const) {
-  test(`${prefixe}/teams/cotonou-titans/tournois : la liste, accessible, sans débordement`, async ({ page, request }, info) => {
+  test(`${prefixe}/teams/cotonou-titans/tournois : la liste, accessible, sans débordement`, async ({
+    page,
+    request,
+  }, info) => {
     const joues = await (await request.get(`/api/v1/teams/cotonou-titans/tournois?langue=${langue}`)).json();
     expect(joues.total).toBeGreaterThan(0);
     const reponse = await page.goto(`${prefixe}/teams/cotonou-titans/tournois`);
@@ -258,9 +261,7 @@ for (const { prefixe, langue, titre } of [
     await capturer(page, `team-tournois-page-${langue}-${info.project.name}`);
   });
 
-  test(`${prefixe} : « Voir tout » mène à la page des tournois, et ?page=999 montre la dernière`, async ({
-    page,
-  }) => {
+  test(`${prefixe} : « Voir tout » mène à la page des tournois, et ?page=999 montre la dernière`, async ({ page }) => {
     await page.goto(`${prefixe}/teams/cotonou-titans`);
     await page.locator('.p-team__voir-tout').click();
     await expect(page).toHaveURL(new RegExp(`${prefixe}/teams/cotonou-titans/tournois$`));

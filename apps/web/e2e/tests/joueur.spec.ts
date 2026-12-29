@@ -51,7 +51,9 @@ const debordement = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const titresDesBlocs = (page: Page) => page.locator('.p-joueur__blocs h2');
 const attendus = ({ passages, gamertags, tournois }: Fiche, titres: string[]) =>
-  titres.filter((_titre, rang) => [passages.length > 0, tournois.derniers.length > 0, gamertags.length > 0, true][rang]);
+  titres.filter(
+    (_titre, rang) => [passages.length > 0, tournois.derniers.length > 0, gamertags.length > 0, true][rang],
+  );
 const BLOCS = {
   fr: ['Teams', 'Tournois', 'Gamertags', 'Partager ce profil'],
   en: ['Teams', 'Tournaments', 'Gamertags', 'Share this profile'],
@@ -353,7 +355,10 @@ for (const { prefixe, langue, titre } of [
   { prefixe: '', langue: 'fr', titre: 'Tournois de Kpakpato' },
   { prefixe: '/en', langue: 'en', titre: 'Kpakpato’s tournaments' },
 ] as const) {
-  test(`${prefixe}/joueurs/kpakpato/tournois : la liste, accessible, sans débordement`, async ({ page, request }, info) => {
+  test(`${prefixe}/joueurs/kpakpato/tournois : la liste, accessible, sans débordement`, async ({
+    page,
+    request,
+  }, info) => {
     const joues = await (await request.get(`/api/v1/joueurs/kpakpato/tournois?langue=${langue}`)).json();
     expect(joues.total).toBeGreaterThan(0);
     const reponse = await page.goto(`${prefixe}/joueurs/kpakpato/tournois`);
@@ -369,9 +374,7 @@ for (const { prefixe, langue, titre } of [
     await capturer(page, `joueur-tournois-page-${langue}-${info.project.name}`);
   });
 
-  test(`${prefixe} : « Voir tout » mène à la page des tournois, et ?page=999 montre la dernière`, async ({
-    page,
-  }) => {
+  test(`${prefixe} : « Voir tout » mène à la page des tournois, et ?page=999 montre la dernière`, async ({ page }) => {
     await page.goto(`${prefixe}/joueurs/kpakpato`);
     await page.locator('.p-joueur__voir-tout').click();
     await expect(page).toHaveURL(new RegExp(`${prefixe}/joueurs/kpakpato/tournois$`));

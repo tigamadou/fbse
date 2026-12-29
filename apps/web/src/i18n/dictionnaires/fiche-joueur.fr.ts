@@ -32,7 +32,10 @@ const ficheJoueur = {
     panne: { indisponible: 'Tournois indisponibles', explication: 'Ces tournois n’ont pas pu être chargés.' },
   },
   demo: {
-    joues: { titre: 'Tournois joués', cas: { complet: 'Liste complète', sansLiens: 'Pages pas encore ouvertes', long: 'Noms longs' } },
+    joues: {
+      titre: 'Tournois joués',
+      cas: { complet: 'Liste complète', sansLiens: 'Pages pas encore ouvertes', long: 'Noms longs' },
+    },
     enTete: {
       titre: 'En-tête d’un profil',
       cas: {

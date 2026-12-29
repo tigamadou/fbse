@@ -118,7 +118,11 @@ test('team absente : aucune ligne', () => {
 test('un nom resté en français est marqué sur la page anglaise, et là seulement', () => {
   const nom = '.c-played-tournaments__nom';
 
-  expect(lire(rendre({ langue: 'en' })).querySelector(nom)!.getAttribute('lang')).toBe('fr');
+  expect(
+    lire(rendre({ langue: 'en' }))
+      .querySelector(nom)!
+      .getAttribute('lang'),
+  ).toBe('fr');
   expect(lire(rendre()).querySelector(nom)!.hasAttribute('lang')).toBe(false);
   const traduit = rendre({ langue: 'en', tournois: [tournoi({ langue: 'en' })] });
 

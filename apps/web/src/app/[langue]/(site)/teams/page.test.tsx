@@ -362,7 +362,17 @@ test('le tri par tournois joués est demandé à l’API, et la colonne le porte
 });
 
 test.each([
-  ['fr', ['Nom, A à Z', 'Nom, Z à A', 'Les plus anciennes', 'Les plus récentes', 'Le moins de tournois', 'Le plus de tournois']],
+  [
+    'fr',
+    [
+      'Nom, A à Z',
+      'Nom, Z à A',
+      'Les plus anciennes',
+      'Les plus récentes',
+      'Le moins de tournois',
+      'Le plus de tournois',
+    ],
+  ],
   ['en', ['Name, A to Z', 'Name, Z to A', 'Oldest first', 'Newest first', 'Fewest tournaments', 'Most tournaments']],
 ])('six choix de tri en %s', async (langue, libelles) => {
   const html = await rendre({}, langue);

@@ -53,7 +53,11 @@ export default async function DemoEnTeteTeam({ params }: Proprietes) {
   const cas: { repere: string; titre: string; team: Partial<FicheTeam> }[] = [
     { repere: 'complet', titre: enTete.cas.complet, team: {} },
     { repere: 'logo', titre: enTete.cas.logo, team: { logo: imageDemo(2) } },
-    { repere: 'minimal', titre: enTete.cas.minimal, team: { jeux: [], club: null, creation: null, tournois: { nombre: 0, derniers: [] } } },
+    {
+      repere: 'minimal',
+      titre: enTete.cas.minimal,
+      team: { jeux: [], club: null, creation: null, tournois: { nombre: 0, derniers: [] } },
+    },
     {
       repere: 'long',
       titre: enTete.cas.long,

@@ -134,7 +134,6 @@ test('le schéma généré respecte le contrat', () => {
   const lue = (servie: Servie): FicheTeam => servie;
   const ecrite = (fiche: FicheTeam): Servie => fiche;
 
-
   expect(ecrite(lue(FICHE))).toBe(FICHE);
 });
 

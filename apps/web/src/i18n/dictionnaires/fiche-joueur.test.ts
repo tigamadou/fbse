@@ -30,7 +30,10 @@ test('la description nomme le joueur quand son nom est publié, et sinon ne chan
 });
 
 test('les tournois joués s’accordent à 1 et à 2 (fr, en)', () => {
-  expect([fr.tournoisJoues('1', 1), fr.tournoisJoues('2', 2)]).toEqual(['1\u00a0tournoi joué', '2\u00a0tournois joués']);
+  expect([fr.tournoisJoues('1', 1), fr.tournoisJoues('2', 2)]).toEqual([
+    '1\u00a0tournoi joué',
+    '2\u00a0tournois joués',
+  ]);
   expect([en.tournoisJoues('1', 1), en.tournoisJoues('2', 2)]).toEqual([
     '1\u00a0tournament played',
     '2\u00a0tournaments played',

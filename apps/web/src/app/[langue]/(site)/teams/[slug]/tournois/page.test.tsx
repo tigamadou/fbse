@@ -121,18 +121,21 @@ test.each(['fiche', 'tournois'])('404 de la route « %s » : la page est introuv
   await expect(generateMetadata(proprietes())).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
 });
 
-test.each(['fiche', 'tournois'])('panne de la route « %s » : non indexée, « Réessayer » garde la page', async (route) => {
-  if (route === 'fiche') fiche.statut = 500;
-  else joues.statut = 500;
+test.each(['fiche', 'tournois'])(
+  'panne de la route « %s » : non indexée, « Réessayer » garde la page',
+  async (route) => {
+    if (route === 'fiche') fiche.statut = 500;
+    else joues.statut = 500;
 
-  const html = await rendre({ page: '2' });
+    const html = await rendre({ page: '2' });
 
-  expect(html).toContain('<meta name="robots" content="noindex"/>');
-  expect(html.match(/<h1[^>]*>/g)).toHaveLength(1);
-  expect(html).toContain('Tournois indisponibles');
-  expect(html).toMatch(/<a [^>]*href="\/teams\/cotonou-titans\/tournois\?page=2"[^>]*>Réessayer<\/a>/);
-  expect(Object.keys(await generateMetadata(proprietes()))).toEqual(['title']);
-});
+    expect(html).toContain('<meta name="robots" content="noindex"/>');
+    expect(html.match(/<h1[^>]*>/g)).toHaveLength(1);
+    expect(html).toContain('Tournois indisponibles');
+    expect(html).toMatch(/<a [^>]*href="\/teams\/cotonou-titans\/tournois\?page=2"[^>]*>Réessayer<\/a>/);
+    expect(Object.keys(await generateMetadata(proprietes()))).toEqual(['title']);
+  },
+);
 
 test('en panne sans page demandée, « Réessayer » revient à la première', async () => {
   joues.statut = 500;

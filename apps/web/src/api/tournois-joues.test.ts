@@ -101,12 +101,15 @@ test('pas de réponse en trois secondes : « indisponible »', { timeout: 10_000
   expect(performance.now() - debut).toBeGreaterThan(2900);
 });
 
-test.each(['..', 'é', 'a/b', '', 'a'.repeat(201)])('aucune demande pour une adresse mal formée « %s »', async (slug) => {
-  const chemins = await api(json(200, JOUES));
+test.each(['..', 'é', 'a/b', '', 'a'.repeat(201)])(
+  'aucune demande pour une adresse mal formée « %s »',
+  async (slug) => {
+    const chemins = await api(json(200, JOUES));
 
-  expect(await lireTournoisJoues('joueurs', slug, 'fr')).toEqual({ etat: 'introuvable' });
-  expect(chemins).toEqual([]);
-});
+    expect(await lireTournoisJoues('joueurs', slug, 'fr')).toEqual({ etat: 'introuvable' });
+    expect(chemins).toEqual([]);
+  },
+);
 
 test('le schéma généré respecte le contrat', () => {
   type Joueur = paths['/api/v1/joueurs/{slug}/tournois']['get']['responses'][200]['content']['application/json'];

@@ -388,13 +388,17 @@ test.describe('« Appliquer » sans JavaScript', () => {
     ] as const) {
       await page.goto(`${prefixe}${CHEMIN}`);
       const bouton = (await page.getByRole('button', { name: appliquer }).boundingBox())!;
-      const liens = await page.locator('.c-directory-filters__lien').evaluateAll((elements) =>
-        elements.map((e) => e.getBoundingClientRect().toJSON() as DOMRect),
-      );
+      const liens = await page
+        .locator('.c-directory-filters__lien')
+        .evaluateAll((elements) => elements.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
 
       expect(liens.length).toBe(6);
       const recouverts = liens.filter(
-        (l) => bouton.x < l.right && bouton.x + bouton.width > l.left && bouton.y < l.bottom && bouton.y + bouton.height > l.top,
+        (l) =>
+          bouton.x < l.right &&
+          bouton.x + bouton.width > l.left &&
+          bouton.y < l.bottom &&
+          bouton.y + bouton.height > l.top,
       );
       expect(recouverts, prefixe).toEqual([]);
     }

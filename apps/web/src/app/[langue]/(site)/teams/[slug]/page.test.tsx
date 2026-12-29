@@ -316,17 +316,20 @@ test('sans tournoi : ni titre, ni section, ni « Voir tout »', async () => {
 test.each([
   ['fr', '', 'Voir tout', 'Voir tout\u00a0: les tournois de Cotonou Titans'],
   ['en', '/en', 'View all', 'View all: Cotonou Titans’s tournaments'],
-])('le bloc des tournois en %s : la liste, puis « Voir tout » vers la page paginée', async (langue, prefixe, texte, nom) => {
-  servir({ tournois: JOUES });
+])(
+  'le bloc des tournois en %s : la liste, puis « Voir tout » vers la page paginée',
+  async (langue, prefixe, texte, nom) => {
+    servir({ tournois: JOUES });
 
-  const html = await rendre(langue);
+    const html = await rendre(langue);
 
-  expect(titres(html)).toContain(langue === 'fr' ? 'Tournois' : 'Tournaments');
-  expect(html).toContain('c-played-tournaments');
-  expect(html).toContain('Coupe fictive');
-  expect(html).toMatch(new RegExp(`<a [^>]*href="${prefixe}/teams/cotonou-titans/tournois"[^>]*>${texte}</a>`));
-  expect(html).toContain(`aria-label="${nom}"`);
-});
+    expect(titres(html)).toContain(langue === 'fr' ? 'Tournois' : 'Tournaments');
+    expect(html).toContain('c-played-tournaments');
+    expect(html).toContain('Coupe fictive');
+    expect(html).toMatch(new RegExp(`<a [^>]*href="${prefixe}/teams/cotonou-titans/tournois"[^>]*>${texte}</a>`));
+    expect(html).toContain(`aria-label="${nom}"`);
+  },
+);
 
 test('registre des tournois fermé : aucun lien vers un tournoi ; ouvert : un lien vers sa fiche', async () => {
   servir({ tournois: JOUES });

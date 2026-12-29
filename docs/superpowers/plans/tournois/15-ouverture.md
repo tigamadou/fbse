@@ -27,7 +27,7 @@ lot `15-ouverture`, 15e de 15 lots.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 8
+Statut : ✅ lot terminé
 
 - [x] **Tâche 1** Bascule liste et calendrier · `feature/tournois-15-ouverture`
 - [x] **Tâche 2** Liens entre les pages de la mission
@@ -36,7 +36,7 @@ Statut : 🟡 en cours · Prochaine tâche : 8
 - [x] **Tâche 5** Tests navigateur existants
 - [x] **Tâche 6** Parcours d'ensemble
 - [x] **Tâche 7** En-tête, poids, contrôle visuel, § 14, README des specs
-- [ ] **Tâche 8** Vérification du lot
+- [x] **Tâche 8** Vérification du lot
 
 > Reprise : (vide)
 

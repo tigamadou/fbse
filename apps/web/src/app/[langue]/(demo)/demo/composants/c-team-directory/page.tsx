@@ -36,6 +36,7 @@ function comparer({ colonne, sens }: Tri) {
   const ordre = sens === 'asc' ? 1 : -1;
   return (a: LigneTeam, b: LigneTeam) => {
     if (colonne === 'nom') return ordre * a.nom.localeCompare(b.nom, 'fr');
+    if (colonne === 'tournois') return ordre * (a.tournois - b.tournois);
     if (!a.creation || !b.creation) return Number(!a.creation) - Number(!b.creation);
     return ordre * a.creation.localeCompare(b.creation);
   };
@@ -67,7 +68,7 @@ export default async function DemoAnnuaireTeams({ params, searchParams }: Propri
   ];
   const club = clubs.find(({ valeur }) => valeur === premiere(parametres, 'club'));
   const vue = premiere(parametres, 'vue') === 'tableau' ? 'tableau' : 'cartes';
-  const tri = lireTri(parametres, ['nom', 'anciennete'], { colonne: 'nom', sens: 'asc' });
+  const tri = lireTri(parametres, ['nom', 'anciennete', 'tournois'], { colonne: 'nom', sens: 'asc' });
 
   const trouvees = TEAMS.filter(
     (t) =>

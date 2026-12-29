@@ -349,3 +349,42 @@ test('langue inconnue : 404', async () => {
   await expect(rendre({}, 'de')).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
   await expect(generateMetadata(proprietes({}, 'de'))).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
 });
+
+const PAR_TOURNOIS = { tri: 'tournois', sens: 'desc' };
+
+test('le tri par tournois joués est demandé à l’API, et la colonne le porte', async () => {
+  const html = await rendre({ ...PAR_TOURNOIS, vue: 'tableau' });
+
+  expect(demandes).toEqual(['/api/v1/teams?tri=tournois&sens=desc']);
+  expect(html.match(/aria-sort/g)).toHaveLength(1);
+  expect(html).toMatch(/aria-sort="descending"><a [^>]*>Tournois/);
+  expect(html).toContain('Trier\u00a0: Le plus de tournois');
+});
+
+test.each([
+  ['fr', ['Nom, A à Z', 'Nom, Z à A', 'Les plus anciennes', 'Les plus récentes', 'Le moins de tournois', 'Le plus de tournois']],
+  ['en', ['Name, A to Z', 'Name, Z to A', 'Oldest first', 'Newest first', 'Fewest tournaments', 'Most tournaments']],
+])('six choix de tri en %s', async (langue, libelles) => {
+  const html = await rendre({}, langue);
+
+  for (const libelle of libelles) expect(html).toContain(libelle);
+});
+
+test('les puces et les pages gardent le tri', async () => {
+  servir({ base: 50, total: 50 });
+  const html = await rendre({ ...PAR_TOURNOIS, jeu: 'tekken-8' });
+  const gardes = liens(html).filter((href) => /[?&]page=/.test(href));
+
+  expect(gardes.length).toBeGreaterThan(1);
+  for (const href of gardes) expect(href).toContain('tri=tournois&sens=desc');
+  expect(html).toContain('href="/teams?tri=tournois&sens=desc"');
+});
+
+test('l’adresse canonique garde le tri ; filtrée, la page n’est pas indexée', async () => {
+  const nue = await generateMetadata(proprietes(PAR_TOURNOIS));
+
+  expect(nue.alternates?.canonical).toBe('https://fbse.bj/teams?tri=tournois&sens=desc');
+  const filtree = await generateMetadata(proprietes({ ...PAR_TOURNOIS, jeu: 'tekken-8' }));
+
+  expect(filtree.robots).toMatchObject({ index: false });
+});

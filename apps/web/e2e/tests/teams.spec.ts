@@ -298,3 +298,105 @@ test.describe('sans JavaScript', () => {
     expect(parametres(page)).toEqual({ tri: 'anciennete', page: '2' });
   });
 });
+
+test('le tri par tournois joués, dans les deux sens, à toute largeur', async ({ page, request }) => {
+  const [depart, plus, moins] = [
+    await lire(request),
+    await lire(request, '?tri=tournois&sens=desc'),
+    await lire(request, '?tri=tournois'),
+  ];
+  expect(attendus(plus)).not.toEqual(attendus(depart));
+  expect(attendus(moins)).not.toEqual(attendus(plus));
+
+  await page.goto(CHEMIN);
+  await ouvrirTri(page);
+  await page.getByRole('link', { name: 'Le plus de tournois' }).click();
+  await expect(page).toHaveURL(/tri=tournois&sens=desc/);
+  await expect(noms(page)).toHaveText(attendus(plus));
+
+  await ouvrirTri(page);
+  await page.getByRole('link', { name: 'Le moins de tournois' }).click();
+  await expect(page).toHaveURL(/tri=tournois&sens=asc/);
+  await expect(noms(page)).toHaveText(attendus(moins));
+});
+
+test('le tableau trié par tournois tient dans la largeur', async ({ page }, info) => {
+  test.skip(largeur(page) < 768, 'Le tableau n’existe qu’à partir de 768 px');
+  for (const [prefixe, titre] of [
+    ['', 'Tournois'],
+    ['/en', 'Tournaments'],
+  ] as const) {
+    await page.goto(`${prefixe}${CHEMIN}?tri=tournois&sens=desc&vue=tableau`);
+    const cadre = page.getByRole('region').filter({ has: page.locator('table') });
+
+    await expect(cadre.getByRole('columnheader', { name: titre })).toHaveAttribute('aria-sort', 'descending');
+    expect(await cadre.evaluate((e) => e.scrollWidth - e.clientWidth), prefixe).toBe(0);
+    expect(await debordement(page), prefixe).toBe(0);
+    await page.screenshot({
+      path: `resultats/captures/teams-tournois-${prefixe ? 'en' : 'fr'}-${info.project.name}.png`,
+      fullPage: true,
+      style: 'nextjs-portal { display: none }',
+    });
+  }
+});
+
+test.describe('tri par tournois sans JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('le lien de tri change la liste', async ({ page, request }) => {
+    test.skip(largeur(page) < 768, 'Sous 768 px, le tri est une feuille qui demande JavaScript');
+    const plus = await lire(request, '?tri=tournois&sens=desc');
+    await page.goto(CHEMIN);
+    await page.getByRole('link', { name: 'Le plus de tournois' }).click();
+
+    await expect(noms(page)).toHaveText(attendus(plus));
+  });
+});
+
+test('les en-têtes du tableau ne se coupent pas au milieu d’un mot', async ({ page }) => {
+  test.skip(largeur(page) < 768, 'Le tableau n’existe qu’à partir de 768 px');
+  for (const prefixe of ['', '/en']) {
+    await page.goto(`${prefixe}${CHEMIN}?tri=tournois&sens=desc&vue=tableau`);
+    const coupes = await page.locator('.c-team-directory__tableau thead th').evaluateAll((entetes) =>
+      entetes.flatMap((entete) => {
+        const noeuds = document.createTreeWalker(entete, NodeFilter.SHOW_TEXT);
+        const mots: string[] = [];
+        for (let noeud = noeuds.nextNode(); noeud; noeud = noeuds.nextNode()) {
+          for (const trouve of noeud.textContent!.matchAll(/\S+/g)) {
+            const portee = document.createRange();
+            portee.setStart(noeud, trouve.index);
+            portee.setEnd(noeud, trouve.index + trouve[0].length);
+            if (portee.getClientRects().length > 1) mots.push(trouve[0]);
+          }
+        }
+        return mots;
+      }),
+    );
+
+    expect(coupes, prefixe).toEqual([]);
+  }
+});
+
+test.describe('« Appliquer » sans JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('ne recouvre aucun choix de tri', async ({ page }) => {
+    test.skip(largeur(page) < 1024, 'Sous 1024 px, les listes sont dans le volet');
+    for (const [prefixe, appliquer] of [
+      ['', 'Appliquer'],
+      ['/en', 'Apply'],
+    ] as const) {
+      await page.goto(`${prefixe}${CHEMIN}`);
+      const bouton = (await page.getByRole('button', { name: appliquer }).boundingBox())!;
+      const liens = await page.locator('.c-directory-filters__lien').evaluateAll((elements) =>
+        elements.map((e) => e.getBoundingClientRect().toJSON() as DOMRect),
+      );
+
+      expect(liens.length).toBe(6);
+      const recouverts = liens.filter(
+        (l) => bouton.x < l.right && bouton.x + bouton.width > l.left && bouton.y < l.bottom && bouton.y + bouton.height > l.top,
+      );
+      expect(recouverts, prefixe).toEqual([]);
+    }
+  });
+});

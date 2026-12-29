@@ -356,3 +356,44 @@ test.each([
 ])('en %s, le champ de recherche s’appelle « %s »', async (langue, libelle) => {
   expect(await rendre({}, langue)).toContain(libelle);
 });
+
+const PAR_TOURNOIS = { tri: 'tournois', sens: 'desc' };
+
+test('le tri par tournois joués est demandé à l’API, et la colonne le porte', async () => {
+  const html = await rendre(PAR_TOURNOIS);
+
+  expect(demandes).toEqual(['/api/v1/joueurs?tri=tournois&sens=desc']);
+  expect(html.match(/aria-sort/g)).toHaveLength(1);
+  expect(html).toMatch(/aria-sort="descending"><a [^>]*>Tournois/);
+  expect(html).toContain('Trier\u00a0: Le plus de tournois');
+});
+
+test.each([
+  ['fr', ['Pseudo, A à Z', 'Pseudo, Z à A', 'Le moins de tournois', 'Le plus de tournois']],
+  ['en', ['Nickname, A to Z', 'Nickname, Z to A', 'Fewest tournaments', 'Most tournaments']],
+])('quatre choix de tri en %s', async (langue, libelles) => {
+  const html = await rendre({}, langue);
+
+  for (const libelle of libelles) expect(html).toContain(libelle);
+});
+
+test('les puces, l’index et les pages gardent le tri', async () => {
+  servir({ base: 50, total: 50 });
+  const html = await rendre({ ...PAR_TOURNOIS, jeu: 'tekken-8' });
+  const gardes = liens(html).filter((href) => /[?&](lettre|page)=/.test(href));
+
+  expect(gardes.length).toBeGreaterThan(2);
+  for (const href of gardes) expect(href).toContain('tri=tournois&sens=desc');
+  // La puce du jeu et « Tout effacer » : le tri n’en a pas
+  expect(puces(html)).toHaveLength(2);
+  expect(html).toContain('href="/joueurs?tri=tournois&sens=desc"');
+});
+
+test('l’adresse canonique garde le tri ; filtrée, la page n’est pas indexée', async () => {
+  const nue = await generateMetadata(proprietes(PAR_TOURNOIS));
+
+  expect(nue.alternates?.canonical).toBe('https://fbse.bj/joueurs?tri=tournois&sens=desc');
+  const filtree = await generateMetadata(proprietes({ ...PAR_TOURNOIS, jeu: 'tekken-8' }));
+
+  expect(filtree.robots).toMatchObject({ index: false });
+});

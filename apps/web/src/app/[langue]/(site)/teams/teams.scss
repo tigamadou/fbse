@@ -39,6 +39,13 @@
 
     .c-directory-filters {
       flex: 1;
+
+      // Six choix de tri : sans JavaScript, « Appliquer » se pose au bout de leur rangée, qui lui laisse la place
+      @include mq(lg) {
+        .c-directory-filters__tri {
+          padding-inline-end: calc(#{sp(16)} * 2);
+        }
+      }
     }
   }
 

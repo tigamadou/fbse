@@ -66,6 +66,14 @@ export function TeamDirectory({ langue, chemin, parametres, teams, vue, tri, adr
         creation ? <time dateTime={creation}>{formaterMois(creation, langue)}</time> : absent(textes.absent.creation),
       triable: true,
     },
+    {
+      cle: 'tournois',
+      titre: textes.colonnes.tournois,
+      rendu: ({ tournois }) => formaterNombre(tournois, langue),
+      numerique: true,
+      triable: true,
+      premierSens: 'desc',
+    },
   ];
 
   return (

@@ -11,6 +11,7 @@ type Fiche = {
   teams: { slug: string; nom: string }[];
   gamertags: unknown[];
   passages: { team: { slug: string }; sortie: string | null }[];
+  tournois: { nombre: number; derniers: { slug: string }[] };
 };
 
 // Constantes de démonstration (apps/api/apps/joueurs/demo.py)
@@ -49,11 +50,11 @@ async function tous(request: APIRequestContext): Promise<{ slug: string; pseudo:
 const debordement = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const titresDesBlocs = (page: Page) => page.locator('.p-joueur__blocs h2');
-const attendus = ({ passages, gamertags }: Fiche, titres: string[]) =>
-  titres.filter((_titre, rang) => [passages.length > 0, gamertags.length > 0, true][rang]);
+const attendus = ({ passages, gamertags, tournois }: Fiche, titres: string[]) =>
+  titres.filter((_titre, rang) => [passages.length > 0, tournois.derniers.length > 0, gamertags.length > 0, true][rang]);
 const BLOCS = {
-  fr: ['Teams', 'Gamertags', 'Partager ce profil'],
-  en: ['Teams', 'Gamertags', 'Share this profile'],
+  fr: ['Teams', 'Tournois', 'Gamertags', 'Partager ce profil'],
+  en: ['Teams', 'Tournaments', 'Gamertags', 'Share this profile'],
 };
 const capturer = (page: Page, nom: string) =>
   page.screenshot({ path: `resultats/captures/${nom}.png`, fullPage: true, style: 'nextjs-portal { display: none }' });
@@ -80,7 +81,7 @@ for (const { prefixe, langue, accueil, annuaire, actuel } of [
     expect(await debordement(page)).toBe(0);
     await page.evaluate(() => document.fonts.ready);
     const cibles = page.locator(
-      '.c-profile-header__actions .c-share-panel__declencheur, a.c-profile-header__team, .c-share-card a, .c-breadcrumb__lien',
+      '.c-profile-header__actions .c-share-panel__declencheur, a.c-profile-header__team, .c-share-card a, .c-breadcrumb__lien, .p-joueur__voir-tout, a.c-played-tournaments__lien',
     );
     expect(await zonesTropPetites(await cibles.all())).toEqual([]);
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -149,8 +150,8 @@ test('des noms de 80 caractères, avec et sans espace, n’élargissent pas la p
 
 test('un bloc absent ne laisse aucune colonne vide', async ({ page }) => {
   for (const [retire, reste] of [
-    ['.p-joueur__passages', '.p-joueur__cote'],
-    ['.p-joueur__cote', '.p-joueur__passages'],
+    ['.p-joueur__principal', '.p-joueur__cote'],
+    ['.p-joueur__cote', '.p-joueur__principal'],
   ]) {
     await page.goto('/joueurs/kpakpato');
     await attendreHydratation(page.locator('.c-profile-header__actions .c-share-panel__declencheur'));
@@ -310,3 +311,40 @@ test.describe('sans JavaScript', () => {
     await expect(page).toHaveURL(/\/qr\/j\/kpakpato$/);
   });
 });
+
+/** Le premier de l'annuaire trié par tournois joués, dans le sens demandé. */
+const premier = async (request: APIRequestContext, sens: 'asc' | 'desc'): Promise<{ slug: string; tournois: number }> =>
+  (await (await request.get(`/api/v1/joueurs?tri=tournois&sens=${sens}`)).json()).joueurs[0];
+
+for (const { prefixe, langue, titre, voirTout } of [
+  { prefixe: '', langue: 'fr', titre: 'Tournois', voirTout: 'Voir tout' },
+  { prefixe: '/en', langue: 'en', titre: 'Tournaments', voirTout: 'View all' },
+] as const) {
+  test(`${prefixe}/joueurs : le bloc « ${titre} » du plus actif, dix lignes au plus, sans lien mort`, async ({
+    page,
+    request,
+  }, info) => {
+    const { slug } = await premier(request, 'desc');
+    const fiche = await (await request.get(`/api/v1/joueurs/${slug}?langue=${langue}`)).json();
+    expect(fiche.tournois.nombre).toBeGreaterThan(0);
+    await page.goto(`${prefixe}/joueurs/${slug}`);
+
+    const bloc = page.locator('.p-joueur__tournois');
+    await expect(bloc.getByRole('heading', { level: 2 })).toHaveText(titre);
+    await expect(bloc.locator('.c-played-tournaments > li')).toHaveCount(Math.min(fiche.tournois.nombre, 10));
+    await expect(page.locator('.c-profile-header__tournois').filter({ hasText: /tournoi|tournament/ })).toContainText(
+      String(fiche.tournois.nombre),
+    );
+    // Les pages des tournois ne sont pas ouvertes
+    await expect(page.locator('a[href*="/tournois/"]:not([href*="/joueurs/"])')).toHaveCount(0);
+    const lien = bloc.locator('.p-joueur__voir-tout');
+    await expect(lien).toHaveText(voirTout);
+    await expect(lien).toHaveAttribute('href', `${prefixe}/joueurs/${slug}/tournois`);
+    expect(await zonesTropPetites([lien])).toEqual([]);
+    expect(await debordement(page)).toBe(0);
+    await capturer(page, `joueur-tournois-bloc-${langue}-${info.project.name}`);
+  });
+}
+
+// Aucun cas « sans tournoi » ici : en démonstration chaque joueur affichable en a joué au moins un. Il est prouvé par
+// les tests de la page, et dans le navigateur sur une team (team.spec.ts).

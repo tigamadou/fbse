@@ -10,6 +10,7 @@ import { GameHeader } from '@/composants/GameHeader/GameHeader';
 import { StatTile } from '@/composants/StatTile/StatTile';
 import { TeamList } from '@/composants/TeamList/TeamList';
 import { TournamentList } from '@/composants/TournamentList/TournamentList';
+import { adresseAvec } from '@/composants/FilterChips/adresse';
 import { adresseDisponible } from '@/config/disponibilite';
 import { choisir } from '@/i18n/dictionnaire';
 import ficheJeuEn from '@/i18n/dictionnaires/fiche-jeu.en';
@@ -134,8 +135,11 @@ export default async function PageJeu(proprietes: Proprietes) {
   const t = textesDe(langue);
   const { presentation, a_venir, teams, communautes, passes } = jeu;
   const lien = await lireLien(jeu.lien.prefixe, jeu.lien.code, langue);
-  const tournois = adresseDisponible('tournois', langue);
   // Les annuaires filtrés n'ont pas de jeu désactivé ; les vignettes et les lignes, elles, gardent leur lien
+  const tournois = (statut?: 'termine') => {
+    const adresse = jeu.actif ? adresseDisponible('tournois', langue) : undefined;
+    return adresse && adresseAvec(adresse, { jeu: jeu.slug, statut });
+  };
   const annuaire = (cle: 'teams' | 'communautes') => {
     const adresse = jeu.actif ? adresseDisponible(cle, langue) : undefined;
     return adresse && `${adresse}?jeu=${jeu.slug}`;
@@ -158,7 +162,7 @@ export default async function PageJeu(proprietes: Proprietes) {
             </Bloc>
           )}
           {a_venir.length > 0 && (
-            <Bloc classe="p-jeu__a-venir" titre={t.aVenir} tout={tournois} langue={langue}>
+            <Bloc classe="p-jeu__a-venir" titre={t.aVenir} tout={tournois()} langue={langue}>
               <TournamentList
                 type="a-venir"
                 tournois={a_venir}
@@ -185,7 +189,7 @@ export default async function PageJeu(proprietes: Proprietes) {
       )}
       {passes.length > 0 && (
         <div className="l-container">
-          <Bloc classe="p-jeu__passes" titre={t.passes} tout={tournois} langue={langue}>
+          <Bloc classe="p-jeu__passes" titre={t.passes} tout={tournois('termine')} langue={langue}>
             <TournamentList type="passes" tournois={passes} langue={langue} adresses={adresses('tournois', passes)} />
           </Bloc>
         </div>

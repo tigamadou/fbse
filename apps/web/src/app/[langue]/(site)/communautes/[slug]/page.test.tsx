@@ -66,7 +66,11 @@ const servir = (autres: Partial<FicheCommunaute> = {}) => {
   reponseFiche = json(200, fiche(autres));
 };
 
-const OUVERTES = { contact: PAGES.contact.disponible, lieux: PAGES.lieux.disponible };
+const OUVERTES = {
+  contact: PAGES.contact.disponible,
+  lieux: PAGES.lieux.disponible,
+  tournois: PAGES.tournois.disponible,
+};
 
 beforeEach(async () => {
   demandes = [];
@@ -74,6 +78,7 @@ beforeEach(async () => {
   reponseLien = json(200, LIEN);
   PAGES.contact.disponible = true;
   PAGES.lieux.disponible = false;
+  PAGES.tournois.disponible = false;
   serveur = createServer((requete, sortie) => {
     demandes.push(requete.url!);
     (requete.url!.startsWith('/api/v1/liens/') ? reponseLien : reponseFiche)(requete, sortie);
@@ -86,6 +91,7 @@ beforeEach(async () => {
 afterEach(() => {
   PAGES.contact.disponible = OUVERTES.contact;
   PAGES.lieux.disponible = OUVERTES.lieux;
+  PAGES.tournois.disponible = OUVERTES.tournois;
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   serveur.closeAllConnections();
@@ -150,7 +156,7 @@ test.each(combinaisons)('à venir %s, passés %s, similaires %s : ni trou ni tit
   ] as const) {
     expect(html.includes(classe), classe).toBe(presente);
   }
-  // Les tournois n'ont pas encore de page ; une similaire a la sienne
+  // Registre des tournois fermé ; une similaire a sa page
   expect(liens(html).filter((href) => href.includes('/tournois'))).toEqual([]);
   expect(liens(html).includes('/communautes/beta')).toBe(s);
   if (s) expect(html).toContain('<h3 class="c-community-directory__titre">');
@@ -362,4 +368,50 @@ test.each([
   servir({ langue: servie, tournois: tournois(servie, servie) });
 
   expect(mentions(await rendre(langue))).toBe(0);
+});
+
+const voirTout = (html: string) =>
+  [...html.matchAll(/<a class="p-communaute__tout" href="([^"]*)">(.*?)<\/a>/g)].map(([, href, contenu]) => [
+    href,
+    contenu!.replace(/<span aria-hidden="true">.*?<\/span>/g, '').replace(/<[^>]+>/g, ''),
+  ]);
+const TOURNOIS = {
+  nombre: 2,
+  a_venir: [{ ...tournoi, lieu: '', statut: 'a-venir' as const }],
+  passes: [{ ...tournoi, slug: 'ancien', lieu: '' }],
+};
+
+test.each([
+  ['fr', '', ['Voir tout, Tournois en cours et à venir', 'Voir tout, Tournois passés']],
+  ['en', '/en', ['See all, Current and upcoming tournaments', 'See all, Past tournaments']],
+])('en %s, un « Voir tout » par bloc, filtré sur la communauté', async (langue, prefixe, noms) => {
+  PAGES.tournois.disponible = true;
+  servir({ tournois: TOURNOIS });
+
+  const html = await rendre(langue);
+
+  expect(voirTout(html)).toEqual([
+    [`${prefixe}/tournois?communaute=tekken-cotonou`, noms[0]],
+    [`${prefixe}/tournois?communaute=tekken-cotonou&statut=termine`, noms[1]],
+  ]);
+  expect(liens(html)).toEqual(expect.arrayContaining([`${prefixe}/tournois/open`, `${prefixe}/tournois/ancien`]));
+});
+
+test('bloc vide : ni titre ni « Voir tout »', async () => {
+  PAGES.tournois.disponible = true;
+  servir({ tournois: { ...TOURNOIS, passes: [] } });
+
+  const html = await rendre();
+
+  expect(titres(html)).not.toContain('Tournois passés');
+  expect(voirTout(html).map(([href]) => href)).toEqual(['/tournois?communaute=tekken-cotonou']);
+});
+
+test('registre des tournois fermé : aucun « Voir tout »', async () => {
+  servir({ tournois: TOURNOIS });
+
+  const html = await rendre();
+
+  expect(titres(html)).toContain('Tournois passés');
+  expect(voirTout(html)).toEqual([]);
 });

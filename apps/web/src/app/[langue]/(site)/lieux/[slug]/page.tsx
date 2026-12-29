@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache, type ReactNode } from 'react';
 import { type FicheLieu, lireFicheLieu } from '@/api/lieux';
@@ -14,6 +15,7 @@ import { VenueContact } from '@/composants/VenueContact/VenueContact';
 import { VenueGallery } from '@/composants/VenueGallery/VenueGallery';
 import { VenueHeader } from '@/composants/VenueHeader/VenueHeader';
 import { aDesCaracteristiques, VenueSpecs } from '@/composants/VenueSpecs/VenueSpecs';
+import { adresseAvec } from '@/composants/FilterChips/adresse';
 import { adresseDisponible } from '@/config/disponibilite';
 import { choisir } from '@/i18n/dictionnaire';
 import annuairesEn from '@/i18n/dictionnaires/annuaires.en';
@@ -86,10 +88,29 @@ function Panne({ langue, slug }: { langue: Langue; slug: string }): ReactNode {
 }
 
 /** Un bloc de la fiche : son titre et son contenu. La page n'en écrit aucun sans contenu. */
-function Bloc({ nom, titre, children }: { nom: string; titre: string; children: ReactNode }): ReactNode {
+type Bloc = {
+  nom: string;
+  titre: string;
+  /** « Voir tout » du bloc ; absent tant que la page visée n'est pas ouverte */
+  tout?: { adresse: string | undefined; libelle: string };
+  children: ReactNode;
+};
+
+function Bloc({ nom, titre, tout, children }: Bloc): ReactNode {
   return (
     <section className={`p-lieu__${nom}`}>
-      <h2 className="p-lieu__titre">{titre}</h2>
+      <div className="p-lieu__tete">
+        <h2 className="p-lieu__titre">{titre}</h2>
+        {tout?.adresse && (
+          // Sans préchargement : il pèserait dans le poids de la page
+          <Link className="p-lieu__tout" href={tout.adresse} prefetch={false}>
+            {tout.libelle}
+            {/* Deux « Voir tout » sur la page : le titre du bloc les distingue */}
+            <span className="u-sr-only">{`, ${titre}`}</span>
+            <span aria-hidden="true"> →</span>
+          </Link>
+        )}
+      </div>
       {children}
     </section>
   );
@@ -129,6 +150,10 @@ export default async function PageLieu(proprietes: Proprietes) {
   const cote = Boolean(contact || accueille_tournois || lien);
   const contactFederation = adresseDisponible('contact', langue);
   const adresses = (liste: { slug: string }[]) => liste.map((l) => adresseDisponible('tournois', langue, l.slug));
+  const voirTout = (statut?: 'termine') => {
+    const annuaire = adresseDisponible('tournois', langue);
+    return { adresse: annuaire && adresseAvec(annuaire, { lieu: lieu.slug, statut }), libelle: t.fiche.voirTout };
+  };
 
   return (
     <main className="p-lieu">
@@ -160,7 +185,7 @@ export default async function PageLieu(proprietes: Proprietes) {
                 </Bloc>
               )}
               {tournois.a_venir.length > 0 && (
-                <Bloc nom="a-venir" titre={t.fiche.aVenir}>
+                <Bloc nom="a-venir" titre={t.fiche.aVenir} tout={voirTout()}>
                   <TournamentList
                     type="a-venir"
                     tournois={tournois.a_venir}
@@ -170,7 +195,7 @@ export default async function PageLieu(proprietes: Proprietes) {
                 </Bloc>
               )}
               {tournois.passes.length > 0 && (
-                <Bloc nom="passes" titre={t.fiche.passes}>
+                <Bloc nom="passes" titre={t.fiche.passes} tout={voirTout('termine')}>
                   <TournamentList
                     type="passes"
                     tournois={tournois.passes}

@@ -34,6 +34,33 @@
     color: $color-ink-2;
   }
 
+  // « Voir tout » au bout de la rangée du titre ; l’écart sous le titre passe à la rangée
+  &__tete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 sp(4);
+    margin-bottom: sp(3);
+  }
+
+  &__tete &__titre {
+    min-width: 0;
+    margin-bottom: 0;
+  }
+
+  &__tout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: sp(1);
+    min-width: $tap-target;
+    min-height: $tap-target;
+    text-decoration: none;
+
+    @include type(label);
+  }
+
   &__titre-panne {
     padding-block: sp(6) sp(4);
 

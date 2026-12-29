@@ -422,3 +422,39 @@ test.each(['fr', 'en'])('aucun contact ni adresse postale dans les métadonnées
 
   for (const prive of [...Object.values(RESPONSABLE), 'Rue fictive 1']) expect(ecrites).not.toContain(prive);
 });
+
+const voirTout = (html: string) =>
+  [...html.matchAll(/<a class="p-lieu__tout" href="([^"]*)">(.*?)<\/a>/g)].map(([, href, contenu]) => [
+    href,
+    contenu!.replace(/<span aria-hidden="true">.*?<\/span>/g, '').replace(/<[^>]+>/g, ''),
+  ]);
+
+test.each([
+  ['fr', '', ['Voir tout, Tournois en cours et à venir', 'Voir tout, Tournois passés']],
+  ['en', '/en', ['See all, Current and upcoming tournaments', 'See all, Past tournaments']],
+])('en %s, un « Voir tout » par bloc, filtré sur le lieu', async (langue, prefixe, noms) => {
+  PAGES.tournois.disponible = true;
+
+  expect(voirTout(await rendre(langue))).toEqual([
+    [`${prefixe}/tournois?lieu=cyber-akpakpa`, noms[0]],
+    [`${prefixe}/tournois?lieu=cyber-akpakpa&statut=termine`, noms[1]],
+  ]);
+});
+
+test('bloc vide : ni titre ni « Voir tout »', async () => {
+  PAGES.tournois.disponible = true;
+  const { tournois } = ficheLieu();
+  servir({ tournois: { ...tournois, a_venir: [] } });
+
+  const html = await rendre();
+
+  expect(titres(html)).not.toContain('Tournois en cours et à venir');
+  expect(voirTout(html).map(([href]) => href)).toEqual(['/tournois?lieu=cyber-akpakpa&statut=termine']);
+});
+
+test('registre des tournois fermé : aucun « Voir tout »', async () => {
+  const html = await rendre();
+
+  expect(titres(html)).toContain('Tournois passés');
+  expect(voirTout(html)).toEqual([]);
+});

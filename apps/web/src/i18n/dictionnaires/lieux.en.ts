@@ -54,6 +54,7 @@ const lieux: Traduction<typeof fr> = {
     'secours-electrique': 'Backup power',
   },
   fiche: {
+    voirTout: 'See all',
     titrePage: (nom: string) => `${nom} — Venues`,
     description: (nom: string, ville: string, departement: string) =>
       `${nom}, a place to play in ${ville} (${departement}).`,

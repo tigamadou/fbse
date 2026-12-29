@@ -75,6 +75,11 @@
     flex: 1 1 100%;
     min-width: 0;
 
+    // La bascule tient sur leur rangée
+    @include mq(md) {
+      flex: 1 1 0;
+    }
+
     form {
       position: relative;
       display: flex;

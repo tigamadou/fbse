@@ -14,6 +14,7 @@ const joueur = (partiel: Partial<LigneJoueur> = {}): LigneJoueur => ({
     { slug: 'a', nom: 'Jeu A', code: 'JA' },
     { slug: 'b', nom: 'Jeu B', code: 'JB' },
   ],
+  tournois: 0,
   ...partiel,
 });
 const vide = joueur({ slug: 'seul', pseudo: 'Seul', departement: null, teams: [], jeux: [] });
@@ -173,4 +174,24 @@ test('sans nom, ni conteneur ni ligne', () => {
   for (const classe of ['c-player-directory__qui', 'c-player-directory__nom', 'c-card__nom']) {
     expect(html).not.toContain(classe);
   }
+});
+
+test.each([
+  ['fr', 'Tournois', '1\u202f234'],
+  ['en', 'Tournaments', '1,234'],
+] as const)('en %s, la colonne des tournois joués, en dernier : nombre formaté, zéro écrit', (langue, titre, ecrit) => {
+  const html = tableau(rendre({ langue, joueurs: [joueur({ tournois: 1234 }), { ...vide, tournois: 0 }] }));
+
+  expect([...html.matchAll(/<th scope="col"[^>]*>(?:<a[^>]*>)?([^<]*)/g)].at(-1)![1]).toBe(titre);
+  expect(html).toContain(`<td class="c-table__cellule c-table__cellule--numerique">${ecrit}</td></tr>`);
+  expect(html).toContain('<td class="c-table__cellule c-table__cellule--numerique">0</td></tr>');
+});
+
+test('le premier clic sur « Tournois » demande le plus grand nombre d’abord ; triée, la colonne seule le dit', () => {
+  expect(rendre()).toContain('href="/demo?tri=tournois&sens=desc"');
+  const triee = rendre({ tri: { colonne: 'tournois', sens: 'desc' } });
+
+  expect(triee).toContain('href="/demo?tri=tournois&sens=asc"');
+  expect(triee.match(/aria-sort/g)).toHaveLength(1);
+  expect(triee).toMatch(/aria-sort="descending"><a [^>]*>Tournois/);
 });

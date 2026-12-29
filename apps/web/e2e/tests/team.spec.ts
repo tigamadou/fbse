@@ -12,6 +12,7 @@ type Fiche = {
   effectif: { joueur: { nom: string | null } }[];
   passages: { joueur: { nom: string | null } }[];
   absents_historique: number;
+  tournois: { nombre: number; derniers: { slug: string }[] };
 };
 
 // Constantes de démonstration (apps/api/apps/joueurs/demo.py)
@@ -25,11 +26,13 @@ const lireFiche = async (request: APIRequestContext, slug: string): Promise<Fich
 const debordement = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const titresDesBlocs = (page: Page) => page.locator('.p-team__blocs h2');
-const attendus = ({ membres, passages, absents_historique }: Fiche, titres: string[]) =>
-  titres.filter((_titre, rang) => [membres > 0, passages.length > 0 || absents_historique > 0][rang]);
+const attendus = ({ membres, passages, absents_historique, tournois }: Fiche, titres: string[]) =>
+  titres.filter(
+    (_titre, rang) => [membres > 0, passages.length > 0 || absents_historique > 0, tournois.derniers.length > 0][rang],
+  );
 const BLOCS = {
-  fr: ['Effectif actuel', 'Historique des passages'],
-  en: ['Current roster', 'Player history'],
+  fr: ['Effectif actuel', 'Historique des passages', 'Tournois'],
+  en: ['Current roster', 'Player history', 'Tournaments'],
 };
 /** Les noms de la page sont ceux de l'API, dans l'effectif puis dans l'historique. */
 async function verifierNoms(page: Page, { effectif, passages }: Fiche): Promise<void> {
@@ -189,4 +192,101 @@ test.describe('sans JavaScript', () => {
     await page.locator('.c-team-header__actions .c-share-panel__declencheur').click();
     await expect(page).toHaveURL(/\/qr\/e\/ctn$/);
   });
+});
+
+/** Le premier de l'annuaire trié par tournois joués, dans le sens demandé. */
+const premier = async (request: APIRequestContext, sens: 'asc' | 'desc'): Promise<{ slug: string; tournois: number }> =>
+  (await (await request.get(`/api/v1/teams?tri=tournois&sens=${sens}`)).json()).teams[0];
+
+for (const { prefixe, langue, titre, voirTout } of [
+  { prefixe: '', langue: 'fr', titre: 'Tournois', voirTout: 'Voir tout' },
+  { prefixe: '/en', langue: 'en', titre: 'Tournaments', voirTout: 'View all' },
+] as const) {
+  test(`${prefixe}/teams : le bloc « ${titre} » du plus actif, dix lignes au plus, sans lien mort`, async ({
+    page,
+    request,
+  }, info) => {
+    const { slug } = await premier(request, 'desc');
+    const fiche = await (await request.get(`/api/v1/teams/${slug}?langue=${langue}`)).json();
+    expect(fiche.tournois.nombre).toBeGreaterThan(0);
+    await page.goto(`${prefixe}/teams/${slug}`);
+
+    const bloc = page.locator('.p-team__tournois');
+    await expect(bloc.getByRole('heading', { level: 2 })).toHaveText(titre);
+    await expect(bloc.locator('.c-played-tournaments > li')).toHaveCount(Math.min(fiche.tournois.nombre, 10));
+    await expect(page.locator('.c-team-header__infos li').filter({ hasText: /tournoi|tournament/ })).toContainText(
+      String(fiche.tournois.nombre),
+    );
+    // Les pages des tournois ne sont pas ouvertes
+    await expect(page.locator('a[href*="/tournois/"]:not([href*="/teams/"])')).toHaveCount(0);
+    const lien = bloc.locator('.p-team__voir-tout');
+    await expect(lien).toHaveText(voirTout);
+    await expect(lien).toHaveAttribute('href', `${prefixe}/teams/${slug}/tournois`);
+    expect(await zonesTropPetites([lien])).toEqual([]);
+    expect(await debordement(page)).toBe(0);
+    await capturer(page, `team-tournois-bloc-${langue}-${info.project.name}`);
+  });
+}
+
+test('sans tournoi joué : ni bloc ni mention dans l’en-tête', async ({ page, request }) => {
+  const { slug, tournois } = await premier(request, 'asc');
+  expect(tournois).toBe(0);
+  await page.goto(`/teams/${slug}`);
+
+  await expect(page.locator('h1')).toBeVisible();
+  await expect(page.locator('.p-team__tournois')).toHaveCount(0);
+  await expect(page.locator('.c-team-header__infos li').filter({ hasText: /tournoi/ })).toHaveCount(0);
+});
+
+for (const { prefixe, langue, titre } of [
+  { prefixe: '', langue: 'fr', titre: 'Tournois de Cotonou Titans' },
+  { prefixe: '/en', langue: 'en', titre: 'Cotonou Titans’s tournaments' },
+] as const) {
+  test(`${prefixe}/teams/cotonou-titans/tournois : la liste, accessible, sans débordement`, async ({
+    page,
+    request,
+  }, info) => {
+    const joues = await (await request.get(`/api/v1/teams/cotonou-titans/tournois?langue=${langue}`)).json();
+    expect(joues.total).toBeGreaterThan(0);
+    const reponse = await page.goto(`${prefixe}/teams/cotonou-titans/tournois`);
+
+    expect(reponse?.status()).toBe(200);
+    await expect(page.locator('html')).toHaveAttribute('lang', langue);
+    await expect(page.locator('h1')).toHaveText([titre]);
+    await expect(page.locator('.c-played-tournaments > li')).toHaveCount(joues.tournois.length);
+    await verifierAccessibilite(page);
+    expect(await debordement(page)).toBe(0);
+    expect(await zonesTropPetites(await page.locator('.c-breadcrumb__lien').all())).toEqual([]);
+    await page.evaluate(() => document.fonts.ready);
+    await capturer(page, `team-tournois-page-${langue}-${info.project.name}`);
+  });
+
+  test(`${prefixe} : « Voir tout » mène à la page des tournois, et ?page=999 montre la dernière`, async ({ page }) => {
+    await page.goto(`${prefixe}/teams/cotonou-titans`);
+    await page.locator('.p-team__voir-tout').click();
+    await expect(page).toHaveURL(new RegExp(`${prefixe}/teams/cotonou-titans/tournois$`));
+    await expect(page.locator('h1')).toHaveText(titre);
+
+    const reponse = await page.goto(`${prefixe}/teams/cotonou-titans/tournois?page=999`);
+    expect(reponse?.status()).toBe(200);
+    await expect(page.locator('.c-played-tournaments > li').first()).toBeVisible();
+  });
+}
+
+test.describe('tournois sans JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('tout se lit', async ({ page }) => {
+    await page.goto('/teams/cotonou-titans/tournois');
+
+    await expect(page.locator('h1')).toHaveText('Tournois de Cotonou Titans');
+    await expect(page.locator('.c-played-tournaments > li').first()).toBeVisible();
+    await expect(page.locator('.c-pagination__resume')).toBeVisible();
+  });
+});
+
+test('un profil inconnu : 404 sur la page des tournois', async ({ request }) => {
+  for (const prefixe of ['', '/en']) {
+    expect((await request.get(`${prefixe}/teams/inconnu/tournois`)).status(), prefixe).toBe(404);
+  }
 });

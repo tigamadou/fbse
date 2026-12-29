@@ -18,6 +18,8 @@ export type LigneJoueur = {
   departement: DepartementCite | null;
   teams: TeamCitee[];
   jeux: JeuCite[];
+  /** Tournois joués. */
+  tournois: number;
 };
 export type AnnuaireJoueurs = {
   base: number;
@@ -36,6 +38,8 @@ export type LigneTeam = TeamCitee & {
   jeux: JeuCite[];
   membres: number;
   creation: Mois | null;
+  /** Tournois joués. */
+  tournois: number;
 };
 export type AnnuaireTeams = {
   base: number;
@@ -56,6 +60,7 @@ export type CriteresJoueurs = {
   departement?: string;
   team?: string;
   lettre?: string;
+  tri?: 'tournois';
   sens?: 'desc';
   page?: number;
 };
@@ -65,7 +70,7 @@ export type CriteresTeams = {
   ville?: string;
   departement?: string;
   club?: 'affilie' | 'non-affilie';
-  tri?: 'anciennete';
+  tri?: 'anciennete' | 'tournois';
   sens?: 'desc';
   page?: number;
 };

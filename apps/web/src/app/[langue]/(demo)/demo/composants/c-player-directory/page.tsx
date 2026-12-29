@@ -61,7 +61,7 @@ export default async function DemoAnnuaireJoueurs({ params, searchParams }: Prop
   const team = TEAMS.find(({ slug }) => slug === premiere(parametres, 'team'));
   const lettre = lire('lettre', [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ#']);
   const vue = premiere(parametres, 'vue') === 'cartes' ? 'cartes' : 'tableau';
-  const tri = lireTri(parametres, ['pseudo'], { colonne: 'pseudo', sens: 'asc' });
+  const tri = lireTri(parametres, ['pseudo', 'tournois'], { colonne: 'pseudo', sens: 'asc' });
 
   // L'index suit les autres critères, pas la lettre choisie
   const mots = plier(q).split(/\s+/);
@@ -74,7 +74,11 @@ export default async function DemoAnnuaireJoueurs({ params, searchParams }: Prop
   );
   const trouves = criblee
     .filter((j) => !lettre || initiale(j) === lettre)
-    .sort((a, b) => (tri.sens === 'asc' ? 1 : -1) * a.pseudo.localeCompare(b.pseudo, 'fr'));
+    .sort(
+      (a, b) =>
+        (tri.sens === 'asc' ? 1 : -1) *
+        (tri.colonne === 'tournois' ? a.tournois - b.tournois : a.pseudo.localeCompare(b.pseudo, 'fr')),
+    );
   const page = lirePage(parametres, Math.ceil(trouves.length / PAR_PAGE));
   const liste = { langue, chemin: CHEMIN, parametres };
 

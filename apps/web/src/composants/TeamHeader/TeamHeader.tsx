@@ -5,7 +5,7 @@ import type { LienCourt } from '@/api/liens';
 import { choisir } from '@/i18n/dictionnaire';
 import ficheTeamEn from '@/i18n/dictionnaires/fiche-team.en';
 import ficheTeamFr from '@/i18n/dictionnaires/fiche-team.fr';
-import { formaterMois } from '@/i18n/formats';
+import { formaterMois, formaterNombre } from '@/i18n/formats';
 import type { Langue } from '@/i18n/langues';
 import { Photo } from '../Photo/Photo';
 import { SharePanel } from '../SharePanel/SharePanel';
@@ -22,7 +22,7 @@ type Proprietes = {
 /** En-tête d'une team, pleine largeur : il porte son propre conteneur et le `h1`. Une donnée absente ne laisse rien. */
 export function TeamHeader({ team, langue, lien, adresseClub }: Proprietes): ReactNode {
   const t = choisir(langue, { fr: ficheTeamFr, en: ficheTeamEn });
-  const { nom, tag, logo, jeux, ville, departement, club, creation } = team;
+  const { nom, tag, logo, jeux, ville, departement, club, creation, tournois } = team;
   // La date est un élément : la phrase est coupée autour d'un repère
   const [avant, apres] = t.creee('\0').split('\0');
   const hrefClub = club && adresseClub?.(club.slug);
@@ -60,6 +60,7 @@ export function TeamHeader({ team, langue, lien, adresseClub }: Proprietes): Rea
               )}
             </li>
           )}
+          {tournois.nombre > 0 && <li>{t.tournoisJoues(formaterNombre(tournois.nombre, langue), tournois.nombre)}</li>}
           {creation && (
             <li>
               {avant}

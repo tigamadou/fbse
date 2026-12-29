@@ -61,6 +61,7 @@ const TEAM: FicheTeam = {
   passages: [],
   absents_historique: 0,
   lien: { prefixe: 'e', code: 'demo' },
+  tournois: { nombre: 0, derniers: [] },
 };
 
 export async function generateMetadata({ params }: Proprietes): Promise<Metadata> {

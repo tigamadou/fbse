@@ -25,6 +25,7 @@ const FICHE: FicheTeam = {
   passages: [{ ...ROLE, joueur: JOUEUR, entree: '2026-01', sortie: null }],
   absents_historique: 0,
   lien: { prefixe: 'e', code: 'ctn' },
+  tournois: { nombre: 0, derniers: [] },
 };
 const LIEN = {
   prefixe: 'e',
@@ -96,7 +97,7 @@ const compte = (html: string, texte: string) => html.split(texte).length - 1;
 test('demande la fiche puis son lien court', async () => {
   await rendre('en');
 
-  expect(demandes).toEqual(['/api/v1/teams/cotonou-titans', '/api/v1/liens/e/ctn?langue=en']);
+  expect(demandes).toEqual(['/api/v1/teams/cotonou-titans?langue=en', '/api/v1/liens/e/ctn?langue=en']);
 });
 
 test.each([
@@ -290,4 +291,72 @@ test('le nom d’un joueur est dans l’effectif et l’historique, ni dans le f
   expect(html).toContain('<span class="c-history-table__nom-joueur">Rodrigue Ahouansou</span>');
   expect(compte(html, 'Ahouansou')).toBe(2);
   expect(JSON.stringify(await generateMetadata(proprietes()))).not.toContain('Ahouansou');
+});
+
+const TOURNOI = {
+  slug: 'coupe',
+  nom: 'Coupe fictive',
+  langue: 'fr' as const,
+  debut: '2026-11-14',
+  fin: '2026-11-14',
+  statut: 'termine' as const,
+  jeux: [],
+  team: null,
+};
+const JOUES = { nombre: 12, derniers: [TOURNOI] };
+
+test('sans tournoi : ni titre, ni section, ni « Voir tout »', async () => {
+  const html = await rendre();
+
+  expect(titres(html)).not.toContain('Tournois');
+  expect(html).not.toContain('__tournois');
+  expect(html).not.toContain('Voir tout');
+});
+
+test.each([
+  ['fr', '', 'Voir tout', 'Voir tout\u00a0: les tournois de Cotonou Titans'],
+  ['en', '/en', 'View all', 'View all: Cotonou Titans’s tournaments'],
+])(
+  'le bloc des tournois en %s : la liste, puis « Voir tout » vers la page paginée',
+  async (langue, prefixe, texte, nom) => {
+    servir({ tournois: JOUES });
+
+    const html = await rendre(langue);
+
+    expect(titres(html)).toContain(langue === 'fr' ? 'Tournois' : 'Tournaments');
+    expect(html).toContain('c-played-tournaments');
+    expect(html).toContain('Coupe fictive');
+    expect(html).toMatch(new RegExp(`<a [^>]*href="${prefixe}/teams/cotonou-titans/tournois"[^>]*>${texte}</a>`));
+    expect(html).toContain(`aria-label="${nom}"`);
+  },
+);
+
+test('registre des tournois fermé : aucun lien vers un tournoi ; ouvert : un lien vers sa fiche', async () => {
+  servir({ tournois: JOUES });
+  PAGES.tournois.disponible = false;
+
+  expect(await rendre()).not.toContain('href="/tournois');
+
+  PAGES.tournois.disponible = true;
+  try {
+    expect(await rendre()).toContain('href="/tournois/coupe"');
+    expect(await rendre('en')).toContain('href="/en/tournois/coupe"');
+  } finally {
+    PAGES.tournois.disponible = false;
+  }
+});
+
+test('des tournois sans effectif ni historique : le bloc seul', async () => {
+  servir({ membres: 0, non_affiches: 0, effectif: [], passages: [], absents_historique: 0, tournois: JOUES });
+
+  const html = await rendre();
+
+  expect(titres(html)).toEqual(['Tournois']);
+  expect(html).toContain('p-team__blocs');
+});
+
+test('les tournois viennent après l’historique', async () => {
+  servir({ tournois: JOUES });
+
+  expect(titres(await rendre())).toEqual(['Effectif actuel', 'Historique des passages', 'Tournois']);
 });

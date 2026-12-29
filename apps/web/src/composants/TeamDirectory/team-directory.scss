@@ -7,3 +7,25 @@
 .c-team-directory__tableau time {
   white-space: nowrap;
 }
+
+// Sept colonnes : un en-tête ne se coupe pas au milieu d'un mot, et les marges se resserrent sous 1024 px pour que le
+// tableau tienne sans défiler
+.c-team-directory__tableau {
+  .c-table__entete {
+    overflow-wrap: normal;
+  }
+
+  @include mq(md) {
+    .c-table__entete,
+    .c-table__cellule {
+      padding-inline: sp(2);
+    }
+  }
+
+  @include mq(lg) {
+    .c-table__entete,
+    .c-table__cellule {
+      padding-inline: sp(3);
+    }
+  }
+}

@@ -211,16 +211,10 @@ test('le schéma généré respecte les contrats', () => {
   type ServisJoueurs = Joueurs['responses'][200]['content']['application/json'];
   type ServiesTeams = Teams['responses'][200]['content']['application/json'];
   // Vérifié par « make typecheck », dans les deux sens : un schéma qui s'écarte ne compile plus
-  // « tournois » manque aux lignes tant que les annuaires ne le montrent pas : le sens « écrit » vise les types servis
-  // sans lui
-  type JoueursEcrits = Omit<ServisJoueurs, 'joueurs'> & {
-    joueurs: Omit<ServisJoueurs['joueurs'][number], 'tournois'>[];
-  };
-  type TeamsEcrites = Omit<ServiesTeams, 'teams'> & { teams: Omit<ServiesTeams['teams'][number], 'tournois'>[] };
   const joueursLus = (servis: ServisJoueurs): AnnuaireJoueurs => servis;
-  const joueursEcrits = (annuaire: AnnuaireJoueurs): JoueursEcrits => annuaire;
+  const joueursEcrits = (annuaire: AnnuaireJoueurs): ServisJoueurs => annuaire;
   const teamsLues = (servies: ServiesTeams): AnnuaireTeams => servies;
-  const teamsEcrites = (annuaire: AnnuaireTeams): TeamsEcrites => annuaire;
+  const teamsEcrites = (annuaire: AnnuaireTeams): ServiesTeams => annuaire;
   const requeteJoueurs = ({ page, ...c }: CriteresJoueurs): Joueurs['parameters']['query'] => ({
     ...c,
     page: page ? String(page) : undefined,
@@ -230,11 +224,16 @@ test('le schéma généré respecte les contrats', () => {
     page: page ? String(page) : undefined,
   });
 
-  const joueursServis = { ...JOUEURS, joueurs: [] };
-  const teamsServies = { ...TEAMS, teams: [] };
-
-  expect(joueursEcrits(joueursLus(joueursServis))).toBe(joueursServis);
-  expect(teamsEcrites(teamsLues(teamsServies))).toBe(teamsServies);
+  expect(joueursEcrits(joueursLus({ ...JOUEURS, joueurs: [] }))).toEqual({ ...JOUEURS, joueurs: [] });
+  expect(teamsEcrites(teamsLues({ ...TEAMS, teams: [] }))).toEqual({ ...TEAMS, teams: [] });
   expect(requeteJoueurs({ page: 2 })).toEqual({ page: '2' });
   expect(requeteTeams({})).toEqual({ page: undefined });
+});
+
+test.each(LECTURES)('$nom transmet le tri par tournois joués', async ({ chemin, lire, corps }) => {
+  const chemins = await api(json(200, corps));
+
+  await lire({ tri: 'tournois', sens: 'desc' });
+
+  expect(chemins).toEqual([`${chemin}?tri=tournois&sens=desc`]);
 });

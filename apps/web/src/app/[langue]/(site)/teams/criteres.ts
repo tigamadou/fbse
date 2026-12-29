@@ -26,7 +26,7 @@ export function lireCriteres(parametres: Parametres): CriteresTeams {
     ville: ville && Array.from(ville).length <= 60 ? ville : undefined,
     departement: lire('departement', ADRESSE),
     club: club === 'affilie' || club === 'non-affilie' ? club : undefined,
-    tri: premiere(parametres, 'tri') === 'anciennete' ? 'anciennete' : undefined,
+    tri: (['anciennete', 'tournois'] as const).find((tri) => tri === premiere(parametres, 'tri')),
     sens: premiere(parametres, 'sens') === 'desc' ? 'desc' : undefined,
     page: Number.isSafeInteger(numero) && numero >= 2 ? numero : undefined,
   };

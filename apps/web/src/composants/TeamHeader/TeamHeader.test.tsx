@@ -26,6 +26,7 @@ const fiche = (partiel: Partial<FicheTeam> = {}): FicheTeam => ({
   passages: [],
   absents_historique: 0,
   lien: { prefixe: 'e', code: 'tf' },
+  tournois: { nombre: 0, derniers: [] },
   ...partiel,
 });
 
@@ -68,6 +69,19 @@ test('logo, ou tag en repli : décoratifs dans les deux cas', () => {
   expect(avec.querySelector('img')?.getAttribute('alt')).toBe('');
   expect(sans.getAttribute('aria-hidden')).toBe('true');
   expect(sans.querySelector('.c-team-header__repli')?.textContent).toBe('TF');
+});
+
+test.each([
+  ['fr', 1, '1\u00a0tournoi joué'],
+  ['fr', 1234, '1\u202f234\u00a0tournois joués'],
+  ['en', 1, '1\u00a0tournament played'],
+  ['en', 1234, '1,234\u00a0tournaments played'],
+] as const)('en %s, %i tournois joués : avant la date de création', (langue, nombre, phrase) => {
+  expect(infos(rendre({ tournois: { nombre, derniers: [] } }, langue)).at(-2)).toBe(phrase);
+});
+
+test('aucun tournoi joué : aucune mention', () => {
+  expect(rendre({ tournois: { nombre: 0, derniers: [] } })).not.toContain('tournoi');
 });
 
 test('les informations, dans l’ordre : jeux, lieu, club, création', () => {

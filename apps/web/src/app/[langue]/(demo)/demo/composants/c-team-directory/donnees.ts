@@ -34,12 +34,13 @@ const team = (
   jeux: JeuCite[],
   membres: number,
   creation: string | null,
-): LigneTeam => ({ slug, nom, tag, logo: null, ville, departement, jeux, membres, creation });
+  tournois = 0,
+): LigneTeam => ({ slug, nom, tag, logo: null, ville, departement, jeux, membres, creation, tournois });
 
 export const TEAMS: LigneTeam[] = [
-  team('akpakpa', 'Akpakpa FC', 'AKP', 'Cotonou', littoral, [combat], 1, '2025-06'),
-  team('borgou', 'Borgou Eagles', 'BRG', 'Parakou', borgou, JEUX, 14, '2025-02'),
-  team('titans', 'Cotonou Titans', 'CTN', 'Cotonou', littoral, [combat, football], 8, '2024-01'),
+  team('akpakpa', 'Akpakpa FC', 'AKP', 'Cotonou', littoral, [combat], 1, '2025-06', 3),
+  team('borgou', 'Borgou Eagles', 'BRG', 'Parakou', borgou, JEUX, 14, '2025-02', 1234),
+  team('titans', 'Cotonou Titans', 'CTN', 'Cotonou', littoral, [combat, football], 8, '2024-01', 12),
   team('dassa', 'Dassa Zone', 'DSZ', 'Dassa-Zoumè', collines, [], 0, null),
   // Nom de 60 caractères et plus, tag de cinq lettres
   team(
@@ -51,5 +52,6 @@ export const TEAMS: LigneTeam[] = [
     [combat],
     6,
     '2026-03',
+    1,
   ),
 ];

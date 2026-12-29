@@ -22,6 +22,7 @@ export function lireCriteres(parametres: Parametres): CriteresJoueurs {
     departement: lire('departement', ADRESSE),
     team: lire('team', ADRESSE),
     lettre: lire('lettre', /^[A-Z#]$/),
+    tri: premiere(parametres, 'tri') === 'tournois' ? 'tournois' : undefined,
     sens: premiere(parametres, 'sens') === 'desc' ? 'desc' : undefined,
     page: Number.isSafeInteger(numero) && numero >= 2 ? numero : undefined,
   };
@@ -46,8 +47,8 @@ export function criteresAppliques(criteres: CriteresJoueurs, annuaire: AnnuaireJ
 
 /** Les paramètres de l'adresse, dans leur ordre ; la vue par défaut ne s'écrit pas. */
 export function parametresDe(criteres: CriteresJoueurs, vue: Vue): Record<string, string> {
-  const { q, jeu, departement, team, lettre, sens, page } = criteres;
-  const ordonnes = { q, jeu, departement, team, lettre, sens, vue: vue === 'tableau' ? undefined : vue, page };
+  const { q, jeu, departement, team, lettre, tri, sens, page } = criteres;
+  const ordonnes = { q, jeu, departement, team, lettre, tri, sens, vue: vue === 'tableau' ? undefined : vue, page };
 
   return Object.fromEntries(Object.entries(ordonnes).flatMap(([nom, v]) => (v ? [[nom, String(v)]] : [])));
 }

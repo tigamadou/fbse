@@ -1,5 +1,5 @@
 const ficheJoueur = {
-  blocs: { teams: 'Teams', gamertags: 'Gamertags', partage: 'Partager ce profil' },
+  blocs: { teams: 'Teams', gamertags: 'Gamertags', partage: 'Partager ce profil', tournois: 'Tournois' },
   equipes: 'Teams actuelles',
   jeux: 'Jeux',
   depuisBase: (mois: string) => `Dans la base depuis ${mois}`,
@@ -18,7 +18,24 @@ const ficheJoueur = {
     indisponible: 'Profil indisponible',
     explication: 'Ce profil n’a pas pu être chargé.',
   },
+  /** `ecrit` est le nombre `n` déjà écrit dans la langue. */
+  tournoisJoues: (ecrit: string, n: number) => `${ecrit}\u00a0${n > 1 ? 'tournois joués' : 'tournoi joué'}`,
+  voirTout: 'Voir tout',
+  voirToutNom: (nom: string) => `Voir tout\u00a0: les tournois de ${nom}`,
+  tournois: {
+    titre: (nom: string) => `Tournois de ${nom}`,
+    description: (nom: string) => `Les tournois joués par ${nom}.`,
+    fil: 'Tournois',
+    nomTotal: (n: number) => (n > 1 ? 'tournois' : 'tournoi'),
+    aucun: 'Aucun tournoi joué',
+    aucunExplication: 'Les tournois joués apparaîtront ici.',
+    panne: { indisponible: 'Tournois indisponibles', explication: 'Ces tournois n’ont pas pu être chargés.' },
+  },
   demo: {
+    joues: {
+      titre: 'Tournois joués',
+      cas: { complet: 'Liste complète', sansLiens: 'Pages pas encore ouvertes', long: 'Noms longs' },
+    },
     enTete: {
       titre: 'En-tête d’un profil',
       cas: {

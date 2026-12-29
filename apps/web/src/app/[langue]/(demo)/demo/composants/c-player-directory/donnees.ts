@@ -30,16 +30,17 @@ const joueur = (
   departement: DepartementCite | null,
   teams: TeamCitee[],
   jeux: JeuCite[],
-): LigneJoueur => ({ slug, pseudo, nom, image: null, departement, teams, jeux });
+  tournois = 0,
+): LigneJoueur => ({ slug, pseudo, nom, image: null, departement, teams, jeux, tournois });
 
 export const JOUEURS: LigneJoueur[] = [
-  joueur('ayaba', 'Ayaba', 'Ayaba Dossou', atlantique, [akpakpa], [football]),
-  joueur('kpakpato', 'Kpakpato', 'Rodrigue Ahouansou', littoral, [titans], [combat]),
+  joueur('ayaba', 'Ayaba', 'Ayaba Dossou', atlantique, [akpakpa], [football], 4),
+  joueur('kpakpato', 'Kpakpato', 'Rodrigue Ahouansou', littoral, [titans], [combat], 12),
   // Un seul mot de 40 caractères : il doit se couper plutôt que de déborder
-  joueur('tres-long', 'Kpakpatokpakpatokpakpatokpakpatokpakpato', NOM_LONG, atlantique, [], [combat]),
-  joueur('sena', 'Sèna', 'Sèna Gbaguidi', oueme, [titans, vaillants], [combat, football]),
-  joueur('zangbeto', 'Zangbéto le Gardien de Porto-Novo', 'Fifamè Houngbo', oueme, [], [combat]),
-  joueur('229', '229_Fighter', 'Coffi Adjovi', littoral, [], [combat]),
+  joueur('tres-long', 'Kpakpatokpakpatokpakpatokpakpatokpakpato', NOM_LONG, atlantique, [], [combat], 1),
+  joueur('sena', 'Sèna', 'Sèna Gbaguidi', oueme, [titans, vaillants], [combat, football], 1234),
+  joueur('zangbeto', 'Zangbéto le Gardien de Porto-Novo', 'Fifamè Houngbo', oueme, [], [combat], 2),
+  joueur('229', '229_Fighter', 'Coffi Adjovi', littoral, [], [combat], 7),
   // Sans rien, et sans page
   joueur('mawuena', 'Mawuena', null, null, [], []),
 ];

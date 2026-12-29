@@ -1,0 +1,74 @@
+@use 'abstracts' as *;
+
+.c-played-tournaments {
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  &__ligne {
+    display: flex;
+    flex-direction: column;
+    gap: sp(1);
+    padding-block: sp(3);
+    border-bottom: 1px solid $color-line;
+
+    @include mq(md) {
+      flex-direction: row;
+      justify-content: space-between;
+      gap: sp(6);
+    }
+  }
+
+  &__tournoi {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: sp(1);
+    min-width: 0;
+  }
+
+  &__nom {
+    font-weight: $weight-bold;
+
+    @include type(body);
+  }
+
+  &__lien {
+    display: inline-flex;
+    align-items: center;
+    min-width: $tap-target;
+    min-height: $tap-target;
+  }
+
+  &__jeux,
+  &__team {
+    color: $color-ink-2;
+
+    @include type(meta);
+  }
+
+  &__quand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp(1) sp(3);
+
+    @include mq(md) {
+      flex: none;
+      flex-direction: column;
+      align-items: flex-end;
+      padding-top: sp(1);
+    }
+  }
+
+  &__date {
+    font-variant-numeric: tabular-nums;
+
+    @include type(label);
+  }
+
+  // Une date avec son année ne se coupe pas : la période passe à la ligne entre ses deux bornes
+  &__date time {
+    display: inline-block;
+    white-space: nowrap;
+  }
+}

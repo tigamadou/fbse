@@ -1,0 +1,81 @@
+@use 'abstracts' as *;
+
+.p-tournoi {
+  padding-bottom: sp(8);
+  overflow-wrap: anywhere;
+
+  &__mention {
+    padding-bottom: sp(3);
+  }
+
+  &__blocs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: sp(8);
+    padding-top: sp(6);
+  }
+
+  &__principal,
+  &__cote {
+    display: flex;
+    flex-direction: column;
+    gap: sp(8);
+    min-width: 0;
+  }
+
+  &__titre {
+    margin: 0 0 sp(3);
+
+    @include display-title(h3);
+  }
+
+  &__texte {
+    margin: 0;
+    color: $color-ink-2;
+    white-space: pre-line;
+  }
+
+  &__nom {
+    margin: 0;
+    font-weight: $weight-bold;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-width: $tap-target;
+      min-height: $tap-target;
+    }
+  }
+
+  &__contact {
+    display: inline-flex;
+    align-items: center;
+    min-height: $tap-target;
+    font-weight: $weight-medium;
+
+    @include type(label);
+  }
+
+  &__titre-panne {
+    padding-block: sp(6) sp(4);
+
+    @include display-title(h1);
+  }
+
+  // Deux colonnes (2a) ; une colonne seule prend la largeur
+  @include mq(lg) {
+    &__blocs {
+      grid-template-columns: minmax(0, 1fr) $profile-aside-width;
+      align-items: start;
+      column-gap: sp(8);
+    }
+
+    &__blocs--une {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @include mq(md) {
+    padding-bottom: sp(14);
+  }
+}

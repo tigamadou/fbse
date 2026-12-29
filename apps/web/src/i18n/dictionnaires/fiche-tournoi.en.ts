@@ -5,6 +5,9 @@ const ficheTournoi: Traduction<typeof fr> = {
   filAriane: 'Breadcrumb',
   accueil: 'Home',
   annuaire: 'Tournaments',
+  competitions: 'Competitions',
+  titrePage: (nom) => `${nom} — Tournaments`,
+  description: (nom) => `The ${nom} tournament of the Benin Esports Federation.`,
   onglets: { nom: 'Tournament sections', presentation: 'Overview', participants: 'Participants' },
   blocs: {
     presentation: 'Overview',
@@ -46,6 +49,11 @@ const ficheTournoi: Traduction<typeof fr> = {
   nouvelOnglet: '(opens in a new tab)',
   participants: {
     filtre: 'Game',
+    titrePage: (nom) => `Participants — ${nom} — Tournaments`,
+    description: (nom) => `Participants of the ${nom} tournament.`,
+    jeuVide: 'No one has registered for this game yet.',
+    nomParticipants: (n) => (n > 1 ? 'participants' : 'participant'),
+    nomTeams: (n) => (n > 1 ? 'teams' : 'team'),
     team: 'Team',
     teams: 'Teams',
     alignes: 'Line-up',

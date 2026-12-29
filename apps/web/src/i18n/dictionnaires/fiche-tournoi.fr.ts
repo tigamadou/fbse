@@ -5,6 +5,9 @@ const ficheTournoi = {
   filAriane: 'Fil d’Ariane',
   accueil: 'Accueil',
   annuaire: 'Tournois',
+  competitions: 'Compétitions',
+  titrePage: (nom: string) => `${nom} — Tournois`,
+  description: (nom: string) => `Le tournoi ${nom} de la Fédération Béninoise des Sports Électroniques.`,
   onglets: { nom: 'Sections du tournoi', presentation: 'Présentation', participants: 'Participants' },
   blocs: {
     presentation: 'Présentation',
@@ -47,6 +50,11 @@ const ficheTournoi = {
   nouvelOnglet: '(nouvel onglet)',
   participants: {
     filtre: 'Jeu',
+    titrePage: (nom: string) => `Participants — ${nom} — Tournois`,
+    description: (nom: string) => `Les participants du tournoi ${nom}.`,
+    jeuVide: 'Aucun inscrit dans ce jeu pour le moment.',
+    nomParticipants: (n: number) => accorder(n, 'participant', 'participants'),
+    nomTeams: (n: number) => accorder(n, 'team', 'teams'),
     team: 'Team',
     teams: 'Teams',
     alignes: 'Joueurs alignés',

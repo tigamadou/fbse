@@ -27,14 +27,14 @@ lot `15-ouverture`, 15e de 15 lots.
 
 ## Avancement
 
-Statut : 🟡 en cours · Prochaine tâche : 6
+Statut : 🟡 en cours · Prochaine tâche : 7
 
 - [x] **Tâche 1** Bascule liste et calendrier · `feature/tournois-15-ouverture`
 - [x] **Tâche 2** Liens entre les pages de la mission
 - [x] **Tâche 3** « Voir tout » filtrés d'un jeu, d'un lieu et d'une communauté
 - [x] **Tâche 4** Ouverture des deux clés et tests unitaires
 - [x] **Tâche 5** Tests navigateur existants
-- [ ] **Tâche 6** Parcours d'ensemble
+- [x] **Tâche 6** Parcours d'ensemble
 - [ ] **Tâche 7** En-tête, poids, contrôle visuel, § 14, README des specs
 - [ ] **Tâche 8** Vérification du lot
 

@@ -172,3 +172,12 @@ test.each([
 test('langue inconnue : 404', async () => {
   await expect(rendre({}, 'de')).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
 });
+
+test('la team qui alignait le joueur a son lien', async () => {
+  joues.corps = {
+    ...JOUES,
+    tournois: [{ ...tournoi('a', 'Aigle'), team: { slug: 'cotonou-titans', nom: 'Cotonou Titans', tag: 'CTN' } }],
+  };
+
+  expect(await rendre({}, 'en')).toContain('href="/en/teams/cotonou-titans"');
+});

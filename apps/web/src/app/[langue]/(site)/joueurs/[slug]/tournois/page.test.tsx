@@ -188,3 +188,12 @@ test('la team qui alignait le joueur a son lien', async () => {
 
   expect(await rendre({}, 'en')).toContain('href="/en/teams/cotonou-titans"');
 });
+
+test('une page demandée trop loin : la page servie est la courante, pas la dernière', async () => {
+  joues.corps = { ...JOUES, total: 41, base: 41, page: 2 };
+
+  const html = await rendre({ page: '999' });
+
+  expect(html).toMatch(/aria-label="Page 2" aria-current="page"/);
+  expect(html).not.toMatch(/aria-label="Page 3" aria-current="page"/);
+});

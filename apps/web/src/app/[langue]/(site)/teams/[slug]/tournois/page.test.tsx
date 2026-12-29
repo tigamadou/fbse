@@ -179,3 +179,12 @@ test.each([
 test('langue inconnue : 404', async () => {
   await expect(rendre({}, 'de')).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
 });
+
+test('une page demandée trop loin : la page servie est la courante, pas la dernière', async () => {
+  joues.corps = { ...JOUES, total: 41, base: 41, page: 2 };
+
+  const html = await rendre({ page: '999' });
+
+  expect(html).toMatch(/aria-label="Page 2" aria-current="page"/);
+  expect(html).not.toMatch(/aria-label="Page 3" aria-current="page"/);
+});

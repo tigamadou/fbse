@@ -337,8 +337,11 @@ for (const { prefixe, langue, titre, voirTout } of [
     await expect(page.locator('.c-profile-header__tournois').filter({ hasText: /tournoi|tournament/ })).toContainText(
       String(fiche.tournois.nombre),
     );
-    // Les pages des tournois ne sont pas ouvertes
-    await expect(page.locator('a[href*="/tournois/"]:not([href*="/joueurs/"])')).toHaveCount(0);
+    const fiches = await bloc
+      .locator('a.c-played-tournaments__nom')
+      .evaluateAll((liens) => liens.map((a) => a.getAttribute('href')!));
+    expect(fiches).toEqual(fiche.tournois.derniers.map((t: { slug: string }) => `${prefixe}/tournois/${t.slug}`));
+    for (const href of fiches) expect((await request.get(href, { maxRedirects: 0 })).status(), href).toBe(200);
     const lien = bloc.locator('.p-joueur__voir-tout');
     await expect(lien).toHaveText(voirTout);
     await expect(lien).toHaveAttribute('href', `${prefixe}/joueurs/${slug}/tournois`);
@@ -374,15 +377,27 @@ for (const { prefixe, langue, titre } of [
     await capturer(page, `joueur-tournois-page-${langue}-${info.project.name}`);
   });
 
-  test(`${prefixe} : « Voir tout » mène à la page des tournois, et ?page=999 montre la dernière`, async ({ page }) => {
+  test(`${prefixe} : « Voir tout » mène à la page des tournois, et ?page=999 montre la dernière`, async ({
+    page,
+    request,
+  }) => {
     await page.goto(`${prefixe}/joueurs/kpakpato`);
-    await page.locator('.p-joueur__voir-tout').click();
+    // Au clavier : atteint par Tab, anneau de focus visible, Entrée l’ouvre
+    const voirTout = page.locator('.p-joueur__voir-tout');
+    const atteint = () => voirTout.evaluate((lien) => lien === document.activeElement);
+    for (let rang = 0; rang < 80 && !(await atteint()); rang += 1) await page.keyboard.press('Tab');
+    await expect(voirTout).toBeFocused();
+    await expect(voirTout).toBeInViewport();
+    expect(await voirTout.evaluate((lien) => getComputedStyle(lien).outlineStyle)).not.toBe('none');
+    await page.keyboard.press('Enter');
     await expect(page).toHaveURL(new RegExp(`${prefixe}/joueurs/kpakpato/tournois$`));
     await expect(page.locator('h1')).toHaveText(titre);
 
     const reponse = await page.goto(`${prefixe}/joueurs/kpakpato/tournois?page=999`);
     expect(reponse?.status()).toBe(200);
     await expect(page.locator('.c-played-tournaments > li').first()).toBeVisible();
+    const { total } = await (await request.get(`/api/v1/joueurs/kpakpato/tournois`)).json();
+    await expect(page.locator('.c-pagination__resume')).toHaveText(new RegExp(`^1–${total}\\s\\S+\\s${total}\\s`));
   });
 }
 

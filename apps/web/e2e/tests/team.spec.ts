@@ -217,8 +217,11 @@ for (const { prefixe, langue, titre, voirTout } of [
     await expect(page.locator('.c-team-header__infos li').filter({ hasText: /tournoi|tournament/ })).toContainText(
       String(fiche.tournois.nombre),
     );
-    // Les pages des tournois ne sont pas ouvertes
-    await expect(page.locator('a[href*="/tournois/"]:not([href*="/teams/"])')).toHaveCount(0);
+    const fiches = await bloc
+      .locator('a.c-played-tournaments__nom')
+      .evaluateAll((liens) => liens.map((a) => a.getAttribute('href')!));
+    expect(fiches).toEqual(fiche.tournois.derniers.map((t: { slug: string }) => `${prefixe}/tournois/${t.slug}`));
+    for (const href of fiches) expect((await request.get(href, { maxRedirects: 0 })).status(), href).toBe(200);
     const lien = bloc.locator('.p-team__voir-tout');
     await expect(lien).toHaveText(voirTout);
     await expect(lien).toHaveAttribute('href', `${prefixe}/teams/${slug}/tournois`);
@@ -234,9 +237,32 @@ test('sans tournoi joué : ni bloc ni mention dans l’en-tête', async ({ page,
   await page.goto(`/teams/${slug}`);
 
   await expect(page.locator('h1')).toBeVisible();
+  await expect(page.locator('.c-team-header')).toBeVisible();
   await expect(page.locator('.p-team__tournois')).toHaveCount(0);
   await expect(page.locator('.c-team-header__infos li').filter({ hasText: /tournoi/ })).toHaveCount(0);
 });
+
+for (const { prefixe, langue, aucun } of [
+  { prefixe: '', langue: 'fr', aucun: 'Aucun tournoi joué' },
+  { prefixe: '/en', langue: 'en', aucun: 'No tournament played' },
+] as const) {
+  test(`${prefixe}/teams : la page des tournois d’une team qui n’en a joué aucun`, async ({ page, request }, info) => {
+    const { slug, tournois } = await premier(request, 'asc');
+    expect(tournois).toBe(0);
+    const { nom } = await lireFiche(request, slug);
+    const reponse = await page.goto(`${prefixe}/teams/${slug}/tournois`);
+
+    expect(reponse?.status()).toBe(200);
+    await expect(page.locator('html')).toHaveAttribute('lang', langue);
+    await expect(page.locator('h1')).toContainText(nom);
+    await expect(page.getByRole('main').getByText(aucun, { exact: true })).toBeVisible();
+    await expect(page.locator('.c-played-tournaments, .c-pagination')).toHaveCount(0);
+    await verifierAccessibilite(page);
+    expect(await debordement(page)).toBe(0);
+    await page.evaluate(() => document.fonts.ready);
+    await capturer(page, `team-sans-tournoi-${langue}-${info.project.name}`);
+  });
+}
 
 for (const { prefixe, langue, titre } of [
   { prefixe: '', langue: 'fr', titre: 'Tournois de Cotonou Titans' },
@@ -261,15 +287,27 @@ for (const { prefixe, langue, titre } of [
     await capturer(page, `team-tournois-page-${langue}-${info.project.name}`);
   });
 
-  test(`${prefixe} : « Voir tout » mène à la page des tournois, et ?page=999 montre la dernière`, async ({ page }) => {
+  test(`${prefixe} : « Voir tout » mène à la page des tournois, et ?page=999 montre la dernière`, async ({
+    page,
+    request,
+  }) => {
     await page.goto(`${prefixe}/teams/cotonou-titans`);
-    await page.locator('.p-team__voir-tout').click();
+    // Au clavier : atteint par Tab, anneau de focus visible, Entrée l’ouvre
+    const voirTout = page.locator('.p-team__voir-tout');
+    const atteint = () => voirTout.evaluate((lien) => lien === document.activeElement);
+    for (let rang = 0; rang < 80 && !(await atteint()); rang += 1) await page.keyboard.press('Tab');
+    await expect(voirTout).toBeFocused();
+    await expect(voirTout).toBeInViewport();
+    expect(await voirTout.evaluate((lien) => getComputedStyle(lien).outlineStyle)).not.toBe('none');
+    await page.keyboard.press('Enter');
     await expect(page).toHaveURL(new RegExp(`${prefixe}/teams/cotonou-titans/tournois$`));
     await expect(page.locator('h1')).toHaveText(titre);
 
     const reponse = await page.goto(`${prefixe}/teams/cotonou-titans/tournois?page=999`);
     expect(reponse?.status()).toBe(200);
     await expect(page.locator('.c-played-tournaments > li').first()).toBeVisible();
+    const { total } = await (await request.get(`/api/v1/teams/cotonou-titans/tournois`)).json();
+    await expect(page.locator('.c-pagination__resume')).toHaveText(new RegExp(`^1–${total}\\s\\S+\\s${total}\\s`));
   });
 }
 

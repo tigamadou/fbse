@@ -803,3 +803,29 @@ for (const { prefixe, annuaireCommunautes, annuaireAssociations } of [
     await expect(affiliation).toBeFocused();
   });
 }
+
+// À part des communautés et des associations : chaque carte compile une fiche, le tout approchait la limite d'un test
+for (const { prefixe, tout } of [
+  { prefixe: '', tout: 'Tous les tournois' },
+  { prefixe: '/en', tout: 'All tournaments' },
+]) {
+  test(`les tournois de l’accueil mènent à leurs pages (${prefixe || '/'})`, async ({ page, request }) => {
+    const donnees: Donnees = await (await request.get('/api/v1/accueil?langue=fr')).json();
+    expect(donnees.tournois.length).toBeGreaterThan(0);
+    await page.goto(prefixe || '/');
+    const cartes = page.locator('.p-accueil__tournois a.c-card__lien');
+    await expect(cartes).toHaveCount(donnees.tournois.length);
+    const annuaire = page.locator('.p-accueil__tournois .p-accueil__tout');
+    await expect(annuaire).toHaveAccessibleName(tout);
+    await expect(annuaire).toHaveAttribute('href', `${prefixe}/tournois`);
+    expect((await annuaire.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+
+    const adresses = await cartes.evaluateAll((liens) => liens.map((a) => a.getAttribute('href')!));
+    for (const href of adresses) expect(href.startsWith(`${prefixe}/tournois/`), href).toBe(true);
+    await Promise.all(
+      [...adresses, `${prefixe}/tournois`].map(async (href) => {
+        expect((await request.get(href, { maxRedirects: 0 })).status(), href).toBe(200);
+      }),
+    );
+  });
+}

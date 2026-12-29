@@ -36,7 +36,7 @@ const lireFiche = async (request: APIRequestContext, slug: string, langue = 'fr'
   (await request.get(`/api/v1/lieux/${slug}?langue=${langue}`)).json();
 const debordement = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-const titresDesBlocs = (page: Page) => page.locator('.p-lieu__blocs > div > section > h2');
+const titresDesBlocs = (page: Page) => page.locator('.p-lieu__blocs > div > section > .p-lieu__tete > h2');
 const partager = (page: Page) => page.locator('.c-venue-header__actions .c-share-panel__declencheur');
 const itineraire = (page: Page) => page.locator('.c-venue-header__actions > a[target="_blank"]');
 const images = (page: Page) => page.locator('.c-venue-gallery img');
@@ -103,6 +103,21 @@ for (const { prefixe, langue, accueil, annuaire } of [
     await expect(titresDesBlocs(page)).toHaveText(TITRES[langue]);
     expect(attendus(fiche, TITRES[langue])).toEqual(TITRES[langue]);
     await expect(page.locator('.c-lang-notice')).toHaveCount(0);
+    for (const [bloc, suite, liste] of [
+      ['a-venir', '', fiche.tournois.a_venir],
+      ['passes', '&statut=termine', fiche.tournois.passes],
+    ] as const) {
+      const tout = page.locator(`.p-lieu__${bloc} .p-lieu__tout`);
+      await expect(tout).toHaveAttribute('href', `${prefixe}/tournois?lieu=${COMPLET}${suite}`);
+      expect((await tout.boundingBox())!.height, bloc).toBeGreaterThanOrEqual(44);
+      const lignes = page.locator(`.p-lieu__${bloc} a.c-tournament-list__ligne`);
+      await expect(lignes).toHaveCount(liste.length);
+      for (const ligne of await lignes.all()) {
+        const href = (await ligne.getAttribute('href'))!;
+        expect(href.startsWith(`${prefixe}/tournois/`), href).toBe(true);
+        expect((await request.get(href, { maxRedirects: 0 })).status(), href).toBe(200);
+      }
+    }
     await verifierAccessibilite(page);
     expect(await debordement(page)).toBe(0);
     await page.evaluate(() => document.fonts.ready);

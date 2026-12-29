@@ -81,8 +81,20 @@ for (const { prefixe, langue, pegi } of [
     expect(fiche.communautes).toHaveLength(3);
     await expect(page.locator('.p-jeu__communautes .c-community-list__ligne')).toHaveCount(fiche.communautes.length);
     await expect(page.locator('.p-jeu__passes .c-tournament-list__ligne')).toHaveCount(4);
-    // La page des tournois n'est pas ouverte : ni « Voir tout », ni lien
-    await expect(page.locator('main a[href*="/tournois"]')).toHaveCount(0);
+    for (const [bloc, suite, nombre] of [
+      ['a-venir', '', 3],
+      ['passes', '&statut=termine', 4],
+    ] as const) {
+      const tout = page.locator(`.p-jeu__${bloc} .p-jeu__tout`);
+      await expect(tout).toHaveAttribute('href', `${prefixe}/tournois?jeu=${COMPLET}${suite}`);
+      const lignes = page.locator(`.p-jeu__${bloc} a.c-tournament-list__ligne`);
+      await expect(lignes).toHaveCount(nombre);
+      for (const ligne of await lignes.all()) {
+        const href = (await ligne.getAttribute('href'))!;
+        expect(href.startsWith(`${prefixe}/tournois/`), href).toBe(true);
+        expect((await request.get(href, { maxRedirects: 0 })).status(), href).toBe(200);
+      }
+    }
     await expect(page.locator('.p-jeu__communautes .p-jeu__tout')).toHaveAttribute(
       'href',
       `${prefixe}/communautes?jeu=${COMPLET}`,

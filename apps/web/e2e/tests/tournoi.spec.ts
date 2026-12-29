@@ -460,7 +460,7 @@ test('brouillon, adresse inconnue, tournoi sans inscrit : 404 là où il n’y a
   }
 });
 
-test('aucun lien mort, ni vers l’annuaire des tournois ni vers le calendrier', async ({ page, request }, info) => {
+test('aucun lien mort, annuaire des tournois compris', async ({ page, request }, info) => {
   test.skip(info.project.name !== '375', 'Les liens ne dépendent pas de la largeur');
   // Des dizaines de pages à compiler par le serveur de développement
   test.setTimeout(300_000);
@@ -477,7 +477,7 @@ test('aucun lien mort, ni vers l’annuaire des tournois ni vers le calendrier',
     for (const lien of await page.locator('main a[href^="/"]').all()) adresses.add((await lien.getAttribute('href'))!);
   }
 
-  expect([...adresses].filter((a) => /^(\/en)?\/(tournois|calendrier)\/?($|\?)/.test(a))).toEqual([]);
+  expect([...adresses]).toContain('/tournois');
   expect(adresses.size).toBeGreaterThan(10);
   for (const adresse of adresses) {
     expect((await request.get(adresse, { timeout: 60_000 })).status(), adresse).toBeLessThan(400);

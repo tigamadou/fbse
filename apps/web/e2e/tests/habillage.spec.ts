@@ -16,7 +16,8 @@ const liens = (page: Page) =>
       // Un texte officiel répond en pièce jointe sans porter « download »
       .map((a) => ({
         adresse: a.pathname + a.search,
-        fichier: a.hasAttribute('download') || a.pathname.startsWith('/media/'),
+        // Un fichier d’agenda non plus ne s’ouvre pas
+        fichier: a.hasAttribute('download') || a.pathname.startsWith('/media/') || a.pathname.endsWith('.ics'),
       })),
   );
 
@@ -64,6 +65,8 @@ const modele = (adresse: string) =>
     .replace(/\/actualites\/[^/]+$/, '/actualites/:slug')
     .replace(/\/selections\/[^/]+$/, '/selections/:slug')
     .replace(/\/jeux\/[^/]+$/, '/jeux/:slug')
+    .replace(/^(\/en)?\/tournois\/[^/]+\/participants$/, '$1/tournois/:slug/participants')
+    .replace(/^(\/en)?\/tournois\/[^/]+$/, '$1/tournois/:slug')
     .replace(/\/joueurs\/[^/]+$/, '/joueurs/:slug')
     .replace(/\/teams\/[^/]+$/, '/teams/:slug')
     .replace(/\/lieux\/[^/]+$/, '/lieux/:slug')
@@ -92,6 +95,8 @@ const LEGALES = ['/mentions-legales', '/cgu', '/confidentialite', '/protection-d
 
 const JEUX = ['/jeux', '/jeux/:slug'];
 
+const COMPETITIONS = ['/tournois', '/tournois/:slug', '/tournois/:slug/participants', '/calendrier'];
+
 const BASE = [
   '/joueurs',
   '/joueurs/:slug',
@@ -114,8 +119,8 @@ const SIMULTANEES = 4;
 // l'autre langue comprise, et n'ouvre que les pages de la sienne
 for (const depart of ['/', '/en']) {
   test(`aucun lien affiché ne mène ailleurs qu’en 200, pages ouvertes depuis ${depart}`, async ({ page, request }) => {
-    // L’annuaire des joueurs et celui des teams ajoutent leurs filtres, leurs lettres et leurs fiches : de 29 à 35 s
-    // mesurées seul, jusqu’à 78 s avec d’autres parcours (serveur de développement), pour 90 s avec « test.slow »
+    // Les annuaires ajoutent leurs filtres, leurs lettres et leurs fiches, les tournois leur calendrier jour par jour.
+    // Serveur de développement : 75 s mesurées seul (51 s sans les tournois), jusqu’à 108 s avec d’autres parcours
     test.setTimeout(180_000);
     const aVoir = [depart];
     const vus = new Set<string>();
@@ -169,7 +174,9 @@ for (const depart of ['/', '/en']) {
     expect([...vus]).toEqual(expect.arrayContaining(['/', '/en']));
     const prefixe = depart === '/' ? '' : depart;
     expect([...ouverts]).toEqual(
-      expect.arrayContaining([...FEDERATION, ...LEGALES, ...JEUX, ...BASE].map((modele) => `${prefixe}${modele}`)),
+      expect.arrayContaining(
+        [...FEDERATION, ...LEGALES, ...JEUX, ...BASE, ...COMPETITIONS].map((modele) => `${prefixe}${modele}`),
+      ),
     );
     // Les textes à télécharger sont bien contrôlés
     expect([...fichiers].filter((adresse) => adresse.startsWith('/media/'))).not.toEqual([]);
@@ -268,4 +275,18 @@ for (const chemin of [
       expect(await zonesTropPetites(await liens.all())).toEqual([]);
     });
   }
+}
+
+// L’en-tête et le pied sont ceux des pages ci-dessus, seuls les fils des tournois sont nouveaux : un test par langue
+for (const prefixe of ['', '/en']) {
+  test(`${prefixe}/tournois : chaque lien du fil d’Ariane des pages des tournois atteint 44 px`, async ({ page }) => {
+    const fiche = '/tournois/open-national-tekken-8-etape-3';
+    for (const chemin of ['/tournois', '/calendrier', fiche, `${fiche}/participants`]) {
+      await page.goto(`${prefixe}${chemin}`);
+      await page.evaluate(() => document.fonts.ready);
+      const fil = page.locator('.c-breadcrumb__lien:visible');
+      await expect(fil, chemin).not.toHaveCount(0);
+      expect(await zonesTropPetites(await fil.all()), chemin).toEqual([]);
+    }
+  });
 }

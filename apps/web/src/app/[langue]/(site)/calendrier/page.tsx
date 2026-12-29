@@ -13,6 +13,7 @@ import { FormulaireFiltres } from '@/composants/DirectoryFilters/FormulaireFiltr
 import { EmptyState } from '@/composants/EmptyState/EmptyState';
 import { ErrorState } from '@/composants/ErrorState/ErrorState';
 import type { Parametres } from '@/composants/FilterChips/adresse';
+import { TournamentViewSwitch } from '@/composants/TournamentViewSwitch/TournamentViewSwitch';
 import { adresseDisponible } from '@/config/disponibilite';
 import { choisir } from '@/i18n/dictionnaire';
 import annuairesEn from '@/i18n/dictionnaires/annuaires.en';
@@ -256,7 +257,16 @@ export default async function PageCalendrier({ params, searchParams }: Propriete
         <div className="p-calendrier__tete">
           <h1 className="p-calendrier__titre">{textes.titre}</h1>
           {calendrier && <Mois calendrier={calendrier} demande={demande} langue={langue} />}
-          {calendrier && <Filtres calendrier={calendrier} demande={demande} langue={langue} />}
+          {calendrier && (
+            <div className="p-calendrier__outils">
+              <Filtres calendrier={calendrier} demande={demande} langue={langue} />
+              <TournamentViewSwitch
+                langue={langue}
+                vue="calendrier"
+                parametres={filtresAppliques(demande, calendrier)}
+              />
+            </div>
+          )}
         </div>
         {/* Toujours présent : une zone créée avec son texte n'est pas annoncée */}
         <p className="u-sr-only" role="status">

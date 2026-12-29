@@ -55,6 +55,22 @@
   }
 
   // « directory-filters.scss » n'est pas chargée : la disposition du formulaire est écrite ici
+  // Les filtres puis la bascule, dans l’ordre de tabulation ; la rangée entière passe à la ligne si elle manque de place
+  &__outils {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: sp(3);
+    min-width: 0;
+
+    @include mq(lg) {
+      flex: 0 1 auto;
+      margin-left: auto;
+    }
+  }
+
   &__filtres {
     flex: 1 1 100%;
     min-width: 0;
@@ -69,7 +85,6 @@
 
     @include mq(lg) {
       flex: 0 1 auto;
-      margin-left: auto;
     }
   }
 

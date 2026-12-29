@@ -522,3 +522,18 @@ describe('métadonnées', () => {
     await expect(generateMetadata(proprietes({}, 'de'))).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
   });
 });
+
+test.each([
+  ['fr', '/tournois', '/calendrier'],
+  ['en', '/en/tournois', '/en/calendrier'],
+])('en %s, la bascule suit les filtres et garde le jeu et le département appliqués', async (langue, liste, vue) => {
+  PAGES.calendrier.disponible = true;
+  PAGES.tournois.disponible = true;
+  const bascule = (html: string) =>
+    liens(/<\/div><nav class="c-tournament-view-switch".*?<\/nav>/.exec(html)?.[0] ?? '');
+
+  expect(bascule(await rendre({}, langue))).toEqual([liste, vue]);
+  const filtree = await rendre({ jeu: 'tekken-8', departement: 'littoral', mois: '2026-10', jour: '3' }, langue);
+  expect(bascule(filtree)).toEqual([liste, vue].map((a) => `${a}?jeu=tekken-8&departement=littoral`));
+  expect(bascule(await rendre({ jeu: 'inconnu' }, langue))).toEqual([liste, vue]);
+});

@@ -208,6 +208,30 @@
     }
   }
 
+  // En dernier dans le document : à droite, sur la rangée du tri
+  &__vues {
+    margin-left: auto;
+
+    @include mq(md) {
+      display: flex;
+      justify-content: flex-end;
+      width: $view-switch-width;
+    }
+  }
+
+  @include mq(md) {
+    &:has(&__vues) &__tri {
+      flex: 1 1 0;
+    }
+  }
+
+  // « Appliquer » se pose avant la bascule, et non sous elle
+  @include mq(lg) {
+    &:has(&__vues) &__appliquer {
+      right: calc(#{$view-switch-width} + #{sp(3)});
+    }
+  }
+
   &__titre-tri {
     color: $color-ink-3;
   }

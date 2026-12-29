@@ -29,6 +29,8 @@ type Proprietes = Liste & {
   tris?: ChoixTri[];
   /** Filtres en liens, montrés avec les listes */
   puces?: ReactNode;
+  /** Bascule vers une autre vue de la même liste : à droite de la rangée de tri */
+  vues?: ReactNode;
 };
 
 const decouper = (valeur: string): Tri => {
@@ -52,6 +54,7 @@ export function DirectoryFilters({
   filtres,
   tris,
   puces,
+  vues,
 }: Proprietes): ReactNode {
   const id = useId();
   const textes = choisir(langue, { fr: annuairesFr, en: annuairesEn });
@@ -166,6 +169,7 @@ export function DirectoryFilters({
           </div>
         </>
       )}
+      {vues && <div className="c-directory-filters__vues">{vues}</div>}
       <FermerVolets />
     </div>
   );

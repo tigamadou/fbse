@@ -5,7 +5,7 @@
 - **Pages** : annuaires des joueurs et des teams ; démonstration : `/demo/composants/c-directory-filters`
 - **Lot** : Base, annuaires · **Statut** : fait
 
-`DirectoryFilters({ langue, chemin, parametres, recherche: { valeur, libelle }, filtres, tris?, puces? })`, composant serveur.
+`DirectoryFilters({ langue, chemin, parametres, recherche: { valeur, libelle }, filtres, tris?, puces?, vues? })`, composant serveur.
 `filtres` : `{ parametre, libelle, tous, valeur, choix: { valeur, libelle }[] }[]` ; `tris` :
 `{ valeur: 'colonne:sens', libelle }[]`, le premier est le défaut.
 
@@ -24,4 +24,6 @@
 - « Filtres » (sous 1024 px) et « Trier » (sous 768 px) ouvrent un volet en bas de l'écran (`popover`), sans
   JavaScript. Au-delà, les listes et les liens sont dans la page. Sans `popover`, tout reste visible.
 - Un volet resté ouvert quand l’écran s’élargit se ferme (`FermerVolets`) : ses listes reprennent leur place.
+- `vues` : bascule vers une autre vue de la même liste (`c-tournament-view-switch`), à droite de la rangée de tri,
+  dernière au clavier. Dès 1024 px, « Appliquer » se pose juste avant elle.
 - Sans filtre, ni bouton ni volet ; sans `tris`, ni bouton ni volet de tri.

@@ -89,6 +89,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/calendrier": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Un mois en semaines entières, ses tournois et les choix des filtres. */
+        get: operations["lire_calendrier"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/communautes": {
         parameters: {
             query?: never;
@@ -268,6 +285,23 @@ export interface paths {
         };
         /** @description Tout le profil d'un joueur en un appel. */
         get: operations["lire_joueur"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/joueurs/{slug}/tournois": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Les tournois joués d'un joueur, les plus récents d'abord. */
+        get: operations["lister_tournois_joueur"];
         put?: never;
         post?: never;
         delete?: never;
@@ -463,6 +497,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/teams/{slug}/tournois": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Les tournois joués d'une team, les plus récents d'abord. */
+        get: operations["lister_tournois_team"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tournois": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Une page de l'annuaire, ses totaux et les choix des filtres. */
+        get: operations["lister_tournois"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tournois/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description La page d'un tournoi publié ; un brouillon se dit introuvable. */
+        get: operations["lire_tournoi"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tournois/{slug}/agenda.ics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Le fichier d'agenda d'un tournoi à venir ou en cours. */
+        get: operations["lire_agenda_tournoi"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tournois/{slug}/participants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Une page des participants d'une épreuve. */
+        get: operations["lire_participants"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -591,6 +710,16 @@ export interface components {
             teams: components["schemas"]["LigneTeam"][];
             filtres: components["schemas"]["FiltresTeams"];
         };
+        AnnuaireTournois: {
+            /** @description Publiés hors annulés, sans recherche ni filtre */
+            base: number;
+            /** @description Après recherche et filtres */
+            total: number;
+            page: number;
+            par_page: number;
+            tournois: components["schemas"]["LigneTournoi"][];
+            filtres: components["schemas"]["FiltresTournois"];
+        };
         Article: {
             slug: string;
             categorie: components["schemas"]["CategorieEnum"];
@@ -716,6 +845,25 @@ export interface components {
             commissions: components["schemas"]["Commission"][];
             ligues: components["schemas"]["Ligue"][];
         };
+        Calendrier: {
+            /** @description AAAA-MM */
+            mois: string;
+            /** @description AAAA-MM ; vide : rien avant */
+            precedent: string | null;
+            /** @description AAAA-MM ; vide : rien après */
+            suivant: string | null;
+            /**
+             * Format: date
+             * @description À l'heure du Bénin
+             */
+            aujourdhui: string;
+            /** @description Du lundi au dimanche, semaines entières */
+            jours: components["schemas"]["JourCalendrier"][];
+            tournois: {
+                [key: string]: components["schemas"]["TournoiCalendrier"];
+            };
+            filtres: components["schemas"]["FiltresCalendrier"];
+        };
         /**
          * @description * `competition` - competition
          *     * `institution` - institution
@@ -795,6 +943,14 @@ export interface components {
             cle: string;
             nom: string;
         };
+        DocumentReglement: {
+            format: "PDF" | "XLSX";
+            /** @description En octets */
+            taille: number;
+            langue_fichier: "fr" | "en";
+            /** @description Téléchargement du fichier */
+            adresse: string;
+        };
         Echeance: {
             nom: string;
             lieu: string;
@@ -830,6 +986,17 @@ export interface components {
             langue: components["schemas"]["LangueEnum"];
             /** @description Champ piège : laisser vide */
             site_web?: string;
+        };
+        EpreuveTournoi: {
+            slug: string;
+            nom: string;
+            code: string;
+            participants: "joueurs" | "teams";
+            /** @description Vide : des joueurs seuls */
+            titulaires: number | null;
+            /** @description Vide : sans limite */
+            places: number | null;
+            inscrits: number;
         };
         ErreurArticle: {
             detail: string;
@@ -872,6 +1039,11 @@ export interface components {
         EtapeSelection: {
             titre: string;
             texte: string;
+        };
+        EtapeTournoi: {
+            titre: string;
+            phrase: string;
+            horaire: string;
         };
         FicheAssociation: {
             slug: string;
@@ -969,6 +1141,7 @@ export interface components {
             gamertags: components["schemas"]["Gamertag"][];
             passages: components["schemas"]["PassageJoueur"][];
             lien: components["schemas"]["LienFiche"];
+            tournois: components["schemas"]["TournoisDuProfil"];
         };
         FicheLieu: {
             slug: string;
@@ -1023,11 +1196,67 @@ export interface components {
             /** @description Personnes absentes de l'historique */
             absents_historique: number;
             lien: components["schemas"]["LienFiche"];
+            tournois: components["schemas"]["TournoisDuProfil"];
+        };
+        FicheTournoi: {
+            slug: string;
+            nom: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** Format: date */
+            debut: string;
+            /** Format: date */
+            fin: string;
+            statut: "a-venir" | "en-cours" | "termine" | "annule";
+            en_ligne: boolean;
+            lieu: string;
+            label: "officiel" | "homologue" | "communautaire";
+            categorie: "open" | "feminin" | "jeunes" | "veterans";
+            departement: components["schemas"]["DepartementCite"] | null;
+            inscrits: number;
+            /**
+             * Format: date
+             * @description Seulement tant qu'elle est à venir
+             */
+            ouverture: string | null;
+            /** @description HH:MM, heure du Bénin */
+            heure: string | null;
+            jeux: components["schemas"]["EpreuveTournoi"][];
+            image: components["schemas"]["Image"] | null;
+            /** @description Vide : la FBSE */
+            organisateur: components["schemas"]["Organisateur"] | null;
+            /** @description Vide aussi si le lieu n'est pas publié */
+            lieu_accueil: components["schemas"]["LieuDAccueil"] | null;
+            presentation: string;
+            deroule: components["schemas"]["EtapeTournoi"][];
+            reglement: components["schemas"]["ReglementTournoi"];
+            accueil: string;
+            materiel: string;
+            spectateurs: string;
+            age_minimum: number;
+            /** @description Francs CFA ; 0 : gratuite */
+            participation: number;
+            /**
+             * Format: date-time
+             * @description À l'heure du Bénin
+             */
+            cloture: string | null;
+            annulation: string;
+            lien: components["schemas"]["LienFiche"];
         };
         FiltresAssociations: {
             departements: components["schemas"]["DepartementCite"][];
             villes: string[];
             jeux: components["schemas"]["JeuCite"][];
+        };
+        FiltresCalendrier: {
+            jeux: components["schemas"]["JeuCite"][];
+            departements: components["schemas"]["DepartementCite"][];
         };
         FiltresCommunautes: {
             jeux: components["schemas"]["JeuCite"][];
@@ -1048,6 +1277,19 @@ export interface components {
             jeux: components["schemas"]["JeuCite"][];
             villes: string[];
             departements: components["schemas"]["DepartementCite"][];
+        };
+        FiltresTournois: {
+            jeux: components["schemas"]["JeuCite"][];
+            departements: components["schemas"]["DepartementCite"][];
+            /** @description Le lieu dont le filtre est appliqué */
+            lieu: components["schemas"]["TournoiLieuFiltre"] | null;
+            /** @description La communauté dont le filtre est appliqué */
+            communaute: components["schemas"]["TournoiCommunauteFiltre"] | null;
+        };
+        FormatEpreuve: {
+            participants: "joueurs" | "teams";
+            /** @description Vide : des joueurs seuls */
+            titulaires: number | null;
         };
         Gamertag: {
             plateforme: string;
@@ -1163,6 +1405,20 @@ export interface components {
             nom: string | null;
             image: components["schemas"]["Image"] | null;
         };
+        JoueurParticipant: {
+            slug: string;
+            pseudo: string;
+            nom: string | null;
+            image: components["schemas"]["Image"] | null;
+            departement: components["schemas"]["DepartementCite"] | null;
+            teams: components["schemas"]["TeamCitee"][];
+        };
+        JourCalendrier: {
+            /** Format: date */
+            jour: string;
+            /** @description Adresses des tournois de ce jour */
+            tournois: string[];
+        };
         /**
          * @description * `fr` - fr
          *     * `en` - en
@@ -1231,6 +1487,16 @@ export interface components {
             slug: string;
             nom: string;
         };
+        LieuDAccueil: {
+            slug: string;
+            nom: string;
+            ville: string;
+            adresse: string;
+            /** Format: double */
+            latitude: number | null;
+            /** Format: double */
+            longitude: number | null;
+        };
         LigneAssociation: {
             slug: string;
             nom: string;
@@ -1264,6 +1530,8 @@ export interface components {
             departement: components["schemas"]["DepartementCite"] | null;
             teams: components["schemas"]["TeamCitee"][];
             jeux: components["schemas"]["JeuCite"][];
+            /** @description Tournois en cours et terminés */
+            tournois: number;
         };
         LigneLieu: {
             slug: string;
@@ -1299,6 +1567,40 @@ export interface components {
             membres: number;
             /** @description AAAA-MM */
             creation: string | null;
+            /** @description Tournois en cours et terminés */
+            tournois: number;
+        };
+        LigneTournoi: {
+            slug: string;
+            nom: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** Format: date */
+            debut: string;
+            /** Format: date */
+            fin: string;
+            statut: "a-venir" | "en-cours" | "termine" | "annule";
+            jeux: components["schemas"]["JeuCite"][];
+            /** @description Vide : épreuves de formats différents */
+            format: components["schemas"]["FormatEpreuve"] | null;
+            en_ligne: boolean;
+            lieu: string;
+            label: "officiel" | "homologue" | "communautaire";
+            categorie: "open" | "feminin" | "jeunes" | "veterans";
+            departement: components["schemas"]["DepartementCite"] | null;
+            inscrits: number;
+            /** @description Vide : sans limite, ou plusieurs jeux */
+            places: number | null;
+            /**
+             * Format: date
+             * @description Seulement tant qu'elle est à venir
+             */
+            ouverture: string | null;
         };
         Ligue: {
             /** @description Nom du département */
@@ -1359,6 +1661,11 @@ export interface components {
             readonly cle: "institutions" | "federations" | "officiels" | "locaux";
             partenaires: components["schemas"]["Partenaire"][];
         };
+        Organisateur: {
+            /** @description Vide avec le nom : communauté non publiée */
+            slug: string;
+            nom: string;
+        };
         Partenaire: {
             nom: string;
             description: string;
@@ -1375,6 +1682,20 @@ export interface components {
         };
         Partenaires: {
             niveaux: components["schemas"]["NiveauPartenaires"][];
+        };
+        ParticipantsTournoi: {
+            /** @description Inscrits de l'épreuve */
+            base: number;
+            /** @description Participants qui peuvent être montrés */
+            total: number;
+            page: number;
+            par_page: number;
+            /** @description Adresse du jeu servi */
+            jeu: string;
+            format: components["schemas"]["FormatEpreuve"];
+            non_affiches: number;
+            joueurs: components["schemas"]["JoueurParticipant"][];
+            teams: components["schemas"]["TeamParticipante"][];
         };
         PassageJoueur: {
             role: "joueur" | "manager" | "entraineur";
@@ -1435,6 +1756,10 @@ export interface components {
         };
         Reference: {
             reference: string;
+        };
+        ReglementTournoi: {
+            points: string[];
+            document: components["schemas"]["DocumentReglement"] | null;
         };
         ResponsableLieu: {
             /** @description Vide : non communiqué */
@@ -1554,6 +1879,12 @@ export interface components {
             membres: number;
             jeux: components["schemas"]["JeuCite"][];
         };
+        TeamParticipante: {
+            slug: string;
+            nom: string;
+            tag: string;
+            logo: components["schemas"]["Image"] | null;
+        };
         TexteOfficiel: {
             famille: "statuts" | "reglement-interieur" | "reglement-sportif" | "reglement-disciplinaire" | "politiques" | "assemblees";
             titre: string;
@@ -1586,6 +1917,43 @@ export interface components {
             /** @description Textes publiés de la famille, sans filtre ni recherche */
             total: number;
         };
+        TournoiCalendrier: {
+            slug: string;
+            nom: string;
+            /**
+             * @description Langue réellement servie
+             *
+             *     * `fr` - fr
+             *     * `en` - en
+             */
+            langue: components["schemas"]["LangueEnum"];
+            /** Format: date */
+            debut: string;
+            /** Format: date */
+            fin: string;
+            statut: "a-venir" | "en-cours" | "termine" | "annule";
+            jeux: components["schemas"]["JeuCite"][];
+            /** @description Vide : épreuves de formats différents */
+            format: components["schemas"]["FormatEpreuve"] | null;
+            en_ligne: boolean;
+            lieu: string;
+        };
+        TournoiCommunauteFiltre: {
+            slug: string;
+            nom: string;
+        };
+        /** @description `context["langue"]` est la langue demandée. */
+        TournoiJoue: {
+            slug: string;
+            nom: string;
+            langue: "fr" | "en";
+            /** Format: date */
+            debut: string;
+            /** Format: date */
+            fin: string;
+            statut: "en-cours" | "termine";
+            jeux: components["schemas"]["JeuCite"][];
+        };
         TournoiLie: {
             slug: string;
             nom: string;
@@ -1601,6 +1969,25 @@ export interface components {
              *     * `en` - en
              */
             langue: components["schemas"]["LangueEnum"];
+        };
+        TournoiLieuFiltre: {
+            slug: string;
+            nom: string;
+        };
+        TournoisDuProfil: {
+            /** @description Tournois en cours et terminés */
+            nombre: number;
+            /** @description Les dix plus récents */
+            derniers: components["schemas"]["TournoiJoue"][];
+        };
+        /** @description La page des tournois joués d'un joueur ou d'une team. */
+        TournoisJoues: {
+            /** @description Égal au total : la page n'a aucun filtre */
+            base: number;
+            total: number;
+            page: number;
+            par_page: number;
+            tournois: components["schemas"]["TournoiJoue"][];
         };
         VersionLegale: {
             document: "mentions-legales" | "cgu" | "confidentialite" | "protection-des-mineurs";
@@ -1775,6 +2162,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErreurFiche"];
+                };
+            };
+        };
+    };
+    lire_calendrier: {
+        parameters: {
+            query?: {
+                /** @description Un département ou en-ligne ; ignoré sinon */
+                departement?: string;
+                /** @description Adresses de jeux actifs ; inconnues ignorées */
+                jeu?: string[];
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+                /** @description AAAA-MM, de 2000 à 2100 ; sinon le mois en cours au Bénin */
+                mois?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Calendrier"];
                 };
             };
         };
@@ -2046,6 +2461,8 @@ export interface operations {
                 sens?: string;
                 /** @description Adresse d'une team proposée ; ignorée sinon */
                 team?: string;
+                /** @description tournois, sinon pseudo */
+                tri?: string;
             };
             header?: never;
             path?: never;
@@ -2065,7 +2482,10 @@ export interface operations {
     };
     lire_joueur: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
             header?: never;
             path: {
                 slug: string;
@@ -2080,6 +2500,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FicheJoueur"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurFiche"];
+                };
+            };
+        };
+    };
+    lister_tournois_joueur: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+                /** @description Ramenée dans les bornes */
+                page?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournoisJoues"];
                 };
             };
             404: {
@@ -2405,7 +2859,7 @@ export interface operations {
                 q?: string;
                 /** @description desc, sinon croissant */
                 sens?: string;
-                /** @description anciennete, sinon nom */
+                /** @description anciennete ou tournois, sinon nom */
                 tri?: string;
                 /** @description Une des villes proposées ; ignorée sinon */
                 ville?: string;
@@ -2428,7 +2882,10 @@ export interface operations {
     };
     lire_team: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
             header?: never;
             path: {
                 slug: string;
@@ -2443,6 +2900,186 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FicheTeam"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurFiche"];
+                };
+            };
+        };
+    };
+    lister_tournois_team: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+                /** @description Ramenée dans les bornes */
+                page?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournoisJoues"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurFiche"];
+                };
+            };
+        };
+    };
+    lister_tournois: {
+        parameters: {
+            query?: {
+                /** @description Ignorée si elle est inconnue */
+                categorie?: string;
+                /** @description Adresse d'une communauté publiée ; ignorée sinon */
+                communaute?: string;
+                /** @description Un département ou en-ligne ; ignoré sinon */
+                departement?: string;
+                /** @description Adresses de jeux actifs ; inconnues ignorées */
+                jeu?: string[];
+                /** @description officiel ou communautaire (homologués compris) */
+                label?: string;
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+                /** @description Adresse d'un lieu publié ; ignorée sinon */
+                lieu?: string;
+                /** @description Ramenée dans les bornes */
+                page?: string;
+                /** @description 30-jours, 3-mois ou saison ; ignorée sinon */
+                periode?: string;
+                /** @description Parties du nom ou du lieu, sans accents ni casse */
+                q?: string;
+                /** @description asc ou desc ; sinon celui de la colonne triée */
+                sens?: string;
+                /** @description a-venir, en-cours, termine ou annule ; sinon en cours et à venir */
+                statut?: string;
+                /** @description participants ou nom, sinon la date */
+                tri?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnuaireTournois"];
+                };
+            };
+        };
+    };
+    lire_tournoi: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FicheTournoi"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurFiche"];
+                };
+            };
+        };
+    };
+    lire_agenda_tournoi: {
+        parameters: {
+            query?: {
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/calendar": string;
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreurFiche"];
+                };
+            };
+        };
+    };
+    lire_participants: {
+        parameters: {
+            query?: {
+                /** @description Adresse d'un jeu du tournoi ; absent ou inconnu : le premier */
+                jeu?: string;
+                /** @description Français à défaut */
+                langue?: "en" | "fr";
+                /** @description Ramenée dans les bornes */
+                page?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParticipantsTournoi"];
                 };
             };
             404: {

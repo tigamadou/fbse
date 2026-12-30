@@ -224,8 +224,16 @@ test('le schéma généré respecte les contrats', () => {
     page: page ? String(page) : undefined,
   });
 
-  expect(joueursEcrits(joueursLus(JOUEURS))).toBe(JOUEURS);
-  expect(teamsEcrites(teamsLues(TEAMS))).toBe(TEAMS);
+  expect(joueursEcrits(joueursLus({ ...JOUEURS, joueurs: [] }))).toEqual({ ...JOUEURS, joueurs: [] });
+  expect(teamsEcrites(teamsLues({ ...TEAMS, teams: [] }))).toEqual({ ...TEAMS, teams: [] });
   expect(requeteJoueurs({ page: 2 })).toEqual({ page: '2' });
   expect(requeteTeams({})).toEqual({ page: undefined });
+});
+
+test.each(LECTURES)('$nom transmet le tri par tournois joués', async ({ chemin, lire, corps }) => {
+  const chemins = await api(json(200, corps));
+
+  await lire({ tri: 'tournois', sens: 'desc' });
+
+  expect(chemins).toEqual([`${chemin}?tri=tournois&sens=desc`]);
 });

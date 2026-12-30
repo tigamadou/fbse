@@ -1,0 +1,351 @@
+@use 'abstracts' as *;
+
+// Le point qui sépare deux mentions n'est pas dans le texte
+@mixin separateur {
+  &::before {
+    content: '· ';
+  }
+}
+
+.c-tournament-directory {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+
+  > li {
+    border-bottom: 1px solid $color-line;
+  }
+
+  // Sous 768 px : le code à gauche ; le nom, puis « date · lieu », puis le statut et les inscrits
+  &__ligne {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: sp(2);
+    min-width: 0;
+    min-height: $row-min-height;
+    padding-block: sp(3);
+    padding-left: $control-sm + sp(3);
+
+    // Passe à la ligne avant le statut
+    &::after {
+      content: '';
+      order: 3;
+      flex-basis: 100%;
+      height: sp(2);
+    }
+  }
+
+  &__nom {
+    flex-basis: 100%;
+    min-width: 0;
+    font-weight: $weight-bold;
+    overflow-wrap: anywhere;
+
+    @include type(body);
+
+    a {
+      text-decoration: none;
+
+      // Toute la ligne mène au tournoi
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+      }
+
+      &:focus-visible {
+        outline: none;
+
+        &::after {
+          @include focus-ring;
+
+          outline-offset: -2px;
+        }
+      }
+    }
+  }
+
+  &__date,
+  &__lieu {
+    order: 1;
+    min-width: 0;
+    color: $color-ink-2;
+
+    @include type(meta);
+  }
+
+  // « sam. 10 oct. », sur une ligne
+  &__date time {
+    display: inline-flex;
+    gap: sp(1);
+  }
+
+  &__date > time {
+    .c-tournament-directory__semaine {
+      order: -1;
+    }
+  }
+
+  &__lieu {
+    order: 2;
+
+    // À côté de la date s'il y tient en entier, sinon dessous, sur toute la largeur du texte
+    flex: 1 1 auto;
+    overflow-wrap: anywhere;
+
+    @include separateur;
+  }
+
+  &__code {
+    position: absolute;
+    top: sp(3);
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: sp(1);
+    width: $control-sm;
+    color: $color-ink-2;
+    font-family: $font-mono;
+    font-weight: $weight-bold;
+
+    @include type(doc-ext);
+  }
+
+  &__sigle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: $control-sm;
+    border: 1px solid $color-line;
+    border-radius: $radius-media;
+    background: $color-surface-alt;
+  }
+
+  &__departement,
+  &__format {
+    display: none;
+  }
+
+  // Le code du jeu, seul montré ici, est caché aux lecteurs d'écran : les noms restent lus. Hors du flux, la boîte
+  // ne prend aucune place
+  &__origine {
+    position: absolute;
+
+    .c-label {
+      display: none;
+    }
+  }
+
+  &__jeux {
+    @include visually-hidden;
+  }
+
+  &__statut,
+  &__inscrits {
+    order: 4;
+  }
+
+  &__inscrits {
+    order: 5;
+    min-width: 0;
+    color: $color-ink-2;
+
+    @include type(meta);
+  }
+
+  &__ouverture {
+    @include separateur;
+  }
+
+  // La date de fin avec son année tient sur une ligne, pour toutes les abréviations
+  $date-width: sp(22) + sp(8);
+
+  @include mq(md) {
+    // Date, code, texte, statut : le lieu, le format et les inscrits sous le nom
+    &__ligne {
+      align-items: center;
+      display: grid;
+      grid-template-columns: $date-width $control-md minmax(0, 1fr) auto;
+      gap: 0 sp(4);
+      padding-left: 0;
+
+      &::after {
+        display: none;
+      }
+    }
+
+    &__date {
+      grid-area: 1 / 1 / span 5;
+    }
+
+    &__date > time {
+      flex-wrap: wrap;
+      gap: 0 sp(1);
+
+      .c-tournament-directory__numero {
+        flex-basis: 100%;
+        color: $color-ink;
+        font-family: $font-display;
+        font-weight: $weight-bold;
+
+        @include type(h3);
+      }
+
+      .c-tournament-directory__semaine {
+        order: 0;
+        text-transform: uppercase;
+      }
+
+      .c-tournament-directory__mois {
+        text-transform: uppercase;
+
+        @include separateur;
+      }
+
+      // Sa ligne à toutes les dates : sinon elle y tombe au gré de la longueur du mois
+      .c-tournament-directory__annee {
+        flex-basis: 100%;
+      }
+    }
+
+    &__fin {
+      display: block;
+    }
+
+    &__code {
+      position: static;
+      grid-area: 1 / 2 / span 5;
+      width: $control-md;
+    }
+
+    &__sigle {
+      height: $control-md;
+    }
+
+    &__nom {
+      grid-area: 1 / 3;
+    }
+
+    &__origine {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      grid-area: 2 / 3;
+      align-items: center;
+      column-gap: sp(2);
+      min-width: 0;
+
+      .c-label {
+        display: inline-flex;
+
+        @include type(meta);
+      }
+    }
+
+    &__jeux {
+      // !important : celui de visually-hidden
+      position: static !important;
+      width: auto;
+      height: auto;
+      min-width: 0;
+      margin: 0;
+      overflow: visible;
+      clip-path: none;
+      color: $color-ink-2;
+      white-space: normal;
+      overflow-wrap: anywhere;
+
+      @include type(meta);
+      @include separateur;
+    }
+
+    &__lieu {
+      grid-area: 3 / 3;
+
+      &::before {
+        content: none;
+      }
+    }
+
+    &__departement {
+      display: block;
+      color: $color-ink-3;
+    }
+
+    &__format {
+      display: block;
+      grid-area: 4 / 3;
+      color: $color-ink-2;
+
+      @include type(meta);
+    }
+
+    &__inscrits {
+      grid-area: 5 / 3;
+    }
+
+    &__statut {
+      grid-area: 1 / 4 / span 5;
+    }
+  }
+
+  @include mq(lg) {
+    // Une rangée de colonnes fixes ou proportionnelles, alignées d'une ligne à l'autre
+    &__ligne {
+      grid-template-columns:
+        $date-width $control-md minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 0.8fr) minmax(0, 1.2fr)
+        minmax(0, 1fr) sp(5);
+
+      // Reprend aux gouttières ce que la date a gagné
+      column-gap: sp(3);
+      grid-template-rows: auto auto;
+
+      &:has(a)::after {
+        content: '→';
+        display: block;
+        grid-area: 1 / 8 / span 2;
+        height: auto;
+        color: $color-ink-4;
+      }
+    }
+
+    &__date {
+      grid-area: 1 / 1 / span 2;
+    }
+
+    &__code {
+      grid-area: 1 / 2 / span 2;
+    }
+
+    &__nom {
+      grid-area: 1 / 3;
+      align-self: end;
+    }
+
+    &__origine {
+      grid-area: 2 / 3;
+      align-self: start;
+    }
+
+    &__lieu {
+      grid-area: 1 / 4 / span 2;
+
+      @include type(label);
+    }
+
+    &__format {
+      grid-area: 1 / 5 / span 2;
+    }
+
+    &__inscrits {
+      grid-area: 1 / 6 / span 2;
+    }
+
+    &__statut {
+      grid-area: 1 / 7 / span 2;
+    }
+  }
+}

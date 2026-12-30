@@ -1,0 +1,38 @@
+@use 'abstracts' as *;
+
+// Deux pages, montrées à toutes les largeurs : en mobile elle tient lieu du bouton « Agenda » de la maquette
+.c-tournament-view-switch {
+  width: fit-content;
+
+  ul {
+    display: flex;
+    border: 1px solid $color-line;
+    border-radius: $radius-button;
+  }
+
+  &__choix {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: $tap-target;
+    min-height: $control-md;
+    padding-inline: sp(4);
+    border-radius: $radius-button;
+    color: $color-ink-2;
+    font-weight: $weight-medium;
+    text-decoration: none;
+
+    @include type(label);
+
+    &:hover {
+      color: $color-ink;
+    }
+
+    // Couleurs redites au survol : « a:hover » du socle l'emporterait sur la seule classe
+    &[aria-current='true'],
+    &[aria-current='true']:hover {
+      background: $color-ink;
+      color: $color-surface;
+    }
+  }
+}

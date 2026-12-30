@@ -14,6 +14,7 @@ test.each([
   ['club', 'affilie', 'affilie'],
   ['club', 'non-affilie', 'non-affilie'],
   ['tri', 'anciennete', 'anciennete'],
+  ['tri', 'tournois', 'tournois'],
   ['sens', 'desc', 'desc'],
   ['page', '3', 3],
 ])('garde %s=%s', (nom, valeur, attendu) => {

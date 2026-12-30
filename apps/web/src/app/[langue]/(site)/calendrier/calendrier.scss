@@ -1,0 +1,192 @@
+@use 'sass:map';
+@use 'abstracts' as *;
+
+// Aucun « overflow » ici : il décollerait les intitulés de l'agenda
+.p-calendrier {
+  padding-bottom: sp(8);
+  overflow-wrap: anywhere;
+
+  &__tete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp(3) sp(6);
+    padding-block: sp(2) sp(4);
+  }
+
+  &__titre {
+    @include display-title(h1);
+  }
+
+  &__mois {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp(2);
+
+    @include mq(md) {
+      flex: 0 1 auto;
+    }
+  }
+
+  // Sous md, les flèches tiennent les deux bords et « Aujourd’hui » passe dessous
+  &__titre-mois {
+    flex: 1;
+
+    // « Aujourd’hui » passe à la ligne plutôt que de couper le mois en deux
+    min-width: map.get($calendar-month-width, 'base');
+    text-align: center;
+    font-weight: $weight-bold;
+
+    @include type(lead);
+
+    // La place du plus long des mois : les flèches ne bougent pas d’un mois à l’autre
+    @include mq(md) {
+      flex: none;
+      min-width: map.get($calendar-month-width, 'md');
+    }
+  }
+
+  // Deux classes : « .c-button--44 » pose aussi les marges
+  .p-calendrier__fleche {
+    min-width: $tap-target;
+    padding-inline: sp(3);
+  }
+
+  // « directory-filters.scss » n'est pas chargée : la disposition du formulaire est écrite ici
+  // Les filtres puis la bascule, dans l’ordre de tabulation ; la rangée entière passe à la ligne si elle manque de place
+  &__outils {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: sp(3);
+    min-width: 0;
+
+    @include mq(lg) {
+      flex: 0 1 auto;
+      margin-left: auto;
+    }
+  }
+
+  &__filtres {
+    flex: 1 1 100%;
+    min-width: 0;
+
+    // La bascule tient sur leur rangée
+    @include mq(md) {
+      flex: 1 1 0;
+    }
+
+    form {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: sp(2);
+    }
+
+    @include mq(lg) {
+      flex: 0 1 auto;
+    }
+  }
+
+  // Sous md, une liste par rangée : côte à côte, leurs choix seraient coupés à 375 px. « Appliquer » se pose après la
+  // seconde, dans l'ordre de tabulation
+  &__champ {
+    flex: 1 1 100%;
+    min-width: 0;
+
+    & + & {
+      flex: 1 1 0;
+    }
+
+    // Redit pour les deux : « & + & » l'emporterait sur la seule classe
+    @include mq(md) {
+      flex: 0 1 auto;
+
+      & + & {
+        flex: 0 1 auto;
+      }
+    }
+  }
+
+  // Deux classes : « .c-button--44 » pose aussi les marges. Étroit, il laisse sa rangée au libellé des départements
+  .p-calendrier__appliquer {
+    flex: none;
+    padding-inline: sp(3);
+  }
+
+  &__liste {
+    width: 100%;
+    min-width: 0;
+
+    @include mq(md) {
+      max-width: $search-width;
+    }
+
+    min-height: $control-md;
+    padding-inline: sp(3);
+    border: 1px solid $color-field-border;
+    border-radius: $radius-button;
+    background: $color-surface;
+    color: $color-ink;
+    text-overflow: ellipsis;
+
+    @include type(field);
+  }
+
+  // La page reprise, « Appliquer » ne sert plus : il se tait. Sous lg il garde sa place, pour que rien ne bouge ; au-delà
+  // il la rend, les listes se calant au bord droit
+  form[data-monte] &__appliquer {
+    visibility: hidden;
+
+    @include mq(lg) {
+      position: absolute;
+    }
+  }
+
+  &__grille {
+    display: none;
+
+    @include mq(lg) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) map.get($calendar-day-width, 'lg');
+      align-items: start;
+      gap: sp(5);
+    }
+
+    @include mq(xl) {
+      grid-template-columns: minmax(0, 1fr) map.get($calendar-day-width, 'xl');
+    }
+  }
+
+  &__agenda {
+    @include mq(lg) {
+      display: none;
+    }
+  }
+
+  &__liens {
+    padding-top: sp(4);
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: $tap-target;
+      font-weight: $weight-medium;
+    }
+
+    @include mq(lg) {
+      &--etroit {
+        display: none;
+      }
+    }
+  }
+
+  @include mq(md) {
+    padding-bottom: sp(14);
+  }
+}

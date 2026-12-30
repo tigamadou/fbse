@@ -1,0 +1,91 @@
+@use 'abstracts' as *;
+
+.c-tournament-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include mq(md) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: sp(6) sp(4);
+  }
+
+  // Sous md, une colonne reliée par un trait vertical (2b)
+  &__etape {
+    position: relative;
+    display: flex;
+    gap: sp(3);
+    padding-bottom: sp(5);
+
+    &:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      top: sp(8);
+      bottom: sp(1);
+      left: sp(4);
+      border-left: 1px solid $color-line-strong;
+    }
+
+    &:last-child {
+      padding-bottom: 0;
+    }
+
+    // Dès md, trois colonnes et un trait horizontal (2a)
+    @include mq(md) {
+      flex-direction: column;
+      padding-bottom: 0;
+
+      &:not(:last-child)::before {
+        inset: sp(4) 0 auto sp(11);
+        border-top: 1px solid $color-line-strong;
+        border-left: 0;
+      }
+    }
+  }
+
+  &__numero {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: sp(8);
+    height: sp(8);
+    border: 1px solid $color-ink;
+    border-radius: $radius-pill;
+    font-weight: $weight-bold;
+
+    @include type(label);
+  }
+
+  &__texte {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__titre {
+    margin: sp(1) 0 0;
+    font-weight: $weight-bold;
+
+    @include type(body);
+
+    @include mq(md) {
+      margin-top: 0;
+    }
+  }
+
+  &__phrase {
+    margin: sp(2) 0 0;
+    color: $color-ink-2;
+
+    @include type(label);
+  }
+
+  &__horaire {
+    margin: sp(2) 0 0;
+    color: $color-ink-3;
+    font-variant-numeric: tabular-nums;
+
+    @include type(meta);
+  }
+}

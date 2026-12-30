@@ -74,3 +74,7 @@ test.each([
   for (const cle of PIED.flatMap((colonne) => colonne.pages)) expect(textes.pages[cle]).toBeTruthy();
   for (const { rubrique } of PIED) expect(textes.rubriques[rubrique]).toBeTruthy();
 });
+
+test('sur /calendrier, Compétitions est la rubrique courante', () => {
+  expect(courant(toutes.tournois, '/calendrier', toutes)).toBe('true');
+});

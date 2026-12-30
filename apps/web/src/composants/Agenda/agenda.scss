@@ -1,0 +1,115 @@
+@use 'abstracts' as *;
+
+// Mois jour par jour : à partir de lg, la grille le remplace. Aucun ancêtre ne doit porter d'overflow : il
+// décollerait les intitulés.
+.c-agenda {
+  overflow-wrap: anywhere;
+
+  @include mq(lg) {
+    display: none;
+  }
+
+  &__jour {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: sp(3);
+    min-height: $agenda-day-height;
+    margin: 0;
+    padding: sp(2) sp(4);
+    border-bottom: 1px solid $color-line;
+    background: $color-surface-alt;
+    font-weight: $weight-bold;
+
+    @include type(meta);
+  }
+
+  &__nombre {
+    flex: none;
+    color: $color-ink-2;
+    font-weight: $weight-medium;
+  }
+
+  &__element {
+    border-bottom: 1px solid $color-line;
+  }
+
+  &__ligne {
+    display: flex;
+    align-items: center;
+    gap: sp(3);
+    min-height: sp(14);
+    padding: sp(3) sp(4);
+    color: $color-ink;
+    text-decoration: none;
+  }
+
+  a {
+    // Le lien atteint au clavier ne passe pas sous l'intitulé collant
+    scroll-margin-top: $agenda-day-height;
+
+    &:hover {
+      background: $color-surface-alt;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+
+      outline-offset: -2px;
+    }
+  }
+
+  &__code {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: $avatar-sm;
+    height: $avatar-sm;
+    border: 1px solid $color-line;
+    border-radius: $radius-media;
+    color: $color-ink-2;
+    font-family: $font-mono;
+    font-weight: $weight-bold;
+    text-align: center;
+
+    @include type(code-jeu);
+  }
+
+  &__texte {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: sp(1);
+    min-width: 0;
+  }
+
+  &__nom {
+    font-weight: $weight-bold;
+
+    @include type(label);
+  }
+
+  &__detail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: sp(1);
+    color: $color-ink-2;
+
+    @include type(meta);
+  }
+
+  &__lieu::after {
+    content: ' ·';
+  }
+
+  &__periode {
+    color: $color-ink-2;
+
+    @include type(meta);
+  }
+}

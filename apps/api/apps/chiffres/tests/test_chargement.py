@@ -17,6 +17,6 @@ def test_la_demonstration_complete_se_relance_sans_doublon() -> None:
     call_command("donnees_demo")
 
     modeles = (Jeu, Tournoi, Communaute, LienDeJonction, Association, Partenaire, ChiffreCle)
-    assert [modele.objects.count() for modele in modeles] == [7, 13, 14, 23, 7, 14, 2]
+    assert [modele.objects.count() for modele in modeles] == [7, 30, 14, 23, 7, 14, 1]
     assert LienDeJonction.objects.filter(controle_le__isnull=False).count() == 22
     assert Lien.objects.filter(prefixe="k").count() == 14

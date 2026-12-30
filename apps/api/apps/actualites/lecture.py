@@ -108,7 +108,9 @@ def etat_de(article: Article) -> Article | Absent:
 
 
 def etat_public(slug: str) -> Article | Absent:
-    articles = Article.objects.select_related("image", "tournoi").prefetch_related("tournoi__liaisons__jeu")
+    articles = Article.objects.select_related("image", "tournoi__lieu_accueil").prefetch_related(
+        "tournoi__liaisons__jeu"
+    )
     article = articles.filter(slug=slug).first()
     return Absent.INTROUVABLE if article is None else etat_de(article)
 

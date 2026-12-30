@@ -33,6 +33,7 @@ const JOUEUR: FicheJoueur = {
   gamertags: [],
   passages: [],
   lien: { prefixe: 'j', code: 'demo' },
+  tournois: { nombre: 3, derniers: [] },
 };
 
 // Nom inventé de 121 caractères : deux parties de 60, séparées par une espace
@@ -71,7 +72,7 @@ export default async function DemoEnTeteProfil({ params }: Proprietes) {
     {
       repere: 'minimal',
       titre: enTete.cas.minimal,
-      joueur: { nom: null, image: null, departement: null, teams: [], jeux: [] },
+      joueur: { nom: null, image: null, departement: null, teams: [], jeux: [], tournois: { nombre: 0, derniers: [] } },
     },
     { repere: 'sans-partage', titre: enTete.cas.sansPartage, joueur: { nom: null } },
     {

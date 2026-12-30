@@ -11,6 +11,7 @@ from apps.jeux.tests.fabriques import creer_jeu
 from apps.joueurs.models import JeuDuJoueur
 from apps.joueurs.tests.fabriques import creer_joueur
 from apps.liens.services import creer_lien
+from apps.lieux.tests.fabriques import creer_lieu
 from apps.selections.tests.fabriques import creer_image
 from apps.teams.tests.fabriques import creer_passage, creer_team
 from apps.textes.tests.fabriques import creer_document
@@ -34,7 +35,7 @@ def remplir(jeu: Jeu, nombre: int) -> None:
         JeuDuJoueur.objects.create(joueur=joueur, jeu=jeu, ordre=0)
         creer_passage(creer_team([jeu], logo=creer_image()), joueur)
         for statut in (Tournoi.Statut.EN_COURS, Tournoi.Statut.A_VENIR, Tournoi.Statut.TERMINE):
-            creer_tournoi([jeu, creer_jeu()], statut=statut)
+            creer_tournoi([jeu, creer_jeu()], statut=statut, lieu_accueil=creer_lieu())
 
 
 def requetes(client: Client, adresse: str) -> int:

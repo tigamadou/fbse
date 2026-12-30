@@ -261,6 +261,18 @@ $type-scale: (
     desktop: 9px,
     lh: 1,
   ),
+  // nom d'un tournoi dans une case du calendrier
+  'calendrier-entree': (
+    mobile: 12px,
+    desktop: 12px,
+    lh: 1.3,
+  ),
+  // code d'un jeu dans sa boîte ou devant un nom, en $font-mono
+  'code-jeu': (
+    mobile: 9px,
+    desktop: 9px,
+    lh: 1,
+  ),
 );
 
 // ---- Espacements (multiples de 4)
@@ -394,6 +406,7 @@ $rail-card-community: 260px;
 $rail-card-tournament: 296px;
 $news-thumb: 96px;
 $search-width: 320px;
+$view-switch-width: 200px; // place de la bascule « Liste | Calendrier », au bout de la rangée de tri
 $glitch-offset: 5px;
 
 // ---- Fédération
@@ -477,6 +490,19 @@ $venue-photo-mobile: (
   'height': 180px,
 ); // photo de la rangée qui défile (19b)
 $venue-spec-label-width: 220px; // colonne des libellés des caractéristiques (19a)
+
+// ---- Calendrier
+$calendar-day-width: (
+  'lg': 260px,
+  'xl': 340px,
+); // colonne du panneau du jour, posée par la page
+$calendar-cell-height: 118px; // hauteur minimale d'une case
+$calendar-entry-height: 24px; // entrée et « + n » d'une case
+$agenda-day-height: 36px; // intitulé collant d'un jour, et marge de défilement de ses liens
+$calendar-month-width: (
+  'base': 9em,
+  'md': 11em,
+); // titre du mois, relatif à son corps : « Aujourd'hui » passe à la ligne avant de le couper ; dès md, les flèches ne bougent plus
 
 // ---- Côtés des QR
 $qr-size-min: 120px; // en dessous, un téléphone peine à lire le code

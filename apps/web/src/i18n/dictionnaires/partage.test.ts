@@ -32,3 +32,10 @@ test.each([
   expect(t.choix.versService('WhatsApp')).toBe(vers);
   expect(t.invitationService).toBe(invitation);
 });
+
+test.each([
+  ['fr', 'Partager le tournoi', 'Scannez pour voir le tournoi'],
+  ['en', 'Share the tournament', 'Scan to view the tournament'],
+] as const)('préfixe t : ses textes (%s)', (langue, titre, invitation) => {
+  expect(textesDuPrefixe(textesPartage(langue), 't')).toEqual({ titre, invitation });
+});

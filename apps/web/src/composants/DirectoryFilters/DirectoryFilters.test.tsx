@@ -165,3 +165,46 @@ test('le titre « Trier par » nomme la liste des liens', () => {
   expect(titre).toBeTruthy();
   expect(html).toContain(`<ul role="list" class="c-directory-filters__choix" aria-labelledby="${titre}">`);
 });
+
+test('la recherche, les listes et les tris gardent toutes les valeurs d’un paramètre', () => {
+  const { html, recherche, listes } = rendre({
+    parametres: { jeu: ['a', 'b'], lieu: 'x', page: '2', q: 'z' },
+    filtres: [proprietes.filtres[1]!],
+  });
+
+  expect(caches(recherche)).toEqual(['jeu=a', 'jeu=b', 'lieu=x']);
+  expect(caches(listes!)).toEqual(['jeu=a', 'jeu=b', 'lieu=x', 'q=z']);
+  expect(html).toContain('href="/demo?jeu=a&jeu=b&lieu=x&q=z&tri=nom&sens=desc"');
+});
+
+const EMPLACEMENT =
+  /<div class="c-directory-filters__puces c-directory-filters__puces--(\w+)"><span>puces<\/span><\/div>/g;
+
+test('les puces ont deux emplacements : avant « Filtres », et après le volet des listes, avant le tri', () => {
+  const { html } = rendre({ puces: <span>puces</span> });
+
+  expect([...html.matchAll(EMPLACEMENT)].map(([, format]) => format)).toEqual(['etroit', 'large']);
+  expect(html).toMatch(/--etroit"><span>puces<\/span><\/div><button[^>]*c-directory-filters__bouton"/);
+  expect(html).toMatch(
+    /<\/form><\/div><div class="[^"]*--large"><span>puces<\/span><\/div><button[^>]*c-directory-filters__bouton-tri/,
+  );
+});
+
+test('sans filtres, les deux emplacements restent avant le bouton de tri', () => {
+  const { html } = rendre({ puces: <span>puces</span>, filtres: [] });
+
+  expect(html).toMatch(/--etroit">.*--large"><span>puces<\/span><\/div><button[^>]*c-directory-filters__bouton-tri/);
+});
+
+test('sans puces, aucun emplacement', () => {
+  expect(rendre().html).not.toContain('c-directory-filters__puces');
+});
+
+test('la bascule de vue vient après le volet de tri, dans son propre emplacement', () => {
+  const { html } = rendre({ vues: <span>vues</span> });
+
+  expect(html).toMatch(
+    /c-directory-filters__lien".*<\/ul><\/div><div class="c-directory-filters__vues"><span>vues<\/span><\/div>/,
+  );
+  expect(rendre().html).not.toContain('c-directory-filters__vues');
+});

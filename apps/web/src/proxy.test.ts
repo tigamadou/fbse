@@ -12,7 +12,7 @@ const passer = (chemin: string, headers?: Record<string, string>, method?: strin
 const reecriture = async (chemin: string) => (await passer(chemin)).headers.get('x-middleware-rewrite');
 
 test.each([
-  ['/tournois?a=1', '/fr/tournois?a=1'],
+  ['/classements?a=1', '/fr/classements?a=1'],
   ['/', '/fr'],
   ['/?a=1', '/fr?a=1'],
   ['/english', '/fr/english'],
@@ -36,7 +36,7 @@ test.each([
 
 test.each([
   '/en',
-  '/en/tournois',
+  '/en/classements',
   '/en?a=1',
   '/en/inconnu.png',
   '/icon.svg',
@@ -166,7 +166,7 @@ describe('porte des démonstrations', () => {
     expect(await reecriture(`${prefixe}/demo/composants`)).toBe(`${SITE}/fr${prefixe}/demo/composants`);
   });
 
-  test.each(['/', '/demonstration', '/en/demos', '/tournois/demo', '/qr/t/demo.svg'])(
+  test.each(['/', '/demonstration', '/en/demos', '/classements/demo', '/qr/t/demo.svg'])(
     'ne ferme pas %s',
     async (chemin) => {
       vi.stubEnv('FBSE_ENV', 'production');
@@ -285,7 +285,7 @@ describe('fiches', () => {
     expect(reponse.headers.get('x-middleware-request-x-fbse-chemin')).toBe(attendu);
   });
 
-  test.each(['/tournois', '/en/tournois', '/demo/fiche/otk3', '/en/demo/fiche/zzzz'])(
+  test.each(['/classements', '/en/classements', '/demo/fiche/otk3', '/en/demo/fiche/zzzz'])(
     'efface x-fbse-chemin envoyé par le client (%s)',
     async (chemin) => {
       const reponse = await passer(chemin, { 'x-fbse-chemin': '/ailleurs' });
@@ -347,6 +347,8 @@ describe('fiches', () => {
     '/teams',
     '/en/teams',
     '/teams/x',
+    '/joueurs/x/tournois',
+    '/en/teams/x/tournois',
     '/lieux',
     '/lieux/x',
     '/en/lieux',
@@ -354,6 +356,11 @@ describe('fiches', () => {
     '/communautes/x',
     '/associations',
     '/associations/x',
+    '/tournois',
+    '/en/tournois',
+    '/calendrier',
+    '/tournois/x',
+    '/tournois/x/participants',
   ])('API injoignable : %s répond 503', async (chemin) => {
     vi.stubEnv('API_URL', 'http://127.0.0.1:1');
 
@@ -391,6 +398,10 @@ describe('fiches', () => {
     ['/joueurs/x', '/api/v1/etats/joueurs/x'],
     ['/teams', '/api/v1/etats/teams'],
     ['/teams/x', '/api/v1/etats/teams/x'],
+    ['/joueurs/x/tournois', '/api/v1/etats/joueurs/x/tournois'],
+    ['/en/joueurs/x/tournois', '/api/v1/etats/joueurs/x/tournois'],
+    ['/teams/x/tournois', '/api/v1/etats/teams/x/tournois'],
+    ['/en/teams/x/tournois', '/api/v1/etats/teams/x/tournois'],
     ['/lieux', '/api/v1/etats/lieux'],
     ['/lieux/x', '/api/v1/etats/lieux/x'],
     ['/en/lieux', '/api/v1/etats/lieux'],
@@ -398,6 +409,13 @@ describe('fiches', () => {
     ['/communautes/x', '/api/v1/etats/communautes/x'],
     ['/associations', '/api/v1/etats/associations'],
     ['/associations/x', '/api/v1/etats/associations/x'],
+    ['/tournois', '/api/v1/etats/tournois'],
+    ['/en/tournois', '/api/v1/etats/tournois'],
+    ['/calendrier', '/api/v1/etats/calendrier'],
+    ['/tournois/x', '/api/v1/etats/tournois/x'],
+    ['/en/tournois/x', '/api/v1/etats/tournois/x'],
+    ['/tournois/x/participants', '/api/v1/etats/tournois/x/participants'],
+    ['/en/tournois/x/participants', '/api/v1/etats/tournois/x/participants'],
   ])('GET sur %s lit %s', async (chemin, route) => {
     statuts[route] = 410;
 
@@ -411,9 +429,15 @@ describe('fiches', () => {
     ['/joueurs/x', '/api/v1/etats/joueurs/x', '/fr/_fiche-introuvable'],
     ['/en/joueurs/x', '/api/v1/etats/joueurs/x', '/en/_fiche-introuvable'],
     ['/teams/x', '/api/v1/etats/teams/x', '/fr/_fiche-introuvable'],
+    ['/joueurs/x/tournois', '/api/v1/etats/joueurs/x/tournois', '/fr/_fiche-introuvable'],
+    ['/en/joueurs/x/tournois', '/api/v1/etats/joueurs/x/tournois', '/en/_fiche-introuvable'],
+    ['/teams/x/tournois', '/api/v1/etats/teams/x/tournois', '/fr/_fiche-introuvable'],
+    ['/en/teams/x/tournois', '/api/v1/etats/teams/x/tournois', '/en/_fiche-introuvable'],
     ['/lieux/x', '/api/v1/etats/lieux/x', '/fr/_fiche-introuvable'],
     ['/en/communautes/x', '/api/v1/etats/communautes/x', '/en/_fiche-introuvable'],
     ['/associations/x', '/api/v1/etats/associations/x', '/fr/_fiche-introuvable'],
+    ['/tournois/x/participants', '/api/v1/etats/tournois/x/participants', '/fr/_fiche-introuvable'],
+    ['/en/tournois/x/participants', '/api/v1/etats/tournois/x/participants', '/en/_fiche-introuvable'],
   ])('une fiche absente répond 404 : %s', async (chemin, route, cible) => {
     statuts[route] = 404;
 
@@ -421,6 +445,12 @@ describe('fiches', () => {
 
     expect(reponse.status).toBe(404);
     expect(reponse.headers.get('x-middleware-rewrite')).toBe(`${SITE}${cible}`);
+  });
+
+  test('une panne de l’API sur le calendrier répond 503', async () => {
+    statuts['/api/v1/etats/calendrier'] = 500;
+
+    expect((await passer('/calendrier?mois=2026-10')).status).toBe(503);
   });
 
   test('en panne, un annuaire filtré garde ses paramètres pour « Réessayer »', async () => {
@@ -531,7 +561,7 @@ describe('fiches', () => {
     expect(demandes).toEqual([]);
   });
 
-  test.each(['/', '/federation', '/en/federation', '/tournois', '/en/tournois'])(
+  test.each(['/', '/federation', '/en/federation', '/classements', '/en/classements'])(
     'aucune demande pour %s',
     async (chemin) => {
       await passer(chemin);

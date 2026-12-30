@@ -50,6 +50,7 @@ const habillage = {
   connexion: 'Connexion',
   inscription: 'Créer un compte',
   nonTraduit: 'Disponible seulement en français',
+  vues: { titre: 'Vue', liste: 'Liste', calendrier: 'Calendrier', mois: 'Mois' },
   navigation,
   pages,
   rubriques,
@@ -57,6 +58,7 @@ const habillage = {
   tutelle: "Sous la tutelle du Ministère des Sports et de l'Engagement citoyen",
   reseaux: 'Réseaux sociaux',
   demo: {
+    vues: { titre: 'Bascule liste et calendrier', liste: 'Sur la liste', calendrier: 'Sur le calendrier' },
     ariane: {
       titre: 'Fil d’Ariane',
       courant: 'Trois étapes',

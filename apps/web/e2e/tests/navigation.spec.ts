@@ -245,8 +245,8 @@ for (const { prefixe, libelle, colonne } of [
   });
 }
 
-// Six rubriques : les libellés anglais sont les plus longs, à leur seuil comme autour
-for (const chemin of ['/jeux', '/en/jeux', '/en/communautes']) {
+// Sept rubriques : les libellés anglais sont les plus longs, à leur seuil comme autour
+for (const chemin of ['/jeux', '/en/jeux', '/en/communautes', '/en/tournois']) {
   test(`sur ${chemin}, l’en-tête tient sur une ligne autour de son seuil`, async ({ page }) => {
     test.skip(page.viewportSize()!.width !== 1024, 'largeurs imposées : une fois suffit');
     await page.goto(chemin);
@@ -264,7 +264,7 @@ for (const chemin of ['/jeux', '/en/jeux', '/en/communautes']) {
       expect((await barre.boundingBox())!.height, `à ${width}`).toBe(large ? 72 : 56);
       await expect(entete.getByRole('button', { name: 'Menu' })).toBeVisible({ visible: !large });
       const rubriques = entete.locator('.c-site-header__nav a');
-      await expect(rubriques).toHaveCount(6);
+      await expect(rubriques).toHaveCount(7);
       if (!large) continue;
       const hauteurs = await rubriques.evaluateAll((a) => a.map((e) => Math.round(e.getBoundingClientRect().y)));
       expect(new Set(hauteurs).size).toBe(1);
@@ -299,5 +299,33 @@ for (const { prefixe, libelle, rubrique, fiche } of [
     await page.goto(`${prefixe}/${rubrique}/${fiche}`);
     await montrerNavigation(page);
     await expect(lien).toHaveAttribute('aria-current', 'true');
+  });
+}
+
+for (const { prefixe, nom } of [
+  { prefixe: '', nom: 'Compétitions' },
+  { prefixe: '/en', nom: 'Competitions' },
+]) {
+  test(`l’en-tête mène aux tournois, la rubrique reste allumée sur une fiche et le calendrier (${prefixe || '/'})`, async ({
+    page,
+  }) => {
+    await page.goto(prefixe || '/');
+    const lien = page.getByRole('banner').getByRole('link', { name: nom, exact: true });
+    const pied = page.getByRole('contentinfo').getByRole('navigation', { name: nom, exact: true });
+    expect(await pied.getByRole('link').evaluateAll((tous) => tous.map((a) => a.getAttribute('href')))).toEqual(
+      ['/tournois', '/calendrier'].map((chemin) => `${prefixe}${chemin}`),
+    );
+
+    await montrerNavigation(page);
+    await lien.click();
+    await expect(page).toHaveURL(`${prefixe}/tournois`);
+    await montrerNavigation(page);
+    await expect(lien).toHaveAttribute('aria-current', 'page');
+
+    for (const chemin of ['/tournois/open-national-tekken-8-etape-3', '/calendrier']) {
+      await page.goto(`${prefixe}${chemin}`);
+      await montrerNavigation(page);
+      await expect(lien, chemin).toHaveAttribute('aria-current', 'true');
+    }
   });
 }

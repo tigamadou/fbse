@@ -35,3 +35,18 @@
     padding-bottom: sp(14);
   }
 }
+
+.p-team__tournois {
+  min-width: 0;
+}
+
+.p-team__voir-tout {
+  display: inline-flex;
+  align-items: center;
+  min-width: $tap-target;
+  min-height: $tap-target;
+  margin-top: sp(2);
+  font-weight: $weight-medium;
+
+  @include type(label);
+}

@@ -24,7 +24,7 @@ lot 11.
 
 ## Exécution
 
-- **Mission** : `tournois` · **Issue** : à compléter au lancement
+- **Mission** : `tournois` · **Issue** : #403
 - **Branche** : `feature/tournois-7-annuaire-composants` · **Base** : `feature/tournois` · **Profil** : complet
 - **Dépendances** : aucune.
 - Toutes les commandes `make` se lancent dans le worktree du lot.
@@ -33,15 +33,20 @@ lot 11.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ fait · Prochaine tâche : aucune
 
-- [ ] **Tâche 1** Types et textes des tournois · `feature/tournois-7-annuaire-composants`
-- [ ] **Tâche 2** Paramètres à plusieurs valeurs et emplacement des puces
-- [ ] **Tâche 3** `c-game-filter`
-- [ ] **Tâche 4** `c-tournament-directory`
-- [ ] **Tâche 5** Vérification du lot
+- [x] **Tâche 1** Types et textes des tournois · `feature/tournois-7-annuaire-composants`
+- [x] **Tâche 2** Paramètres à plusieurs valeurs et emplacement des puces
+- [x] **Tâche 3** `c-game-filter`
+- [x] **Tâche 4** `c-tournament-directory`
+- [x] **Tâche 5** Vérification du lot
 
 > Reprise : (vide)
+
+Reprise de revue (#421), qui prime sur « aucun `'use client'` » et sur la place unique des puces :
+
+- [x] Puces à deux emplacements dans `DirectoryFilters`, sans `order` : l’ordre du clavier suit l’écran
+- [x] Puce qui prend le focus amenée à l’écran (`GameFilter/RangeeJeux`, composant client)
 
 ## Fichiers du lot (exclusifs)
 

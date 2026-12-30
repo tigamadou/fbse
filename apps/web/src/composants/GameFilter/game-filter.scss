@@ -1,0 +1,77 @@
+@use 'abstracts' as *;
+
+.c-game-filter {
+  display: flex;
+  gap: sp(2);
+  min-width: 0;
+  overflow-x: auto;
+
+  @include mq(md) {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  &__lien {
+    // Retient la mention masquée : absolue, elle sortirait de la rangée défilante et élargirait la page
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: sp(2);
+    min-width: $tap-target;
+    min-height: $tap-target;
+    padding-inline: sp(3);
+    border: 1px solid $color-line;
+    border-radius: $radius-pill;
+    white-space: nowrap;
+    font-weight: $weight-medium;
+    text-decoration: none;
+
+    @include type(label);
+
+    // La rangée défilante couperait un anneau posé autour de la puce : il passe dedans, clair sur la puce choisie
+    &:focus-visible {
+      outline-offset: calc(-1 * #{sp(1)});
+    }
+
+    &.is-active {
+      border-color: $color-ink;
+      background: $color-ink;
+      color: $color-on-dark;
+
+      &:focus-visible {
+        outline: $focus-ring-on-dark;
+        outline-offset: calc(-1 * #{sp(1)});
+      }
+    }
+
+    @include mq(md) {
+      padding-inline-start: sp(2);
+
+      // Les puces passent à la ligne, plus rien ne les rogne : l'anneau ordinaire
+      &:focus-visible,
+      &.is-active:focus-visible {
+        @include focus-ring;
+      }
+    }
+  }
+
+  &__code {
+    display: none;
+
+    @include mq(md) {
+      display: flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      width: $avatar-xs;
+      height: $avatar-xs;
+      border-radius: 50%;
+      background: $color-surface-alt;
+      color: $color-ink-2;
+      font-family: $font-mono;
+      font-weight: $weight-bold;
+
+      @include type(doc-ext);
+    }
+  }
+}

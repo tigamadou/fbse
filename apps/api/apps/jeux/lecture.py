@@ -86,7 +86,8 @@ def lire_fiche(slug: str) -> Fiche | None:
     teams = Team.objects.filter(jeux__jeu=jeu)
     liens = Lien.objects.filter(prefixe=PREFIXE, cible=str(jeu.pk)).order_by("-cree_le", "-pk")
     en_cours_d_abord = Case(When(statut=Tournoi.Statut.EN_COURS, then=Value(0)), default=Value(1))
-    a_venir = tournois.filter(statut__in=ANNONCES).order_by(en_cours_d_abord, "debut", "pk")
+    annonces = tournois.filter(statut__in=ANNONCES).select_related("lieu_accueil")
+    a_venir = annonces.order_by(en_cours_d_abord, "debut", "pk")
     passes = tournois.filter(statut=Tournoi.Statut.TERMINE).order_by("-fin", "-debut", "-pk")
     return Fiche(
         jeu=jeu,

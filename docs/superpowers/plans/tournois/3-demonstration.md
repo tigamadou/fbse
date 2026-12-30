@@ -28,14 +28,14 @@ autorité). Plan de la mission `tournois`, lot `3-demonstration` sur 15.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé
 
-- [ ] **Tâche 1** Tournois existants complétés, date de référence · `feature/tournois-3-demonstration`
-- [ ] **Tâche 2** Tournois ajoutés : deux pages d'annuaire et le calendrier
-- [ ] **Tâche 3** Joueurs et teams fictifs en nombre
-- [ ] **Tâche 4** Inscriptions
-- [ ] **Tâche 5** Effets sur les tests de la démonstration complète et les tests navigateur
-- [ ] **Tâche 6** Vérification du lot
+- [x] **Tâche 1** Tournois existants complétés, date de référence · `feature/tournois-3-demonstration`
+- [x] **Tâche 2** Tournois ajoutés : deux pages d'annuaire et le calendrier
+- [x] **Tâche 3** Joueurs et teams fictifs en nombre
+- [x] **Tâche 4** Inscriptions
+- [x] **Tâche 5** Effets sur les tests de la démonstration complète et les tests navigateur
+- [x] **Tâche 6** Vérification du lot
 
 > Reprise : (vide)
 
@@ -120,7 +120,9 @@ Rendus le 2026-12-28 ; ils l'emportent sur le reste du plan.
 - `mypy` strict, `ruff` avec les règles `S`, `pytest` avec `filterwarnings = error`.
 - Écritures par les **services** seulement. Aucune migration, aucune route, aucune dépendance.
 - Dépôt public : tout participant est fictif ; aucun nom de personnalité, de sportif ou de joueur connu ; aucune vraie
-  adresse, aucun numéro. Aucune photo pour les joueurs ajoutés.
+  adresse, aucun numéro. Les joueurs ajoutés (tous majeurs) reçoivent les photos de démonstration `photo_demo(1..5)` à tour de
+  rôle, sans image nouvelle (issue #440 : remplace « aucune photo pour les joueurs ajoutés »).
+  Une relance laisse le tirage de l’Étape 3 tel quel, même si une photo a été ajoutée depuis.
 
 ## Ce que les lots amont livrent
 

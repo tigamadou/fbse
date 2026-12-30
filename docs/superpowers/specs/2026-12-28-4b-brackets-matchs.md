@@ -403,7 +403,7 @@ Rendus à la relecture croisée des seize plans, le même jour. Chaque plan les 
 
 - **Bracket** : la page rend la vue tour par tour ; le tableau interactif et ses données ne se chargent qu'à partir de 1024 px. Le poids en 3G ne dépend donc pas de la taille du tableau interactif.
 - **Affichage en salle** : la lisibilité à dix mètres prime sur la capture 5c ; un tableau trop grand se montre en écrans qui se relaient.
-- **Équipe** : un joueur aligné par une team a la place de la team à son palmarès ; ses matchs et sa part de victoires ne comptent que ses inscriptions en son nom.
+- **Équipe** : le palmarès, les matchs et la part de victoires d'un joueur ne comptent que ses inscriptions en son nom (4a, § 6).
 - **Capture d'un match** : gardée en privé ; sa copie publique disparaît dès qu'un camp n'est plus affichable.
 - **Disqualifié en poule** : dernier de sa poule, jamais qualifié. Double forfait : aucun rang vide. À confirmer par la commission sportive.
 - **Titre et podium** : première place non partagée ; places 1 à 3.

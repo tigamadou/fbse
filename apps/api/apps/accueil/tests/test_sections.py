@@ -44,8 +44,10 @@ def test_les_sections_vides_sont_des_listes_vides(client: Client) -> None:
 
 
 def test_les_chiffres_suivent_l_ordre_fixe_et_masquent_les_nuls(client: Client) -> None:
-    for cle, valeur in [("tournois", 3), ("matchs", 0)]:
+    for cle, valeur in [("matchs", 0)]:
         chiffre(ChiffreCle.Cle(cle), valeur)
+    for _ in range(3):
+        creer_tournoi(statut=Statut.TERMINE)
     creer_joueur()
     creer_team()
     creer_team()
@@ -55,6 +57,12 @@ def test_les_chiffres_suivent_l_ordre_fixe_et_masquent_les_nuls(client: Client) 
         {"cle": "teams", "valeur": 2},
         {"cle": "tournois", "valeur": 3},
     ]
+
+
+def test_les_tournois_saisis_sont_ignores(client: Client) -> None:
+    chiffre(ChiffreCle.Cle.TOURNOIS, 142)
+
+    assert lire(client)["chiffres"] == []
 
 
 def test_les_joueurs_et_les_teams_saisis_sont_ignores(client: Client) -> None:
@@ -162,6 +170,28 @@ def test_le_tournoi_n_est_en_anglais_que_si_nom_et_lieu_le_sont(
     tournois = lire(client, "?langue=en")["tournois"]
 
     assert [(t["nom"], t["langue"]) for t in tournois] == [attendu]
+
+
+@pytest.mark.parametrize(
+    ("champs", "attendu"),
+    [
+        ({"lieu_accueil": True}, ("Cup", "en")),
+        ({"en_ligne": True}, ("Cup", "en")),
+        ({"en_ligne": True, "presentation_fr": "Texte"}, ("Coupe", "fr")),
+    ],
+    ids=["rattache", "en-ligne", "presentation non traduite"],
+)
+def test_la_langue_du_tournoi_suit_la_regle_commune(
+    client: Client, champs: dict[str, Any], attendu: tuple[str, str]
+) -> None:
+    if "lieu_accueil" in champs:
+        champs = {"lieu_accueil": creer_lieu()}
+    creer_tournoi(nom_fr="Coupe", nom_en="Cup", **champs)
+
+    [tournoi] = lire(client, "?langue=en")["tournois"]
+
+    assert (tournoi["nom"], tournoi["langue"]) == attendu
+    assert set(tournoi) == {"slug", "nom", "code", "statut", "langue", "image"}
 
 
 @pytest.mark.parametrize("nombre", [0, 2, 6])

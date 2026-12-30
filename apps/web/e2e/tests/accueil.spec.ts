@@ -214,14 +214,14 @@ test('les joueurs et les teams des chiffres clés sont ceux de la base', async (
   const donnees: { chiffres: { cle: string; valeur: number }[] } = await (await request.get('/api/v1/accueil')).json();
   const valeurs = Object.fromEntries(donnees.chiffres.map(({ cle, valeur }) => [cle, valeur]));
   // Ceux de la démonstration : les joueurs affichables et toutes les teams
-  expect([valeurs.joueurs, valeurs.teams]).toEqual([35, 13]);
+  expect([valeurs.joueurs, valeurs.teams]).toEqual([115, 19]);
 
   await page.goto('/');
 
   // Les deux premières tuiles ; leur texte final est celui lu par les lecteurs d'écran
   const finales = page.locator('.c-stat-tile .u-sr-only');
-  await expect(finales.nth(0)).toHaveText('35');
-  await expect(finales.nth(1)).toHaveText('13');
+  await expect(finales.nth(0)).toHaveText('115');
+  await expect(finales.nth(1)).toHaveText('19');
 });
 
 test('chaque carte de communauté dit ses jeux et sa ville', async ({ page, request }) => {
@@ -274,6 +274,28 @@ test('une carte de communauté garde entier un sigle de six lettres larges', asy
   expect(long.lignes, JSON.stringify(long)).toBe(1);
   expect(long.texte, JSON.stringify(long)).toBeLessThanOrEqual(long.place);
   expect(long.hauteur).toBe(courant.hauteur);
+});
+
+test('le chiffre des tournois est celui des tournois en cours et terminés', async ({ page, request }) => {
+  const total = async (statut: string) =>
+    ((await (await request.get(`/api/v1/tournois?statut=${statut}`)).json()) as { total: number }).total;
+  const organises = (await total('en-cours')) + (await total('termine'));
+  // Jamais la valeur saisie à la main avant ce calcul
+  expect(organises).toBeGreaterThan(0);
+  expect(organises).not.toBe(142);
+
+  for (const { adresse, langue } of PAGES) {
+    const donnees: { chiffres: { cle: string; valeur: number }[] } = await (
+      await request.get(`/api/v1/accueil?langue=${langue}`)
+    ).json();
+    expect(donnees.chiffres.find(({ cle }) => cle === 'tournois')!.valeur).toBe(organises);
+
+    await page.goto(adresse);
+
+    const libelle = langue === 'fr' ? 'tournois organisés' : 'tournaments held';
+    const tuile = page.locator('.c-stat-tile', { hasText: libelle });
+    await expect(tuile.locator('.u-sr-only')).toHaveText(String(organises));
+  }
 });
 
 test('le chiffre des lieux est celui des lieux publiés', async ({ page, request }) => {
@@ -779,5 +801,31 @@ for (const { prefixe, annuaireCommunautes, annuaireAssociations } of [
     await annuaire.focus();
     await page.keyboard.press('Tab');
     await expect(affiliation).toBeFocused();
+  });
+}
+
+// À part des communautés et des associations : chaque carte compile une fiche, le tout approchait la limite d'un test
+for (const { prefixe, tout } of [
+  { prefixe: '', tout: 'Tous les tournois' },
+  { prefixe: '/en', tout: 'All tournaments' },
+]) {
+  test(`les tournois de l’accueil mènent à leurs pages (${prefixe || '/'})`, async ({ page, request }) => {
+    const donnees: Donnees = await (await request.get('/api/v1/accueil?langue=fr')).json();
+    expect(donnees.tournois.length).toBeGreaterThan(0);
+    await page.goto(prefixe || '/');
+    const cartes = page.locator('.p-accueil__tournois a.c-card__lien');
+    await expect(cartes).toHaveCount(donnees.tournois.length);
+    const annuaire = page.locator('.p-accueil__tournois .p-accueil__tout');
+    await expect(annuaire).toHaveAccessibleName(tout);
+    await expect(annuaire).toHaveAttribute('href', `${prefixe}/tournois`);
+    expect((await annuaire.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+
+    const adresses = await cartes.evaluateAll((liens) => liens.map((a) => a.getAttribute('href')!));
+    for (const href of adresses) expect(href.startsWith(`${prefixe}/tournois/`), href).toBe(true);
+    await Promise.all(
+      [...adresses, `${prefixe}/tournois`].map(async (href) => {
+        expect((await request.get(href, { maxRedirects: 0 })).status(), href).toBe(200);
+      }),
+    );
   });
 }

@@ -68,13 +68,17 @@ test.each([
 });
 
 test.each([
-  ['fr' as const, ['Communautés', '/communautes']],
-  ['en' as const, ['Communities', '/en/communautes']],
-])('registre réel : la 404 en %s propose les communautés en deuxième', (langue, attendu) => {
-  LISTE.forEach((cle, rang) => (PAGES[cle].disponible = initial[rang]!));
+  ['fr' as const, ['Compétitions', '/tournois'], ['Communautés', '/communautes']],
+  ['en' as const, ['Competitions', '/en/tournois'], ['Communities', '/en/communautes']],
+])(
+  'registre réel : la 404 en %s propose les compétitions en premier, les communautés en troisième',
+  (langue, premier, troisieme) => {
+    LISTE.forEach((cle, rang) => (PAGES[cle].disponible = initial[rang]!));
 
-  const proposes = liens(renderToStaticMarkup(<Introuvable langue={langue} />));
+    const proposes = liens(renderToStaticMarkup(<Introuvable langue={langue} />));
 
-  expect(proposes).toHaveLength(4);
-  expect(proposes[1]).toEqual(attendu);
-});
+    expect(proposes).toHaveLength(4);
+    expect(proposes[0]).toEqual(premier);
+    expect(proposes[2]).toEqual(troisieme);
+  },
+);

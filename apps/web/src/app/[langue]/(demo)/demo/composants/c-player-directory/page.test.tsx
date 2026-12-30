@@ -106,3 +106,8 @@ test.each([
     new RegExp(`href="${adresse.replace('?', '\\?')}"><span class="c-filter-chips__puce">(?:(?!</a>).)*${libelle}`),
   );
 });
+
+test('triée par tournois joués, dans les deux sens', async () => {
+  expect(pseudos(await rendre({ tri: 'tournois', sens: 'desc' }))).toEqual(['Sèna', 'Kpakpato']);
+  expect(pseudos(await rendre({ tri: 'tournois' }))).toEqual(['Mawuena', 'Kpakpatokpakpatokpakpatokpakpatokpakpato']);
+});

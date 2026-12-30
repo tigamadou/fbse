@@ -3,6 +3,7 @@ import type { Adresse, LigneJoueur, Liste } from '@/api/annuaires';
 import { choisir } from '@/i18n/dictionnaire';
 import annuairesEn from '@/i18n/dictionnaires/annuaires.en';
 import annuairesFr from '@/i18n/dictionnaires/annuaires.fr';
+import { formaterNombre } from '@/i18n/formats';
 import { Card } from '../Card/Card';
 import { initiales } from '../Card/initiales';
 import { vignette } from '../Card/vignette';
@@ -90,6 +91,14 @@ export function PlayerDirectory({ langue, chemin, parametres, joueurs, vue, tri,
       cle: 'jeux',
       titre: textes.colonnes.jeux,
       rendu: ({ jeux }) => jeux.map(({ nom }) => nom).join(' · ') || absent(textes.absent.jeux),
+    },
+    {
+      cle: 'tournois',
+      titre: textes.colonnes.tournoisIndividuels,
+      rendu: ({ tournois }) => formaterNombre(tournois, langue),
+      numerique: true,
+      triable: true,
+      premierSens: 'desc',
     },
   ];
 

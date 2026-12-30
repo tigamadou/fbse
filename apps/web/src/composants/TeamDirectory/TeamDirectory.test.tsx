@@ -16,6 +16,7 @@ const team = (partiel: Partial<LigneTeam> = {}): LigneTeam => ({
   ],
   membres: 8,
   creation: '2025-02',
+  tournois: 0,
   ...partiel,
 });
 
@@ -125,4 +126,24 @@ test('l’ordre reçu est gardé', () => {
   for (const partie of [liste(html), tableau(html)]) {
     expect(partie.indexOf('>Zou<')).toBeLessThan(partie.indexOf('>Akpakpa<'));
   }
+});
+
+test.each([
+  ['fr', 'Tournois', '1\u202f234'],
+  ['en', 'Tournaments', '1,234'],
+] as const)('en %s, la colonne des tournois joués, en dernier : nombre formaté, zéro écrit', (langue, titre, ecrit) => {
+  const html = tableau(rendre({ langue, teams: [team({ tournois: 1234 }), team({ slug: 'b', tournois: 0 })] }));
+
+  expect([...html.matchAll(/<th scope="col"[^>]*>(?:<a[^>]*>)?([^<]*)/g)].at(-1)![1]).toBe(titre);
+  expect(html).toContain(`<td class="c-table__cellule c-table__cellule--numerique">${ecrit}</td></tr>`);
+  expect(html).toContain('<td class="c-table__cellule c-table__cellule--numerique">0</td></tr>');
+});
+
+test('le premier clic sur « Tournois » demande le plus grand nombre d’abord ; triée, la colonne seule le dit', () => {
+  expect(rendre()).toContain('href="/demo?tri=tournois&sens=desc"');
+  const triee = rendre({ tri: { colonne: 'tournois', sens: 'desc' } });
+
+  expect(triee).toContain('href="/demo?tri=tournois&sens=asc"');
+  expect(triee.match(/aria-sort/g)).toHaveLength(1);
+  expect(triee).toMatch(/aria-sort="descending"><a [^>]*>Tournois/);
 });

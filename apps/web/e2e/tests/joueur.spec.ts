@@ -11,6 +11,7 @@ type Fiche = {
   teams: { slug: string; nom: string }[];
   gamertags: unknown[];
   passages: { team: { slug: string }; sortie: string | null }[];
+  tournois: { nombre: number; derniers: { slug: string }[] };
 };
 
 // Constantes de démonstration (apps/api/apps/joueurs/demo.py)
@@ -49,11 +50,13 @@ async function tous(request: APIRequestContext): Promise<{ slug: string; pseudo:
 const debordement = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const titresDesBlocs = (page: Page) => page.locator('.p-joueur__blocs h2');
-const attendus = ({ passages, gamertags }: Fiche, titres: string[]) =>
-  titres.filter((_titre, rang) => [passages.length > 0, gamertags.length > 0, true][rang]);
+const attendus = ({ passages, gamertags, tournois }: Fiche, titres: string[]) =>
+  titres.filter(
+    (_titre, rang) => [passages.length > 0, tournois.derniers.length > 0, gamertags.length > 0, true][rang],
+  );
 const BLOCS = {
-  fr: ['Teams', 'Gamertags', 'Partager ce profil'],
-  en: ['Teams', 'Gamertags', 'Share this profile'],
+  fr: ['Teams', 'Tournois en individuel', 'Gamertags', 'Partager ce profil'],
+  en: ['Teams', 'Solo tournaments', 'Gamertags', 'Share this profile'],
 };
 const capturer = (page: Page, nom: string) =>
   page.screenshot({ path: `resultats/captures/${nom}.png`, fullPage: true, style: 'nextjs-portal { display: none }' });
@@ -80,7 +83,7 @@ for (const { prefixe, langue, accueil, annuaire, actuel } of [
     expect(await debordement(page)).toBe(0);
     await page.evaluate(() => document.fonts.ready);
     const cibles = page.locator(
-      '.c-profile-header__actions .c-share-panel__declencheur, a.c-profile-header__team, .c-share-card a, .c-breadcrumb__lien',
+      '.c-profile-header__actions .c-share-panel__declencheur, a.c-profile-header__team, .c-share-card a, .c-breadcrumb__lien, .p-joueur__voir-tout, a.c-played-tournaments__lien',
     );
     expect(await zonesTropPetites(await cibles.all())).toEqual([]);
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -89,6 +92,8 @@ for (const { prefixe, langue, accueil, annuaire, actuel } of [
 }
 
 test('deux teams, parti puis revenu, ou sans passage : ni bloc ni titre vide', async ({ page, request }, info) => {
+  // Une fiche lue par joueur affichable
+  test.slow();
   const fiches: Fiche[] = [];
   for (const { slug } of await tous(request)) fiches.push(await lireFiche(request, slug));
   const cas = {
@@ -147,8 +152,8 @@ test('des noms de 80 caractères, avec et sans espace, n’élargissent pas la p
 
 test('un bloc absent ne laisse aucune colonne vide', async ({ page }) => {
   for (const [retire, reste] of [
-    ['.p-joueur__passages', '.p-joueur__cote'],
-    ['.p-joueur__cote', '.p-joueur__passages'],
+    ['.p-joueur__principal', '.p-joueur__cote'],
+    ['.p-joueur__cote', '.p-joueur__principal'],
   ]) {
     await page.goto('/joueurs/kpakpato');
     await attendreHydratation(page.locator('.c-profile-header__actions .c-share-panel__declencheur'));
@@ -167,6 +172,8 @@ test('un bloc absent ne laisse aucune colonne vide', async ({ page }) => {
 
 for (const { slug, pseudo, nom, team } of NON_AFFICHABLES) {
   test(`${slug} n’est montré nulle part`, async ({ page, request }) => {
+    // La liste entière des joueurs, page après page
+    test.slow();
     // Ses adresses : celles d'un joueur inconnu, jamais « supprimé »
     // Un code de lien n’admet pas le souligné et le vrai code est tiré au sort : seul « lys » a des adresses courtes à
     // essayer. La protection avec le vrai code est prouvée par apps/api/apps/joueurs/tests/test_liens.py.
@@ -306,3 +313,124 @@ test.describe('sans JavaScript', () => {
     await expect(page).toHaveURL(/\/qr\/j\/kpakpato$/);
   });
 });
+
+/** Le premier de l'annuaire trié par tournois joués, dans le sens demandé. */
+const premier = async (request: APIRequestContext, sens: 'asc' | 'desc'): Promise<{ slug: string; tournois: number }> =>
+  (await (await request.get(`/api/v1/joueurs?tri=tournois&sens=${sens}`)).json()).joueurs[0];
+
+for (const { prefixe, langue, titre, voirTout } of [
+  { prefixe: '', langue: 'fr', titre: 'Tournois en individuel', voirTout: 'Voir tout' },
+  { prefixe: '/en', langue: 'en', titre: 'Solo tournaments', voirTout: 'View all' },
+] as const) {
+  test(`${prefixe}/joueurs : le bloc « ${titre} » du plus actif, dix lignes au plus, sans lien mort`, async ({
+    page,
+    request,
+  }, info) => {
+    const { slug } = await premier(request, 'desc');
+    const fiche = await (await request.get(`/api/v1/joueurs/${slug}?langue=${langue}`)).json();
+    expect(fiche.tournois.nombre).toBeGreaterThan(0);
+    await page.goto(`${prefixe}/joueurs/${slug}`);
+
+    const bloc = page.locator('.p-joueur__tournois');
+    await expect(bloc.getByRole('heading', { level: 2 })).toHaveText(titre);
+    await expect(bloc.locator('.c-played-tournaments > li')).toHaveCount(Math.min(fiche.tournois.nombre, 10));
+    await expect(page.locator('.c-profile-header__tournois').filter({ hasText: /tournoi|tournament/ })).toContainText(
+      String(fiche.tournois.nombre),
+    );
+    const fiches = await bloc
+      .locator('a.c-played-tournaments__nom')
+      .evaluateAll((liens) => liens.map((a) => a.getAttribute('href')!));
+    expect(fiches).toEqual(fiche.tournois.derniers.map((t: { slug: string }) => `${prefixe}/tournois/${t.slug}`));
+    for (const href of fiches) expect((await request.get(href, { maxRedirects: 0 })).status(), href).toBe(200);
+    const lien = bloc.locator('.p-joueur__voir-tout');
+    await expect(lien).toHaveText(voirTout);
+    await expect(lien).toHaveAttribute('href', `${prefixe}/joueurs/${slug}/tournois`);
+    expect(await zonesTropPetites([lien])).toEqual([]);
+    expect(await debordement(page)).toBe(0);
+    await capturer(page, `joueur-tournois-bloc-${langue}-${info.project.name}`);
+  });
+}
+
+// Aucun cas « sans tournoi » ici : en démonstration chaque joueur affichable en a joué au moins un. Il est prouvé par
+// les tests de la page, et dans le navigateur sur une team (team.spec.ts).
+
+for (const { prefixe, langue, titre } of [
+  { prefixe: '', langue: 'fr', titre: 'Tournois en individuel de Kpakpato' },
+  { prefixe: '/en', langue: 'en', titre: 'Kpakpato’s solo tournaments' },
+] as const) {
+  test(`${prefixe}/joueurs/kpakpato/tournois : la liste, accessible, sans débordement`, async ({
+    page,
+    request,
+  }, info) => {
+    const joues = await (await request.get(`/api/v1/joueurs/kpakpato/tournois?langue=${langue}`)).json();
+    expect(joues.total).toBeGreaterThan(0);
+    const reponse = await page.goto(`${prefixe}/joueurs/kpakpato/tournois`);
+
+    expect(reponse?.status()).toBe(200);
+    await expect(page.locator('html')).toHaveAttribute('lang', langue);
+    await expect(page.locator('h1')).toHaveText([titre]);
+    await expect(page.locator('.c-played-tournaments > li')).toHaveCount(joues.tournois.length);
+    await verifierAccessibilite(page);
+    expect(await debordement(page)).toBe(0);
+    expect(await zonesTropPetites(await page.locator('.c-breadcrumb__lien').all())).toEqual([]);
+    await page.evaluate(() => document.fonts.ready);
+    await capturer(page, `joueur-tournois-page-${langue}-${info.project.name}`);
+  });
+
+  test(`${prefixe} : « Voir tout » mène à la page des tournois, et ?page=999 montre la dernière`, async ({
+    page,
+    request,
+  }) => {
+    await page.goto(`${prefixe}/joueurs/kpakpato`);
+    // Au clavier : atteint par Tab, anneau de focus visible, Entrée l’ouvre
+    const voirTout = page.locator('.p-joueur__voir-tout');
+    const atteint = () => voirTout.evaluate((lien) => lien === document.activeElement);
+    for (let rang = 0; rang < 80 && !(await atteint()); rang += 1) await page.keyboard.press('Tab');
+    await expect(voirTout).toBeFocused();
+    await expect(voirTout).toBeInViewport();
+    expect(await voirTout.evaluate((lien) => getComputedStyle(lien).outlineStyle)).not.toBe('none');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`${prefixe}/joueurs/kpakpato/tournois$`));
+    await expect(page.locator('h1')).toHaveText(titre);
+
+    const reponse = await page.goto(`${prefixe}/joueurs/kpakpato/tournois?page=999`);
+    expect(reponse?.status()).toBe(200);
+    await expect(page.locator('.c-played-tournaments > li').first()).toBeVisible();
+    const { total } = await (await request.get(`/api/v1/joueurs/kpakpato/tournois`)).json();
+    await expect(page.locator('.c-pagination__resume')).toHaveText(new RegExp(`^1–${total}\\s\\S+\\s${total}\\s`));
+  });
+}
+
+test.describe('tournois sans JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('tout se lit', async ({ page }) => {
+    await page.goto('/joueurs/kpakpato/tournois');
+
+    await expect(page.locator('h1')).toHaveText('Tournois en individuel de Kpakpato');
+    await expect(page.locator('.c-played-tournaments > li').first()).toBeVisible();
+    await expect(page.locator('.c-pagination__resume')).toBeVisible();
+  });
+});
+
+test('un profil inconnu : 404 sur la page des tournois', async ({ request }) => {
+  for (const prefixe of ['', '/en']) {
+    expect((await request.get(`${prefixe}/joueurs/inconnu/tournois`)).status(), prefixe).toBe(404);
+  }
+});
+
+for (const { slug, pseudo } of NON_AFFICHABLES) {
+  test(`${slug} : la page des tournois répond 404, sans trace du pseudo`, async ({ page, request }) => {
+    for (const prefixe of ['', '/en']) {
+      const reponse = await request.get(`${prefixe}/joueurs/${slug}/tournois`);
+
+      expect(reponse.status(), prefixe).toBe(404);
+      expect(await reponse.text(), prefixe).not.toContain(pseudo);
+    }
+    await page.goto(`/joueurs/${slug}/tournois`);
+    await expect(page.locator('h1')).toBeVisible();
+    const titre = await page.title();
+    await page.goto('/joueurs/inconnu/tournois');
+    expect(await page.title()).toBe(titre);
+  });
+}

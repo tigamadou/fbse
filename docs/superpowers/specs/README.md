@@ -45,7 +45,6 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
 - Mise en production (spec 8) : aucune version légale provisoire, aucun « à compléter » (spec 2c, § 11).
 - `globalNotFound` est une option expérimentale de Next : à revérifier à chaque montée de version.
 - Toute nouvelle limite d'erreur pose son propre titre de document.
-- 4a : le déclencheur « Partager » est un `c-button` secondaire (bord sombre), la maquette 2a dessine un bord gris.
 - Mise en production (spec 8) : envisager une limite de débit sur `/qr/*.png`, image produite à chaque demande.
 - Poids des pages (5a, et toute page qui appelle l'API depuis le navigateur) : `make poids` échoue dès qu'une ressource
   d'une page mesurée répond 4xx ou 5xx, un 401 ou 403 attendu compris. La mesure lance sa propre API, avec les données de
@@ -54,7 +53,5 @@ devteam = une PR finale vers `develop`. Une spec ne décrit que son périmètre 
   obligatoire avant toute mise en ligne : avant elle, aucun écran ne montre les signalements reçus.
 - 3b à 4c : chaque spec ajoute son bloc à la grille de `/jeux/<adresse>` (`p-jeu__blocs`) et son chiffre à la bande (`p-jeu__chiffres`).
 - 4a à 5a : les blocs des joueurs et des teams s’ajoutent à `/joueurs/<adresse>` et `/teams/<adresse>` sans les refaire.
-- 4a : lier les tournois des fiches d'un lieu et d'une communauté, et leur ajouter « Voir tout » ; décider du texte « lieu »
-  d'un tournoi.
 - 6b : la spec 6b traite #355 : l'accord d'un responsable de lieu et le contrôle d'un lien sont des actes explicites ; une
   écriture rejouée ne doit rien publier.

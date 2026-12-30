@@ -1,0 +1,13 @@
+@use 'sass:map';
+@use 'abstracts' as *;
+
+// La largeur de la colonne que la page donnera au panneau
+.p-demo-jour {
+  @include mq(lg) {
+    max-width: map.get($calendar-day-width, 'lg');
+  }
+
+  @include mq(xl) {
+    max-width: map.get($calendar-day-width, 'xl');
+  }
+}

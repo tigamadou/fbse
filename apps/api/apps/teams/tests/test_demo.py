@@ -1,8 +1,11 @@
+from collections.abc import Iterator
 from datetime import date
 
 import pytest
 from django.core.management import call_command
+from django.db import transaction
 from django.test import Client
+from pytest_django import DjangoDbBlocker
 
 from apps.associations.models import Association
 from apps.joueurs import demo as demo_joueurs
@@ -36,6 +39,88 @@ def etat() -> list[object]:
     ]
 
 
+@pytest.fixture(scope="class")
+def teams_chargees(django_db_setup: None, django_db_blocker: DjangoDbBlocker) -> Iterator[None]:
+    """Un chargement pour la classe : chaque test s'y déroule dans un point de reprise, annulé à sa fin."""
+    with django_db_blocker.unblock(), transaction.atomic():
+        demo.charger()
+        yield
+        transaction.set_rollback(True)
+
+
+@pytest.mark.usefixtures("teams_chargees")
+class TestTeamsChargees:
+    def test_cotonou_titans(self) -> None:
+        team = Team.objects.get(tag="CTN")
+
+        assert (team.nom, team.ville, team.departement, team.creation) == (
+            "Cotonou Titans",
+            "Cotonou",
+            "littoral",
+            date(2025, 1, 1),
+        )
+        assert [ligne.jeu.slug for ligne in team.jeux.all()] == ["ea-fc-27", "tekken-8", "street-fighter-6"]
+        attendus = [
+            ("Kpakpato", "joueur", "tekken-8", True, "01.2026", None),
+            ("Sika", "joueur", "street-fighter-6", False, "02.2026", None),
+            ("Yémalin", "joueur", "tekken-8", False, "09.2025", None),
+            ("Agbo", "joueur", "clash-royale", False, "04.2025", "12.2025"),
+            ("Akpovi", "joueur", "ea-fc-27", False, "06.2025", None),
+            ("Hadoken229", "joueur", "street-fighter-6", False, "03.2025", None),
+            ("Tchokpon", "joueur", "ea-fc-27", False, "01.2025", "08.2025"),
+            ("Dossou_FC", "joueur", "ea-fc-27", False, "01.2025", None),
+            ("Maxi10", "joueur", "ea-fc-27", False, "01.2025", None),
+            ("Nonvidé", "manager", None, False, "01.2025", None),
+        ]
+        passages = team.passages.values_list("joueur__pseudo", "role", "jeu__slug", "capitaine", "entree", "sortie")
+        assert sorted(passages, key=str) == sorted(
+            (
+                (pseudo, role, jeu, capitaine, mois(entree), sortie and mois(sortie))
+                for pseudo, role, jeu, capitaine, entree, sortie in attendus
+            ),
+            key=str,
+        )
+        membres = Joueur.objects.filter(passages__team=team, passages__sortie=None).distinct()
+        assert membres.count() == 8
+        assert [joueur.pseudo for joueur in membres.exclude(pk__in=affichables().values("pk"))] == ["Dossou_FC"]
+
+    def test_un_seul_club_avec_deux_teams(self) -> None:
+        affiliees = Team.objects.exclude(association=None).order_by("tag").values_list("tag", "association__slug")
+
+        assert list(affiliees) == [("AKP", "cotonou-esports-club"), ("CTN", "cotonou-esports-club")]
+        assert Association.objects.count() == 7
+        assert Association.objects.filter(publiee=True).count() == 6
+        assert not Team.objects.filter(association__publiee=False).exists()
+
+
+@pytest.fixture(scope="class")
+def tout_charge(django_db_setup: None, django_db_blocker: DjangoDbBlocker) -> Iterator[None]:
+    """Un chargement pour la classe : chaque test s'y déroule dans un point de reprise, annulé à sa fin."""
+    with django_db_blocker.unblock(), transaction.atomic():
+        call_command("donnees_demo")
+        yield
+        transaction.set_rollback(True)
+
+
+@pytest.mark.usefixtures("tout_charge")
+class TestToutCharge:
+    @pytest.mark.parametrize(
+        ("q", "trouves"),
+        [
+            ("ahouansou", ["Kpakpato"]),
+            ("Rodrigue Ahou", ["Kpakpato"]),
+            ("kpakpato rodrigue", ["Kpakpato"]),
+            ("houessou", ["Akpovi", "Coffi_FC"]),
+            ("vodounon", []),
+        ],
+    )
+    def test_les_joueurs_se_cherchent_par_leur_nom(self, client: Client, q: str, trouves: list[str]) -> None:
+        annuaire = client.get("/api/v1/joueurs", {"q": q}).json()
+
+        assert [ligne["pseudo"] for ligne in annuaire["joueurs"]] == trouves
+        assert annuaire["total"] == len(trouves)
+
+
 def test_la_demonstration_se_relance_sans_doublon() -> None:
     demo.charger()
     avant = etat()
@@ -51,54 +136,6 @@ def test_la_demonstration_se_relance_sans_doublon() -> None:
 def mois(valeur: str) -> date:
     numero, annee = valeur.split(".")
     return date(int(annee), int(numero), 1)
-
-
-def test_cotonou_titans() -> None:
-    demo.charger()
-
-    team = Team.objects.get(tag="CTN")
-
-    assert (team.nom, team.ville, team.departement, team.creation) == (
-        "Cotonou Titans",
-        "Cotonou",
-        "littoral",
-        date(2025, 1, 1),
-    )
-    assert [ligne.jeu.slug for ligne in team.jeux.all()] == ["ea-fc-27", "tekken-8", "street-fighter-6"]
-    attendus = [
-        ("Kpakpato", "joueur", "tekken-8", True, "01.2026", None),
-        ("Sika", "joueur", "street-fighter-6", False, "02.2026", None),
-        ("Yémalin", "joueur", "tekken-8", False, "09.2025", None),
-        ("Agbo", "joueur", "clash-royale", False, "04.2025", "12.2025"),
-        ("Akpovi", "joueur", "ea-fc-27", False, "06.2025", None),
-        ("Hadoken229", "joueur", "street-fighter-6", False, "03.2025", None),
-        ("Tchokpon", "joueur", "ea-fc-27", False, "01.2025", "08.2025"),
-        ("Dossou_FC", "joueur", "ea-fc-27", False, "01.2025", None),
-        ("Maxi10", "joueur", "ea-fc-27", False, "01.2025", None),
-        ("Nonvidé", "manager", None, False, "01.2025", None),
-    ]
-    passages = team.passages.values_list("joueur__pseudo", "role", "jeu__slug", "capitaine", "entree", "sortie")
-    assert sorted(passages, key=str) == sorted(
-        (
-            (pseudo, role, jeu, capitaine, mois(entree), sortie and mois(sortie))
-            for pseudo, role, jeu, capitaine, entree, sortie in attendus
-        ),
-        key=str,
-    )
-    membres = Joueur.objects.filter(passages__team=team, passages__sortie=None).distinct()
-    assert membres.count() == 8
-    assert [joueur.pseudo for joueur in membres.exclude(pk__in=affichables().values("pk"))] == ["Dossou_FC"]
-
-
-def test_un_seul_club_avec_deux_teams() -> None:
-    demo.charger()
-
-    affiliees = Team.objects.exclude(association=None).order_by("tag").values_list("tag", "association__slug")
-
-    assert list(affiliees) == [("AKP", "cotonou-esports-club"), ("CTN", "cotonou-esports-club")]
-    assert Association.objects.count() == 7
-    assert Association.objects.filter(publiee=True).count() == 6
-    assert not Team.objects.filter(association__publiee=False).exists()
 
 
 def test_les_cas_limites() -> None:
@@ -146,22 +183,3 @@ def test_toute_la_demonstration_se_relance(client: Client) -> None:
     reponse = client.get("/api/v1/liens/e/ctn/aller")
     assert (reponse.status_code, reponse["Location"]) == (302, "/teams/cotonou-titans")
     assert listes_de_jeux() == avant
-
-
-@pytest.mark.parametrize(
-    ("q", "trouves"),
-    [
-        ("ahouansou", ["Kpakpato"]),
-        ("Rodrigue Ahou", ["Kpakpato"]),
-        ("kpakpato rodrigue", ["Kpakpato"]),
-        ("houessou", ["Akpovi", "Coffi_FC"]),
-        ("vodounon", []),
-    ],
-)
-def test_les_joueurs_se_cherchent_par_leur_nom(client: Client, q: str, trouves: list[str]) -> None:
-    call_command("donnees_demo")
-
-    annuaire = client.get("/api/v1/joueurs", {"q": q}).json()
-
-    assert [ligne["pseudo"] for ligne in annuaire["joueurs"]] == trouves
-    assert annuaire["total"] == len(trouves)

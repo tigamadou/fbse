@@ -8,7 +8,9 @@ from django.test.utils import CaptureQueriesContext
 
 from apps.associations.tests.fabriques import creer_association
 from apps.images.serializers import ImageSerializer
+from apps.inscriptions.tests.donnees import disputer
 from apps.jeux.tests.fabriques import creer_jeu
+from apps.jeux.tests.test_lecture_coherente import lire_pendant
 from apps.joueurs.tests.fabriques import creer_joueur
 from apps.liens.services import creer_lien
 from apps.selections.tests.fabriques import creer_image
@@ -46,6 +48,9 @@ def test_la_fiche_complete(client: Client) -> None:
     joueur = creer_joueur(pseudo="Sèna", slug="sena", image=photo, prenom="Prisca", nom="Adjovi")
     passer(team, joueur, date(2024, 1, 1), role="joueur", jeu=jeu, capitaine=True)
     creer_lien("e", str(team.pk), "ctn")
+    coupe: dict[str, Any] = {"slug": "coupe", "nom_fr": "Coupe", "debut": date(2025, 3, 1), "fin": date(2025, 3, 2)}
+    # Ses membres suffisent à la montrer
+    disputer(joueur, team, jeux=[jeu], montrable=False, **coupe)
 
     cite = {"slug": "sena", "pseudo": "Sèna", "nom": "Prisca Adjovi", "image": ImageSerializer(photo).data}
     tekken = {"slug": "tekken-8", "nom": "Tekken 8", "code": "TK8"}
@@ -66,6 +71,20 @@ def test_la_fiche_complete(client: Client) -> None:
         "passages": [tenu | {"entree": "2024-01", "sortie": None, "joueur": cite}],
         "absents_historique": 0,
         "lien": {"prefixe": "e", "code": "ctn"},
+        "tournois": {
+            "nombre": 1,
+            "derniers": [
+                {
+                    "slug": "coupe",
+                    "nom": "Coupe",
+                    "langue": "fr",
+                    "debut": "2025-03-01",
+                    "fin": "2025-03-02",
+                    "statut": "termine",
+                    "jeux": [tekken],
+                }
+            ],
+        },
     }
 
 
@@ -78,6 +97,7 @@ def test_une_team_sans_passage(client: Client) -> None:
     assert (fiche["effectif"], fiche["passages"]) == ([], [])
     assert (fiche["membres"], fiche["non_affiches"], fiche["absents_historique"]) == (0, 0, 0)
     assert fiche["lien"] == {"prefixe": "e", "code": ""}
+    assert fiche["tournois"] == {"nombre": 0, "derniers": []}
 
 
 def test_l_ordre_de_l_effectif_et_les_roles(client: Client) -> None:
@@ -193,13 +213,14 @@ def requetes(client: Client, slug: str) -> int:
 
 def test_le_nombre_de_requetes_ne_depend_pas_du_volume(client: Client) -> None:
     mesures = []
-    for nombre in (1, 6):
+    for nombre in (1, 12):
         jeux = [creer_jeu() for _ in range(nombre)]
         team = creer_team(jeux, slug=f"avec-{nombre}", logo=creer_image())
         for jeu in jeux:
             nomme = creer_joueur(image=creer_image(), prenom="Hermann", nom="Zannou")
             passer(team, nomme, date(2024, 1, 1), role="joueur", jeu=jeu)
             passer(team, creer_joueur(mineur=True), date(2024, 1, 1))
+            disputer(nomme, team, jeux=[jeu, creer_jeu()])
         mesures.append(requetes(client, team.slug))
 
     assert mesures[0] == mesures[1]
@@ -218,3 +239,45 @@ def test_une_association_non_publiee_n_est_pas_citee(client: Client) -> None:
     club.save()
 
     assert lire(client, "cotonou-titans")["club"] == {"slug": "cec", "nom": "Cotonou Esports Club", "sigle": "CEC"}
+
+
+@pytest.mark.parametrize("cas", CAS)
+def test_les_tournois_d_une_team_ne_nomment_pas_les_alignes(client: Client, cas: str) -> None:
+    team = creer_team(slug="titans")
+    retenu = creer_retenu(cas, pseudo="Cache", slug="cache")
+    disputer(retenu, team)
+
+    reponse = client.get("/api/v1/teams/titans")
+
+    [joue] = reponse.json()["tournois"]["derniers"]
+    assert "team" not in joue
+    assert b"cache" not in reponse.content.lower()
+
+
+def test_les_tournois_joues_suivent_la_langue(client: Client) -> None:
+    disputer(team=creer_team(slug="titans"), nom_fr="Coupe", nom_en="Cup", lieu_en="Cotonou")
+
+    def lus(requete: str) -> list[tuple[str, str]]:
+        return [(t["nom"], t["langue"]) for t in lire(client, f"titans{requete}")["tournois"]["derniers"]]
+
+    assert (lus(""), lus("?langue=en")) == ([("Coupe", "fr")], [("Cup", "en")])
+
+
+@pytest.mark.parametrize("slug", ["titans", "inconnue"])
+def test_une_langue_inconnue_est_refusee(client: Client, slug: str) -> None:
+    creer_team(slug="titans")
+
+    assert client.get(f"/api/v1/teams/{slug}?langue=de").status_code == 400
+
+
+@pytest.mark.django_db(transaction=True)
+def test_une_inscription_ajoutee_pendant_la_lecture_reste_hors_de_la_fiche(client: Client) -> None:
+    team = creer_team(slug="titans")
+
+    def ajouter() -> None:
+        disputer(team=team)
+
+    fiche = lire_pendant(client, "teams/titans", "inscriptions_inscription", ajouter)
+
+    assert fiche["tournois"] == {"nombre": 0, "derniers": []}
+    assert lire(client, "titans")["tournois"]["nombre"] == 1

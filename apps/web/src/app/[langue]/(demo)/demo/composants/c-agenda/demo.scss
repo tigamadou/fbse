@@ -1,0 +1,23 @@
+@use 'sass:map';
+@use 'abstracts' as *;
+
+// La grille et son panneau côte à côte, comme la page les posera
+.p-demo-calendrier {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: sp(6);
+  align-items: start;
+
+  @include mq(lg) {
+    grid-template-columns: minmax(0, 1fr) map.get($calendar-day-width, 'lg');
+  }
+
+  @include mq(xl) {
+    grid-template-columns: minmax(0, 1fr) map.get($calendar-day-width, 'xl');
+  }
+
+  // L'agenda reprend toute la largeur
+  .c-agenda {
+    grid-column: 1 / -1;
+  }
+}

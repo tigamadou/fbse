@@ -12,6 +12,7 @@ from apps.jeux.services import DonneesJeu, activer, desactiver, enregistrer_jeu
 from apps.jeux.tests.fabriques import creer_jeu
 from apps.joueurs.models import JeuDuJoueur, Joueur
 from apps.joueurs.tests.fabriques import creer_joueur
+from apps.lieux.tests.fabriques import creer_lieu
 from apps.selections.tests.fabriques import creer_image
 from apps.teams.models import Team
 from apps.teams.tests.fabriques import creer_passage, creer_team
@@ -248,6 +249,37 @@ def test_trois_tournois_a_venir_les_tournois_en_cours_d_abord(client: Client) ->
 
     assert noms(a_venir) == ["En cours", "Bientôt", "Inscriptions"]
     assert [tournoi["statut"] for tournoi in a_venir] == ["en-cours", "a-venir", "a-venir"]
+
+
+@pytest.mark.parametrize(
+    ("champs", "francais", "anglais"),
+    [
+        ({"lieu_accueil": True}, "Palais, Parakou", "Palais, Parakou"),
+        ({"en_ligne": True}, "En ligne", "Online"),
+    ],
+    ids=["rattache", "en-ligne"],
+)
+def test_le_lieu_d_un_tournoi_annonce(client: Client, champs: dict[str, Any], francais: str, anglais: str) -> None:
+    jeu = tekken()
+    if "lieu_accueil" in champs:
+        champs = {"lieu_accueil": creer_lieu(nom="Palais", ville="Parakou", publie=False)}
+    creer_tournoi([jeu], nom_fr="Coupe", nom_en="Cup", **champs)
+
+    [en_francais] = lire(client, "jeux/tekken-8")["a_venir"]
+    [en_anglais] = lire(client, "jeux/tekken-8?langue=en")["a_venir"]
+
+    assert (en_francais["lieu"], en_francais["langue"]) == (francais, "fr")
+    assert (en_anglais["lieu"], en_anglais["langue"], en_anglais["nom"]) == (anglais, "en", "Cup")
+    assert set(en_anglais) == {"slug", "nom", "langue", "debut", "fin", "lieu", "statut"}
+
+
+def test_un_tournoi_a_moitie_traduit_garde_son_nom_francais(client: Client) -> None:
+    jeu = tekken()
+    creer_tournoi([jeu], nom_fr="Coupe", nom_en="Cup", en_ligne=True, presentation_fr="Texte")
+
+    [annonce] = lire(client, "jeux/tekken-8?langue=en")["a_venir"]
+
+    assert (annonce["nom"], annonce["lieu"], annonce["langue"]) == ("Coupe", "En ligne", "fr")
 
 
 def test_les_quatre_derniers_tournois_termines(client: Client) -> None:

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache, type ReactNode } from 'react';
 import { lireFicheTeam } from '@/api/fiche-team';
@@ -6,6 +7,7 @@ import { lireLien } from '@/api/liens';
 import { Breadcrumb } from '@/composants/Breadcrumb/Breadcrumb';
 import { ErrorState } from '@/composants/ErrorState/ErrorState';
 import { HistoryTable } from '@/composants/HistoryTable/HistoryTable';
+import { PlayedTournaments } from '@/composants/PlayedTournaments/PlayedTournaments';
 import { Roster } from '@/composants/Roster/Roster';
 import { TeamHeader } from '@/composants/TeamHeader/TeamHeader';
 import { adresseDisponible } from '@/config/disponibilite';
@@ -29,7 +31,7 @@ const textesDe = (langue: Langue) => choisir(langue, { fr: ficheTeamFr, en: fich
 async function demander({ params }: Proprietes) {
   const { langue, slug } = await params;
   if (!estLangue(langue)) notFound();
-  const lecture = await lire(slug);
+  const lecture = await lire(slug, langue);
   // Le proxy a déjà rendu les 404 : seul un retrait survenu depuis arrive ici
   if (lecture.etat === 'introuvable') notFound();
   return { langue, slug, team: lecture.etat === 'ok' ? lecture.team : null };
@@ -82,6 +84,7 @@ export default async function PageTeam(proprietes: Proprietes) {
   const adresseJoueur = (joueur: string) => adresseDisponible('joueurs', langue, joueur);
   const effectif = membres > 0;
   const historique = passages.length > 0 || absents_historique > 0;
+  const { derniers } = team.tournois;
 
   return (
     <main className="p-team">
@@ -101,7 +104,7 @@ export default async function PageTeam(proprietes: Proprietes) {
         lien={lecture.etat === 'ok' ? lecture.lien : null}
         adresseClub={(club) => adresseDisponible('associations', langue, club)}
       />
-      {(effectif || historique) && (
+      {(effectif || historique || derniers.length > 0) && (
         <div className="l-container p-team__blocs">
           {/* Le nombre de membres et la phrase des absents sont écrits par les composants */}
           {effectif && (
@@ -120,6 +123,24 @@ export default async function PageTeam(proprietes: Proprietes) {
                 langue={langue}
                 adresse={adresseJoueur}
               />
+            </section>
+          )}
+          {derniers.length > 0 && (
+            <section className="p-team__tournois">
+              <h2 className="p-team__titre">{t.blocs.tournois}</h2>
+              <PlayedTournaments
+                tournois={derniers}
+                langue={langue}
+                adresse={(tournoi) => adresseDisponible('tournois', langue, tournoi)}
+              />
+              <Link
+                className="p-team__voir-tout"
+                href={localiser(langue, `/teams/${team.slug}/tournois`)}
+                aria-label={t.voirToutNom(nom)}
+                prefetch={false}
+              >
+                {t.voirTout}
+              </Link>
             </section>
           )}
         </div>

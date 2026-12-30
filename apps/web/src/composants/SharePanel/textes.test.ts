@@ -8,7 +8,7 @@ test.each([
   expect(textesDuPrefixe(textesPartage(langue), 'i')).toEqual({ titre, invitation });
 });
 
-test.each(['t', 'constructor'])('préfixe inconnu (%s) : texte général', (prefixe) => {
+test.each(['z', 'constructor'])('préfixe inconnu (%s) : texte général', (prefixe) => {
   expect(textesDuPrefixe(textesPartage('fr'), prefixe)).toEqual({
     titre: 'Partager',
     invitation: 'Scannez pour ouvrir la page',

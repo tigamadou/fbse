@@ -16,7 +16,8 @@ from apps.actualites.liens import PREFIXE
 from apps.actualites.models import Article
 from apps.images.models import Image
 from apps.images.serializers import ImageSerializer
-from apps.noyau.traduction import Langue, langue_servie, traduit
+from apps.noyau.traduction import Langue, traduit
+from apps.tournois.lecture import langue_du_tournoi, lieu_affiche
 from apps.tournois.models import Tournoi
 
 LANGUES = ["fr", "en"]
@@ -131,7 +132,7 @@ class TournoiLieSerializer(serializers.Serializer[Any]):
 def _tournoi(tournoi: Tournoi | None, demandee: Langue) -> Mapping[str, Any] | None:
     if tournoi is None or tournoi.statut in TOURNOIS_MASQUES:
         return None
-    servie = langue_servie(tournoi, ["nom", "lieu"], demandee)
+    servie = langue_du_tournoi(tournoi, demandee)
     jeu = tournoi.premier_jeu
     return TournoiLieSerializer(
         {
@@ -139,7 +140,7 @@ def _tournoi(tournoi: Tournoi | None, demandee: Langue) -> Mapping[str, Any] | N
             "nom": traduit(tournoi, "nom", servie),
             "code": "" if jeu is None else jeu.code,
             "debut": tournoi.debut,
-            "lieu": traduit(tournoi, "lieu", servie),
+            "lieu": lieu_affiche(tournoi, servie),
             "langue": servie,
         }
     ).data

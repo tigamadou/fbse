@@ -56,6 +56,7 @@ const communautes: Traduction<typeof fr> = {
     image: (adresse) => `QR code to ${adresse}`,
   },
   blocs: {
+    voirTout: 'See all',
     rejoindre: 'Join the community',
     aVenir: 'Current and upcoming tournaments',
     passes: 'Past tournaments',

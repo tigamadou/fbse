@@ -44,12 +44,12 @@ export async function generateMetadata({ params, searchParams }: Proprietes): Pr
     if (lecture.etat === 'ok') criteres = criteresAppliques(criteres, lecture.annuaire);
   }
 
-  const { q, jeu, departement, team, lettre, sens, page } = criteres;
+  const { q, jeu, departement, team, lettre, tri, sens, page } = criteres;
   const indexer = !(q || jeu || departement || team || lettre);
 
   return metadonnees({
     langue,
-    chemin: adresseAvec(CHEMIN, parametresDe(indexer ? { sens, page } : criteres, 'tableau')),
+    chemin: adresseAvec(CHEMIN, parametresDe(indexer ? { tri, sens, page } : criteres, 'tableau')),
     titre,
     description,
     indexer,
@@ -61,7 +61,7 @@ type Contenu = { annuaire: AnnuaireJoueurs; criteres: CriteresJoueurs; vue: Vue;
 /** Recherche, filtres, puces, index, résultats et pages : rien n'y reflète une valeur que l'API a ignorée. */
 function Resultats({ annuaire, criteres, vue, langue }: Contenu): ReactNode {
   const textes = textesDe(langue);
-  const { q, jeu, departement, team, lettre, sens } = criteres;
+  const { q, jeu, departement, team, lettre, tri, sens } = criteres;
   const { filtres, total } = annuaire;
   const liste = { langue, chemin: CHEMIN, parametres: parametresDe(criteres, vue) };
   // La recherche, les filtres et l'index ramènent à la première page
@@ -133,7 +133,7 @@ function Resultats({ annuaire, criteres, vue, langue }: Contenu): ReactNode {
               {...liste}
               joueurs={annuaire.joueurs}
               vue={vue}
-              tri={{ colonne: 'pseudo', sens: sens ?? 'asc' }}
+              tri={{ colonne: tri ?? 'pseudo', sens: sens ?? 'asc' }}
               adresse={(slug) => adresseDisponible('joueurs', langue, slug)}
             />
           )}

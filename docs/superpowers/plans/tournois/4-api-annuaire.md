@@ -31,14 +31,14 @@ ouvertes » nulle part, brouillon absent et annulé hors des nombres.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé
 
-- [ ] **Tâche 1** Liste par défaut, ligne, pagination et état · `feature/tournois-4-api-annuaire`
-- [ ] **Tâche 2** Recherche et filtres
-- [ ] **Tâche 3** Périodes et tris
-- [ ] **Tâche 4** Calendrier et son état
-- [ ] **Tâche 5** Registre des fiches
-- [ ] **Tâche 6** Vérification du lot
+- [x] **Tâche 1** Liste par défaut, ligne, pagination et état · `feature/tournois-4-api-annuaire`
+- [x] **Tâche 2** Recherche et filtres
+- [x] **Tâche 3** Périodes et tris
+- [x] **Tâche 4** Calendrier et son état
+- [x] **Tâche 5** Registre des fiches
+- [x] **Tâche 6** Vérification du lot
 
 > Reprise : (vide)
 

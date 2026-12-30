@@ -55,6 +55,7 @@ const communautes = {
     image: (adresse: string) => `QR code vers ${adresse}`,
   },
   blocs: {
+    voirTout: 'Voir tout',
     rejoindre: 'Rejoindre la communauté',
     aVenir: 'Tournois en cours et à venir',
     passes: 'Tournois passés',

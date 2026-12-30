@@ -1,7 +1,8 @@
-"""Les tournois des maquettes, datés par rapport au jour du chargement : « à venir » le reste."""
+"""Les tournois de démonstration, datés par rapport à une date de référence : le jour du chargement, ou celle donnée."""
 
-from datetime import timedelta
-from typing import NamedTuple
+from dataclasses import replace
+from datetime import date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
 from django.utils import timezone
 
@@ -12,198 +13,20 @@ from apps.jeux import demo as demo_jeux
 from apps.jeux.models import Jeu
 from apps.lieux import demo as demo_lieux
 from apps.lieux.models import Lieu
-from apps.tournois.models import Tournoi
+from apps.noyau.stockage import preparer_bucket
+from apps.textes import demo as demo_textes_officiels
+from apps.textes import demo_fichiers
+from apps.textes.models import Document
+from apps.textes.services import DonneesDocument, enregistrer_document, publier
+from apps.tournois import demo_textes
+from apps.tournois.demo_liste import TOURNOIS, Exemple
+from apps.tournois.models import FUSEAU_DU_BENIN, Tournoi
+from apps.tournois.services import DonneesEpreuve, DonneesTournoi, changer_statut, enregistrer_tournoi
 
 Statut = Tournoi.Statut
 
 
-class Exemple(NamedTuple):
-    slug: str
-    nom_fr: str
-    nom_en: str
-    jeux: tuple[str, ...]  # codes, le premier en tête
-    debut: int  # en jours à partir d'aujourd'hui
-    fin: int
-    lieu_fr: str
-    lieu_en: str
-    statut: Tournoi.Statut
-    officiel: bool
-    photo: int | None
-
-
-TOURNOIS = [
-    Exemple(
-        "open-national-tekken-8-etape-3",
-        "Open National Tekken 8 — Étape 3",
-        "Tekken 8 National Open — Stage 3",
-        ("TK8",),
-        0,
-        1,
-        "Palais des Sports, Cotonou",
-        "Sports Palace, Cotonou",
-        Statut.EN_COURS,
-        True,
-        2,
-    ),
-    Exemple(
-        "nuit-des-combattants",
-        "Street Fighter 6 — Nuit des Combattants",
-        "Street Fighter 6 — Fighters' Night",
-        ("SF6", "TK8"),
-        6,
-        6,
-        "Cyber Akpakpa, Cotonou",
-        "Akpakpa Cyber Café, Cotonou",
-        Statut.INSCRIPTIONS_OUVERTES,
-        False,
-        5,
-    ),
-    Exemple(
-        "coupe-du-benin-ea-fc-27",
-        "Coupe du Bénin EA FC 27",
-        "EA FC 27 Benin Cup",
-        ("FC27",),
-        14,
-        15,
-        "Stade de l'Amitié, Cotonou",
-        "Friendship Stadium, Cotonou",
-        Statut.INSCRIPTIONS_OUVERTES,
-        True,
-        3,
-    ),
-    Exemple(
-        "championnat-national-mlbb-saison-1",
-        "Championnat national MLBB — Saison 1",
-        "MLBB National Championship — Season 1",
-        ("MLBB",),
-        22,
-        64,
-        "En ligne",
-        "Online",
-        Statut.INSCRIPTIONS_OUVERTES,
-        True,
-        1,
-    ),
-    Exemple(
-        "clash-royale-parakou-cup",
-        "Clash Royale Parakou Cup",
-        "Clash Royale Parakou Cup",
-        ("CR",),
-        28,
-        29,
-        "Espace Jeunes, Parakou",
-        "Youth Centre, Parakou",
-        Statut.A_VENIR,
-        False,
-        4,
-    ),
-    Exemple(
-        "efootball-ligue-atlantique",
-        "eFootball Ligue Atlantique",
-        "eFootball Atlantic League",
-        ("eFB",),
-        35,
-        35,
-        "Salle Pahou, Ouidah",
-        "Pahou Hall, Ouidah",
-        Statut.A_VENIR,
-        True,
-        2,
-    ),
-    Exemple(
-        "open-national-tekken-8-etape-2",
-        "Open National Tekken 8 — Étape 2",
-        "Tekken 8 National Open — Stage 2",
-        ("TK8",),
-        -7,
-        -6,
-        "Palais des Sports, Cotonou",
-        "Sports Palace, Cotonou",
-        Statut.TERMINE,
-        True,
-        None,
-    ),
-    Exemple(
-        "open-des-collines",
-        "Open des Collines",
-        "",
-        ("eFB",),
-        50,
-        50,
-        "Dassa-Zoumè",
-        "",
-        Statut.BROUILLON,
-        False,
-        None,
-    ),
-    # Ceux-ci remplissent la page de Tekken 8 ; les deux à venir commencent après le dernier annoncé ci-dessus,
-    # l'accueil ne change donc pas
-    Exemple(
-        "open-national-tekken-8-etape-1",
-        "Open National Tekken 8 — Étape 1",
-        "Tekken 8 National Open — Stage 1",
-        ("TK8",),
-        -28,
-        -27,
-        "Palais des Sports, Cotonou",
-        "Sports Palace, Cotonou",
-        Statut.TERMINE,
-        True,
-        None,
-    ),
-    Exemple(
-        "tekken-cotonou-monthly-8",
-        "Tekken Cotonou Monthly #8",
-        "Tekken Cotonou Monthly #8",
-        ("TK8",),
-        -49,
-        -49,
-        "Cyber Akpakpa, Cotonou",
-        "Akpakpa Cyber Café, Cotonou",
-        Statut.TERMINE,
-        False,
-        None,
-    ),
-    Exemple(
-        "coupe-de-l-oueme-tekken",
-        "Coupe de l'Ouémé Tekken",
-        "Ouémé Tekken Cup",
-        ("TK8",),
-        -63,
-        -63,
-        "Porto-Novo",
-        "Porto-Novo",
-        Statut.TERMINE,
-        False,
-        None,
-    ),
-    Exemple(
-        "tekken-cotonou-monthly-10",
-        "Tekken Cotonou Monthly #10",
-        "Tekken Cotonou Monthly #10",
-        ("TK8",),
-        49,
-        49,
-        "Cyber Akpakpa, Cotonou",
-        "Akpakpa Cyber Café, Cotonou",
-        Statut.INSCRIPTIONS_OUVERTES,
-        False,
-        4,
-    ),
-    Exemple(
-        "open-national-tekken-8-etape-4",
-        "Open National Tekken 8 — Étape 4",
-        "Tekken 8 National Open — Stage 4",
-        ("TK8",),
-        56,
-        57,
-        "Palais des Congrès, Parakou",
-        "Conference Centre, Parakou",
-        Statut.A_VENIR,
-        True,
-        5,
-    ),
-]
+ETAPE_3 = "open-national-tekken-8-etape-3"
 
 # Texte « lieu_fr » : nom du lieu de l'annuaire. Les autres textes ne désignent aucun lieu de la démonstration
 LIEUX = {
@@ -212,37 +35,143 @@ LIEUX = {
     "Espace Jeunes, Parakou": "Espace Jeunes",
     "Salle Pahou, Ouidah": "Salle Pahou",
     "Palais des Congrès, Parakou": "Palais des Congrès",
+    "Espace Culturel, Abomey": "Espace Culturel",
+    "Centre Songhaï, Porto-Novo": "Centre Songhaï",
 }
+EN_LIGNE = "En ligne"
+# Textes libres : leur département ne se déduit d'aucun lieu
+DEPARTEMENTS = {
+    "Stade de l'Amitié, Cotonou": "littoral",
+    "Porto-Novo": "oueme",
+    "Dassa-Zoumè": "collines",
+    "Cotonou": "littoral",
+    "Ouidah": "atlantique",
+    "Lokossa": "mono",
+    "Abomey": "zou",
+    "Natitingou": "atacora",
+    "Parakou": "borgou",
+}
+# Slug du tournoi : code de son lien court ; les autres sont tirés au sort
+CODES = {"open-national-tekken-8-etape-3": "otk3"}
+# L'ordre des statuts, chacun atteignable depuis ses voisins
+CHAINE = (Statut.BROUILLON, Statut.A_VENIR, Statut.INSCRIPTIONS_OUVERTES, Statut.EN_COURS, Statut.TERMINE)
 # Slug du tournoi : slug de la communauté qui l'organise
 COMMUNAUTES = {
     "tekken-cotonou-monthly-8": "tekken-cotonou",
     "tekken-cotonou-monthly-10": "tekken-cotonou",
+    "girls-level-up-open": "girls-level-up",
+    "ligue-en-ligne-clash-royale": "clash-royale-benin",
+    "fgc-benin-finale": "fgc-benin",
 }
 
 
-def charger() -> None:
+def _parcourir(tournoi: Tournoi, voulu: Tournoi.Statut) -> None:
+    """Un pas à la fois : le service ne saute pas de statut. Un annulé repasse d'abord par « à venir »."""
+    if tournoi.statut == Statut.ANNULE:
+        changer_statut(tournoi, Statut.A_VENIR)
+    while tournoi.statut != voulu:
+        rang = CHAINE.index(Statut(tournoi.statut))
+        changer_statut(tournoi, CHAINE[rang + (1 if CHAINE.index(voulu) > rang else -1)])
+
+
+def _amener(tournoi: Tournoi, exemple: Exemple) -> None:
+    """« Annulé » est hors de la chaîne : il se pose depuis « à venir », avec ses phrases."""
+    if exemple.statut != Statut.ANNULE:
+        _parcourir(tournoi, exemple.statut)
+        return
+    if tournoi.statut != Statut.ANNULE:
+        _parcourir(tournoi, Statut.A_VENIR)
+    francais, anglais = exemple.annulation
+    changer_statut(tournoi, Statut.ANNULE, annulation_fr=francais, annulation_en=anglais)
+
+
+def _epreuve(jeu: Jeu, exemple: Exemple) -> DonneesEpreuve:
+    if exemple.equipes is None:
+        return DonneesEpreuve(jeu=jeu, places=exemple.places)
+    titulaires, remplacants = exemple.equipes
+    return DonneesEpreuve(
+        jeu=jeu, participants="teams", titulaires=titulaires, remplacants=remplacants, places=exemple.places
+    )
+
+
+def _reglement() -> Document:
+    """L'annexe des textes officiels, seule dont les tournois ont besoin : publier les quatorze à chaque chargement
+    coûterait. Créée comme « textes.demo » la créerait, qui la laisse ensuite telle quelle.
+    """
+    document = Document.objects.filter(titre_fr=demo_textes.REGLEMENT).first()
+    if document is not None:
+        return document
+    preparer_bucket()
+    textes = demo_textes_officiels.DOCUMENTS
+    famille, titre_fr, titre_en, version, adopte_le = next(t for t in textes if t[1] == demo_textes.REGLEMENT)
+    rang = [titre for autre, titre, *_ in textes if autre == famille].index(titre_fr) + 1
+    donnees = DonneesDocument(
+        famille=famille, titre_fr=titre_fr, titre_en=titre_en, version=version, adopte_le=adopte_le, ordre=rang
+    )
+    return publier(enregistrer_document(donnees, demo_fichiers.pdf_demo(titre_fr)))
+
+
+def _completer_l_etape_3(donnees: DonneesTournoi) -> DonneesTournoi:
+    veille = donnees.debut - timedelta(days=1)
+    presentation_fr, presentation_en = demo_textes.PRESENTATION
+    accueil_fr, accueil_en = demo_textes.ACCUEIL
+    materiel_fr, materiel_en = demo_textes.MATERIEL
+    spectateurs_fr, spectateurs_en = demo_textes.SPECTATEURS
+    return replace(
+        donnees,
+        cloture_inscriptions=datetime.combine(veille, time(23, 59), tzinfo=ZoneInfo(FUSEAU_DU_BENIN)),
+        etapes=demo_textes.ETAPES,
+        points_reglement=demo_textes.POINTS,
+        reglement=_reglement(),
+        presentation_fr=presentation_fr,
+        presentation_en=presentation_en,
+        accueil_fr=accueil_fr,
+        accueil_en=accueil_en,
+        materiel_fr=materiel_fr,
+        materiel_en=materiel_en,
+        spectateurs_fr=spectateurs_fr,
+        spectateurs_en=spectateurs_en,
+    )
+
+
+def slugs() -> list[str]:
+    return [exemple.slug for exemple in TOURNOIS]
+
+
+def charger(jour: date | None = None) -> None:
+    """`jour` : la date de référence des écarts ; aujourd'hui sans elle."""
     demo_jeux.charger()
     demo_lieux.charger()
     demo_communautes.charger()
     jeux = {jeu.code: jeu for jeu in Jeu.objects.all()}
     lieux = {texte: Lieu.objects.get(nom=nom) for texte, nom in LIEUX.items()}
     communautes = {slug: Communaute.objects.get(slug=communaute) for slug, communaute in COMMUNAUTES.items()}
-    aujourdhui = timezone.localdate()
+    reference = jour or timezone.localdate()
     for exemple in TOURNOIS:
-        tournoi, _ = Tournoi.objects.update_or_create(
+        en_ligne, lieu = exemple.lieu_fr == EN_LIGNE, lieux.get(exemple.lieu_fr)
+        libre = not (en_ligne or lieu)
+        donnees = DonneesTournoi(
             slug=exemple.slug,
-            defaults={
-                "nom_fr": exemple.nom_fr,
-                "nom_en": exemple.nom_en,
-                "debut": aujourdhui + timedelta(days=exemple.debut),
-                "fin": aujourdhui + timedelta(days=exemple.fin),
-                "lieu_fr": exemple.lieu_fr,
-                "lieu_en": exemple.lieu_en,
-                "lieu_accueil": lieux.get(exemple.lieu_fr),
-                "communaute": communautes.get(exemple.slug),
-                "statut": exemple.statut,
-                "officiel": exemple.officiel,
-                "image": None if exemple.photo is None else photo_demo(exemple.photo),
-            },
+            nom_fr=exemple.nom_fr,
+            nom_en=exemple.nom_en,
+            debut=reference + timedelta(days=exemple.debut),
+            fin=reference + timedelta(days=exemple.fin),
+            en_ligne=en_ligne,
+            lieu_fr=exemple.lieu_fr if libre else "",
+            lieu_en=exemple.lieu_en if libre else "",
+            lieu_accueil=lieu,
+            departement=DEPARTEMENTS[exemple.lieu_fr] if libre else "",
+            communaute=communautes.get(exemple.slug),
+            officiel=exemple.officiel,
+            homologue=exemple.homologue,
+            categorie=exemple.categorie,
+            participation=exemple.participation,
+            image=None if exemple.photo is None else photo_demo(exemple.photo),
+            heure=None if exemple.heure is None else time(exemple.heure),
+            ouverture_inscriptions=None if exemple.ouverture is None else reference + timedelta(days=exemple.ouverture),
+            epreuves=[_epreuve(jeux[code], exemple) for code in exemple.jeux],
+            code=CODES.get(exemple.slug),
         )
-        tournoi.definir_jeux([jeux[code] for code in exemple.jeux])
+        if exemple.slug == ETAPE_3:
+            donnees = _completer_l_etape_3(donnees)
+        _amener(enregistrer_tournoi(donnees, Tournoi.objects.filter(slug=exemple.slug).first()), exemple)

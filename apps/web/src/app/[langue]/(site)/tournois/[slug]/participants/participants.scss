@@ -1,0 +1,60 @@
+@use 'abstracts' as *;
+
+.p-tournoi {
+  &__participants {
+    padding-top: sp(6);
+  }
+
+  &__jeux {
+    margin-bottom: sp(4);
+
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: sp(2);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+  }
+
+  &__jeu {
+    display: inline-flex;
+    align-items: center;
+    gap: sp(2);
+    min-width: $tap-target;
+    min-height: $tap-target;
+    padding-inline: sp(4);
+    border: 1px solid $color-line;
+    border-radius: $radius-pill;
+    color: $color-ink;
+    text-decoration: none;
+
+    @include type(label);
+
+    // Redit au survol : « a:hover » du socle l'emporterait sur la seule classe
+    &:hover {
+      border-color: $color-ink;
+      color: $color-ink;
+    }
+
+    &[aria-current] {
+      border-color: $color-ink;
+      background: $color-ink;
+      color: $color-surface;
+    }
+  }
+
+  &__compte {
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__vide {
+    margin: 0;
+    color: $color-ink-2;
+  }
+
+  .c-pagination {
+    margin-top: sp(6);
+  }
+}

@@ -25,6 +25,7 @@ const fiche = (partiel: Partial<FicheJoueur> = {}): FicheJoueur => ({
   gamertags: [],
   passages: [],
   lien: { prefixe: 'j', code: 'nova' },
+  tournois: { nombre: 0, derniers: [] },
   ...partiel,
 });
 
@@ -162,4 +163,27 @@ test('les initiales restent celles du pseudo, nom ou pas', () => {
   const avatar = lire(rendre({ nom: 'Afi Houessou' })).querySelector('.c-profile-header__avatar')!;
 
   expect(avatar.textContent).toBe('NT');
+});
+
+const joues = (nombre: number) => ({ tournois: { nombre, derniers: [] } });
+
+test.each([
+  ['fr', 1, '1\u00a0tournoi en individuel'],
+  ['fr', 1234, '1\u202f234\u00a0tournois en individuel'],
+  ['en', 1, '1\u00a0solo tournament'],
+  ['en', 1234, '1,234\u00a0solo tournaments'],
+] as const)('en %s, %i tournois en individuel : avant « Dans la base depuis »', (langue, nombre, phrase) => {
+  const html = rendre(joues(nombre), langue);
+
+  expect(textes(html, '.c-profile-header__tournois')).toEqual([phrase]);
+  expect(lire(html).querySelector('.c-profile-header__tournois')!.nextElementSibling?.className).toBe(
+    'c-profile-header__depuis',
+  );
+});
+
+test('aucun tournoi joué : aucune mention', () => {
+  const html = rendre(joues(0));
+
+  expect(html).not.toContain('tournoi');
+  expect(lire(html).querySelector('.c-profile-header__tournois')).toBeNull();
 });

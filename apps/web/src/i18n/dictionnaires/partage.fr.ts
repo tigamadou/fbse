@@ -3,6 +3,7 @@ const partage = {
   // Une entrée par préfixe de lien court ; sans elle, le texte général
   prefixes: {
     i: { titre: "Partager le lien d'inscription", invitation: 'Scannez pour vous inscrire' },
+    t: { titre: 'Partager le tournoi', invitation: 'Scannez pour voir le tournoi' },
     a: { titre: "Partager l'article", invitation: "Scannez pour lire l'article" },
     s: { titre: 'Partager la sélection', invitation: 'Scannez pour voir la sélection' },
     g: { titre: 'Partager le jeu', invitation: 'Scannez pour voir le jeu' },

@@ -8,7 +8,7 @@ const ficheTeam: Traduction<typeof fr> = {
   titrePage: (nom, tag) => `${nom} [${tag}] — Teams`,
   description: (nom) => `${nom} team page: roster and history.`,
   panne: { titre: 'Team', indisponible: 'Team page unavailable', explication: 'This team page could not be loaded.' },
-  blocs: { effectif: 'Current roster', historique: 'Player history' },
+  blocs: { effectif: 'Current roster', historique: 'Player history', tournois: 'Tournaments' },
   jeux: 'Games',
   club: (nom) => `Affiliated club: ${nom}`,
   creee: (mois) => `Founded ${mois}`,
@@ -22,6 +22,18 @@ const ficheTeam: Traduction<typeof fr> = {
   absents: (ecrit, n) => `${ecrit}\u00a0${n > 1 ? 'people are' : 'person is'} not listed in this history.`,
   joueur: 'Player',
   legende: 'Player history',
+  tournoisJoues: (ecrit, n) => `${ecrit}\u00a0${n === 1 ? 'tournament played' : 'tournaments played'}`,
+  voirTout: 'View all',
+  voirToutNom: (nom) => `View all: ${nom}’s tournaments`,
+  tournois: {
+    titre: (nom) => `${nom}’s tournaments`,
+    description: (nom) => `Tournaments played by ${nom}.`,
+    fil: 'Tournaments',
+    nomTotal: (n) => (n === 1 ? 'tournament' : 'tournaments'),
+    aucun: 'No tournament to show',
+    aucunExplication: 'Tournaments played will appear here.',
+    panne: { indisponible: 'Tournaments unavailable', explication: 'These tournaments could not be loaded.' },
+  },
   demo: {
     enTete: {
       titre: 'Team header',

@@ -110,3 +110,8 @@ test('une langue inconnue répond 404', async () => {
   await expect(Demo(proprietes('de'))).rejects.toMatchObject(introuvable);
   await expect(generateMetadata(proprietes('de'))).rejects.toMatchObject(introuvable);
 });
+
+test('triée par tournois joués, dans les deux sens', async () => {
+  expect((await tous({ tri: 'tournois', sens: 'desc' }))[0]).toBe('Borgou Eagles');
+  expect((await tous({ tri: 'tournois' }))[0]).toBe('Dassa Zone');
+});

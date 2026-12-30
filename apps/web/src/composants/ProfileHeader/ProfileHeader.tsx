@@ -5,7 +5,7 @@ import type { LienCourt } from '@/api/liens';
 import { choisir } from '@/i18n/dictionnaire';
 import ficheJoueurEn from '@/i18n/dictionnaires/fiche-joueur.en';
 import ficheJoueurFr from '@/i18n/dictionnaires/fiche-joueur.fr';
-import { formaterMois } from '@/i18n/formats';
+import { formaterMois, formaterNombre } from '@/i18n/formats';
 import type { Langue } from '@/i18n/langues';
 import { initiales } from '../Card/initiales';
 import { Photo } from '../Photo/Photo';
@@ -17,7 +17,7 @@ type Proprietes = { joueur: FicheJoueur; langue: Langue; lien: LienCourt | null;
 /** En-tête d'un profil, pleine largeur : il porte son propre conteneur et le `h1`. Une donnée absente ne laisse rien. */
 export function ProfileHeader({ joueur, langue, lien, adresseTeam }: Proprietes): ReactNode {
   const t = choisir(langue, { fr: ficheJoueurFr, en: ficheJoueurEn });
-  const { pseudo, nom, image, departement, teams, jeux, depuis } = joueur;
+  const { pseudo, nom, image, departement, teams, jeux, depuis, tournois } = joueur;
   // La date est un élément : la phrase est coupée autour d'un repère
   const [avant, apres] = t.depuisBase('\0').split('\0');
 
@@ -62,6 +62,11 @@ export function ProfileHeader({ joueur, langue, lien, adresseTeam }: Proprietes)
                   );
                 })}
               </ul>
+            )}
+            {tournois.nombre > 0 && (
+              <p className="c-profile-header__tournois">
+                {t.tournoisJoues(formaterNombre(tournois.nombre, langue), tournois.nombre)}
+              </p>
             )}
             <p className="c-profile-header__depuis">
               {avant}

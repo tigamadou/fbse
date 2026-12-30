@@ -22,7 +22,7 @@ def test_les_donnees_de_demonstration_remplissent_l_accueil(client: Client) -> N
         "partenaires": 14,
     }
     valeurs = {chiffre["cle"]: chiffre["valeur"] for chiffre in accueil["chiffres"]}
-    assert (valeurs["joueurs"], valeurs["teams"]) == (35, 13)
+    assert (valeurs["joueurs"], valeurs["teams"]) == (115, 19)
     assert not {a["slug"] for a in accueil["carrousel"]} & {a["slug"] for a in accueil["actualites"]}
     assert [jeu["image"] for jeu in accueil["jeux"]] == [None] * 6
     # Ceux de la spec 2a restent en tête

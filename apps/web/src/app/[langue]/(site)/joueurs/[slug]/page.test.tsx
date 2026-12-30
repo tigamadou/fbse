@@ -20,6 +20,7 @@ const FICHE: FicheJoueur = {
   gamertags: [{ plateforme: 'Steam', identifiant: 'kpakpato' }],
   passages: [{ team: TEAM, role: 'joueur', capitaine: true, jeu: JEU, entree: '2026-01', sortie: null }],
   lien: { prefixe: 'j', code: 'kpakpato' },
+  tournois: { nombre: 0, derniers: [] },
 };
 const LIEN = {
   prefixe: 'j',
@@ -85,7 +86,7 @@ const servir = (autres: Partial<FicheJoueur>) => {
 test('demande la fiche puis son lien court', async () => {
   await rendre('en');
 
-  expect(demandes).toEqual(['/api/v1/joueurs/kpakpato', '/api/v1/liens/j/kpakpato?langue=en']);
+  expect(demandes).toEqual(['/api/v1/joueurs/kpakpato?langue=en', '/api/v1/liens/j/kpakpato?langue=en']);
 });
 
 test.each([
@@ -249,3 +250,84 @@ test.each([
   expect(html).toContain('<p class="c-profile-header__nom">Rodrigue Ahouansou</p>');
   expect(html).toContain('<span class="c-breadcrumb__texte" aria-current="page">Kpakpato</span>');
 });
+
+const TOURNOI = {
+  slug: 'coupe',
+  nom: 'Coupe fictive',
+  langue: 'fr' as const,
+  debut: '2026-11-14',
+  fin: '2026-11-14',
+  statut: 'termine' as const,
+  jeux: [],
+};
+const JOUES = { nombre: 12, derniers: [TOURNOI] };
+
+test('sans tournoi : ni titre, ni section, ni « Voir tout »', async () => {
+  const html = await rendre();
+
+  expect(titres(html)).not.toContain('Tournois en individuel');
+  expect(html).not.toContain('__tournois');
+  expect(html).not.toContain('Voir tout');
+});
+
+test.each([
+  ['fr', '', 'Voir tout', 'Voir tout\u00a0: les tournois en individuel de Kpakpato'],
+  ['en', '/en', 'View all', 'View all: Kpakpato’s solo tournaments'],
+])(
+  'le bloc des tournois en %s : la liste, puis « Voir tout » vers la page paginée',
+  async (langue, prefixe, texte, nom) => {
+    servir({ tournois: JOUES });
+
+    const html = await rendre(langue);
+
+    expect(titres(html)).toContain(langue === 'fr' ? 'Tournois en individuel' : 'Solo tournaments');
+    expect(html).toContain('c-played-tournaments');
+    expect(html).toContain('Coupe fictive');
+    expect(html).toMatch(new RegExp(`<a [^>]*href="${prefixe}/joueurs/kpakpato/tournois"[^>]*>${texte}</a>`));
+    expect(html).toContain(`aria-label="${nom}"`);
+  },
+);
+
+test('registre des tournois fermé : aucun lien vers un tournoi ; ouvert : un lien vers sa fiche', async () => {
+  servir({ tournois: JOUES });
+  const ouvert = PAGES.tournois.disponible;
+  try {
+    PAGES.tournois.disponible = false;
+    expect(await rendre()).not.toContain('href="/tournois');
+    expect(await rendre('en')).not.toContain('href="/en/tournois');
+
+    PAGES.tournois.disponible = true;
+    expect(await rendre()).toContain('href="/tournois/coupe"');
+    expect(await rendre('en')).toContain('href="/en/tournois/coupe"');
+  } finally {
+    PAGES.tournois.disponible = ouvert;
+  }
+});
+
+test('des tournois sans passage ni gamertag : le bloc seul, dans le conteneur principal', async () => {
+  servir({ passages: [], gamertags: [], tournois: JOUES });
+  lien = { statut: 404 };
+
+  const html = await rendre();
+
+  expect(titres(html)).toEqual(['Tournois en individuel']);
+  expect(html).toContain('p-joueur__principal');
+  expect(html).not.toContain('p-joueur__passages');
+  expect(html).not.toContain('p-joueur__cote');
+});
+
+test.each([true, false])(
+  'tournois après les passages (%s) ; sans les deux, aucun conteneur principal',
+  async (avec) => {
+    servir({ passages: avec ? FICHE.passages : [], tournois: avec ? JOUES : { nombre: 0, derniers: [] } });
+
+    const html = await rendre();
+
+    expect(titres(html)).toEqual([
+      ...(avec ? ['Teams', 'Tournois en individuel'] : []),
+      'Gamertags',
+      'Partager ce profil',
+    ]);
+    expect(html.includes('p-joueur__principal')).toBe(avec);
+  },
+);

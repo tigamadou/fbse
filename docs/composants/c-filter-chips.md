@@ -9,7 +9,8 @@
 pour tous les composants de liste) ; `parametres` a la forme des `searchParams` ; `filtres` :
 `{ parametre, valeur, libelle }[]`, `libelle` déjà traduit.
 
-- Chaque puce est un lien vers la page sans **cette valeur** : les autres valeurs du même paramètre restent.
+- Chaque puce est un lien vers la page sans **cette valeur** : les autres valeurs du même paramètre restent. La dernière
+  retirée, le paramètre disparaît.
 - « Tout effacer » supprime les paramètres cités par `filtres` et garde les autres (vue, tri).
 - Tout lien retire `page`. Sans filtre, le composant ne rend rien.
 - Puce de 32 px dans un lien de 44 px ; un libellé long passe à la ligne.

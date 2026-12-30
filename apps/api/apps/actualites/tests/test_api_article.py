@@ -12,6 +12,7 @@ from apps.actualites.tests.fabriques import creer_article, creer_image, paragrap
 from apps.images.models import Image
 from apps.jeux.tests.fabriques import creer_jeu
 from apps.liens.services import creer_lien
+from apps.lieux.tests.fabriques import creer_lieu
 from apps.tournois.models import Tournoi
 from apps.tournois.tests.fabriques import creer_tournoi
 
@@ -208,6 +209,34 @@ def test_article_traduit(client: Client) -> None:
     ]
     assert article["corps"] == [paragraphe("Text.")]
     assert (article["tournoi"]["nom"], article["tournoi"]["langue"]) == ("Open", "fr")
+
+
+@pytest.mark.parametrize(
+    ("champs", "francais", "anglais"),
+    [
+        ({"lieu_accueil": True}, "Palais des Sports, Parakou", "Palais des Sports, Parakou"),
+        ({"en_ligne": True}, "En ligne", "Online"),
+    ],
+    ids=["rattache", "en-ligne"],
+)
+def test_le_lieu_du_tournoi_lie(client: Client, champs: dict[str, Any], francais: str, anglais: str) -> None:
+    if "lieu_accueil" in champs:
+        champs = {"lieu_accueil": creer_lieu(nom="Palais des Sports", ville="Parakou", publie=False)}
+    creer_article(slug="lie-au-lieu", tournoi=tournoi(nom_en="Open EN", lieu_fr="", **champs))
+
+    en_francais = lire(client, "lie-au-lieu")["tournoi"]
+    en_anglais = lire(client, "lie-au-lieu", "?langue=en")["tournoi"]
+
+    assert (en_francais["lieu"], en_francais["langue"]) == (francais, "fr")
+    assert (en_anglais["lieu"], en_anglais["langue"], en_anglais["nom"]) == (anglais, "en", "Open EN")
+    assert set(en_anglais) == {"slug", "nom", "code", "debut", "lieu", "langue"}
+
+
+def test_un_lieu_rattache_ne_coute_pas_de_requete(client: Client) -> None:
+    creer_article(slug="libre", tournoi=tournoi(slug="libre"))
+    creer_article(slug="rattache", tournoi=tournoi(slug="rattache", lieu_fr="", lieu_accueil=creer_lieu()))
+
+    assert requetes(client, "rattache") == requetes(client, "libre")
 
 
 @pytest.mark.parametrize("statut", ["brouillon", "annule"])

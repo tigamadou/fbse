@@ -29,14 +29,14 @@ autorité). Maquettes : écrans 7a et 7b (`design/screens/L2-competitions/Tourno
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé
 
-- [ ] **Tâche 1** La lecture de l'annuaire et la preuve des types · `feature/tournois-11-page-annuaire`
-- [ ] **Tâche 2** Les critères d'adresse
-- [ ] **Tâche 3** La page `/tournois`
-- [ ] **Tâche 4** Bout en bout
-- [ ] **Tâche 5** Poids et contrôle visuel
-- [ ] **Tâche 6** Vérification du lot
+- [x] **Tâche 1** La lecture de l'annuaire et la preuve des types · `feature/tournois-11-page-annuaire`
+- [x] **Tâche 2** Les critères d'adresse
+- [x] **Tâche 3** La page `/tournois`
+- [x] **Tâche 4** Bout en bout
+- [x] **Tâche 5** Poids et contrôle visuel
+- [x] **Tâche 6** Vérification du lot
 
 > Reprise : (vide)
 

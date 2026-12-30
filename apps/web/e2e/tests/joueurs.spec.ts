@@ -497,3 +497,60 @@ test('en tableau, sans nom, l’avatar reste centré sur le pseudo', async ({ pa
     0,
   );
 });
+
+test('le tri par tournois joués, dans les deux sens, à toute largeur', async ({ page, request }) => {
+  const [depart, plus, moins] = [
+    await lire(request),
+    await lire(request, '?tri=tournois&sens=desc'),
+    await lire(request, '?tri=tournois'),
+  ];
+  expect(pseudos(plus)).not.toEqual(pseudos(depart));
+  expect(pseudos(moins)).not.toEqual(pseudos(plus));
+
+  await page.goto(CHEMIN);
+  // Un clic pendant que React reprend la page se perd
+  await attendreHydratation(page.locator('main'));
+  await ouvrirTri(page);
+  await page.getByRole('link', { name: 'Le plus de tournois individuels' }).click();
+  await expect(page).toHaveURL(/tri=tournois&sens=desc/);
+  expect(await debordement(page)).toBe(0);
+  await expect(noms(page)).toHaveText(pseudos(plus));
+
+  await ouvrirTri(page);
+  await page.getByRole('link', { name: 'Le moins de tournois individuels' }).click();
+  await expect(page).toHaveURL(/tri=tournois&sens=asc/);
+  await expect(noms(page)).toHaveText(pseudos(moins));
+});
+
+test('le tableau trié par tournois tient dans la largeur', async ({ page }, info) => {
+  test.skip(largeur(page) < 768, 'Le tableau n’existe qu’à partir de 768 px');
+  for (const [prefixe, titre] of [
+    ['', 'Tournois individuels'],
+    ['/en', 'Solo tournaments'],
+  ] as const) {
+    await page.goto(`${prefixe}${CHEMIN}?tri=tournois&sens=desc`);
+    const cadre = page.getByRole('region').filter({ has: page.locator('table') });
+
+    await expect(cadre.getByRole('columnheader', { name: titre })).toHaveAttribute('aria-sort', 'descending');
+    expect(await cadre.evaluate((e) => e.scrollWidth - e.clientWidth), prefixe).toBe(0);
+    expect(await debordement(page), prefixe).toBe(0);
+    await page.screenshot({
+      path: `resultats/captures/joueurs-tournois-${prefixe ? 'en' : 'fr'}-${info.project.name}.png`,
+      fullPage: true,
+      style: 'nextjs-portal { display: none }',
+    });
+  }
+});
+
+test.describe('tri par tournois sans JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('le lien de tri change la liste', async ({ page, request }) => {
+    test.skip(largeur(page) < 768, 'Sous 768 px, le tri est une feuille qui demande JavaScript');
+    const plus = await lire(request, '?tri=tournois&sens=desc');
+    await page.goto(CHEMIN);
+    await page.getByRole('link', { name: 'Le plus de tournois individuels' }).click();
+
+    await expect(noms(page)).toHaveText(pseudos(plus));
+  });
+});

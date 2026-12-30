@@ -57,7 +57,6 @@ const ficheTournoi = {
     nomTeams: (n: number) => accorder(n, 'team', 'teams'),
     team: 'Team',
     teams: 'Teams',
-    alignes: 'Joueurs alignés',
     /** `b` inscrits, dont `n` non affichés. La phrase est la même sur toutes les pages. */
     masques: (base: string, b: number, masques: string, n: number) => {
       const inscrits = `${base}\u00a0${accorder(b, 'inscrit', 'inscrits')}`;

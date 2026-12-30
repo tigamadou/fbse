@@ -177,8 +177,8 @@ test('sans nom, ni conteneur ni ligne', () => {
 });
 
 test.each([
-  ['fr', 'Tournois', '1\u202f234'],
-  ['en', 'Tournaments', '1,234'],
+  ['fr', 'Tournois individuels', '1\u202f234'],
+  ['en', 'Solo tournaments', '1,234'],
 ] as const)('en %s, la colonne des tournois joués, en dernier : nombre formaté, zéro écrit', (langue, titre, ecrit) => {
   const html = tableau(rendre({ langue, joueurs: [joueur({ tournois: 1234 }), { ...vide, tournois: 0 }] }));
 
@@ -187,11 +187,11 @@ test.each([
   expect(html).toContain('<td class="c-table__cellule c-table__cellule--numerique">0</td></tr>');
 });
 
-test('le premier clic sur « Tournois » demande le plus grand nombre d’abord ; triée, la colonne seule le dit', () => {
+test('le premier clic sur « Tournois individuels » demande le plus grand nombre d’abord ; triée, la colonne seule le dit', () => {
   expect(rendre()).toContain('href="/demo?tri=tournois&sens=desc"');
   const triee = rendre({ tri: { colonne: 'tournois', sens: 'desc' } });
 
   expect(triee).toContain('href="/demo?tri=tournois&sens=asc"');
   expect(triee.match(/aria-sort/g)).toHaveLength(1);
-  expect(triee).toMatch(/aria-sort="descending"><a [^>]*>Tournois/);
+  expect(triee).toMatch(/aria-sort="descending"><a [^>]*>Tournois individuels</);
 });

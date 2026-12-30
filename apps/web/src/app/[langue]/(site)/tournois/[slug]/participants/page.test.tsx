@@ -41,15 +41,7 @@ const DEUX_JEUX = [
 const TEAMS: Partial<ParticipantsTournoi> = {
   format: { participants: 'teams', titulaires: 5 },
   joueurs: [],
-  teams: [
-    {
-      slug: 'team-une',
-      nom: 'Team Une',
-      tag: 'UNE',
-      logo: null,
-      alignes: [{ slug: 'a', pseudo: 'Aligne', nom: null }],
-    },
-  ],
+  teams: [{ slug: 'team-une', nom: 'Team Une', tag: 'UNE', logo: null }],
   base: 1,
   total: 1,
   non_affiches: 0,
@@ -95,12 +87,13 @@ test.each(['fr', 'en'])('l’en-tête, l’onglet courant, le titre et la liste 
   expect(liens(html)).toContain(`${prefixe}/joueurs/joueur-un`);
 });
 
-test('teams : liens vers la team et ses alignés, sans aucun nombre d’alignés', async () => {
+test('teams : un lien vers la team, aucun vers un joueur', async () => {
   servir({}, TEAMS);
 
   const html = await rendre();
 
-  expect(liens(html)).toEqual(expect.arrayContaining(['/teams/team-une', '/joueurs/a']));
+  expect(liens(html)).toContain('/teams/team-une');
+  expect(liens(html).filter((href) => href.startsWith('/joueurs/'))).toEqual([]);
   expect(html).toContain('1–1 sur 1 team<');
 });
 

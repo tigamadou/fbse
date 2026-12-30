@@ -14,6 +14,7 @@ from apps.inscriptions.nombres import (
     nombre_joues_joueur,
     nombre_joues_team,
 )
+from apps.inscriptions.tests.donnees import rendre_montrable
 from apps.inscriptions.tests.fabriques import aligner, creer_epreuve, creer_inscription
 from apps.jeux.tests.fabriques import creer_jeu
 from apps.joueurs.models import Joueur
@@ -69,6 +70,7 @@ def participer(participant: str, **champs: Any) -> tuple[Joueur | Team, Any]:
             creer_inscription(epreuve, joueur=joueur, etat=etat)
         else:
             inscription = creer_inscription(epreuve, team=team, etat=etat)
+            rendre_montrable(team, epreuve)
             aligner(inscription, joueur, titulaire=participant != "remplacant")
         return epreuve.tournoi
 
@@ -81,7 +83,7 @@ def joues(participant: Joueur | Team) -> list[Tournoi]:
     return list(joues_par_joueur(participant))
 
 
-PARTICIPANTS = ["seul", "titulaire", "remplacant", "team"]
+PARTICIPANTS = ["seul", "team"]
 
 
 @pytest.mark.parametrize("statut", ["en-cours", "termine"])
@@ -114,6 +116,15 @@ def test_le_reste_n_est_pas_joue(participant: str, champs: dict[str, str]) -> No
     assert joues(lui) == []
 
 
+@pytest.mark.parametrize("participant", ["titulaire", "remplacant"])
+def test_un_aligne_n_a_joue_aucun_tournoi_de_sa_team(participant: str) -> None:
+    lui, inscrire = participer(participant)
+    inscrire()
+
+    assert joues(lui) == []
+    assert Joueur.objects.annotate(nombre=nombre_joues_joueur()).get(pk=lui.pk).nombre == 0
+
+
 def test_deux_jeux_d_un_tournoi_comptent_une_fois(django_assert_num_queries: Any) -> None:
     tournoi, premiere, seconde = deux_jeux(statut="termine")
     TournoiJeu.objects.filter(pk=seconde.pk).update(participants="teams", titulaires=2)
@@ -126,7 +137,7 @@ def test_deux_jeux_d_un_tournoi_comptent_une_fois(django_assert_num_queries: Any
     assert Joueur.objects.annotate(nombre=nombre_joues_joueur()).get(pk=joueur.pk).nombre == 1
 
 
-@pytest.mark.parametrize("participant", ["titulaire", "team"])
+@pytest.mark.parametrize("participant", ["seul", "team"])
 def test_les_nombres_annotes_valent_les_listes_et_trient(participant: str, django_assert_num_queries: Any) -> None:
     attendus: dict[int, int] = {}
     for nombre in (2, 0, 3):

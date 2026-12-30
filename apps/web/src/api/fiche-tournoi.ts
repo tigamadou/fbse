@@ -69,10 +69,7 @@ export type ParticipantsTournoi = Page & {
     departement: DepartementCite | null;
     teams: TeamCitee[];
   }[];
-  teams: (TeamCitee & {
-    logo: ImageServie | null;
-    alignes: { slug: string; pseudo: string; nom: string | null }[];
-  })[];
+  teams: (TeamCitee & { logo: ImageServie | null })[];
 };
 
 // Vérifié avant l'appel : un segment « .. » atteindrait une autre route de l'API

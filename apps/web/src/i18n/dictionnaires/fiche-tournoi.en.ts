@@ -56,7 +56,6 @@ const ficheTournoi: Traduction<typeof fr> = {
     nomTeams: (n) => (n > 1 ? 'teams' : 'team'),
     team: 'Team',
     teams: 'Teams',
-    alignes: 'Line-up',
     masques: (base, b, masques, n) => {
       const inscrits = `${base}\u00a0registered`;
       if (n >= b) return `${inscrits}, ${b > 1 ? 'none of them shown' : 'not shown'}`;

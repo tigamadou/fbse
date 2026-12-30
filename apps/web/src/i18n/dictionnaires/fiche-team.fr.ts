@@ -34,7 +34,7 @@ const ficheTeam = {
     description: (nom: string) => `Les tournois joués par ${nom}.`,
     fil: 'Tournois',
     nomTotal: (n: number) => (n > 1 ? 'tournois' : 'tournoi'),
-    aucun: 'Aucun tournoi joué',
+    aucun: 'Aucun tournoi à afficher',
     aucunExplication: 'Les tournois joués apparaîtront ici.',
     panne: { indisponible: 'Tournois indisponibles', explication: 'Ces tournois n’ont pas pu être chargés.' },
   },

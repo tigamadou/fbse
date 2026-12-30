@@ -39,8 +39,7 @@
     min-height: $tap-target;
   }
 
-  &__jeux,
-  &__team {
+  &__jeux {
     color: $color-ink-2;
 
     @include type(meta);

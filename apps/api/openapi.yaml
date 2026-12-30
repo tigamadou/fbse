@@ -1503,20 +1503,6 @@ components:
       - nom
       - slug
       - statut
-    AligneCite:
-      type: object
-      properties:
-        slug:
-          type: string
-        pseudo:
-          type: string
-        nom:
-          type: string
-          nullable: true
-      required:
-      - nom
-      - pseudo
-      - slug
     AlignementEnum:
       enum:
       - gauche
@@ -4799,12 +4785,7 @@ components:
           allOf:
           - $ref: '#/components/schemas/Image'
           nullable: true
-        alignes:
-          type: array
-          items:
-            $ref: '#/components/schemas/AligneCite'
       required:
-      - alignes
       - logo
       - nom
       - slug
@@ -5000,11 +4981,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/JeuCite'
-        team:
-          allOf:
-          - $ref: '#/components/schemas/TeamCitee'
-          nullable: true
-          description: Celle qui alignait le joueur ; vide pour une team
       required:
       - debut
       - fin
@@ -5013,7 +4989,6 @@ components:
       - nom
       - slug
       - statut
-      - team
     TournoiLie:
       type: object
       properties:

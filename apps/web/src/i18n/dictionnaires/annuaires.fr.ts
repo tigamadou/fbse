@@ -27,8 +27,8 @@ const annuaires = {
     joueurs: {
       'pseudo:asc': 'Pseudo, A à Z',
       'pseudo:desc': 'Pseudo, Z à A',
-      'tournois:asc': 'Le moins de tournois',
-      'tournois:desc': 'Le plus de tournois',
+      'tournois:asc': 'Le moins de tournois individuels',
+      'tournois:desc': 'Le plus de tournois individuels',
     },
     teams: {
       'nom:asc': 'Nom, A à Z',
@@ -57,9 +57,9 @@ const annuaires = {
     membres: 'Membres',
     creation: 'Création',
     tournois: 'Tournois',
+    tournoisIndividuels: 'Tournois individuels',
   },
   absent: { team: 'Aucune team', departement: 'Département inconnu', jeux: 'Aucun jeu', creation: 'Date inconnue' },
-  alignePar: 'Avec',
   accueil: 'Accueil',
   filAriane: 'Fil d’Ariane',
   citation: (texte: string) => `«\u00a0${texte}\u00a0»`,

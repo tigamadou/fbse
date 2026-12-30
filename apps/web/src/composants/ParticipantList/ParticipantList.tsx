@@ -33,8 +33,8 @@ function nommer(texte: string, adresse: string | undefined): ReactNode {
 }
 
 /**
- * Les participants d'un jeu, dans l'ordre reçu : ni numéro, ni titulaires distingués, ni nombre d'alignés, qui diraient
- * où se place un inscrit non affiché. Ni pagination ni filtre : ils sont à la page.
+ * Les participants d'un jeu, dans l'ordre reçu : sans numéro, qui dirait où se place un inscrit non affiché ; d'une
+ * team, aucun joueur. Ni pagination ni filtre : ils sont à la page.
  */
 export function ParticipantList({ participants, langue, adresseJoueur, adresseTeam }: Proprietes): ReactNode {
   const { base, non_affiches, format, joueurs, teams } = participants;
@@ -45,22 +45,12 @@ export function ParticipantList({ participants, langue, adresseJoueur, adresseTe
   const phrase = enTeams ? t.teamsMasquees : t.masques;
 
   const cartes = enTeams
-    ? teams.map(({ slug, nom, tag, logo, alignes }) => (
+    ? teams.map(({ slug, nom, tag, logo }) => (
         <li key={slug} className="c-participant-list__carte">
           <Vignette image={logo} repli={tag} />
           <div className="c-participant-list__corps">
             <p className="c-participant-list__nom">{nommer(nom, adresseTeam(slug))}</p>
             <p className="c-participant-list__detail">{tag}</p>
-            {alignes.length > 0 && (
-              <ul className="c-participant-list__alignes" role="list" aria-label={t.alignes}>
-                {alignes.map((aligne) => (
-                  <li key={aligne.slug}>
-                    {nommer(aligne.pseudo, adresseJoueur(aligne.slug))}
-                    {aligne.nom && <span className="c-participant-list__detail">{` ${aligne.nom}`}</span>}
-                  </li>
-                ))}
-              </ul>
-            )}
           </div>
         </li>
       ))

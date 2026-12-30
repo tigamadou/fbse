@@ -42,9 +42,8 @@ def disputer_des(joueur: Joueur, nombre: int) -> None:
 def test_la_page_complete(client: Client) -> None:
     joueur = creer_joueur(slug="nado")
     jeux = [creer_jeu(slug="tekken-8", nom="Tekken 8", code="TK8"), creer_jeu(slug="ea", nom="EA", code="EA")]
-    team = creer_team(slug="titans", nom="Cotonou Titans", tag="CTN")
     jour: dict[str, Any] = {"debut": date(2025, 3, 1), "fin": date(2025, 3, 2)}
-    disputer(joueur, team, jeux=jeux, slug="coupe", nom_fr="Coupe", **jour)
+    disputer(joueur, jeux=jeux, slug="coupe", nom_fr="Coupe", **jour)
 
     assert lire(client, "nado") == {
         "base": 1,
@@ -63,7 +62,6 @@ def test_la_page_complete(client: Client) -> None:
                     {"slug": "tekken-8", "nom": "Tekken 8", "code": "TK8"},
                     {"slug": "ea", "nom": "EA", "code": "EA"},
                 ],
-                "team": {"slug": "titans", "nom": "Cotonou Titans", "tag": "CTN"},
             }
         ],
     }
@@ -80,6 +78,19 @@ def test_les_pages_de_vingt(client: Client) -> None:
     assert lire(client, "nado", "?page=99") == seconde
     for ignoree in ("?page=0", "?page=x", "?page=%00", "?par_page=100"):
         assert lire(client, "nado", ignoree) == premiere
+
+
+def test_les_tournois_en_team_ne_sont_pas_les_siens(client: Client) -> None:
+    joueur = creer_joueur(slug="nado")
+    team = creer_team(slug="titans", nom="Cotonou Titans", tag="CTN")
+    disputer(joueur, team, slug="coupe-en-team")
+
+    assert lire(client, "nado") == {"base": 0, "total": 0, "page": 1, "par_page": 20, "tournois": []}
+    fiche = client.get("/api/v1/joueurs/nado").json()
+    assert fiche["tournois"] == {"nombre": 0, "derniers": []}
+    assert b"coupe-en-team" not in client.get("/api/v1/joueurs/nado").content
+    [ligne] = [j for j in client.get("/api/v1/joueurs").json()["joueurs"] if j["slug"] == "nado"]
+    assert ligne["tournois"] == 0
 
 
 def test_un_joueur_sans_tournoi(client: Client) -> None:
@@ -145,7 +156,7 @@ def test_le_nombre_de_requetes_ne_depend_pas_du_volume(client: Client) -> None:
     for nombre in (1, 12):
         joueur = creer_joueur(slug=f"avec-{nombre}")
         for _ in range(nombre):
-            disputer(joueur, creer_team(), jeux=[creer_jeu(), creer_jeu()])
+            disputer(joueur, jeux=[creer_jeu(), creer_jeu()])
         mesures.append(requetes(client, joueur.slug))
 
     assert mesures[0] == mesures[1]

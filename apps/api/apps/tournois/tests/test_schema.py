@@ -112,8 +112,7 @@ def test_fiche(composants: Any, composant: str, cles: list[str], annulables: set
          ["base", "total", "page", "par_page", "jeu", "format", "non_affiches", "joueurs", "teams"], set()),
         ("JoueurParticipant", ["slug", "pseudo", "nom", "image", "departement", "teams"],
          {"nom", "image", "departement"}),
-        ("TeamParticipante", ["slug", "nom", "tag", "logo", "alignes"], {"logo"}),
-        ("AligneCite", ["slug", "pseudo", "nom"], {"nom"}),
+        ("TeamParticipante", ["slug", "nom", "tag", "logo"], {"logo"}),
         ("FormatEpreuve", ["participants", "titulaires"], {"titulaires"}),
     ],
 )  # fmt: skip
@@ -122,6 +121,11 @@ def test_participants(composants: Any, composant: str, cles: list[str], annulabl
 
     assert sorted(forme["required"]) == sorted(cles)
     assert {champ for champ, propriete in forme["properties"].items() if propriete.get("nullable")} == annulables
+
+
+def test_aucun_aligne_au_schema(composants: Any) -> None:
+    assert "AligneCite" not in composants
+    assert "alignes" not in composants["TeamParticipante"]["properties"]
 
 
 def test_agenda_en_texte_calendrier(schema: Any) -> None:

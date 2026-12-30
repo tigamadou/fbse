@@ -30,7 +30,7 @@ const ficheTeam: Traduction<typeof fr> = {
     description: (nom) => `Tournaments played by ${nom}.`,
     fil: 'Tournaments',
     nomTotal: (n) => (n === 1 ? 'tournament' : 'tournaments'),
-    aucun: 'No tournament played',
+    aucun: 'No tournament to show',
     aucunExplication: 'Tournaments played will appear here.',
     panne: { indisponible: 'Tournaments unavailable', explication: 'These tournaments could not be loaded.' },
   },

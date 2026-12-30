@@ -1,7 +1,7 @@
 """Les participants montrés d'une épreuve. À lire dans `selections.lecture.instantane()`.
 
-`affichables()` décide seul qui est nommé, joueurs et alignés ; un tournoi Jeunes ne nomme personne. Rien ne dit
-combien une team aligne : ne lire les alignés que par `alignes_affiches`, jamais par `alignes`.
+`affichables()` décide seul quel joueur est nommé, `teams_montrees` quelle team ; un tournoi Jeunes ne montre personne.
+La composition d'une team inscrite n'est pas publiée : les alignés ne se lisent pas ici.
 """
 
 from dataclasses import dataclass
@@ -10,8 +10,8 @@ from django.contrib.postgres.lookups import Unaccent
 from django.db.models import F, Prefetch, QuerySet
 from django.db.models.functions import Lower
 
-from apps.inscriptions.models import Aligne, Inscription
-from apps.inscriptions.nombres import COMPTEES
+from apps.inscriptions.models import Inscription
+from apps.inscriptions.nombres import COMPTEES, teams_montrees
 from apps.joueurs.lecture import affichables
 from apps.joueurs.recherche import page_bornee
 from apps.teams.models import Passage
@@ -43,16 +43,11 @@ def _joueurs(comptees: QuerySet[Inscription]) -> QuerySet[Inscription]:
 
 
 def _teams(comptees: QuerySet[Inscription]) -> QuerySet[Inscription]:
-    """Toutes les teams ; dans `alignes_affiches`, les seuls affichables, par pseudo : ni rôle ni ordre de saisie."""
-    alignes = (
-        Aligne.objects.filter(joueur__in=affichables())
-        .select_related("joueur")
-        .order_by(Lower(Unaccent("joueur__pseudo")), "joueur__slug")
-    )
+    """Les teams non montrées sont écartées avant le tri et la pagination."""
     return (
-        comptees.order_by(F("tete_de_serie").asc(nulls_last=True), Lower(Unaccent("team__nom")), "team__slug")
+        teams_montrees(comptees)
+        .order_by(F("tete_de_serie").asc(nulls_last=True), Lower(Unaccent("team__nom")), "team__slug")
         .select_related("team__logo")
-        .prefetch_related(Prefetch("alignes", queryset=alignes, to_attr="alignes_affiches"))
     )
 
 

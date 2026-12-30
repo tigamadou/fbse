@@ -10,12 +10,14 @@ from pytest_django import DjangoDbBlocker
 
 from apps.images.demo import photo_demo
 from apps.inscriptions.demo import charger
+from apps.inscriptions.joues import page_team
 from apps.inscriptions.lecture import participants
 from apps.inscriptions.models import Aligne, Inscription
-from apps.inscriptions.nombres import COMPTEES, inscrits_par_epreuve
+from apps.inscriptions.nombres import COMPTEES, inscrits_par_epreuve, nombre_joues_team
 from apps.joueurs import demo as demo_joueurs
 from apps.joueurs import demo_inscrits
 from apps.joueurs.models import Joueur
+from apps.teams.models import Team
 from apps.tournois.models import Tournoi, TournoiJeu
 
 pytestmark = pytest.mark.django_db
@@ -35,7 +37,7 @@ def comptees(slug: str) -> list[Inscription]:
 
 
 def pseudos_montres(ligne: TournoiJeu) -> list[str]:
-    """Les pseudos de toutes les pages, joueurs et alignés."""
+    """Les pseudos de toutes les pages."""
     pseudos: list[str] = []
     numero, lus = 1, 0
     while True:
@@ -43,8 +45,6 @@ def pseudos_montres(ligne: TournoiJeu) -> list[str]:
         for inscription in page.inscriptions:
             if inscription.joueur is not None:
                 pseudos.append(inscription.joueur.pseudo)
-            else:
-                pseudos.extend(aligne.joueur.pseudo for aligne in inscription.__dict__["alignes_affiches"])
         lus += len(page.inscriptions)
         if lus >= page.total:
             return pseudos
@@ -152,13 +152,25 @@ class TestDemonstrationChargee:
             "OUI": ["Codjo", "Tchokpon"],
             "ABM": ["Coffi_FC", "Sans_Age"],
         }
-        page = participants(epreuve("ligue-du-littoral-ea-fc-j6", "FC27"), "1")
-        montres = {
-            i.team.tag: [a.joueur.pseudo for a in i.__dict__["alignes_affiches"]]
-            for i in page.inscriptions
-            if i.team is not None
-        }
-        assert montres["CTN"] == ["Akpovi"]
+
+    def test_la_ligue_montre_ctn_et_oui_et_compte_abm(self) -> None:
+        ligne = epreuve("ligue-du-littoral-ea-fc-j6", "FC27")
+
+        page = participants(ligne, "1")
+
+        assert (page.inscrits, page.non_affiches, page.total) == (3, 1, 2)
+        assert sorted(i.team.tag for i in page.inscriptions if i.team) == ["CTN", "OUI"]
+        for tag, joue in (("CTN", True), ("OUI", True), ("ABM", False)):
+            team = Team.objects.annotate(nombre=nombre_joues_team()).get(tag=tag)
+            slugs = [tournoi.slug for tournoi in page_team(team, "").tournois]
+            assert ("ligue-du-littoral-ea-fc-j6" in slugs) is joue, tag
+            assert team.__dict__["nombre"] == page_team(team, "").total
+        assert Team.objects.annotate(nombre=nombre_joues_team()).get(tag="ABM").__dict__["nombre"] == 0
+
+    def test_les_six_teams_du_championnat_restent_montrees(self) -> None:
+        page = participants(epreuve("championnat-national-mlbb-saison-1", "MLBB"), "1")
+
+        assert (page.inscrits, page.non_affiches, page.total) == (6, 0, 6)
 
 
 def test_les_photos_prennent_les_tetes_de_serie() -> None:

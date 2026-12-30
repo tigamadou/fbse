@@ -364,13 +364,13 @@ test('le tri par tournois joués est demandé à l’API, et la colonne le porte
 
   expect(demandes).toEqual(['/api/v1/joueurs?tri=tournois&sens=desc']);
   expect(html.match(/aria-sort/g)).toHaveLength(1);
-  expect(html).toMatch(/aria-sort="descending"><a [^>]*>Tournois/);
-  expect(html).toContain('Trier\u00a0: Le plus de tournois');
+  expect(html).toMatch(/aria-sort="descending"><a [^>]*>Tournois individuels</);
+  expect(html).toContain('Trier\u00a0: Le plus de tournois individuels');
 });
 
 test.each([
-  ['fr', ['Pseudo, A à Z', 'Pseudo, Z à A', 'Le moins de tournois', 'Le plus de tournois']],
-  ['en', ['Nickname, A to Z', 'Nickname, Z to A', 'Fewest tournaments', 'Most tournaments']],
+  ['fr', ['Pseudo, A à Z', 'Pseudo, Z à A', 'Le moins de tournois individuels', 'Le plus de tournois individuels']],
+  ['en', ['Nickname, A to Z', 'Nickname, Z to A', 'Fewest solo tournaments', 'Most solo tournaments']],
 ])('quatre choix de tri en %s', async (langue, libelles) => {
   const html = await rendre({}, langue);
 

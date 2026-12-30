@@ -645,11 +645,6 @@ export interface components {
             langue: components["schemas"]["LangueEnum"];
             image: components["schemas"]["Image"] | null;
         };
-        AligneCite: {
-            slug: string;
-            pseudo: string;
-            nom: string | null;
-        };
         /**
          * @description * `gauche` - gauche
          *     * `droite` - droite
@@ -1889,7 +1884,6 @@ export interface components {
             nom: string;
             tag: string;
             logo: components["schemas"]["Image"] | null;
-            alignes: components["schemas"]["AligneCite"][];
         };
         TexteOfficiel: {
             famille: "statuts" | "reglement-interieur" | "reglement-sportif" | "reglement-disciplinaire" | "politiques" | "assemblees";
@@ -1959,8 +1953,6 @@ export interface components {
             fin: string;
             statut: "en-cours" | "termine";
             jeux: components["schemas"]["JeuCite"][];
-            /** @description Celle qui alignait le joueur ; vide pour une team */
-            team: components["schemas"]["TeamCitee"] | null;
         };
         TournoiLie: {
             slug: string;

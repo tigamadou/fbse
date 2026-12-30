@@ -301,7 +301,6 @@ const TOURNOI = {
   fin: '2026-11-14',
   statut: 'termine' as const,
   jeux: [],
-  team: null,
 };
 const JOUES = { nombre: 12, derniers: [TOURNOI] };
 

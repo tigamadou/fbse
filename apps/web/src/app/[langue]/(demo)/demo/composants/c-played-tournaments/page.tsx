@@ -11,9 +11,8 @@ import { metadonnees } from '@/i18n/metadonnees';
 
 type Proprietes = { params: Promise<{ langue: string }> };
 
-// Tournois, teams et jeux entièrement fictifs
+// Tournois et jeux entièrement fictifs
 const JEU = { slug: 'jeu-a', nom: 'Jeu de combat', code: 'JC' };
-const TEAM = { slug: 'demo', nom: 'Les Lucioles', tag: 'LUC' };
 
 // Nom inventé de 120 caractères, sans espace
 const NOM_LONG = 'Grandchampionnat'.repeat(8).slice(0, 120);
@@ -26,14 +25,13 @@ const tournoi = (slug: string, nom: string, partiel: Partial<TournoiJoue> = {}):
   fin: '2026-11-14',
   statut: 'termine',
   jeux: [JEU],
-  team: null,
   ...partiel,
 });
 
 const TOURNOIS = [
-  tournoi('ligue', 'Ligue des Lucioles', { debut: '2026-09-05', fin: '2027-01-30', statut: 'en-cours', team: TEAM }),
+  tournoi('ligue', 'Ligue des Lucioles', { debut: '2026-09-05', fin: '2027-01-30', statut: 'en-cours' }),
   tournoi('coupe', 'Coupe du Lac', { jeux: [JEU, { slug: 'jeu-b', nom: 'Jeu de football', code: 'JF' }] }),
-  tournoi('open', 'Open des Comètes', { debut: '2026-03-07', fin: '2026-03-08', team: TEAM }),
+  tournoi('open', 'Open des Comètes', { debut: '2026-03-07', fin: '2026-03-08' }),
 ];
 
 export async function generateMetadata({ params }: Proprietes): Promise<Metadata> {
@@ -54,7 +52,7 @@ export default async function DemoTournoisJoues({ params }: Proprietes) {
     <PageDemo titre={joues.titre} langue={langue}>
       <Exemple titre={joues.cas.complet}>
         <div data-cas="complet">
-          <PlayedTournaments tournois={TOURNOIS} langue={langue} adresse={adresse} adresseTeam={adresse} />
+          <PlayedTournaments tournois={TOURNOIS} langue={langue} adresse={adresse} />
         </div>
       </Exemple>
       <Exemple titre={joues.cas.sansLiens}>
@@ -65,16 +63,9 @@ export default async function DemoTournoisJoues({ params }: Proprietes) {
       <Exemple titre={joues.cas.long}>
         <div data-cas="long">
           <PlayedTournaments
-            tournois={[
-              tournoi('long', NOM_LONG, {
-                debut: '2026-09-30',
-                fin: '2026-10-01',
-                team: { slug: 'demo', tag: 'AFJJL', nom: 'Association fictive des joueuses et joueurs du littoral' },
-              }),
-            ]}
+            tournois={[tournoi('long', NOM_LONG, { debut: '2026-09-30', fin: '2026-10-01' })]}
             langue={langue}
             adresse={adresse}
-            adresseTeam={adresse}
           />
         </div>
       </Exemple>

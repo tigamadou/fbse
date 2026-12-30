@@ -29,8 +29,8 @@ const annuaires: Traduction<typeof fr> = {
     joueurs: {
       'pseudo:asc': 'Nickname, A to Z',
       'pseudo:desc': 'Nickname, Z to A',
-      'tournois:asc': 'Fewest tournaments',
-      'tournois:desc': 'Most tournaments',
+      'tournois:asc': 'Fewest solo tournaments',
+      'tournois:desc': 'Most solo tournaments',
     },
     teams: {
       'nom:asc': 'Name, A to Z',
@@ -59,9 +59,9 @@ const annuaires: Traduction<typeof fr> = {
     membres: 'Members',
     creation: 'Founded',
     tournois: 'Tournaments',
+    tournoisIndividuels: 'Solo tournaments',
   },
   absent: { team: 'No team', departement: 'Unknown department', jeux: 'No game', creation: 'Unknown date' },
-  alignePar: 'With',
   accueil: 'Home',
   filAriane: 'Breadcrumb',
   citation: (texte: string) => `“${texte}”`,

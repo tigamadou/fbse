@@ -445,7 +445,12 @@ const MEMBRES_DE_LA_LIGUE = ['Akpovi', 'Maxi10', 'Dossou_FC', 'Tchokpon', 'Codjo
 test('le recoupement des pages ne dit rien de la composition des teams', async ({ request }, info) => {
   test.skip(info.project.name !== '375', 'Réponses du serveur, sans affichage : une largeur suffit');
   test.setTimeout(300_000);
-  const html = async (adresse: string) => (await request.get(adresse)).text();
+  // Le statut d'abord : une page en erreur ne citerait rien
+  const html = async (adresse: string, statut = 200) => {
+    const reponse = await request.get(adresse);
+    expect(reponse.status(), adresse).toBe(statut);
+    return reponse.text();
+  };
 
   for (const [prefixe, phrase] of [
     ['', '3\u00a0teams inscrites, dont 1\u00a0non affichée'],
@@ -461,9 +466,11 @@ test('le recoupement des pages ne dit rien de la composition des teams', async (
     }
 
     for (const pseudo of MEMBRES_DE_LA_LIGUE) {
+      // Un joueur retenu n'a ni fiche ni page
+      const statut = MINEURS.some((mineur) => mineur.pseudo === pseudo) ? 404 : 200;
       for (const suite of ['', '/tournois']) {
         const adresse = `${prefixe}/joueurs/${pseudo.toLowerCase()}${suite}`;
-        expect(await html(adresse), adresse).not.toContain(LIGUE);
+        expect(await html(adresse, statut), adresse).not.toContain(LIGUE);
       }
     }
     for (const [team, montree] of [

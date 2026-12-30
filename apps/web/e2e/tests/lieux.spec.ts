@@ -1,6 +1,5 @@
 // Annuaire des lieux, avec les données de « make e2e-fixtures » (apps/api/apps/lieux/demo.py). Les attendus sont lus
-// dans l'API : seuls les cas voulus sont nommés. La page n'est pas encore liée depuis le site : on l'ouvre par son
-// adresse.
+// dans l'API : seuls les cas voulus sont nommés.
 import { type APIRequestContext, expect, type Page, test } from '@playwright/test';
 import { verifierAccessibilite } from '../outils/accessibilite';
 import { attendreHydratation } from '../outils/hydratation';

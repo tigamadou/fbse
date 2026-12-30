@@ -22,10 +22,14 @@ test('une à quatre colonnes selon la largeur', async ({ page }) => {
 test('les liens d’une carte offrent au moins 44 px au doigt', async ({ page }) => {
   await page.goto(ADRESSE);
 
-  for (const cas of ['joueurs', 'teams']) {
+  // Un joueur : son profil et sa team ; une team : elle seule
+  for (const [cas, nombre] of [
+    ['joueurs', 2],
+    ['teams', 1],
+  ] as const) {
     const liens = await cartes(page, cas).first().getByRole('link').all();
 
-    expect(liens.length).toBeGreaterThan(1);
+    expect(liens).toHaveLength(nombre);
     expect(await zonesTropPetites(liens)).toEqual([]);
   }
 });

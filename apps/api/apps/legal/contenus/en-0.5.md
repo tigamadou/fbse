@@ -37,7 +37,7 @@ The site publishes:
   their national ranking, their number of selections and their results;
 - for players in the directory, their gamer tag and, depending on the case, their name, their photo, their department,
   their games, their game IDs, their team history and the month they were added to the database;
-- players' participation in tournaments and the team that fields them;
+- players' participation in tournaments they enter in their own name;
 - for venues in the directory, the name, telephone number and e-mail address of their manager, with that person's
   consent;
 - photos of these venues, in which people may appear;
@@ -50,8 +50,9 @@ accessible to anyone who kept its address; the request may also cover deleting i
 the [Protection of minors](/protection-des-mineurs) page.
 The manager of a venue, or a person visible in a photo, may ask for removal through the same form.
 
-In a tournament, a minor player without the consent of their legal guardian is never named: when registered in their own name, they are only
-counted; when fielded by a team, they do not appear.
+In a tournament, team line-ups are not published. A team that did not have enough members who can be shown to fill its starting places is not named:
+it is only counted. A minor player without the consent of their legal guardian is never named: when registered in their own name, they are only
+counted.
 
 ### Who receives your data (`destinataires`)
 

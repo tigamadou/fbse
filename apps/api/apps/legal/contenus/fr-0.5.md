@@ -38,7 +38,7 @@ Le site publie :
   nombre de sélections et leurs résultats ;
 - pour les joueurs de l'annuaire, leur pseudo et, selon les cas, leur nom, leur photo, leur département, leurs jeux, leurs identifiants de jeu, leurs
   passages en team et le mois de leur entrée dans la base ;
-- la participation des joueurs aux tournois et la team qui les aligne ;
+- la participation des joueurs aux tournois où ils sont inscrits en leur nom ;
 - pour les lieux de l'annuaire, le nom, le téléphone et l'adresse e-mail de leur responsable, avec son accord ;
 - des photos de ces lieux, où des personnes peuvent apparaître ;
 - les personnes citées ou photographiées dans les actualités.
@@ -49,8 +49,9 @@ l'adresse ; la demande peut aussi porter sur sa suppression. Des règles plus st
 [Protection des mineurs](/protection-des-mineurs).
 Le responsable d'un lieu, ou une personne visible sur une photo, peut demander un retrait par le même formulaire.
 
-Dans un tournoi, un joueur mineur sans l'accord de son responsable légal n'est jamais nommé : inscrit en son nom, il est seulement compté ;
-aligné par une team, il n'apparaît pas.
+Dans un tournoi, la composition des teams n'est pas publiée. Une team qui n'avait pas assez de membres affichables pour ses titulaires n'est pas
+nommée : elle est seulement comptée. Un joueur mineur sans l'accord de son responsable légal n'est jamais nommé : inscrit en son nom, il est seulement
+compté.
 
 ### Qui reçoit vos données (`destinataires`)
 

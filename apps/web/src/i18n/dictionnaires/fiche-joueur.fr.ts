@@ -1,5 +1,5 @@
 const ficheJoueur = {
-  blocs: { teams: 'Teams', gamertags: 'Gamertags', partage: 'Partager ce profil', tournois: 'Tournois' },
+  blocs: { teams: 'Teams', gamertags: 'Gamertags', partage: 'Partager ce profil', tournois: 'Tournois en individuel' },
   equipes: 'Teams actuelles',
   jeux: 'Jeux',
   depuisBase: (mois: string) => `Dans la base depuis ${mois}`,
@@ -19,16 +19,16 @@ const ficheJoueur = {
     explication: 'Ce profil n’a pas pu être chargé.',
   },
   /** `ecrit` est le nombre `n` déjà écrit dans la langue. */
-  tournoisJoues: (ecrit: string, n: number) => `${ecrit}\u00a0${n > 1 ? 'tournois joués' : 'tournoi joué'}`,
+  tournoisJoues: (ecrit: string, n: number) => `${ecrit}\u00a0${n > 1 ? 'tournois' : 'tournoi'} en individuel`,
   voirTout: 'Voir tout',
-  voirToutNom: (nom: string) => `Voir tout\u00a0: les tournois de ${nom}`,
+  voirToutNom: (nom: string) => `Voir tout\u00a0: les tournois en individuel de ${nom}`,
   tournois: {
-    titre: (nom: string) => `Tournois de ${nom}`,
-    description: (nom: string) => `Les tournois joués par ${nom}.`,
-    fil: 'Tournois',
-    nomTotal: (n: number) => (n > 1 ? 'tournois' : 'tournoi'),
-    aucun: 'Aucun tournoi joué',
-    aucunExplication: 'Les tournois joués apparaîtront ici.',
+    titre: (nom: string) => `Tournois en individuel de ${nom}`,
+    description: (nom: string) => `Les tournois joués en individuel par ${nom}.`,
+    fil: 'Tournois en individuel',
+    nomTotal: (n: number) => (n > 1 ? 'tournois en individuel' : 'tournoi en individuel'),
+    aucun: 'Aucun tournoi en individuel à afficher',
+    aucunExplication: 'Les tournois joués en individuel apparaîtront ici.',
     panne: { indisponible: 'Tournois indisponibles', explication: 'Ces tournois n’ont pas pu être chargés.' },
   },
   demo: {

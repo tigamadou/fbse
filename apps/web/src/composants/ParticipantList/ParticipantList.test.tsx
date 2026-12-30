@@ -104,34 +104,15 @@ test('rien ne dit pourquoi un inscrit n’est pas montré', () => {
       expect(rendre(p, langue).textContent).not.toMatch(/mineur|âge|accord|jeunes|minor|consent|youth/i);
 });
 
-test('une team : logo ou tag, nom, tag et ses alignés liés', () => {
+test('une team : logo ou tag, nom lié et tag, sans aucun joueur', () => {
   const [avec, sans] = cartes(rendre(enTeams()));
 
   expect(avec!.querySelector('img')!.getAttribute('alt')).toBe('');
   expect(sans!.querySelector('.c-participant-list__vignette')!.textContent).toBe('TF2');
   expect(avec!.querySelector('.c-participant-list__nom a')!.getAttribute('href')).toBe('/teams/team-1');
-  const alignes = avec!.querySelector('ul[aria-label="Joueurs alignés"]')!;
-  expect([...alignes.querySelectorAll('a')].map((a) => a.textContent)).toEqual(
-    [1, 2, 3, 4, 5].map((j) => `Aligne1x${j}`),
-  );
-});
-
-test('un seul aligné affichable sur cinq : aucun nombre, ni titulaire ni remplaçant', () => {
-  const equipe = {
-    ...teams(2)[1]!,
-    nom: 'Les Fictifs',
-    tag: 'FCT',
-    alignes: [{ slug: 'seul', pseudo: 'Seul', nom: 'Personne Seule' }],
-  };
-  const [carte] = cartes(rendre(enTeams({ teams: [equipe] })));
-
-  expect(carte!.textContent).toBe('FCTLes FictifsFCTSeul Personne Seule');
-  expect(carte!.textContent).not.toMatch(/\d|titulaire|remplaçant/i);
-});
-
-test('sans aligné affichable : aucune liste dans la carte, et rien à la place', () => {
-  const [carte] = cartes(rendre(enTeams({ teams: [{ ...teams(2)[1]!, alignes: [] }] })));
-
-  expect(carte!.querySelector('ul')).toBeNull();
-  expect(carte!.textContent).toBe('TF2Team Fictive 2TF2');
+  expect(sans!.textContent).toBe('TF2Team Fictive 2TF2');
+  for (const carte of [avec!, sans!]) {
+    expect(carte.querySelector('ul')).toBeNull();
+    expect([...carte.querySelectorAll('a')]).toHaveLength(1);
+  }
 });

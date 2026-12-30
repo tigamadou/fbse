@@ -243,8 +243,8 @@ test('sans tournoi joué : ni bloc ni mention dans l’en-tête', async ({ page,
 });
 
 for (const { prefixe, langue, aucun } of [
-  { prefixe: '', langue: 'fr', aucun: 'Aucun tournoi joué' },
-  { prefixe: '/en', langue: 'en', aucun: 'No tournament played' },
+  { prefixe: '', langue: 'fr', aucun: 'Aucun tournoi à afficher' },
+  { prefixe: '/en', langue: 'en', aucun: 'No tournament to show' },
 ] as const) {
   test(`${prefixe}/teams : la page des tournois d’une team qui n’en a joué aucun`, async ({ page, request }, info) => {
     const { slug, tournois } = await premier(request, 'asc');

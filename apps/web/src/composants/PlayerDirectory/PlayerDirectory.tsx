@@ -94,7 +94,7 @@ export function PlayerDirectory({ langue, chemin, parametres, joueurs, vue, tri,
     },
     {
       cle: 'tournois',
-      titre: textes.colonnes.tournois,
+      titre: textes.colonnes.tournoisIndividuels,
       rendu: ({ tournois }) => formaterNombre(tournois, langue),
       numerique: true,
       triable: true,

@@ -12,7 +12,7 @@ from rest_framework import serializers
 from apps.federation.models import Departement
 from apps.images.models import Image
 from apps.images.serializers import ImageSerializer
-from apps.inscriptions.joues import Joue, PageJouee, Resume
+from apps.inscriptions.joues import PageJouee, Resume
 from apps.jeux.models import Jeu
 from apps.joueurs.lecture import Annuaire, FicheLue, LigneLue
 from apps.joueurs.liens import PREFIXE
@@ -20,6 +20,7 @@ from apps.joueurs.models import Joueur
 from apps.noyau.traduction import Langue, traduit
 from apps.teams.models import Passage, Team
 from apps.tournois.lecture import langue_du_tournoi, statut_public
+from apps.tournois.models import Tournoi
 
 MOIS = "%Y-%m"
 # Énumération décrite en ligne : sous « oneOf », drf-spectacular n'en tire aucun composant nommé « role »
@@ -122,10 +123,8 @@ class TournoiJoueSerializer(serializers.Serializer[Any]):
     fin = serializers.DateField()
     statut = StatutJoueField()
     jeux = JeuCiteSerializer(many=True)
-    team = TeamCiteeSerializer(allow_null=True, help_text="Celle qui alignait le joueur ; vide pour une team")
 
-    def to_representation(self, instance: Joue) -> dict[str, Any]:
-        tournoi = instance.tournoi
+    def to_representation(self, tournoi: Tournoi) -> dict[str, Any]:
         langue = langue_du_tournoi(tournoi, self.context["langue"])
         return {
             "slug": tournoi.slug,
@@ -135,7 +134,6 @@ class TournoiJoueSerializer(serializers.Serializer[Any]):
             "fin": tournoi.fin.isoformat(),
             "statut": statut_public(tournoi),
             "jeux": [JeuCiteSerializer(liaison.jeu).data for liaison in tournoi.liaisons.all()],
-            "team": None if instance.team is None else TeamCiteeSerializer(instance.team).data,
         }
 
 

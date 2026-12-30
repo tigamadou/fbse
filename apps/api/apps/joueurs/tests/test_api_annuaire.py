@@ -399,6 +399,18 @@ def test_les_tournois_non_montres_ne_changent_ni_nombre_ni_ordre(client: Client)
     assert nombres(lire(client, tri="tournois", sens="desc")) == [("Bio", 1), ("Ana", 0)]
 
 
+def test_les_tournois_en_team_ne_comptent_ni_ne_trient(client: Client) -> None:
+    disputeur("Ana", 1)
+    bio = disputeur("Bio", 0)
+    team = creer_team()
+    for _ in range(3):
+        disputer(bio, team)
+
+    attendus = [("Ana", 1), ("Bio", 0)]
+    servis = nombres(lire(client, tri="tournois", sens="desc"))
+    assert [ligne for ligne in servis if ligne[0] in ("Ana", "Bio")] == attendus
+
+
 def test_le_nombre_d_une_ligne_est_celui_de_la_fiche(client: Client) -> None:
     team = creer_team()
     cible = disputeur("Sam", 2, slug="sam")

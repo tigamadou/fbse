@@ -1,7 +1,7 @@
 /** Tournois joués d'un joueur ou d'une team : contrat de la spec 4a, § 17. */
 import type { Langue } from '@/i18n/langues';
 import { api } from './client';
-import type { JeuCite, TeamCitee } from './fiche-joueur';
+import type { JeuCite } from './fiche-joueur';
 
 export type TournoiJoue = {
   slug: string;
@@ -13,8 +13,6 @@ export type TournoiJoue = {
   fin: string;
   statut: 'en-cours' | 'termine';
   jeux: JeuCite[];
-  /** Celle qui alignait le joueur ; toujours `null` pour une team. */
-  team: TeamCitee | null;
 };
 
 export type TournoisJoues = {

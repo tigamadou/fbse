@@ -1,6 +1,5 @@
 // Page du calendrier, avec les données de « make e2e-fixtures » (apps/api/apps/tournois/demo.py), datées par rapport au
-// jour du chargement : aucun mois, jour ni nom en dur, tout est lu dans l'API. La page n'est pas encore liée depuis le
-// site : on l'ouvre par son adresse.
+// jour du chargement : aucun mois, jour ni nom en dur, tout est lu dans l'API.
 import { type APIRequestContext, expect, type Page, test } from '@playwright/test';
 import { verifierAccessibilite } from '../outils/accessibilite';
 import { attendreHydratation } from '../outils/hydratation';
@@ -47,6 +46,8 @@ const nav = (page: Page) => page.locator('.p-calendrier__mois');
 const liste = (page: Page, nom: string) => page.locator(`.p-calendrier__liste[name="${nom}"]`);
 const caseDu = (page: Page, jour: string) => page.locator(`.c-calendar td:has(time[datetime="${jour}"])`);
 const robots = (page: Page) => page.locator('meta[name="robots"][content*="noindex"]');
+/** Un clic pendant que React reprend la page se perd : les filtres disent quand c'est fait. */
+const attendreReprise = (page: Page) => expect(page.locator('.p-calendrier__filtres form[data-monte]')).toBeAttached();
 
 /** Le mois le plus chargé, trouvé en suivant les voisins du mois en cours. */
 async function moisCharge(request: APIRequestContext): Promise<Calendrier> {
@@ -190,6 +191,7 @@ for (const [sens, nom] of [
   test(`« ${nom} » jusqu’à la borne, puis « Aujourd’hui »`, async ({ page, request }) => {
     const courant = await lire(request);
     await page.goto(CHEMIN);
+    await attendreReprise(page);
 
     let c = courant;
     while (c[sens]) {
@@ -254,6 +256,7 @@ test('les filtres sont gardés au jour cliqué et au mois suivant', async ({ pag
   const { charge, adresse, jeu, departement } = await filtresGarnis(request);
   const filtre = await lire(request, `${adresse}&jeu=${jeu}&departement=${departement}`);
   await page.goto(`${CHEMIN}${adresse}&jeu=${jeu}&departement=${departement}`);
+  await attendreReprise(page);
 
   if (large(page)) {
     const jour = joursDuMois(filtre).find(({ tournois }) => tournois.length > 0)!.jour;
@@ -295,6 +298,7 @@ test('des filtres sans tournoi : un message, et « Effacer les filtres » garde 
   }
   await expect(page.locator('.c-empty-state__titre')).toHaveText('Aucun tournoi avec ces filtres');
   await verifierAccessibilite(page);
+  await attendreReprise(page);
   await page.getByRole('link', { name: 'Effacer les filtres' }).click();
   await expect(page).toHaveURL(new RegExp(`\\?mois=${charge.mois}$`));
 });
@@ -355,6 +359,7 @@ test('les tournois du mois mènent à leurs pages, et « Organiser un tournoi »
   await page.goto(CHEMIN);
   await expect(lien).toHaveCount(1);
   expect(await zonesTropPetites([lien])).toEqual([]);
+  await attendreReprise(page);
   await lien.click();
 
   await expect(page).toHaveURL(/\/contact\?objet=tournoi$/);

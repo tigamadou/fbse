@@ -168,11 +168,11 @@ test('les initiales restent celles du pseudo, nom ou pas', () => {
 const joues = (nombre: number) => ({ tournois: { nombre, derniers: [] } });
 
 test.each([
-  ['fr', 1, '1\u00a0tournoi joué'],
-  ['fr', 1234, '1\u202f234\u00a0tournois joués'],
-  ['en', 1, '1\u00a0tournament played'],
-  ['en', 1234, '1,234\u00a0tournaments played'],
-] as const)('en %s, %i tournois joués : avant « Dans la base depuis »', (langue, nombre, phrase) => {
+  ['fr', 1, '1\u00a0tournoi en individuel'],
+  ['fr', 1234, '1\u202f234\u00a0tournois en individuel'],
+  ['en', 1, '1\u00a0solo tournament'],
+  ['en', 1234, '1,234\u00a0solo tournaments'],
+] as const)('en %s, %i tournois en individuel : avant « Dans la base depuis »', (langue, nombre, phrase) => {
   const html = rendre(joues(nombre), langue);
 
   expect(textes(html, '.c-profile-header__tournois')).toEqual([phrase]);

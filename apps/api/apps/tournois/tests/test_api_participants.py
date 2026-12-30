@@ -9,6 +9,7 @@ from django.test import Client
 from django.test.utils import CaptureQueriesContext
 
 from apps.inscriptions.models import Inscription
+from apps.inscriptions.tests.donnees import rendre_montrable
 from apps.inscriptions.tests.fabriques import aligner, creer_epreuve, creer_inscription
 from apps.jeux.tests.fabriques import creer_jeu
 from apps.jeux.tests.test_lecture_coherente import lire_pendant
@@ -69,6 +70,15 @@ def retenus() -> list[Joueur]:
     return [mineur, masque, jeune]
 
 
+def team_inscrite(cible: TournoiJeu, nom: str, **champs: Any) -> Inscription:
+    """Avec assez de joueurs pour être montrée."""
+    tete = champs.pop("tete_de_serie", None)
+    inscription = creer_inscription(cible, team=team(nom, **champs), tete_de_serie=tete)
+    assert inscription.team is not None
+    rendre_montrable(inscription.team, cible)
+    return inscription
+
+
 def cles(valeur: Any) -> set[str]:
     if isinstance(valeur, dict):
         return set(valeur) | {cle for contenu in valeur.values() for cle in cles(contenu)}
@@ -117,12 +127,13 @@ def test_reponse_de_joueurs(client: Client) -> None:
 def test_reponse_de_teams(client: Client) -> None:
     cible = epreuve("teams", jeu=creer_jeu(slug="jeu-a"))
     logo = creer_image()
-    titans = creer_inscription(cible, team=team("Titans", logo=logo), tete_de_serie=7)
-    # Le remplaçant, premier par son pseudo, est aligné en dernier
+    titans = team_inscrite(cible, "Titans", logo=logo, tete_de_serie=7)
+    # Majeurs compris, aucun aligné n'est publié
     aligner(titans, joueur("Zéphyr", prenom="Prénom", nom="Fictif"), joueur("Milan"))
     aligner(titans, joueur("Abel"), titulaire=False)
-    creer_inscription(cible, team=team("Aigles"))
+    team_inscrite(cible, "Aigles")
 
+    texte = reponse(client).content.decode()
     servie = lire(client)
 
     assert servie == {
@@ -135,21 +146,13 @@ def test_reponse_de_teams(client: Client) -> None:
         "non_affiches": 0,
         "joueurs": [],
         "teams": [
-            {
-                "slug": "titans",
-                "nom": "Titans",
-                "tag": "TIT",
-                "logo": image_servie(logo),
-                "alignes": [
-                    {"slug": "abel", "pseudo": "Abel", "nom": None},
-                    {"slug": "milan", "pseudo": "Milan", "nom": None},
-                    {"slug": "zéphyr", "pseudo": "Zéphyr", "nom": "Prénom Fictif"},
-                ],
-            },
-            {"slug": "aigles", "nom": "Aigles", "tag": "AIG", "logo": None, "alignes": []},
+            {"slug": "titans", "nom": "Titans", "tag": "TIT", "logo": image_servie(logo)},
+            {"slug": "aigles", "nom": "Aigles", "tag": "AIG", "logo": None},
         ],
     }
     assert not cles(servie) & CLES_INTERDITES
+    for aligne in ("Zéphyr", "Milan", "Abel", "Fictif", "alignes"):
+        assert aligne not in texte
 
 
 def test_tri_sans_accent_ni_casse_apres_les_tetes_de_serie(client: Client) -> None:
@@ -226,27 +229,27 @@ def test_les_retenus_n_ouvrent_pas_de_page(client: Client) -> None:
     assert (lue["page"], len(lue["joueurs"]), lue["total"], lue["base"]) == (1, 48, 48, 49)
 
 
-def test_les_alignes_retenus_ne_se_disent_pas(client: Client) -> None:
-    """Ni nommés ni comptés : « base », « non_affiches » et « total » comptent des teams."""
+def test_une_team_sans_assez_de_membres_est_comptee_et_jamais_nommee(client: Client) -> None:
+    """« base », « non_affiches » et « total » comptent des teams ; les alignés n'y changent rien."""
     cible = epreuve("teams")
-    mixte = creer_inscription(cible, team=team("Mixte"))
+    montree = team_inscrite(cible, "Montrée")
+    cachee = creer_inscription(cible, team=team("Cachee"))
     cache_1, cache_2, cache_3 = retenus()
-    aligner(mixte, cache_1, joueur("Visible"))
-    aligner(mixte, cache_2, titulaire=False)
-    aligner(creer_inscription(cible, team=team("Cachée")), cache_3)
+    assert cachee.team is not None
+    creer_passage(cachee.team, joueur("Seul"), role="joueur", jeu=cible.jeu)
+    creer_passage(cachee.team, cache_1, role="joueur", jeu=cible.jeu)
+    aligner(cachee, cache_2, joueur("Aligne"))
+    aligner(montree, cache_3, joueur("Autre"))
 
     texte = reponse(client).content.decode()
     servie = lire(client)
 
-    for interdit in RETENUS:
+    for interdit in (*RETENUS, "Cachee", "cachee", "CAC", "Seul", "Aligne", "Autre"):
         assert interdit not in texte
-    assert (servie["base"], servie["total"], servie["non_affiches"]) == (2, 2, 0)
-    assert [(ligne["slug"], ligne["alignes"]) for ligne in servie["teams"]] == [
-        ("cachée", []),
-        ("mixte", [{"slug": "visible", "pseudo": "Visible", "nom": None}]),
-    ]
+    assert (servie["base"], servie["total"], servie["non_affiches"]) == (2, 1, 1)
+    assert [ligne["slug"] for ligne in servie["teams"]] == ["montrée"]
     assert set(servie) == {"base", "total", "page", "par_page", "jeu", "format", "non_affiches", "joueurs", "teams"}
-    assert all(set(ligne) == {"slug", "nom", "tag", "logo", "alignes"} for ligne in servie["teams"])
+    assert all(set(ligne) == {"slug", "nom", "tag", "logo"} for ligne in servie["teams"])
 
 
 @pytest.mark.parametrize("genre", ["joueurs", "teams"])
@@ -256,7 +259,7 @@ def test_tournoi_jeunes(client: Client, genre: str) -> None:
         if genre == "joueurs":
             inscrit(cible, pseudo)
         else:
-            inscription = creer_inscription(cible, team=team(f"Team{pseudo}", tag=pseudo[-4:].upper()))
+            inscription = team_inscrite(cible, f"Team{pseudo}", tag=pseudo[-4:].upper())
             aligner(inscription, joueur(pseudo, prenom="NomRetenu", nom="NomRetenu"))
 
     texte = reponse(client).content.decode()
@@ -371,6 +374,8 @@ def test_requetes_constantes_pour_des_teams(client: Client) -> None:
         cible = epreuve("teams", slug=slug)
         for _ in range(nombre):
             inscription = creer_inscription(cible, team=creer_team(logo=logo))
+            assert inscription.team is not None
+            rendre_montrable(inscription.team, cible)
             aligner(inscription, *(creer_joueur() for _ in range(5)))
 
     peuple("petit", 1)

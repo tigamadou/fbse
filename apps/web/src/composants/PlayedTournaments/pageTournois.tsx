@@ -129,7 +129,6 @@ export function pageTournois(de: De) {
                 tournois={joues.tournois}
                 langue={langue}
                 adresse={(tournoi) => adresseDisponible('tournois', langue, tournoi)}
-                adresseTeam={(team) => adresseDisponible('teams', langue, team)}
               />
               <div className="p-tournois-joues__pagination">
                 <Pagination

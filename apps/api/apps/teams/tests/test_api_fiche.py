@@ -49,7 +49,8 @@ def test_la_fiche_complete(client: Client) -> None:
     passer(team, joueur, date(2024, 1, 1), role="joueur", jeu=jeu, capitaine=True)
     creer_lien("e", str(team.pk), "ctn")
     coupe: dict[str, Any] = {"slug": "coupe", "nom_fr": "Coupe", "debut": date(2025, 3, 1), "fin": date(2025, 3, 2)}
-    disputer(joueur, team, jeux=[jeu], **coupe)
+    # Ses membres suffisent à la montrer
+    disputer(joueur, team, jeux=[jeu], montrable=False, **coupe)
 
     cite = {"slug": "sena", "pseudo": "Sèna", "nom": "Prisca Adjovi", "image": ImageSerializer(photo).data}
     tekken = {"slug": "tekken-8", "nom": "Tekken 8", "code": "TK8"}
@@ -81,7 +82,6 @@ def test_la_fiche_complete(client: Client) -> None:
                     "fin": "2025-03-02",
                     "statut": "termine",
                     "jeux": [tekken],
-                    "team": None,
                 }
             ],
         },
@@ -250,7 +250,7 @@ def test_les_tournois_d_une_team_ne_nomment_pas_les_alignes(client: Client, cas:
     reponse = client.get("/api/v1/teams/titans")
 
     [joue] = reponse.json()["tournois"]["derniers"]
-    assert joue["team"] is None
+    assert "team" not in joue
     assert b"cache" not in reponse.content.lower()
 
 

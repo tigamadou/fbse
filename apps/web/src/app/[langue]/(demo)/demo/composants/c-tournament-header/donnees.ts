@@ -131,7 +131,6 @@ export const teams = (n: number): Team[] =>
     nom: `Team Fictive ${i}`,
     tag: `TF${i}`,
     logo: i % 2 ? imageDemo(2) : null,
-    alignes: numeros(5).map((j) => ({ slug: `aligne-${i}-${j}`, pseudo: `Aligne${i}x${j}`, nom: null })),
   }));
 
 export const participants = (partiel: Partial<ParticipantsTournoi> = {}): ParticipantsTournoi => ({

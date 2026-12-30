@@ -11,7 +11,6 @@ from django.test.utils import CaptureQueriesContext
 from apps.inscriptions.joues import (
     DERNIERS,
     PAR_PAGE,
-    Joue,
     page_joueur,
     page_team,
     resume_joueur,
@@ -19,12 +18,13 @@ from apps.inscriptions.joues import (
 )
 from apps.inscriptions.models import Inscription
 from apps.inscriptions.nombres import nombre_joues_joueur, nombre_joues_team
+from apps.inscriptions.tests.donnees import rendre_montrable
 from apps.inscriptions.tests.fabriques import aligner, creer_inscription
 from apps.jeux.tests.fabriques import creer_jeu
 from apps.joueurs.models import Joueur
 from apps.joueurs.tests.fabriques import creer_joueur
 from apps.teams.models import Team
-from apps.teams.tests.fabriques import creer_passage, creer_team
+from apps.teams.tests.fabriques import creer_team
 from apps.tournois.models import Tournoi, TournoiJeu
 from apps.tournois.tests.fabriques import creer_tournoi
 
@@ -46,11 +46,12 @@ def seul(epreuve: TournoiJeu, joueur: Joueur, **champs: object) -> None:
 def avec(epreuve: TournoiJeu, team: Team, *joueurs: Joueur, titulaire: bool = True, **champs: object) -> None:
     TournoiJeu.objects.filter(pk=epreuve.pk).update(participants=TournoiJeu.Participants.TEAMS, titulaires=1)
     epreuve.refresh_from_db()
+    rendre_montrable(team, epreuve)
     aligner(creer_inscription(epreuve, team=team, **champs), *joueurs, titulaire=titulaire)
 
 
-def lignes(joues: list[Joue]) -> list[tuple[str, str | None]]:
-    return [(joue.tournoi.slug, None if joue.team is None else joue.team.slug) for joue in joues]
+def slugs(tournois: list[Tournoi]) -> list[str]:
+    return [tournoi.slug for tournoi in tournois]
 
 
 def nombres(joueur: Joueur | None = None, team: Team | None = None) -> int:
@@ -60,44 +61,33 @@ def nombres(joueur: Joueur | None = None, team: Team | None = None) -> int:
     return int(Team.objects.annotate(n=nombre_joues_team()).values_list("n", flat=True).get(pk=team.pk))
 
 
-def test_un_joueur_inscrit_seul_n_a_pas_de_team() -> None:
+def test_un_joueur_inscrit_en_son_nom() -> None:
     joueur = creer_joueur()
     seul(tournoi(slug="coupe")[0], joueur)
 
     resume = resume_joueur(joueur)
 
-    assert (resume.nombre, lignes(resume.derniers)) == (1, [("coupe", None)])
+    assert (resume.nombre, slugs(resume.derniers), nombres(joueur)) == (1, ["coupe"], 1)
 
 
 @pytest.mark.parametrize("titulaire", [True, False])
-def test_un_joueur_aligne_est_cite_avec_sa_team(titulaire: bool) -> None:
+def test_un_joueur_aligne_par_sa_team_n_a_rien_de_ce_tournoi(titulaire: bool) -> None:
     joueur = creer_joueur()
-    avec(tournoi(slug="coupe")[0], creer_team(slug="titans"), joueur, titulaire=titulaire)
+    avec(tournoi()[0], creer_team(), joueur, titulaire=titulaire)
 
-    assert lignes(resume_joueur(joueur).derniers) == [("coupe", "titans")]
+    assert (resume_joueur(joueur).nombre, resume_joueur(joueur).derniers) == (0, [])
+    assert (page_joueur(joueur, "").total, page_joueur(joueur, "").tournois, nombres(joueur)) == (0, [], 0)
 
 
-def test_seul_puis_aligne_la_team_est_citee_et_le_tournoi_compte_une_fois() -> None:
+def test_seul_dans_un_jeu_et_aligne_dans_l_autre_le_tournoi_compte_une_fois() -> None:
     joueur = creer_joueur()
     premiere, seconde = tournoi(2, slug="coupe")
     seul(premiere, joueur)
-    avec(seconde, creer_team(slug="titans"), joueur)
+    avec(seconde, creer_team(), joueur)
 
     resume = resume_joueur(joueur)
 
-    assert (resume.nombre, lignes(resume.derniers), nombres(joueur)) == (1, [("coupe", "titans")], 1)
-
-
-def test_aligne_par_deux_teams_la_premiere_epreuve_decide() -> None:
-    joueur = creer_joueur()
-    premiere, seconde = tournoi(2, slug="coupe")
-    # Saisies dans l'autre sens : c'est l'ordre des épreuves qui compte
-    avec(seconde, creer_team(slug="b"), joueur)
-    avec(premiere, creer_team(slug="a"), joueur)
-
-    resume = resume_joueur(joueur)
-
-    assert (resume.nombre, lignes(resume.derniers), nombres(joueur)) == (1, [("coupe", "a")], 1)
+    assert (resume.nombre, slugs(resume.derniers), nombres(joueur)) == (1, ["coupe"], 1)
 
 
 def test_une_team_inscrite_a_deux_epreuves_compte_le_tournoi_une_fois() -> None:
@@ -107,39 +97,7 @@ def test_une_team_inscrite_a_deux_epreuves_compte_le_tournoi_une_fois() -> None:
 
     resume = resume_team(team)
 
-    assert (resume.nombre, lignes(resume.derniers), nombres(team=team)) == (1, [("coupe", None)], 1)
-
-
-def citees(joueur: Joueur) -> tuple[list[tuple[str, str | None]], list[tuple[str, str | None]]]:
-    """Les lignes du bloc de la fiche et celles de la page."""
-    return lignes(resume_joueur(joueur).derniers), lignes(page_joueur(joueur, "").tournois)
-
-
-def test_une_inscription_retiree_ne_fait_pas_citer_sa_team() -> None:
-    joueur, mineur = creer_joueur(), creer_joueur(mineur=True)
-    premiere, seconde = tournoi(2, slug="coupe")
-    avec(premiere, creer_team(slug="titans"), joueur, mineur, creer_joueur(), etat="retiree")
-    seul(seconde, joueur)
-
-    assert citees(joueur) == ([("coupe", None)], [("coupe", None)])
-
-
-def test_la_team_de_l_inscription_retiree_cede_a_celle_de_l_inscription_comptee() -> None:
-    joueur, mineur = creer_joueur(), creer_joueur(mineur=True)
-    premiere, seconde = tournoi(2, slug="coupe")
-    avec(premiere, creer_team(slug="a"), joueur, mineur, etat="retiree")
-    avec(seconde, creer_team(slug="b"), joueur, mineur)
-
-    assert citees(joueur) == ([("coupe", "b")], [("coupe", "b")])
-
-
-def test_la_team_qui_aligne_d_autres_joueurs_n_est_pas_citee() -> None:
-    joueur = creer_joueur()
-    premiere, seconde = tournoi(2, slug="coupe")
-    avec(premiere, creer_team(slug="titans"), creer_joueur(), creer_joueur(mineur=True))
-    seul(seconde, joueur)
-
-    assert citees(joueur) == ([("coupe", None)], [("coupe", None)])
+    assert (resume.nombre, slugs(resume.derniers), nombres(team=team)) == (1, ["coupe"], 1)
 
 
 @pytest.mark.parametrize(
@@ -176,14 +134,6 @@ def test_une_presence_pointee_compte(statut: str) -> None:
     assert resume_joueur(joueur).nombre == 1
 
 
-def test_un_joueur_parti_reste_cite_avec_sa_team() -> None:
-    joueur, team = creer_joueur(), creer_team(slug="titans")
-    avec(tournoi(slug="coupe", debut=date(2025, 3, 1), fin=date(2025, 3, 2))[0], team, joueur)
-    creer_passage(team, joueur, entree=date(2025, 1, 1), sortie=date(2025, 4, 1))
-
-    assert lignes(resume_joueur(joueur).derniers) == [("coupe", "titans")]
-
-
 def test_les_plus_recents_d_abord_puis_la_fin_puis_la_saisie() -> None:
     joueur = creer_joueur()
     jour = date(2026, 3, 1)
@@ -191,11 +141,11 @@ def test_les_plus_recents_d_abord_puis_la_fin_puis_la_saisie() -> None:
         debut_ = jour + timedelta(days=debut)
         seul(tournoi(slug=slug, debut=debut_, fin=debut_ + timedelta(days=duree))[0], joueur)
 
-    assert [j.tournoi.slug for j in resume_joueur(joueur).derniers] == ["long", "court-b", "court-a", "vieux"]
+    assert slugs(resume_joueur(joueur).derniers) == ["long", "court-b", "court-a", "vieux"]
 
 
 def inscrire(nombre: int) -> tuple[Joueur, Team]:
-    """`nombre` tournois joués par le joueur, aligné par la team."""
+    """`nombre` tournois joués par le joueur en son nom, et par la team qui l'aligne."""
     joueur, team = creer_joueur(), creer_team()
     for _ in range(nombre):
         premiere, seconde = tournoi(2)
@@ -212,7 +162,7 @@ def test_le_bloc_garde_les_dix_derniers(nombre: int) -> None:
         # Aux mêmes dates, le plus ancien est le premier saisi : à onze, il sort du bloc
         saisis = sorted(Tournoi.objects.values_list("pk", flat=True), reverse=True)
         assert resume.nombre == nombre
-        assert [joue.tournoi.pk for joue in resume.derniers] == saisis[:DERNIERS]
+        assert [joue.pk for joue in resume.derniers] == saisis[:DERNIERS]
 
 
 @pytest.mark.parametrize(
@@ -230,7 +180,7 @@ def test_les_deux_pages_couvrent_tout_sans_doublon() -> None:
     # Tous aux mêmes dates : seule la saisie les départage
     joueur, _ = inscrire(PAR_PAGE + 1)
 
-    servis = [j.tournoi.pk for page in ("1", "2") for j in page_joueur(joueur, page).tournois]
+    servis = [j.pk for page in ("1", "2") for j in page_joueur(joueur, page).tournois]
 
     assert servis == sorted(Tournoi.objects.values_list("pk", flat=True), reverse=True)
 
@@ -242,12 +192,11 @@ def requetes(lecture: Callable[[], object]) -> list[str]:
 
 
 def lire_tout(joueur: Joueur, team: Team) -> list[Callable[[], object]]:
-    """Les jeux et la team de chaque ligne sont lus, comme le fera un sérialiseur."""
+    """Les jeux de chaque ligne sont lus, comme le fera un sérialiseur."""
 
-    def parcourir(joues: list[Joue]) -> None:
+    def parcourir(joues: list[Tournoi]) -> None:
         for joue in joues:
-            assert [liaison.jeu.nom for liaison in joue.tournoi.liaisons.all()]
-            assert joue.team is None or joue.team.nom
+            assert [liaison.jeu.nom for liaison in joue.liaisons.all()]
 
     return [
         lambda: parcourir(resume_joueur(joueur).derniers),
@@ -263,8 +212,8 @@ def test_le_nombre_de_requetes_ne_depend_pas_du_volume() -> None:
     assert mesures[0] == mesures[1]
 
 
-def test_une_team_ne_lit_jamais_les_alignes() -> None:
-    _, team = inscrire(2)
+def test_les_tournois_joues_ne_lisent_jamais_les_alignes() -> None:
+    joueur, team = inscrire(2)
 
-    for lecture in (lambda: resume_team(team), lambda: page_team(team, "")):
+    for lecture in lire_tout(joueur, team):
         assert not [sql for sql in requetes(lecture) if "inscriptions_aligne" in sql]

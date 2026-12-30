@@ -15,7 +15,6 @@ const tournoi = (slug: string, nom: string) => ({
   fin: '2026-11-14',
   statut: 'termine' as const,
   jeux: [],
-  team: null,
 });
 const JOUES: TournoisJoues = {
   base: 2,
@@ -155,7 +154,7 @@ test('aucun tournoi : un état vide, et la page n’est pas indexée', async () 
 
   const html = await rendre();
 
-  expect(html).toContain('Aucun tournoi joué');
+  expect(html).toContain('Aucun tournoi à afficher');
   expect(html).not.toContain('c-played-tournaments');
   expect(html).not.toContain('c-pagination');
   expect((await generateMetadata(proprietes())).robots).toMatchObject({ index: false });

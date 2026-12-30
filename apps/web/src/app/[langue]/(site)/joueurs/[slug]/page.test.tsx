@@ -259,21 +259,20 @@ const TOURNOI = {
   fin: '2026-11-14',
   statut: 'termine' as const,
   jeux: [],
-  team: TEAM,
 };
 const JOUES = { nombre: 12, derniers: [TOURNOI] };
 
 test('sans tournoi : ni titre, ni section, ni « Voir tout »', async () => {
   const html = await rendre();
 
-  expect(titres(html)).not.toContain('Tournois');
+  expect(titres(html)).not.toContain('Tournois en individuel');
   expect(html).not.toContain('__tournois');
   expect(html).not.toContain('Voir tout');
 });
 
 test.each([
-  ['fr', '', 'Voir tout', 'Voir tout\u00a0: les tournois de Kpakpato'],
-  ['en', '/en', 'View all', 'View all: Kpakpato’s tournaments'],
+  ['fr', '', 'Voir tout', 'Voir tout\u00a0: les tournois en individuel de Kpakpato'],
+  ['en', '/en', 'View all', 'View all: Kpakpato’s solo tournaments'],
 ])(
   'le bloc des tournois en %s : la liste, puis « Voir tout » vers la page paginée',
   async (langue, prefixe, texte, nom) => {
@@ -281,7 +280,7 @@ test.each([
 
     const html = await rendre(langue);
 
-    expect(titres(html)).toContain(langue === 'fr' ? 'Tournois' : 'Tournaments');
+    expect(titres(html)).toContain(langue === 'fr' ? 'Tournois en individuel' : 'Solo tournaments');
     expect(html).toContain('c-played-tournaments');
     expect(html).toContain('Coupe fictive');
     expect(html).toMatch(new RegExp(`<a [^>]*href="${prefixe}/joueurs/kpakpato/tournois"[^>]*>${texte}</a>`));
@@ -311,7 +310,7 @@ test('des tournois sans passage ni gamertag : le bloc seul, dans le conteneur pr
 
   const html = await rendre();
 
-  expect(titres(html)).toEqual(['Tournois']);
+  expect(titres(html)).toEqual(['Tournois en individuel']);
   expect(html).toContain('p-joueur__principal');
   expect(html).not.toContain('p-joueur__passages');
   expect(html).not.toContain('p-joueur__cote');
@@ -324,13 +323,11 @@ test.each([true, false])(
 
     const html = await rendre();
 
-    expect(titres(html)).toEqual([...(avec ? ['Teams', 'Tournois'] : []), 'Gamertags', 'Partager ce profil']);
+    expect(titres(html)).toEqual([
+      ...(avec ? ['Teams', 'Tournois en individuel'] : []),
+      'Gamertags',
+      'Partager ce profil',
+    ]);
     expect(html.includes('p-joueur__principal')).toBe(avec);
   },
 );
-
-test('la team qui alignait a son lien', async () => {
-  servir({ passages: [], teams: [], tournois: JOUES });
-
-  expect(await rendre()).toContain('href="/teams/cotonou-titans"');
-});

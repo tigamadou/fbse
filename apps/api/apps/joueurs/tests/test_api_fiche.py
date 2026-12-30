@@ -58,7 +58,7 @@ def test_la_fiche_complete(client: Client) -> None:
     tekken = joueur.jeux.get(ordre=0).jeu
     passer(team, joueur, date(2025, 2, 1), role="joueur", jeu=tekken, capitaine=True)
     coupe: dict[str, Any] = {"slug": "coupe", "nom_fr": "Coupe", "debut": date(2025, 3, 1), "fin": date(2025, 3, 2)}
-    disputer(joueur, team, jeux=[tekken], **coupe)
+    disputer(joueur, jeux=[tekken], **coupe)
     creer_lien("j", str(joueur.pk), "sena")
 
     cite = {"slug": "tekken-8", "nom": "tekken-8", "code": "tekken-8"}
@@ -88,7 +88,6 @@ def test_la_fiche_complete(client: Client) -> None:
                     "fin": "2025-03-02",
                     "statut": "termine",
                     "jeux": [cite],
-                    "team": citee,
                 }
             ],
         },

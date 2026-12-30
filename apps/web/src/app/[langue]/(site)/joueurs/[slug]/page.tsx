@@ -119,7 +119,6 @@ export default async function PageJoueur(proprietes: Proprietes) {
                     tournois={derniers}
                     langue={langue}
                     adresse={(tournoi) => adresseDisponible('tournois', langue, tournoi)}
-                    adresseTeam={adresseTeam}
                   />
                   <Link
                     className="p-joueur__voir-tout"

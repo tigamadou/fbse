@@ -214,17 +214,21 @@ def test_seules_les_modifications_de_la_0_4(langue: str) -> None:
 # Spec 4a, § 12 : un point sur les tournois et un paragraphe sur les mineurs, ajoutés
 CHANGEMENTS_0_5: dict[str, dict[str, str]] = {
     "fr": {
-        "point": "la participation des joueurs aux tournois et la team qui les aligne ;",
+        "point": "la participation des joueurs aux tournois où ils sont inscrits en leur nom ;",
         "paragraphe": (
-            "Dans un tournoi, un joueur mineur sans l'accord de son responsable légal n'est jamais nommé : inscrit en "
-            "son nom, il est seulement compté ; aligné par une team, il n'apparaît pas."
+            "Dans un tournoi, la composition des teams n'est pas publiée. Une team qui n'avait pas assez de "
+            "membres affichables pour ses titulaires n'est pas nommée : elle est seulement comptée. Un joueur "
+            "mineur sans l'accord de son responsable légal n'est jamais nommé : inscrit en son nom, il est "
+            "seulement compté."
         ),
     },
     "en": {
-        "point": "players' participation in tournaments and the team that fields them;",
+        "point": "players' participation in tournaments they enter in their own name;",
         "paragraphe": (
-            "In a tournament, a minor player without the consent of their legal guardian is never named: when "
-            "registered in their own name, they are only counted; when fielded by a team, they do not appear."
+            "In a tournament, team line-ups are not published. A team that did not have enough members who can "
+            "be shown to fill its starting places is not named: it is only counted. A minor player without the "
+            "consent of their legal guardian is never named: when registered in their own name, they are only "
+            "counted."
         ),
     },
 }

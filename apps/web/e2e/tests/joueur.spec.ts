@@ -55,8 +55,8 @@ const attendus = ({ passages, gamertags, tournois }: Fiche, titres: string[]) =>
     (_titre, rang) => [passages.length > 0, tournois.derniers.length > 0, gamertags.length > 0, true][rang],
   );
 const BLOCS = {
-  fr: ['Teams', 'Tournois', 'Gamertags', 'Partager ce profil'],
-  en: ['Teams', 'Tournaments', 'Gamertags', 'Share this profile'],
+  fr: ['Teams', 'Tournois en individuel', 'Gamertags', 'Partager ce profil'],
+  en: ['Teams', 'Solo tournaments', 'Gamertags', 'Share this profile'],
 };
 const capturer = (page: Page, nom: string) =>
   page.screenshot({ path: `resultats/captures/${nom}.png`, fullPage: true, style: 'nextjs-portal { display: none }' });
@@ -319,8 +319,8 @@ const premier = async (request: APIRequestContext, sens: 'asc' | 'desc'): Promis
   (await (await request.get(`/api/v1/joueurs?tri=tournois&sens=${sens}`)).json()).joueurs[0];
 
 for (const { prefixe, langue, titre, voirTout } of [
-  { prefixe: '', langue: 'fr', titre: 'Tournois', voirTout: 'Voir tout' },
-  { prefixe: '/en', langue: 'en', titre: 'Tournaments', voirTout: 'View all' },
+  { prefixe: '', langue: 'fr', titre: 'Tournois en individuel', voirTout: 'Voir tout' },
+  { prefixe: '/en', langue: 'en', titre: 'Solo tournaments', voirTout: 'View all' },
 ] as const) {
   test(`${prefixe}/joueurs : le bloc « ${titre} » du plus actif, dix lignes au plus, sans lien mort`, async ({
     page,
@@ -355,8 +355,8 @@ for (const { prefixe, langue, titre, voirTout } of [
 // les tests de la page, et dans le navigateur sur une team (team.spec.ts).
 
 for (const { prefixe, langue, titre } of [
-  { prefixe: '', langue: 'fr', titre: 'Tournois de Kpakpato' },
-  { prefixe: '/en', langue: 'en', titre: 'Kpakpato’s tournaments' },
+  { prefixe: '', langue: 'fr', titre: 'Tournois en individuel de Kpakpato' },
+  { prefixe: '/en', langue: 'en', titre: 'Kpakpato’s solo tournaments' },
 ] as const) {
   test(`${prefixe}/joueurs/kpakpato/tournois : la liste, accessible, sans débordement`, async ({
     page,
@@ -407,7 +407,7 @@ test.describe('tournois sans JavaScript', () => {
   test('tout se lit', async ({ page }) => {
     await page.goto('/joueurs/kpakpato/tournois');
 
-    await expect(page.locator('h1')).toHaveText('Tournois de Kpakpato');
+    await expect(page.locator('h1')).toHaveText('Tournois en individuel de Kpakpato');
     await expect(page.locator('.c-played-tournaments > li').first()).toBeVisible();
     await expect(page.locator('.c-pagination__resume')).toBeVisible();
   });

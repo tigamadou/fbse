@@ -57,7 +57,6 @@ def test_la_page_complete(client: Client) -> None:
                 "fin": "2025-03-02",
                 "statut": "en-cours",
                 "jeux": [{"slug": "tekken-8", "nom": "Tekken 8", "code": "TK8"}],
-                "team": None,
             }
         ],
     }

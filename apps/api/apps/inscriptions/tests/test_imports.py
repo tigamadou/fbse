@@ -33,12 +33,21 @@ def importes(fichier: str) -> set[str]:
     ("fichier", "attendus"),
     [
         ("models.py", {"django"}),
-        ("nombres.py", {"django", "apps.inscriptions.models", "apps.tournois.models", "apps.tournois.lecture"}),
+        (
+            "nombres.py",
+            {
+                "django",
+                "apps.inscriptions.models",
+                "apps.selections.mineurs",
+                "apps.teams.models",
+                "apps.tournois.models",
+                "apps.tournois.lecture",
+            },
+        ),
         (
             "joues.py",
             {
                 "django",
-                "apps.inscriptions.models",
                 "apps.inscriptions.nombres",
                 "apps.joueurs.models",
                 "apps.joueurs.recherche",

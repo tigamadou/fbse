@@ -15,7 +15,6 @@ const tournoi = (slug: string, nom: string) => ({
   fin: '2026-11-14',
   statut: 'termine' as const,
   jeux: [],
-  team: null,
 });
 const JOUES: TournoisJoues = {
   base: 2,
@@ -71,8 +70,8 @@ test('deux appels : la fiche et les tournois, dans la langue', async () => {
 });
 
 test.each([
-  ['fr', '', 'Accueil', 'Joueurs', 'Tournois', 'Tournois de Kpakpato'],
-  ['en', '/en', 'Home', 'Players', 'Tournaments', 'Kpakpato’s tournaments'],
+  ['fr', '', 'Accueil', 'Joueurs', 'Tournois en individuel', 'Tournois en individuel de Kpakpato'],
+  ['en', '/en', 'Home', 'Players', 'Solo tournaments', 'Kpakpato’s solo tournaments'],
 ])('en %s : un titre au nom, le fil, la liste dans l’ordre', async (langue, prefixe, accueil, annuaire, fil, titre) => {
   const html = await rendre({}, langue);
 
@@ -155,7 +154,8 @@ test('aucun tournoi : un état vide, et la page n’est pas indexée', async () 
 
   const html = await rendre();
 
-  expect(html).toContain('Aucun tournoi joué');
+  expect(html).toContain('Aucun tournoi en individuel à afficher');
+  expect(html).toContain('Les tournois joués en individuel apparaîtront ici.');
   expect(html).not.toContain('c-played-tournaments');
   expect(html).not.toContain('c-pagination');
   expect((await generateMetadata(proprietes())).robots).toMatchObject({ index: false });
@@ -169,8 +169,8 @@ test.each([
 
   const balises = await generateMetadata(proprietes({ page: '999' }));
 
-  expect(balises.title).toBe('Tournois de Kpakpato');
-  expect(balises.description).toBe('Les tournois joués par Kpakpato.');
+  expect(balises.title).toBe('Tournois en individuel de Kpakpato');
+  expect(balises.description).toBe('Les tournois joués en individuel par Kpakpato.');
   expect(balises.alternates?.canonical).toBe(canonique);
   expect(balises.robots).toBeUndefined();
   expect(JSON.stringify(balises.openGraph?.images)).toContain('https://fbse.bj/partage/defaut.jpg');
@@ -178,15 +178,6 @@ test.each([
 
 test('langue inconnue : 404', async () => {
   await expect(rendre({}, 'de')).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
-});
-
-test('la team qui alignait le joueur a son lien', async () => {
-  joues.corps = {
-    ...JOUES,
-    tournois: [{ ...tournoi('a', 'Aigle'), team: { slug: 'cotonou-titans', nom: 'Cotonou Titans', tag: 'CTN' } }],
-  };
-
-  expect(await rendre({}, 'en')).toContain('href="/en/teams/cotonou-titans"');
 });
 
 test('une page demandée trop loin : la page servie est la courante, pas la dernière', async () => {

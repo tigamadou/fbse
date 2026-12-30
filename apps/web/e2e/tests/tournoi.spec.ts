@@ -1,6 +1,5 @@
 // Page d'un tournoi et ses participants, avec les données de « make e2e-fixtures » (apps/api/apps/tournois/demo_liste.py
-// et apps/api/apps/inscriptions/demo.py). Elles sont datées du jour du chargement : aucune date n'est écrite ici. La page
-// n'est pas encore liée depuis le site : on l'ouvre par son adresse.
+// et apps/api/apps/inscriptions/demo.py). Elles sont datées du jour du chargement : aucune date n'est écrite ici.
 import { type APIRequestContext, expect, type Page, test, type TestInfo } from '@playwright/test';
 import { verifierAccessibilite } from '../outils/accessibilite';
 import { attendreHydratation } from '../outils/hydratation';
@@ -391,6 +390,8 @@ test('de l’onglet à la page 2 : les nombres sont ceux de l’API', async ({ p
   const { slug } = await cas(request, 'plein');
   const lue = await page1(request, slug);
   await page.goto(`/tournois/${slug}`);
+  // Un clic pendant que React reprend la page se perd
+  await attendreHydratation(onglet(page, 1));
   await onglet(page, 1).click();
 
   await expect(page).toHaveURL(new RegExp(`/tournois/${slug}/participants$`));
@@ -426,13 +427,64 @@ test('le filtre par jeu change la liste, au clavier aussi', async ({ page, reque
   await Promise.all([page.waitForURL(new RegExp(`/tournois/${slug}$`)), page.keyboard.press('Enter')]);
 });
 
-test('teams : aucun nombre d’alignés', async ({ page, request }) => {
+test('teams : ni joueur ni nombre dans les participants', async ({ page, request }) => {
   for (const nom of ['teams', 'termine'] as const) {
     const { slug } = await cas(request, nom);
     await page.goto(`/tournois/${slug}/participants`);
 
     await expect(cartes(page).first()).toBeVisible();
+    await expect(page.locator('.p-tournoi__participants a[href^="/joueurs/"]')).toHaveCount(0);
     expect(await texte(page, '.p-tournoi__participants')).not.toMatch(/\d+ (joueurs?|alignés?|titulaires?)/i);
+  }
+});
+
+// Démonstration (apps/api/apps/inscriptions/demo.py) : trois teams inscrites, dont ABM n'a qu'un membre affichable
+const LIGUE = 'ligue-du-littoral-ea-fc-j6';
+const MEMBRES_DE_LA_LIGUE = ['Akpovi', 'Maxi10', 'Dossou_FC', 'Tchokpon', 'Codjo', 'Coffi_FC', 'Sans_Age'];
+
+test('le recoupement des pages ne dit rien de la composition des teams', async ({ request }, info) => {
+  test.skip(info.project.name !== '375', 'Réponses du serveur, sans affichage : une largeur suffit');
+  test.setTimeout(300_000);
+  // Le statut d'abord : une page en erreur ne citerait rien
+  const html = async (adresse: string, statut = 200) => {
+    const reponse = await request.get(adresse);
+    expect(reponse.status(), adresse).toBe(statut);
+    return reponse.text();
+  };
+
+  for (const [prefixe, phrase] of [
+    ['', '3\u00a0teams inscrites, dont 1\u00a0non affichée'],
+    ['/en', '3\u00a0teams registered, 1\u00a0not shown'],
+  ] as const) {
+    const lien = `href="${prefixe}/tournois/${LIGUE}`;
+    const participants = await html(`${prefixe}/tournois/${LIGUE}/participants`);
+    expect(participants).toContain(phrase);
+    expect(participants).toContain('Cotonou Titans');
+    for (const corps of [participants, await html(`${prefixe}/tournois/${LIGUE}`)]) {
+      for (const pseudo of MEMBRES_DE_LA_LIGUE) expect(corps, pseudo).not.toContain(pseudo);
+      expect(corps).not.toContain('Abomey Royals');
+    }
+
+    for (const pseudo of MEMBRES_DE_LA_LIGUE) {
+      // Un joueur retenu n'a ni fiche ni page
+      const statut = MINEURS.some((mineur) => mineur.pseudo === pseudo) ? 404 : 200;
+      for (const suite of ['', '/tournois']) {
+        const adresse = `${prefixe}/joueurs/${pseudo.toLowerCase()}${suite}`;
+        expect(await html(adresse, statut), adresse).not.toContain(LIGUE);
+      }
+    }
+    for (const [team, montree] of [
+      ['cotonou-titans', true],
+      ['ouidah-legacy', true],
+      ['abomey-royals', false],
+    ] as const) {
+      for (const suite of ['', '/tournois']) {
+        const adresse = `${prefixe}/teams/${team}${suite}`;
+        const reponse = await request.get(adresse);
+        expect(reponse.status(), adresse).toBe(200);
+        expect((await reponse.text()).includes(lien), adresse).toBe(montree);
+      }
+    }
   }
 });
 

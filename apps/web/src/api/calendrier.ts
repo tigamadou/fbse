@@ -1,21 +1,12 @@
 import type { Langue } from '@/i18n/langues';
 import type { DepartementCite, JeuCite } from './annuaires';
 import { api } from './client';
-/** Écrit en clair : la ligne d'annuaire des tournois n'existe pas encore en amont. */
-export type TournoiCalendrier = {
-  slug: string;
-  nom: string;
-  langue: Langue;
-  /** AAAA-MM-JJ */
-  debut: string;
-  fin: string;
-  statut: 'a-venir' | 'en-cours' | 'termine' | 'annule';
-  jeux: JeuCite[];
-  /** null : épreuves de formats différents */
-  format: { participants: 'joueurs' | 'teams'; titulaires: number | null } | null;
-  en_ligne: boolean;
-  lieu: string;
-};
+import type { LigneTournoi } from './tournois';
+/** Les champs de la ligne d'annuaire que le calendrier sert. */
+export type TournoiCalendrier = Pick<
+  LigneTournoi,
+  'slug' | 'nom' | 'langue' | 'debut' | 'fin' | 'statut' | 'jeux' | 'format' | 'en_ligne' | 'lieu'
+>;
 
 export type Calendrier = {
   /** AAAA-MM */

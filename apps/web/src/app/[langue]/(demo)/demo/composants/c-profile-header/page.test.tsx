@@ -42,12 +42,12 @@ test('une langue inconnue répond 404', async () => {
   await expect(generateMetadata({ params: params('de') })).rejects.toMatchObject(introuvable);
 });
 
-test('le cas complet porte le nombre de tournois joués, le minimal non', async () => {
+test('le cas complet porte le nombre de tournois en individuel, le minimal non', async () => {
   const cas = renderToStaticMarkup(await Demo({ params: params('fr') }))
     .split('data-cas="')
     .slice(1);
   const bloc = (repere: string) => cas.find((texte) => texte.startsWith(`${repere}"`))!;
 
-  expect(bloc('complet')).toContain('3\u00a0tournois joués');
-  expect(bloc('minimal')).not.toContain('tournois joués');
+  expect(bloc('complet')).toContain('3\u00a0tournois en individuel');
+  expect(bloc('minimal')).not.toContain('en individuel');
 });

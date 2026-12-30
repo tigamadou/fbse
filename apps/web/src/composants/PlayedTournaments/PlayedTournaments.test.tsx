@@ -6,7 +6,6 @@ import type { Langue } from '@/i18n/langues';
 import { PlayedTournaments } from './PlayedTournaments';
 
 const JEU = { slug: 'jeu-a', nom: 'Jeu A', code: 'JA' };
-const TEAM = { slug: 'ctn', nom: 'Cotonou Titans', tag: 'CTN' };
 const tournoi = (partiel: Partial<TournoiJoue> = {}): TournoiJoue => ({
   slug: 'coupe',
   nom: 'Coupe fictive',
@@ -15,7 +14,6 @@ const tournoi = (partiel: Partial<TournoiJoue> = {}): TournoiJoue => ({
   fin: '2026-11-14',
   statut: 'termine',
   jeux: [JEU],
-  team: null,
   ...partiel,
 });
 
@@ -86,33 +84,6 @@ test('adresse rendant undefined : aucun lien ; sinon un lien sur le nom', () => 
   const liens = lire(rendre()).querySelectorAll('a');
 
   expect([...liens].map((a) => [a.getAttribute('href'), a.textContent])).toEqual([['/t/coupe', 'Coupe fictive']]);
-});
-
-test.each([
-  ['fr', 'Avec [CTN] Cotonou Titans'],
-  ['en', 'With [CTN] Cotonou Titans'],
-] as const)('en %s, la team qui alignait est nommée', (langue, texte) => {
-  const tournois = [tournoi({ team: TEAM })];
-
-  expect(textes(rendre({ langue, tournois }), '.c-played-tournaments__team')).toEqual([texte]);
-});
-
-test('le lien de la team : seulement si « adresseTeam » rend une adresse, et jamais imbriqué', () => {
-  const tournois = [tournoi({ team: TEAM })];
-  const avec = rendre({ tournois, adresseTeam: (slug) => `/e/${slug}` });
-
-  expect([...lire(avec).querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(['/t/coupe', '/e/ctn']);
-  expect(lire(avec).querySelectorAll('a a')).toHaveLength(0);
-  for (const adresseTeam of [undefined, () => undefined]) {
-    const html = rendre({ tournois, adresseTeam });
-
-    expect(lire(html).querySelectorAll('a')).toHaveLength(1);
-    expect(textes(html, '.c-played-tournaments__team')).toEqual(['Avec [CTN] Cotonou Titans']);
-  }
-});
-
-test('team absente : aucune ligne', () => {
-  expect(rendre()).not.toContain('c-played-tournaments__team');
 });
 
 test('un nom resté en français est marqué sur la page anglaise, et là seulement', () => {

@@ -8,7 +8,7 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
 from apps.inscriptions.lecture import PAR_PAGE, PageParticipants, participants
-from apps.inscriptions.models import Inscription
+from apps.inscriptions.tests.donnees import rendre_montrable
 from apps.inscriptions.tests.fabriques import aligner, creer_epreuve, creer_inscription
 from apps.joueurs.models import Joueur
 from apps.joueurs.tests.fabriques import creer_joueur
@@ -38,10 +38,6 @@ def montres(page: PageParticipants) -> list[str]:
     return [i.joueur.pseudo if i.joueur else str(i.team) for i in page.inscriptions]
 
 
-def alignes(inscription: Inscription) -> list[str]:
-    return [aligne.joueur.pseudo for aligne in inscription.__dict__["alignes_affiches"]]
-
-
 def nombres(page: PageParticipants) -> tuple[int, int, int]:
     return page.inscrits, page.non_affiches, page.total
 
@@ -64,21 +60,6 @@ def test_un_joueur_retenu_est_compte_et_jamais_montre(raison: str) -> None:
 
     assert montres(page) == ["visible"]
     assert nombres(page) == (2, 1, 1)
-
-
-@pytest.mark.parametrize("raison", ["mineur", "masque", "jeunes"])
-def test_une_team_reste_sans_son_aligne_retenu(raison: str) -> None:
-    epreuve = creer_epreuve("teams")
-    mixte, cachee = creer_team(nom="Mixte"), creer_team(nom="Cachée")
-    aligner(creer_inscription(epreuve, team=mixte), retenu(raison, "a"), joueur("b"))
-    aligner(creer_inscription(epreuve, team=cachee), retenu(raison, "c"), retenu(raison, "d"))
-    creer_inscription(epreuve, team=creer_team(nom="Partie"), etat="retiree")
-
-    page = participants(epreuve, "1")
-
-    assert montres(page) == ["Cachée", "Mixte"]
-    assert [alignes(i) for i in page.inscriptions] == [[], ["b"]]
-    assert nombres(page) == (2, 0, 2)
 
 
 @pytest.mark.parametrize("genre", ["joueurs", "teams"])
@@ -113,31 +94,16 @@ def test_les_tetes_de_serie_d_abord_puis_le_pseudo_sans_accent_ni_casse() -> Non
     assert [i.joueur.slug for i in page.inscriptions if i.joueur][2:4] == ["abel", "abel-2"]
 
 
-def test_les_teams_se_rangent_par_tete_puis_nom_et_les_alignes_par_pseudo() -> None:
-    epreuve = creer_epreuve("teams", titulaires=2, remplacants=1)
+def test_les_teams_se_rangent_par_tete_puis_nom() -> None:
+    epreuve = creer_epreuve("teams")
     for nom, tete in (("Zénith", None), ("Écho", None), ("delta", None), ("Omega", 1)):
-        creer_inscription(epreuve, team=creer_team(nom=nom), tete_de_serie=tete)
-    delta = Inscription.objects.get(team__nom="delta")
-    # Saisis à rebours, le remplaçant en tête de l'alphabet
-    aligner(delta, joueur("Zinsou"), joueur("éric"))
-    aligner(delta, joueur("Abou"), titulaire=False)
+        team = creer_team(nom=nom)
+        creer_inscription(epreuve, team=team, tete_de_serie=tete)
+        rendre_montrable(team, epreuve)
 
     page = participants(epreuve, "1")
 
     assert montres(page) == ["Omega", "delta", "Écho", "Zénith"]
-    assert alignes(page.inscriptions[1]) == ["Abou", "éric", "Zinsou"]
-
-
-def test_les_alignes_homonymes_sont_departages_par_le_slug() -> None:
-    epreuve = creer_epreuve("teams")
-    inscription = creer_inscription(epreuve, team=creer_team())
-    # Saisis à rebours de leurs slugs
-    homonymes = [creer_joueur(pseudo="Kiki", slug=slug) for slug in ("kiki-2", "kiki-1")]
-    aligner(inscription, *homonymes)
-
-    page = participants(epreuve, "1")
-
-    assert [a.joueur.slug for a in page.inscriptions[0].__dict__["alignes_affiches"]] == ["kiki-1", "kiki-2"]
 
 
 def test_actuels_ne_rend_que_les_passages_en_cours() -> None:
@@ -183,7 +149,7 @@ def peupler(genre: str, nombre: int) -> TournoiJeu:
         team = creer_team(logo=creer_image())
         membres = [creer_joueur(image=creer_image()), creer_joueur()]
         for membre in membres:
-            creer_passage(team, membre)
+            creer_passage(team, membre, role="joueur", jeu=epreuve.jeu)
         if genre == "teams":
             aligner(creer_inscription(epreuve, team=team), *membres)
         else:
@@ -199,7 +165,6 @@ def tout_lire(page: PageParticipants) -> None:
             assert [passage.team.nom for passage in inscription.joueur.__dict__["actuels"]]
         if inscription.team:
             assert inscription.team.logo is not None
-            assert len(alignes(inscription)) == 2
 
 
 @pytest.mark.parametrize("genre", ["joueurs", "teams"])

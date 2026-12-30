@@ -121,7 +121,11 @@ affiché d'un tournoi en cours devient « En direct » tant qu'un de ses matchs 
 
 - Un camp non affichable s'écrit **« Joueur non affiché »**, sans tête de série, sans lien, sans département ; sa team l'est aussi si le match oppose des joueurs. L'API n'envoie ni pseudo ni
   identifiant, seulement ce texte. Ses scores restent : sans eux, l'adversaire perdrait son historique.
+- **Une team que l'épreuve ne montre pas** (4a, § 6 : `inscriptions.nombres.teams_montrees` en décide seul) est un camp non affichable, au même titre qu'un joueur : même
+  mention, partout où un camp s'écrit (bracket, matchs, résultats, podium, palmarès, classements, confrontations, captures). La règle se juge épreuve par épreuve : la
+  même team peut être nommée dans un tournoi et pas dans un autre.
 - Il ne figure dans aucune recherche, aucun historique de confrontations. Au podium, sa place reste, avec la même mention.
+- Une épreuve où une team n'est pas montrée est absente de sa page : ni palmarès, ni match, ni nombre.
 - Une capture de résultat n'est jamais publiée si un des camps est non affichable.
 - **Limite acceptée** : une personne présente dans la salle peut deviner de qui il s'agit.
 
@@ -170,7 +174,7 @@ période. Pagination par 20.
 
 Le bracket porte une empreinte (`ETag`) : si rien n'a changé, la réponse est vide (304). La mise à jour s'arrête quand l'onglet est caché ou que le tournoi est fini, et ralentit après un
 échec. L'API garde cette réponse en cache quelques secondes : cent téléphones dans une salle ne font pas cent calculs. **Tout changement de visibilité d'un joueur**
-(masquage, puis en 5a accord, retrait, 18 ans) **vide ce cache et change l'empreinte**.
+(masquage, puis en 5a accord, retrait, 18 ans) **ou d'une team** (arrivée ou départ d'un membre) **vide ce cache et change l'empreinte**.
 
 ## 11. Texte légal
 
@@ -405,6 +409,7 @@ Rendus à la relecture croisée des seize plans, le même jour. Chaque plan les 
 - **Affichage en salle** : la lisibilité à dix mètres prime sur la capture 5c ; un tableau trop grand se montre en écrans qui se relaient.
 - **Équipe** : le palmarès, les matchs et la part de victoires d'un joueur ne comptent que ses inscriptions en son nom (4a, § 6).
 - **Capture d'un match** : gardée en privé ; sa copie publique disparaît dès qu'un camp n'est plus affichable.
+- **Teams non montrées** (ajouté le 2026-12-30, décision du porteur en 4a) : camp `masque`, décidé par `teams_montrees` ; aucun plan ne réécrit la règle.
 - **Disqualifié en poule** : dernier de sa poule, jamais qualifié. Double forfait : aucun rang vide. À confirmer par la commission sportive.
 - **Titre et podium** : première place non partagée ; places 1 à 3.
 - **Démonstration** : le tableau de 128 est celui de l'Étape 3 ; les numéros de match viennent du calcul, pas de la maquette.

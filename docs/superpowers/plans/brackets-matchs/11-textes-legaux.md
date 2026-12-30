@@ -90,7 +90,7 @@ ce lot : la tâche 3 ne le modifie que si le coordinateur l'a ajouté ci-dessus 
 
 Livrés par la 4a, pas encore codés à l'écriture de ce plan :
 
-- `apps/api/apps/legal/contenus/fr-0.5.md`, `en-0.5.md` ; le point « la participation des joueurs aux tournois et la team qui les aligne ; » / « players' participation in tournaments and the team that fields them; »
+- `apps/api/apps/legal/contenus/fr-0.5.md`, `en-0.5.md` ; le point « la participation des joueurs aux tournois où ils sont inscrits en leur nom ; » / « players' participation in tournaments they enter in their own name; » (texte corrigé le 2026-12-30) et le paragraphe « Dans un tournoi, la composition des teams n'est pas publiée. »
 - `demo.EDITIONS` finit par `Edition("0.5", date(2026, 12, 28), "-0.5", (CONFIDENTIALITE,))` ; la page des mineurs est toujours en 0.2
 - `tests/test_contenus.py` : `CHANGEMENTS_0_5`, `test_seules_les_modifications_de_la_0_5`
 - `tests/test_demo.py` : `PASSEES`, `ATTENDUES`, `DERNIERES`, `publier_les_editions`, 9 versions après `charger()`
@@ -107,7 +107,7 @@ Livrés par la 4a, pas encore codés à l'écriture de ce plan :
 4. **Mineurs** : la phrase promet « Joueur non affiché » dans les tableaux ; le § 7 le garantit (lots 4 et 7). Si la base
    recueille déjà un accord ou si un autre texte est servi par l'API, le signaler. En anglais, « Player not shown » doit
    être le libellé exact de l'interface (lots 7 et 9).
-5. **Pas de contradiction** avec le paragraphe de la 0.5 (mineur jamais nommé, seulement compté) ni avec la page des
+5. **Pas de contradiction** avec le paragraphe de la 0.5 (composition jamais publiée ; team non montrée et mineur jamais nommés, seulement comptés) ni avec la page des
    mineurs (pas de profil, compté sans être nommé) : un mineur n'a aucun palmarès publié sous son nom.
 6. **Relance** : base neuve ou en 0.5, puis une seconde fois sans rien changer.
 7. **Date** : 28 décembre 2026 ; une date future est refusée par `publier_texte`.
@@ -149,8 +149,8 @@ Statut : provisoires, **non relus par un juriste**. Version `0.6` de la politiqu
 Protection des mineurs, datée du 28 décembre 2026. Les versions précédentes restent dans les autres fichiers.
 ```
 
-  1. « Personnes présentées sur le site », juste après « la participation des joueurs aux tournois et la team qui les
-     aligne ; » :
+  1. « Personnes présentées sur le site », juste après « la participation des joueurs aux tournois où ils sont
+     inscrits en leur nom ; » :
 
 ```markdown
 - les résultats de leurs matchs et leur palmarès ;
@@ -171,7 +171,7 @@ Dans un tableau de tournoi, un joueur mineur dont le responsable légal n'a pas 
 For information only. The French version prevails.
 ```
 
-  1. Juste après « players' participation in tournaments and the team that fields them; » :
+  1. Juste après « players' participation in tournaments they enter in their own name; » :
 
 ```markdown
 - the results of their matches and their honours;

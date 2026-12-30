@@ -112,7 +112,7 @@ Besoin d'y toucher → **s'arrêter et le signaler dans l'issue**.
 ## Points de revue
 
 1. **Mineurs** : un camp `masque` n'a ni nom, ni slug, ni département, ni lien ; un tournoi Jeunes montre trois
-   « Joueur non affiché » et reste lisible.
+   « Joueur non affiché » et reste lisible. Une team non montrée s'écrit de même.
 2. **Aucun lien mort** : tournoi lié seulement si `tournois` est ouvert, camp selon `joueurs` / `teams` ; aucun lien
    vers `/classements` ni `/circuits`, aucun vers `/resultats` depuis ailleurs (lot 16).
 3. **Jours** : `fin` est une date sans heure, jamais décalée par un fuseau ; un jour coupé par la pagination reprend son

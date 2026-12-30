@@ -36,10 +36,11 @@ Statut : ⬜ à faire · 🟡 en cours · ✅ terminé. Cocher **après tests ve
 
 Rendus à la relecture croisée ; ils priment sur le reste de ce plan.
 
+- **Teams non montrées** (2026-12-30) : une inscription de team écartée par `inscriptions.nombres.teams_montrees` (4a, § 6) est un camp `masque`, comme un joueur non affichable. Appeler cette fonction, ne jamais réécrire la règle.
 - `noms.py` ne dépend d'aucun sérialiseur de `tournois` : il porte la forme `Camp`, `EXEMPT`, `attente()` et `inscriptions_montrables()` ; aucune requête par camp.
 - `FicheTournoi` omet le `phases` de la ligne et le remplace. `groupes` d'un bracket vient de `lecture.tables` (lot 2).
 - `MatchServi` porte aussi `format: FormatPhase` ; `nomTour` et `phraseMatch` le reçoivent toujours (« Finale gagnants » en double élimination, « Finale » en simple). Le mode affichage a son entrée au registre.
-- Dès qu'un joueur, une team ou une inscription cesse d'être affichable, `retirer_capture` est appelé pour ses matchs publiés, dans la même transaction.
+- Dès qu'un joueur, une team ou une inscription cesse d'être affichable, `retirer_capture` est appelé pour ses matchs publiés, dans la même transaction. Pour une team, le déclencheur est l'écriture d'un passage (`teams.services`) ou le masquage d'un de ses membres.
 - Un test prouve qu'après `saisir`, l'ancien `ETag` reçoit 200 et le nouveau score.
 - Les objets écrits à la main dans les tests et démonstrations de la 4a qui ne passent plus `typecheck` sont à ce lot (globs ajoutés), pour ces seuls champs.
 
@@ -112,7 +113,7 @@ Avant la tâche 1 ; tout écart bloquant se signale.
 
 **Cache et visibilité.** `update()` et `bulk_create` n'émettent aucun signal (`selections.services` en use) : la
 visibilité **ne repose pas sur les signaux**. Chaque demande lit, dans l'instantané, les joueurs retenus parmi les
-inscrits du tournoi (`RegleMineurs.retenus()`, une requête) et met leur liste, avec `statut`, `en_direct` et `categorie`,
+inscrits du tournoi (`RegleMineurs.retenus()`) et les inscriptions de teams absentes de `teams_montrees`, en une requête, et met les deux listes, avec `statut`, `en_direct` et `categorie`,
 dans la clé. Toute écriture, quel qu'en soit le chemin (puis en 5a accord et 18 ans), change la clé dès sa validation.
 `oublier()`, sur signaux après validation, ne fait qu'avancer l'affichage d'un score ; à défaut, les 3 s suffisent.
 
@@ -138,7 +139,8 @@ position dans le tableau reste : limite acceptée du § 7.
 ## Points de revue
 
 1. **Mineurs** : après toute écriture, `update()` en masse compris, cache chaud, le joueur n'est plus nommé.
-2. **Jeunes** tout masqué ; **brouillon** 404 même en cache ; « en-direct » seulement si « en-cours ».
+2. **Teams** : une team non montrée n'est nommée dans aucune réponse, captures comprises, dès l'écriture qui la cache.
+   **Jeunes** tout masqué ; **brouillon** 404 même en cache ; « en-direct » seulement si « en-cours ».
 3. Requêtes constantes ; union `Camp` sans collision de noms (`--fail-on-warn`).
 
 Aucune interface.
@@ -169,7 +171,8 @@ CampField                       # PolymorphicProxySerializer(component_name="Cam
 
 Règles :
 - `camp` ne fait **aucune requête** ; une inscription sans l'annotation `montrable` lève (fermé par défaut).
-- Masqué : tournoi Jeunes, ou joueur hors `affichables()`. Une team n'est masquée que par la catégorie Jeunes.
+- Masqué : tournoi Jeunes, joueur hors `affichables()`, ou inscription de team absente de `teams_montrees` ; `inscriptions_montrables`
+  pose l'annotation pour les deux natures.
 - Joueur : `nom` = pseudo, `nom_civil` = `nom_complet`, `team` = première de `teams_actuelles` (ou `null`), `tag` = le sien
   (ou `""`), `image`, `departement`, `tete` = `tete_de_serie`, `slug`.
 - Team : `nom`, `tag`, `logo`, `departement`, `tete` ; `nom_civil` et `team` `null` ; jamais ses alignés ni leur nombre.
@@ -178,7 +181,8 @@ Règles :
 
 - [ ] **Étape 1** : tests, vus en échec.
   - Dictionnaire entier d'un joueur et d'une team ; sans image, sans team, sans nom civil, sans tête.
-  - Paramétré mineur, masqué, sélection Jeunes, tournoi Jeunes (joueur et team majeurs) : `== {"genre": "masque"}`.
+  - Paramétré mineur, masqué, sélection Jeunes, tournoi Jeunes (joueur et team majeurs), team sans assez de membres
+    affichables : `== {"genre": "masque"}`. La même team, montrée dans une autre épreuve (moins de titulaires), y est nommée.
   - `inscriptions_montrables` : même nombre de requêtes pour 1 et 20 ; `camp` sous `django_assert_num_queries(0)` ;
     inscription non annotée : erreur.
 - [ ] **Étape 2** : implémenter ; `make test-cible T=apps/api/apps/matchs` ; commit `feat(matchs): nomme les camps d'un match sans trahir`.
@@ -223,7 +227,7 @@ Règles :
   - Poules et championnat (nul en BO2) : lignes entières, ordre du moteur, départage au sort (`aleatoire`).
   - Choix : jeu et phase absents, inconnus, `abc`, `\x00`, non tirée, deux jeux ; brouillon, inconnu, sans tirage : `None`.
   - Deux mondes : remplacer le joueur masqué (pseudo, nom, département, team) donne la même réponse ; son pseudo, son nom,
-    son `slug`, sa team absents du corps entier ; personnages vidés de son seul côté.
+    son `slug`, sa team absents du corps entier ; personnages vidés de son seul côté. Même preuve avec une team non montrée.
   - Aucune clé `id`, `cle`, `inscription`, `tete_de_serie`, `capture`, `corrige_le` dans les matchs.
   - Requêtes identiques à 4 et 64 matchs, avec images, teams et manches ; poules 2 puis 8.
   - Schéma : `Camp` = `oneOf` de cinq avec `discriminator.propertyName == "genre"` et son `mapping` ; `required` exacts.
@@ -276,7 +280,8 @@ Registre : `^/tournois/([^/]+)/bracket$` et `^/tournois/([^/]+)/bracket/affichag
   - Cache chaud : second GET sans recalcul (nombre de requêtes moindre et constant à 4 et 64 matchs).
   - Score saisi par `saisir` puis signaux exécutés : nouveau corps, nouvelle empreinte.
   - **Visibilité, cache chaud, sans signaux**, paramétré : `Joueur.objects.filter().update(mineur=True)`,
-    `update(masque=True)`, `selections.services.enregistrer_selection` Jeunes, `Effectif.objects.bulk_create` :
+    `update(masque=True)`, `selections.services.enregistrer_selection` Jeunes, `Effectif.objects.bulk_create`, et, pour une
+    team juste complète, le masquage d'un membre puis `Passage.objects.filter().update(sortie=…)` :
     la demande suivante avec l'ancienne empreinte répond 200, sans pseudo ni `slug`, `ETag` différent.
   - Démasqué : le nom revient. Catégorie passée à Jeunes : tout masqué. Dépublié en brouillon : 404.
   - `langue=en` et `fr` : réponses distinctes ; `de` : 400 ; 404 inconnu. Redis injoignable : 200.

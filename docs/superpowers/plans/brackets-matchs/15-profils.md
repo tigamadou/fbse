@@ -154,7 +154,8 @@ Besoin d'y toucher → **s'arrêter et le signaler dans l'issue**.
 ## Points de revue
 
 1. **Mineurs** : joueur non affichable en 404 sur ses cinq adresses, sans pseudo dans le corps ni les métadonnées ;
-   adversaire masqué écrit « Joueur non affiché », sans lien.
+   adversaire masqué écrit « Joueur non affiché », sans lien, team non montrée comprise. Le palmarès d'un joueur ne cite aucune
+   team ; aucune page ne dit qu'il a été aligné.
 2. **Places** : `de < a` s'écrit « 3e–4e » ; un 1–2 partagé (double forfait) ne dit pas « Vainqueur ».
 3. **Liens morts** : aucun `href` de match ; chaque onglet et « Voir tout » répond 200.
 4. **Vides** : ni titre, section, conteneur ni bande de zéros ; `victoires: null` sans tuile, `0` écrit.

@@ -133,7 +133,8 @@ correction n'est lu nulle part.
 
 **Confrontations** : `null` si un camp servi n'est pas `joueur` ou `team`, ou si `total == 0`. Source `lecture.joues()`
 (terminés, sans forfait, exemptés ni annulés), même jeu, mêmes joueurs ou teams quel que soit leur côté, tournois de
-`publies()` **hors Jeunes et hors annulés**. Le match de la fiche compte s'il est joué (maquette 6a). `gagnes` et `score`
+`publies()` **hors Jeunes et hors annulés**, où les **deux** camps sont montrés : une ancienne épreuve où une des teams ne l'est pas
+ne compte ni dans `total` ni dans `derniers`. Le match de la fiche compte s'il est joué (maquette 6a). `gagnes` et `score`
 orientés comme la fiche ; un nul compte dans `total` seul. `jour` : date de l'horaire, sinon `tournoi.debut`. Tri `jour`
 puis `numero` décroissants ; `derniers` : cinq ; `depuis` : année du plus ancien.
 
@@ -167,7 +168,7 @@ tri que les résultats (double forfait en finale : deux entrées `{de: 1, a: 2}`
 
 ## Points de revue
 
-1. **Mineurs** : rien d'un camp masqué (pseudo, nom, `slug`, team, département, tête de série) dans aucune réponse ; la
+1. **Mineurs et teams non montrées** : rien d'un camp masqué (pseudo, nom, `slug`, team, département, tête de série) dans aucune réponse ; la
    recherche ne le trouve pas ; son rang dans une place partagée ne le situe pas.
 2. **Capture** : l'image montre les deux pseudos ; une adresse déjà servie reste lisible après un masquage.
 3. **Confrontations** : forfait, Jeunes, annulé, autre jeu, côtés inversés.
@@ -208,7 +209,7 @@ def lire_matchs(slug: str, *, jeu: str, q: str, page: str) -> MatchsLus | None: 
   - `test_byes_et_second_match_inutile_absents` (5 participants) ; un second match nécessaire est présent.
   - `test_deux_jeux` : `jeu` absent, inconnu, second ; aucun numéro commun ; `jeux` rend les deux.
   - `test_pagination` : 51 matchs → 50 puis 1 ; page hostile ; `base`, `total`, `par_page == 50`.
-  - `test_camp_masque` : mineur, masqué : `{"genre": "masque"}` seul ; Jeunes : tous masqués, scores présents.
+  - `test_camp_masque` : mineur, masqué, team non montrée : `{"genre": "masque"}` seul ; Jeunes : tous masqués, scores présents.
   - Brouillon, inconnu : 404 ; sans tirage : `groupes == []` ; annulé servi ; `?langue=de` 400 ; `no-store`, `post` 405.
   - Requêtes constantes (4 puis 32 participants avec images et teams) ; instantané (`transaction=True`, `lire_pendant`
     de `jeux.tests.test_lecture_coherente`) ; schéma (`required` et annulables).
@@ -226,7 +227,7 @@ def lire_matchs(slug: str, *, jeu: str, q: str, page: str) -> MatchsLus | None: 
 - [ ] **Étape 1** : écrire les tests, les voir échouer.
   - `test_pseudo_et_team` : partie, accents, casse, deux mots ; nom et tag de team ; mots répartis sur deux camps → rien ;
     nom civil → rien.
-  - `test_camp_masque_introuvable` paramétré (mineur, masqué, Jeunes, team d'un masqué) : sur son pseudo, son nom, sa
+  - `test_camp_masque_introuvable` paramétré (mineur, masqué, Jeunes, team d'un masqué, team non montrée) : sur son pseudo, son nom, son tag, sa
     team, réponse **identique** à celle d'un mot absent.
   - `test_adversaire_trouve` : le match sort, l'autre camp reste `masque`.
   - `test_masquage_immediat` ; `attente` et `exempt` jamais trouvés ; valeurs hostiles (`\x00`, 300 caractères, `%`) :
@@ -251,7 +252,7 @@ def lire_matchs(slug: str, *, jeu: str, q: str, page: str) -> MatchsLus | None: 
   - 404 : bye, second match inutile, numéro inconnu, 0, `999999999999`, brouillon.
   - `test_precedent_suivant` : sautent les byes, `null` aux bouts, jamais l'autre jeu.
   - `test_capture` : publiée → image ; non demandée ou match non terminé → `null`.
-  - `test_capture_jamais_avec_un_camp_masque` paramétré (mineur en A, masqué en B, Jeunes, masquage après la saisie) :
+  - `test_capture_jamais_avec_un_camp_masque` paramétré (mineur en A, masqué en B, Jeunes, team non montrée, masquage après la saisie) :
     `capture is None`, le `dossier` de l'image absent du corps.
   - Forfait ; double forfait (`vainqueur is None`) ; `corrige_le` présent, motif absent du corps.
   - Requêtes constantes (0 puis 7 manches) ; `no-store`, 405 ; schéma.
@@ -273,6 +274,8 @@ def lire_matchs(slug: str, *, jeu: str, q: str, page: str) -> MatchsLus | None: 
     `gagnes == [4, 2]`, cinq `derniers` ordonnés, scores orientés, `depuis`.
   - `test_exclus` paramétré (forfait, double forfait, disqualification, autre jeu, Jeunes, annulé, non terminé).
   - `test_nul_en_bo2` ; `test_teams` (les inscriptions de joueurs n'y comptent pas).
+  - `test_epreuve_ou_une_team_n_est_pas_montree` : absente de `total` et de `derniers`, alors que les deux teams sont montrées
+    dans l'épreuve de la fiche.
   - `test_null` paramétré : masqué, `attente`, `exempt`, aucun match ; masqué : aucun ancien tournoi ni score dans le
     corps.
   - Requêtes constantes (1 puis 8 tournois) ; nom en `en` incomplet → `fr`.
@@ -301,7 +304,7 @@ def lire_resultats(slug: str, *, jeu: str, page: str) -> ResultatsLus | None: ..
   - Simple avec et sans petite finale ; championnat ; poules puis élimination.
   - `test_double_forfait_en_finale` : deux places `{de: 1, a: 2}`, `derniers` sans vainqueur.
   - `test_place_d_un_masque_reste` ; `test_position_d_un_masque` : deux mondes (nom masqué premier puis dernier d'une
-    place partagée), réponses identiques ; Jeunes : toutes masquées.
+    place partagée), réponses identiques, joueur puis team non montrée ; Jeunes : toutes masquées.
   - Deux jeux ; 51 places → deux pages ; `corrige_le` ; terminé sans phase : listes vides.
   - Requêtes constantes (4 puis 32 participants) ; schéma.
 - [ ] **Étapes 2 et 3** : implémenter, clore la tâche, commit `feat(matchs): sert les résultats d'un tournoi`.

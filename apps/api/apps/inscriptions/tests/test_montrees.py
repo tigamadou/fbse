@@ -230,7 +230,7 @@ def test_les_non_montrees_sortent_avant_le_total_et_les_pages() -> None:
     assert not {team.pk for team in cachees} & set(servies)
 
 
-def test_une_seule_requete_de_plus_par_team() -> None:
+def test_le_nombre_de_requetes_ne_depend_pas_du_nombre_de_teams() -> None:
     """La règle est dans la requête : rien ne se relit team par team."""
     mesures = []
     for nombre in (1, 12):

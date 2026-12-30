@@ -44,6 +44,8 @@ async function attendreAnnuaire(page: Page): Promise<void> {
   await expect(total(page)).toBeVisible();
   await expect(noms(page).first()).toBeVisible();
 }
+/** Un clic pendant que React reprend la page se perd : attendre avant le premier clic d'un chargement. */
+const attendreReprise = (page: Page) => attendreHydratation(page.locator('main'));
 const capture = (page: Page, nom: string) =>
   page.screenshot({
     path: `resultats/captures/tournois-${nom}.png`,
@@ -138,6 +140,7 @@ for (const requete of [
     await expect(total(page)).toHaveText(libelleFiltre(filtre.total));
     await expect(noms(page)).toHaveText(attendus(filtre));
     await expect(puces(page)).toHaveCount(new URLSearchParams(requete).getAll(requete.split('=')[0]!).length);
+    await attendreReprise(page);
     await page.locator('.c-filter-chips__tout').click();
 
     await expect(page).toHaveURL(/\/tournois$/);
@@ -153,6 +156,7 @@ for (const nom of ['lieu', 'communaute'] as const) {
 
     await expect(noms(page)).toHaveText(attendus(filtre));
     await expect(puces(page)).toHaveText([new RegExp(filtre.filtres[nom]!.nom)]);
+    await attendreReprise(page);
     await ouvrirTri(page);
     await page.getByRole('link', { name: 'Nom', exact: true }).click();
     await expect(page).toHaveURL(/tri=nom/);
@@ -177,6 +181,7 @@ test('cumul avec recherche : chaque tri par-dessus, puis « Tout effacer »', as
   cumul.append('jeu', 'mlbb');
   await page.goto(`${CHEMIN}?${cumul}`);
   await expect(puces(page)).toHaveCount(7);
+  await attendreReprise(page);
 
   for (const [libelle, tri] of [
     ['Participants', '&tri=participants&sens=desc'],
@@ -204,6 +209,7 @@ test('pagination : les filtres restent, et une page hors bornes montre la derni�
   const deuxieme = await lire(request, '?periode=3-mois&page=2');
 
   await page.goto(`${CHEMIN}?periode=3-mois`);
+  await attendreReprise(page);
   await page.locator('.c-pagination__liste a[href$="page=2"]:visible').first().click();
   await expect(page).toHaveURL(/page=2/);
   expect(parametres(page).get('periode')).toBe('3-mois');
@@ -260,6 +266,7 @@ for (const [prefixe, message, action] of [
     await verifierAccessibilite(page);
     expect(await debordement(page)).toBe(0);
     await capture(page, `${prefixe ? 'en' : 'fr'}-vide-${info.project.name}`);
+    await attendreReprise(page);
     await page.locator('.c-empty-state').getByRole('link', { name: action }).click();
 
     await expect(page).toHaveURL(new RegExp(`${prefixe}/tournois$`));

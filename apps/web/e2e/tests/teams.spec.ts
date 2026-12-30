@@ -309,6 +309,8 @@ test('le tri par tournois joués, dans les deux sens, à toute largeur', async (
   expect(attendus(moins)).not.toEqual(attendus(plus));
 
   await page.goto(CHEMIN);
+  // Un clic pendant que React reprend la page se perd
+  await attendreHydratation(page.locator('main'));
   await ouvrirTri(page);
   await page.getByRole('link', { name: 'Le plus de tournois' }).click();
   await expect(page).toHaveURL(/tri=tournois&sens=desc/);

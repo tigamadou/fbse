@@ -2,6 +2,7 @@
 // dans son fichier, avec son accessibilité et son débordement aux cinq largeurs. Slugs et dates sont lus par l'API.
 // Chaque traversée se joue une fois par langue, sans JavaScript : en français en mobile, en anglais en grand écran.
 import { type APIRequestContext, expect, type Page, test } from '@playwright/test';
+import { attendreHydratation } from '../outils/hydratation';
 
 type Ligne = { slug: string; nom: string; statut: string };
 type Annuaire = { total: number; par_page: number; tournois: Ligne[] };
@@ -297,6 +298,8 @@ for (const { prefixe, largeur, competitions, calendrier, agenda, inscription } o
       expect(Object.keys(tournois), mois).not.toContain(BROUILLON.slug);
     }
     await page.goto(`${prefixe}/tournois?statut=annule`);
+    // Un clic pendant que React reprend la page se perd
+    await attendreHydratation(page.locator('main'));
     await page.locator(`.c-tournament-directory__nom a[href="${prefixe}/tournois/${annule.slug}"]`).click();
     await expect(page).toHaveURL(`${prefixe}/tournois/${annule.slug}`);
     await expect(page.locator('h1')).toHaveText(nom);
@@ -377,6 +380,8 @@ test('au clavier : la bascule mène au calendrier, puis un jour de la grille se 
     await expect(cible).toBeInViewport();
   };
 
+  // Une touche pendant que React reprend la page se perd
+  await attendreHydratation(bascule);
   await atteindre(bascule);
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL('/calendrier');

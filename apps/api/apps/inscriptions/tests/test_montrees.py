@@ -158,14 +158,18 @@ def test_la_composition_se_juge_au_mois_du_tournoi(entree: date, sortie: date | 
     assert montree(cible, team) is compte
 
 
-@pytest.mark.parametrize(("parti", "compte"), [(False, True), (True, False)], ids=["present", "parti-le-mois-dernier"])
-def test_un_tournoi_a_venir_se_juge_aujourd_hui(parti: bool, compte: bool) -> None:
+@pytest.mark.parametrize(
+    ("depart", "compte"),
+    [(None, True), ("ce_mois", True), ("mois_dernier", False)],
+    ids=["present", "parti-ce-mois-ci", "parti-le-mois-dernier"],
+)
+def test_un_tournoi_a_venir_se_juge_aujourd_hui(depart: str | None, compte: bool) -> None:
     ce_mois = timezone.localdate().replace(day=1)
-    mois_dernier = (ce_mois - timedelta(days=1)).replace(day=1)
+    mois = {None: None, "ce_mois": ce_mois, "mois_dernier": (ce_mois - timedelta(days=1)).replace(day=1)}
     cible = epreuve(debut=timezone.localdate() + timedelta(days=400))
     team = inscrite(cible)
     membre(team, cible)
-    membre(team, cible, entree=date(2025, 1, 1), sortie=mois_dernier if parti else None)
+    membre(team, cible, entree=date(2025, 1, 1), sortie=mois[depart])
 
     assert listee(cible, team) is compte
 

@@ -298,7 +298,9 @@ En `/` et `/en`, sans JavaScript sauf mention :
   d'un match se lit (mot « Vainqueur » ou graisse ≥ 700 contre < 700).
 - [ ] « mineur » : le pseudo masqué (lu dans le `demo.py`, comme au parcours 4a) est absent de `page.content()` et des
   réponses d'API du bracket, des matchs, de la fiche match (confrontations), des résultats, du fil, des pages jeu, lieu et
-  communauté, du profil de son adversaire et des données structurées.
+  communauté, du profil de son adversaire et des données structurées. Même preuve pour le nom, le tag et le `slug` d'Abomey
+  Royals (`ABM`, `abomey-royals`), non montrée dans `ligue-du-littoral-ea-fc-j6` : matchs, résultats, fil, pages de CTN et d'OUI ;
+  sa propre page reste ouverte, sans ce tournoi ni ses matchs.
 - [ ] « un score apparaît seul » (avec JavaScript, pour `bracket` puis `bracket/affichage`) :
   1. lire par `request` le bracket réel à l'adresse `source` ; prendre le match `en-direct` entre deux camps affichés ;
   2. ouvrir la page, attendre `attendreHydratation` ;

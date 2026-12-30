@@ -47,7 +47,8 @@ Statuts : ⬜ à faire · 🟡 en cours · ✅ terminé. Cocher **seulement apr�
 Rendus à la relecture croisée ; ils priment sur le reste de ce plan.
 
 - `statut_servi` (lot 4) sert partout où un tournoi s'affiche : jeux, lieux, communautés, accueil, tournois d'un profil. `apps/api/apps/accueil/serializers.py` et `apps/web/src/api/fiche-jeu*.ts` sont à ce lot pour cela.
-- Un joueur aligné par une team a la place de la team à son palmarès ; ses matchs et sa part de victoires ne comptent que ses inscriptions en son nom. Accordé.
+- Le palmarès, les titres, les podiums, les matchs et la part de victoires d'un joueur ne comptent que ses inscriptions **en son nom** (4a, § 6 ; décision du porteur du 2026-12-30). Être aligné par une team n'ajoute rien, et aucune réponse ne le dit.
+- Une team n'a, sur sa page et dans ses nombres, que les épreuves où `inscriptions.nombres.teams_montrees` la garde. Ailleurs (adversaire, vainqueur), une team non montrée est `{"genre": "masque"}`.
 - `/joueurs/<slug>/teams` entre au registre ici, vers l'état existant du joueur.
 - Titre : première place non partagée. Podium : place `de` ≤ 3. `tri=palmares&sens=desc` : les meilleurs d'abord.
 
@@ -102,9 +103,10 @@ l'ajouter au lot 6, au § 16 et aux globs ci-dessus, **avant** le lancement ; si
 
 - **Palmarès** : une ligne par épreuve (tournoi et jeu) d'un tournoi **terminé** où le profil a une place
   (`ClassementFinal`). Ordre : `-fin`, `-debut`, `-pk` du tournoi, puis `TournoiJeu.ordre`.
-- **Joueur aligné par une team** (titulaire ou remplaçant) : la place est à son palmarès, `team` citée ; elle compte dans
-  ses titres et podiums, comme dans ses tournois joués (4a).
-- **Team** : seulement les épreuves où **elle** est l'inscription ; `team: null` ; les places en solo de ses membres ne
+- **Joueur** : seulement les épreuves où **il** est l'inscription. Les places de ses teams n'y sont pas, qu'il ait été aligné ou
+  non ; `team` est toujours `null` pour un joueur.
+- **Team** : seulement les épreuves où **elle** est l'inscription et où `teams_montrees` la garde (palmarès, matchs, bilan, tri et
+  nombres) ; `team: null` ; les places en solo de ses membres ne
   comptent pas.
 - **Matchs d'un joueur** (liste et bilan) : ceux dont un camp est **son** inscription. Pas ceux de sa team : la base ne
   dit pas qui a joué chaque match.
@@ -116,7 +118,7 @@ l'ajouter au lot 6, au § 16 et aux globs ci-dessus, **avant** le lancement ; si
   date locale de `horaire`, sinon début du tournoi (reprendre la règle des confrontations du lot 5 si elle diffère).
   `prochains` : 5 premiers en direct ou à venir ; `derniers` : 5 premiers terminés.
 - **Vainqueur d'un tournoi passé** : un seul jeu et une place `1–1` → `camp(inscription, tournoi)`, sinon `None`. Jeunes
-  ou vainqueur non affichable : `{"genre": "masque"}`, jamais `None`.
+  ou vainqueur non affichable, team non montrée comprise : `{"genre": "masque"}`, jamais `None`.
 - **Tri `palmares`** : titres, puis podiums ; `sens=desc` = meilleurs d'abord, absent = croissant (convention des
   annuaires) ; à égalité pseudo (ou nom) puis `slug`, **croissants dans les deux sens**.
 - **Participants** d'une ligne : même fonction que le fil des résultats (lot 5).
@@ -144,7 +146,7 @@ Non codés à l'écriture ; un écart qui empêche une règle : s'arrêter et le
 - `matchs.serializers` (lots 4, 5) : formes `Camp` et `MatchServi` (noms, module), calcul de `tours` et `suites` (exige
   les matchs de la phase).
 - Lot 5 : calcul de `participants` et du `jour` d'une confrontation.
-- `inscriptions.models` : `Inscription`, `Aligne` ; `inscriptions.nombres`.
+- `inscriptions.models.Inscription` ; `inscriptions.nombres.teams_montrees`. `Aligne` ne se lit nulle part dans ce lot.
 - 4a, lot 6 : `FicheLue.tournois`, `LigneLue.tournois`, `?tri=tournois`, `?langue=` des fiches.
 - Fabriques de `matchs/tests`, services `configurer`, `tirer`, `saisir` ; données du lot 3 (dix matchs ou plus, titres
   seul et en team, tournoi passé à un jeu).
@@ -164,8 +166,8 @@ Non codés à l'écriture ; un écart qui empêche une règle : s'arrêter et le
 
 1. **Mineurs** : profil non affichable en 404 comme un inconnu ; adversaire et vainqueur masqués partout ; Jeunes absent
    des listes, nombres et tri, joueur devenu majeur compris.
-2. **Aucune composition** : une réponse de team ne nomme ni ne compte ses alignés.
-3. Annuaires, bilan et tri donnent les mêmes titres et podiums ; pas de doublon par la jointure des alignés.
+2. **Aucune composition** : aucune réponse, de team ou de joueur, ne nomme, ne compte ni ne laisse voir un aligné.
+3. Annuaires, bilan et tri donnent les mêmes titres et podiums ; une épreuve où la team n'est pas montrée n'y entre jamais.
 4. Requêtes constantes (matchs de tournois différents, listes de vainqueurs) ; ordre total, pagination stable.
 5. Cycles d'import ; composants OpenAPI sans conflit (`--fail-on-warn`) ; seuls des tournois publics sont cités.
 
@@ -222,7 +224,8 @@ def vainqueurs(tournois: Sequence[Tournoi]) -> dict[int, Inscription]  # par pk 
 Les `Match` rendus ont phase, épreuve, tournoi, jeu et camps préchargés, avec ce que `camp()` demande.
 
 - [ ] **Étape 1** : tests vus en échec.
-  - Seul, titulaire, remplaçant (team citée) ; membre non aligné : rien ; team : ses seules inscriptions.
+  - Joueur inscrit en son nom : sa place ; titulaire ou remplaçant d'une team : rien, réponse identique à celle d'un membre non
+    aligné ; team : ses seules inscriptions, sans celle d'une épreuve où elle n'est pas montrée (palmarès, matchs, `nombre_*`).
   - Places 1–1, 1–2, 2–2, 3–4, 4–4 : titres et podiums exacts ; `nombre_*` annotés égaux au `bilan`.
   - Jeunes, annulé, brouillon exclus ; en cours : matchs oui, palmarès non.
   - `victoires` : 9 matchs → `None` ; 7 sur 10 → 70 ; 11 sur 12 → 91 ; nul, forfait ; match de team hors du bilan.
@@ -247,7 +250,7 @@ Les `Match` rendus ont phase, épreuve, tournoi, jeu et camps préchargés, avec
 
 - [ ] **Étape 1** : tests vus en échec.
   - Fiches comparées en entier ; nue : `{"titres":0,"podiums":0,"matchs":0,"victoires":null}`, listes vides.
-  - Adversaire non affichable (chaque cas de mineur, masqué) : `{"genre":"masque"}` ; ni pseudo, ni slug, ni sa team (match
+  - Adversaire non affichable (chaque cas de mineur, masqué, team non montrée) : `{"genre":"masque"}` ; ni pseudo, ni slug, ni sa team (match
     entre joueurs) nulle part dans la réponse.
   - Jeunes invisible ; aucun aligné nommé chez la team ; `?langue=en` ; requêtes identiques avec 1 et 12 tournois ;
     schéma : `required`, `team` et `victoires` annulables.

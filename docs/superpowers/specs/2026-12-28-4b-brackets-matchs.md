@@ -121,7 +121,11 @@ affiché d'un tournoi en cours devient « En direct » tant qu'un de ses matchs 
 
 - Un camp non affichable s'écrit **« Joueur non affiché »**, sans tête de série, sans lien, sans département ; sa team l'est aussi si le match oppose des joueurs. L'API n'envoie ni pseudo ni
   identifiant, seulement ce texte. Ses scores restent : sans eux, l'adversaire perdrait son historique.
+- **Une team que l'épreuve ne montre pas** (4a, § 6 : `inscriptions.nombres.teams_montrees` en décide seul) est un camp non affichable, au même titre qu'un joueur : même
+  mention, partout où un camp s'écrit (bracket, matchs, résultats, podium, palmarès, classements, confrontations, captures). La règle se juge épreuve par épreuve : la
+  même team peut être nommée dans un tournoi et pas dans un autre.
 - Il ne figure dans aucune recherche, aucun historique de confrontations. Au podium, sa place reste, avec la même mention.
+- Une épreuve où une team n'est pas montrée est absente de sa page : ni palmarès, ni match, ni nombre.
 - Une capture de résultat n'est jamais publiée si un des camps est non affichable.
 - **Limite acceptée** : une personne présente dans la salle peut deviner de qui il s'agit.
 
@@ -170,7 +174,7 @@ période. Pagination par 20.
 
 Le bracket porte une empreinte (`ETag`) : si rien n'a changé, la réponse est vide (304). La mise à jour s'arrête quand l'onglet est caché ou que le tournoi est fini, et ralentit après un
 échec. L'API garde cette réponse en cache quelques secondes : cent téléphones dans une salle ne font pas cent calculs. **Tout changement de visibilité d'un joueur**
-(masquage, puis en 5a accord, retrait, 18 ans) **vide ce cache et change l'empreinte**.
+(masquage, puis en 5a accord, retrait, 18 ans) **ou d'une team** (arrivée ou départ d'un membre) **vide ce cache et change l'empreinte**.
 
 ## 11. Texte légal
 
@@ -237,14 +241,14 @@ Mêmes conventions que la 4a (§ 17) : chemins relatifs à `apps/web/` sauf `api
 | `1-moteur` | | api | Tirage, placement, byes, avancement, départages, classement final : calcul pur, sans base | `api:matchs/__init__.py`, `api:matchs/moteur/**` |
 | `2-modeles-services` | 1 | api | App `matchs` : modèles, services, verrous, préfixe `b`, garde-fous des inscriptions et de la fin d'un tournoi | `api:matchs/**`, `api:tournois/**`, `api:inscriptions/**` |
 | `3-demonstration` | 2, 11 | complet | Données du § 12 | `api:{matchs,tournois,inscriptions,joueurs,teams}/demo*.py` et leurs `tests/test_demo*.py`, `api:{accueil,lieux,communautes,jeux}/tests/test_demo.py`, `api:chiffres/tests/test_chargement.py`, `e2e/tests/{accueil,jeu,joueurs,joueur,teams,team,lieu,communaute,tournois,tournoi,calendrier,parcours-4a}.spec.ts` |
-| `4-api-bracket` | 2 | complet | Bracket, empreinte, cache, statut « en direct », onglets et phases d'un tournoi, états | `api:matchs/{bracket,cache,noms,apps,signals,serializers,views,urls}.py` et leurs tests, `api:tournois/{annuaire,calendrier,fiche,serializers,views,urls}.py` et `api:tournois/tests/test_api*.py`, `test_schema.py`, `apps/api/openapi.yaml`, `src/api/schema.d.ts`, `src/api/{tournois,calendrier,fiche-tournoi}*.ts`, `src/fiches/**`, `src/proxy.test.ts` |
+| `4-api-bracket` | 2 | complet | Bracket, empreinte, cache, statut « en direct », onglets et phases d'un tournoi, états | `api:matchs/{bracket,cache,noms,apps,signals,serializers,views,urls}.py` et leurs tests, `api:selections/{signaux,services}.py` et `tests/test_services.py`, `api:tournois/{annuaire,calendrier,fiche,serializers,views,urls}.py` et `api:tournois/tests/test_api*.py`, `test_schema.py`, `apps/api/openapi.yaml`, `src/api/schema.d.ts`, `src/api/{tournois,calendrier,fiche-tournoi}*.ts`, `src/fiches/**`, `src/proxy.test.ts` |
 | `5-api-matchs` | 4 | complet | Matchs, fiche match, résultats d'un tournoi, fil des résultats, états | `api:matchs/{matchs,fiche,confrontations,resultats,serializers,views,urls}.py` et leurs tests, fichiers générés, `src/fiches/**`, `src/proxy.test.ts` |
 | `6-api-profils` | 3, 5 | complet | Palmarès et matchs d'un joueur et d'une team, tris, vainqueur des tournois passés, chiffre « matchs » | `api:matchs/{palmares,serializers}.py` et leurs tests, `api:{joueurs,teams,chiffres,jeux,lieux,communautes}/**`, `api:{accueil,federation}/tests/**`, fichiers générés, `src/fiches/**`, `src/proxy.test.ts`, `src/api/{annuaires,fiche-joueur,fiche-team,jeux,lieux,communautes}.test.ts`, `e2e/tests/{accueil,federation}.spec.ts` |
 | `7-bracket-composants` | | complet | `c-bracket-match`, `c-bracket-rounds` (tour par tour), `c-group-table`, `c-phase-switch` ; types et textes ; tokens | `src/api/bracket*.ts`, `src/i18n/dictionnaires/bracket.*`, `src/styles/**` |
 | `8-bracket-interactif` | 7 | complet | `c-bracket-canvas` (déplacer, zoomer, mini-carte, panneau, clavier), `c-bracket-display` (mode affichage), rafraîchissement | Fichiers et composants du lot 7 |
 | `9-match-composants` | 7 | complet | `c-match-header`, `c-game-scores`, `c-head-to-head`, `c-match-list` ; types et textes | `src/api/matchs*.ts`, `src/i18n/dictionnaires/match.*`, `src/composants/MatchRow/**`, sa démonstration, son test et sa fiche |
 | `10-resultats-composants` | 7 | complet | `c-result-feed`, `c-final-standings` ; places partagées et absentes dans `c-podium` ; types et textes | `src/api/resultats*.ts`, `src/i18n/dictionnaires/resultats.*`, `src/composants/{Podium,Palmares}/**`, leurs démonstrations, tests et fiches |
-| `11-textes-legaux` | | complet | Nouvelles versions du § 11 (confidentialité, mineurs) | `api:legal/**`, `e2e/tests/{legal,parcours-3c,parcours-4a}.spec.ts` |
+| `11-textes-legaux` | | complet | Nouvelles versions du § 11 (confidentialité, mineurs) | `api:legal/**`, `e2e/tests/{legal,parcours-3c}.spec.ts` |
 | `12-page-bracket` | 3, 4, 8 | complet | `/bracket`, `/bracket/affichage`, onglets du tournoi | `src/app/[langue]/(site)/tournois/[slug]/*`, `…/[slug]/bracket/**`, `src/app/[langue]/(nu)/tournois/**`, fichiers et composants des lots 7 et 8 sauf `src/styles/**`, `src/i18n/dictionnaires/{fiche-tournoi,partage}.*`, `e2e/tests/bracket.spec.ts`, `poids/{bracket,affichage}.json` |
 | `13-pages-matchs` | 3, 5, 9, 10, 12 | complet | Onglets Matchs et Résultats, fiche match, podium en présentation | `src/app/[langue]/(site)/tournois/[slug]/*`, `…/[slug]/{matchs,resultats}/**`, fichiers et composants du lot 9, `src/api/fiche-tournoi*.ts`, `src/i18n/dictionnaires/fiche-tournoi.*`, `e2e/tests/{matchs,match,tournoi}.spec.ts`, `poids/{matchs,match,resultats-tournoi}.json` |
 | `14-page-resultats` | 3, 5, 10 | complet | `/resultats` | `src/app/[langue]/(site)/resultats/**`, `src/api/resultats*.ts`, `src/i18n/dictionnaires/resultats.*`, `src/composants/ResultFeed/**`, `e2e/tests/resultats.spec.ts`, `poids/resultats.json` |
@@ -381,7 +385,7 @@ lettres ; les lots 12 à 15 prouvent qu'ils correspondent au schéma.
 | 9 | 13, 15 | `MatchList` | Au 13 ; le 15 le consomme, un défaut se signale |
 | 12 | 13 | Fichiers directs de `tournois/[slug]/`, `fiche-tournoi` | Successifs |
 | 3 | 13, 15 | `e2e/tests/{tournoi,joueurs,joueur,teams,team}.spec.ts` | Successifs |
-| 11 | 3 | `parcours-4a.spec.ts`, version légale attendue | Successifs ; plus aucun numéro de version hors de `legal.spec.ts` |
+| 11 | 3 | Base de démonstration chargée, version légale attendue | Successifs ; plus aucun numéro de version hors de `legal.spec.ts` |
 
 ### Arbitrages
 
@@ -405,6 +409,7 @@ Rendus à la relecture croisée des seize plans, le même jour. Chaque plan les 
 - **Affichage en salle** : la lisibilité à dix mètres prime sur la capture 5c ; un tableau trop grand se montre en écrans qui se relaient.
 - **Équipe** : le palmarès, les matchs et la part de victoires d'un joueur ne comptent que ses inscriptions en son nom (4a, § 6).
 - **Capture d'un match** : gardée en privé ; sa copie publique disparaît dès qu'un camp n'est plus affichable.
+- **Teams non montrées** (ajouté le 2026-12-30, décision du porteur en 4a) : camp `masque`, décidé par `teams_montrees` ; aucun plan ne réécrit la règle.
 - **Disqualifié en poule** : dernier de sa poule, jamais qualifié. Double forfait : aucun rang vide. À confirmer par la commission sportive.
 - **Titre et podium** : première place non partagée ; places 1 à 3.
 - **Démonstration** : le tableau de 128 est celui de l'Étape 3 ; les numéros de match viennent du calcul, pas de la maquette.

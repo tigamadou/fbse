@@ -101,6 +101,9 @@ mois » : seule la seconde période existe ; le choix est retiré.
 
 - Un classé non affichable **garde son rang et ses points** sous la mention « Joueur non affiché », sans département, team, évolution, tournois ni détail. Le retirer décalerait les autres et fausserait le calcul.
   L'export fait de même.
+- **À régler avant le lancement** (2026-12-30) : la 4a a fixé depuis (§ 6) que la composition d'une team n'est jamais publiée et qu'une team n'est montrée que dans les
+  épreuves où `inscriptions.nombres.teams_montrees` la garde. Deux conséquences à reporter ici et dans les plans : le palmarès d'un joueur n'a plus de ligne jouée par sa
+  team (plan 6, « aligné par une team ») ; la ligne d'une team classée, son détail et le CSV ne doivent pas nommer un tournoi où elle n'est pas montrée.
 - **Filtre par département** : les lignes « non affiché » en sont absentes ; les y laisser dirait leur département.
 - **Classement et circuit Jeunes** : règle de la 4a (§ 6). Avant la 5a, tous y sont « non affichés » ; ensuite, l'accord du responsable légal le mentionne en toutes lettres **[décidé]**.
 

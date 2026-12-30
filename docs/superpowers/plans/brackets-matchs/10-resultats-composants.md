@@ -102,7 +102,7 @@ Tout le reste, dont `src/api/{tournois,annuaires,selections,images}.ts`, les aut
 - **Place partagée** : « 3e–4e », « 3rd–4th » (tiret demi-cadratin U+2013) ; lue « 3e à 4e place, partagée ».
 - **Pas de vainqueur (double forfait en finale)** : Deux camps « 1er–2e », aucun en gras ; `FinalStandings` écrit la raison.
 - **Vainqueur** : `(1,1)` seul, par la graisse et la place écrite.
-- **Camp masqué** : « Joueur non affiché » (aussi pour une team) : ni lien, ni initiales, ni image, ni détail ; `adresseCamp` **pas appelée**.
+- **Camp masqué** : « Joueur non affiché » (aussi pour une team, celle d'un tournoi Jeunes ou celle que l'épreuve ne montre pas) : ni lien, ni initiales, ni image, ni détail ; `adresseCamp` **pas appelée**.
 - **Camp `exempt` ou `attente` dans un classement** : Entrée ignorée.
 - **Podium du fil** : Une ligne par couple (`de`, `a`) avec `de ≤ 3`, noms joints ; au-delà de 4 noms, « + n ».
 - **Rang écrit en 375 px** : Gardé (la maquette 11b n’a que les pastilles).

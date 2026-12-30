@@ -40,7 +40,7 @@ Rendus à la relecture croisée ; ils priment sur le reste de ce plan.
 - `noms.py` ne dépend d'aucun sérialiseur de `tournois` : il porte la forme `Camp`, `EXEMPT`, `attente()` et `inscriptions_montrables()` ; aucune requête par camp.
 - `FicheTournoi` omet le `phases` de la ligne et le remplace. `groupes` d'un bracket vient de `lecture.tables` (lot 2).
 - `MatchServi` porte aussi `format: FormatPhase` ; `nomTour` et `phraseMatch` le reçoivent toujours (« Finale gagnants » en double élimination, « Finale » en simple). Le mode affichage a son entrée au registre.
-- Dès qu'un joueur, une team ou une inscription cesse d'être affichable, `retirer_capture` est appelé pour ses matchs publiés, dans la même transaction. Pour une team, le déclencheur est l'écriture d'un passage (`teams.services`) ou le masquage d'un de ses membres.
+- Dès qu'un joueur, une team ou une inscription cesse d'être affichable, `retirer_capture` est appelé pour ses matchs publiés, dans la même transaction. Vérifié le 2026-12-30 : `Joueur`, `Passage` et `Inscription` s'écrivent par `save()` ou `delete()`, un récepteur de `signals.py` suffit (les matchs du joueur **et** ceux des teams où il a un passage). Seul `selections.services._marquer` écrit par `update()`, sans signal : il émet `selections.signaux.joueurs_retenus` (identifiants), que `matchs/signals.py` reçoit ; `selections` n'importe jamais `matchs`.
 - Un test prouve qu'après `saisir`, l'ancien `ETag` reçoit 200 et le nouveau score.
 - Les objets écrits à la main dans les tests et démonstrations de la 4a qui ne passent plus `typecheck` sont à ce lot (globs ajoutés), pour ces seuls champs.
 
@@ -60,6 +60,9 @@ Rendus à la relecture croisée ; ils priment sur le reste de ce plan.
 - `apps/api/apps/matchs/tests/test_signals.py`
 - `apps/api/apps/matchs/tests/test_serializers.py`
 - `apps/api/apps/matchs/tests/test_views.py`
+- `apps/api/apps/selections/signaux.py` (nouveau)
+- `apps/api/apps/selections/services.py` (`_marquer` seulement)
+- `apps/api/apps/selections/tests/test_services.py`
 - `apps/api/apps/tournois/annuaire.py`
 - `apps/api/apps/tournois/calendrier.py`
 - `apps/api/apps/tournois/fiche.py`
@@ -237,7 +240,8 @@ Règles :
 
 ### Tâche 3 : cache et signaux
 
-**Fichiers :** créer `matchs/{cache,signals}.py` ; modifier `matchs/apps.py` ; tests `test_cache.py`, `test_signals.py`.
+**Fichiers :** créer `matchs/{cache,signals}.py`, `selections/signaux.py` ; modifier `matchs/apps.py`, `selections/services.py`
+(`_marquer`) ; tests `test_cache.py`, `test_signals.py`, `selections/tests/test_services.py`.
 
 **Interfaces :**
 
@@ -250,6 +254,13 @@ def oublier() -> None: ...                              # avance la génération
 `signals.py`, branché par `MatchsConfig.ready()` : `post_save` et `post_delete` de `Joueur`, `Inscription`, `Phase`,
 `Match`, `Manche`, `TirageAuSort` → `transaction.on_commit(oublier)`. `RedisError` attrapée dans `lire` et `oublier`.
 
+**Captures** : après chaque écriture qui peut cacher un camp, `retirer_capture` sur les matchs publiés dont un camp n'est plus
+montré, dans la même transaction. Un tournoi déjà commencé garde sa date de référence : seule une écriture peut y cacher une team.
+
+- [ ] **Étape 1 bis** : tests, vus en échec, capture publiée puis : joueur marqué mineur, masqué, entré dans une sélection Jeunes
+  par `enregistrer_effectif` ; passage supprimé ou clos avant le mois du tournoi d'une team juste complète ; membre de cette team
+  masqué. Chaque fois : copie publique supprimée du stockage, original privé gardé ; annulation de la transaction : rien ne change ;
+  une team qui reste montrée garde sa capture.
 - [ ] **Étape 1** : tests, vus en échec : second `lire` sans recalcul ; recalcul après `oublier` ; `ttl` posé de 1 à 3 ;
   chaque modèle, écrit puis supprimé, avance la génération **après** validation
   (`django_capture_on_commit_callbacks`), pas avant, ni après annulation ; Redis injoignable

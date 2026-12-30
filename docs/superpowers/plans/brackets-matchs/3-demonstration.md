@@ -254,12 +254,14 @@ Hadoken229, Agossou, Tchokpon ; surprise `("perdants", "Zangbéto", "Ayaba")`. R
   têtes) : Codjo, Dossou_FC, Maxi10, Tchokpon, Akpovi, Kéké : victoires 2–0, sauf **un nul 1–1** Maxi10 – Tchokpon à
   l'aller. Points attendus 30, 24, 16, 13, 6, 0 : aucun départage par le sort. Journée `n` (1 à 10) : horaire `J − 40 + 4(n − 1)`
   à 19 h 00. `Dossou_FC`, mineur sans accord, est **2e**.
-- **Ligue du Littoral J6** (teams, 4a) : `championnat` aller simple, BO3 ; têtes CTN, OUI, ABM ; 3 matchs.
+- **Ligue du Littoral J6** (teams, 4a) : `championnat` aller simple, BO3 ; têtes CTN, OUI, ABM ; 3 matchs. **ABM (Abomey Royals)
+  n'y est pas montrée** (un seul joueur affichable pour deux titulaires) : c'est la team non montrée de la mission, 3e. Ne pas y
+  ajouter de joueur.
 
 - [ ] **Étape 1** : tests :
   - `test_le_championnat` : `journee` de 1 à 10, 30 matchs, au moins un nul, classement 1 à 6 sans place partagée.
   - `test_un_mineur_est_sur_le_podium` : la place 2 est Dossou_FC, `mineur`, hors de `Joueur.objects.affichables()`.
-  - `test_le_tournoi_de_teams` : trois matchs entre teams, classement CTN, OUI, ABM.
+  - `test_le_tournoi_de_teams` : trois matchs entre teams, classement CTN, OUI, ABM ; `teams_montrees` garde CTN et OUI, pas ABM.
 - [ ] **Étape 2** : implémenter.
 - [ ] **Étape 3** : même commande ; cocher ; commit `feat(matchs): joue le championnat et le tournoi par teams`.
 

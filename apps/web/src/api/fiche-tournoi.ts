@@ -2,12 +2,7 @@ import type { DepartementCite, JeuCite, TeamCitee } from './annuaires';
 import { api } from './client';
 import type { ImageServie } from './images';
 import type { Langue } from '@/i18n/langues';
-
-export type Page = { base: number; total: number; page: number; par_page: number };
-export type StatutTournoi = 'a-venir' | 'en-cours' | 'termine' | 'annule';
-export type LabelTournoi = 'officiel' | 'homologue' | 'communautaire';
-export type CategorieTournoi = 'open' | 'feminin' | 'jeunes' | 'veterans';
-export type FormatEpreuve = { participants: 'joueurs' | 'teams'; titulaires: number | null };
+import type { CategorieTournoi, FormatEpreuve, LabelTournoi, Page, StatutTournoi } from './tournois';
 
 /** La fiche d'un tournoi. Une date : AAAA-MM-JJ ; un texte absent : chaîne vide. */
 export type FicheTournoi = {

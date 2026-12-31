@@ -62,20 +62,24 @@ def enregistrer_image(contenu: bytes, *, publier: bool = True) -> Image:
     return image
 
 
-def publier_declinaisons(image: Image, *, dossier: str | None = None) -> None:
-    """Publie les fichiers d'une image depuis son original, sous un dossier neuf que l'image désigne désormais.
+def publier_declinaisons(image: Image) -> None:
+    """Publie les fichiers d'une image depuis son original, sous un dossier neuf que l'image désigne désormais."""
+    dossier = f"images/{uuid4().hex}"
+    image.largeurs_hauteurs = envoyer_declinaisons(image, dossier)
+    image.dossier = dossier
+    image.save(update_fields=["dossier", "largeurs_hauteurs"])
 
-    `dossier` : choisi d'avance par qui doit le noter avant la première écriture.
+
+def envoyer_declinaisons(image: Image, dossier: str) -> list[list[int]]:
+    """Écrit les fichiers publics d'une image sous `dossier` sans toucher à sa ligne ; rend leurs dimensions.
+
+    Pour qui note le dossier avant l'envoi et ne le donne à l'image qu'ensuite.
     """
     with image.original.open("rb") as original:
         source, _ = _ouvrir(original.read())
     dimensions = _dimensions(*source.size)
-    fichiers = _fichiers_publics(source, dimensions)
-
-    image.dossier = dossier or f"images/{uuid4().hex}"
-    image.largeurs_hauteurs = [list(taille) for taille in dimensions]
-    _deposer(image.dossier, fichiers)
-    image.save(update_fields=["dossier", "largeurs_hauteurs"])
+    _deposer(dossier, _fichiers_publics(source, dimensions))
+    return [list(taille) for taille in dimensions]
 
 
 def _fichiers_publics(source: ImagePIL.Image, dimensions: list[tuple[int, int]]) -> dict[str, bytes]:

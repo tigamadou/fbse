@@ -10,7 +10,7 @@ from django.core.files.storage import storages
 from django.db import models, transaction
 
 from apps.images.models import Image
-from apps.images.services import enregistrer_image, publier_declinaisons
+from apps.images.services import enregistrer_image, envoyer_declinaisons
 from apps.inscriptions.models import Inscription
 from apps.inscriptions.nombres import teams_montrees
 from apps.joueurs.lecture import affichables
@@ -97,29 +97,44 @@ def _reserver_les_camps(match: Match) -> None:
     list(passages.select_for_update(no_key=True).order_by("pk"))
 
 
+def _demande_valable(match: Match, lu: Match | None) -> bool:
+    """La saisie demande toujours cette publication, et les deux camps sont toujours montrés."""
+    if lu is None or lu.capture_publique:
+        return False
+    # Une saisie plus récente remplace la demande, même avec la même capture
+    demande = (match.version, match.capture_id, match.camp_a_id, match.camp_b_id)
+    return (lu.version, lu.capture_id, lu.camp_a_id, lu.camp_b_id) == demande and montrable(lu)
+
+
 def publier_apres_validation(match: Match) -> None:
     """Publie la capture d'une saisie validée, si elle vaut encore et si les deux camps sont toujours montrés.
 
     `match` reflète la publication faite. Appelée hors transaction : le dossier est noté à supprimer avant la première
-    écriture, et la note n'est levée qu'avec la validation de la publication.
+    écriture. L'envoi ne réserve que cette note ; la demande est jugée de nouveau ensuite, sous les verrous, et la note
+    n'est levée qu'avec la validation de la publication.
     """
     image = match.capture
     assert image is not None  # noqa: S101 (publication demandée avec sa capture)
+    if not _demande_valable(match, Match.objects.filter(pk=match.pk).first()):
+        return
     dossier = f"images/{uuid4().hex}"
     note = CopieASupprimer.objects.create(chemins=_chemins(image, dossier))
     with transaction.atomic():
         # Tenue jusqu'à la validation : le rejeu passe à côté. Déjà rejouée, rien ne s'écrit
         if CopieASupprimer.objects.select_for_update().filter(pk=note.pk).first() is None:
             return
+        # Aucun autre verrou ici : un stockage muet ne retient ni saisie ni inscription
+        dimensions = envoyer_declinaisons(image, dossier)
         # Le tournoi d'abord, comme partout : sa catégorie ne change plus d'ici la validation
         Tournoi.objects.select_for_update(no_key=True).filter(pk=match.tournoi_id).first()
         _reserver_les_camps(match)
         lu = Match.objects.select_for_update(of=("self",)).filter(pk=match.pk).first()
-        demande = (match.version, match.capture_id, match.camp_a_id, match.camp_b_id)
-        # Une saisie plus récente remplace la demande, même avec la même capture
-        valable = lu is not None and (lu.version, lu.capture_id, lu.camp_a_id, lu.camp_b_id) == demande
-        if lu is not None and valable and not lu.capture_publique and montrable(lu):
-            publier_declinaisons(image, dossier=dossier)
-            match.capture_publique = lu.capture_publique = True
-            lu.save(update_fields=["capture_publique"])
+        if lu is None or not _demande_valable(match, lu):
+            # La note reste jusqu'à la suppression vérifiée : l'adresse n'a été ni enregistrée ni servie
+            transaction.on_commit(partial(solder, note.pk), robust=True)
+            return
+        image.dossier, image.largeurs_hauteurs = dossier, dimensions
+        image.save(update_fields=["dossier", "largeurs_hauteurs"])
+        match.capture_publique = lu.capture_publique = True
+        lu.save(update_fields=["capture_publique"])
         note.delete()

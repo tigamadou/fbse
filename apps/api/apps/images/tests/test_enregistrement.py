@@ -7,7 +7,7 @@ from django.core.files.storage import storages
 from PIL import Image as ImagePIL
 
 from apps.images.models import Image
-from apps.images.services import ImageRefusee, enregistrer_image, publier_declinaisons
+from apps.images.services import ImageRefusee, enregistrer_image, envoyer_declinaisons, publier_declinaisons
 from apps.images.tests.fabriques import (
     adresse_directe,
     cles_du_bucket,
@@ -199,10 +199,13 @@ def test_la_publication_genere_les_fichiers_sous_un_dossier_neuf() -> None:
     assert Image.objects.count() == 1
 
 
-def test_la_publication_peut_recevoir_son_dossier_d_avance() -> None:
-    image = enregistrer_image(octets_image(), publier=False)
+def test_l_envoi_des_declinaisons_ne_touche_pas_l_image() -> None:
+    image = enregistrer_image(octets_image(1000, 500), publier=False)
+    ancien = image.dossier
 
-    publier_declinaisons(image, dossier="images/note-d-avance")
+    dimensions = envoyer_declinaisons(image, "images/note-d-avance")
 
-    assert Image.objects.get(pk=image.pk).dossier == "images/note-d-avance"
-    assert fichier_public(image, "partage.jpg")
+    assert dimensions == [[480, 240], [768, 384], [1000, 500]]
+    assert image.dossier == ancien
+    assert Image.objects.get(pk=image.pk).dossier == ancien
+    assert storages["public"].exists("images/note-d-avance/partage.jpg")

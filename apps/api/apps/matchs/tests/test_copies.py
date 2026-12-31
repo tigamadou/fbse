@@ -1,7 +1,9 @@
 """Le registre des copies publiques à supprimer : un échec du stockage ou un arrêt ne laisse rien en ligne."""
 
 from collections.abc import Callable, Iterator
-from threading import Thread
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from threading import Event, Thread
 from typing import Any
 
 import pytest
@@ -11,12 +13,14 @@ from django.db import connection, transaction
 
 from apps.images.models import Image
 from apps.images.tests.fabriques import cles_du_bucket, octets_image
+from apps.inscriptions.tests.concurrence import DELAI
 from apps.matchs import calcul, captures
 from apps.matchs.models import CopieASupprimer, Match
 from apps.matchs.periodique import PLANIFICATION
 from apps.matchs.services import DonneesScore, envoyer_capture, retirer_capture, saisir
 from apps.matchs.tasks import supprimer_les_copies
 from apps.matchs.tests.aides import epreuve_tiree, match
+from apps.tournois.models import Tournoi
 from config import celery_app
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -287,3 +291,110 @@ def test_une_note_rejouee_avant_la_publication_l_abandonne() -> None:
 
     assert saisi.capture_publique is False
     assert cles_du_bucket() == avant
+
+
+@contextmanager
+def envoi_bloque(panne: Panne, joue: Match, image: Image) -> Iterator[None]:
+    """Une saisie qui publie, dans son propre fil, arrêtée sur son dernier fichier le temps du bloc.
+
+    La base refuse au bloc d'attendre un verrou : une écriture retenue par la publication échoue au lieu de se figer.
+    """
+    arrive, lacher = Event(), Event()
+
+    def retenir(nom: str) -> bool:
+        if nom.endswith("partage.jpg"):
+            arrive.set()
+            assert lacher.wait(DELAI), "l'envoi n'a jamais été libéré"
+        return False
+
+    def publier() -> Match:
+        try:
+            return saisir_publie(joue, image)
+        finally:
+            arrive.set()
+            connection.close()
+
+    panne("_save", retenir)
+    with ThreadPoolExecutor(max_workers=1) as fils:
+        saisie = fils.submit(publier)
+        try:
+            assert arrive.wait(DELAI), "l'envoi n'a pas commencé"
+            with connection.cursor() as curseur:
+                curseur.execute("SET lock_timeout = '3s'")
+            yield
+        finally:
+            with connection.cursor() as curseur:
+                curseur.execute("SET lock_timeout = 0")
+            lacher.set()
+        saisie.result()
+
+
+def preparer_un_envoi() -> tuple[Match, Image, set[str]]:
+    epreuve, _ = epreuve_tiree(4)
+    image = envoyer_capture(octets_image())
+    return match(epreuve, 1), image, cles_du_bucket()
+
+
+def masquer_un_camp(joue: Match) -> None:
+    assert joue.camp_a is not None
+    joueur = joue.camp_a.joueur
+    assert joueur is not None
+    with transaction.atomic():
+        joueur.masque = True
+        joueur.save()
+        retirer_capture(joue)
+
+
+def passer_en_jeunes(joue: Match) -> None:
+    with transaction.atomic():
+        tournoi = Tournoi.objects.select_for_update().get(pk=joue.tournoi_id)
+        tournoi.categorie = Tournoi.Categorie.JEUNES
+        tournoi.save()
+        retirer_capture(joue)
+
+
+def saisir_a_nouveau(joue: Match) -> None:
+    relu = Match.objects.get(pk=joue.pk)
+    saisir(relu, DonneesScore(a=2, b=1, capture=relu.capture), version=relu.version)
+
+
+def test_une_saisie_du_meme_tournoi_aboutit_pendant_un_envoi(panne: Panne) -> None:
+    joue, image, _ = preparer_un_envoi()
+    voisin = Match.objects.get(phase=joue.phase_id, cle=2)
+
+    with envoi_bloque(panne, joue, image):
+        saisir(voisin, DonneesScore(a=2, b=0), version=voisin.version)
+
+    assert Match.objects.get(pk=voisin.pk).etat == "termine"
+    assert Match.objects.get(pk=joue.pk).capture_publique
+    assert not CopieASupprimer.objects.exists()
+
+
+@pytest.mark.parametrize("pendant", [masquer_un_camp, passer_en_jeunes, saisir_a_nouveau])
+def test_ce_qui_change_pendant_un_envoi_ne_publie_rien(panne: Panne, pendant: Callable[[Match], None]) -> None:
+    joue, image, avant = preparer_un_envoi()
+
+    with envoi_bloque(panne, joue, image):
+        pendant(joue)
+
+    assert Match.objects.get(pk=joue.pk).capture_publique is False
+    assert Image.objects.get(pk=image.pk).dossier == image.dossier
+    assert cles_du_bucket() == avant
+    assert not CopieASupprimer.objects.exists()
+
+
+def test_un_envoi_refuse_dont_la_suppression_echoue_est_rejoue(panne: Panne) -> None:
+    joue, image, avant = preparer_un_envoi()
+    panne("delete", toujours)
+
+    with envoi_bloque(panne, joue, image):
+        masquer_un_camp(joue)
+
+    assert cles_du_bucket() - avant
+    assert CopieASupprimer.objects.count() == 1
+    panne("delete", jamais)
+
+    supprimer_les_copies()
+
+    assert cles_du_bucket() == avant
+    assert not CopieASupprimer.objects.exists()

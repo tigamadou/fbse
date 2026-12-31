@@ -179,6 +179,18 @@
     @include type(label);
   }
 
+  // Sans « subgrid » (Chrome avant 117, Safari avant 16) : chaque place reprend les trois colonnes
+  @supports not (grid-template-columns: subgrid) {
+    &__place {
+      grid-template-columns: map.get($medal-dot, 'base') minmax($result-rank-width, max-content) minmax(0, 1fr);
+      column-gap: sp(2);
+
+      @include mq(md) {
+        grid-template-columns: map.get($medal-dot, 'md') minmax($result-rank-width, max-content) minmax(0, 1fr);
+      }
+    }
+  }
+
   // Liseré métal, jamais d'aplat. Posée sur la ligne de base : elle reste sur la première ligne des noms
   &__pastille {
     width: map.get($medal-dot, 'base');

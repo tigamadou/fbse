@@ -185,3 +185,37 @@ test('sous 1024 px, le podium est détaché du nom du tournoi', async ({ page },
     Number(info.project.name) < 1024 ? '8px' : '0px',
   );
 });
+
+test('sans « subgrid », pastille, place et nom restent sur une ligne', async ({ page }, info) => {
+  // Un navigateur qui ne le connaît pas : la valeur devient inconnue dans les feuilles servies, « @supports » compris
+  let remplacements = 0;
+  await page.route(/\.css(\?|$)/, async (route) => {
+    const reponse = await route.fetch();
+    const feuille = await reponse.text();
+    remplacements += feuille.split('subgrid').length - 1;
+    await route.fulfill({ response: reponse, body: feuille.replaceAll('subgrid', 'inconnu') });
+  });
+
+  for (const largeur of [320, Number(info.project.name)]) {
+    await page.setViewportSize({ width: largeur, height: 800 });
+    await page.goto(`/en${ADRESSE}`);
+    const places = await fil(page)
+      .locator('.c-result-feed__place')
+      .evaluateAll((lignes) =>
+        lignes.map((ligne) => {
+          const boite = (classe: string) => ligne.querySelector(classe)!.getBoundingClientRect();
+          const [pastille, rang, noms] = [
+            boite('.c-result-feed__pastille'),
+            boite('.c-result-feed__rang'),
+            boite('.c-result-feed__noms'),
+          ];
+          return (
+            pastille.right <= rang.left && rang.right <= noms.left && rang.top < noms.bottom && noms.top < rang.bottom
+          );
+        }),
+      );
+    expect(places.length).toBeGreaterThan(0);
+    expect(places.filter((enLigne) => !enLigne)).toEqual([]);
+  }
+  expect(remplacements).toBeGreaterThan(0);
+});

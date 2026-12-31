@@ -462,7 +462,7 @@ def suites(match: Match) -> list[Match]:
 
 @transaction.atomic
 def disqualifier(inscription: Inscription) -> None:
-    """Écarte un participant d'une épreuve tirée. L'inscription ne change pas ; les phases finies non plus."""
+    """Écarte un participant d'une épreuve tirée. L'inscription ne change pas ; les poules finies non plus."""
     epreuve_pk = Inscription.objects.filter(pk=inscription.pk).values_list("epreuve_id", flat=True).first()
     if epreuve_pk is None:
         raise SaisieRefusee("inscription : n'existe plus")
@@ -478,7 +478,8 @@ def disqualifier(inscription: Inscription) -> None:
         raise SaisieRefusee("disqualification : déjà faite")
 
     def ecrire() -> None:
-        finies = epreuve.phases.filter(etat=Phase.Etat.FINIE).values_list("pk", flat=True)
+        # Une élimination rouverte par une correction applique le forfait : seules des poules se gardent telles quelles
+        finies = epreuve.phases.filter(etat=Phase.Etat.FINIE, format__in=lecture.DE_POULES).values_list("pk", flat=True)
         Disqualification.objects.create(inscription=lue, epargnees=list(finies))
 
     _recalculer(epreuve, ecrire, effacer_suites=False)

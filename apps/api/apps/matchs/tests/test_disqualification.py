@@ -249,3 +249,17 @@ def test_une_inscription_disparue_est_refusee() -> None:
 
     with pytest.raises(SaisieRefusee, match="inscription : n'existe plus"):
         disqualifier(fantome)
+
+
+def test_une_elimination_finie_puis_rouverte_applique_le_forfait_d_office() -> None:
+    epreuve, inscriptions = epreuve_tiree(4)
+    par_les_tetes(epreuve, inscriptions)
+    finaliste = inscriptions[1]
+
+    disqualifier(finaliste)
+    gagner(epreuve, 1, "b", effacer_suites=True)
+
+    finale = match(epreuve, 3)
+    assert finaliste.pk in camps(finale)
+    assert (finale.etat, finale.d_office) == ("termine", True)
+    assert Disqualification.objects.get().epargnees == []

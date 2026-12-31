@@ -186,6 +186,12 @@ test.describe('à partir de 1024 px', () => {
       .toBe(true);
   });
 
+  test('la mini-carte ne rogne pas le trait de son cadre au bord du dessin', async ({ page }) => {
+    await ouvrir(page);
+
+    await expect(page.locator('.c-bracket-canvas__mini svg')).toHaveCSS('overflow', 'visible');
+  });
+
   test('le direct se lit en rouge dans la mini-carte, et plus haut', async ({ page }) => {
     await ouvrir(page);
     const direct = page.locator('.c-bracket-canvas__repere.is-direct');

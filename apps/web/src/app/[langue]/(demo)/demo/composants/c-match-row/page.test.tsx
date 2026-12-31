@@ -48,3 +48,16 @@ test('une langue inconnue répond 404', async () => {
   await expect(DemoLigneDeMatch({ params: params('de') })).rejects.toMatchObject(introuvable);
   await expect(generateMetadata({ params: params('de') })).rejects.toMatchObject(introuvable);
 });
+
+test.each([
+  ['fr', 'Contexte, lien et mention', 'Forfait : Ayaba', 'Double forfait'],
+  ['en', 'Context, link and note', 'Forfeit: Ayaba', 'Double forfeit'],
+])('montre le contexte, le lien et la mention en %s', async (langue, titre, forfait, double) => {
+  const html = renderToStaticMarkup(await DemoLigneDeMatch({ params: params(langue) }));
+
+  expect(html).toContain(`>${titre}</h2>`);
+  expect(html).toContain(`<div class="c-match-row__mention">${forfait}</div>`);
+  expect(html).toContain(`<div class="c-match-row__mention">${double}</div>`);
+  expect(html).toContain(`href="${langue === 'en' ? '/en' : ''}/demo/composants/c-match-row?match=28"`);
+  expect(html.includes('<span lang="fr">')).toBe(langue === 'en');
+});

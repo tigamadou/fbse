@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { verifierDemo } from '../../outils/demo';
+import { zonesTropPetites } from '../../outils/zone-tactile';
 
 const ADRESSE = '/demo/composants/c-match-row';
 
@@ -163,4 +164,41 @@ test('sur un écran de 320 px, ce parent ne fait pas déborder la page', async (
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
     0,
   );
+});
+
+test('le lien du contexte couvre la ligne : au doigt, au clavier et sans déborder', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const liens = await page.locator('.c-match-row__lien').all();
+
+  expect(liens).toHaveLength(3);
+  expect(await zonesTropPetites(liens)).toEqual([]);
+
+  const lien = page.getByRole('link', { name: /^M28 · BO5 · 04\.10\.2026 ?, Kpakpato contre Ayaba$/ });
+  const ligne = page.locator('.c-match-row', { has: lien });
+  // La zone va jusqu'au bas de la ligne, sous les camps et la mention
+  const boiteLigne = await boite(ligne);
+  await lien.scrollIntoViewIfNeeded();
+  const vise = await lien.evaluate((a) => {
+    const { left, bottom } = a.closest('.c-match-row')!.getBoundingClientRect();
+    return a.contains(document.elementFromPoint(left + 4, bottom - 4));
+  });
+  expect(vise).toBe(true);
+  expect(boiteLigne.height).toBeGreaterThanOrEqual(56);
+
+  await lien.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(lien).toBeFocused();
+  const contour = await lien.evaluate((a) => getComputedStyle(a, '::after').outlineStyle);
+  expect(contour).toBe('solid');
+});
+
+test.describe('sans JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('le match reste un lien', async ({ page }) => {
+    await page.goto(ADRESSE);
+
+    await expect(page.locator('.c-match-row__lien').first()).toHaveAttribute('href', `${ADRESSE}?match=28`);
+  });
 });

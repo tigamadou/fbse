@@ -1,0 +1,148 @@
+@use 'abstracts' as *;
+
+.c-head-to-head {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+
+  @include type(label);
+
+  &__total {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    column-gap: sp(3);
+    margin-bottom: sp(3);
+    color: $color-ink-2;
+  }
+
+  &__bilan {
+    display: flex;
+    align-items: center;
+    gap: sp(3);
+    margin-bottom: sp(3);
+  }
+
+  &__camp {
+    flex: 0 1 auto;
+    min-width: 0;
+
+    &.is-winner {
+      font-weight: $weight-bold;
+    }
+
+    &.is-loser {
+      color: $color-ink-2;
+    }
+  }
+
+  &__victoires {
+    font-weight: inherit;
+  }
+
+  // Sous md, les nombres seuls : les noms restent lus
+  &__nom {
+    @include visually-hidden;
+
+    @include mq(md) {
+      position: static !important;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+  }
+
+  &__barre {
+    display: flex;
+    flex: 1 1 sp(20);
+
+    // Deux noms très longs passent à la ligne plutôt que d'écraser la barre et ses proportions
+    min-width: 40%;
+    gap: sp(1);
+    height: sp(2);
+  }
+
+  &__part {
+    flex-basis: 0;
+    border-radius: $radius-chip;
+
+    &--a {
+      background: $color-ink;
+    }
+
+    &--nul {
+      background: $color-ink-4;
+    }
+
+    &--b {
+      background: $color-line-strong;
+    }
+  }
+
+  &__liste {
+    border-top: 1px solid $color-line;
+  }
+
+  // Sous md, la date passe sous le libellé ; la ligne n'a qu'une cible
+  &__ligne {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'libelle score fleche'
+      'date score fleche';
+    align-content: center;
+    align-items: center;
+    column-gap: sp(3);
+    min-height: sp(12);
+    padding: sp(2) sp(1);
+    border-bottom: 1px solid $color-line;
+    color: $color-ink;
+    text-decoration: none;
+
+    // Redit au survol : « a:hover » du socle l'emporterait sur la seule classe
+    &:hover {
+      color: $color-ink;
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    @include mq(md) {
+      grid-template-columns: $match-date-width minmax(0, 1fr) auto sp(6);
+      grid-template-areas: 'date libelle score fleche';
+      column-gap: sp(4);
+      padding-inline: sp(3);
+    }
+  }
+
+  a.c-head-to-head__ligne:hover &__libelle {
+    text-decoration: underline;
+  }
+
+  &__date {
+    grid-area: date;
+    color: $color-ink-3;
+
+    @include type(meta);
+  }
+
+  &__libelle {
+    grid-area: libelle;
+    min-width: 0;
+  }
+
+  &__score {
+    grid-area: score;
+    font-weight: $weight-bold;
+    white-space: nowrap;
+  }
+
+  &__fleche {
+    grid-area: fleche;
+    color: $color-ink-4;
+  }
+}

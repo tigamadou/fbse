@@ -1,0 +1,162 @@
+@use 'abstracts' as *;
+
+// Sous md, chaque ligne est une grille : manche, personnages et gagnant dessous, score à droite
+.c-game-scores {
+  display: block;
+  width: 100%;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+
+  @include type(label);
+
+  &__entete {
+    @include visually-hidden;
+  }
+
+  tbody {
+    display: block;
+  }
+
+  th {
+    font-weight: $weight-regular;
+    text-align: left;
+  }
+
+  &__ligne {
+    display: grid;
+    grid-template-columns: sp(18) fit-content(40%) minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: sp(1);
+    min-height: sp(12);
+    padding-block: sp(2);
+    border-bottom: 1px solid $color-line;
+
+    > * {
+      min-width: 0;
+      padding: 0;
+    }
+  }
+
+  &__ligne &__manche {
+    grid-area: 1 / 1 / -1 / 2;
+    color: $color-ink-2;
+  }
+
+  &__personnage {
+    color: $color-ink-2;
+
+    @include type(bracket-nom);
+
+    // Le second personnage, séparé du premier
+    & + & {
+      grid-column: 3;
+
+      &::before {
+        content: '/ ';
+      }
+    }
+  }
+
+  &__ligne &__score {
+    grid-area: 1 / 4 / -1 / 5;
+    font-weight: $weight-bold;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  &__ligne &__gagnant {
+    grid-column: 2 / 4;
+    font-weight: $weight-bold;
+  }
+
+  // Les deux lignes existent avec les personnages : la manche et le score sont centrés sur les deux
+  &--personnages &__ligne &__manche,
+  &--personnages &__ligne &__score {
+    grid-row: 1 / span 2;
+  }
+
+  @include mq(md) {
+    display: table;
+    table-layout: fixed;
+
+    &__entete {
+      position: static !important;
+      display: table-header-group;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+
+    tbody {
+      display: table-row-group;
+    }
+
+    th,
+    td {
+      padding: sp(3);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    thead th {
+      border-bottom: 1px solid $color-line;
+      color: $color-ink-3;
+      font-weight: $weight-medium;
+      text-transform: uppercase;
+      letter-spacing: $tracking-button;
+
+      @include type(meta);
+    }
+
+    &__ligne {
+      display: table-row;
+
+      &:nth-child(even) {
+        background: $color-surface-alt;
+      }
+    }
+
+    &__personnage {
+      @include type(label);
+
+      & + &::before {
+        content: none;
+      }
+
+      &.is-winner {
+        color: $color-ink;
+        font-weight: $weight-bold;
+      }
+    }
+
+    // Largeurs de la première ligne : la table est à largeurs fixes
+    thead &__manche {
+      width: $match-col-round;
+    }
+
+    thead &__score {
+      width: calc(#{$match-col-score} + #{2 * sp(3)});
+    }
+
+    // Sans personnages, le score et le gagnant se partagent la place, le score au milieu de la sienne
+    &:not(.c-game-scores--personnages) thead &__score {
+      width: auto;
+    }
+
+    thead &__score,
+    thead &__gagnant,
+    &__ligne &__score,
+    &__ligne &__gagnant {
+      text-align: right;
+    }
+
+    // Après l’alignement à droite, pour le remplacer
+    &:not(.c-game-scores--personnages) thead &__score,
+    &:not(.c-game-scores--personnages) &__ligne &__score {
+      text-align: center;
+    }
+  }
+}

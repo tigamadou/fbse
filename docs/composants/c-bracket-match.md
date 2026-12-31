@@ -18,5 +18,6 @@ Ni `async` ni réservé au serveur : importable par un composant client. La larg
 - **Vainqueur** : d'après `match.vainqueur`, par la graisse ; jamais par la couleur ni d'après le score.
 - **En direct** : cadre rouge et « En direct » écrit. Le rouge ne sert qu'à cela.
 - **Exempté** : ni lien ni score.
-- **Non affiché** : « Joueur non affiché », sans tête de série ni rien d'autre.
+- **Non affiché** : « Joueur non affiché », sans tête de série ni rien d'autre. La mention n'est jamais abrégée : elle passe à la
+  ligne, en plus petit, sans agrandir la carte.
 - **Fabriques** (`c-bracket-match/donnees.ts`) : `joueur`, `match`, `bracket`, `tableauDouble(participants)`.

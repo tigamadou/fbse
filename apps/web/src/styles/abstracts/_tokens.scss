@@ -289,6 +289,12 @@ $type-scale: (
     desktop: 28px,
     lh: 1,
   ),
+  // mention d’un camp non affiché, sur deux lignes dans la hauteur d’une seule (version serrée comprise)
+  'bracket-masque': (
+    mobile: 12px,
+    desktop: 12px,
+    lh: 1.1,
+  ),
   // mode affichage en salle
   'affichage-titre': (
     mobile: 26px,

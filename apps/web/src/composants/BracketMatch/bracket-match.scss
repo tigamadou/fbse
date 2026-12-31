@@ -90,6 +90,14 @@
     @include type(bracket-nom);
   }
 
+  // La mention d’un camp non affiché n’est jamais abrégée : elle passe à la ligne sans agrandir la carte
+  &__camp.is-masque &__nom {
+    overflow: visible;
+    white-space: normal;
+
+    @include type(bracket-masque);
+  }
+
   &__score {
     flex: none;
 

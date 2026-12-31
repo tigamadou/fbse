@@ -45,6 +45,7 @@ export function BracketMatch({ match, langue, adresse, dense = false }: Propriet
           match.vainqueur !== null && (match.vainqueur === cote ? 'is-winner' : 'is-loser'),
           camp.genre === 'exempt' && 'is-exempt',
           camp.genre === 'attente' && 'is-attente',
+          camp.genre === 'masque' && 'is-masque',
         )}
       >
         <span className="c-bracket-match__serie">

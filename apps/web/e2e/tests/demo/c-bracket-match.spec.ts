@@ -53,6 +53,37 @@ test('la carte a la largeur d’un nœud, le nom long est coupé sans débordeme
   );
 });
 
+for (const [prefixe, mention] of [
+  ['', 'Joueur non affiché'],
+  ['/en', 'Player not shown'],
+]) {
+  test(`« ${mention} » se lit en entier, dense ou non, sans agrandir la carte`, async ({ page }) => {
+    await page.goto(`${prefixe}${ADRESSE}`);
+
+    for (const cas of ['masque', 'dense']) {
+      const noms = page.locator(`[data-cas="${cas}"] .c-bracket-match__nom`, { hasText: mention });
+      await expect(noms).toHaveCount(5);
+      // Ni plus large que sa place, ni sortie de sa ligne : la hauteur défilante compterait les jambages des lettres
+      const coupes = await noms.evaluateAll((elements) =>
+        elements.filter((nom) => {
+          const [boite, ligne] = [nom.getBoundingClientRect(), nom.parentElement!.getBoundingClientRect()];
+          return nom.scrollWidth > nom.clientWidth || boite.top < ligne.top || boite.bottom > ligne.bottom;
+        }),
+      );
+      expect(coupes, cas).toHaveLength(0);
+      // La mention tient dans la hauteur d’une ligne : le tableau du lot 8 en dépend
+      const hauteurs = await page
+        .locator(`[data-cas="${cas}"] .c-bracket-match__cadre`)
+        .evaluateAll((cadres) => cadres.map((c) => c.getBoundingClientRect().height));
+      const modele = await page
+        .locator(`[data-cas="${cas === 'dense' ? 'dense' : 'termine'}"] .c-bracket-match__cadre`)
+        .first()
+        .evaluate((c) => c.getBoundingClientRect().height);
+      for (const hauteur of hauteurs) expect(hauteur).toBe(modele);
+    }
+  });
+}
+
 test.describe('sans JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 

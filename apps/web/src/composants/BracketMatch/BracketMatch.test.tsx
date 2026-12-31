@@ -187,3 +187,10 @@ test('en anglais, aucun texte d’interface français, et l’heure du Bénin qu
   expect(html).toContain('Player not shown');
   expect(html).not.toMatch(/forfait|En direct|en direct|Annulé|corrigé|contre|vainqueur|affiché/);
 });
+
+test('la ligne d’un camp non affiché est marquée, pour que sa mention ne soit jamais abrégée', () => {
+  const [a, b] = camps(rendre({ a: { genre: 'masque' } }));
+
+  expect(a?.classes).toContain('is-masque');
+  expect(b?.classes).not.toContain('is-masque');
+});

@@ -240,6 +240,7 @@ describe('tokens', () => {
     ['doc-ext', '8px', '9px', '1'],
     ['calendrier-entree', '12px', '12px', '1.3'],
     ['code-jeu', '9px', '9px', '1'],
+    ['bracket-masque', '12px', '12px', '1.1'],
     ['bracket-meta', '12px', '12px', '1.3'],
     ['bracket-nom', '13px', '13px', '1.3'],
     ['bracket-score', '28px', '28px', '1'],

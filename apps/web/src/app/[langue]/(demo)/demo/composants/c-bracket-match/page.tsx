@@ -42,7 +42,19 @@ const CAS = {
   ],
   annule: [match({ numero: 6, etat: 'annule', score: null, vainqueur: null })],
   corrige: [match({ numero: 7, corrige: true, horaire: HORAIRE })],
-  masque: [match({ numero: 8, a: { genre: 'masque' }, b: joueur('Gbèto', 11), vainqueur: 'b', score: [1, 2] })],
+  masque: [
+    match({ numero: 8, a: { genre: 'masque' }, b: joueur('Gbèto', 11), vainqueur: 'b', score: [1, 2] }),
+    match({ numero: 14, a: { genre: 'masque' }, b: joueur('Gbèto', 11) }),
+    match({ numero: 15, a: { genre: 'masque' }, forfait: 'a', score: null, vainqueur: 'b' }),
+    match({
+      numero: 16,
+      a: { genre: 'masque' },
+      b: { genre: 'masque' },
+      forfait: 'double',
+      score: null,
+      vainqueur: null,
+    }),
+  ],
   long: [match({ numero: 128, a: joueur('Un_pseudo_de_quarante_caracteres_exacts_', 129) })],
 };
 
@@ -74,7 +86,7 @@ export default async function DemoMatchBracket({ params }: Proprietes) {
       ))}
       <Exemple titre={textes.dense}>
         <div className="c-bracket-demo" data-cas="dense">
-          {[...CAS.termine, ...CAS.direct, ...CAS.exempte].map((m) => (
+          {[...CAS.termine, ...CAS.direct, ...CAS.exempte, ...CAS.masque].map((m) => (
             <BracketMatch key={m.numero} match={m} langue={langue} adresse={adresse(m)} dense />
           ))}
         </div>

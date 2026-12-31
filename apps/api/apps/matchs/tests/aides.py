@@ -4,7 +4,7 @@ from typing import Any
 
 from apps.inscriptions.models import Inscription
 from apps.matchs.models import Match, Phase
-from apps.matchs.services import DonneesPhase, configurer, tirer
+from apps.matchs.services import DonneesPhase, DonneesScore, configurer, saisir, tirer
 from apps.matchs.tests.fabriques import creer_epreuve_inscrite
 from apps.tournois.models import Tournoi, TournoiJeu
 
@@ -52,3 +52,37 @@ def releve() -> dict[str, list[Any]]:
 
     modeles = (Tournoi, TournoiJeu, Phase, Match, Manche, ClassementFinal, TirageAuSort, Disqualification, Correction)
     return {modele.__name__: list(modele.objects.order_by("pk").values()) for modele in modeles}
+
+
+def saisir_score(match_: Match, a: int, b: int, **options: Any) -> Match:
+    """Avec la version courante du match."""
+    version = Match.objects.values_list("version", flat=True).get(pk=match_.pk)
+    return saisir(match_, DonneesScore(a=a, b=b), version=version, **options)
+
+
+def forfait(match_: Match, cote: str, **options: Any) -> Match:
+    version = Match.objects.values_list("version", flat=True).get(pk=match_.pk)
+    return saisir(match_, DonneesScore(forfait=cote), version=version, **options)
+
+
+def gagner(epreuve: TournoiJeu, cle: int, cote: str = "a", ordre: int = 1, **options: Any) -> Match:
+    """Victoire la plus large du camp « cote »."""
+    joue = match(epreuve, cle, ordre)
+    requis = joue.manches // 2 + 1
+    return saisir_score(joue, requis if cote == "a" else 0, requis if cote == "b" else 0, **options)
+
+
+def jouer_tout(epreuve: TournoiJeu, ordre: int = 1) -> None:
+    """Le camp « a » gagne tant qu'un match de la phase a ses deux camps et attend."""
+    while True:
+        a_jouer = Match.objects.filter(
+            phase__epreuve=epreuve,
+            phase__ordre=ordre,
+            etat__in=("a-venir", "en-direct"),
+            camp_a__isnull=False,
+            camp_b__isnull=False,
+        ).order_by("cle")
+        suivant = a_jouer.first()
+        if suivant is None:
+            return
+        gagner(epreuve, suivant.cle, ordre=ordre)

@@ -1,6 +1,7 @@
 """Ce que la base refuse de l'app « matchs », contrainte par contrainte."""
 
 from collections.abc import Callable
+from typing import Any
 
 import pytest
 from django.db import IntegrityError, transaction
@@ -28,7 +29,7 @@ def refuse(contrainte: str, ecrire: Callable[[], object]) -> None:
         ("matchs_phase_etat_connu", {"etat": "perdue"}),
     ],
 )
-def test_une_phase_hors_regle_est_refusee(contrainte: str, champs: dict[str, object]) -> None:
+def test_une_phase_hors_regle_est_refusee(contrainte: str, champs: dict[str, Any]) -> None:
     refuse(contrainte, lambda: creer_phase(**champs))
 
 
@@ -47,7 +48,7 @@ def test_une_phase_nait_a_tirer_et_son_rang_est_unique() -> None:
         ("matchs_forfait_connu", {"forfait": "c"}),
     ],
 )
-def test_un_match_hors_regle_est_refuse(contrainte: str, champs: dict[str, object]) -> None:
+def test_un_match_hors_regle_est_refuse(contrainte: str, champs: dict[str, Any]) -> None:
     refuse(contrainte, lambda: creer_match(**champs))
 
 

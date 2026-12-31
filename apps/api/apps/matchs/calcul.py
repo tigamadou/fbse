@@ -10,7 +10,15 @@ from django.utils import timezone
 
 from apps.matchs import lecture
 from apps.matchs.models import Match, Phase
-from apps.matchs.moteur import Issue, MatchPrevu, Reglage, Resolution, generer, resoudre
+from apps.matchs.moteur import (
+    Issue,
+    MatchPrevu,
+    Reglage,
+    Resolution,
+    generer,
+    resoudre,
+)
+from apps.matchs.moteur.resolution import cote_vainqueur
 from apps.tournois.models import TournoiJeu
 
 # Ce qu'un changement augmente de version
@@ -77,6 +85,10 @@ def poser(epreuve: TournoiJeu, phase: Phase, prevus: Sequence[MatchPrevu]) -> No
         if match is None:
             dernier += 1
             match = Match(phase=phase, tournoi_id=epreuve.tournoi_id, numero=dernier, cle=place.cle)
+            # Ses participants connus sont posés d'emblée : une place neuve reste en version 1
+            match.camp_a_id, match.camp_b_id = (
+                camp.valeur if camp.genre == "participant" else None for camp in (place.a, place.b)
+            )
         trace = (
             place.tableau,
             place.groupe,
@@ -115,9 +127,10 @@ def avancer(phase: Phase) -> None:
     """Fait avancer les camps d'une phase tirée et arrête son état."""
     matchs = lignes(phase)
     prevus = [lecture.prevu(match) for match in matchs]
-    resolution = resoudre(prevus, {})
+    issues = {match.cle: issue for match in matchs if (issue := lecture.issue(match)) is not None}
+    resolution = resoudre(prevus, issues)
     for match in matchs:
-        _ecrire(match, resolution, {})
+        _ecrire(match, resolution, issues)
     phase.etat = Phase.Etat.EN_COURS if resolution.jouables else Phase.Etat.FINIE
     phase.save(update_fields=["etat"])
 
@@ -125,11 +138,43 @@ def avancer(phase: Phase) -> None:
 def _ecrire(match: Match, resolution: Resolution, issues: Mapping[int, Issue]) -> None:
     avant = tuple(getattr(match, champ) for champ in SUIVIS)
     match.camp_a_id, match.camp_b_id = _camps(resolution, match.cle)
-    if match.cle in resolution.exemptes:
+    # Le second match de grande finale n'est inutile qu'une fois le premier tranché
+    premier = match.origine_b_valeur
+    if match.cle in resolution.sans_objet and (premier in issues or premier in resolution.exemptes):
+        match.etat, match.camp_a_id, match.camp_b_id = Match.Etat.ANNULE, None, None
+    elif match.cle in resolution.exemptes:
         match.etat = Match.Etat.EXEMPTE
+    elif match.cle in issues:
+        match.etat, match.vainqueur = Match.Etat.TERMINE, cote_vainqueur(issues[match.cle])
+    elif match.etat != Match.Etat.EN_DIRECT:
+        match.etat = Match.Etat.A_VENIR
     if tuple(getattr(match, champ) for champ in SUIVIS) != avant:
         match.version += 1
         match.save()
+
+
+def faire_commencer(match: Match) -> None:
+    """À appeler avant qu'un match commence : les matchs qui l'ont alimenté changent de version, et une correction
+    préparée avant ce départ est refusée. Les phases précédentes l'alimentent par leurs qualifiés.
+    """
+    matchs = {m.cle: m for m in lignes(match.phase)}
+    sources: set[int] = set()
+    a_voir = [match.cle]
+    while a_voir:
+        suivi = matchs[a_voir.pop()]
+        for genre, valeur in (
+            (suivi.origine_a_genre, suivi.origine_a_valeur),
+            (suivi.origine_b_genre, suivi.origine_b_valeur),
+        ):
+            if genre in ("vainqueur", "perdant") and valeur is not None and valeur not in sources:
+                sources.add(valeur)
+                a_voir.append(valeur)
+    precedents = Match.objects.filter(
+        phase__epreuve=match.phase.epreuve_id, phase__ordre__lt=match.phase.ordre, etat=Match.Etat.TERMINE
+    )
+    for ancien in (*(matchs[cle] for cle in sorted(sources)), *precedents):
+        ancien.version += 1
+        ancien.save(update_fields=["version"])
 
 
 def recalculer(epreuve: TournoiJeu) -> None:

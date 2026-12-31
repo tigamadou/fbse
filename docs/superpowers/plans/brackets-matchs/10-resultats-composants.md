@@ -20,7 +20,7 @@ ni identifiant sur un podium ; sans JavaScript ; captures 11a et 11b, fr et en ;
 
 ## Exécution
 
-- **Mission** : `brackets-matchs` · **Issue** : à compléter au lancement
+- **Mission** : `brackets-matchs` · **Issue** : #473
 - **Branche** : `feature/brackets-matchs-10-resultats-composants` · **Base** : `feature/brackets-matchs` · **Profil** : complet
 - **Dépendances** (à fusionner avant) : `7-bracket-composants`.
 - `make` dans le worktree du lot.
@@ -29,9 +29,9 @@ ni identifiant sur un podium ; sans JavaScript ; captures 11a et 11b, fr et en ;
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ⬜ à faire · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Types, textes et places · `feature/brackets-matchs-10-resultats-composants`
+- [x] **Tâche 1** Types, textes et places · `feature/brackets-matchs-10-resultats-composants`
 - [ ] **Tâche 2** `c-podium` : places partagées, absentes, camps masqués
 - [ ] **Tâche 3** `c-palmares` : places partagées
 - [ ] **Tâche 4** `c-final-standings`

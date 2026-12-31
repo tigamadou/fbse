@@ -6,12 +6,15 @@ from .elimination import EXEMPT
 from .types import Issue, MatchPrevu, Origine, Resolution
 
 SOURCES = ("vainqueur", "perdant")
+FORFAITS = {"": "", "a": "b", "b": "a", "double": ""}  # forfait → camp vainqueur
 
 
 def cote_vainqueur(issue: Issue) -> str:
     """« a », « b », ou vide : double forfait et match nul n'ont pas de vainqueur."""
+    if issue.forfait not in FORFAITS:
+        raise ValueError(f"Forfait inconnu : « {issue.forfait} ».")
     if issue.forfait:
-        return {"a": "b", "b": "a"}.get(issue.forfait, "")
+        return FORFAITS[issue.forfait]
     return "" if issue.a == issue.b else "a" if issue.a > issue.b else "b"
 
 
@@ -30,7 +33,7 @@ def sorties(camps: tuple[Origine, Origine], issue: Issue | None) -> tuple[Origin
 
 
 def resoudre(matchs: Sequence[MatchPrevu], issues: Mapping[int, Issue]) -> Resolution:
-    """Refuse par ValueError une issue donnée sur un match qui ne peut pas se jouer."""
+    """Refuse par ValueError une issue sur un match qui ne se joue pas, de forfait inconnu, ou un nul hors poule."""
     camps: dict[int, tuple[Origine, Origine]] = {}
     exemptes, sans_objet, jouables = set[int](), set[int](), set[int]()
 
@@ -53,6 +56,10 @@ def resoudre(matchs: Sequence[MatchPrevu], issues: Mapping[int, Issue]) -> Resol
         jouable = a.genre == b.genre == "participant" and match.cle not in sans_objet
         if match.cle in issues and not jouable:
             raise ValueError(f"Le match {match.cle} ne peut pas se jouer : il n'attend pas de résultat.")
+        issue = issues.get(match.cle)
+        # Un nul ne se conçoit qu’en poule et en championnat : ailleurs, personne n’avancerait
+        if issue is not None and not cote_vainqueur(issue) and not issue.forfait and match.tableau != "poule":
+            raise ValueError(f"Le match {match.cle} ne peut pas rester sans vainqueur.")
         if jouable and match.cle not in issues:
             jouables.add(match.cle)
     if inconnues := set(issues) - set(camps):

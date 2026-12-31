@@ -173,3 +173,19 @@ def test_dependants() -> None:
     assert dependants(a_treize, 2) == [9, 13, 15, 16, 20, 23, 24, 25, 26, 27, 28, 29, 30, 31]
     assert dependants(a_treize, 30) == [31]
     assert dependants(tableau(8, "simple"), 7) == []
+
+
+@pytest.mark.parametrize("format", ["simple", "double"])
+def test_une_egalite_est_refusee_en_elimination(format: str) -> None:
+    with pytest.raises(ValueError, match="sans vainqueur"):
+        resoudre(tableau(2, format), {1: Issue(a=1, b=1)})
+
+
+@pytest.mark.parametrize("format", ["simple", "championnat"])
+def test_un_forfait_inconnu_est_refuse(format: str) -> None:
+    with pytest.raises(ValueError, match="Forfait inconnu"):
+        resoudre(tableau(4, format), {1: Issue(a=2, b=0, forfait="c")})
+
+
+def test_un_nul_reste_permis_en_championnat() -> None:
+    assert 1 not in resoudre(tableau(4, "championnat"), {1: Issue(a=1, b=1)}).jouables

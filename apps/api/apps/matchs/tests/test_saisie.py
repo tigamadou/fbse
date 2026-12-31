@@ -11,6 +11,7 @@ from apps.images.models import Image
 from apps.images.services import enregistrer_image
 from apps.images.tests.fabriques import cles_du_bucket, octets_image
 from apps.inscriptions.models import Inscription
+from apps.matchs import captures
 from apps.matchs.models import Manche, Match
 from apps.matchs.services import (
     DonneesManche,
@@ -525,3 +526,16 @@ def test_un_direct_se_retire_quand_le_tournoi_n_est_plus_en_cours(statut: str) -
     assert mettre_en_direct(match(epreuve, 1), False).etat == "a-venir"
     assert not Tournoi.objects.get().en_direct
     refuse("statut : le tournoi n'est pas en cours", lambda: mettre_en_direct(match(epreuve, 1)))
+
+
+def test_une_publication_depassee_par_une_autre_saisie_ne_publie_rien() -> None:
+    epreuve, _ = epreuve_tiree(4)
+    image = capture()
+    premiere = saisir(match(epreuve, 1), avec_capture(False, image), version=1)
+    saisir(premiere, DonneesScore(a=2, b=1), version=premiere.version)
+
+    captures.publier_apres_validation(premiere)
+
+    relu = match(epreuve, 1)
+    assert (relu.capture_id, relu.capture_publique) == (None, False)
+    assert not any(publics(image))

@@ -1,10 +1,10 @@
-"""Table d'une poule, départages et qualifiés (spec 4b, § 5)."""
+"""Table d’une poule, départages, qualifiés et classement final (spec 4b, § 5)."""
 
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 
-from .resolution import cote_vainqueur
-from .types import Issue, Ligne, MatchPrevu
+from .resolution import cote_vainqueur, resoudre, sorties
+from .types import Issue, Ligne, MatchPrevu, PhaseJouee, Rang, Resolution
 
 
 def annules(matchs: Sequence[MatchPrevu], issues: Mapping[int, Issue], disqualifies: Collection[int]) -> set[int]:
@@ -144,3 +144,121 @@ def qualifier(tables: Sequence[Sequence[Ligne]], qualifies: int) -> tuple[list[i
                 participants.append(lignes[rang].participant)
                 origines[lignes[rang].participant] = poule
     return participants, origines
+
+
+def classer(phases: Sequence[PhaseJouee]) -> list[Rang]:
+    """Classement final, phases dans l'ordre joué. Refuse par ValueError une phase inachevée.
+
+    Les éliminés d'une phase viennent après tous ceux de la suivante, à des places contiguës.
+    """
+    rangs: list[Rang] = []
+    places: set[int] = set()
+    for phase in reversed(phases):
+        groupes, aleatoires = _groupes(phase)
+        for groupe in groupes:
+            membres = [p for p in groupe if p not in places]
+            de = len(places) + 1
+            places.update(membres)
+            rangs += [Rang(participant=p, de=de, a=len(places), aleatoire=p in aleatoires) for p in membres]
+    return sorted(rangs, key=lambda rang: (rang.de, rang.participant))
+
+
+def _groupes(phase: PhaseJouee) -> tuple[list[list[int]], set[int]]:
+    """Participants d'une phase, du meilleur paquet d'ex æquo au moins bon, et ceux que le sort a départagés."""
+    ignores = annules(phase.matchs, phase.issues, phase.disqualifies)
+    resolution = resoudre(phase.matchs, {cle: issue for cle, issue in phase.issues.items() if cle not in ignores})
+    if resolution.jouables - ignores:
+        raise ValueError("Le classement attend la fin : une phase n'est pas terminée.")
+    if not phase.matchs:
+        # Moins de deux qualifiés : la phase n'a rien à jouer
+        return [list(phase.participants)], set()
+    if phase.reglage.format in ("poules", "championnat"):
+        return _groupes_de_poules(phase)
+    return _groupes_d_elimination(phase, resolution), set()
+
+
+def _groupes_de_poules(phase: PhaseJouee) -> tuple[list[list[int]], set[int]]:
+    """Par rang de poule, toutes poules confondues ; les disqualifiés ensemble, en dernier."""
+    lignes = [
+        ligne
+        for groupe in sorted({m.groupe for m in phase.matchs if m.groupe is not None})
+        for ligne in table(phase.matchs, phase.issues, groupe, phase.tirages.get(groupe, {}), phase.disqualifies)
+    ]
+    actives = [ligne for ligne in lignes if not ligne.disqualifie]
+    groupes = [
+        [ligne.participant for ligne in actives if ligne.rang == rang] for rang in sorted({x.rang for x in actives})
+    ]
+    groupes.append([ligne.participant for ligne in lignes if ligne.disqualifie])
+    return groupes, {ligne.participant for ligne in lignes if ligne.aleatoire}
+
+
+def _groupes_d_elimination(phase: PhaseJouee, resolution: Resolution) -> list[list[int]]:
+    """Par tour de sortie, du champion aux éliminés du premier tour."""
+    tableaux: dict[str, list[MatchPrevu]] = {}
+    for match in sorted(phase.matchs, key=lambda m: m.cle):
+        tableaux.setdefault(match.tableau, []).append(match)
+
+    def vainqueur(match: MatchPrevu) -> list[int]:
+        gagnant = sorties(resolution.camps[match.cle], phase.issues.get(match.cle))[0]
+        return [gagnant.valeur] if gagnant is not None and gagnant.valeur is not None else []
+
+    def elimines(match: MatchPrevu) -> list[int]:
+        """Les perdants d'un match joué ; les deux en cas de double forfait, personne pour un camp qui passe seul."""
+        issue = phase.issues.get(match.cle)
+        if issue is None:
+            return []
+        a, b = (camp.valeur for camp in resolution.camps[match.cle])
+        assert a is not None  # noqa: S101 : un match joué réunit deux participants
+        assert b is not None  # noqa: S101
+        return {"a": [b], "b": [a], "": [a, b]}[cote_vainqueur(issue)]
+
+    if phase.reglage.format == "simple":
+        return _sorties_en_simple(tableaux, vainqueur, elimines)
+    return _sorties_en_double(tableaux, resolution, vainqueur, elimines)
+
+
+Lecture = Callable[[MatchPrevu], list[int]]
+
+
+def _sorties_en_simple(
+    tableaux: Mapping[str, Sequence[MatchPrevu]], vainqueur: Lecture, elimines: Lecture
+) -> list[list[int]]:
+    finale = tableaux["gagnants"][-1]
+    petite = tableaux.get("petite-finale", [])
+    groupes = [vainqueur(finale), elimines(finale)]
+    for match in petite:
+        groupes += [vainqueur(match), elimines(match)]
+    for tour in range(finale.tour - 1, 0, -1):
+        # Le perdant d'une demi-finale dispute la petite finale : seul un double forfait l'élimine là
+        va_en_petite_finale = bool(petite) and tour == finale.tour - 1
+        groupes.append(
+            [
+                p
+                for match in tableaux["gagnants"]
+                if match.tour == tour
+                for p in elimines(match)
+                if not va_en_petite_finale or len(elimines(match)) == 2
+            ]
+        )
+    return groupes
+
+
+def _sorties_en_double(
+    tableaux: Mapping[str, Sequence[MatchPrevu]], resolution: Resolution, vainqueur: Lecture, elimines: Lecture
+) -> list[list[int]]:
+    premiere, second = tableaux["grande-finale"]
+    decisive = premiere if second.cle in resolution.sans_objet else second
+    groupes = [vainqueur(decisive), elimines(decisive)]
+    perdants = tableaux.get("perdants", [])
+    for tour in range(max((m.tour for m in perdants), default=1), 0, -1):
+        # Au tableau gagnant, seul un double forfait élimine : avec le tour perdant qu'il aurait rejoint
+        groupes.append(
+            [p for m in perdants if m.tour == tour for p in elimines(m)]
+            + [
+                p
+                for m in tableaux["gagnants"]
+                if max(1, 2 * (m.tour - 1)) == tour and len(elimines(m)) == 2
+                for p in elimines(m)
+            ]
+        )
+    return groupes

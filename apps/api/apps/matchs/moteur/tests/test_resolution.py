@@ -79,7 +79,7 @@ def test_double_forfait_au_tableau_gagnant_exempte_la_place_perdante() -> None:
 
 def test_double_forfait_en_finale_des_gagnants() -> None:
     matchs = tableau(4)  # M1, M2 ; M3 finale gagnants ; M4, M5 perdants ; M6, M7 grande finale
-    resolution, issues = derouler(matchs, lambda m: DOUBLE if m.cle == 3 else A)
+    resolution, issues = derouler(matchs, lambda m, _: DOUBLE if m.cle == 3 else A)
     assert camps(resolution, 6) == (EXEMPT, P(4))
     assert set(issues) == {1, 2, 3, 4}
     assert {5, 6} <= resolution.exemptes
@@ -91,7 +91,7 @@ def test_double_forfait_en_finale_des_gagnants() -> None:
 
 def test_double_forfait_en_finale_des_perdants() -> None:
     matchs = tableau(4)
-    resolution, issues = derouler(matchs, lambda m: DOUBLE if m.cle == 5 else A)
+    resolution, issues = derouler(matchs, lambda m, _: DOUBLE if m.cle == 5 else A)
     assert camps(resolution, 6) == (P(1), EXEMPT)
     assert 6 not in issues
     assert resolution.finie
@@ -99,7 +99,7 @@ def test_double_forfait_en_finale_des_perdants() -> None:
 
 def test_double_forfait_aux_deux_demi_finales() -> None:
     matchs = tableau(4, "simple", petite_finale=True)
-    resolution, issues = derouler(matchs, lambda _: DOUBLE)
+    resolution, issues = derouler(matchs, lambda *_: DOUBLE)
     assert set(issues) == {1, 2}
     assert camps(resolution, 3) == camps(resolution, 4) == (EXEMPT, EXEMPT)
     assert resolution.finie
@@ -108,12 +108,12 @@ def test_double_forfait_aux_deux_demi_finales() -> None:
 @pytest.mark.parametrize("format", ["simple", "double"])
 def test_double_forfait_en_finale(format: str) -> None:
     matchs = tableau(2, format)
-    resolution, _ = derouler(matchs, lambda _: DOUBLE)
+    resolution, _ = derouler(matchs, lambda *_: DOUBLE)
     assert resolution.finie
 
 
 def test_double_forfait_au_premier_match_de_grande_finale() -> None:
-    resolution, issues = derouler(tableau(4), lambda m: DOUBLE if m.cle == 6 else A)
+    resolution, issues = derouler(tableau(4), lambda m, _: DOUBLE if m.cle == 6 else A)
     assert 7 not in issues
     assert camps(resolution, 7) == (EXEMPT, EXEMPT)
     assert 7 in resolution.sans_objet
@@ -122,7 +122,7 @@ def test_double_forfait_au_premier_match_de_grande_finale() -> None:
 
 def test_double_forfait_au_second_match_de_grande_finale() -> None:
     choix = {6: B, 7: DOUBLE}
-    resolution, issues = derouler(tableau(4), lambda m: choix.get(m.cle, A))
+    resolution, issues = derouler(tableau(4), lambda m, _: choix.get(m.cle, A))
     assert issues[7] == DOUBLE
     assert resolution.finie
 
@@ -139,7 +139,7 @@ def test_deux_doubles_forfaits_voisins_font_avancer_l_adversaire_suivant() -> No
 
 @pytest.mark.parametrize("issue", [A, FORFAIT_B])
 def test_pas_de_second_match_si_le_camp_a_gagne(issue: Issue) -> None:
-    resolution, issues = derouler(tableau(4), lambda m: issue if m.cle == 6 else A)
+    resolution, issues = derouler(tableau(4), lambda m, _: issue if m.cle == 6 else A)
     assert 7 not in issues
     assert resolution.sans_objet == {7}
     assert resolution.finie

@@ -514,3 +514,14 @@ def test_une_image_deja_publiee_ailleurs_n_est_pas_une_capture() -> None:
 
     # Elle sert peut-être un article : ses déclinaisons restent
     assert all(publics(image))
+
+
+@pytest.mark.parametrize("statut", ["a-venir", "inscriptions-ouvertes", "annule"])
+def test_un_direct_se_retire_quand_le_tournoi_n_est_plus_en_cours(statut: str) -> None:
+    epreuve, _ = epreuve_tiree(4)
+    mettre_en_direct(match(epreuve, 1))
+    passer(epreuve.tournoi, statut)
+
+    assert mettre_en_direct(match(epreuve, 1), False).etat == "a-venir"
+    assert not Tournoi.objects.get().en_direct
+    refuse("statut : le tournoi n'est pas en cours", lambda: mettre_en_direct(match(epreuve, 1)))

@@ -351,9 +351,10 @@ def planifier(match: Match, *, horaire: datetime | None, poste: str = "") -> Mat
 
 @transaction.atomic
 def mettre_en_direct(match: Match, en_direct: bool = True) -> Match:
-    """Posé à la main ; le score y met fin."""
+    """Posé à la main ; le score y met fin. Il se retire quel que soit le statut du tournoi."""
     epreuve, lu = _reserver(match)
-    _verifier_en_cours(epreuve.tournoi)
+    if en_direct:
+        _verifier_en_cours(epreuve.tournoi)
     _verifier_les_camps(lu)
     if lu.etat == Match.Etat.TERMINE:
         raise SaisieRefusee("match : déjà terminé")

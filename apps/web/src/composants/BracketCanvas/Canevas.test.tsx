@@ -614,28 +614,83 @@ test('le pas change : le match qui a le focus garde sa place, même loin du cent
   expect(hautAEcran(voisin)).toBeCloseTo(place);
 });
 
-test('le pas change : le match choisi, à l’écran, garde sa place', () => {
-  const { vue, changer } = loinDuHaut();
-  const choisi = autreRangee(auCentre());
+/** Choisit un match de l’extérieur, comme le fait le bracket. */
+const selectionner = (vue: ReturnType<typeof rendre>, numero: number) =>
   vue.rerender(
     <Canevas
       bracket={doubleElimination(128)}
       langue="fr"
       textes={fr.canevas}
-      selection={choisi}
+      selection={numero}
       onChoisir={onChoisir}
       lienAffichage="/affichage"
     />,
   );
+const rangee = (numero: number) => bouton(numero).parentElement!.style.top;
+/** Au moins en partie dans le cadre, en hauteur. */
+const dansLeCadre = (numero: number) => {
+  const zoomCourant = vueLue()[2]!;
+  return hautAEcran(numero) + 80 * zoomCourant > 0 && hautAEcran(numero) < CADRE.hauteur;
+};
+
+test('le pas change : le match choisi, à l’écran, garde sa place', () => {
+  const { vue, changer } = loinDuHaut();
+  const choisi = autreRangee(auCentre());
+  selectionner(vue, choisi);
   // Entier à l’écran, et sur une autre rangée que le match du centre
   const place = hautAEcran(choisi);
   expect(place).toBeGreaterThanOrEqual(0);
   expect(place + 80).toBeLessThanOrEqual(CADRE.hauteur);
-  const rangee = (n: number) => bouton(n).parentElement!.style.top;
   expect(rangee(auCentre())).not.toBe(rangee(choisi));
 
   changer(98);
   expect(hautAEcran(choisi)).toBeCloseTo(place);
+});
+
+test('le pas change à 125 % : le match au centre de la vue garde sa place', () => {
+  const { changer } = loinDuHaut();
+  fireEvent.click(screen.getByRole('button', { name: 'Agrandir' }));
+  expect(zoom()).toBe('125\u00a0%');
+  const regarde = auCentre();
+  const place = hautAEcran(regarde);
+
+  changer(98);
+  expect(hautAEcran(regarde)).toBeCloseTo(place);
+});
+
+test.each([
+  ['qui a le focus', (_: ReturnType<typeof rendre>, numero: number) => act(() => bouton(numero).focus())],
+  ['choisi', selectionner],
+])('le pas change : un match %s mais sorti du cadre n’est plus suivi', (_, designer) => {
+  const { vue, changer } = loinDuHaut();
+  const sorti = autreRangee(auCentre());
+  designer(vue, sorti);
+  pointeur('pointerDown', cadre(), 600, 500);
+  pointeur('pointerMove', cadre(), 600, -200);
+  pointeur('pointerUp', cadre(), 600, -200);
+  const regarde = auCentre();
+  expect(dansLeCadre(sorti)).toBe(false);
+  expect(dansLeCadre(regarde)).toBe(true);
+  expect(rangee(regarde)).not.toBe(rangee(sorti));
+  const place = hautAEcran(regarde);
+
+  changer(98);
+  expect(hautAEcran(regarde)).toBeCloseTo(place);
+});
+
+test('le pas change : le match qui a le focus passe avant le match choisi', () => {
+  const { vue, changer } = loinDuHaut();
+  const choisi = auCentre();
+  const actif = autreRangee(choisi);
+  act(() => bouton(actif).focus());
+  selectionner(vue, choisi);
+  expect(document.activeElement).toBe(bouton(actif));
+  expect([dansLeCadre(actif), dansLeCadre(choisi)]).toEqual([true, true]);
+  expect(rangee(actif)).not.toBe(rangee(choisi));
+  const place = hautAEcran(actif);
+
+  changer(98);
+  expect(hautAEcran(actif)).toBeCloseTo(place);
 });
 
 test('à l’ouverture aussi, le pas qui change laisse le match de départ à sa place', () => {

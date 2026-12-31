@@ -22,7 +22,7 @@ import type { Traduction } from '@/i18n/dictionnaire';
 import type fr from '@/i18n/dictionnaires/bracket.fr';
 import type { Langue } from '@/i18n/langues';
 import { BracketMatch } from '../BracketMatch/BracketMatch';
-import { disposer, NOEUD } from './disposition';
+import { disposer, type Noeud, NOEUD } from './disposition';
 import { MiniCarte } from './MiniCarte';
 import { type Touche, voisin } from './voisin';
 import { ajuster, deplacer, limites, montrer, type Point, type Taille, type Vue, zoomer } from './vue';
@@ -129,7 +129,7 @@ export function Canevas({ bracket, langue, textes, selection, onChoisir, lienAff
     changer((avant) => zoomer(avant, facteur, point, limites(disposition, taille())), avecTransition);
   const toutAjuster = () => changer(() => ajuster(disposition, taille()), true);
 
-  const voir = (numero: number) => {
+  const voir = (numero: number, avecTransition = true) => {
     const noeud = disposition.noeuds.find((n) => n.numero === numero);
     if (!noeud) return;
     changer((avant) => {
@@ -143,7 +143,29 @@ export function Canevas({ bracket, langue, textes, selection, onChoisir, lienAff
       return gauche < mini.offsetLeft + mini.offsetWidth && depassement > 0
         ? { ...vers, y: vers.y - depassement }
         : vers;
-    }, true);
+    }, avecTransition);
+  };
+
+  /**
+   * Le match que le lecteur regarde dans cette disposition : celui qui a le focus, sinon le choisi, s'ils sont dans le
+   * cadre ; sinon le départ tant que la vue n'a pas bougé, puis le plus proche du centre.
+   */
+  const regarde = (noeuds: Noeud[], haut: number, immobile: boolean): Noeud | undefined => {
+    const { x, y, z } = vueCourante.current;
+    const { largeur, hauteur: place } = taille();
+    const aLEcran = (n: Noeud) =>
+      (n.x + NOEUD.largeur) * z + x > 0 && n.x * z + x < largeur && (n.y + haut) * z + y > 0 && n.y * z + y < place;
+    const ecart = (n: Noeud) =>
+      Math.hypot((n.x + NOEUD.largeur / 2) * z + x - largeur / 2, (n.y + haut / 2) * z + y - place / 2);
+    const actif = cadre.current!.contains(document.activeElement) ? numeroDe(document.activeElement!) : null;
+    const suivi = [actif, selection]
+      .map((numero) => noeuds.find((n) => n.numero === numero))
+      .find((n) => n && aLEcran(n));
+    if (suivi) return suivi;
+    if (immobile) return noeuds.find((n) => n.numero === depart?.numero);
+    // Un match du cadre, même dans un coin, avant un match dehors
+    const dehors = (n: Noeud) => (aLEcran(n) ? 0 : 1);
+    return noeuds.toSorted((a, b) => dehors(a) - dehors(b) || ecart(a) - ecart(b))[0];
   };
 
   // Le panneau rétrécit le cadre : le match choisi reste à l’écran
@@ -152,11 +174,22 @@ export function Canevas({ bracket, langue, textes, selection, onChoisir, lienAff
     // eslint-disable-next-line react-hooks/exhaustive-deps -- au choix seulement : ensuite la vue est au lecteur
   }, [selection]);
 
-  // Au montage, puis tant que le lecteur n'a rien déplacé : les cartes mesurées écartent les rangées
+  // Le pas des rangées suit la carte la plus haute. Quand il change, le match regardé garde sa place dans le cadre ; tant
+  // que le lecteur n'a rien déplacé, le match de départ reste de plus à l'écran
   const ouverture = useRef<Vue | null>(null);
+  const posee = useRef<{ noeuds: Noeud[]; hauteur: number } | null>(null);
   useLayoutEffect(() => {
-    if (ouverture.current && ouverture.current !== vueCourante.current) return;
-    if (depart) voir(depart.numero);
+    const avant = posee.current;
+    posee.current = { noeuds: disposition.noeuds, hauteur };
+    const immobile = !avant || ouverture.current === vueCourante.current;
+
+    const ancien = avant && regarde(avant.noeuds, avant.hauteur, immobile);
+    const nouveau = ancien && disposition.noeuds.find((n) => n.numero === ancien.numero);
+    // Sans transition : la carte ne doit pas paraître bouger
+    if (nouveau) changer((v) => (nouveau.y === ancien.y ? v : { ...v, y: v.y + (ancien.y - nouveau.y) * v.z }), false);
+
+    if (!immobile) return;
+    if (depart) voir(depart.numero, !avant);
     ouverture.current = vueCourante.current;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- à la mesure des cartes seulement
   }, [hauteur]);

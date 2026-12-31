@@ -308,3 +308,54 @@ test('dans le panneau, le gagnant se lit par la graisse, jamais par la couleur',
   await expect(cellules).toHaveCount(3);
   await plusGras(cellules.nth(1), cellules.nth(2));
 });
+
+test('un en-tête qui passe à deux lignes, puis revient : le match regardé ne bouge pas', async ({ page }) => {
+  await ouvrir(page, `${ADRESSE}?cas=128`);
+  await cadre(page).scrollIntoViewIfNeeded();
+  const boite = (await cadre(page).boundingBox())!;
+  const y = boite.y + boite.height / 3;
+  // Le lecteur part vers les premiers tours, où les matchs sont serrés, loin sous le haut du tableau
+  for (let i = 0; i < 4; i += 1) {
+    await page.mouse.move(boite.x + 4, y);
+    await page.mouse.down();
+    await page.mouse.move(boite.x + boite.width - 4, y, { steps: 5 });
+    await page.mouse.up();
+  }
+  const numero = await cadre(page).evaluate((c) => {
+    const bord = c.getBoundingClientRect();
+    const ecart = (b: Element) => {
+      const n = b.getBoundingClientRect();
+      return Math.hypot(n.x + n.width / 2 - bord.x - bord.width / 2, n.y + n.height / 2 - bord.y - bord.height / 2);
+    };
+    const boutons = Array.from(c.querySelectorAll('button[data-numero]')).sort((a, b) => ecart(a) - ecart(b));
+    return Number(boutons[0]!.getAttribute('data-numero'));
+  });
+  // Amené au milieu du cadre : c'est lui que le lecteur regarde
+  const centreDe = async () => (await bouton(page, numero).boundingBox())!;
+  const vise = await centreDe();
+  await page.mouse.move(boite.x + boite.width / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(
+    boite.x + boite.width - vise.x - vise.width / 2 + boite.x,
+    y + boite.y + boite.height / 2 - vise.y - vise.height / 2,
+    {
+      steps: 5,
+    },
+  );
+  await page.mouse.up();
+  await expect(bouton(page, numero)).toBeInViewport({ ratio: 1 });
+  const haut = async () => (await bouton(page, numero).boundingBox())!.y;
+  const rang = () => bouton(page, numero).evaluate((b) => parseFloat(b.parentElement!.style.top));
+  const [place, pas] = [await haut(), await rang()];
+  // La carte la plus haute du tableau, loin du regard, gagne une ligne
+  const entete = page.locator('.c-bracket-canvas__noeud:has(.is-direct) .c-bracket-match__entete');
+
+  await entete.evaluate((e) => ((e as HTMLElement).style.minHeight = '60px'));
+  await expect.poll(rang).toBeGreaterThan(pas);
+  expect(Math.abs((await haut()) - place)).toBeLessThan(1);
+  await expect(bouton(page, numero)).toBeInViewport({ ratio: 1 });
+
+  await entete.evaluate((e) => ((e as HTMLElement).style.minHeight = ''));
+  await expect.poll(rang).toBe(pas);
+  expect(Math.abs((await haut()) - place)).toBeLessThan(1);
+});

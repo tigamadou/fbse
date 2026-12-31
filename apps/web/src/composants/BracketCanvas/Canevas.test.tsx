@@ -414,15 +414,20 @@ test('des cartes mesurées plus hautes gardent le match de départ à l’écran
   expect(hautAEcran(29) + 190).toBeLessThanOrEqual(CADRE.hauteur);
 });
 
-test('une vue déplacée par le lecteur n’est plus replacée', () => {
+test('une vue déplacée par le lecteur n’est plus ramenée sur le départ', () => {
   const mesurer = observateur();
   vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(190);
   rendre(bas);
-  fireEvent.click(screen.getByRole('button', { name: 'Agrandir' }));
-  const avant = transformation();
+  // Loin du départ, M29, qui est en bas du tableau
+  pointeur('pointerDown', cadre(), 100, 100);
+  pointeur('pointerMove', cadre(), 600, 500);
+  pointeur('pointerUp', cadre(), 600, 500);
+  const regarde = auCentre();
+  const place = hautAEcran(regarde);
 
   mesurer();
-  expect(transformation()).toBe(avant);
+  expect(hautAEcran(regarde)).toBeCloseTo(place);
+  expect(hautAEcran(29)).toBeGreaterThan(CADRE.hauteur);
 });
 
 test('le cadre de la mini-carte reste dans son dessin', () => {
@@ -531,4 +536,106 @@ test('en anglais, les outils', () => {
 
   for (const nom of ['Zoom in', 'Zoom out', 'Fit']) expect(screen.getByRole('button', { name: nom })).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Display mode' })).toBeTruthy();
+});
+
+/** La carte dont le centre est le plus près de celui du cadre : ce que le lecteur regarde. */
+const auCentre = (): number => {
+  const [, x = '0', y = '0', z] = transformation().match(/translate\((-?[\d.]+)px(?:, (-?[\d.]+)px)?\) scale\((.*)\)/)!;
+  const ecart = (b: HTMLButtonElement) => {
+    const { left, top } = b.parentElement!.style;
+    const dx = (parseFloat(left) + 98) * Number(z) + Number(x) - cadre().clientWidth / 2;
+    const dy = (parseFloat(top) + 40) * Number(z) + Number(y) - cadre().clientHeight / 2;
+    return Math.hypot(dx, dy);
+  };
+  return Number(boutons().sort((a, b) => ecart(a) - ecart(b))[0]!.dataset.numero);
+};
+
+/** 128 joueurs, des cartes dont le test change la hauteur ; la vue est descendue loin du haut. */
+function loinDuHaut(selection: number | null = null) {
+  const mesurer = observateur();
+  const carte = { hauteur: 80 };
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(() => carte.hauteur);
+  const vue = rendre(doubleElimination(128), selection);
+  mesurer();
+  pointeur('pointerDown', cadre(), 600, 500);
+  pointeur('pointerMove', cadre(), 500, -2500);
+  pointeur('pointerUp', cadre(), 500, -2500);
+  const changer = (hauteur: number) => {
+    carte.hauteur = hauteur;
+    mesurer();
+  };
+  return { vue, changer };
+}
+
+test('le pas change : le match au centre de la vue garde sa place, sans transition', () => {
+  const { changer } = loinDuHaut();
+  const regarde = auCentre();
+  const place = hautAEcran(regarde);
+  const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+
+  changer(98);
+  expect(hautAEcran(regarde)).toBeCloseTo(place);
+  expect(couche().className).not.toContain('is-anime');
+  changer(80);
+  expect(hautAEcran(regarde)).toBeCloseTo(place);
+  expect(focus).not.toHaveBeenCalled();
+});
+
+test('le pas change : le match qui a le focus garde sa place, même loin du centre', () => {
+  const { changer } = loinDuHaut();
+  const regarde = auCentre();
+  const voisin = regarde - 2;
+  act(() => bouton(voisin).focus());
+  const place = hautAEcran(voisin);
+
+  changer(98);
+  expect(hautAEcran(voisin)).toBeCloseTo(place);
+});
+
+test('le pas change : le match choisi, à l’écran, garde sa place', () => {
+  const premier = loinDuHaut();
+  const choisi = auCentre() - 2;
+  premier.vue.unmount();
+
+  const { changer } = loinDuHaut(choisi);
+  const place = hautAEcran(choisi);
+  changer(98);
+  expect(hautAEcran(choisi)).toBeCloseTo(place);
+});
+
+test('à l’ouverture aussi, le pas qui change laisse le match de départ à sa place', () => {
+  const mesurer = observateur();
+  const carte = { hauteur: 98 };
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(() => carte.hauteur);
+  rendre(bas);
+  mesurer();
+  const place = hautAEcran(29);
+
+  carte.hauteur = 80;
+  mesurer();
+  expect(hautAEcran(29)).toBeCloseTo(place);
+});
+
+test('le pas change : un match du cadre est suivi avant un match plus central mais dehors', () => {
+  const mesurer = observateur();
+  const carte = { hauteur: 80 };
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(() => carte.hauteur);
+  // Un cadre très large et très plat : M5 y est, loin sur le côté ; la finale, plus proche du centre, est juste dessous
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(10_000);
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(20);
+  rendre(eliminationSimple(8));
+  const glisser = (dy: number) => {
+    pointeur('pointerDown', cadre(), 0, 0);
+    pointeur('pointerMove', cadre(), 0, dy);
+    pointeur('pointerUp', cadre(), 0, dy);
+  };
+  glisser(5000);
+  glisser(-74);
+  expect(auCentre()).toBe(7);
+  expect(hautAEcran(7)).toBeGreaterThan(20);
+  const place = hautAEcran(5);
+
+  carte.hauteur = 98;
+  mesurer();
+  expect(hautAEcran(5)).toBeCloseTo(place);
 });

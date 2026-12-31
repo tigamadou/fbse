@@ -1,7 +1,7 @@
 """Le registre des copies publiques à supprimer : un échec du stockage ou un arrêt ne laisse rien en ligne."""
 
 from collections.abc import Callable, Iterator
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import contextmanager
 from threading import Event, Thread
 from typing import Any
@@ -17,7 +17,7 @@ from apps.inscriptions.tests.concurrence import DELAI
 from apps.matchs import calcul, captures
 from apps.matchs.models import CopieASupprimer, Match
 from apps.matchs.periodique import PLANIFICATION
-from apps.matchs.services import DonneesScore, envoyer_capture, retirer_capture, saisir
+from apps.matchs.services import DonneesScore, SaisieRefusee, envoyer_capture, retirer_capture, saisir
 from apps.matchs.tasks import supprimer_les_copies
 from apps.matchs.tests.aides import epreuve_tiree, match
 from apps.tournois.models import Tournoi
@@ -294,15 +294,16 @@ def test_une_note_rejouee_avant_la_publication_l_abandonne() -> None:
 
 
 @contextmanager
-def envoi_bloque(panne: Panne, joue: Match, image: Image) -> Iterator[None]:
-    """Une saisie qui publie, dans son propre fil, arrêtée sur son dernier fichier le temps du bloc.
+def saisie_bloquee(panne: Panne, operation: str, joue: Match, image: Image) -> Iterator[Future[Match]]:
+    """Une saisie qui publie, dans son propre fil, arrêtée le temps du bloc sur cette opération du stockage, à son
+    premier passage sur l'image de partage.
 
     La base refuse au bloc d'attendre un verrou : une écriture retenue par la publication échoue au lieu de se figer.
     """
     arrive, lacher = Event(), Event()
 
     def retenir(nom: str) -> bool:
-        if nom.endswith("partage.jpg"):
+        if nom.endswith("partage.jpg") and not arrive.is_set():
             arrive.set()
             assert lacher.wait(DELAI), "l'envoi n'a jamais été libéré"
         return False
@@ -314,14 +315,14 @@ def envoi_bloque(panne: Panne, joue: Match, image: Image) -> Iterator[None]:
             arrive.set()
             connection.close()
 
-    panne("_save", retenir)
+    panne(operation, retenir)
     with ThreadPoolExecutor(max_workers=1) as fils:
         saisie = fils.submit(publier)
         try:
             assert arrive.wait(DELAI), "l'envoi n'a pas commencé"
             with connection.cursor() as curseur:
                 curseur.execute("SET lock_timeout = '3s'")
-            yield
+            yield saisie
         finally:
             with connection.cursor() as curseur:
                 curseur.execute("SET lock_timeout = 0")
@@ -362,8 +363,10 @@ def test_une_saisie_du_meme_tournoi_aboutit_pendant_un_envoi(panne: Panne) -> No
     joue, image, _ = preparer_un_envoi()
     voisin = Match.objects.get(phase=joue.phase_id, cle=2)
 
-    with envoi_bloque(panne, joue, image):
+    with saisie_bloquee(panne, "_save", joue, image) as publication:
         saisir(voisin, DonneesScore(a=2, b=0), version=voisin.version)
+        assert not publication.done()
+        assert not Match.objects.get(pk=joue.pk).capture_publique
 
     assert Match.objects.get(pk=voisin.pk).etat == "termine"
     assert Match.objects.get(pk=joue.pk).capture_publique
@@ -374,7 +377,7 @@ def test_une_saisie_du_meme_tournoi_aboutit_pendant_un_envoi(panne: Panne) -> No
 def test_ce_qui_change_pendant_un_envoi_ne_publie_rien(panne: Panne, pendant: Callable[[Match], None]) -> None:
     joue, image, avant = preparer_un_envoi()
 
-    with envoi_bloque(panne, joue, image):
+    with saisie_bloquee(panne, "_save", joue, image):
         pendant(joue)
 
     assert Match.objects.get(pk=joue.pk).capture_publique is False
@@ -387,7 +390,7 @@ def test_un_envoi_refuse_dont_la_suppression_echoue_est_rejoue(panne: Panne) -> 
     joue, image, avant = preparer_un_envoi()
     panne("delete", toujours)
 
-    with envoi_bloque(panne, joue, image):
+    with saisie_bloquee(panne, "_save", joue, image):
         masquer_un_camp(joue)
 
     assert cles_du_bucket() - avant
@@ -398,3 +401,31 @@ def test_un_envoi_refuse_dont_la_suppression_echoue_est_rejoue(panne: Panne) -> 
 
     assert cles_du_bucket() == avant
     assert not CopieASupprimer.objects.exists()
+
+
+def test_le_stockage_s_interroge_avant_les_verrous(panne: Panne) -> None:
+    joue, image, _ = preparer_un_envoi()
+    voisin = Match.objects.get(phase=joue.phase_id, cle=2)
+
+    with saisie_bloquee(panne, "exists", joue, image) as saisie:
+        saisir(voisin, DonneesScore(a=2, b=0), version=voisin.version)
+        assert not saisie.done()
+
+    assert Match.objects.get(pk=joue.pk).capture_publique
+
+
+def test_une_image_publiee_pendant_l_interrogation_reste_refusee(panne: Panne) -> None:
+    joue, image, _ = preparer_un_envoi()
+    voisin = Match.objects.get(phase=joue.phase_id, cle=2)
+
+    with (
+        pytest.raises(SaisieRefusee, match="capture : déjà celle d'un autre match"),
+        saisie_bloquee(panne, "exists", joue, image),
+    ):
+        saisir_publie(voisin, image)
+
+    assert Match.objects.get(pk=joue.pk).etat == "a-venir"
+    publie = Match.objects.select_related("capture").get(pk=voisin.pk)
+    assert publie.capture is not None
+    assert publie.capture_publique
+    assert en_ligne(publie.capture.dossier)

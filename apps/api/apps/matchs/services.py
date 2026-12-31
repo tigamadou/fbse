@@ -306,7 +306,17 @@ def _resultat_ecrit(match: Match) -> dict[str, object]:
     }
 
 
-def _capture(match: Match, score: DonneesScore) -> Image | None:
+def _a_une_copie_publique(capture: Image | None) -> bool:
+    """Seule question de la saisie au stockage, posée avant tout verrou : un stockage muet ne retient pas le tournoi.
+
+    La réponse ne vieillit pas dans le mauvais sens : une image déjà reçue ne gagne une copie que par la publication
+    d'un match qui la tient, ce que `_capture` relit en base sous les verrous.
+    """
+    image = None if capture is None else Image.objects.filter(pk=capture.pk).first()
+    return image is not None and captures.a_une_copie(image)
+
+
+def _capture(match: Match, score: DonneesScore, a_une_copie: bool) -> Image | None:
     if score.capture is None:
         if score.capture_publique:
             raise SaisieRefusee("capture_publique : sans capture")
@@ -319,7 +329,7 @@ def _capture(match: Match, score: DonneesScore) -> Image | None:
         raise SaisieRefusee("capture : déjà celle d'un autre match")
     # La copie publiée de ce match est la seule admise : une autre image publiée sert peut-être ailleurs
     publiee_ici = match.capture_publique and match.capture_id == image.pk
-    if not publiee_ici and captures.a_une_copie(image):
+    if a_une_copie and not publiee_ici:
         raise SaisieRefusee("capture : à envoyer par envoyer_capture")
     if score.capture_publique and not captures.montrable(match):
         raise SaisieRefusee("capture_publique : un des participants n'est pas affichable")
@@ -375,6 +385,7 @@ def saisir(match: Match, score: DonneesScore, *, version: int, effacer_suites: b
     Sur un match terminé, c'est une correction : ce qui a commencé en aval ne s'efface qu'avec `effacer_suites`, et le
     `motif` est obligatoire après la fin du tournoi.
     """
+    a_une_copie = _a_une_copie_publique(score.capture)
     epreuve, lu = _reserver(match)
     if version != lu.version:
         raise SaisieConcurrente(lu)
@@ -392,7 +403,7 @@ def saisir(match: Match, score: DonneesScore, *, version: int, effacer_suites: b
         raise SaisieRefusee("motif : obligatoire après la fin du tournoi")
     issue = _resultat(lu, score)
     manches = _manches(score)
-    image = _capture(lu, score)
+    image = _capture(lu, score, a_une_copie)
     avant = _resultat_ecrit(lu)
     change = (lu.score_a, lu.score_b, lu.forfait) != (score.a, score.b, score.forfait)
 

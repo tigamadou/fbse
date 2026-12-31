@@ -1,0 +1,10 @@
+@use 'abstracts' as *;
+
+// La largeur d'un nœud du tableau
+.c-bracket-demo {
+  display: flex;
+  flex-direction: column;
+  gap: sp(4);
+  width: $bracket-node-width;
+  max-width: 100%;
+}

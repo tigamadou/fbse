@@ -17,7 +17,7 @@ message clair ; deux saisies simultanées sans perte silencieuse ; enchaînement
 
 ## Exécution
 
-- **Mission** : `brackets-matchs` · **Issue** : à compléter au lancement
+- **Mission** : `brackets-matchs` · **Issue** : #467
 - **Branche** : `feature/brackets-matchs-2-modeles-services` · **Base** : `feature/brackets-matchs` · **Profil** : api
 - **Dépendances** (à fusionner avant) : `1-moteur`.
 - `make` dans le worktree du lot. Un commit par tâche (une ligne, Conventional Commits en français, sans numéro
@@ -25,9 +25,9 @@ message clair ; deux saisies simultanées sans perte silencieuse ; enchaînement
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : 🔄 en cours · Prochaine tâche : 2
 
-- [ ] **Tâche 1** Modèles, contraintes et fabriques
+- [x] **Tâche 1** Modèles, contraintes et fabriques
 - [ ] **Tâche 2** Lien court « b »
 - [ ] **Tâche 3** Configurer, tirer, figer les inscriptions
 - [ ] **Tâche 4** Saisir, planifier, mettre en direct

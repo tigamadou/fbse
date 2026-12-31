@@ -527,3 +527,30 @@ def test_un_tournoi_disparu_est_refuse(geste: Callable[[Tournoi], object]) -> No
 
     with pytest.raises(TournoiRefuse, match=r"^tournoi : n'existe plus"):
         geste(tournoi)
+
+
+def test_une_instance_perimee_n_efface_ni_le_direct_ni_la_date_de_correction() -> None:
+    perime = enregistrer_tournoi(donnees())
+    corrige_le = datetime(2027, 3, 7, 12, tzinfo=UTC)
+    ecrit = Tournoi.objects.get()
+    ecrit.en_direct, ecrit.corrige_le = True, corrige_le
+    ecrit.save()
+
+    enregistrer_tournoi(donnees(), perime)
+    changer_statut(Tournoi.objects.get(), "a-venir")
+
+    lu = Tournoi.objects.get()
+    assert (lu.en_direct, lu.corrige_le) == (True, corrige_le)
+
+
+def test_la_reecriture_des_epreuves_garde_la_date_du_tirage() -> None:
+    jeu = creer_jeu()
+    tournoi = enregistrer_tournoi(donnees(epreuves=[DonneesEpreuve(jeu=jeu)]))
+    tire_le = datetime(2027, 3, 1, 9, tzinfo=UTC)
+    epreuve = TournoiJeu.objects.get()
+    epreuve.tirage_le = tire_le
+    epreuve.save()
+
+    enregistrer_tournoi(donnees(epreuves=[DonneesEpreuve(jeu=creer_jeu()), DonneesEpreuve(jeu=jeu)]), tournoi)
+
+    assert dict(TournoiJeu.objects.values_list("ordre", "tirage_le")) == {1: None, 2: tire_le}

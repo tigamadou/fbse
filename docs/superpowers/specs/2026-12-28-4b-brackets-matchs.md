@@ -178,9 +178,14 @@ Le bracket porte une empreinte (`ETag`) : si rien n'a changé, la réponse est v
 
 ## 11. Texte légal
 
-Politique de confidentialité, nouvelle version provisoire : « Personnes présentées sur le site » gagne « les résultats de leurs matchs et leur palmarès ». Page Protection des mineurs :
+Politique de confidentialité, nouvelle version provisoire : « Personnes présentées sur le site » gagne « les résultats de leurs matchs et leur palmarès », et la
+dernière phrase sur les tournois devient (décision du porteur, 2026-12-31) :
 
-> Dans un tableau de tournoi, un joueur mineur dont le responsable légal n'a pas donné son accord apparaît comme « Joueur non affiché ».
+> Un joueur mineur sans l'accord de son responsable légal n'est jamais nommé : inscrit en son nom, il est compté, et apparaît comme « Joueur non affiché » dans les tableaux, les matchs et les classements, avec ses scores et sa place.
+
+Page Protection des mineurs (décision du porteur, 2026-12-31 : aucun accord n'est encore enregistré) :
+
+> Dans un tableau de tournoi, un joueur mineur apparaît comme « Joueur non affiché ».
 
 ## 12. Données de démonstration
 

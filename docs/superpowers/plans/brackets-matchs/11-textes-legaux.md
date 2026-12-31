@@ -50,6 +50,10 @@ Rendus à la relecture croisée ; ils priment sur le reste de ce plan.
 
 - Version `0.6` pour la confidentialité et pour la page des mineurs.
 - `parcours-3c.spec.ts` est à ce lot : plus aucun numéro de version hors de `legal.spec.ts`. Vérifié le 2026-12-30 : `parcours-4a.spec.ts` n'en porte aucun, il n'est plus à ce lot.
+- Décision du porteur, 2026-12-31 (relecture de la PR #482), qui prime sur la tâche 1 et les contraintes globales : la 0.6 réécrit la fin de la phrase de
+  la 0.5 sur les mineurs (« il est compté, et apparaît comme « Joueur non affiché » dans les tableaux, les matchs et les classements, avec ses scores et
+  sa place » / « they are counted and appear as “Player not shown” in brackets, matches and standings, with their scores and placing ») ; le paragraphe de
+  la page des mineurs ne parle plus d'accord. La spec (§ 11), hors des fichiers exclusifs, est mise à jour avec l'accord du porteur.
 
 ## Fichiers du lot (exclusifs)
 
@@ -154,7 +158,7 @@ Protection des mineurs, datée du 28 décembre 2026. Les versions précédentes 
   2. Protection des mineurs, « Ce que le site publie », paragraphe ajouté en dernier, avant `### En cas de doute` :
 
 ```markdown
-Dans un tableau de tournoi, un joueur mineur dont le responsable légal n'a pas donné son accord apparaît comme « Joueur non affiché ».
+Dans un tableau de tournoi, un joueur mineur apparaît comme « Joueur non affiché ».
 ```
 
 - [ ] **Étape 5** : créer `contenus/en-0.6.md` de la même façon (`## Privacy policy` de `en-0.5.md`,
@@ -175,7 +179,7 @@ For information only. The French version prevails.
   2. Dernier paragraphe de « What the site publishes » :
 
 ```markdown
-In a tournament bracket, a minor player whose legal guardian has not given consent appears as “Player not shown”.
+In a tournament bracket, a minor player appears as “Player not shown”.
 ```
 
 - [ ] **Étape 6** : `make test-cible T=apps/api/apps/legal` vert ; `git status` ne montre aucun ancien fichier de

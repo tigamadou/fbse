@@ -1,0 +1,357 @@
+// @vitest-environment jsdom
+import { cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import type { Bracket } from '@/api/bracket';
+import { phraseMatch } from '@/api/bracket-tours';
+import en from '@/i18n/dictionnaires/bracket.en';
+import fr from '@/i18n/dictionnaires/bracket.fr';
+import { Canevas } from './Canevas';
+import { avec, doubleElimination, eliminationSimple } from './fabrique';
+
+const CADRE = { largeur: 800, hauteur: 600 };
+const onChoisir = vi.fn();
+const capturer = vi.fn();
+
+/** jsdom ne mesure rien : le cadre reçoit une taille. */
+beforeEach(() => {
+  // jsdom refuse de capturer un pointeur qu'il n'a pas émis lui-même
+  Element.prototype.setPointerCapture = capturer;
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(CADRE.largeur);
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(CADRE.hauteur);
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  onChoisir.mockReset();
+});
+
+const enDirect = avec(doubleElimination(13), { 9: { etat: 'en-direct', vainqueur: null } });
+
+const rendre = (bracket: Bracket = enDirect, selection: number | null = null, langue: 'fr' | 'en' = 'fr') =>
+  render(
+    <Canevas
+      bracket={bracket}
+      langue={langue}
+      textes={langue === 'fr' ? fr.canevas : en.canevas}
+      selection={selection}
+      onChoisir={onChoisir}
+      lienAffichage="/tournois/otk/bracket/affichage?jeu=tekken-8"
+    />,
+  );
+
+const boutons = () => Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-numero]'));
+const bouton = (numero: number) => document.querySelector<HTMLButtonElement>(`button[data-numero="${numero}"]`)!;
+const tabulables = () => boutons().filter((b) => b.tabIndex === 0);
+const cadre = () => document.querySelector<HTMLElement>('.c-bracket-canvas__cadre')!;
+const couche = () => document.querySelector<HTMLElement>('.c-bracket-canvas__couche')!;
+const transformation = () => couche().style.transform;
+const zoom = () => document.querySelector('output')!.textContent;
+const touche = (key: string, options = {}) => fireEvent.keyDown(document.activeElement!, { key, ...options });
+const pointeur = (type: 'pointerDown' | 'pointerMove' | 'pointerUp', cible: Element, x: number, y = 0, id = 1) => {
+  const evenement = createEvent[type](cible, { button: 0, buttons: 1 });
+  // jsdom ne porte pas les coordonnées d'un PointerEvent
+  Object.defineProperties(evenement, { clientX: { value: x }, clientY: { value: y }, pointerId: { value: id } });
+  fireEvent(cible, evenement);
+};
+
+test('un bouton par match non exempté, nommé par la phrase', () => {
+  rendre();
+  const jouables = enDirect.matchs.filter((m) => m.etat !== 'exempte');
+
+  expect(boutons()).toHaveLength(jouables.length);
+  for (const m of jouables) expect(bouton(m.numero).getAttribute('aria-label')).toBe(phraseMatch(m, 'fr'));
+  expect(document.querySelectorAll('.c-bracket-match')).toHaveLength(enDirect.matchs.length);
+});
+
+test('les nœuds sont groupés par tableau et tour, nommés', () => {
+  rendre();
+
+  expect(screen.getByRole('group', { name: 'Finale gagnants' }).querySelectorAll('button')).toHaveLength(1);
+  expect(screen.getByRole('group', { name: 'Perdants, tour 2' })).toBeTruthy();
+  expect(screen.getByRole('group', { name: fr.canevas.tableau }).getAttribute('aria-describedby')).toBeTruthy();
+  expect(couche().textContent).toContain('Tableau des perdants');
+});
+
+test('une élimination simple ne nomme pas de tableau des gagnants', () => {
+  rendre(eliminationSimple(4));
+
+  expect(couche().textContent).not.toContain('Tableau des gagnants');
+  expect(couche().textContent).toContain('Demi-finales');
+});
+
+test.each([
+  ['en direct', enDirect, 9],
+  ['premier à venir', doubleElimination(13), 31],
+  ['dernier', eliminationSimple(4), 3],
+])('un seul tabindex 0 : le match %s', (_, bracket, numero) => {
+  rendre(bracket);
+
+  expect(tabulables().map((b) => Number(b.dataset.numero))).toEqual([numero]);
+});
+
+test('les flèches déplacent le focus, Origine et Fin vont aux bouts de la colonne', () => {
+  rendre();
+  bouton(9).focus();
+
+  touche('ArrowDown');
+  expect(document.activeElement).toBe(bouton(10));
+  expect(tabulables()).toEqual([bouton(10)]);
+  touche('Home');
+  expect(document.activeElement).toBe(bouton(9));
+  touche('ArrowRight');
+  expect(document.activeElement).toBe(bouton(13));
+});
+
+test('un modificateur tenu rend la touche au navigateur', () => {
+  rendre();
+  bouton(9).focus();
+
+  for (const options of [{ ctrlKey: true }, { metaKey: true }, { altKey: true }, { shiftKey: true }]) {
+    touche('ArrowDown', options);
+  }
+  touche('a');
+  expect(document.activeElement).toBe(bouton(9));
+});
+
+test('le focus amène le match à l’écran sans défilement natif', () => {
+  rendre();
+  const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+  bouton(9).focus();
+  const avant = transformation();
+
+  for (let i = 0; i < 6; i += 1) touche('ArrowRight');
+  expect(transformation()).not.toBe(avant);
+  expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
+
+  cadre().scrollLeft = 40;
+  cadre().scrollTop = 30;
+  fireEvent.scroll(cadre());
+  expect([cadre().scrollLeft, cadre().scrollTop]).toEqual([0, 0]);
+});
+
+test('Entrée choisit : le clic d’un bouton', () => {
+  rendre();
+
+  // Entrée et Espace sur un bouton natif produisent un clic sans position
+  fireEvent.click(bouton(10), { detail: 0 });
+  expect(onChoisir).toHaveBeenCalledWith(10);
+  expect(tabulables()).toEqual([bouton(10)]);
+  fireEvent.click(cadre());
+  expect(onChoisir).toHaveBeenCalledTimes(1);
+});
+
+test('le match choisi est marqué', () => {
+  rendre(enDirect, 10);
+
+  expect(bouton(10).getAttribute('aria-current')).toBe('true');
+  expect(bouton(9).getAttribute('aria-current')).toBeNull();
+});
+
+test('un glissement déplace et ne choisit pas', () => {
+  rendre();
+  const avant = transformation();
+
+  pointeur('pointerDown', bouton(10), 100, 100);
+  pointeur('pointerMove', bouton(10), 102, 101);
+  expect(transformation()).toBe(avant);
+  pointeur('pointerMove', bouton(10), 60, 70);
+  pointeur('pointerUp', cadre(), 60, 70);
+  fireEvent.click(bouton(10), { detail: 1 });
+
+  expect(capturer).toHaveBeenCalledWith(1);
+  expect(transformation()).not.toBe(avant);
+  expect(couche().className).not.toContain('is-anime');
+  expect(onChoisir).not.toHaveBeenCalled();
+
+  // Un clic franc ensuite choisit
+  pointeur('pointerDown', bouton(10), 100, 100);
+  pointeur('pointerUp', bouton(10), 100, 100);
+  fireEvent.click(bouton(10), { detail: 1 });
+  expect(onChoisir).toHaveBeenCalledWith(10);
+});
+
+test('un pointeur sorti avant de glisser est oublié ; le bouton droit est ignoré', () => {
+  rendre();
+  const avant = transformation();
+
+  pointeur('pointerDown', cadre(), 100, 100);
+  fireEvent.pointerOut(cadre());
+  fireEvent.pointerLeave(cadre(), { pointerId: 0 });
+  pointeur('pointerUp', cadre(), 100, 100);
+  fireEvent.pointerDown(cadre(), { button: 2 });
+  pointeur('pointerMove', cadre(), 10, 10);
+  expect(transformation()).toBe(avant);
+});
+
+test('deux doigts écartés zooment', () => {
+  rendre();
+
+  pointeur('pointerDown', cadre(), 300, 300, 1);
+  pointeur('pointerDown', cadre(), 400, 300, 2);
+  pointeur('pointerMove', cadre(), 500, 300, 2);
+  expect(zoom()).toBe('160\u00a0%');
+  pointeur('pointerUp', cadre(), 500, 300, 2);
+  pointeur('pointerUp', cadre(), 300, 300, 1);
+});
+
+test('boutons de zoom et pourcentage', () => {
+  rendre();
+
+  expect(zoom()).toBe('100\u00a0%');
+  fireEvent.click(screen.getByRole('button', { name: 'Agrandir' }));
+  expect(zoom()).toBe('125\u00a0%');
+  expect(couche().className).toContain('is-anime');
+  fireEvent.click(screen.getByRole('button', { name: 'Réduire' }));
+  expect(zoom()).toBe('100\u00a0%');
+});
+
+test('en anglais, le pourcentage sans espace', () => {
+  rendre(enDirect, null, 'en');
+
+  expect(zoom()).toBe('100%');
+});
+
+test('+, - et 0 au clavier', () => {
+  rendre();
+  bouton(9).focus();
+
+  touche('+', { shiftKey: true });
+  expect(zoom()).toBe('125\u00a0%');
+  touche('-');
+  touche('-');
+  expect(zoom()).toBe('80\u00a0%');
+  touche('=');
+  expect(zoom()).toBe('100\u00a0%');
+  touche('0', { shiftKey: true });
+  expect(zoom()).not.toBe('100\u00a0%');
+});
+
+test('« Ajuster » montre tout le tableau', () => {
+  rendre(doubleElimination(13));
+
+  fireEvent.click(screen.getByRole('button', { name: 'Ajuster' }));
+  const z = Number(transformation().match(/scale\((.*)\)/)![1]);
+  expect(z * parseFloat(couche().style.width)).toBeLessThanOrEqual(CADRE.largeur + 0.001);
+  expect(z * parseFloat(couche().style.height)).toBeLessThanOrEqual(CADRE.hauteur + 0.001);
+});
+
+test('la molette zoome, et en butée n’est pas retenue', () => {
+  rendre();
+  const molette = (deltaY: number, deltaMode = 0) => {
+    const evenement = new WheelEvent('wheel', { deltaY, deltaMode, cancelable: true, bubbles: true });
+    fireEvent(cadre(), evenement);
+    return evenement.defaultPrevented;
+  };
+
+  expect(molette(-100)).toBe(true);
+  expect(zoom()).toBe('116\u00a0%');
+  expect(molette(-9999)).toBe(true);
+  expect(zoom()).toBe('160\u00a0%');
+  expect(molette(-100)).toBe(false);
+  expect(molette(3, 1)).toBe(true);
+  expect(zoom()).toBe('149\u00a0%');
+});
+
+test('la mini-carte recentre, au clic et au glissement', () => {
+  rendre();
+  const mini = document.querySelector<SVGSVGElement>('.c-bracket-canvas__mini svg')!;
+  mini.getBoundingClientRect = () => new DOMRect(0, 0, 172, 124);
+
+  expect(mini.closest('[aria-hidden="true"]')).not.toBeNull();
+  expect(mini.querySelectorAll('.is-direct')).toHaveLength(1);
+  const avant = transformation();
+  pointeur('pointerDown', mini, 150, 100);
+  const apres = transformation();
+  expect(apres).not.toBe(avant);
+  pointeur('pointerMove', mini, 20, 20);
+  expect(transformation()).not.toBe(apres);
+});
+
+test('la mini-carte marque le match choisi', () => {
+  rendre(enDirect, 10);
+
+  expect(document.querySelectorAll('.c-bracket-canvas__mini .is-choisi')).toHaveLength(1);
+});
+
+test('« Plein écran » absent sans l’API', () => {
+  rendre();
+
+  expect(screen.queryByRole('button', { name: 'Plein écran' })).toBeNull();
+});
+
+test('plein écran : entre et sort', () => {
+  let plein: Element | null = null;
+  const demander = vi.fn(() => {
+    plein = document.body;
+    document.dispatchEvent(new Event('fullscreenchange'));
+    return Promise.resolve();
+  });
+  Object.defineProperties(document, {
+    fullscreenEnabled: { configurable: true, value: true },
+    fullscreenElement: { configurable: true, get: () => plein },
+    exitFullscreen: {
+      configurable: true,
+      value: () => {
+        plein = null;
+        document.dispatchEvent(new Event('fullscreenchange'));
+        return Promise.resolve();
+      },
+    },
+  });
+  HTMLElement.prototype.requestFullscreen = demander;
+  rendre();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Plein écran' }));
+  expect(demander).toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Quitter le plein écran' }));
+  expect(screen.getByRole('button', { name: 'Plein écran' })).toBeTruthy();
+
+  delete (HTMLElement.prototype as Partial<HTMLElement>).requestFullscreen;
+  Reflect.deleteProperty(document, 'fullscreenEnabled');
+  Reflect.deleteProperty(document, 'fullscreenElement');
+  Reflect.deleteProperty(document, 'exitFullscreen');
+});
+
+test('lien « Mode affichage »', () => {
+  rendre();
+
+  expect(screen.getByRole('link', { name: 'Mode affichage' }).getAttribute('href')).toBe(
+    '/tournois/otk/bracket/affichage?jeu=tekken-8',
+  );
+});
+
+test('des cartes agrandies écartent les matchs', () => {
+  const observer = vi.fn();
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(private rappel: () => void) {}
+      observe = (element: Element) => {
+        observer(element);
+        this.rappel();
+      };
+      disconnect = vi.fn();
+    },
+  );
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(190);
+  vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(172);
+  rendre();
+
+  const cartes = Array.from(document.querySelectorAll<HTMLElement>('.c-bracket-canvas__noeud'));
+  const colonne = cartes.filter((c) => c.style.left === '0px').map((c) => parseFloat(c.style.top));
+  expect(colonne[1]! - colonne[0]!).toBeGreaterThanOrEqual(190);
+  expect(observer).toHaveBeenCalled();
+
+  // La mini-carte ne recouvre pas le match qui prend le focus
+  bouton(9).focus();
+  touche('ArrowDown');
+  expect(document.activeElement).toBe(bouton(10));
+});
+
+test('sans match, un tableau vide', () => {
+  rendre({ ...enDirect, matchs: [] });
+
+  expect(boutons()).toHaveLength(0);
+});

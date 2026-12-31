@@ -59,9 +59,18 @@ test('montrer ne bouge pas si déjà visible', () => {
 });
 
 test.each([
-  [{ x: 2000, y: 100 }, { x: 1024 - 16 - 2196, y: 0 }],
-  [{ x: 100, y: 900 }, { x: 0, y: 700 - 16 - 980 }],
-  [{ x: -300, y: -300 }, { x: 316, y: 316 }],
+  [
+    { x: 2000, y: 100 },
+    { x: 1024 - 16 - 2196, y: 0 },
+  ],
+  [
+    { x: 100, y: 900 },
+    { x: 0, y: 700 - 16 - 980 },
+  ],
+  [
+    { x: -300, y: -300 },
+    { x: 316, y: 316 },
+  ],
 ])('montrer amène %o dans le cadre', (position, attendu) => {
   expect(montrer({ x: 0, y: 0, z: 1 }, { ...position, largeur: 196, hauteur: 80 }, cadre)).toEqual({
     ...attendu,

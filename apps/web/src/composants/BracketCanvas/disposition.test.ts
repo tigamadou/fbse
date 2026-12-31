@@ -82,7 +82,7 @@ test('simple avec petite finale : sous la finale, sans trait vers elle', () => {
 test('un trait va du milieu droit d’une carte au milieu gauche de la suivante', () => {
   const { traits } = disposer(eliminationSimple(4).matchs);
 
-  expect(traits.split(' M')[0]).toBe('M196 92H222V136H248');
+  expect(traits.split(' M')[0]).toBe('M196 102H222V146H248');
 });
 
 test('sans liaisons, les matchs se placent par leur position', () => {

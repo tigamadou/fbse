@@ -11,8 +11,10 @@ let reponses: (() => Promise<Response>)[] = [];
 let recharger: ReturnType<typeof vi.fn>;
 let visibilite: DocumentVisibilityState;
 
-const json = (n: number, etag = `"v${n}"`) => () =>
-  Promise.resolve(new Response(JSON.stringify({ n }), { status: 200, headers: { ETag: etag } }));
+const json =
+  (n: number, etag = `"v${n}"`) =>
+  () =>
+    Promise.resolve(new Response(JSON.stringify({ n }), { status: 200, headers: { ETag: etag } }));
 const statut = (code: number) => () => Promise.resolve(new Response(null, { status: code }));
 const horsReseau = () => Promise.reject(new TypeError('réseau'));
 /** Ne répond jamais : seul l'abandon la termine. */

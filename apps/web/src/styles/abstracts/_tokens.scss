@@ -357,6 +357,7 @@ $radius-pill: 999px;
 $shadow-card: 0 1px 2px rgb(20 20 20 / 5%);
 $shadow-raised: 0 34px 70px rgb(0 0 0 / 60%); // panneau de jeu actif
 $shadow-dialog: 0 8px 32px rgb(0 0 0 / 12%); // modales seules
+$focus-ring-width: 2px;
 $focus-ring: 2px solid $color-ink;
 $focus-ring-on-dark: 2px solid $color-on-dark;
 
@@ -560,7 +561,10 @@ $bracket-column-gap: 52px;
 $bracket-dot: 6px; // repère du tour courant
 $bracket-line: 1px solid $color-line-strong;
 $bracket-line-display: 2px solid $color-line-strong;
+$bracket-selected-ring: 0 0 0 1px $color-ink; // nœud choisi : son cadre, épaissi
 $bracket-panel-width: 360px; // détail d’un match
+// Cadre du tableau : tout entier à l’écran, pour qu’un match qui prend le focus y soit
+$bracket-canvas-height: min(70dvh, 720px);
 $minimap-size: (
   'width': 172px,
   'height': 124px,

@@ -29,8 +29,7 @@ export function useRafraichi<T>(initial: T, source: string, actif: boolean): { d
       clearTimeout(minuterie);
       minuterie = setTimeout(demander, echecs ? RALENTI[Math.min(echecs, RALENTI.length) - 1] : DELAI);
     };
-    const signaler = (retard: boolean) =>
-      setEtat((avant) => (avant.retard === retard ? avant : { ...avant, retard }));
+    const signaler = (retard: boolean) => setEtat((avant) => (avant.retard === retard ? avant : { ...avant, retard }));
 
     async function demander() {
       clearTimeout(minuterie);

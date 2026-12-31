@@ -300,3 +300,7 @@ describe('tokens', () => {
     expect(compiler("@use 'base/root';")).toMatch(/@media \(min-width: 1280px\) \{\s*:root \{\s*--header-h: 72px;/);
   });
 });
+
+test('le cadre du tableau tient dans l’écran', () => {
+  expect(valeur('$bracket-canvas-height')).toBe('min(70dvh, 720px)');
+});

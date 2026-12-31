@@ -7,6 +7,8 @@ export const PAS = { x: 248, y: 88 } as const;
 const TITRE_TABLEAU = 28;
 const TITRE_TOUR = 24;
 const ECART_SECTIONS = 32;
+/** Du bas de la carte au milieu de son cadre, où partent les traits (l’en-tête est au-dessus). */
+const TRAIT = 30;
 
 export type Noeud = { numero: number; x: number; y: number; exempt: boolean };
 export type Titre = { x: number; y: number; match: number; genre: 'tableau' | 'tour' };
@@ -73,7 +75,7 @@ export function disposer(matchs: MatchServi[], hauteur: number = NOEUD.hauteur):
       const de = places.get(m.numero);
       const vers = m.suites.vainqueur === null ? undefined : places.get(m.suites.vainqueur);
       if (!de || !vers || vers.x <= de.x) return [];
-      const [x1, y1, x2, y2] = [de.x + NOEUD.largeur, de.y + hauteur / 2, vers.x, vers.y + hauteur / 2];
+      const [x1, y1, x2, y2] = [de.x + NOEUD.largeur, de.y + hauteur - TRAIT, vers.x, vers.y + hauteur - TRAIT];
       // Le coude est juste avant la carte d'arrivée : le trait ne passe sur aucune autre colonne
       return [`M${x1} ${y1}H${x2 - (PAS.x - NOEUD.largeur) / 2}V${y2}H${x2}`];
     })

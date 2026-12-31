@@ -172,6 +172,29 @@ def test_qualifies(poules: int, par_poule: int) -> None:
     assert sorted(x for paire in paires for x in paire if x is not None) == sorted(participants)
 
 
+@pytest.mark.parametrize("fournis", [(1, 2), (0, 1, 2), (2, 4, 2), (6, 4, 3), (8, 3, 4)])
+def test_qualifies_inegaux_aucun_duel_de_meme_poule(fournis: tuple[int, ...]) -> None:
+    """« fournis » : qualifiés de chaque poule, inégaux après des disqualifications."""
+    participants = [
+        rang * 100 + poule
+        for rang in range(1, max(fournis) + 1)
+        for poule, nombre in enumerate(fournis, start=1)
+        if rang <= nombre
+    ]
+    origines = {p: p % 100 for p in participants}
+    paires = premier_tour(generer(participants, simple(), origines))
+    for a, b in paires:
+        assert a is None or b is None or origines[a] != origines[b], paires
+    places = [p for paire in paires for p in paire if p is not None]
+    assert sorted(places) == sorted(participants)
+    # Les têtes de série d'un rang restent dans la plage de ce rang
+    nus = premier_tour(generer(tetes(len(participants)), simple()))
+    for tetes_de_serie, joueurs in zip(nus, paires, strict=True):
+        for tete, joueur in zip(tetes_de_serie, joueurs, strict=True):
+            if tete is not None and joueur is not None:
+                assert joueur // 100 == participants[tete - 1] // 100, paires
+
+
 def test_qualifies_le_premier_c_ne_joue_pas_le_second_c() -> None:
     participants, origines = qualifies(3, 2)
     paires = premier_tour(generer(participants, simple(), origines))

@@ -5,6 +5,7 @@ from collections.abc import Mapping, Sequence
 from .types import MatchPrevu, Origine, Reglage
 
 EXEMPT = Origine("exempt", None)
+ETATS_ESSAYES = 100
 
 
 def generer_elimination(
@@ -156,6 +157,38 @@ def _ecarter_les_memes_poules(participants: Sequence[int], origines: Mapping[int
         for place, joueur in zip(siennes, _coupler(siennes, joueurs, permises), strict=True):
             places[place] = joueur
         fixes.update(siennes)
+    return _defaire_les_duels(places, origines, list(rangs.values()), taille)
+
+
+def _defaire_les_duels(
+    places: list[int], origines: Mapping[int, int], rangs: Sequence[Sequence[int]], taille: int
+) -> list[int]:
+    """Échange des joueurs de même rang tant qu’un duel de même poule peut disparaître."""
+    voisines = {place: siennes for siennes in rangs for place in siennes}
+
+    def duel(etat: Sequence[int], place: int) -> bool:
+        face = taille - 1 - place
+        return face < len(etat) and origines[etat[place]] == origines[etat[face]]
+
+    def mieux(depart: list[int]) -> list[int] | None:
+        # Un échange qui ne gagne rien peut ouvrir la voie au suivant : on en essaie un nombre borné à la suite
+        file, vus = [depart], {tuple(depart)}
+        for etat in file:
+            for place in (p for p in range(len(etat)) if duel(etat, p)):
+                for autre in voisines[place]:
+                    essai = list(etat)
+                    essai[place], essai[autre] = essai[autre], essai[place]
+                    paires = {min(p, taille - 1 - p) for p in (place, autre)}
+                    ecart = sum(duel(essai, p) - duel(etat, p) for p in paires)
+                    if ecart < 0:
+                        return essai
+                    if ecart == 0 and len(vus) < ETATS_ESSAYES and tuple(essai) not in vus:
+                        vus.add(tuple(essai))
+                        file.append(essai)
+        return None
+
+    while (essai := mieux(places)) is not None:
+        places = essai
     return places
 
 

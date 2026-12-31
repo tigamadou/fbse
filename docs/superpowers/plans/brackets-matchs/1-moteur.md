@@ -24,15 +24,15 @@ fait autorité). Plan de la mission `brackets-matchs`, lot `1-moteur` sur 16.
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ⬜ à faire · Prochaine tâche : aucune, lot terminé
 
-- [ ] **Tâche 1** Types, réglages, scores
-- [ ] **Tâche 2** Tableaux à élimination
-- [ ] **Tâche 3** Avancement et exemptions
-- [ ] **Tâche 4** Poules et départages
-- [ ] **Tâche 5** Classement final
-- [ ] **Tâche 6** Balayage de 2 à 256
-- [ ] **Tâche 7** Vérification du lot
+- [x] **Tâche 1** Types, réglages, scores
+- [x] **Tâche 2** Tableaux à élimination
+- [x] **Tâche 3** Avancement et exemptions
+- [x] **Tâche 4** Poules et départages
+- [x] **Tâche 5** Classement final
+- [x] **Tâche 6** Balayage de 2 à 256
+- [x] **Tâche 7** Vérification du lot
 
 > Reprise : (vide)
 

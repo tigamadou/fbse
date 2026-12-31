@@ -16,6 +16,7 @@ from apps.images.models import Image
 from apps.jeux.models import Jeu
 from apps.joueurs.services import creer_lien_court, motif_du_refus
 from apps.liens.models import Lien
+from apps.liens.services import creer_lien
 from apps.lieux.models import Lieu
 from apps.textes.models import Document
 from apps.tournois.lecture import langue_du_tournoi
@@ -34,6 +35,8 @@ from apps.tournois.models import (
     TournoiJeu,
 )
 
+# Celui de « matchs », jamais importée ici
+PREFIXE_BRACKET = "b"
 AGE_MAXIMUM = 99
 PARTICIPATION_MAX = 2_147_483_647
 NOM_MAX, LIEU_MAX, PRESENTATION_MAX, PRATIQUE_MAX, POINT_MAX = 120, 120, 1000, 160, 200
@@ -327,9 +330,12 @@ def _verrouiller(tournoi: Tournoi) -> None:
 
 
 def _lier(tournoi: Tournoi, code: str | None = None) -> None:
-    """Crée le lien court s'il manque : un tournoi n'en a jamais deux."""
-    if not Lien.objects.filter(prefixe=PREFIXE, cible=str(tournoi.pk)).exists():
-        creer_lien_court(PREFIXE, str(tournoi.pk), None if code is None else code_souhaite(code))
+    """Crée les liens courts qui manquent : un tournoi n'en a jamais deux « t ». « b », son bracket, reprend le code."""
+    cible = str(tournoi.pk)
+    liens = Lien.objects.filter(prefixe=PREFIXE, cible=cible).order_by("pk")
+    if not liens.exists():
+        creer_lien_court(PREFIXE, cible, None if code is None else code_souhaite(code))
+    creer_lien(PREFIXE_BRACKET, cible, liens.values_list("code", flat=True)[0])
 
 
 def _ecrire_les_epreuves(tournoi: Tournoi, epreuves: Sequence[DonneesEpreuve]) -> None:

@@ -25,10 +25,10 @@ message clair ; deux saisies simultanées sans perte silencieuse ; enchaînement
 
 ## Avancement
 
-Statut : 🔄 en cours · Prochaine tâche : 2
+Statut : 🔄 en cours · Prochaine tâche : 3
 
 - [x] **Tâche 1** Modèles, contraintes et fabriques
-- [ ] **Tâche 2** Lien court « b »
+- [x] **Tâche 2** Lien court « b »
 - [ ] **Tâche 3** Configurer, tirer, figer les inscriptions
 - [ ] **Tâche 4** Saisir, planifier, mettre en direct
 - [ ] **Tâche 5** Enchaînement, départage, classement, lecture

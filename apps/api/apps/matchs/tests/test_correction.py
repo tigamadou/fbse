@@ -8,6 +8,7 @@ import pytest
 from django.core.files.storage import storages
 
 from apps.images.tests.fabriques import octets_image
+from apps.inscriptions.models import Inscription
 from apps.matchs import lecture
 from apps.matchs.models import Correction, Manche, Match, TirageAuSort
 from apps.matchs.services import (
@@ -424,3 +425,27 @@ def test_la_premiere_saisie_apres_une_reouverture_ne_demande_pas_de_motif() -> N
 
     # La finale effacée se rejoue : ce n'est pas une correction
     assert gagner(epreuve, 3).etat == "termine"
+
+
+def test_les_tirages_au_sort_d_une_poule_suivante_refaite_sont_effaces() -> None:
+    """Poules, poules, élimination : les qualifiés changent, la poule qui les reçoit repart sans tirage."""
+    premieres = DonneesPhase(format="poules", manches=1, poules=2, qualifies=3)
+    secondes = DonneesPhase(format="poules", manches=1, poules=2, qualifies=1)
+    epreuve, inscriptions = epreuve_tiree(8, premieres, secondes, FINALE)
+    par_les_tetes(epreuve, inscriptions)
+    # La poule 1 des secondes réunit les têtes 1, 3 et 5 : chacun bat le suivant
+    un, trois, cinq = (inscriptions[k].pk for k in (0, 2, 4))
+    for gagnant, perdant in ((un, trois), (trois, cinq), (cinq, un)):
+        joue = next(m for m in matchs(epreuve, 2) if {m.camp_a_id, m.camp_b_id} == {gagnant, perdant})
+        gagner(epreuve, joue.cle, "a" if joue.camp_a_id == gagnant else "b", ordre=2)
+    for joue in matchs(epreuve, 2):
+        if joue.groupe == 2:
+            gagner(epreuve, joue.cle, ordre=2)
+    departager(phase(epreuve, 2), 1, [Inscription.objects.get(pk=pk) for pk in (un, trois, cinq)])
+    assert TirageAuSort.objects.filter(phase=phase(epreuve, 2)).count() == 3
+
+    # La tête 8 passe devant la tête 5 : elle prend sa place dans la poule 1
+    renverser(epreuve, inscriptions[4].pk, inscriptions[7].pk, effacer_suites=True)
+
+    assert inscriptions[7].pk in {camp for m in matchs(epreuve, 2) if m.groupe == 1 for camp in camps(m)}
+    assert not TirageAuSort.objects.filter(phase=phase(epreuve, 2), groupe=1).exists()

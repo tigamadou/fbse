@@ -218,6 +218,9 @@ def avancer(phase: Phase, effaces: dict[int, int]) -> list[Match]:
         if saisi_perdu or direct_perdu or office_perdu:
             _noter(match, effaces)
             _effacer(match)
+            # Le sort avait départagé une table qui n'existe plus
+            if match.groupe is not None:
+                phase.tirages.filter(groupe=match.groupe).delete()
         _ecrire(match, lu)
         _enregistrer(match, avant)
     _poser_l_etat(phase, bool(lu.resolution.jouables - lu.annulees))

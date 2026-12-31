@@ -1,0 +1,110 @@
+@use 'sass:map';
+@use 'abstracts' as *;
+
+.c-final-standings {
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  &__sans-vainqueur {
+    margin-bottom: sp(3);
+    color: $color-ink-2;
+
+    @include type(label);
+  }
+
+  &__ligne {
+    display: grid;
+    grid-template-areas:
+      'place nom'
+      'place detail';
+    grid-template-columns: $standings-rank-width minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+    column-gap: sp(3);
+    min-height: sp(14);
+    padding-block: sp(2);
+    border-bottom: 1px solid $color-line;
+
+    @include mq(md) {
+      grid-template-areas: 'place nom detail';
+      grid-template-columns: $standings-rank-width minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  &__place {
+    display: flex;
+    grid-area: place;
+    align-items: center;
+    gap: sp(2);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+
+    @include type(label);
+  }
+
+  // Liseré métal, jamais d'aplat
+  &__medaille {
+    flex: none;
+    width: map.get($medal-dot, 'base');
+    height: map.get($medal-dot, 'base');
+    border: 2px solid;
+    border-radius: 50%;
+
+    @include mq(md) {
+      width: map.get($medal-dot, 'md');
+      height: map.get($medal-dot, 'md');
+    }
+
+    &--or {
+      border-color: $color-gold;
+    }
+
+    &--argent {
+      border-color: $color-silver;
+    }
+
+    &--bronze {
+      border-color: $color-bronze;
+    }
+  }
+
+  &__nom {
+    grid-area: nom;
+    min-width: 0;
+    color: $color-ink;
+
+    @include type(body);
+  }
+
+  a#{&}__nom {
+    display: inline-flex;
+    justify-self: start;
+    align-items: center;
+    min-width: $tap-target;
+    min-height: $control-lg;
+  }
+
+  // « Joueur non affiché » se lit en entier : il passe à la ligne entre les mots, jamais dans un mot
+  &__nom--masque {
+    color: $color-ink-2;
+    overflow-wrap: normal;
+  }
+
+  // Le vainqueur se lit par la graisse, jamais par la couleur
+  &__ligne--vainqueur &__nom {
+    font-weight: $weight-bold;
+  }
+
+  &__detail {
+    grid-area: detail;
+    min-width: 0;
+    color: $color-ink-2;
+
+    @include type(meta);
+
+    // Le point sépare la team du département
+    span + span::before {
+      content: '· ' / '';
+    }
+  }
+}

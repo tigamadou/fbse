@@ -166,3 +166,14 @@ test.describe('« Pause » à portée', () => {
     });
   });
 });
+
+test('à partir de 768 px, « Reprendre » reste visible sans survol ni focus', async ({ page, viewport }) => {
+  test.skip(viewport!.width < 768, 'sous 768 px, le bouton est toujours visible');
+  await ouvrir(page);
+  await expect(page.getByRole('button', { name: 'Pause' })).toHaveCSS('opacity', '0');
+
+  await page.keyboard.press(' ');
+  const reprendre = page.getByRole('button', { name: 'Reprendre' });
+  await expect(reprendre).not.toBeFocused();
+  await expect(reprendre).toHaveCSS('opacity', '1');
+});

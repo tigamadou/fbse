@@ -430,19 +430,23 @@ test('une vue déplacée par le lecteur n’est plus ramenée sur le départ', (
   expect(hautAEcran(29)).toBeGreaterThan(CADRE.hauteur);
 });
 
-test('le cadre de la mini-carte reste dans son dessin', () => {
+test('le cadre de la mini-carte montre la part du tableau visible, bornée à son dessin', () => {
   const mesurer = observateur();
   rendre(eliminationSimple(4));
   mesurer();
-  const svg = document.querySelector('.c-bracket-canvas__mini svg')!;
-  const champ = svg.querySelector('.c-bracket-canvas__champ')!;
-  const [, , largeur, hauteur] = svg.getAttribute('viewBox')!.split(' ').map(Number);
-  const nombre = (nom: string) => Number(champ.getAttribute(nom));
+  const champ = () => {
+    const rectangle = document.querySelector('.c-bracket-canvas__mini .c-bracket-canvas__champ')!;
+    return ['x', 'y', 'width', 'height'].map((nom) => Number(rectangle.getAttribute(nom)));
+  };
 
-  expect(nombre('x')).toBeGreaterThanOrEqual(0);
-  expect(nombre('y')).toBeGreaterThanOrEqual(0);
-  expect(nombre('x') + nombre('width')).toBeLessThanOrEqual(largeur!);
-  expect(nombre('y') + nombre('height')).toBeLessThanOrEqual(hauteur!);
+  // Le tableau, de 496 × 220, tient dans le cadre : tout est visible
+  expect(champ()).toEqual([0, 0, 496, 220]);
+
+  // Poussé de 40 px à gauche et de 30 px en haut, autant sort du cadre
+  pointeur('pointerDown', cadre(), 100, 100);
+  pointeur('pointerMove', cadre(), 60, 70);
+  pointeur('pointerUp', cadre(), 60, 70);
+  expect(champ()).toEqual([40, 30, 456, 190]);
 });
 
 /** La translation et le zoom lus dans la transformation ; jsdom tait une ordonnée nulle. */

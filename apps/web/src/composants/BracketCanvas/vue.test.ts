@@ -90,3 +90,10 @@ test('plus grand que le cadre : le début est montré', () => {
 
   expect(montrer({ x: 0, y: 0, z: 1 }, rectangle, cadre)).toEqual({ x: -484, y: -484, z: 1 });
 });
+
+test('« Ajuster » laisse la même marge en haut et en bas d’un tableau tout en hauteur', () => {
+  const vue = ajuster({ largeur: 1000, hauteur: 2000 }, cadre);
+
+  expect(vue.z).toBeCloseTo(0.334);
+  expect(vue.y).toBeCloseTo(16);
+});

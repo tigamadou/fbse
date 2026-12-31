@@ -208,3 +208,9 @@ test('« Plein écran » demande le tableau et son panneau', () => {
   delete (HTMLElement.prototype as Partial<HTMLElement>).requestFullscreen;
   Reflect.deleteProperty(document, 'fullscreenEnabled');
 });
+
+test('en anglais, sans données : le chargement', () => {
+  render(<BracketCanvas initial={null} langue="en" source="/api/bracket" base="/en/tournois/otk" />);
+
+  expect(screen.getByRole('status').textContent).toBe('Loading the bracket…');
+});

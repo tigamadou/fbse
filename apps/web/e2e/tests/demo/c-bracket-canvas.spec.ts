@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { verifierAccessibilite } from '../../outils/accessibilite';
 import { verifierDemo } from '../../outils/demo';
 import { attendreHydratation } from '../../outils/hydratation';
@@ -277,4 +277,34 @@ test('dans le panneau, le contour du titre ne recouvre rien, et les manches sont
   // Le contour est à 2 px du titre et en mesure 2
   expect(titre.y - 4).toBeGreaterThanOrEqual(reference.y + reference.height);
   await expect(panneau(page).locator('.c-bracket-canvas__detail')).toHaveCSS('border-top-width', '1px');
+});
+const style = (l: Locator) =>
+  l.evaluate((e) => ({ graisse: Number(getComputedStyle(e).fontWeight), couleur: getComputedStyle(e).color }));
+
+/** Le gagnant se lit par la graisse, à couleur égale. */
+async function plusGras(gagnant: Locator, perdant: Locator): Promise<void> {
+  const [fort, faible] = [await style(gagnant), await style(perdant)];
+  expect(fort.graisse).toBeGreaterThan(faible.graisse);
+  expect(fort.couleur).toBe(faible.couleur);
+}
+
+test('dans le panneau, le gagnant se lit par la graisse, jamais par la couleur', async ({ page }) => {
+  await ouvrir(page);
+
+  // Le match 2, terminé, gagné par le premier camp
+  await bouton(page, 2).focus();
+  await page.keyboard.press('Enter');
+  const camps = panneau(page).locator('.c-bracket-canvas__camp');
+  await expect(camps.first()).toContainText('Vainqueur');
+  for (const partie of ['.c-bracket-canvas__nom', '.c-bracket-canvas__score']) {
+    await plusGras(camps.first().locator(partie), camps.last().locator(partie));
+  }
+  await page.keyboard.press('Escape');
+
+  // La première manche du match 29, gagnée par le premier camp
+  await bouton(page, 29).focus();
+  await page.keyboard.press('Enter');
+  const cellules = panneau(page).locator('tbody tr').first().locator('td');
+  await expect(cellules).toHaveCount(3);
+  await plusGras(cellules.nth(1), cellules.nth(2));
 });

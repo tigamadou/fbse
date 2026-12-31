@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { Bracket, LigneGroupe } from '@/api/bracket';
 import { bracket, joueur, match } from '@/app/[langue]/(demo)/demo/composants/c-bracket-match/donnees';
-import { avec, doubleElimination } from '../BracketCanvas/fabrique';
+import { avec, doubleElimination, eliminationSimple } from '../BracketCanvas/fabrique';
 import { BracketDisplay } from './BracketDisplay';
 
 let servi: Bracket;
@@ -262,4 +262,62 @@ test('sans match : le bandeau seul', () => {
   rendre(bracket({ phases: [] }));
 
   expect(racine().textContent).toContain('Aucun match pour le moment.');
+});
+
+test('flèche gauche : à l’écran précédent, et du premier au dernier', () => {
+  rendre(aVenir(doubleElimination(16)));
+  const total = Number(compteur()!.split(' ').at(-1));
+  expect(total).toBeGreaterThan(2);
+
+  touche('ArrowRight');
+  expect(compteur()).toBe(`Écran 2 sur ${total}`);
+  touche('ArrowLeft');
+  expect(compteur()).toBe(`Écran 1 sur ${total}`);
+  touche('ArrowLeft');
+  expect(compteur()).toBe(`Écran ${total} sur ${total}`);
+});
+
+test('après « Reprendre », le relais repart au bout de 15 s', async () => {
+  // La relecture à 30 s rend les mêmes données
+  servi = aVenir(doubleElimination(16));
+  rendre(servi);
+  touche(' ');
+  await attendre(40);
+  fireEvent.click(screen.getByRole('button', { name: 'Reprendre' }));
+
+  await attendre(14);
+  expect(compteur()).toContain('Écran 1 ');
+  await attendre(1);
+  expect(compteur()).toContain('Écran 2 ');
+});
+
+test('une autre phase à plusieurs écrans repart au premier', async () => {
+  const double = aVenir(doubleElimination(16));
+  rendre(double);
+  // En pause : seul le changement de phase peut ramener au premier écran
+  touche(' ');
+  const total = Number(compteur()!.split(' ').at(-1));
+  expect(total).toBeGreaterThan(1);
+  touche('ArrowRight');
+  expect(compteur()).toBe(`Écran 2 sur ${total}`);
+
+  await relire({ ...double, phase: 2, phases: [{ ordre: 2, format: 'double', manches: 3, finie: false }] });
+
+  expect(compteur()).toBe(`Écran 1 sur ${total}`);
+});
+
+test('élimination simple entièrement jouée : la finale en grand', () => {
+  rendre(eliminationSimple(8));
+
+  expect(vedettes()).toEqual(['M7']);
+});
+
+test('en anglais : téléphone, écran, pause et titre du tableau', () => {
+  rendre(aVenir(doubleElimination(16)), 'en');
+
+  expect(screen.getByText('Follow the bracket on your phone')).toBeTruthy();
+  expect(compteur()).toMatch(/^Screen 1 of \d+$/);
+  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Winners bracket');
+  fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+  expect(screen.getByRole('button', { name: 'Resume' })).toBeTruthy();
 });

@@ -439,3 +439,96 @@ test('le cadre de la mini-carte reste dans son dessin', () => {
   expect(nombre('x') + nombre('width')).toBeLessThanOrEqual(largeur!);
   expect(nombre('y') + nombre('height')).toBeLessThanOrEqual(hauteur!);
 });
+
+/** La translation et le zoom lus dans la transformation ; jsdom tait une ordonnée nulle. */
+const vueLue = () => {
+  const [, x, y = '0', z] = transformation().match(/translate\((-?[\d.]+)px(?:, (-?[\d.]+)px)?\) scale\((.*)\)/)!;
+  return [Number(x), Number(y), Number(z)];
+};
+
+test('la vue suit le glissement, dans son sens et de sa longueur', () => {
+  rendre();
+  const [x, y, z] = vueLue();
+
+  pointeur('pointerDown', cadre(), 100, 100);
+  pointeur('pointerMove', cadre(), 60, 70);
+  pointeur('pointerUp', cadre(), 60, 70);
+
+  expect(vueLue()).toEqual([x! - 40, y! - 30, z]);
+});
+
+// Quatre joueurs : un tableau de 496 × 220 ; le centrer sur son coin haut gauche met ce coin au milieu du cadre
+test.each([
+  ['bandes en haut et en bas', new DOMRect(10, 20, 248, 124), 10, 27],
+  ['bandes à gauche et à droite', new DOMRect(10, 20, 620, 110), 196, 20],
+])('la mini-carte centre le point visé : %s', (_, boite, x, y) => {
+  rendre(eliminationSimple(4));
+  const mini = document.querySelector<SVGSVGElement>('.c-bracket-canvas__mini svg')!;
+  mini.getBoundingClientRect = () => boite;
+  expect(mini.getAttribute('viewBox')).toBe('0 0 496 220');
+
+  pointeur('pointerDown', mini, x, y);
+
+  expect(vueLue()).toEqual([400, 300, 1]);
+});
+
+test('deux doigts rapprochés réduisent, et leur milieu déplace la vue', () => {
+  rendre(eliminationSimple(4));
+  expect(vueLue()).toEqual([0, 0, 1]);
+
+  pointeur('pointerDown', cadre(), 300, 300, 1);
+  pointeur('pointerDown', cadre(), 500, 300, 2);
+  // L'écart passe de 200 à 150, le milieu de 400 à 375 : zoom autour de 375, puis 25 px vers la gauche
+  pointeur('pointerMove', cadre(), 450, 300, 2);
+
+  expect(zoom()).toBe('75\u00a0%');
+  expect(vueLue()).toEqual([68.75, 75, 0.75]);
+});
+
+test.each(['ctrlKey', 'metaKey'])('%s avec +, - ou 0 reste au navigateur', (modificateur) => {
+  rendre();
+  bouton(9).focus();
+
+  for (const key of ['+', '-', '0']) {
+    // « true » : l'action par défaut n'a pas été empêchée
+    expect(fireEvent.keyDown(bouton(9), { key, [modificateur]: true }), key).toBe(true);
+    expect(zoom(), key).toBe('100\u00a0%');
+  }
+});
+
+test('au montage, sans focus ni clic, le match de départ est entier dans un petit cadre', () => {
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300);
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(200);
+  rendre(bas);
+
+  const [x, y, z] = vueLue();
+  const carte = bouton(29).parentElement!.style;
+  const [gauche, haut] = [parseFloat(carte.left) * z! + x!, parseFloat(carte.top) * z! + y!];
+  expect(document.activeElement).toBe(document.body);
+  expect(gauche).toBeGreaterThanOrEqual(0);
+  expect(gauche + 196).toBeLessThanOrEqual(300);
+  expect(haut).toBeGreaterThanOrEqual(0);
+  expect(haut + 80).toBeLessThanOrEqual(200);
+});
+
+test('un focus reçu sous un pointeur posé ne bouge pas la vue', () => {
+  rendre();
+  const avant = transformation();
+
+  pointeur('pointerDown', cadre(), 100, 100);
+  act(() => bouton(31).focus());
+  expect(transformation()).toBe(avant);
+
+  // Le pointeur levé, le même match vient à l'écran
+  pointeur('pointerUp', cadre(), 100, 100);
+  act(() => bouton(9).focus());
+  act(() => bouton(31).focus());
+  expect(transformation()).not.toBe(avant);
+});
+
+test('en anglais, les outils', () => {
+  rendre(enDirect, null, 'en');
+
+  for (const nom of ['Zoom in', 'Zoom out', 'Fit']) expect(screen.getByRole('button', { name: nom })).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Display mode' })).toBeTruthy();
+});

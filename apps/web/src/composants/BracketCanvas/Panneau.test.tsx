@@ -180,3 +180,43 @@ test('une manche sans personnages parmi d’autres : un seul tiret', () => {
 
   expect(lignes('tbody tr')).toEqual(['Manche 1Jin / Kazuya32', 'Manche 2–32']);
 });
+
+test('le vainqueur « b » seul est en gras et écrit', () => {
+  rendre(match({ vainqueur: 'b' }));
+
+  const camps = Array.from(panneau().querySelectorAll('.c-bracket-canvas__camp'));
+  expect(camps.map((c) => c.textContent!.includes('Vainqueur'))).toEqual([false, true]);
+  expect(camps.map((c) => c.classList.contains('is-winner'))).toEqual([false, true]);
+});
+
+test('dans les manches, la cellule du seul gagnant de chacune est marquée', () => {
+  rendre(
+    match({
+      detail: [
+        { ...manche(1), vainqueur: 'a' },
+        { ...manche(2), vainqueur: 'b' },
+        { ...manche(3), vainqueur: null },
+      ],
+    }),
+  );
+
+  const marques = Array.from(panneau().querySelectorAll('tbody tr'), (ligne) =>
+    Array.from(ligne.querySelectorAll('td'))
+      .slice(-2)
+      .map((cellule) => cellule.classList.contains('is-winner')),
+  );
+  expect(marques).toEqual([
+    [true, false],
+    [false, true],
+    [false, false],
+  ]);
+});
+
+test('en anglais : statut, informations, fiche et fermeture', () => {
+  rendre(match({ etat: 'en-direct', vainqueur: null, horaire: '2026-10-10T16:45:00Z', poste: 'Poste 2' }), 'en');
+
+  expect(panneau().querySelector('.c-bracket-canvas__statut')!.textContent).toBe('Live');
+  expect(lignes('.c-bracket-canvas__infos dt')).toEqual(['Time', 'Station', 'Format']);
+  expect(screen.getByRole('link', { name: 'Full match sheet' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Close panel' })).toBeTruthy();
+});

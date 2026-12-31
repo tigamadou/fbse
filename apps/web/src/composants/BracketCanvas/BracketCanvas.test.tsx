@@ -169,3 +169,42 @@ test('une nouvelle source ne garde rien de l’ancienne', () => {
   expect(document.body.textContent).toContain('Nouveau');
   expect(annonce()).toBe('');
 });
+
+test('panneau ouvert, une mise à jour ne reprend pas le focus parti ailleurs', async () => {
+  rendre();
+  ouvrir(9);
+  const ailleurs = screen.getByRole('button', { name: 'Ajuster' });
+  act(() => ailleurs.focus());
+
+  await relire(avec(direct, { 9: { score: [2, 0] } }));
+
+  expect(panneau()!.querySelector('.c-bracket-canvas__score')!.textContent).toBe('2');
+  expect(document.activeElement).toBe(ailleurs);
+});
+
+test('panneau ouvert, un autre match choisi prend le focus sur son titre', () => {
+  rendre();
+  ouvrir(9);
+  act(() => bouton(10).focus());
+
+  ouvrir(10);
+
+  expect(panneau()!.textContent).toContain('M10 ·');
+  expect(document.activeElement).toBe(panneau()!.querySelector('h2'));
+});
+
+test('« Plein écran » demande le tableau et son panneau', () => {
+  const demander = vi.fn<(this: HTMLElement) => Promise<void>>(async () => {});
+  Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, value: true });
+  HTMLElement.prototype.requestFullscreen = demander;
+  rendre();
+  ouvrir(9);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Plein écran' }));
+
+  const element = demander.mock.contexts[0]!;
+  expect(element.className).toBe('c-bracket-canvas');
+  expect(element.contains(panneau())).toBe(true);
+  delete (HTMLElement.prototype as Partial<HTMLElement>).requestFullscreen;
+  Reflect.deleteProperty(document, 'fullscreenEnabled');
+});

@@ -225,3 +225,27 @@ test('rien au démontage', async () => {
   expect(appels).toHaveLength(1);
   expect(appels[0]!.options.signal!.aborted).toBe(true);
 });
+
+test('après un échec, un 304 ramène le rythme à 30 s', async () => {
+  reponses = [horsReseau, statut(304)];
+  rendre();
+
+  await attendre(90);
+  expect(appels).toHaveLength(2);
+  await attendre(29);
+  expect(appels).toHaveLength(2);
+  await attendre(1);
+  expect(appels).toHaveLength(3);
+});
+
+test('la requête n’est abandonnée qu’au bout de 10 s', async () => {
+  reponses = [muette];
+  const { result } = rendre();
+
+  await attendre(39);
+  expect(result.current.retard).toBe(false);
+  expect(appels[0]!.options.signal!.aborted).toBe(false);
+  await attendre(1);
+  expect(result.current.retard).toBe(true);
+  expect(appels[0]!.options.signal!.aborted).toBe(true);
+});

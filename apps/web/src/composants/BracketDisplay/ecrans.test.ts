@@ -120,3 +120,23 @@ test('poules : le direct d’abord, les finies retirées ; tout fini, tous les c
 test('sans match, aucun écran', () => {
   expect(ecrans(bracket())).toEqual([]);
 });
+
+test.each([32, 64])('%i participants : chaque match est sur l’écran de ses sources', (n) => {
+  const donnees = aVenir(doubleElimination(n));
+  const jouables = donnees.matchs.filter((m) => m.etat !== 'exempte');
+  const ecranDe = new Map(ecrans(donnees).flatMap((e, i) => matchsDe(e).map((m) => [m.numero, i] as const)));
+  // Les fenêtres de trois tours se comptent depuis le dernier tour du tableau
+  const fenetre = (m: MatchServi) => {
+    const dernier = Math.max(...jouables.filter((autre) => autre.tableau === m.tableau).map((autre) => autre.tour));
+    return Math.floor((dernier - m.tour) / 3);
+  };
+  const liaisons = jouables.flatMap((source) =>
+    jouables
+      .filter((m) => m.numero === source.suites.vainqueur)
+      .filter((m) => m.tableau === source.tableau && fenetre(m) === fenetre(source))
+      .map((m) => [source.numero, m.numero] as const),
+  );
+
+  expect(liaisons.length).toBeGreaterThan(n / 2);
+  expect(liaisons.filter(([de, vers]) => ecranDe.get(de) !== ecranDe.get(vers))).toEqual([]);
+});

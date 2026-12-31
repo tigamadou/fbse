@@ -429,3 +429,23 @@ def test_une_image_publiee_pendant_l_interrogation_reste_refusee(panne: Panne) -
     assert publie.capture is not None
     assert publie.capture_publique
     assert en_ligne(publie.capture.dossier)
+
+
+def test_une_demande_deja_perimee_n_ecrit_rien_meme_un_instant(panne: Panne) -> None:
+    joue, image, avant = preparer_un_envoi()
+    # La publication est différée : la saisie est validée, la demande pas encore exécutée
+    saisi = saisir(joue, DonneesScore(a=2, b=0, capture=image), version=joue.version)
+    masquer_un_camp(saisi)
+    tentees: list[str] = []
+
+    def echouer(nom: str) -> bool:
+        tentees.append(nom)
+        return True
+
+    panne("_save", echouer)
+
+    captures.publier_apres_validation(saisi)
+
+    assert tentees == []
+    assert not CopieASupprimer.objects.exists()
+    assert cles_du_bucket() == avant

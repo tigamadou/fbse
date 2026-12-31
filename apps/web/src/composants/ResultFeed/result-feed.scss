@@ -1,0 +1,251 @@
+@use 'sass:map';
+@use 'abstracts' as *;
+
+.c-result-feed {
+  min-width: 0;
+  max-width: $result-feed-max;
+  overflow-wrap: anywhere;
+
+  // L'intitulé du jour reste à l'écran pendant qu'on lit ses lignes
+  &__entete {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: sp(1) sp(3);
+    padding: sp(2) sp(3);
+    border-bottom: 1px solid $color-line;
+    background: $color-surface-alt;
+
+    @include mq(md) {
+      padding: sp(4) 0 sp(2);
+      border-bottom-color: $color-ink;
+      background: $color-surface;
+    }
+  }
+
+  &__date {
+    font-weight: $weight-bold;
+
+    @include type(label);
+  }
+
+  // Sous md, le décompte reste lu sans être montré
+  &__total {
+    color: $color-ink-2;
+
+    @include type(meta);
+
+    @media (max-width: map.get($breakpoints, 'md') - 0.02px) {
+      @include visually-hidden;
+    }
+  }
+
+  &__ligne {
+    position: relative;
+    display: grid;
+    grid-template-areas:
+      'code nom'
+      '. meta'
+      '. podium';
+    grid-template-columns: $control-md minmax(0, 1fr);
+    align-items: center;
+    column-gap: sp(3);
+
+    // Sous md, le retrait de l'intitulé du jour (maquette 11b)
+    padding: sp(3);
+    border-bottom: 1px solid $color-line;
+
+    @include mq(md) {
+      padding-inline: 0;
+    }
+
+    @include mq(lg) {
+      grid-template-areas:
+        'code nom podium fleche'
+        'code meta podium fleche';
+      grid-template-columns: $control-md minmax(0, 1fr) minmax(0, 1fr) sp(5);
+      column-gap: sp(4);
+    }
+  }
+
+  &__code {
+    display: flex;
+    grid-area: code;
+    align-items: center;
+    justify-content: center;
+    width: $control-md;
+    height: $control-md;
+    border: 1px solid $color-line;
+    border-radius: $radius-chip;
+    background: $color-surface-alt;
+    font-family: $font-mono;
+
+    @include type(code-jeu);
+  }
+
+  &__nom {
+    grid-area: nom;
+    min-width: 0;
+    font-weight: $weight-bold;
+
+    @include type(titre-carte-sm);
+
+    @include mq(lg) {
+      align-self: end;
+    }
+  }
+
+  // Le lien couvre toute la ligne : le contour du focus l'entoure, rentré pour n'être ni rogné ni recouvert
+  &__lien {
+    // L'intitulé collant ne recouvre pas la ligne amenée à l'écran par le clavier
+    scroll-margin-top: sp(18);
+    color: $color-ink;
+    text-decoration: none;
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      content: '';
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+
+    &:focus-visible::after {
+      outline: $focus-ring;
+      outline-offset: -2px;
+
+      // Sans retrait à partir de md, le contour s'écarte dans la marge : il passerait sur la case du jeu
+      @include mq(md) {
+        inset: 0 calc(-1 * #{sp(2)});
+      }
+    }
+  }
+
+  &__ligne:has(&__lien:hover) {
+    background: $color-surface-alt;
+  }
+
+  &__ligne:has(&__lien)::after {
+    @include mq(lg) {
+      grid-area: fleche;
+      color: $color-ink-2;
+      content: '→' / '';
+    }
+  }
+
+  // Sous lg (maquette 11b), la ligne d'informations est lue sans être montrée
+  &__meta {
+    grid-area: meta;
+    color: $color-ink-2;
+
+    @include type(meta);
+
+    @media (max-width: map.get($breakpoints, 'lg') - 0.02px) {
+      @include visually-hidden;
+    }
+
+    @include mq(lg) {
+      align-self: start;
+
+      span:not(.u-sr-only) + span:not(.u-sr-only)::before {
+        content: '· ' / '';
+      }
+    }
+  }
+
+  // Les colonnes valent pour tout le podium : les noms restent alignés quelle que soit la place la plus longue
+  &__podium {
+    display: grid;
+    grid-area: podium;
+    grid-template-columns: map.get($medal-dot, 'base') minmax($result-rank-width, max-content) minmax(0, 1fr);
+    gap: sp(1) sp(2);
+    min-width: 0;
+
+    @include mq(md) {
+      grid-template-columns: map.get($medal-dot, 'md') minmax($result-rank-width, max-content) minmax(0, 1fr);
+    }
+  }
+
+  // Avec l'élément : le reset des listes annule la marge posée par une seule classe
+  ol#{&}__podium {
+    margin-top: sp(2);
+
+    @include mq(lg) {
+      margin-top: 0;
+    }
+  }
+
+  &__place {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+
+    @include type(label);
+  }
+
+  // Sans « subgrid » (Chrome avant 117, Safari avant 16) : chaque place reprend les trois colonnes
+  @supports not (grid-template-columns: subgrid) {
+    &__place {
+      grid-template-columns: map.get($medal-dot, 'base') minmax($result-rank-width, max-content) minmax(0, 1fr);
+      column-gap: sp(2);
+
+      @include mq(md) {
+        grid-template-columns: map.get($medal-dot, 'md') minmax($result-rank-width, max-content) minmax(0, 1fr);
+      }
+    }
+  }
+
+  // Liseré métal, jamais d'aplat. Posée sur la ligne de base : elle reste sur la première ligne des noms
+  &__pastille {
+    width: map.get($medal-dot, 'base');
+    height: map.get($medal-dot, 'base');
+    border: 2px solid;
+    border-radius: 50%;
+
+    @include mq(md) {
+      width: map.get($medal-dot, 'md');
+      height: map.get($medal-dot, 'md');
+    }
+
+    &--or {
+      border-color: $color-gold;
+    }
+
+    &--argent {
+      border-color: $color-silver;
+    }
+
+    &--bronze {
+      border-color: $color-bronze;
+    }
+  }
+
+  &__rang {
+    color: $color-ink-2;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+
+    @include type(meta);
+  }
+
+  &__noms {
+    min-width: 0;
+  }
+
+  // « Joueur non affiché » se lit en entier : il passe à la ligne entre les mots, jamais dans un mot
+  &__nom-camp--masque {
+    overflow-wrap: normal;
+  }
+
+  // Le vainqueur se lit par la graisse, jamais par la couleur
+  &__place--vainqueur &__noms {
+    font-weight: $weight-bold;
+  }
+}

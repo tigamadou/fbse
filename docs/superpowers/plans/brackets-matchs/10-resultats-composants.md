@@ -20,7 +20,7 @@ ni identifiant sur un podium ; sans JavaScript ; captures 11a et 11b, fr et en ;
 
 ## Exécution
 
-- **Mission** : `brackets-matchs` · **Issue** : à compléter au lancement
+- **Mission** : `brackets-matchs` · **Issue** : #473
 - **Branche** : `feature/brackets-matchs-10-resultats-composants` · **Base** : `feature/brackets-matchs` · **Profil** : complet
 - **Dépendances** (à fusionner avant) : `7-bracket-composants`.
 - `make` dans le worktree du lot.
@@ -29,14 +29,14 @@ ni identifiant sur un podium ; sans JavaScript ; captures 11a et 11b, fr et en ;
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ⬜ à faire · Prochaine tâche : aucune, PR ouverte
 
-- [ ] **Tâche 1** Types, textes et places · `feature/brackets-matchs-10-resultats-composants`
-- [ ] **Tâche 2** `c-podium` : places partagées, absentes, camps masqués
-- [ ] **Tâche 3** `c-palmares` : places partagées
-- [ ] **Tâche 4** `c-final-standings`
-- [ ] **Tâche 5** `c-result-feed`
-- [ ] **Tâche 6** Vérification du lot
+- [x] **Tâche 1** Types, textes et places · `feature/brackets-matchs-10-resultats-composants`
+- [x] **Tâche 2** `c-podium` : places partagées, absentes, camps masqués
+- [x] **Tâche 3** `c-palmares` : places partagées
+- [x] **Tâche 4** `c-final-standings`
+- [x] **Tâche 5** `c-result-feed`
+- [x] **Tâche 6** Vérification du lot
 
 > Reprise : (vide)
 

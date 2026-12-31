@@ -81,3 +81,52 @@ test('transmet srcSet et sizes à l’image, décodée sans bloquer', () => {
   expect(html).toContain('sizes="64px"');
   expect(html).toContain('decoding="async"');
 });
+
+const partage: Place = { rang: 3, a: 4, nom: 'Ayaba' };
+
+test.each([
+  ['fr', '3e\u20134e', '3e à 4e place, partagée'],
+  ['en', '3rd\u20134th', '3rd to 4th place, shared'],
+] as const)('écrit une place partagée en %s, sans dire « ex æquo »', (langue, court, long) => {
+  const html = rendre(<Podium langue={langue} places={[or, argent, partage, { ...partage, nom: 'Mawuena' }]} />);
+
+  expect(html).toContain(`<span aria-hidden="true">${court}</span><span class="u-sr-only">${long}</span>`);
+  expect(html.split(court)).toHaveLength(2);
+  expect(html).not.toContain('c-podium__ex-aequo');
+  expect(html).toContain('Mawuena');
+});
+
+test('deux premières places partagées : aucun 2e, aucun vainqueur inventé', () => {
+  const premier: Place = { rang: 1, a: 2, nom: 'Kpakpato' };
+  const html = rendre(<Podium langue="fr" places={[premier, { ...premier, nom: 'Sèna' }, bronze]} />);
+
+  expect(rangs(html)).toEqual([1, 3]);
+  expect(html).toContain('>1er\u20132e<');
+  expect(html).not.toContain('>2e<');
+  expect(html).not.toContain('>1er<');
+});
+
+test('une borne égale au rang rend comme sans borne', () => {
+  expect(rendre(<Podium langue="fr" places={[{ ...or, a: 1 }]} />)).toBe(rendre(<Podium langue="fr" places={[or]} />));
+});
+
+test('rend un podium sans premier, sans en inventer un', () => {
+  const html = rendre(<Podium langue="fr" places={[argent, bronze]} />);
+
+  expect(rangs(html)).toEqual([2, 3]);
+  expect(html).not.toContain('1er');
+});
+
+test.each([
+  ['fr', 'Joueur non affiché'],
+  ['en', 'Player not shown'],
+] as const)('en %s, un camp masqué : le texte fixe, ni lien, ni image, ni initiales, ni détail', (langue, texte) => {
+  const fuite = { rang: 1, masque: true, nom: 'Secret', detail: 'Ouémé', href: '/x', image: { src: '/s.png' } };
+  const html = rendre(<Podium langue={langue} places={[fuite as Place, { rang: 2, masque: true }]} />);
+
+  expect(html.match(new RegExp(`<span class="c-podium__nom c-podium__nom--masque">${texte}</span>`, 'g'))).toHaveLength(
+    2,
+  );
+  expect(html.match(/<span class="c-podium__avatar" aria-hidden="true"><\/span>/g)).toHaveLength(2);
+  expect(html).not.toMatch(/<a |<img|c-podium__detail|Secret|Ouémé|s\.png/);
+});

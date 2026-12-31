@@ -15,11 +15,12 @@ afterEach(() => {
 test.each([
   ['fr', 'Palmarès', 'Sélection'],
   ['en', 'Results', 'team'],
-])('montre les deux variantes en %s', async (langue, titre, selection) => {
+])('montre les variantes en %s', async (langue, titre, selection) => {
   const html = renderToStaticMarkup(await Demo(proprietes(langue)));
 
   expect(html).toContain(`>${titre}</h1>`);
-  expect(html.match(/<ul role="list" class="c-palmares/g)).toHaveLength(2);
+  expect(html.match(/<ul role="list" class="c-palmares/g)).toHaveLength(3);
+  expect(html).toContain('c-palmares--partage');
   expect(html).toContain('c-palmares--selection');
   expect(html).toContain(selection);
 });

@@ -61,3 +61,27 @@ test('les textes à nombre ou à nom', () => {
 test('jamais un mot sur l’arbitre', () => {
   for (const [, texte] of [...feuilles(fr), ...feuilles(en)]) expect(texte).not.toMatch(/arbitre|referee/i);
 });
+
+test('les textes fixes anglais des composants', () => {
+  expect(en).toMatchObject({
+    camp: { masque: 'Player not shown', exempt: 'bye', aDeterminer: 'to be decided' },
+    vainqueur: 'Winner',
+    forfait: 'Forfeit',
+    doubleForfait: 'Double forfeit',
+    nul: 'Draw',
+    annule: 'Match cancelled',
+    victoire: 'Win',
+    defaite: 'Loss',
+    contre: 'versus',
+    infos: { tournoi: 'Tournament', phase: 'Stage', date: 'Date', heure: 'Time', poste: 'Station' },
+    sansTeam: 'No team',
+    manches: {
+      legende: 'Game by game',
+      manche: 'Game',
+      score: 'Score',
+      gagnant: 'Winner',
+      enCours: 'In progress',
+    },
+    confrontations: { liste: 'Latest head-to-head matches' },
+  });
+});

@@ -72,9 +72,31 @@ test('que des nuls, ou à égalité : personne n’est marqué, la barre tient',
   const nuls = rendre({}, { total: 2, gagnes: [0, 0] });
   expect(parts(nuls)).toEqual([['nul', 2]]);
   expect(nuls).toContain('>dont 2 nuls<');
-  expect(nuls).not.toContain('is-winner');
+  expect(nuls).not.toMatch(/is-winner|is-loser/);
 
-  expect(rendre({}, { total: 2, gagnes: [1, 1] })).not.toContain('is-winner');
+  expect(rendre({}, { total: 2, gagnes: [1, 1] })).not.toMatch(/is-winner|is-loser/);
+});
+
+test('chaque ligne lit sa date, son libellé et son score, dans l’ordre des camps a et b', () => {
+  const lignes = rendre()
+    .split('<li>')
+    .slice(1)
+    .map((ligne) =>
+      ligne
+        .replace(/<[^>]+>/g, '|')
+        .split('|')
+        .map((morceau) => morceau.trim())
+        .filter((morceau) => morceau && morceau !== '→')
+        .join(' '),
+    );
+
+  expect(lignes).toEqual([
+    '04.10.2026 Étape 2 — Tour 1 3 – 2',
+    '13.09.2026 Étape 1 — Tour 1 2 – 3',
+    '23.08.2026 Tekken Cotonou Monthly #8 — Tour 1 2 – 0',
+    '09.08.2026 Coupe de l’Ouémé — Tour 1 1 – 2',
+    '14.12.2025 Championnat national 2025 — Tour 1 2 – 1',
+  ]);
 });
 
 test('la liste nommée : date, tournoi, tour, score et lien', () => {

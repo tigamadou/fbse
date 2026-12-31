@@ -108,3 +108,15 @@ test('le gagnant sans personnage saisi ne met pas un « – » en gras', () => {
 
   expect(html).not.toContain('c-game-scores__personnage is-winner');
 });
+
+test('le personnage en gras est celui du gagnant de la manche, a puis b', () => {
+  const html = rendre({ detail: [manche(1, [3, 1], 'Jin', 'Kazuya'), manche(2, [2, 3], 'Bryan', 'Reina')] });
+  const cellules = [...html.matchAll(/class="c-game-scores__personnage([^"]*)" role="cell">([^<]*)</g)];
+
+  expect(cellules.map(([, classes, nom]) => [nom, classes!.includes('is-winner')])).toEqual([
+    ['Jin', true],
+    ['Kazuya', false],
+    ['Bryan', false],
+    ['Reina', true],
+  ]);
+});

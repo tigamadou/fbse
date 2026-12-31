@@ -115,3 +115,31 @@ test('l’adresse donne le lien de la ligne ; sans elle, aucun lien', () => {
   expect(rendre([ligne({}, { adresse: '/m/28' })])).toContain('href="/m/28"');
   expect(rendre([ligne()])).not.toContain('<a ');
 });
+
+test.each([
+  [undefined, ['Kpakpato', 'Zangbéto'], 2],
+  ['b', ['Zangbéto', 'Kpakpato'], 1],
+] as const)('victoire du camp b, vu du camp %s : la graisse suit le vainqueur', (camp, noms, rang) => {
+  const html = rendre([ligne({ score: [2, 3], vainqueur: 'b' }, camp ? { camp } : {})]);
+
+  expect(camps(html)).toEqual(noms);
+  expect(html).toContain(`camp--${rang} is-winner`);
+  expect(html).toContain(`camp--${rang === 1 ? 2 : 1} is-loser`);
+});
+
+test.each([
+  ['a-venir', 'a'],
+  ['a-venir', 'b'],
+  ['en-direct', 'a'],
+  ['en-direct', 'b'],
+] as const)('%s, vu du camp %s : aucune mention avant le résultat', (etat, camp) => {
+  const html = rendre([ligne({ etat, score: etat === 'en-direct' ? [1, 0] : null, vainqueur: null }, { camp })]);
+
+  expect(html).not.toContain('c-match-row__mention');
+});
+
+test('à venir avec sa date : l’heure reste donnée', () => {
+  const html = rendre([ligne({ etat: 'a-venir', score: null, vainqueur: null }, { jour: '2026-10-04' })]);
+
+  expect(html).toContain('<time');
+});

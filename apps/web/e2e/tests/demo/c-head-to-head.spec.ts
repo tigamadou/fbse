@@ -68,3 +68,17 @@ test('deux noms très longs laissent à la barre au moins un tiers de la largeur
 
   expect(barre.width).toBeGreaterThanOrEqual(bilan.width / 3);
 });
+
+test('le camp qui mène se lit par la graisse : nombre et nom', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const bilan = exemple(page).locator('.c-head-to-head__bilan');
+
+  for (const [cote, graisse] of [
+    ['a', '700'],
+    ['b', '400'],
+  ] as const) {
+    const camp = bilan.locator(`.c-head-to-head__camp--${cote}`);
+    await expect(camp.locator('.c-head-to-head__victoires')).toHaveCSS('font-weight', graisse);
+    await expect(camp.locator('.c-head-to-head__nom')).toHaveCSS('font-weight', graisse);
+  }
+});

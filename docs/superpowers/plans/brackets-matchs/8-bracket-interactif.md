@@ -18,7 +18,7 @@ travail » ; elle fait autorité). Écrans 5a et 5c (`design/source/Bracket.dc.h
 
 ## Exécution
 
-- **Mission** : `brackets-matchs` · **Issue** : à compléter au lancement
+- **Mission** : `brackets-matchs` · **Issue** : #471
 - **Branche** : `feature/brackets-matchs-8-bracket-interactif` · **Base** : `feature/brackets-matchs` · **Profil** : complet
 - **Dépendances** (à fusionner avant) : `7-bracket-composants`.
 - `make` dans le worktree du lot. Un commit par tâche : Conventional Commits en français, une ligne, sans numéro
@@ -26,17 +26,21 @@ travail » ; elle fait autorité). Écrans 5a et 5c (`design/source/Bracket.dc.h
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ fait, en revue · Prochaine tâche : aucune
 
-- [ ] **Tâche 1** Rafraîchissement · `feature/brackets-matchs-8-bracket-interactif`
-- [ ] **Tâche 2** Géométrie pure
-- [ ] **Tâche 3** Canevas : déplacer, zoomer, mini-carte, clavier
-- [ ] **Tâche 4** Panneau de détail
-- [ ] **Tâche 5** `c-bracket-canvas` : assemblage, rafraîchissement, démonstration
-- [ ] **Tâche 6** `c-bracket-display`
-- [ ] **Tâche 7** Vérification du lot
+- [x] **Tâche 1** Rafraîchissement · `feature/brackets-matchs-8-bracket-interactif`
+- [x] **Tâche 2** Géométrie pure
+- [x] **Tâche 3** Canevas : déplacer, zoomer, mini-carte, clavier
+- [x] **Tâche 4** Panneau de détail
+- [x] **Tâche 5** `c-bracket-canvas` : assemblage, rafraîchissement, démonstration
+- [x] **Tâche 6** `c-bracket-display`
+- [x] **Tâche 7** Vérification du lot
 
 > Reprise : (vide)
+
+**Écarts relevés à l’exécution** : nœud de 80 (et non 74) au pas de 248 × 88, la carte serrée mesurant 79 px, avec des
+rangées écartées d’autant quand le texte est agrandi ; `initial: Bracket | null` (contrat § 16) ; aide clavier sous le
+cadre, hors du tableau ; routes de démonstration `source` et `cible` sous `/demo/`.
 
 ## Arbitrages reçus
 

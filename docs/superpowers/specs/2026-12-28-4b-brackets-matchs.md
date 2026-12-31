@@ -419,4 +419,4 @@ Rendus à la relecture croisée des seize plans, le même jour. Chaque plan les 
 - **Titre et podium** : première place non partagée ; places 1 à 3.
 - **Démonstration** : le tableau de 128 est celui de l'Étape 3 ; les numéros de match viennent du calcul, pas de la maquette.
 - **Textes légaux** : version 0.6 ; la 4c prend la 0.7.
-- **Capture** : `images.services.enregistrer_image(..., publier=False)` n'écrit rien en public ; `publier_declinaisons(image)` publie après validation.
+- **Capture** : `images.services.enregistrer_image(..., publier=False)` n'écrit rien en public ; `publier_declinaisons(image, *, dossier=None)` publie après validation, le `dossier` étant noté au registre `matchs.CopieASupprimer` avant la première écriture. Le registre garde toute copie publique à effacer ; `matchs.tasks.supprimer_les_copies` le rejoue toutes les 5 minutes.

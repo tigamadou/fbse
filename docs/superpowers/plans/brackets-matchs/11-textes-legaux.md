@@ -32,12 +32,12 @@ fait autorité). Règles des versions : `docs/superpowers/specs/2026-12-24-2c-pa
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé · Prochaine tâche : aucune
 
-- [ ] **Tâche 1** Textes 0.6 en français et en anglais · `feature/brackets-matchs-11-textes-legaux`
-- [ ] **Tâche 2** Édition 0.6 dans le chargement et `legal.spec.ts`
-- [ ] **Tâche 3** Parcours indépendants du numéro de version
-- [ ] **Tâche 4** Vérification du lot
+- [x] **Tâche 1** Textes 0.6 en français et en anglais · `feature/brackets-matchs-11-textes-legaux`
+- [x] **Tâche 2** Édition 0.6 dans le chargement et `legal.spec.ts`
+- [x] **Tâche 3** Parcours indépendants du numéro de version
+- [x] **Tâche 4** Vérification du lot
 
 > Reprise : (vide)
 

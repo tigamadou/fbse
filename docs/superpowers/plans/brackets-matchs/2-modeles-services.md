@@ -48,9 +48,10 @@ Rendus à la relecture croisée ; ils priment sur le reste de ce plan.
 - Second match de grande finale inutile : état `annule`, camps vides ; aucun écran ne le montre.
 - La capture est stockée en privé ; publier en fait une copie publique au nom imprévisible. `services.retirer_capture(match)` supprime cette copie ; le lot 4 l'appelle dès qu'un camp cesse d'être affichable.
 - Capture (lead dev, #467) : `images.services.enregistrer_image(contenu, *, publier=True)` et
-  `publier_declinaisons(image)` et `envoyer_declinaisons(image, dossier)` ; à `publier=False`, rien n'est écrit en public.
+  `envoyer_declinaisons(image, dossier)` ; à `publier=False`, rien n'est écrit en public.
 - Registre `CopieASupprimer` (migration `matchs 0004`) : le `dossier` d'une publication y est noté avant la première
-  écriture ; l'envoi ne réserve que cette note, la demande est rejugée sous verrous ensuite ; chaque copie à retirer avec le retrait ; `supprimer_les_copies` le rejoue toutes les 5 minutes.
+  écriture, chaque copie à retirer avec le retrait ; `supprimer_les_copies` le rejoue toutes les 5 minutes. L'envoi ne
+  réserve que cette note, la demande est rejugée sous verrous ensuite.
 - `Tournoi.termine_le` (migration `tournois 0007`) : première fin, gardée à la réouverture ; toute correction ensuite
   exige un motif et pose `corrige_le`.
 

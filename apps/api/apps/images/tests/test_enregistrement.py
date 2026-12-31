@@ -7,7 +7,7 @@ from django.core.files.storage import storages
 from PIL import Image as ImagePIL
 
 from apps.images.models import Image
-from apps.images.services import ImageRefusee, enregistrer_image, envoyer_declinaisons, publier_declinaisons
+from apps.images.services import ImageRefusee, enregistrer_image, envoyer_declinaisons
 from apps.images.tests.fabriques import (
     adresse_directe,
     cles_du_bucket,
@@ -183,22 +183,6 @@ def test_sans_publication_les_refus_restent(contenu: bytes | None, motif: str) -
     assert cles_du_bucket() == avant
 
 
-def test_la_publication_genere_les_fichiers_sous_un_dossier_neuf() -> None:
-    image = enregistrer_image(octets_image(1000, 500), publier=False)
-    ancien = image.dossier
-
-    publier_declinaisons(image)
-
-    lue = Image.objects.get(pk=image.pk)
-    assert (lue.dossier, lue.largeurs_hauteurs) == (image.dossier, [[480, 240], [768, 384], [1000, 500]])
-    assert lue.dossier != ancien
-    assert lue.dossier.startswith("images/")
-    for largeur, hauteur in lue.largeurs_hauteurs:
-        assert ouvrir(lue, f"{largeur}.webp").size == (largeur, hauteur)
-    assert ouvrir(lue, "partage.jpg").size == (1200, 630)
-    assert Image.objects.count() == 1
-
-
 def test_l_envoi_des_declinaisons_ne_touche_pas_l_image() -> None:
     image = enregistrer_image(octets_image(1000, 500), publier=False)
     ancien = image.dossier
@@ -208,4 +192,9 @@ def test_l_envoi_des_declinaisons_ne_touche_pas_l_image() -> None:
     assert dimensions == [[480, 240], [768, 384], [1000, 500]]
     assert image.dossier == ancien
     assert Image.objects.get(pk=image.pk).dossier == ancien
-    assert storages["public"].exists("images/note-d-avance/partage.jpg")
+    assert Image.objects.count() == 1
+    # L'image lue sous le dossier envoyé, pour ouvrir ses fichiers
+    image.dossier = "images/note-d-avance"
+    for largeur, hauteur in dimensions:
+        assert ouvrir(image, f"{largeur}.webp").size == (largeur, hauteur)
+    assert ouvrir(image, "partage.jpg").size == (1200, 630)

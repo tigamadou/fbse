@@ -47,7 +47,7 @@ def preparer(contenu: bytes) -> ImagePIL.Image:
 def enregistrer_image(contenu: bytes, *, publier: bool = True) -> Image:
     """Garde l'original en privé et publie ses déclinaisons WebP et son image de partage.
 
-    Sans `publier`, rien n'est écrit dans le stockage public : voir `publier_declinaisons`.
+    Sans `publier`, rien n'est écrit dans le stockage public : voir `envoyer_declinaisons`.
     Une image refusée n'écrit rien. Tout est calculé avant la première écriture.
     """
     source, format = _ouvrir(contenu)
@@ -62,18 +62,10 @@ def enregistrer_image(contenu: bytes, *, publier: bool = True) -> Image:
     return image
 
 
-def publier_declinaisons(image: Image) -> None:
-    """Publie les fichiers d'une image depuis son original, sous un dossier neuf que l'image désigne désormais."""
-    dossier = f"images/{uuid4().hex}"
-    image.largeurs_hauteurs = envoyer_declinaisons(image, dossier)
-    image.dossier = dossier
-    image.save(update_fields=["dossier", "largeurs_hauteurs"])
-
-
 def envoyer_declinaisons(image: Image, dossier: str) -> list[list[int]]:
     """Écrit les fichiers publics d'une image sous `dossier` sans toucher à sa ligne ; rend leurs dimensions.
 
-    Pour qui note le dossier avant l'envoi et ne le donne à l'image qu'ensuite.
+    Qui publie note le dossier avant l'envoi et ne le donne à l'image qu'ensuite.
     """
     with image.original.open("rb") as original:
         source, _ = _ouvrir(original.read())

@@ -641,3 +641,29 @@ def test_une_seconde_saisie_retire_la_demande_de_publication(django_capture_on_c
 
     assert match(epreuve, 1).capture_publique is False
     assert not any(publics(image))
+
+
+def test_une_meme_image_demandee_deux_fois_n_a_qu_une_copie_publique(
+    django_capture_on_commit_callbacks: Capturer,
+) -> None:
+    epreuve, _ = epreuve_tiree(4)
+    avant = fichiers_publics()
+    image = capture()
+    with django_capture_on_commit_callbacks(execute=False) as differees:
+        premiere = saisir(match(epreuve, 1), avec_capture(True, image), version=1)
+        saisir(premiere, avec_capture(True, image), version=premiere.version)
+    perimee, derniere = differees
+
+    with django_capture_on_commit_callbacks(execute=True):
+        # La dernière demande, exécutée une seconde fois, trouve la copie déjà faite
+        for rappel in (perimee, derniere, derniere):
+            rappel()
+
+    dossier = Image.objects.get(pk=image.pk).dossier
+    assert all(publics(image))
+    assert all(f"/{dossier}/" in cle for cle in fichiers_publics() - avant)
+
+    with django_capture_on_commit_callbacks(execute=True):
+        retirer_capture(match(epreuve, 1))
+
+    assert fichiers_publics() == avant

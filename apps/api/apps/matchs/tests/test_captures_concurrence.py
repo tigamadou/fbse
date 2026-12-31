@@ -117,6 +117,44 @@ def test_un_depart_de_la_team_en_cours_retient_la_publication() -> None:
     rien_de_public(joue, image)
 
 
+def test_un_membre_qui_devient_mineur_retient_la_publication_de_sa_team() -> None:
+    epreuve, inscriptions = creer_epreuve_inscrite(2, "teams", statut="en-cours")
+    for inscription in inscriptions:
+        assert inscription.team is not None
+        rendre_montrable(inscription.team, epreuve)
+    configurer(epreuve, [SIMPLE])
+    tirer(epreuve, graine=1)
+    joue, image = match(epreuve, 1), envoyer_capture(octets_image())
+    saisi = saisir(joue, DonneesScore(a=2, b=0, capture=image), version=joue.version)
+    membre = Passage.objects.filter(team=inscriptions[0].team).order_by("pk")[0].joueur
+    assert captures.montrable(saisi)
+
+    def rendre_mineur() -> None:
+        membre.mineur = True
+        membre.save()
+
+    erreur = devancer(rendre_mineur, lambda: captures.publier_apres_validation(saisi))
+
+    assert erreur is None
+    # Sans ce membre, la team n'est plus montrée
+    assert not captures.montrable(saisi)
+    rien_de_public(saisi, image)
+
+
+def test_un_changement_de_categorie_en_cours_retient_la_publication() -> None:
+    """Sans retrait de capture : seule la réserve du tournoi fait attendre la publication."""
+    joue, _, image = preparer()
+    saisi = saisir(joue, DonneesScore(a=2, b=0, capture=image), version=joue.version)
+
+    def changer_la_categorie() -> None:
+        Tournoi.objects.filter(pk=joue.tournoi_id).update(categorie=Tournoi.Categorie.JEUNES)
+
+    erreur = devancer(changer_la_categorie, lambda: captures.publier_apres_validation(saisi))
+
+    assert erreur is None
+    rien_de_public(saisi, image)
+
+
 def passer_en_jeunes(joue: Match) -> Callable[[], None]:
     @transaction.atomic
     def agir() -> None:

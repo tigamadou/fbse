@@ -265,3 +265,15 @@ def test_des_poules_a_l_elimination_les_camps_et_le_classement_sont_ceux_attendu
         (cinq, 5, 6),
         (six, 5, 6),
     ]
+
+
+def test_la_phase_suivante_separe_les_joueurs_d_une_meme_poule() -> None:
+    """Trois poules, six qualifiés : les têtes de série seules opposeraient 3 et 4, de la même poule."""
+    epreuve, inscriptions = epreuve_tiree(9, poules(3, 2), SIMPLE)
+    poule = {camp: m.groupe for m in matchs(epreuve) for camp in camps(m)}
+
+    par_les_tetes(epreuve, inscriptions)
+
+    joues_d_entree = [(a, b) for a, b in map(camps, matchs(epreuve, 2)) if a is not None and b is not None]
+    assert len(joues_d_entree) == 2
+    assert all(poule[a] != poule[b] for a, b in joues_d_entree)

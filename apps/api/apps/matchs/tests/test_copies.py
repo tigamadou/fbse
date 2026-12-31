@@ -5,16 +5,19 @@ from threading import Thread
 from typing import Any
 
 import pytest
+from django.conf import settings
 from django.core.files.storage import storages
 from django.db import connection, transaction
 
 from apps.images.models import Image
 from apps.images.tests.fabriques import cles_du_bucket, octets_image
+from apps.matchs import calcul, captures
 from apps.matchs.models import CopieASupprimer, Match
 from apps.matchs.periodique import PLANIFICATION
 from apps.matchs.services import DonneesScore, envoyer_capture, retirer_capture, saisir
 from apps.matchs.tasks import supprimer_les_copies
 from apps.matchs.tests.aides import epreuve_tiree, match
+from config import celery_app
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -174,8 +177,70 @@ def test_le_rejeu_ne_touche_pas_une_capture_publiee() -> None:
 
 def test_le_rejeu_est_planifie() -> None:
     entree = PLANIFICATION["matchs-copies"]
+    celery_app.loader.import_default_modules()
 
     assert entree["task"] == supprimer_les_copies.name
+    assert settings.CELERY_BEAT_SCHEDULE["matchs-copies"] == entree
+    assert entree["task"] in celery_app.tasks
+
+
+def test_un_arret_avant_le_drapeau_efface_au_rejeu_les_fichiers_ecrits() -> None:
+    epreuve, _ = epreuve_tiree(4)
+    image = envoyer_capture(octets_image())
+    score = DonneesScore(a=2, b=0, capture=image)
+    saisi = saisir(match(epreuve, 1), score, version=1)
+    avant = cles_du_bucket()
+
+    def couper(executer: Callable[..., Any], sql: str, *reste: Any) -> Any:
+        if sql.startswith('UPDATE "matchs_match" SET "capture_publique"'):
+            raise OSError("arrêt du processus")
+        return executer(sql, *reste)
+
+    with connection.execute_wrapper(couper), pytest.raises(OSError, match="arrêt du processus"):
+        captures.publier_apres_validation(saisi)
+
+    # Tout est écrit, rien n'est validé
+    assert len(cles_du_bucket() - avant) == len(image.largeurs_hauteurs) + 1
+    assert Match.objects.get(pk=saisi.pk).capture_publique is False
+    assert CopieASupprimer.objects.count() == 1
+
+    supprimer_les_copies()
+
+    assert cles_du_bucket() == avant
+    assert not CopieASupprimer.objects.exists()
+
+
+def test_un_rejeu_en_echec_n_abandonne_pas_les_notes_suivantes(panne: Panne, caplog: pytest.LogCaptureFixture) -> None:
+    epreuve, _ = epreuve_tiree(4)
+    premier = saisir_publie(match(epreuve, 1), envoyer_capture(octets_image()))
+    second = saisir_publie(match(epreuve, 2), envoyer_capture(octets_image()))
+    assert premier.capture is not None
+    assert second.capture is not None
+    casse, sain = premier.capture.dossier, second.capture.dossier
+    panne("delete", toujours)
+    retirer_capture(premier)
+    retirer_capture(second)
+    assert CopieASupprimer.objects.count() == 2
+    panne("delete", lambda nom: nom.startswith(casse))
+
+    supprimer_les_copies()
+
+    assert en_ligne(sain) == []
+    assert en_ligne(casse)
+    assert CopieASupprimer.objects.count() == 1
+    assert "1 copie publique reste à supprimer" in caplog.text
+
+
+def test_une_place_retiree_du_trace_ne_laisse_pas_sa_copie() -> None:
+    """Aucun service n'y mène aujourd'hui : un match commencé ne se retire pas du tracé."""
+    saisi, dossier = publiee()
+
+    with transaction.atomic():
+        calcul.poser(saisi.phase.epreuve, saisi.phase, [], {})
+
+    assert not Match.objects.exists()
+    assert en_ligne(dossier) == []
+    assert not CopieASupprimer.objects.exists()
 
 
 def test_un_rejeu_pendant_la_publication_la_laisse_finir(panne: Panne) -> None:

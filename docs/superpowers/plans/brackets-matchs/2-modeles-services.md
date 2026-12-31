@@ -47,6 +47,10 @@ Rendus à la relecture croisée ; ils priment sur le reste de ce plan.
 - `lecture.tables(phase) -> dict[int, list[Ligne]]` et `lecture.resolution(phase) -> Resolution` passent les lignes de la base au moteur ; les lots 4 à 6 ne les refont pas.
 - Second match de grande finale inutile : état `annule`, camps vides ; aucun écran ne le montre.
 - La capture est stockée en privé ; publier en fait une copie publique au nom imprévisible. `services.retirer_capture(match)` supprime cette copie ; le lot 4 l'appelle dès qu'un camp cesse d'être affichable.
+- Capture (lead dev, #467) : `images.services.enregistrer_image(contenu, *, publier=True)` et
+  `publier_declinaisons(image)` ; à `publier=False`, rien n'est écrit en public.
+- `Tournoi.termine_le` (migration `tournois 0007`) : première fin, gardée à la réouverture ; toute correction ensuite
+  exige un motif et pose `corrige_le`.
 
 ## Fichiers du lot (exclusifs)
 
@@ -56,13 +60,16 @@ Aucun composant d'interface.
 - `apps/api/apps/tournois/**`
 - `apps/api/apps/inscriptions/**`
 - `docs/superpowers/plans/brackets-matchs/2-modeles-services.md` (ce plan : Avancement)
+- `apps/api/apps/images/services.py`
+- `apps/api/apps/images/tests/test_enregistrement.py`
+- `docs/superpowers/specs/2026-12-28-4b-brackets-matchs.md` (§ 16 : une ligne d'arbitrage)
 
 ## Fichiers en lecture seule
 
 - `apps/api/apps/matchs/moteur/**` (lot 1 : couvert par le glob ci-dessus, **non modifié** ici ; un défaut se signale)
-- `apps/api/apps/{liens,images,joueurs,teams,actualites}/**` (`liens.services.creer_lien`,
+- `apps/api/apps/{liens,images,joueurs,teams,actualites}/**` (`images` : sauf les deux fichiers ci-dessus) (`liens.services.creer_lien`,
   `joueurs.services.motif_du_refus`, `actualites.blocs.verifier_sans_balise`)
-- `apps/api/config/**`, `apps/api/conftest.py`, `apps/api/openapi.yaml`, `apps/web/**`, `docs/superpowers/specs/**`,
+- `apps/api/config/**`, `apps/api/conftest.py`, `apps/api/openapi.yaml`, `apps/web/**`, `docs/superpowers/specs/**` (sauf la spec 4b),
   `compose*.yml`, `Makefile`, `make/**`, `scripts/**`
 
 Besoin d'y toucher → **s'arrêter et le signaler dans l'issue**.

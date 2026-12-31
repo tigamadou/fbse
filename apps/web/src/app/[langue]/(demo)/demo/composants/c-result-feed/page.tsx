@@ -12,6 +12,9 @@ type Proprietes = { params: Promise<{ langue: string }> };
 
 const CHEMIN = '/demo/composants/c-result-feed';
 
+/** Aucune page à lier : ni tournoi, ni camp. */
+const sansAdresse = () => undefined;
+
 export async function generateMetadata({ params }: Proprietes): Promise<Metadata> {
   const { langue } = await params;
   if (!estLangue(langue)) notFound();
@@ -30,7 +33,7 @@ export default async function DemoFilResultats({ params }: Proprietes) {
       <Exemple titre={textes.exemples.liens}>
         <div data-cas="liens">
           {/* Les liens de la démonstration restent sur la page */}
-          <ResultFeed lignes={LIGNES} langue={langue} adresse={(slug) => `#${slug}`} adresseCamp={() => undefined} />
+          <ResultFeed lignes={LIGNES} langue={langue} adresse={(slug) => `#${slug}`} adresseCamp={sansAdresse} />
         </div>
       </Exemple>
       <Exemple titre={textes.exemples.sansLiens}>
@@ -38,8 +41,8 @@ export default async function DemoFilResultats({ params }: Proprietes) {
           <ResultFeed
             lignes={LIGNES.slice(0, 3)}
             langue={langue}
-            adresse={() => undefined}
-            adresseCamp={() => undefined}
+            adresse={sansAdresse}
+            adresseCamp={sansAdresse}
             bords={{ avant: true, apres: true }}
           />
         </div>

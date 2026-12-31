@@ -41,13 +41,7 @@ export const EXEMPLES = {
     place(5, 8, joueur('keke', 'Kéké', 'Borgou')),
   ],
   sansVainqueur: [place(1, 2, KPAKPATO), place(1, 2, SENA), place(3, 3, AYABA)],
-  masque: [
-    place(1, 1, MASQUE),
-    place(2, 2, SENA),
-    place(3, 4, MASQUE),
-    place(3, 4, MASQUE),
-    place(129, 192, MASQUE),
-  ],
+  masque: [place(1, 1, MASQUE), place(2, 2, SENA), place(3, 4, MASQUE), place(3, 4, MASQUE), place(129, 192, MASQUE)],
   teams: [
     place(1, 1, team('lions', 'Atlantique Lions', 'Atlantique')),
     place(2, 2, team('titans', 'Cotonou Titans', 'Littoral')),

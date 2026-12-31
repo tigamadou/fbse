@@ -13,9 +13,17 @@ test('les mêmes clés en français et en anglais', () => {
 });
 
 test.each([
-  [0, ['0 tournoi', '0 joueur', '0 team', '0 participant'], ['0 tournaments', '0 players', '0 teams', '0 participants']],
+  [
+    0,
+    ['0 tournoi', '0 joueur', '0 team', '0 participant'],
+    ['0 tournaments', '0 players', '0 teams', '0 participants'],
+  ],
   [1, ['1 tournoi', '1 joueur', '1 team', '1 participant'], ['1 tournament', '1 player', '1 team', '1 participant']],
-  [2, ['2 tournois', '2 joueurs', '2 teams', '2 participants'], ['2 tournaments', '2 players', '2 teams', '2 participants']],
+  [
+    2,
+    ['2 tournois', '2 joueurs', '2 teams', '2 participants'],
+    ['2 tournaments', '2 players', '2 teams', '2 participants'],
+  ],
 ])('les accords à %i', (n, francais, anglais) => {
   const ecrire = (textes: typeof fr) =>
     (['tournois', 'joueurs', 'teams', 'participants'] as const).map((cle) =>

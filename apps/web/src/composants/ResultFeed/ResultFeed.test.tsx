@@ -124,7 +124,9 @@ test('une place partagée tient en une ligne, les noms joints', () => {
   const html = rendre([ligne({ podium: [place(3, 4, connu('Ayaba')), place(3, 4, connu('Maxi'))] })]);
 
   expect(html.match(/<li class="c-result-feed__place/g)).toHaveLength(1);
-  expect(html).toContain('<span aria-hidden="true">3e\u20134e</span><span class="u-sr-only">3e à 4e place, partagée</span>');
+  expect(html).toContain(
+    '<span aria-hidden="true">3e\u20134e</span><span class="u-sr-only">3e à 4e place, partagée</span>',
+  );
   expect(texte(html)).toContain('Ayaba , Maxi');
 });
 
@@ -169,9 +171,9 @@ test.each([
   const fuite = { genre: 'masque', slug: 'secret', nom: 'Secret' } as unknown as Camp;
   const html = rendre([ligne({ podium: [place(1, 2, fuite), place(1, 2, MASQUE), place(3, 3, MASQUE)] })], { langue });
 
-  expect(html.split(`<span class="c-result-feed__nom-camp c-result-feed__nom-camp--masque">${masque}</span>`)).toHaveLength(
-    4,
-  );
+  expect(
+    html.split(`<span class="c-result-feed__nom-camp c-result-feed__nom-camp--masque">${masque}</span>`),
+  ).toHaveLength(4);
   expect(html).not.toMatch(/secret|Secret/);
 });
 

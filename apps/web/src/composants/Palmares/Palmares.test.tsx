@@ -105,7 +105,9 @@ test.each([
 test('une place partagée au-delà du 3e n’a pas de liseré', () => {
   const html = rendreAffiche([{ ...resultat({ rang: 5 }), a: 6 }]);
 
-  expect(html).toContain('<span class="c-palmares__rang c-palmares__rang--partage" aria-hidden="true">5e\u20136e</span>');
+  expect(html).toContain(
+    '<span class="c-palmares__rang c-palmares__rang--partage" aria-hidden="true">5e\u20136e</span>',
+  );
 });
 
 test('une première place partagée ne se lit pas « 1re place » seule', () => {

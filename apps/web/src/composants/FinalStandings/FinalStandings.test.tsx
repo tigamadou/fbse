@@ -111,9 +111,9 @@ test.each([
   const masque = { genre: 'masque', slug: 'secret', nom: 'Secret', departement: { nom: 'Ouémé' } } as unknown as Camp;
   const html = rendre([place(3, 4, masque), place(3, 4, masque)], langue, adresseCamp);
 
-  expect(html.split(`<span class="c-final-standings__nom c-final-standings__nom--masque">${texte}</span>`)).toHaveLength(
-    3,
-  );
+  expect(
+    html.split(`<span class="c-final-standings__nom c-final-standings__nom--masque">${texte}</span>`),
+  ).toHaveLength(3);
   expect(html).not.toMatch(/<a |secret|Secret|Ouémé|c-final-standings__detail/);
   expect(adresseCamp).not.toHaveBeenCalled();
 });

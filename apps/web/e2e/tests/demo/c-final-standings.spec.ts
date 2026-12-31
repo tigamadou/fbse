@@ -79,7 +79,10 @@ test.describe('sans JavaScript', () => {
   test('les camps montrés restent des liens', async ({ page }) => {
     await page.goto(ADRESSE);
 
-    await expect(exemple(page, 'vainqueur').getByRole('link', { name: 'Kpakpato' })).toHaveAttribute('href', '#kpakpato');
+    await expect(exemple(page, 'vainqueur').getByRole('link', { name: 'Kpakpato' })).toHaveAttribute(
+      'href',
+      '#kpakpato',
+    );
     await expect(exemple(page, 'masque').getByRole('link')).toHaveCount(1);
   });
 });

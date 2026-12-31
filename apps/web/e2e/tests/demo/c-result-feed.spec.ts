@@ -127,7 +127,10 @@ test('toute la ligne est cliquable', async ({ page }) => {
 test('l’intitulé du jour colle en haut de l’écran', async ({ page }) => {
   await page.goto(ADRESSE);
   const jour = fil(page).locator('.c-result-feed__jour').first();
-  await jour.getByRole('article').nth(1).evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().y + scrollY - 20));
+  await jour
+    .getByRole('article')
+    .nth(1)
+    .evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().y + scrollY - 20));
 
   expect((await jour.locator('.c-result-feed__entete').boundingBox())!.y).toBe(0);
 });
@@ -156,7 +159,9 @@ test('dans un podium les noms sont alignés, la pastille sur leur première lign
         .evaluateAll((listes) =>
           listes.map((liste) => ({
             gauches: new Set(
-              Array.from(liste.querySelectorAll('.c-result-feed__noms'), (n) => Math.round(n.getBoundingClientRect().x)),
+              Array.from(liste.querySelectorAll('.c-result-feed__noms'), (n) =>
+                Math.round(n.getBoundingClientRect().x),
+              ),
             ).size,
             pastilles: Array.from(liste.children).every((place) => {
               const noms = place.querySelector('.c-result-feed__noms')!;

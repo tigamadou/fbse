@@ -50,9 +50,9 @@ test('les pastilles des places partagées sont entières et les textes alignés,
       for (const lien of await liste.locator('a.c-palmares__competition').all()) {
         expect((await lien.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       }
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
-        0,
-      );
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+      ).toBe(0);
     }
   }
 });

@@ -1,5 +1,5 @@
-"""Textes provisoires des documents légaux : la 0.1 des quatre, la 0.2 de deux d'entre eux, puis les 0.3, 0.4 et 0.5 de
-la politique de confidentialité.
+"""Textes provisoires des documents légaux : la 0.1 des quatre, la 0.2 de deux d'entre eux, les 0.3, 0.4 et 0.5 de la
+politique de confidentialité, puis la 0.6 de la confidentialité et de la protection des mineurs.
 
 Relançable : rien ne change. Un texte modifié sous un numéro déjà publié est refusé : il lui faut un nouveau numéro.
 """
@@ -37,6 +37,12 @@ EDITIONS = (
     Edition("0.3", date(2026, 12, 26), "-0.3", (Version.Cle.CONFIDENTIALITE.value,)),
     Edition("0.4", date(2026, 12, 27), "-0.4", (Version.Cle.CONFIDENTIALITE.value,)),
     Edition("0.5", date(2026, 12, 28), "-0.5", (Version.Cle.CONFIDENTIALITE.value,)),
+    Edition(
+        "0.6",
+        date(2026, 12, 28),
+        "-0.6",
+        (Version.Cle.CONFIDENTIALITE.value, Version.Cle.MINEURS.value),
+    ),
 )
 
 

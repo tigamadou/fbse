@@ -149,7 +149,7 @@ def recolle(texte: Texte) -> str:
     return mots(" ".join(morceaux))
 
 
-@pytest.mark.parametrize("nom", ["fr", "fr-0.2", "fr-0.3", "fr-0.4", "fr-0.5"])
+@pytest.mark.parametrize("nom", ["fr", "fr-0.2", "fr-0.3", "fr-0.4", "fr-0.5", "fr-0.6"])
 def test_aucun_mot_perdu(nom: str) -> None:
     source = (CONTENUS / f"{nom}.md").read_text(encoding="utf-8")
     sources = re.split(r"^(?=## )", source, flags=re.MULTILINE)[1:]

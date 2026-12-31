@@ -245,3 +245,37 @@ def test_seules_les_modifications_de_la_0_5(langue: str) -> None:
     personnes.append({"type": "paragraphe", "texte": [{"texte": changements["paragraphe"]}]})
 
     assert textes(f"{langue}-0.5") == [confidentialite]
+
+
+# Spec 4b, § 11 : un point sur les résultats des matchs et un paragraphe sur les tableaux, ajoutés
+CHANGEMENTS_0_6: dict[str, dict[str, str]] = {
+    "fr": {
+        "point": "les résultats de leurs matchs et leur palmarès ;",
+        "mineurs": (
+            "Dans un tableau de tournoi, un joueur mineur dont le responsable légal n'a pas donné son accord "
+            "apparaît comme « Joueur non affiché »."
+        ),
+    },
+    "en": {
+        "point": "the results of their matches and their honours;",
+        "mineurs": (
+            "In a tournament bracket, a minor player whose legal guardian has not given consent appears as "
+            "“Player not shown”."
+        ),
+    },
+}
+
+
+@pytest.mark.parametrize("langue", ["fr", "en"])
+def test_seules_les_modifications_de_la_0_6(langue: str) -> None:
+    changements = CHANGEMENTS_0_6[langue]
+    confidentialite = deepcopy(textes(f"{langue}-0.5")[0])
+    points = corps(confidentialite, "personnes-presentees")[1]["elements"]
+    # Juste après le point des tournois de la 0.5
+    tournois = points.index([{"texte": CHANGEMENTS_0_5[langue]["point"]}])
+    points.insert(tournois + 1, [{"texte": changements["point"]}])
+    # La page des mineurs part de sa dernière version, la 0.2
+    mineurs = deepcopy(textes(f"{langue}-0.2")[1])
+    corps(mineurs, "ce-que-le-site-publie").append({"type": "paragraphe", "texte": [{"texte": changements["mineurs"]}]})
+
+    assert textes(f"{langue}-0.6") == [confidentialite, mineurs]

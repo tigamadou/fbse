@@ -106,3 +106,18 @@ def test_un_double_forfait_a_chaque_match_ne_bloque_rien(format: str) -> None:
             resolution, issues = derouler(matchs, double_sur(doubles))
             assert resolution.finie, f"n = {n}, doubles = {doubles}"
             verifier_places(classement(regle, n, matchs, issues), n)
+
+
+def test_aucun_duel_de_meme_poule_au_premier_tour() -> None:
+    reglage_simple = reglage("simple", 2)
+    for poules in range(2, 33):
+        for par_poule in range(1, 9):
+            participants = list(range(poules * par_poule))
+            origines = {p: p % poules for p in participants}
+            matchs = generer(participants, reglage_simple, origines)
+            premier_tour = [(m.a.valeur, m.b.valeur) for m in matchs if m.tour == 1]
+            places = [p for paire in premier_tour for p in paire if p is not None]
+            assert sorted(places) == participants, f"{poules} poules de {par_poule} qualifiés"
+            assert not any(a is not None and b is not None and origines[a] == origines[b] for a, b in premier_tour), (
+                f"{poules} poules de {par_poule} qualifiés"
+            )

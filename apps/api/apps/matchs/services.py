@@ -378,8 +378,10 @@ def saisir(match: Match, score: DonneesScore, *, version: int, effacer_suites: b
     if version != lu.version:
         raise SaisieConcurrente(lu)
     correction = lu.etat == Match.Etat.TERMINE
-    apres_la_fin = correction and epreuve.tournoi.statut == Statut.TERMINE
-    if not apres_la_fin:
+    fini = epreuve.tournoi.statut == Statut.TERMINE
+    # Rouvert, un tournoi reste publié : toute correction garde son motif et sa date
+    apres_la_fin = correction and (fini or epreuve.tournoi.termine_le is not None)
+    if not (correction and fini):
         _verifier_en_cours(epreuve.tournoi)
     _verifier_les_camps(lu)
     if lu.d_office:

@@ -38,6 +38,7 @@ from apps.matchs.tests.aides import (
     releve,
 )
 from apps.tournois.models import Tournoi, TournoiJeu
+from apps.tournois.services import changer_statut
 
 pytestmark = pytest.mark.django_db
 
@@ -388,3 +389,38 @@ def test_une_phase_suspendue_garde_ses_byes() -> None:
 
     suspendu = match(epreuve, bye.cle, 2)
     assert (suspendu.etat, suspendu.numero, *camps(suspendu)) == ("exempte", bye.numero, None, None)
+
+
+@pytest.mark.parametrize(
+    "terminer_une_fois",
+    [lambda tournoi: changer_statut(tournoi, "termine"), lambda tournoi: passer(tournoi, "termine")],
+    ids=["service", "reprise-d-avant"],
+)
+def test_apres_une_reouverture_une_correction_garde_motif_et_date(
+    terminer_une_fois: Callable[[Tournoi], object],
+) -> None:
+    epreuve, inscriptions = epreuve_tiree(4)
+    par_les_tetes(epreuve, inscriptions)
+    terminer_une_fois(epreuve.tournoi)
+    changer_statut(epreuve.tournoi, "en-cours")
+
+    refuse("motif : obligatoire après la fin", lambda: gagner(epreuve, 1, "b", effacer_suites=True))
+    assert Tournoi.objects.get().corrige_le is None
+
+    gagner(epreuve, 1, "b", effacer_suites=True, motif=MOTIF)
+    gagner(epreuve, 3)
+    changer_statut(epreuve.tournoi, "termine")
+
+    assert Tournoi.objects.get().corrige_le is not None
+    assert Correction.objects.get().motif == MOTIF
+
+
+def test_la_premiere_saisie_apres_une_reouverture_ne_demande_pas_de_motif() -> None:
+    epreuve, inscriptions = epreuve_tiree(4)
+    par_les_tetes(epreuve, inscriptions)
+    changer_statut(epreuve.tournoi, "termine")
+    changer_statut(epreuve.tournoi, "en-cours")
+    gagner(epreuve, 1, "b", effacer_suites=True, motif=MOTIF)
+
+    # La finale effacée se rejoue : ce n'est pas une correction
+    assert gagner(epreuve, 3).etat == "termine"

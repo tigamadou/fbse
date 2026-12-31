@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 
 from django.db import IntegrityError, transaction
 from django.db.models import F, ProtectedError
+from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.actualites.blocs import ArticleRefuse, verifier_sans_balise
@@ -411,10 +412,13 @@ def changer_statut(tournoi: Tournoi, statut: str, *, annulation_fr: str = "", an
     _verrouiller(tournoi)
     if statut != tournoi.statut and statut not in SUITES[tournoi.statut]:
         raise TournoiRefuse(f"statut : de « {tournoi.statut} » à « {statut} » n'est pas permis")
+    # En quittant « terminé » aussi : un tournoi fini avant ce champ garde sa trace
+    if Statut.TERMINE in (tournoi.statut, statut) and tournoi.termine_le is None:
+        tournoi.termine_le = timezone.now()
     tournoi.statut, tournoi.annulation_fr, tournoi.annulation_en = statut, francais, anglais
     try:
         with transaction.atomic():
-            tournoi.save(update_fields=["statut", "annulation_fr", "annulation_en"])
+            tournoi.save(update_fields=["statut", "annulation_fr", "annulation_en", "termine_le"])
     except IntegrityError as erreur:
         raise TournoiRefuse(motif_du_refus(erreur, REFUS_FIN)) from erreur
     _lier(tournoi)

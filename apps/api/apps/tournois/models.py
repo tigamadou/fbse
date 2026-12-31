@@ -134,6 +134,8 @@ class Tournoi(models.Model):
     # Écrits par l'app « matchs » seule
     en_direct = models.BooleanField("en direct", default=False, db_default=False)
     corrige_le = models.DateTimeField("résultat corrigé le", null=True, blank=True)
+    # La première fin : posée par « changer_statut », gardée à la réouverture
+    termine_le = models.DateTimeField("terminé le", null=True, blank=True)
 
     class Meta:
         verbose_name = "tournoi"

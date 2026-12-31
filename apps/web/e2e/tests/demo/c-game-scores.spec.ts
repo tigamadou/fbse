@@ -112,3 +112,13 @@ test('sous md, la manche et le score sont centrés sur les deux lignes', async (
   expect(Math.abs(milieu(manche!) - centre)).toBeLessThanOrEqual(1);
   expect(Math.abs(milieu(score!) - centre)).toBeLessThanOrEqual(1);
 });
+
+test('dès md sans personnages, score et gagnant se partagent la place, score centré', async ({ page }, info) => {
+  test.skip(Number(info.project.name) < 768, 'Tableau en colonnes');
+  await page.goto(ADRESSE);
+  const ligne = tableau(page, 'sansPersonnages').getByRole('row').nth(1);
+  const [, score, gagnant] = await boites(ligne);
+
+  expect(Math.abs(score!.width - gagnant!.width)).toBeLessThanOrEqual(1);
+  await expect(ligne.locator('.c-game-scores__score')).toHaveCSS('text-align', 'center');
+});

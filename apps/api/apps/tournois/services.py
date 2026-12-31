@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 
 from django.db import IntegrityError, transaction
 from django.db.models import F, ProtectedError
+from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.actualites.blocs import ArticleRefuse, verifier_sans_balise
@@ -16,6 +17,7 @@ from apps.images.models import Image
 from apps.jeux.models import Jeu
 from apps.joueurs.services import creer_lien_court, motif_du_refus
 from apps.liens.models import Lien
+from apps.liens.services import creer_lien
 from apps.lieux.models import Lieu
 from apps.textes.models import Document
 from apps.tournois.lecture import langue_du_tournoi
@@ -34,6 +36,8 @@ from apps.tournois.models import (
     TournoiJeu,
 )
 
+# Celui de « matchs », jamais importée ici
+PREFIXE_BRACKET = "b"
 AGE_MAXIMUM = 99
 PARTICIPATION_MAX = 2_147_483_647
 NOM_MAX, LIEU_MAX, PRESENTATION_MAX, PRATIQUE_MAX, POINT_MAX = 120, 120, 1000, 160, 200
@@ -56,8 +60,10 @@ PAIRES = {
     "materiel": PRATIQUE_MAX,
     "spectateurs": PRATIQUE_MAX,
 }
+# Posé par la base : le nom est celui de l'app « matchs », jamais importée ici
+REFUS_FIN = {"tournois_matchs_restants": "statut : des matchs restent à jouer"}
 Statut = Tournoi.Statut
-# Les statuts qui peuvent suivre chacun, retours compris : aucun score avant la 4b
+# Les statuts qui peuvent suivre chacun, retours compris
 SUITES: dict[str, tuple[str, ...]] = {
     Statut.BROUILLON: (Statut.A_VENIR,),
     Statut.A_VENIR: (Statut.BROUILLON, Statut.INSCRIPTIONS_OUVERTES, Statut.EN_COURS, Statut.ANNULE),
@@ -327,9 +333,12 @@ def _verrouiller(tournoi: Tournoi) -> None:
 
 
 def _lier(tournoi: Tournoi, code: str | None = None) -> None:
-    """Crée le lien court s'il manque : un tournoi n'en a jamais deux."""
-    if not Lien.objects.filter(prefixe=PREFIXE, cible=str(tournoi.pk)).exists():
-        creer_lien_court(PREFIXE, str(tournoi.pk), None if code is None else code_souhaite(code))
+    """Crée les liens courts qui manquent : un tournoi n'en a jamais deux « t ». « b », son bracket, reprend le code."""
+    cible = str(tournoi.pk)
+    liens = Lien.objects.filter(prefixe=PREFIXE, cible=cible).order_by("pk")
+    if not liens.exists():
+        creer_lien_court(PREFIXE, cible, None if code is None else code_souhaite(code))
+    creer_lien(PREFIXE_BRACKET, cible, liens.values_list("code", flat=True)[0])
 
 
 def _ecrire_les_epreuves(tournoi: Tournoi, epreuves: Sequence[DonneesEpreuve]) -> None:
@@ -403,8 +412,15 @@ def changer_statut(tournoi: Tournoi, statut: str, *, annulation_fr: str = "", an
     _verrouiller(tournoi)
     if statut != tournoi.statut and statut not in SUITES[tournoi.statut]:
         raise TournoiRefuse(f"statut : de « {tournoi.statut} » à « {statut} » n'est pas permis")
+    # En quittant « terminé » aussi : un tournoi fini avant ce champ garde sa trace
+    if Statut.TERMINE in (tournoi.statut, statut) and tournoi.termine_le is None:
+        tournoi.termine_le = timezone.now()
     tournoi.statut, tournoi.annulation_fr, tournoi.annulation_en = statut, francais, anglais
-    tournoi.save(update_fields=["statut", "annulation_fr", "annulation_en"])
+    try:
+        with transaction.atomic():
+            tournoi.save(update_fields=["statut", "annulation_fr", "annulation_en", "termine_le"])
+    except IntegrityError as erreur:
+        raise TournoiRefuse(motif_du_refus(erreur, REFUS_FIN)) from erreur
     _lier(tournoi)
     return tournoi
 

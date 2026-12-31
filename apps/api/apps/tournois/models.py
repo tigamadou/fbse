@@ -131,6 +131,11 @@ class Tournoi(models.Model):
         blank=True,
         related_name="+",
     )
+    # Écrits par l'app « matchs » seule
+    en_direct = models.BooleanField("en direct", default=False, db_default=False)
+    corrige_le = models.DateTimeField("résultat corrigé le", null=True, blank=True)
+    # La première fin : posée par « changer_statut », gardée à la réouverture
+    termine_le = models.DateTimeField("terminé le", null=True, blank=True)
 
     class Meta:
         verbose_name = "tournoi"
@@ -222,6 +227,8 @@ class TournoiJeu(models.Model):
     titulaires = models.PositiveSmallIntegerField("titulaires par team", null=True, blank=True)
     remplacants = models.PositiveSmallIntegerField("remplaçants par team", default=0)
     places = models.PositiveSmallIntegerField("places", null=True, blank=True)
+    # Écrit par l'app « matchs » : posé, les inscriptions sont figées
+    tirage_le = models.DateTimeField("tirage fait le", null=True, blank=True)
 
     class Meta:
         verbose_name = "jeu d'un tournoi"

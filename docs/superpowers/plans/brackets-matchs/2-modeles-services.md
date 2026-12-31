@@ -17,7 +17,7 @@ message clair ; deux saisies simultanées sans perte silencieuse ; enchaînement
 
 ## Exécution
 
-- **Mission** : `brackets-matchs` · **Issue** : à compléter au lancement
+- **Mission** : `brackets-matchs` · **Issue** : #467
 - **Branche** : `feature/brackets-matchs-2-modeles-services` · **Base** : `feature/brackets-matchs` · **Profil** : api
 - **Dépendances** (à fusionner avant) : `1-moteur`.
 - `make` dans le worktree du lot. Un commit par tâche (une ligne, Conventional Commits en français, sans numéro
@@ -25,17 +25,17 @@ message clair ; deux saisies simultanées sans perte silencieuse ; enchaînement
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ terminé · Prochaine tâche : aucune
 
-- [ ] **Tâche 1** Modèles, contraintes et fabriques
-- [ ] **Tâche 2** Lien court « b »
-- [ ] **Tâche 3** Configurer, tirer, figer les inscriptions
-- [ ] **Tâche 4** Saisir, planifier, mettre en direct
-- [ ] **Tâche 5** Enchaînement, départage, classement, lecture
-- [ ] **Tâche 6** Correction et suites
-- [ ] **Tâche 7** Disqualification
-- [ ] **Tâche 8** Garde-fous en base
-- [ ] **Tâche 9** Vérification du lot
+- [x] **Tâche 1** Modèles, contraintes et fabriques
+- [x] **Tâche 2** Lien court « b »
+- [x] **Tâche 3** Configurer, tirer, figer les inscriptions
+- [x] **Tâche 4** Saisir, planifier, mettre en direct
+- [x] **Tâche 5** Enchaînement, départage, classement, lecture
+- [x] **Tâche 6** Correction et suites
+- [x] **Tâche 7** Disqualification
+- [x] **Tâche 8** Garde-fous en base
+- [x] **Tâche 9** Vérification du lot
 
 > Reprise : (vide)
 
@@ -47,6 +47,13 @@ Rendus à la relecture croisée ; ils priment sur le reste de ce plan.
 - `lecture.tables(phase) -> dict[int, list[Ligne]]` et `lecture.resolution(phase) -> Resolution` passent les lignes de la base au moteur ; les lots 4 à 6 ne les refont pas.
 - Second match de grande finale inutile : état `annule`, camps vides ; aucun écran ne le montre.
 - La capture est stockée en privé ; publier en fait une copie publique au nom imprévisible. `services.retirer_capture(match)` supprime cette copie ; le lot 4 l'appelle dès qu'un camp cesse d'être affichable.
+- Capture (lead dev, #467) : `images.services.enregistrer_image(contenu, *, publier=True)` et
+  `envoyer_declinaisons(image, dossier)` ; à `publier=False`, rien n'est écrit en public.
+- Registre `CopieASupprimer` (migration `matchs 0004`) : le `dossier` d'une publication y est noté avant la première
+  écriture, chaque copie à retirer avec le retrait ; `supprimer_les_copies` le rejoue toutes les 5 minutes. L'envoi ne
+  réserve que cette note, la demande est rejugée sous verrous ensuite.
+- `Tournoi.termine_le` (migration `tournois 0007`) : première fin, gardée à la réouverture ; toute correction ensuite
+  exige un motif et pose `corrige_le`.
 
 ## Fichiers du lot (exclusifs)
 
@@ -56,13 +63,16 @@ Aucun composant d'interface.
 - `apps/api/apps/tournois/**`
 - `apps/api/apps/inscriptions/**`
 - `docs/superpowers/plans/brackets-matchs/2-modeles-services.md` (ce plan : Avancement)
+- `apps/api/apps/images/services.py`
+- `apps/api/apps/images/tests/test_enregistrement.py`
+- `docs/superpowers/specs/2026-12-28-4b-brackets-matchs.md` (§ 16 : une ligne d'arbitrage)
 
 ## Fichiers en lecture seule
 
 - `apps/api/apps/matchs/moteur/**` (lot 1 : couvert par le glob ci-dessus, **non modifié** ici ; un défaut se signale)
-- `apps/api/apps/{liens,images,joueurs,teams,actualites}/**` (`liens.services.creer_lien`,
+- `apps/api/apps/{liens,images,joueurs,teams,actualites}/**` (`images` : sauf les deux fichiers ci-dessus) (`liens.services.creer_lien`,
   `joueurs.services.motif_du_refus`, `actualites.blocs.verifier_sans_balise`)
-- `apps/api/config/**`, `apps/api/conftest.py`, `apps/api/openapi.yaml`, `apps/web/**`, `docs/superpowers/specs/**`,
+- `apps/api/config/**`, `apps/api/conftest.py`, `apps/api/openapi.yaml`, `apps/web/**`, `docs/superpowers/specs/**` (sauf la spec 4b),
   `compose*.yml`, `Makefile`, `make/**`, `scripts/**`
 
 Besoin d'y toucher → **s'arrêter et le signaler dans l'issue**.

@@ -1,3 +1,4 @@
+from collections.abc import Iterator
 from io import BytesIO
 from typing import Any
 
@@ -6,7 +7,7 @@ from django.core.files.storage import storages
 from PIL import Image as ImagePIL
 
 from apps.images.models import Image
-from apps.images.services import ImageRefusee, enregistrer_image
+from apps.images.services import ImageRefusee, enregistrer_image, envoyer_declinaisons
 from apps.images.tests.fabriques import (
     adresse_directe,
     cles_du_bucket,
@@ -138,3 +139,62 @@ def test_une_image_trop_allongee_est_refusee() -> None:
 
     assert Image.objects.count() == 0
     assert cles_du_bucket() == avant
+
+
+@pytest.fixture
+def ecritures_publiques() -> Iterator[list[str]]:
+    """Les noms écrits dans le stockage public, même effacés ensuite."""
+    ecrits: list[str] = []
+    stockage: Any = storages["public"]
+    enregistrer = stockage._save
+
+    def relever(nom: str, contenu: Any) -> str:
+        ecrits.append(nom)
+        return str(enregistrer(nom, contenu))
+
+    stockage._save = relever
+    try:
+        yield ecrits
+    finally:
+        del stockage._save
+
+
+def test_sans_publication_rien_ne_s_ecrit_en_public(ecritures_publiques: list[str]) -> None:
+    contenu = octets_image(2000, 1125)
+
+    image = enregistrer_image(contenu, publier=False)
+
+    assert ecritures_publiques == []
+    image.refresh_from_db()
+    assert image.largeurs_hauteurs == [[480, 270], [768, 432], [1200, 675], [1920, 1080]]
+    with image.original.open() as original:
+        assert original.read() == contenu
+    assert reponse_http(adresse_directe(f"prive/{image.original.name}"))[0] == 403
+
+
+@pytest.mark.parametrize(("contenu", "motif"), [((b"\xff\xd8\xff\xe0faux"), "lisible"), (None, "allongée")])
+def test_sans_publication_les_refus_restent(contenu: bytes | None, motif: str) -> None:
+    avant = cles_du_bucket()
+
+    with pytest.raises(ImageRefusee, match=motif):
+        enregistrer_image(contenu or octets_image(100, 20_000), publier=False)
+
+    assert Image.objects.count() == 0
+    assert cles_du_bucket() == avant
+
+
+def test_l_envoi_des_declinaisons_ne_touche_pas_l_image() -> None:
+    image = enregistrer_image(octets_image(1000, 500), publier=False)
+    ancien = image.dossier
+
+    dimensions = envoyer_declinaisons(image, "images/note-d-avance")
+
+    assert dimensions == [[480, 240], [768, 384], [1000, 500]]
+    assert image.dossier == ancien
+    assert Image.objects.get(pk=image.pk).dossier == ancien
+    assert Image.objects.count() == 1
+    # L'image lue sous le dossier envoyé, pour ouvrir ses fichiers
+    image.dossier = "images/note-d-avance"
+    for largeur, hauteur in dimensions:
+        assert ouvrir(image, f"{largeur}.webp").size == (largeur, hauteur)
+    assert ouvrir(image, "partage.jpg").size == (1200, 630)

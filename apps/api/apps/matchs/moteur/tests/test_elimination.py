@@ -139,10 +139,11 @@ def premier_tour_de_revanche(taille: int) -> int | None:
     return None
 
 
+# Aucune permutation des perdants descendus ne fait mieux, à aucune taille : au tour attendu, les deux camps
+# d'un match portent ensemble plus de positions que le tableau n'en a. Deux de leurs blocs se recouvrent donc,
+# et ils ne sont pas du même tour (ceux-là sont disjoints) : une revanche est possible.
 @pytest.mark.parametrize(("taille", "tour"), [(4, 2), (8, 3), (16, 4), (32, 5), (64, 7), (128, 8), (256, 9)])
-def test_revanches(
-    taille: int, tour: int
-) -> None:  # À 8 et à 32, aucune permutation des perdants descendus ne fait mieux (essai exhaustif)
+def test_revanches(taille: int, tour: int) -> None:
     assert premier_tour_de_revanche(taille) == tour
 
 

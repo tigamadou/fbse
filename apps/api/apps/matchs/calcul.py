@@ -116,6 +116,7 @@ def poser(epreuve: TournoiJeu, phase: Phase, prevus: Sequence[MatchPrevu], effac
             match.save()
     for match in gardees.values():
         _noter(match, effaces)
+        captures.poser(match, None, False)
         match.delete()
 
 

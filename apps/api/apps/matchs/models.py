@@ -240,3 +240,17 @@ class Correction(models.Model):
 
     def __str__(self) -> str:
         return f"{self.match}, {self.le:%Y-%m-%d}"
+
+
+class CopieASupprimer(models.Model):
+    """Fichiers publics d'une capture à effacer : la ligne ne part qu'une fois leur absence vérifiée."""
+
+    chemins = models.JSONField("chemins dans le stockage public")
+    le = models.DateTimeField("notée le", default=timezone.now)
+
+    class Meta:
+        verbose_name = "copie publique à supprimer"
+        verbose_name_plural = "copies publiques à supprimer"
+
+    def __str__(self) -> str:
+        return ", ".join(self.chemins[:1])

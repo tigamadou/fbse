@@ -197,3 +197,12 @@ def test_la_publication_genere_les_fichiers_sous_un_dossier_neuf() -> None:
         assert ouvrir(lue, f"{largeur}.webp").size == (largeur, hauteur)
     assert ouvrir(lue, "partage.jpg").size == (1200, 630)
     assert Image.objects.count() == 1
+
+
+def test_la_publication_peut_recevoir_son_dossier_d_avance() -> None:
+    image = enregistrer_image(octets_image(), publier=False)
+
+    publier_declinaisons(image, dossier="images/note-d-avance")
+
+    assert Image.objects.get(pk=image.pk).dossier == "images/note-d-avance"
+    assert fichier_public(image, "partage.jpg")

@@ -4,6 +4,7 @@ La copie est faite des déclinaisons de l'image, sous un dossier au nom tiré au
 """
 
 from functools import partial
+from uuid import uuid4
 
 from django.core.files.storage import storages
 from django.db import models, transaction
@@ -14,7 +15,7 @@ from apps.inscriptions.models import Inscription
 from apps.inscriptions.nombres import teams_montrees
 from apps.joueurs.lecture import affichables
 from apps.joueurs.models import Joueur
-from apps.matchs.models import Match
+from apps.matchs.models import CopieASupprimer, Match
 from apps.teams.models import Passage, Team
 from apps.tournois.models import Tournoi
 
@@ -40,19 +41,32 @@ def a_une_copie(image: Image) -> bool:
     return storages["public"].exists(f"{image.dossier}/partage.jpg")
 
 
-def _chemins(image: Image) -> list[str]:
+def _chemins(image: Image, dossier: str) -> list[str]:
     noms = [*(f"{largeur}.webp" for largeur, _ in image.largeurs_hauteurs), "partage.jpg"]
-    return [f"{image.dossier}/{nom}" for nom in noms]
+    return [f"{dossier}/{nom}" for nom in noms]
 
 
-def _supprimer(chemins: list[str]) -> None:
-    for chemin in chemins:
-        storages["public"].delete(chemin)
+def solder(note: int) -> None:
+    """Efface les fichiers d'une note et ne l'oublie qu'une fois leur absence vérifiée.
+
+    Une note tenue par une autre transaction, publication en cours comprise, est laissée.
+    """
+    with transaction.atomic():
+        lue = CopieASupprimer.objects.select_for_update(skip_locked=True).filter(pk=note).first()
+        if lue is None:
+            return
+        for chemin in lue.chemins:
+            storages["public"].delete(chemin)
+        if any(storages["public"].exists(chemin) for chemin in lue.chemins):
+            raise OSError(f"Copie publique toujours présente : {lue}")
+        lue.delete()
 
 
 def effacer_la_copie(image: Image) -> None:
-    """Après validation seulement : une transaction annulée laisse tout en place."""
-    transaction.on_commit(partial(_supprimer, _chemins(image)))
+    """Note les fichiers dans la transaction en cours, et les efface après sa validation."""
+    note = CopieASupprimer.objects.create(chemins=_chemins(image, image.dossier))
+    # « robust » : un échec n'abandonne pas les suppressions suivantes, la note le reprendra
+    transaction.on_commit(partial(solder, note.pk), robust=True)
 
 
 def poser(match: Match, image: Image | None, publique: bool) -> None:
@@ -82,20 +96,26 @@ def _reserver_les_camps(match: Match) -> None:
     list(passages.select_for_update(no_key=True).order_by("pk"))
 
 
-@transaction.atomic
 def publier_apres_validation(match: Match) -> None:
     """Publie la capture d'une saisie validée, si elle vaut encore et si les deux camps sont toujours montrés.
 
-    `match` reflète la publication faite.
+    `match` reflète la publication faite. Appelée hors transaction : le dossier est noté à supprimer avant la première
+    écriture, et la note n'est levée qu'avec la validation de la publication.
     """
-    _reserver_les_camps(match)
-    lu = Match.objects.select_for_update(of=("self",)).select_related("tournoi").filter(pk=match.pk).first()
-    saisi = (match.capture_id, match.camp_a_id, match.camp_b_id)
-    if lu is None or (lu.capture_id, lu.camp_a_id, lu.camp_b_id) != saisi or lu.capture_publique:
-        return
-    if not montrable(lu):
-        return
-    assert match.capture is not None  # noqa: S101 (publication demandée avec sa capture)
-    publier_declinaisons(match.capture)
-    match.capture_publique = lu.capture_publique = True
-    lu.save(update_fields=["capture_publique"])
+    image = match.capture
+    assert image is not None  # noqa: S101 (publication demandée avec sa capture)
+    dossier = f"images/{uuid4().hex}"
+    note = CopieASupprimer.objects.create(chemins=_chemins(image, dossier))
+    with transaction.atomic():
+        # Tenue jusqu'à la validation : le rejeu passe à côté. Déjà rejouée, rien ne s'écrit
+        if CopieASupprimer.objects.select_for_update().filter(pk=note.pk).first() is None:
+            return
+        _reserver_les_camps(match)
+        lu = Match.objects.select_for_update(of=("self",)).select_related("tournoi").filter(pk=match.pk).first()
+        demande = (match.capture_id, match.camp_a_id, match.camp_b_id)
+        valable = lu is not None and (lu.capture_id, lu.camp_a_id, lu.camp_b_id) == demande
+        if lu is not None and valable and not lu.capture_publique and montrable(lu):
+            publier_declinaisons(image, dossier=dossier)
+            match.capture_publique = lu.capture_publique = True
+            lu.save(update_fields=["capture_publique"])
+        note.delete()

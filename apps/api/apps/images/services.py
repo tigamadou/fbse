@@ -62,14 +62,17 @@ def enregistrer_image(contenu: bytes, *, publier: bool = True) -> Image:
     return image
 
 
-def publier_declinaisons(image: Image) -> None:
-    """Publie les fichiers d'une image depuis son original, sous un dossier neuf que l'image désigne désormais."""
+def publier_declinaisons(image: Image, *, dossier: str | None = None) -> None:
+    """Publie les fichiers d'une image depuis son original, sous un dossier neuf que l'image désigne désormais.
+
+    `dossier` : choisi d'avance par qui doit le noter avant la première écriture.
+    """
     with image.original.open("rb") as original:
         source, _ = _ouvrir(original.read())
     dimensions = _dimensions(*source.size)
     fichiers = _fichiers_publics(source, dimensions)
 
-    image.dossier = f"images/{uuid4().hex}"
+    image.dossier = dossier or f"images/{uuid4().hex}"
     image.largeurs_hauteurs = [list(taille) for taille in dimensions]
     _deposer(image.dossier, fichiers)
     image.save(update_fields=["dossier", "largeurs_hauteurs"])

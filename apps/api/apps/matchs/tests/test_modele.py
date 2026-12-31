@@ -11,6 +11,7 @@ from django.db.models import ProtectedError
 from apps.inscriptions.tests.fabriques import creer_epreuve, creer_inscription
 from apps.matchs.models import (
     ClassementFinal,
+    CopieASupprimer,
     Correction,
     Disqualification,
     Manche,
@@ -141,6 +142,7 @@ def test_chaque_ligne_se_nomme() -> None:
         (TirageAuSort(phase=phase, groupe=1, inscription=inscription), f"{phase}, poule 1 : {inscription}"),
         (Disqualification(inscription=inscription), str(inscription)),
         (Correction(match=match, le=datetime(2027, 3, 6, tzinfo=UTC)), "M28, 2027-03-06"),
+        (CopieASupprimer(chemins=["images/a/480.webp", "images/a/partage.jpg"]), "images/a/480.webp"),
     ]
 
     assert [str(ligne) for ligne, _ in lignes] == [nom for _, nom in lignes]

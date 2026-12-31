@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Proprietes): Promise<Metadata
 
 const SANS_SCORE = { score: null, vainqueur: null } as const;
 /** La date la plus longue d'une année : « mer. 30 sept. 2026 ». */
-const DATE_LONGUE = '2026-09-30T23:00:00Z';
+const DATE_LONGUE = '2026-09-30T17:00:00Z';
 
 const CAS: Record<'termine' | 'direct' | 'aVenir' | 'forfait' | 'double' | 'nul' | 'masque' | 'teams', FicheMatch[]> = {
   termine: [fiche({ corrige_le: '2026-10-05T10:00:00Z' })],

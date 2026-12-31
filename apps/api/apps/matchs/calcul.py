@@ -9,13 +9,16 @@ from django.db.models import Max
 from django.utils import timezone
 
 from apps.matchs import lecture
-from apps.matchs.models import Match, Phase
+from apps.matchs.models import ClassementFinal, Match, Phase
 from apps.matchs.moteur import (
     Issue,
     MatchPrevu,
+    PhaseJouee,
     Reglage,
     Resolution,
+    classer,
     generer,
+    qualifier,
     resoudre,
 )
 from apps.matchs.moteur.resolution import cote_vainqueur
@@ -123,15 +126,26 @@ def _camps(resolution: Resolution, cle: int) -> tuple[int | None, int | None]:
     return a, b
 
 
-def avancer(phase: Phase) -> None:
-    """Fait avancer les camps d'une phase tirée et arrête son état."""
+def avancer(phase: Phase) -> list[Match]:
+    """Fait avancer les camps d'une phase tirée, arrête son état et rend ses lignes."""
     matchs = lignes(phase)
     prevus = [lecture.prevu(match) for match in matchs]
     issues = {match.cle: issue for match in matchs if (issue := lecture.issue(match)) is not None}
     resolution = resoudre(prevus, issues)
     for match in matchs:
         _ecrire(match, resolution, issues)
-    phase.etat = Phase.Etat.EN_COURS if resolution.jouables else Phase.Etat.FINIE
+    _poser_l_etat(phase, bool(resolution.jouables))
+    return matchs
+
+
+def _poser_l_etat(phase: Phase, a_jouer: bool) -> None:
+    """Finie : plus rien à jouer, et aucune égalité que seul le sort peut lever."""
+    if a_jouer:
+        phase.etat = Phase.Etat.EN_COURS
+    elif any(ligne.a_departager for poule in lecture.tables(phase).values() for ligne in poule):
+        phase.etat = Phase.Etat.A_DEPARTAGER
+    else:
+        phase.etat = Phase.Etat.FINIE
     phase.save(update_fields=["etat"])
 
 
@@ -177,7 +191,68 @@ def faire_commencer(match: Match) -> None:
         ancien.save(update_fields=["version"])
 
 
+def _qualifies(phase: Phase) -> tuple[list[int], dict[int, int]]:
+    """Qualifiés d'une phase finie, dans l'ordre des têtes de série, et la poule de chacun."""
+    par_poule = lecture.tables(phase)
+    return qualifier([par_poule[groupe] for groupe in sorted(par_poule)], phase.qualifies)
+
+
+def _tirer_la_suivante(epreuve: TournoiJeu, precedente: Phase, phase: Phase) -> list[int]:
+    """Met la phase au tracé que donnent les qualifiés ; rien ne change s'ils sont les mêmes."""
+    participants, origines = _qualifies(precedente)
+    # Écarter les joueurs d'une même poule n'a de sens qu'après des poules
+    poules = precedente.format == Phase.Format.POULES
+    poser(epreuve, phase, generer(participants, reglage(phase), origines if poules else None))
+    if phase.tiree_le is None:
+        phase.tiree_le = timezone.now()
+        phase.save(update_fields=["tiree_le"])
+    return participants
+
+
 def recalculer(epreuve: TournoiJeu) -> None:
-    for phase in Phase.objects.select_for_update().filter(epreuve=epreuve).order_by("ordre"):
+    """Chaque phase dans l'ordre, puis le classement final si toutes sont finies."""
+    jouees: list[PhaseJouee] = []
+    precedente: Phase | None = None
+    phases = list(Phase.objects.select_for_update().filter(epreuve=epreuve).order_by("ordre"))
+    for phase in phases:
+        qualifies: list[int] = []
+        if precedente is not None and precedente.etat == Phase.Etat.FINIE:
+            qualifies = _tirer_la_suivante(epreuve, precedente, phase)
         if phase.tiree_le is not None:
-            avancer(phase)
+            jouees.append(_jouee(phase, avancer(phase), qualifies))
+        precedente = phase
+    finie = all(phase.etat == Phase.Etat.FINIE for phase in phases)
+    _classer(epreuve, jouees if finie else [])
+
+
+def _jouee(phase: Phase, matchs: Sequence[Match], qualifies: Sequence[int]) -> PhaseJouee:
+    """La phase telle que le classement la lit. Sans match, ses participants sont les qualifiés."""
+    participants = {
+        valeur
+        for match in matchs
+        for genre, valeur in (
+            (match.origine_a_genre, match.origine_a_valeur),
+            (match.origine_b_genre, match.origine_b_valeur),
+        )
+        if genre == "participant" and valeur is not None
+    }
+    return PhaseJouee(
+        reglage=reglage(phase),
+        participants=sorted(participants) if matchs else qualifies,
+        matchs=[lecture.prevu(match) for match in matchs],
+        issues={match.cle: issue for match in matchs if (issue := lecture.issue(match)) is not None},
+        tirages=lecture.tirages(phase),
+        disqualifies=lecture.exclus(phase),
+    )
+
+
+def _classer(epreuve: TournoiJeu, phases: Sequence[PhaseJouee]) -> None:
+    """Réécrit le classement final, ou le vide ; rien n'est touché s'il ne change pas."""
+    voulu = {(rang.participant, rang.de, rang.a) for rang in classer(phases)} if phases else set()
+    ecrit = ClassementFinal.objects.filter(epreuve=epreuve)
+    if set(ecrit.values_list("inscription_id", "de", "a")) == voulu:
+        return
+    ecrit.delete()
+    ClassementFinal.objects.bulk_create(
+        ClassementFinal(epreuve=epreuve, inscription_id=inscription, de=de, a=a) for inscription, de, a in sorted(voulu)
+    )

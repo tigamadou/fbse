@@ -39,5 +39,10 @@ def test_les_modeles_n_importent_que_django() -> None:
     assert importes(APPS / "matchs" / "models.py") == {"django"}
 
 
-def test_la_lecture_n_importe_que_django_les_modeles_et_le_moteur() -> None:
-    assert importes(APPS / "matchs" / "lecture.py") <= {"django", "apps.matchs.models", "apps.matchs.moteur"}
+def test_la_lecture_n_importe_que_django_des_modeles_et_le_moteur() -> None:
+    assert importes(APPS / "matchs" / "lecture.py") <= {
+        "django",
+        "apps.matchs.models",
+        "apps.matchs.moteur",
+        "apps.tournois.models",
+    }

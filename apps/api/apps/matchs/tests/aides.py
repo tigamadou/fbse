@@ -86,3 +86,38 @@ def jouer_tout(epreuve: TournoiJeu, ordre: int = 1) -> None:
         if suivant is None:
             return
         gagner(epreuve, suivant.cle, ordre=ordre)
+
+
+def par_les_tetes(epreuve: TournoiJeu, inscriptions: list[Inscription], ordre: int = 1) -> None:
+    """La meilleure tête de série gagne tant qu'un match de la phase attend : aucune égalité."""
+    force = {inscription.pk: rang for rang, inscription in enumerate(inscriptions)}
+    while True:
+        suivant = (
+            Match.objects.filter(
+                phase__epreuve=epreuve,
+                phase__ordre=ordre,
+                etat="a-venir",
+                camp_a__isnull=False,
+                camp_b__isnull=False,
+            )
+            .order_by("cle")
+            .first()
+        )
+        if suivant is None:
+            return
+        cote = "a" if force[suivant.camp_a_id or 0] < force[suivant.camp_b_id or 0] else "b"
+        gagner(epreuve, suivant.cle, cote, ordre=ordre)
+
+
+def gagner_entre(epreuve: TournoiJeu, gagnant: Inscription, perdant: Inscription, **options: Any) -> Match:
+    """Le match de poule de la première phase qui oppose les deux."""
+    camps_voulus = {gagnant.pk, perdant.pk}
+    joue = next(m for m in matchs(epreuve) if {m.camp_a_id, m.camp_b_id} == camps_voulus)
+    return gagner(epreuve, joue.cle, "a" if joue.camp_a_id == gagnant.pk else "b", **options)
+
+
+def cycle(epreuve: TournoiJeu, un: Inscription, deux: Inscription, trois: Inscription) -> None:
+    """Chacun bat le suivant au même score : seul le sort départage."""
+    gagner_entre(epreuve, un, deux)
+    gagner_entre(epreuve, deux, trois)
+    gagner_entre(epreuve, trois, un)

@@ -17,8 +17,8 @@ from apps.actualites.blocs import ArticleRefuse, verifier_sans_balise
 from apps.images.models import Image
 from apps.inscriptions.models import Inscription
 from apps.inscriptions.nombres import COMPTEES
-from apps.matchs import calcul, captures
-from apps.matchs.models import Manche, Match, Phase
+from apps.matchs import calcul, captures, lecture
+from apps.matchs.models import Manche, Match, Phase, TirageAuSort
 from apps.matchs.moteur import Issue, Reglage, verifier_enchainement, verifier_score
 from apps.matchs.moteur.resolution import cote_vainqueur
 from apps.tournois.models import Tournoi, TournoiJeu
@@ -355,3 +355,31 @@ def retirer_capture(match: Match) -> None:
     captures.effacer_la_copie(lu.capture)
     lu.capture_publique = False
     lu.save(update_fields=["capture_publique"])
+
+
+@transaction.atomic
+def departager(phase: Phase, groupe: int, ordre: Sequence[Inscription]) -> None:
+    """Enregistre le tirage au sort entre les ex æquo d'une poule, rangés du premier au dernier."""
+    absente = "phase : n'existe plus"
+    epreuve_pk = Phase.objects.filter(pk=phase.pk).values_list("epreuve_id", flat=True).first()
+    if epreuve_pk is None:
+        raise SaisieRefusee(absente)
+    epreuve = _verrouiller(epreuve_pk)
+    lue = Phase.objects.get(pk=phase.pk)
+    if epreuve.tournoi.statut not in TIRABLES:
+        raise SaisieRefusee("departage : le statut du tournoi ne le permet pas")
+    poule = Match.objects.filter(phase=lue, groupe=groupe)
+    if poule.filter(etat__in=(Match.Etat.A_VENIR, Match.Etat.EN_DIRECT)).exists():
+        raise SaisieRefusee("departage : la poule n'est pas finie")
+    ex_aequo = [
+        ligne.participant for ligne in lecture.tables(lue).get(groupe, []) if ligne.a_departager or ligne.aleatoire
+    ]
+    if not ex_aequo:
+        raise SaisieRefusee("departage : aucune égalité à départager")
+    if sorted(inscription.pk for inscription in ordre) != sorted(ex_aequo):
+        raise SaisieRefusee("ordre : exactement les ex æquo de la poule, chacun une fois")
+    TirageAuSort.objects.filter(phase=lue, groupe=groupe).delete()
+    for rang, inscription in enumerate(ordre, start=1):
+        TirageAuSort.objects.create(phase=lue, groupe=groupe, inscription=inscription, rang=rang)
+    calcul.recalculer(epreuve)
+    _finir(epreuve.tournoi)

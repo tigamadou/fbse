@@ -51,8 +51,8 @@ test('les textes à nombre ou à nom', () => {
   ]);
   expect([fr.affiche('A', 'B'), en.affiche('A', 'B')]).toEqual([', A contre B', ', A versus B']);
   expect([fr.manches.personnages('Ayaba'), en.manches.personnages('Ayaba')]).toEqual([
-    'Personnage de Ayaba',
-    'Ayaba’s character',
+    'Personnage · Ayaba',
+    'Character · Ayaba',
   ]);
   expect([fr.mancheN(2), en.mancheN(2)]).toEqual(['Manche 2', 'Game 2']);
   expect([fr.infos.heureDuBenin, en.infos.heureDuBenin]).toEqual(['', 'Benin time']);

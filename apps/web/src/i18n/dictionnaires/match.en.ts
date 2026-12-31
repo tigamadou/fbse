@@ -35,7 +35,7 @@ const match: Traduction<typeof fr> = {
     manche: 'Game',
     score: 'Score',
     gagnant: 'Winner',
-    personnages: (nom: string) => `${nom}’s character`,
+    personnages: (nom: string) => `Character · ${nom}`,
     enCours: 'In progress',
   },
   mancheN: (n: number) => `Game ${n}`,

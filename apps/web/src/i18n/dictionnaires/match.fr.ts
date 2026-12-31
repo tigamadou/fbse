@@ -29,7 +29,7 @@ const match = {
     manche: 'Manche',
     score: 'Score',
     gagnant: 'Gagnant',
-    personnages: (nom: string) => `Personnage de ${nom}`,
+    personnages: (nom: string) => `Personnage · ${nom}`,
     enCours: 'En cours',
   },
   mancheN: (n: number) => `Manche ${n}`,

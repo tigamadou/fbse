@@ -29,7 +29,7 @@ test('les cinq manches, leurs personnages et leurs gagnants', () => {
   const html = rendre({ detail: CINQ });
 
   expect(lignes(html)).toEqual([
-    ['Manche', 'Personnage de Kpakpato', 'Personnage de Zangbéto', 'Score', 'Gagnant'],
+    ['Manche', 'Personnage · Kpakpato', 'Personnage · Zangbéto', 'Score', 'Gagnant'],
     ['Manche 1', 'Jin', 'Kazuya', '3 – 1', 'Kpakpato'],
     ['Manche 2', 'Jin', 'Kazuya', '2 – 3', 'Zangbéto'],
     ['Manche 3', 'Jin', 'Reina', '3 – 2', 'Kpakpato'],
@@ -91,7 +91,7 @@ test('les lignes restent dans l’ordre reçu', () => {
 
 test('un camp masqué en en-tête et en gagnant, deux aussi', () => {
   const un = rendre({ detail: CINQ, a: MASQUE });
-  expect(lignes(un)[0]).toContain('Personnage de Joueur non affiché');
+  expect(lignes(un)[0]).toContain('Personnage · Joueur non affiché');
   expect(lignes(un)[1]).toContain('Joueur non affiché');
   expect(un).not.toContain('Kpakpato');
 

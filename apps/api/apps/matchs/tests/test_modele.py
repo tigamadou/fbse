@@ -97,9 +97,7 @@ def test_une_inscription_n_a_qu_une_place_et_un_tirage() -> None:
     )
     refuse(
         "matchs_classement_places",
-        lambda: ClassementFinal.objects.create(
-            epreuve=epreuve, inscription=creer_inscription(epreuve), de=3, a=2
-        ),
+        lambda: ClassementFinal.objects.create(epreuve=epreuve, inscription=creer_inscription(epreuve), de=3, a=2),
     )
 
 

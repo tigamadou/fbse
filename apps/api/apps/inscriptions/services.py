@@ -60,6 +60,12 @@ def _relire_l_epreuve(epreuve: TournoiJeu, tournoi: Tournoi) -> TournoiJeu:
     return lue
 
 
+def _refuser_si_tiree(epreuve_pk: int) -> None:
+    """Lu après le verrou du tournoi, que prend aussi le tirage."""
+    if TournoiJeu.objects.filter(pk=epreuve_pk, tirage_le__isnull=False).exists():
+        raise InscriptionRefusee("epreuve : le tirage est fait")
+
+
 def _verifier_le_moment(tournoi: Tournoi, origine: str) -> None:
     if origine not in Origine.values:
         raise InscriptionRefusee("origine : inconnue")
@@ -166,6 +172,7 @@ def inscrire(
     if team is not None:
         team = _verrouiller_la_team(team)
     epreuve = _relire_l_epreuve(epreuve, tournoi)
+    _refuser_si_tiree(epreuve.pk)
     _verifier_le_moment(tournoi, origine)
     _verifier_la_tete(tete_de_serie)
     _verifier_le_participant(epreuve, joueur, team, titulaires, remplacants)
@@ -206,8 +213,10 @@ def _reserver(inscription: Inscription) -> Tournoi:
 
 @transaction.atomic
 def retirer(inscription: Inscription) -> Inscription:
-    """Permis à tout statut : la place et la tête de série se libèrent, les alignés restent."""
+    """Permis à tout statut tant que l'épreuve n'est pas tirée : la place et la tête de série se libèrent, les alignés
+    restent."""
     _reserver(inscription)
+    _refuser_si_tiree(inscription.epreuve_id)
     if inscription.etat == Inscription.Etat.RETIREE:
         raise InscriptionRefusee("inscription : déjà retirée")
     inscription.etat, inscription.tete_de_serie = Inscription.Etat.RETIREE, None
@@ -234,6 +243,7 @@ def modifier_alignement(
 ) -> Inscription:
     """Remplace toute la composition d'une team, tant que le tournoi n'a pas commencé."""
     tournoi = _reserver(inscription)
+    _refuser_si_tiree(inscription.epreuve_id)
     if inscription.team is None:
         raise InscriptionRefusee("titulaires : aucun aligné entre joueurs")
     if inscription.etat == Inscription.Etat.RETIREE:
@@ -249,6 +259,7 @@ def modifier_alignement(
 def placer(inscription: Inscription, tete_de_serie: int | None) -> Inscription:
     """Pose, déplace ou libère (`None`) une tête de série."""
     tournoi = _reserver(inscription)
+    _refuser_si_tiree(inscription.epreuve_id)
     if inscription.etat == Inscription.Etat.RETIREE:
         raise InscriptionRefusee("inscription : retirée")
     if tournoi.statut == Statut.ANNULE:

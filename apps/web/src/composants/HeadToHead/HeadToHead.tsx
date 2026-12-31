@@ -48,8 +48,7 @@ export function HeadToHead({ match, langue, tour, adresseMatch }: Proprietes): R
         <span className={`c-head-to-head__camp c-head-to-head__camp--a${issue(gagnesA, gagnesB)}`}>
           <span className="c-head-to-head__nom">{nomCamp(a, langue)}</span>{' '}
           <strong className="c-head-to-head__victoires">{gagnesA}</strong>
-        </span>
-        {' '}
+        </span>{' '}
         <span className="c-head-to-head__barre" aria-hidden="true">
           {parts.map(
             ([cote, nombre]) =>
@@ -61,8 +60,7 @@ export function HeadToHead({ match, langue, tour, adresseMatch }: Proprietes): R
                 />
               ),
           )}
-        </span>
-        {' '}
+        </span>{' '}
         <span className={`c-head-to-head__camp c-head-to-head__camp--b${issue(gagnesB, gagnesA)}`}>
           <strong className="c-head-to-head__victoires">{gagnesB}</strong>{' '}
           <span className="c-head-to-head__nom">{nomCamp(b, langue)}</span>

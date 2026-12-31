@@ -1,0 +1,251 @@
+@use 'sass:map';
+@use 'abstracts' as *;
+
+.c-match-header {
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  &__entete {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: sp(2);
+    margin-bottom: sp(5);
+    text-align: center;
+  }
+
+  &__tour {
+    @include kicker;
+  }
+
+  &__face {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: start;
+    gap: sp(3);
+    padding-bottom: sp(6);
+    border-bottom: 1px solid $color-line;
+
+    @include mq(md) {
+      align-items: center;
+      gap: sp(8);
+      padding-bottom: sp(10);
+    }
+  }
+
+  &__camp {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: sp(2);
+    min-width: 0;
+    color: $color-ink;
+    text-align: center;
+    text-decoration: none;
+
+    // Redit au survol : « a:hover » du socle l'emporterait sur la seule classe
+    &:hover {
+      color: $color-ink;
+    }
+
+    &:is(a):hover .c-match-header__nom {
+      text-decoration: underline;
+    }
+
+    @include mq(md) {
+      flex-direction: row;
+      gap: sp(5);
+    }
+
+    // Les avatars sont vers le centre ; rien ne prend le focus à l'intérieur du bloc
+    &--a {
+      @include mq(md) {
+        flex-direction: row-reverse;
+        text-align: right;
+      }
+    }
+
+    &--b {
+      @include mq(md) {
+        text-align: left;
+      }
+    }
+  }
+
+  &__avatar {
+    flex: none;
+    display: block;
+    width: map.get($match-avatar-size, 'base');
+    height: map.get($match-avatar-size, 'base');
+    overflow: hidden;
+    border-radius: 50%;
+    background: $color-surface-neutral;
+
+    @include mq(md) {
+      width: map.get($match-avatar-size, 'md');
+      height: map.get($match-avatar-size, 'md');
+    }
+
+    .c-photo {
+      height: 100%;
+    }
+
+    // Un logo n'est jamais rogné
+    &--team .c-photo {
+      object-fit: contain;
+    }
+  }
+
+  .is-winner &__avatar {
+    border: $match-winner-ring;
+  }
+
+  &__texte {
+    display: flex;
+    flex-direction: column;
+    gap: sp(1);
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  &__nom {
+    font-weight: $weight-medium;
+
+    @include type(match-nom);
+  }
+
+  .is-winner &__nom {
+    font-weight: $weight-bold;
+  }
+
+  .is-loser &__nom {
+    font-weight: $weight-regular;
+    color: $color-ink-2;
+  }
+
+  &__ligne {
+    color: $color-ink-2;
+
+    @include type(meta);
+  }
+
+  &__marque {
+    font-weight: $weight-bold;
+    text-transform: uppercase;
+    letter-spacing: $tracking-status;
+
+    @include type(meta);
+  }
+
+  &__resultat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: sp(1);
+    max-width: sp(22);
+    text-align: center;
+
+    @include mq(md) {
+      max-width: none;
+    }
+  }
+
+  &__score {
+    display: flex;
+    align-items: center;
+    gap: sp(2);
+    min-height: map.get($match-avatar-size, 'base');
+    font-variant-numeric: tabular-nums;
+
+    @include type(match-score);
+
+    @include mq(md) {
+      gap: sp(5);
+      min-height: map.get($match-avatar-size, 'md');
+    }
+  }
+
+  &__chiffre {
+    font-weight: $weight-medium;
+
+    &.is-winner {
+      font-weight: $weight-bold;
+    }
+
+    &.is-loser {
+      font-weight: $weight-regular;
+      color: $color-ink-3;
+    }
+  }
+
+  &__tiret {
+    color: $color-ink-4;
+
+    @include type(match-tiret);
+  }
+
+  &__mention {
+    color: $color-ink-2;
+
+    @include type(meta);
+  }
+
+  &__infos {
+    display: grid;
+    border-bottom: 1px solid $color-line;
+
+    @include mq(md) {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: sp(4);
+    }
+
+    > div {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: sp(4);
+      padding-block: sp(3);
+
+      & + div {
+        border-top: 1px solid $color-line-soft;
+      }
+
+      @include mq(md) {
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: sp(1);
+        padding-block: sp(4);
+
+        & + div {
+          border-top: 0;
+        }
+      }
+    }
+
+    dt {
+      color: $color-ink-3;
+
+      @include type(meta);
+    }
+
+    dd {
+      min-width: 0;
+      font-weight: $weight-medium;
+      text-align: right;
+
+      @include type(label);
+
+      @include mq(md) {
+        text-align: left;
+      }
+    }
+  }
+
+  &__corrige {
+    margin-top: sp(3);
+    color: $color-ink-2;
+
+    @include type(meta);
+  }
+}

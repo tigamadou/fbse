@@ -2,6 +2,7 @@
 
 from .generation import generer
 from .regles import verifier_enchainement, verifier_score
+from .resolution import dependants, resoudre
 from .types import Issue, Ligne, MatchPrevu, Origine, PhaseJouee, Rang, Reglage, Resolution
 
 __all__ = [
@@ -13,7 +14,9 @@ __all__ = [
     "Rang",
     "Reglage",
     "Resolution",
+    "dependants",
     "generer",
+    "resoudre",
     "verifier_enchainement",
     "verifier_score",
 ]

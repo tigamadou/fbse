@@ -1,0 +1,20 @@
+@use 'abstracts' as *;
+
+// Double classe : la remise à zéro des listes l'emporterait sur une seule
+.c-bracket-display-demo__choix.c-bracket-display-demo__choix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: sp(1) sp(4);
+  margin-bottom: sp(6);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-width: $tap-target;
+    min-height: $tap-target;
+
+    &[aria-current] {
+      font-weight: $weight-bold;
+    }
+  }
+}

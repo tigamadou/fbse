@@ -1,0 +1,225 @@
+@use 'sass:math';
+@use 'abstracts' as *;
+
+// Une mesure de la référence 1920 × 1080, rapportée au cadre : la plus petite de la largeur et de la hauteur décide
+@function echelle($px) {
+  @return min(#{math.div($px, $affichage-largeur) * 100}cqw, #{math.div($px, $affichage-hauteur) * 100}cqh);
+}
+
+@function texte($px) {
+  @return max(#{$affichage-plancher}, #{echelle($px)});
+}
+
+.c-bracket-display {
+  background: $color-surface;
+
+  &__interieur {
+    display: flex;
+    flex-direction: column;
+    gap: sp(5);
+    padding: sp(5);
+  }
+
+  &__bandeau {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: sp(2) sp(4);
+  }
+
+  &__nom {
+    @include display-title(h3);
+  }
+
+  &__format,
+  &__compteur,
+  &__tour {
+    color: $color-ink-3;
+  }
+
+  &__retard {
+    color: $color-warn-text;
+  }
+
+  &__direct {
+    margin-left: auto;
+    padding: sp(1) sp(3);
+    border-radius: $radius-button;
+    background: $color-red-tint;
+    color: $color-red-text;
+    font-weight: $weight-bold;
+    text-transform: uppercase;
+  }
+
+  // Invisible tant qu'il n'a ni le focus ni rien à relancer (WCAG 2.2.2)
+  &__pause {
+    min-width: $tap-target;
+    min-height: $tap-target;
+    padding-inline: sp(3);
+    border: 1px solid $color-line;
+    border-radius: $radius-button;
+    background: $color-surface;
+    opacity: 0;
+
+    &:focus-visible,
+    &.is-en-pause {
+      opacity: 1;
+    }
+  }
+
+  &__titre {
+    font-weight: $weight-bold;
+    text-transform: uppercase;
+  }
+
+  &__tour {
+    font-weight: $weight-medium;
+    text-transform: uppercase;
+  }
+
+  &__colonnes,
+  &__colonne,
+  &__matchs,
+  &__vedettes {
+    display: flex;
+    flex-direction: column;
+    gap: sp(3);
+    min-width: 0;
+  }
+
+  &__acces {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: sp(2);
+    text-align: center;
+  }
+
+  &__suivez {
+    font-weight: $weight-bold;
+  }
+
+  &__lien {
+    font-family: $font-mono;
+    overflow-wrap: anywhere;
+  }
+
+  @include mq(md) {
+    height: 100dvh;
+    overflow: hidden;
+    container-type: size;
+
+    &__interieur {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) echelle($affichage-cote);
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: echelle(sp(6)) echelle(sp(8));
+      height: 100%;
+      padding: echelle(sp(8));
+      font-size: texte($affichage-meta);
+    }
+
+    &__bandeau {
+      grid-column: 1 / -1;
+      align-items: center;
+    }
+
+    &__nom {
+      font-size: texte($affichage-direct);
+    }
+
+    &__ecran {
+      display: flex;
+      flex-direction: column;
+      gap: echelle(sp(4));
+      min-height: 0;
+    }
+
+    &__colonnes {
+      flex: 1;
+      flex-direction: row;
+      gap: echelle(sp(6));
+    }
+
+    &__colonne {
+      flex: 1;
+      gap: echelle(sp(3));
+    }
+
+    // Les tours suivants se placent entre leurs sources
+    &__matchs {
+      flex: 1;
+      justify-content: space-around;
+      gap: echelle(sp(3));
+    }
+
+    &__cote {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: echelle(sp(6));
+      min-height: 0;
+    }
+
+    &__acces {
+      gap: echelle(sp(2));
+
+      .c-qr {
+        width: echelle($affichage-qr);
+      }
+    }
+
+    // La carte, le classement : mêmes composants, à la taille de la salle
+    .c-bracket-match__entete,
+    .c-bracket-match__serie,
+    .c-bracket-match__camp.is-masque .c-bracket-match__nom {
+      font-size: texte($affichage-meta);
+    }
+
+    .c-bracket-match__serie {
+      width: auto;
+      min-width: echelle(sp(11));
+    }
+
+    .c-bracket-match__nom,
+    .c-bracket-match__score {
+      font-size: texte($affichage-nom);
+    }
+
+    .c-bracket-match__camp {
+      min-height: echelle(sp(14));
+      gap: echelle(sp(2));
+      padding-inline: echelle(sp(3));
+    }
+
+    &__vedettes .c-bracket-match__nom,
+    &__vedettes .c-bracket-match__score {
+      font-size: texte($affichage-direct);
+    }
+
+    &__vedettes .c-bracket-match__camp {
+      min-height: echelle(sp(22));
+    }
+
+    &__vedettes .c-bracket-match__camp.is-masque .c-bracket-match__nom {
+      font-size: texte($affichage-nom);
+    }
+
+    .c-group-table__titre,
+    .c-group-table__legende,
+    .c-table__entete,
+    .c-table__cellule {
+      font-size: texte($affichage-meta);
+    }
+
+    .c-table__entete,
+    .c-table__cellule {
+      height: auto;
+      padding: echelle(sp(2)) echelle(sp(3));
+    }
+
+    .c-group-table__tableau {
+      min-width: 100%;
+    }
+  }
+}

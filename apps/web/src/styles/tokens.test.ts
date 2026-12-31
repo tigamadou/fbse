@@ -304,3 +304,9 @@ describe('tokens', () => {
 test('le cadre du tableau tient dans l’écran', () => {
   expect(valeur('$bracket-canvas-height')).toBe('min(70dvh, 720px)');
 });
+
+test('le mode affichage ne descend pas sous 28 px à sa taille de référence', () => {
+  expect(valeur('$affichage-meta')).toBe('28px');
+  expect(valeur('$affichage-nom')).toBe('32px');
+  expect(valeur('$affichage-direct')).toBe('44px');
+});

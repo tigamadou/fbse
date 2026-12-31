@@ -571,6 +571,16 @@ $minimap-size: (
 );
 $qr-size-display: 176px;
 
+// Mode affichage : mesures de référence à 1920 × 1080, lisibles à dix mètres
+$affichage-largeur: 1920px;
+$affichage-hauteur: 1080px;
+$affichage-meta: 28px;
+$affichage-nom: 32px;
+$affichage-direct: 44px;
+$affichage-plancher: 12px; // en deçà, un petit écran ne se lit plus
+$affichage-cote: 560px; // colonne du direct et du QR
+$affichage-qr: 240px;
+
 // Poules
 $group-table-width: 480px; // en dessous, le tableau défile dans son cadre
 $group-table-name-width: 160px;

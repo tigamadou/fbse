@@ -54,8 +54,14 @@
     grid-template-columns: $control-md minmax(0, 1fr);
     align-items: center;
     column-gap: sp(3);
-    padding: sp(3) 0;
+
+    // Sous md, le retrait de l'intitulé du jour (maquette 11b)
+    padding: sp(3);
     border-bottom: 1px solid $color-line;
+
+    @include mq(md) {
+      padding-inline: 0;
+    }
 
     @include mq(lg) {
       grid-template-areas:
@@ -113,6 +119,11 @@
     &:focus-visible::after {
       outline: $focus-ring;
       outline-offset: -2px;
+
+      // Sans retrait à partir de md, le contour s'écarte dans la marge : il passerait sur la case du jeu
+      @include mq(md) {
+        inset: 0 calc(-1 * #{sp(2)});
+      }
     }
   }
 

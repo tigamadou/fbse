@@ -219,3 +219,29 @@ test('sans « subgrid », pastille, place et nom restent sur une ligne', async (
   }
   expect(remplacements).toBeGreaterThan(0);
 });
+
+test('la case du jeu est à l’aplomb de la date, et le contour du focus ne la touche pas', async ({ page }, info) => {
+  for (const largeur of [320, Number(info.project.name)]) {
+    await page.setViewportSize({ width: largeur, height: 800 });
+    await page.goto(ADRESSE);
+    const jour = fil(page).locator('.c-result-feed__jour').first();
+    const date = (await jour.locator('.c-result-feed__date').boundingBox())!;
+    const code = (await jour.locator('.c-result-feed__code').first().boundingBox())!;
+    expect(Math.abs(code.x - date.x)).toBeLessThan(1);
+
+    const lien = jour.getByRole('link').first();
+    await lien.focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(lien).toBeFocused();
+    // Le contour, rentré, occupe les premiers pixels de la zone du lien
+    const ecart = await lien.evaluate((a) => {
+      const contour = getComputedStyle(a, '::after');
+      const ligne = a.closest('article')!;
+      const bord = ligne.getBoundingClientRect().left + parseFloat(contour.left) + parseFloat(contour.outlineWidth);
+      return ligne.querySelector('.c-result-feed__code')!.getBoundingClientRect().left - bord;
+    });
+    expect(ecart).toBeGreaterThanOrEqual(4);
+    expect(await debordement(page)).toBe(0);
+  }
+});

@@ -1,5 +1,6 @@
 """Moteur des compétitions : calcul pur, sans Django, sans base, sans hasard ni horloge."""
 
+from .classement import annules, qualifier, table
 from .generation import generer
 from .regles import verifier_enchainement, verifier_score
 from .resolution import dependants, resoudre
@@ -14,9 +15,12 @@ __all__ = [
     "Rang",
     "Reglage",
     "Resolution",
+    "annules",
     "dependants",
     "generer",
+    "qualifier",
     "resoudre",
+    "table",
     "verifier_enchainement",
     "verifier_score",
 ]

@@ -69,6 +69,7 @@ const bracket = {
     points: { court: 'Pts', long: 'Points' },
     qualifie: { marque: 'Q', texte: 'qualifié' },
     aleatoire: { marque: '*', texte: 'départagé par tirage au sort' },
+    legende: (marque: string) => `${marque}\u00a0: `,
   },
   phases: {
     jeux: 'Jeux',

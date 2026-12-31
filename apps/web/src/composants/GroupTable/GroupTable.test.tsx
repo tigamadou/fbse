@@ -96,7 +96,7 @@ test('les places qualificatives sont marquées et lues', () => {
 
   expect(html.match(/<span class="c-group-table__marque" aria-hidden="true">Q<\/span>/g)).toHaveLength(2);
   expect(html.match(/<span class="u-sr-only">, qualifié<\/span>/g)).toHaveLength(2);
-  expect(html).toContain('<li><span aria-hidden="true">Q : </span>qualifié</li>');
+  expect(html).toContain('<li><span aria-hidden="true">Q\u00a0: </span>qualifié</li>');
   expect(html).not.toContain('tirage au sort');
 });
 
@@ -112,7 +112,7 @@ test('un rang tiré au sort est signalé', () => {
   expect(html).toContain(
     '<span aria-hidden="true">*</span><span class="u-sr-only">, départagé par tirage au sort</span>',
   );
-  expect(html).toContain('<li><span aria-hidden="true">* : </span>départagé par tirage au sort</li>');
+  expect(html).toContain('<li><span aria-hidden="true">*\u00a0: </span>départagé par tirage au sort</li>');
 });
 
 test('un joueur ou une team montré mène à sa page quand elle existe', () => {
@@ -160,4 +160,12 @@ test('trente-deux poules de quatre tiennent sous 10 Ko compressés', () => {
   ).join('');
 
   expect(gzipSync(html).length).toBeLessThanOrEqual(10 * 1024);
+});
+
+test('la légende suit la ponctuation de la langue', () => {
+  const lignes = [ligne(1, { aleatoire: true })];
+
+  expect(rendre(lignes)).toContain('<span aria-hidden="true">Q\u00a0: </span>qualifié');
+  expect(rendre(lignes, { langue: 'en' })).toContain('<span aria-hidden="true">Q: </span>qualified');
+  expect(rendre(lignes, { langue: 'en' })).toContain('<span aria-hidden="true">*: </span>ranked by random draw');
 });

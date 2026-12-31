@@ -71,6 +71,7 @@ const bracket: Traduction<typeof fr> = {
     points: { court: 'Pts', long: 'Points' },
     qualifie: { marque: 'Q', texte: 'qualified' },
     aleatoire: { marque: '*', texte: 'ranked by random draw' },
+    legende: (marque: string) => `${marque}: `,
   },
   phases: {
     jeux: 'Games',

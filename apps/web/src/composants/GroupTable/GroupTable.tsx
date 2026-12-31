@@ -148,7 +148,7 @@ export function GroupTable({ groupe, format, langue, adresseCamp }: Proprietes):
         <ul className="c-group-table__legende" role="list">
           {legende.map(({ marque, texte }) => (
             <li key={marque}>
-              <span aria-hidden="true">{marque} : </span>
+              <span aria-hidden="true">{textes.legende(marque)}</span>
               {texte}
             </li>
           ))}

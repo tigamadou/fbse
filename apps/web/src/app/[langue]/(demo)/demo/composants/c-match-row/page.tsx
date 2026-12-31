@@ -5,7 +5,9 @@ import { MatchRow } from '@/composants/MatchRow/MatchRow';
 import { choisir } from '@/i18n/dictionnaire';
 import cartesEn from '@/i18n/dictionnaires/cartes.en';
 import cartesFr from '@/i18n/dictionnaires/cartes.fr';
-import { estLangue } from '@/i18n/langues';
+import matchEn from '@/i18n/dictionnaires/match.en';
+import matchFr from '@/i18n/dictionnaires/match.fr';
+import { estLangue, localiser } from '@/i18n/langues';
 import { metadonnees } from '@/i18n/metadonnees';
 
 type Proprietes = { params: Promise<{ langue: string }> };
@@ -25,6 +27,8 @@ export default async function DemoLigneDeMatch({ params }: Proprietes) {
   const { langue } = await params;
   if (!estLangue(langue)) notFound();
   const textes = choisir(langue, { fr: cartesFr, en: cartesEn }).demo.match;
+  const match = choisir(langue, { fr: matchFr, en: matchEn });
+  const fiche = localiser(langue, '/demo/composants/c-match-row');
 
   return (
     <PageDemo titre={textes.titre} langue={langue}>
@@ -66,6 +70,33 @@ export default async function DemoLigneDeMatch({ params }: Proprietes) {
             vainqueur={0}
           />
           <MatchRow langue={langue} camps={[MOT_LONG, MOT_LONG]} direct />
+        </div>
+      </Exemple>
+      <Exemple titre={match.demo.ligne}>
+        <div>
+          <MatchRow
+            langue={langue}
+            camps={['Kpakpato', 'Ayaba']}
+            vainqueur={0}
+            contexte={`M28 · ${match.bo(5)} · 04.10.2026`}
+            adresse={`${fiche}?match=28`}
+            mention={match.forfaitDe('Ayaba')}
+          />
+          <MatchRow
+            langue={langue}
+            camps={[match.camp.masque, match.camp.masque]}
+            contexte="M7 · 04.10.2026"
+            adresse={`${fiche}?match=7`}
+            mention={match.doubleForfait}
+          />
+          <MatchRow
+            langue={langue}
+            camps={['Sèna', 'Gbèto']}
+            score={[2, 0]}
+            contexte="Open de la jeunesse de Porto-Novo"
+            lang={langue === 'en' ? 'fr' : undefined}
+            adresse={`${fiche}?match=3`}
+          />
         </div>
       </Exemple>
     </PageDemo>

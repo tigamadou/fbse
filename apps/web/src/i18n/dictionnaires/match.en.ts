@@ -52,7 +52,36 @@ const match: Traduction<typeof fr> = {
     aucun: 'None',
     retour: 'Back to bracket',
   },
-  demo: {},
+  demo: {
+    ligne: 'Context, link and note',
+    manches: {
+      titre: 'Game by game',
+      complet: 'Five games',
+      sansPersonnages: 'Without characters',
+      enCours: 'In progress',
+      long: 'Long names and players not shown',
+    },
+    confrontations: {
+      titre: 'Head-to-head',
+      complet: 'Six matches',
+      unSeul: 'A single match',
+      nuls: 'With draws',
+      sansLien: 'Without link',
+    },
+    liste: { titre: 'Match list', tournoi: 'Of a tournament', profil: 'Of a profile', longs: 'Long names' },
+    entete: {
+      titre: 'Match header',
+      tour: 'Grand final',
+      termine: 'Finished',
+      direct: 'Live',
+      aVenir: 'Waiting',
+      forfait: 'Forfeit',
+      double: 'Double forfeit',
+      nul: 'Draw',
+      masque: 'Players not shown',
+      teams: 'Teams and long names',
+    },
+  },
 };
 
 export default match;

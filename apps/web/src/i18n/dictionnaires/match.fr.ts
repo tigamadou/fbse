@@ -46,7 +46,36 @@ const match = {
     aucun: 'Aucun',
     retour: 'Retour au bracket',
   },
-  demo: {},
+  demo: {
+    ligne: 'Contexte, lien et mention',
+    manches: {
+      titre: 'Manche par manche',
+      complet: 'Cinq manches',
+      sansPersonnages: 'Sans personnages',
+      enCours: 'En cours',
+      long: 'Noms longs et camps non affichés',
+    },
+    confrontations: {
+      titre: 'Confrontations',
+      complet: 'Six matchs',
+      unSeul: 'Un seul match',
+      nuls: 'Avec des nuls',
+      sansLien: 'Sans lien',
+    },
+    liste: { titre: 'Liste de matchs', tournoi: 'D’un tournoi', profil: 'D’un profil', longs: 'Noms longs' },
+    entete: {
+      titre: 'En-tête d’un match',
+      tour: 'Grande finale',
+      termine: 'Terminé',
+      direct: 'En direct',
+      aVenir: 'En attente',
+      forfait: 'Forfait',
+      double: 'Double forfait',
+      nul: 'Match nul',
+      masque: 'Joueurs non affichés',
+      teams: 'Teams et noms longs',
+    },
+  },
 };
 
 export default match;

@@ -26,6 +26,44 @@
     border-bottom: 1px solid $color-line-soft;
   }
 
+  &__contexte,
+  &__mention {
+    min-width: 0;
+    color: $color-ink-2;
+
+    @include type(meta);
+  }
+
+  &__contexte {
+    margin-bottom: sp(1);
+  }
+
+  &__mention {
+    margin-top: sp(1);
+    text-align: center;
+  }
+
+  // La zone du lien est la ligne entière, comme son contour au clavier
+  &__lien {
+    display: block;
+    text-decoration: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+
+    &:focus-visible::after {
+      outline: $focus-ring;
+      outline-offset: -2px;
+    }
+  }
+
   &__grille {
     display: grid;
     grid-template-columns: sp(18) minmax(0, 1fr) sp(14) minmax(0, 1fr);

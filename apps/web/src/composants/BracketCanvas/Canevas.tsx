@@ -110,10 +110,10 @@ export function Canevas({ bracket, langue, textes, selection, onChoisir, lienAff
     jouables.find((m) => m.etat === 'en-direct') ?? jouables.find((m) => m.etat === 'a-venir') ?? jouables.at(-1);
   const tabulable = jouables.some((m) => m.numero === courant) ? courant : (depart?.numero ?? null);
 
-  const taille = (): Taille => ({
-    largeur: cadre.current?.clientWidth ?? 0,
-    hauteur: cadre.current?.clientHeight ?? 0,
-  });
+  const taille = (): Taille => {
+    const { clientWidth, clientHeight } = cadre.current!;
+    return { largeur: clientWidth, hauteur: clientHeight };
+  };
 
   /** Rend faux si la vue n'a pas bougé. */
   const changer = (calcul: (avant: Vue) => Vue, avecTransition: boolean) => {

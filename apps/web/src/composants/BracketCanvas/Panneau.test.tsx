@@ -125,6 +125,13 @@ test('en direct : statut écrit et manche en cours', () => {
   expect(lignes('tbody tr')).toEqual(['Manche 1, en cours––']);
 });
 
+test('en anglais, la manche en cours', () => {
+  const detail = [{ ordre: 2, score: null, personnages: ['', ''] as [string, string], vainqueur: null }];
+  rendre(match({ etat: 'en-direct', vainqueur: null, detail }), 'en');
+
+  expect(lignes('tbody tr')).toEqual(['Game 2, in progress––']);
+});
+
 test.each([
   ['b', 'Forfait de Ayaba'],
   ['a', 'Forfait de Kpakpato'],

@@ -19,6 +19,7 @@ from apps.matchs.tests.aides import SIMPLE, epreuve_tiree, match
 from apps.matchs.tests.fabriques import creer_epreuve_inscrite
 from apps.teams.models import Passage
 from apps.teams.services import supprimer_passage
+from apps.tournois.models import Tournoi
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -114,3 +115,36 @@ def test_un_depart_de_la_team_en_cours_retient_la_publication() -> None:
 
     assert erreur is None
     rien_de_public(joue, image)
+
+
+def passer_en_jeunes(joue: Match) -> Callable[[], None]:
+    @transaction.atomic
+    def agir() -> None:
+        tournoi = Tournoi.objects.select_for_update().get(pk=joue.tournoi_id)
+        tournoi.categorie = Tournoi.Categorie.JEUNES
+        tournoi.save()
+        retirer_capture(joue)
+
+    return agir
+
+
+def test_un_passage_en_jeunes_en_cours_retient_la_publication() -> None:
+    joue, _, image = preparer()
+    saisi = saisir(joue, DonneesScore(a=2, b=0, capture=image), version=joue.version)
+    saisi.capture_publique = False
+
+    erreur = devancer(passer_en_jeunes(saisi), lambda: captures.publier_apres_validation(saisi))
+
+    assert erreur is None
+    rien_de_public(saisi, image)
+
+
+def test_un_passage_en_jeunes_attend_la_publication_puis_la_retire() -> None:
+    joue, _, image = preparer()
+    saisi = saisir(joue, DonneesScore(a=2, b=0, capture=image), version=joue.version)
+
+    erreur = devancer(lambda: captures.publier_apres_validation(saisi), passer_en_jeunes(saisi))
+
+    assert erreur is None
+    assert saisi.capture is not None
+    rien_de_public(saisi, saisi.capture)

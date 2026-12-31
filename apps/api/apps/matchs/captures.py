@@ -22,7 +22,8 @@ from apps.tournois.models import Tournoi
 
 def montrable(match: Match) -> bool:
     """Vrai si les deux camps peuvent être nommés (spec 4b, § 7)."""
-    if match.tournoi.categorie == Tournoi.Categorie.JEUNES:
+    # Lue à part : une ligne jointe à un match attendu resterait celle d'avant l'attente
+    if Tournoi.objects.filter(pk=match.tournoi_id, categorie=Tournoi.Categorie.JEUNES).exists():
         return False
     for camp in (match.camp_a, match.camp_b):
         assert camp is not None  # noqa: S101 (on ne saisit qu'un match aux deux camps)
@@ -110,8 +111,10 @@ def publier_apres_validation(match: Match) -> None:
         # Tenue jusqu'à la validation : le rejeu passe à côté. Déjà rejouée, rien ne s'écrit
         if CopieASupprimer.objects.select_for_update().filter(pk=note.pk).first() is None:
             return
+        # Le tournoi d'abord, comme partout : sa catégorie ne change plus d'ici la validation
+        Tournoi.objects.select_for_update(no_key=True).filter(pk=match.tournoi_id).first()
         _reserver_les_camps(match)
-        lu = Match.objects.select_for_update(of=("self",)).select_related("tournoi").filter(pk=match.pk).first()
+        lu = Match.objects.select_for_update(of=("self",)).filter(pk=match.pk).first()
         demande = (match.capture_id, match.camp_a_id, match.camp_b_id)
         valable = lu is not None and (lu.capture_id, lu.camp_a_id, lu.camp_b_id) == demande
         if lu is not None and valable and not lu.capture_publique and montrable(lu):

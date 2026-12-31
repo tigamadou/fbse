@@ -174,3 +174,9 @@ test('Échap et « Fermer le panneau » ferment', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Fermer le panneau' }));
   expect(onFermer).toHaveBeenCalledTimes(2);
 });
+
+test('une manche sans personnages parmi d’autres : un seul tiret', () => {
+  rendre(match({ detail: [manche(1), manche(2, ['', ''])] }));
+
+  expect(lignes('tbody tr')).toEqual(['Manche 1Jin / Kazuya32', 'Manche 2–32']);
+});

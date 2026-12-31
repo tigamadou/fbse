@@ -116,34 +116,39 @@ export function Panneau({ match, langue, textes, adresse, onFermer }: Proprietes
       </div>
 
       {match.detail.length > 0 && (
-        <table className="c-bracket-canvas__manches">
-          <caption>{textes.manches}</caption>
-          <thead>
-            <tr>
-              {[textes.manche, ...(personnages ? [textes.personnages] : []), nomA, nomB].map((entete, i) => (
-                <th key={i} scope="col">
-                  <span className="u-sr-only">{entete}</span>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {match.detail.map((manche) => {
-              const numero = textes.numeroManche(manche.ordre);
-              return (
-                <tr key={manche.ordre}>
-                  <th scope="row">{direct && !manche.vainqueur ? textes.enCours(numero) : numero}</th>
-                  {personnages && <td>{manche.personnages.map(rempli).join(' / ')}</td>}
-                  {(['a', 'b'] as const).map((cote, i) => (
-                    <td key={cote} className={manche.vainqueur === cote ? 'is-winner' : undefined}>
-                      {manche.score ? manche.score[i] : '–'}
-                    </td>
-                  ))}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        // Le bloc porte le filet : un tableau n'a pas de retrait intérieur
+        <div className="c-bracket-canvas__detail">
+          <table className="c-bracket-canvas__manches">
+            <caption>{textes.manches}</caption>
+            <thead>
+              <tr>
+                {[textes.manche, ...(personnages ? [textes.personnages] : []), nomA, nomB].map((entete, i) => (
+                  <th key={i} scope="col">
+                    <span className="u-sr-only">{entete}</span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {match.detail.map((manche) => {
+                const numero = textes.numeroManche(manche.ordre);
+                return (
+                  <tr key={manche.ordre}>
+                    <th scope="row">{direct && !manche.vainqueur ? textes.enCours(numero) : numero}</th>
+                    {personnages && (
+                      <td>{manche.personnages.some(Boolean) ? manche.personnages.map(rempli).join(' / ') : '–'}</td>
+                    )}
+                    {(['a', 'b'] as const).map((cote, i) => (
+                      <td key={cote} className={manche.vainqueur === cote ? 'is-winner' : undefined}>
+                        {manche.score ? manche.score[i] : '–'}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <dl className="c-bracket-canvas__infos">

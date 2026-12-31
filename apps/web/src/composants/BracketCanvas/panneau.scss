@@ -35,6 +35,8 @@
   }
 
   &__intitule {
+    margin-top: sp(2);
+
     @include display-title(h3);
   }
 

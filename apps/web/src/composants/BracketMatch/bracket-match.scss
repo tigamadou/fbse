@@ -1,0 +1,120 @@
+@use 'abstracts' as *;
+
+// La largeur est celle du parent
+.c-bracket-match {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  color: $color-ink;
+  text-decoration: none;
+
+  &__corps,
+  &__cadre {
+    display: block;
+  }
+
+  &__entete {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: sp(2);
+    margin-bottom: sp(1);
+    color: $color-ink-3;
+    overflow-wrap: anywhere;
+
+    @include type(bracket-meta);
+  }
+
+  &__direct {
+    color: $color-red-text;
+    font-weight: $weight-bold;
+    text-transform: uppercase;
+  }
+
+  &__cadre {
+    overflow: hidden;
+    border: 1px solid $color-line;
+    border-radius: $radius-button;
+    background: $color-surface;
+  }
+
+  &__camp {
+    display: flex;
+    align-items: center;
+    gap: sp(2);
+    min-height: $control-md;
+    padding-inline: sp(3);
+    font-weight: $weight-regular;
+
+    & + & {
+      border-top: 1px solid $color-line-soft;
+    }
+
+    &.is-winner {
+      font-weight: $weight-bold;
+    }
+
+    &.is-loser,
+    &.is-exempt,
+    &.is-attente {
+      color: $color-ink-3;
+    }
+
+    &.is-exempt,
+    &.is-attente {
+      font-style: italic;
+    }
+  }
+
+  &--dense &__camp {
+    min-height: sp(7);
+  }
+
+  &__serie {
+    flex: none;
+    width: sp(6);
+    color: $color-ink-3;
+    font-style: normal;
+    font-weight: $weight-regular;
+
+    @include type(bracket-meta);
+  }
+
+  &__nom {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    @include type(bracket-nom);
+  }
+
+  // La mention d’un camp non affiché n’est jamais abrégée : elle passe à la ligne sans agrandir la carte
+  &__camp.is-masque &__nom {
+    overflow: visible;
+    white-space: normal;
+
+    @include type(bracket-masque);
+  }
+
+  &__score {
+    flex: none;
+
+    @include type(bracket-nom);
+  }
+
+  // Redit au survol : « a:hover » du socle l'emporterait sur la seule classe
+  &:hover {
+    color: $color-ink;
+  }
+
+  &:is(a):not(.is-direct):hover &__cadre {
+    border-color: $color-line-strong;
+  }
+
+  // Le rouge ne dit que le direct
+  &.is-direct &__cadre {
+    border-color: $color-red;
+  }
+}

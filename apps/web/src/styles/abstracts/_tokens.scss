@@ -273,6 +273,55 @@ $type-scale: (
     desktop: 9px,
     lh: 1,
   ),
+  // carte et tour du bracket : ligne « M9 · 15 h 00 · Poste 10 », nom, score en grand
+  'bracket-meta': (
+    mobile: 12px,
+    desktop: 12px,
+    lh: 1.3,
+  ),
+  'bracket-nom': (
+    mobile: 13px,
+    desktop: 13px,
+    lh: 1.3,
+  ),
+  'bracket-score': (
+    mobile: 28px,
+    desktop: 28px,
+    lh: 1,
+  ),
+  // mention d’un camp non affiché, sur deux lignes dans la hauteur d’une seule (version serrée comprise)
+  'bracket-masque': (
+    mobile: 12px,
+    desktop: 12px,
+    lh: 1.1,
+  ),
+  // mode affichage en salle
+  'affichage-titre': (
+    mobile: 26px,
+    desktop: 26px,
+    lh: 1.2,
+  ),
+  'affichage-texte': (
+    mobile: 18px,
+    desktop: 19px,
+    lh: 1.25,
+  ),
+  // face-à-face de la fiche match
+  'match-nom': (
+    mobile: 17px,
+    desktop: 36px,
+    lh: 1.2,
+  ),
+  'match-score': (
+    mobile: 44px,
+    desktop: 84px,
+    lh: 1,
+  ),
+  'match-tiret': (
+    mobile: 24px,
+    desktop: 40px,
+    lh: 1,
+  ),
 );
 
 // ---- Espacements (multiples de 4)
@@ -503,6 +552,46 @@ $calendar-month-width: (
   'base': 9em,
   'md': 11em,
 ); // titre du mois, relatif à son corps : « Aujourd'hui » passe à la ligne avant de le couper ; dès md, les flèches ne bougent plus
+
+// ---- Bracket et matchs
+// Tableau et mode affichage
+$bracket-node-width: 196px;
+$bracket-column-gap: 52px;
+$bracket-dot: 6px; // repère du tour courant
+$bracket-line: 1px solid $color-line-strong;
+$bracket-line-display: 2px solid $color-line-strong;
+$bracket-panel-width: 360px; // détail d’un match
+$minimap-size: (
+  'width': 172px,
+  'height': 124px,
+);
+$qr-size-display: 176px;
+
+// Poules
+$group-table-width: 480px; // en dessous, le tableau défile dans son cadre
+$group-table-name-width: 160px;
+
+// Fiche match et listes de matchs
+$match-avatar-size: (
+  'base': 64px,
+  'md': 104px,
+);
+$match-winner-ring: 2px solid $color-ink;
+$match-aside-width: 380px;
+$match-capture-ratio: #{'16 / 9'};
+$match-col-round: 100px;
+$match-col-score: 80px;
+$match-date-width: 110px;
+
+// Résultats
+$result-feed-max: 1100px;
+$result-podium-width: 420px;
+$result-rank-width: 48px; // « 3e–4e »
+$standings-rank-width: 96px; // « 129e–192e »
+$medal-dot: (
+  'base': 8px,
+  'md': 10px,
+);
 
 // ---- Côtés des QR
 $qr-size-min: 120px; // en dessous, un téléphone peine à lire le code

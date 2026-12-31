@@ -1,0 +1,24 @@
+@use 'abstracts' as *;
+
+.c-phase-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: sp(3);
+
+  // Défile seule si ses choix ne tiennent pas
+  &__rangee {
+    position: relative;
+    display: flex;
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid $color-line;
+    border-radius: $radius-button;
+  }
+
+  &__choix {
+    flex: none;
+    white-space: nowrap;
+
+    @include segment;
+  }
+}

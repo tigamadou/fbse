@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { Bracket } from '@/api/bracket';
 import { phraseMatch } from '@/api/bracket-tours';
@@ -378,4 +378,64 @@ test('sans match, un tableau vide', () => {
   rendre({ ...enDirect, matchs: [] });
 
   expect(boutons()).toHaveLength(0);
+});
+
+/** La position à l'écran du haut d'une carte, d'après la transformation. */
+const hautAEcran = (numero: number) => {
+  const [, y = '0', z] = transformation().match(/translate\(-?[\d.]+px(?:, (-?[\d.]+)px)?\) scale\((.*)\)/)!;
+  return parseFloat(bouton(numero).parentElement!.style.top) * Number(z) + Number(y);
+};
+
+/** Un observateur de tailles que le test déclenche lui-même. */
+function observateur() {
+  const rappels: (() => void)[] = [];
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(rappel: () => void) {
+        rappels.push(rappel);
+      }
+      observe = vi.fn();
+      disconnect = vi.fn();
+    },
+  );
+  return () => act(() => rappels.forEach((rappel) => rappel()));
+}
+
+const bas = avec(doubleElimination(13), { 29: { etat: 'en-direct', vainqueur: null } });
+
+test('des cartes mesurées plus hautes gardent le match de départ à l’écran', () => {
+  const mesurer = observateur();
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(190);
+  rendre(bas);
+
+  mesurer();
+  expect(hautAEcran(29)).toBeGreaterThanOrEqual(0);
+  expect(hautAEcran(29) + 190).toBeLessThanOrEqual(CADRE.hauteur);
+});
+
+test('une vue déplacée par le lecteur n’est plus replacée', () => {
+  const mesurer = observateur();
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(190);
+  rendre(bas);
+  fireEvent.click(screen.getByRole('button', { name: 'Agrandir' }));
+  const avant = transformation();
+
+  mesurer();
+  expect(transformation()).toBe(avant);
+});
+
+test('le cadre de la mini-carte reste dans son dessin', () => {
+  const mesurer = observateur();
+  rendre(eliminationSimple(4));
+  mesurer();
+  const svg = document.querySelector('.c-bracket-canvas__mini svg')!;
+  const champ = svg.querySelector('.c-bracket-canvas__champ')!;
+  const [, , largeur, hauteur] = svg.getAttribute('viewBox')!.split(' ').map(Number);
+  const nombre = (nom: string) => Number(champ.getAttribute(nom));
+
+  expect(nombre('x')).toBeGreaterThanOrEqual(0);
+  expect(nombre('y')).toBeGreaterThanOrEqual(0);
+  expect(nombre('x') + nombre('width')).toBeLessThanOrEqual(largeur!);
+  expect(nombre('y') + nombre('height')).toBeLessThanOrEqual(hauteur!);
 });

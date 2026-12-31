@@ -152,11 +152,14 @@ export function Canevas({ bracket, langue, textes, selection, onChoisir, lienAff
     // eslint-disable-next-line react-hooks/exhaustive-deps -- au choix seulement : ensuite la vue est au lecteur
   }, [selection]);
 
-  // Au montage : le match de départ est à l'écran
+  // Au montage, puis tant que le lecteur n'a rien déplacé : les cartes mesurées écartent les rangées
+  const ouverture = useRef<Vue | null>(null);
   useLayoutEffect(() => {
+    if (ouverture.current && ouverture.current !== vueCourante.current) return;
     if (depart) voir(depart.numero);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule fois : ensuite la vue est au lecteur
-  }, []);
+    ouverture.current = vueCourante.current;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- à la mesure des cartes seulement
+  }, [hauteur]);
 
   // Un texte agrandi par le lecteur agrandit les cartes : les rangées s'écartent d'autant
   useLayoutEffect(() => {

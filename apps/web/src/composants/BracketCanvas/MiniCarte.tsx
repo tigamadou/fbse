@@ -19,6 +19,12 @@ type Proprietes = {
 export function MiniCarte({ disposition, matchs, selection, vue, cadre, onCentrer }: Proprietes): ReactNode {
   const { largeur, hauteur, noeuds } = disposition;
   const directs = new Set(matchs.filter((m) => m.etat === 'en-direct').map((m) => m.numero));
+  // Le cadre de la vue, borné au dessin : un cadre plus grand que le tableau ne laisse pas de traits épars
+  const borner = (valeur: number, max: number) => Math.min(max, Math.max(0, valeur));
+  const gauche = borner(-vue.x / vue.z, largeur);
+  const haut = borner(-vue.y / vue.z, hauteur);
+  const droite = borner((cadre.largeur - vue.x) / vue.z, largeur);
+  const bas = borner((cadre.hauteur - vue.y) / vue.z, hauteur);
 
   const viser = (evenement: PointerEvent<SVGSVGElement>) => {
     const boite = evenement.currentTarget.getBoundingClientRect();
@@ -62,13 +68,7 @@ export function MiniCarte({ disposition, matchs, selection, vue, cadre, onCentre
             />
           );
         })}
-        <rect
-          className="c-bracket-canvas__champ"
-          x={-vue.x / vue.z}
-          y={-vue.y / vue.z}
-          width={cadre.largeur / vue.z}
-          height={cadre.hauteur / vue.z}
-        />
+        <rect className="c-bracket-canvas__champ" x={gauche} y={haut} width={droite - gauche} height={bas - haut} />
       </svg>
     </div>
   );

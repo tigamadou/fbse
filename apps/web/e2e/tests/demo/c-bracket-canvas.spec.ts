@@ -230,3 +230,51 @@ test.describe('à partir de 1024 px', () => {
     await expect(couche(page)).toHaveCSS('transition-property', 'none');
   });
 });
+
+test('à l’ouverture, le match en direct est dans le cadre', async ({ page }) => {
+  for (const cas of ['13', '128', 'masque']) {
+    await ouvrir(page, `${ADRESSE}?cas=${cas}`);
+    await expect
+      .poll(
+        () =>
+          page.locator('.c-bracket-canvas__noeud:has(.is-direct) button').evaluate((b) => {
+            const [n, c] = [b, b.closest('.c-bracket-canvas__cadre')!].map((e) => e.getBoundingClientRect());
+            return n!.left >= c!.left && n!.right <= c!.right && n!.top >= c!.top && n!.bottom <= c!.bottom;
+          }),
+        { message: cas },
+      )
+      .toBe(true);
+  }
+});
+
+test('« Ajuster » montre chaque titre en entier', async ({ page }) => {
+  await ouvrir(page, `${ADRESSE}?cas=masque`);
+  await page.getByRole('button', { name: 'Ajuster' }).click();
+
+  await expect
+    .poll(() =>
+      cadre(page).evaluate((c) => {
+        const bord = c.getBoundingClientRect();
+        return Array.from(c.querySelectorAll('.c-bracket-canvas__titre'))
+          .filter((t) => t.textContent)
+          .filter((t) => {
+            const boite = t.getBoundingClientRect();
+            return boite.left < bord.left + 1 || boite.right > bord.right - 1;
+          })
+          .map((t) => t.textContent);
+      }),
+    )
+    .toEqual([]);
+});
+
+test('dans le panneau, le contour du titre ne recouvre rien, et les manches sont séparées', async ({ page }) => {
+  await ouvrir(page);
+  await bouton(page, 29).focus();
+  await page.keyboard.press('Enter');
+
+  const reference = (await panneau(page).locator('.c-bracket-canvas__reference').boundingBox())!;
+  const titre = (await panneau(page).locator('h2').boundingBox())!;
+  // Le contour est à 2 px du titre et en mesure 2
+  expect(titre.y - 4).toBeGreaterThanOrEqual(reference.y + reference.height);
+  await expect(panneau(page).locator('.c-bracket-canvas__detail')).toHaveCSS('border-top-width', '1px');
+});

@@ -13,10 +13,11 @@ const MARGE = 16;
 
 const borner = (valeur: number, min: number, max: number) => Math.min(max, Math.max(min, valeur));
 
-/** Tout le tableau, centré ; jamais agrandi au-delà de sa taille réelle. */
+/** Tout le tableau, centré avec une marge ; jamais agrandi au-delà de sa taille réelle. */
 export function ajuster(contenu: Taille, cadre: Taille): Vue {
   if (!contenu.largeur || !contenu.hauteur || !cadre.largeur || !cadre.hauteur) return { x: 0, y: 0, z: 1 };
-  const z = Math.min(1, cadre.largeur / contenu.largeur, cadre.hauteur / contenu.hauteur);
+  const place = { largeur: cadre.largeur - 2 * MARGE, hauteur: cadre.hauteur - 2 * MARGE };
+  const z = Math.min(1, place.largeur / contenu.largeur, place.hauteur / contenu.hauteur);
   return { x: (cadre.largeur - contenu.largeur * z) / 2, y: (cadre.hauteur - contenu.hauteur * z) / 2, z };
 }
 

@@ -20,6 +20,13 @@ test('« Ajuster » centre, sans agrandir au-delà de la taille réelle', () => 
   expect(limites({ largeur: 200, hauteur: 100 }, cadre)).toEqual({ min: 0.4, max: 1.6 });
 });
 
+test('« Ajuster » laisse une marge autour du tableau', () => {
+  const vue = ajuster(contenu, cadre);
+
+  expect(vue.z).toBeCloseTo(0.496);
+  expect(vue.x).toBeCloseTo(16);
+});
+
 test('un cadre ou un tableau sans taille laisse la vue telle quelle', () => {
   expect(ajuster(contenu, { largeur: 0, hauteur: 0 })).toEqual({ x: 0, y: 0, z: 1 });
   expect(ajuster({ largeur: 0, hauteur: 0 }, cadre)).toEqual({ x: 0, y: 0, z: 1 });

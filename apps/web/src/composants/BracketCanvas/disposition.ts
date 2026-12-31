@@ -85,7 +85,8 @@ export function disposer(matchs: MatchServi[], hauteur: number = NOEUD.hauteur):
     noeuds,
     traits,
     titres,
-    largeur: noeuds.length > 0 ? Math.max(...noeuds.map(({ x }) => x + NOEUD.largeur)) : 0,
+    // La dernière colonne garde sa marge : un titre plus large que la carte y tient
+    largeur: noeuds.length > 0 ? Math.max(...noeuds.map(({ x }) => x + PAS.x)) : 0,
     hauteur: bas,
   };
 }

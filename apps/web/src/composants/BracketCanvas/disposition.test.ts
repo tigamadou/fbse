@@ -102,3 +102,9 @@ test('les exemptés sont marqués', () => {
 test('sans match, rien', () => {
   expect(disposer([])).toEqual({ noeuds: [], traits: '', titres: [], largeur: 0, hauteur: 0 });
 });
+
+test('la dernière colonne garde sa marge : un titre plus large que la carte y tient', () => {
+  const { noeuds, largeur } = disposer(doubleElimination(13).matchs);
+
+  expect(largeur).toBe(Math.max(...noeuds.map(({ x }) => x)) + PAS.x);
+});

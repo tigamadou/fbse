@@ -146,6 +146,12 @@ export function Canevas({ bracket, langue, textes, selection, onChoisir, lienAff
     }, true);
   };
 
+  // Le panneau rétrécit le cadre : le match choisi reste à l’écran
+  useLayoutEffect(() => {
+    if (selection !== null) voir(selection);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- au choix seulement : ensuite la vue est au lecteur
+  }, [selection]);
+
   // Au montage : le match de départ est à l'écran
   useLayoutEffect(() => {
     if (depart) voir(depart.numero);

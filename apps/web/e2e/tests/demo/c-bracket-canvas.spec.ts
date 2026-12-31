@@ -128,6 +128,19 @@ test.describe('à partir de 1024 px', () => {
     const numero = await atteint.getAttribute('data-numero');
     await page.keyboard.press('Enter');
     await expect(panneau(page).locator('h2')).toBeFocused();
+    // Le match choisi reste à l’écran, et le bouton de fermeture ne recouvre pas le contour du titre
+    await expect
+      .poll(() =>
+        bouton(page, Number(numero)).evaluate((b) => {
+          const [n, c] = [b, b.closest('.c-bracket-canvas__cadre')!].map((e) => e.getBoundingClientRect());
+          return n!.left >= c!.left && n!.right <= c!.right;
+        }),
+      )
+      .toBe(true);
+    const [titre, fermeture] = await Promise.all(
+      [panneau(page).locator('h2'), panneau(page).getByRole('button')].map((l) => l.boundingBox()),
+    );
+    expect(titre!.x + titre!.width + 4).toBeLessThanOrEqual(fermeture!.x);
     await verifierAccessibilite(page);
     await page.screenshot({ path: `resultats/captures/c-bracket-canvas-panneau-${info.project.name}.png` });
     await page.keyboard.press('Escape');

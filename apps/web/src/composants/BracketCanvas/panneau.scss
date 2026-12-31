@@ -23,7 +23,7 @@
 
   &__entete {
     position: relative;
-    padding-right: $tap-target;
+    padding-right: calc(#{$tap-target} + #{sp(2)});
   }
 
   &__reference,

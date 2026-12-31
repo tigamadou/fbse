@@ -149,6 +149,30 @@ test('le match choisi est marqué', () => {
   expect(bouton(9).getAttribute('aria-current')).toBeNull();
 });
 
+test('le match choisi reste à l’écran quand le panneau rétrécit le cadre', () => {
+  const vue = rendre();
+  const avant = transformation();
+  const [largeur] = [CADRE.largeur];
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(largeur / 2);
+
+  vue.rerender(
+    <Canevas
+      bracket={enDirect}
+      langue="fr"
+      textes={fr.canevas}
+      selection={9}
+      onChoisir={onChoisir}
+      lienAffichage="/affichage"
+    />,
+  );
+
+  expect(transformation()).not.toBe(avant);
+  const [, x, z] = transformation().match(/translate\((-?[\d.]+)px.*scale\((.*)\)/)!;
+  const gauche = parseFloat(bouton(9).parentElement!.style.left) * Number(z) + Number(x);
+  expect(gauche).toBeGreaterThanOrEqual(0);
+  expect(gauche + 196).toBeLessThanOrEqual(largeur / 2);
+});
+
 test('un glissement déplace et ne choisit pas', () => {
   rendre();
   const avant = transformation();

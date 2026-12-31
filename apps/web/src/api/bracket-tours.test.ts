@@ -184,6 +184,12 @@ describe('phrase d’un match', () => {
     ],
     ['exempté, camp b', { etat: 'exempte', b: { genre: 'exempt' }, score: null }, 'Kpakpato, exempté', 'Kpakpato, bye'],
     ['exempté, camp a', { etat: 'exempte', a: { genre: 'exempt' }, score: null }, 'Ayaba, exempté', 'Ayaba, bye'],
+    [
+      'deux exemptés',
+      { etat: 'exempte', a: { genre: 'exempt' }, b: { genre: 'exempt' }, score: null },
+      'exempté',
+      'bye',
+    ],
   ] as [string, Partial<MatchServi>, string, string][])('%s', (_cas, partiel, fr, en) => {
     expect(phraseMatch(match(partiel), 'fr')).toBe(`M12, quart de finale, ${fr}`);
     expect(phraseMatch(match(partiel), 'en')).toBe(`M12, quarter-final, ${en}`);

@@ -60,7 +60,11 @@ function suiteDePhrase(match: MatchServi, langue: Langue): string[] {
   const scores = match.score ? [`${a} ${match.score[0]}`, `${b} ${match.score[1]}`] : [affiche];
   const vainqueur = match.vainqueur ? [textes.vainqueur(match.vainqueur === 'a' ? a : b)] : [];
 
-  if (match.etat === 'exempte') return [match.a.genre === 'exempt' ? b : a, textes.exempte];
+  if (match.etat === 'exempte') {
+    // Le camp exempté n’est pas répété ; quand les deux le sont, aucun n’est nommé
+    const presents = [match.a, match.b].filter(({ genre }) => genre !== 'exempt');
+    return [...presents.map((camp) => nomCamp(camp, langue)), textes.exempte];
+  }
   if (match.etat === 'annule') return [affiche, textes.annule];
   if (match.forfait === 'double') return [affiche, textes.doubleForfait];
   if (match.forfait) return [affiche, textes.forfait(match.forfait === 'a' ? a : b), ...vainqueur];

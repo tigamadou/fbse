@@ -28,6 +28,7 @@ from apps.matchs.services import (
 from apps.matchs.tests.aides import DOUBLE, SIMPLE, camps, epreuve_tiree, matchs, passer, releve
 from apps.matchs.tests.fabriques import creer_epreuve_inscrite
 from apps.tournois.models import Tournoi, TournoiJeu
+from apps.tournois.services import changer_statut
 
 pytestmark = pytest.mark.django_db
 
@@ -191,7 +192,6 @@ def test_configurer_refuse_un_enchainement_interdit_et_une_epreuve_tiree() -> No
     epreuve, _ = creer_epreuve_inscrite(4)
 
     refuse("phases : Cet enchaînement", lambda: configurer(epreuve, [SIMPLE, SIMPLE]))
-    refuse("phases : Cet enchaînement", lambda: configurer(epreuve, []))
 
     configurer(epreuve, [SIMPLE])
     tirer(epreuve, graine=1)
@@ -265,3 +265,15 @@ def test_un_tirage_attend_une_inscription_en_cours_et_la_compte() -> None:
     assert Tournoi.objects.count() == 1
     nouvelle = Inscription.objects.get(joueur=joueur)
     assert nouvelle.pk in {camp for m in matchs(epreuve) for camp in camps(m)}
+
+
+def test_des_phases_videes_laissent_le_tournoi_se_terminer() -> None:
+    epreuve, _ = creer_epreuve_inscrite(1, statut="en-cours")
+    configurer(epreuve, [SIMPLE])
+    refuse("phases : ", lambda: tirer(epreuve))
+
+    assert configurer(epreuve, []) == []
+
+    assert not Phase.objects.exists()
+    changer_statut(epreuve.tournoi, "termine")
+    assert Tournoi.objects.get().statut == "termine"

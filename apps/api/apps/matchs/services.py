@@ -133,14 +133,15 @@ def _recalculer(epreuve: TournoiJeu, ecrire: Callable[[], None], *, effacer_suit
 
 @transaction.atomic
 def configurer(epreuve: TournoiJeu, phases: Sequence[DonneesPhase]) -> list[Phase]:
-    """Remplace toutes les phases d'une épreuve non tirée."""
+    """Remplace toutes les phases d'une épreuve non tirée ; une liste vide les retire."""
     epreuve = _verrouiller(epreuve.pk)
     if epreuve.tirage_le is not None:
         raise SaisieRefusee("epreuve : le tirage est fait")
     if epreuve.tournoi.statut in (Statut.TERMINE, Statut.ANNULE):
         raise SaisieRefusee("phases : le statut du tournoi ne le permet pas")
     reglages = [Reglage(**vars(donnees)) for donnees in phases]
-    _verifier_l_enchainement(reglages, None)
+    if reglages:
+        _verifier_l_enchainement(reglages, None)
     Phase.objects.filter(epreuve=epreuve).delete()
     return [
         Phase.objects.create(epreuve=epreuve, ordre=ordre, **vars(donnees))

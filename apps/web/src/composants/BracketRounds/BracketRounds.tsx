@@ -25,14 +25,7 @@ const LIBELLES = { gagnants: 'gagnants', perdants: 'perdants', 'grande-finale': 
 const toursDe = (matchs: Bracket['matchs']) => [...new Set(matchs.map(({ tour }) => tour))].sort((a, b) => a - b);
 
 /** Le bracket tour par tour : tout en liens, utilisable sans JavaScript. */
-export function BracketRounds({
-  bracket,
-  langue,
-  tableau,
-  tour,
-  adresseTour,
-  adresseMatch,
-}: Proprietes): ReactNode {
+export function BracketRounds({ bracket, langue, tableau, tour, adresseTour, adresseMatch }: Proprietes): ReactNode {
   const textes = choisir(langue, { fr, en }).rounds;
   const textesGroupe = choisir(langue, { fr, en }).groupe;
   const matchsDe = (vue: Tableau) => bracket.matchs.filter((match) => match.tableau === vue);

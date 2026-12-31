@@ -560,9 +560,11 @@ $minimap-size: (
   'height': 124px,
 );
 $qr-size-display: 176px;
+
 // Poules
 $group-table-width: 480px; // en dessous, le tableau défile dans son cadre
 $group-table-name-width: 160px;
+
 // Fiche match et listes de matchs
 $match-avatar-size: (
   'base': 64px,
@@ -574,6 +576,7 @@ $match-capture-ratio: #{'16 / 9'};
 $match-col-round: 100px;
 $match-col-score: 80px;
 $match-date-width: 110px;
+
 // Résultats
 $result-feed-max: 1100px;
 $result-podium-width: 420px;

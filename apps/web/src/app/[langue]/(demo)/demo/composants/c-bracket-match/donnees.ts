@@ -107,8 +107,7 @@ export function tableauDouble(participants: number): MatchDetaille[] {
   const tours = Math.ceil(Math.log2(participants));
   const taille = 2 ** tours;
   const matchs: MatchDetaille[] = [];
-  const tete = (rang: number) =>
-    rang > participants ? EXEMPT : joueur(NOMS[rang - 1] ?? `Joueur ${rang}`, rang);
+  const tete = (rang: number) => (rang > participants ? EXEMPT : joueur(NOMS[rang - 1] ?? `Joueur ${rang}`, rang));
 
   function jouer(tableau: Tableau, tour: number, sur: number, position: number, a: Camp, b: Camp): Sortie {
     const exempte = a.genre === 'exempt' || b.genre === 'exempt';

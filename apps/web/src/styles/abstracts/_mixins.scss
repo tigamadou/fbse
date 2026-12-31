@@ -81,3 +81,35 @@
     @content;
   }
 }
+
+/// Choix d'un sélecteur à liens : le courant (`.is-actif`) est inversé
+@mixin segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: $tap-target;
+  min-height: $tap-target;
+  padding: sp(1) sp(3);
+  font-weight: $weight-medium;
+  text-align: center;
+  text-decoration: none;
+
+  @include type(bracket-nom);
+
+  // Contour rentré : le cadre couperait un contour extérieur
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  // Redit au survol : « a:hover » du socle l'emporterait
+  &.is-actif,
+  &.is-actif:hover {
+    background: $color-ink;
+    color: $color-on-dark;
+  }
+
+  &.is-actif:focus-visible {
+    outline: $focus-ring-on-dark;
+    outline-offset: -4px;
+  }
+}

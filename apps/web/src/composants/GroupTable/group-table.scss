@@ -1,0 +1,47 @@
+@use 'abstracts' as *;
+
+.c-group-table {
+  &__titre {
+    margin-bottom: sp(3);
+
+    @include display-title(h3);
+  }
+
+  // Plus étroit que le tableau commun : peu de colonnes, toutes courtes
+  & &__tableau {
+    min-width: $group-table-width;
+  }
+
+  th[scope='row'] {
+    min-width: $group-table-name-width;
+    overflow-wrap: anywhere;
+  }
+
+  &__lien {
+    display: inline-flex;
+    align-items: center;
+    min-width: $tap-target;
+    min-height: $tap-target;
+
+    // Contour rentré : le cadre défilant couperait un contour extérieur
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  &__marque {
+    margin-left: sp(2);
+    color: $color-ink-3;
+    font-weight: $weight-bold;
+  }
+
+  & &__legende {
+    display: flex;
+    flex-wrap: wrap;
+    gap: sp(1) sp(4);
+    margin-top: sp(2);
+    color: $color-ink-3;
+
+    @include type(meta);
+  }
+}

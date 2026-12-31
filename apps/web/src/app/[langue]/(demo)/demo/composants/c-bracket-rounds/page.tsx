@@ -42,9 +42,18 @@ const QUARTS = (
 function poule(groupe: number, format: FormatPhase, premier: number): MatchDetaille[] {
   const noms = ['Kpakpato', 'Zangbéto', 'Ayaba', 'Mawuena'];
   const journees = [
-    [[0, 3], [1, 2]],
-    [[0, 2], [3, 1]],
-    [[0, 1], [2, 3]],
+    [
+      [0, 3],
+      [1, 2],
+    ],
+    [
+      [0, 2],
+      [3, 1],
+    ],
+    [
+      [0, 1],
+      [2, 3],
+    ],
   ];
   return journees.flatMap((rencontres, j) =>
     rencontres.map(([a, b], i) =>

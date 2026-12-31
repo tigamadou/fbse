@@ -12,35 +12,9 @@
   }
 
   &__tableau {
-    display: flex;
     flex: 1;
-    align-items: center;
-    justify-content: center;
-    min-width: $tap-target;
-    min-height: $tap-target;
-    padding: sp(1) sp(2);
-    font-weight: $weight-medium;
-    text-align: center;
-    text-decoration: none;
 
-    @include type(bracket-nom);
-
-    // Contour rentré : le cadre couperait un contour extérieur
-    &:focus-visible {
-      outline-offset: -2px;
-    }
-
-    // Redit au survol : « a:hover » du socle l'emporterait
-    &.is-actif,
-    &.is-actif:hover {
-      background: $color-ink;
-      color: $color-on-dark;
-    }
-
-    &.is-actif:focus-visible {
-      outline: $focus-ring-on-dark;
-      outline-offset: -4px;
-    }
+    @include segment;
   }
 
   &__tours {

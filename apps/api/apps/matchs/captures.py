@@ -115,8 +115,9 @@ def publier_apres_validation(match: Match) -> None:
         Tournoi.objects.select_for_update(no_key=True).filter(pk=match.tournoi_id).first()
         _reserver_les_camps(match)
         lu = Match.objects.select_for_update(of=("self",)).filter(pk=match.pk).first()
-        demande = (match.capture_id, match.camp_a_id, match.camp_b_id)
-        valable = lu is not None and (lu.capture_id, lu.camp_a_id, lu.camp_b_id) == demande
+        demande = (match.version, match.capture_id, match.camp_a_id, match.camp_b_id)
+        # Une saisie plus récente remplace la demande, même avec la même capture
+        valable = lu is not None and (lu.version, lu.capture_id, lu.camp_a_id, lu.camp_b_id) == demande
         if lu is not None and valable and not lu.capture_publique and montrable(lu):
             publier_declinaisons(image, dossier=dossier)
             match.capture_publique = lu.capture_publique = True

@@ -626,3 +626,18 @@ def test_remplacer_une_capture_publiee_retire_les_fichiers_de_l_ancienne(
     assert (relu.capture_id, relu.capture_publique) == (nouvelle.pk, publique)
     assert not any(publics(publie.capture))
     assert set(publics(nouvelle)) == {publique}
+
+
+def test_une_seconde_saisie_retire_la_demande_de_publication(django_capture_on_commit_callbacks: Capturer) -> None:
+    epreuve, _ = epreuve_tiree(4)
+    image = capture()
+    with django_capture_on_commit_callbacks(execute=False) as differee:
+        premiere = saisir(match(epreuve, 1), avec_capture(True, image), version=1)
+    saisir(premiere, avec_capture(False, image), version=premiere.version)
+
+    with django_capture_on_commit_callbacks(execute=True):
+        for rappel in differee:
+            rappel()
+
+    assert match(epreuve, 1).capture_publique is False
+    assert not any(publics(image))

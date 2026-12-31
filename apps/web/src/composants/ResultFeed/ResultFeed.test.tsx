@@ -139,6 +139,39 @@ test('au-delà de quatre noms, le reste est compté ; les places après la 3e so
   expect(html).toContain('+\u00a02');
 });
 
+test('la 3e place est rendue, pas la 4e, seule en double élimination', () => {
+  const html = rendre([ligne({ podium: [place(3, 3, connu('Troisième')), place(4, 4, connu('Quatrième'))] })]);
+
+  expect(html).toContain('>Troisième<');
+  expect(html.match(/<li class="c-result-feed__place/g)).toHaveLength(1);
+  expect(html).not.toContain('Quatrième');
+});
+
+test.each([
+  [4, ['A1', 'B2', 'C3', 'D4'], []],
+  [5, ['A1', 'B2', 'C3', 'D4'], ['+\u00a01']],
+])('avec %i noms, quatre au plus sont écrits et le reste seul est compté', (nombre, montres, reste) => {
+  const noms = ['A1', 'B2', 'C3', 'D4', 'E5'].slice(0, nombre);
+  const html = rendre([ligne({ podium: noms.map((nom) => place(3, 8, connu(nom))) })]);
+
+  expect([...html.matchAll(/c-result-feed__nom-camp">([^<]*)</g)].map(([, n]) => n)).toEqual(montres);
+  expect(html.match(/\+\s\d+/g) ?? []).toEqual(reste);
+});
+
+test('chaque place a sa pastille, or, argent puis bronze, tue à la lecture', () => {
+  const pastilles = rendre([ligne()]).match(/<span class="c-result-feed__pastille [^>]*>/g);
+
+  expect(pastilles).toEqual(
+    ['or', 'argent', 'bronze'].map(
+      (metal) => `<span class="c-result-feed__pastille c-result-feed__pastille--${metal}" aria-hidden="true">`,
+    ),
+  );
+});
+
+test('le code du jeu est écrit dans sa case', () => {
+  expect(rendre([ligne({ jeu: 'mlbb' })])).toContain('<span class="c-result-feed__code" aria-hidden="true">MLB</span>');
+});
+
 test('seul un vainqueur non partagé est marqué', () => {
   expect(rendre([ligne()]).match(/--vainqueur/g)).toHaveLength(1);
   expect(rendre([ligne({ podium: [place(1, 2, connu('A')), place(1, 2, connu('B'))] })])).not.toContain('--vainqueur');
@@ -215,4 +248,27 @@ test('en anglais, le nom et le lieu non traduits sont marqués en français', ()
   expect(html).toContain('aria-label="Tournament results"');
   expect(rendre([ligne({ langue: 'en' })], { langue: 'en' })).not.toContain('lang=');
   expect(rendre([ligne({ langue: 'en' })], { langue: 'en', adresse: () => undefined })).not.toContain('lang=');
+});
+
+test('l’ordre reçu n’est jamais retrié, ni les jours ni les lignes d’un même jour', () => {
+  const html = rendre([
+    ligne({ slug: 'z', fin: '2099-10-03' }),
+    ligne({ slug: 'a', fin: '2099-10-03' }),
+    ligne({ slug: 'm', fin: '2099-10-04' }),
+  ]);
+
+  expect([...html.matchAll(/<time dateTime="([^"]+)"/g)].map(([, jour]) => jour)).toEqual(['2099-10-03', '2099-10-04']);
+  expect([...html.matchAll(/>Tournoi (\w)</g)].map(([, slug]) => slug)).toEqual(['z', 'a', 'm']);
+});
+
+test.each([
+  ['officiel', 'FBSE official'],
+  ['homologue', 'FBSE-approved'],
+  ['communautaire', 'Community'],
+] as const)('en anglais, le label %s, « Online » et le décompte du jour sont traduits', (label, attendu) => {
+  const html = rendre([ligne({ label, en_ligne: true, lieu: '' })], { langue: 'en' });
+
+  expect(html).toContain(`<span>${attendu}</span>`);
+  expect(html).toContain('<span>Online</span>');
+  expect(totaux(html)).toEqual(['1\u00a0tournament']);
 });

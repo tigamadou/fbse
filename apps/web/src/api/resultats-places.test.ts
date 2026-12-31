@@ -139,3 +139,12 @@ test('les camps exemptés ou en attente sont écartés du podium', () => {
 
   expect(placesPodium(places, 'fr', adresseCamp)).toEqual([]);
 });
+
+test('le podium garde la 3e place, pas la 4e, seule en double élimination', () => {
+  const places: PlaceFinale[] = [
+    { de: 3, a: 3, camp: joueur },
+    { de: 4, a: 4, camp: team },
+  ];
+
+  expect(placesPodium(places, 'fr', () => undefined).map(({ rang }) => rang)).toEqual([3]);
+});

@@ -131,3 +131,38 @@ test.describe('à 1920 × 1080', () => {
     await expect(bouton).toHaveCSS('opacity', '1');
   });
 });
+
+// WCAG 2.2.2 : des écrans qui changent seuls se mettent en pause au doigt et à la souris, pas seulement au clavier
+test.describe('« Pause » à portée', () => {
+  const pause = (page: Page) => page.getByRole('button', { name: 'Pause' });
+
+  test('sous 768 px, toujours visible', async ({ page, viewport }) => {
+    test.skip(viewport!.width >= 768, 'largeurs de téléphone');
+    await ouvrir(page);
+
+    await expect(pause(page)).toHaveCSS('opacity', '1');
+    await pause(page).click();
+    await expect(page.getByRole('button', { name: 'Reprendre' })).toBeVisible();
+  });
+
+  test('à partir de 768 px, discret puis visible au survol', async ({ page, viewport }) => {
+    test.skip(viewport!.width < 768, 'écran de salle et ordinateur');
+    await ouvrir(page);
+    await expect(pause(page)).toHaveCSS('opacity', '0');
+
+    await salle(page).hover();
+    await expect(pause(page)).toHaveCSS('opacity', '1');
+  });
+
+  test.describe('sur écran tactile', () => {
+    test.use({ hasTouch: true, isMobile: true });
+
+    test('visible sans survol ni focus', async ({ page }) => {
+      await ouvrir(page);
+
+      await expect(pause(page)).toHaveCSS('opacity', '1');
+      await pause(page).tap();
+      await expect(page.getByRole('button', { name: 'Reprendre' })).toBeVisible();
+    });
+  });
+});

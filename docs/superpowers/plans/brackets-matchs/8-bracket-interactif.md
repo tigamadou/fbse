@@ -273,8 +273,8 @@ boolean` sur `BracketMatch` et `GroupTable` si le lot 7 ne permet pas d'agrandir
   autres au relais), sinon le prochain match, sinon la finale. Colonne de droite : `qr`, « Suivez le bracket sur votre
   téléphone » (écrit ici, jamais par la page), `lien` ; bloc entier absent si `lien` est vide.
 - Poules et championnat : `GroupTable`, sans lien.
-- Relais toutes les 15 s, arrêté onglet caché ; Espace met en pause, flèches changent d'écran, bouton « Pause » visible au
-  focus (WCAG 2.2.2) ; aucune animation.
+- Relais toutes les 15 s, arrêté onglet caché ; Espace met en pause, flèches changent d'écran, bouton « Pause » toujours
+  visible sous 768 px et sur écran tactile, ailleurs au survol et au focus (WCAG 2.2.2, revue de la PR #490) ; aucune animation.
 - Racine en `container-type: size`, hauteur `100dvh` ; tailles en `min(cqw, cqh)` rapportées à 1920 × 1080 (noms et scores
   32 px, direct 44 px, métadonnées 28 px). Sous 768 px : empilé, en `rem`.
 

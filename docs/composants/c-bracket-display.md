@@ -15,6 +15,6 @@ téléphone ». `lien` vide : le bloc entier disparaît. Une `source` sans `phas
 - **Écrans** : trois colonnes de quatre matchs au plus (une branche entière), ou dix lignes de classement. Seuls ceux qui
   ont un match à jouer, le direct d'abord ; tout fini, la finale ou les classements.
 - **En grand** : les matchs en direct (deux à la fois), sinon le prochain, sinon la finale.
-- **Relais** : 15 s, arrêté onglet caché ; Espace ou le bouton « Pause » (visible au focus) ; flèches. Aucune animation.
+- **Relais** : 15 s, arrêté onglet caché ; Espace ou le bouton « Pause » (toujours visible sous 768 px et en tactile ; ailleurs au survol et au focus) ; flèches. Aucune animation.
 - **Tailles** : rapportées à 1920 × 1080, texte d'au moins 28 px à cette taille ; sous 768 px, empilé.
 - **Titre** : le nom du tournoi est le `h1` de la page.

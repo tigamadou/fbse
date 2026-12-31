@@ -51,7 +51,7 @@
     text-transform: uppercase;
   }
 
-  // Invisible tant qu'il n'a ni le focus ni rien à relancer (WCAG 2.2.2)
+  // Visible d'emblée au téléphone et au doigt : les écrans changent seuls (WCAG 2.2.2)
   &__pause {
     min-width: $tap-target;
     min-height: $tap-target;
@@ -59,12 +59,6 @@
     border: 1px solid $color-line;
     border-radius: $radius-button;
     background: $color-surface;
-    opacity: 0;
-
-    &:focus-visible,
-    &.is-en-pause {
-      opacity: 1;
-    }
   }
 
   &__titre {
@@ -108,6 +102,19 @@
     height: 100dvh;
     overflow: hidden;
     container-type: size;
+
+    // En salle et à la souris, discret : il se montre au survol, au focus, ou quand il y a à reprendre
+    @media (hover: hover) {
+      &__pause {
+        opacity: 0;
+      }
+
+      &:hover &__pause,
+      &__pause:focus-visible,
+      &__pause.is-en-pause {
+        opacity: 1;
+      }
+    }
 
     &__interieur {
       display: grid;

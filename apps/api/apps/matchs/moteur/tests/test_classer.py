@@ -2,9 +2,9 @@ from collections import Counter
 
 import pytest
 
-from apps.matchs.moteur import Issue, MatchPrevu, PhaseJouee, Rang, Reglage, classer, generer
+from apps.matchs.moteur import Issue, MatchPrevu, PhaseJouee, Rang, Reglage, annules, classer, generer
 
-from .aides import DOUBLE, A, B, Choix, favori, jouer, suivante
+from .aides import DOUBLE, FORFAIT_B, A, B, Choix, derouler, favori, jouer, suivante
 
 SIMPLE = Reglage(format="simple", manches=3)
 PETITE = Reglage(format="simple", manches=3, petite_finale=True)
@@ -104,6 +104,12 @@ def test_double_forfait_au_premier_tour_gagnant_sort_avec_le_premier_tour_perdan
     assert rangs == {2: (1, 1), 3: (2, 2), 1: (3, 4), 4: (3, 4)}
 
 
+def test_double_forfait_en_finale_des_gagnants_au_tour_trois() -> None:
+    # M7 : ses deux camps sortent avec le tour perdant 4, qu’ils auraient rejoint
+    rangs = places(classer([jouer(DOUBLE_ELIM, tetes(8), double_forfait(7))]))
+    assert rangs == {3: (1, 1), 1: (2, 3), 2: (2, 3), 4: (4, 4), 5: (5, 6), 6: (5, 6), 7: (7, 8), 8: (7, 8)}
+
+
 def test_double_forfait_en_demi_finale_aucun_rang_vide() -> None:
     rangs = places(classer([jouer(SIMPLE, tetes(4), double_forfait(1))]))
     assert rangs == {2: (1, 1), 1: (2, 4), 3: (2, 4), 4: (2, 4)}
@@ -186,3 +192,22 @@ def test_une_phase_inachevee_est_refusee(reglage: Reglage) -> None:
     phase = PhaseJouee(reglage=reglage, participants=tetes(4), matchs=matchs, issues={1: A})
     with pytest.raises(ValueError, match="pas terminée"):
         classer([phase])
+
+
+def test_les_matchs_annules_d_un_disqualifie_ne_retiennent_pas_le_classement() -> None:
+    matchs = generer(tetes(5), championnat())
+    issues = derouler(matchs, favori)[1]
+    siens = [m.cle for m in matchs if 1 in (m.a.valeur, m.b.valeur)]
+    for cle in siens[1:]:
+        del issues[cle]
+    phase = PhaseJouee(reglage=championnat(), participants=tetes(5), matchs=matchs, issues=issues, disqualifies=(1,))
+    assert places(classer([phase])) == {2: (1, 1), 3: (2, 2), 4: (3, 3), 5: (4, 4), 1: (5, 5)}
+
+
+def test_une_disqualification_en_elimination_n_annule_rien() -> None:
+    def forfait_du_4(match: MatchPrevu, camps: tuple[int, int]) -> Issue:
+        return FORFAIT_B if camps == (1, 4) else favori(match, camps)
+
+    phase = jouer(SIMPLE, tetes(4), forfait_du_4, disqualifies=(4,))
+    assert annules(phase.matchs, phase.issues, phase.disqualifies) == set()
+    assert places(classer([phase])) == {1: (1, 1), 2: (2, 2), 3: (3, 4), 4: (3, 4)}

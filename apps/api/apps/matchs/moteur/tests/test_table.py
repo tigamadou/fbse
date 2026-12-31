@@ -151,6 +151,15 @@ def test_disqualifie_avant_la_moitie_ses_resultats_sont_otes() -> None:
     assert lignes[-1].disqualifie
 
 
+@pytest.mark.parametrize(("joues", "annule"), [(1, True), (2, False)])
+def test_la_moitie_d_un_nombre_impair_de_matchs(joues: int, annule: bool) -> None:
+    matchs = championnat(4)
+    siens = [m.cle for m in matchs if 1 in (m.a.valeur, m.b.valeur)]
+    assert len(siens) == 3
+    issues = {cle: Issue(a=2, b=0) for cle in siens[:joues]}
+    assert annules(matchs, issues, (1,)) == (set(siens) if annule else set())
+
+
 def test_disqualifie_a_la_moitie_ses_resultats_restent_et_il_est_dernier() -> None:
     matchs = championnat(5)
     issues = resultats(matchs, disqualifie(2))

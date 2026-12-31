@@ -22,6 +22,7 @@ POULES = regle("poules", poules=4, qualifies=2)
         ([regle("poules", poules=8, qualifies=2), POULES, regle("simple")], 32),
         ([regle("poules", poules=32, qualifies=8), regle("double")], 256),
         ([regle("championnat", 2, qualifies=2), regle("double")], 2),
+        ([regle("poules", poules=2, qualifies=1), regle("simple")], 6),  # les deux bornes basses des poules
     ],
 )
 def test_les_enchainements_permis_sont_acceptes(reglages: list[Reglage], participants: int) -> None:

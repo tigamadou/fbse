@@ -111,6 +111,10 @@ def test_a_deux_en_double_le_perdant_revient_en_grande_finale() -> None:
     ]
 
 
+def test_a_deux_en_double_les_trois_matchs_sont_la_finale() -> None:
+    assert [m.manches for m in generer([1, 2], double(manches_finale=5))] == [5, 5, 5]
+
+
 def test_a_deux_pas_de_petite_finale() -> None:
     assert resume(generer([1, 2], simple(petite_finale=True))) == [(1, "gagnants", 1, P(1), P(2))]
 

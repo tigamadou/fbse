@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { verifierDemo } from '../../outils/demo';
 
 const ADRESSE = '/demo/composants/c-game-scores';
@@ -98,3 +98,17 @@ for (const [prefixe, mention] of [
     });
   }
 }
+
+const boites = (ligne: Locator) =>
+  ligne.locator(':scope > *').evaluateAll((cases) => cases.map((c) => c.getBoundingClientRect().toJSON() as DOMRect));
+const milieu = (boite: DOMRect) => boite.top + boite.height / 2;
+
+test('sous md, la manche et le score sont centrés sur les deux lignes', async ({ page }, info) => {
+  test.skip(info.project.name !== '375', 'Disposition du mobile');
+  await page.goto(ADRESSE);
+  const [manche, a, , score, gagnant] = await boites(tableau(page).getByRole('row').nth(1));
+  const centre = (a!.top + gagnant!.bottom) / 2;
+
+  expect(Math.abs(milieu(manche!) - centre)).toBeLessThanOrEqual(1);
+  expect(Math.abs(milieu(score!) - centre)).toBeLessThanOrEqual(1);
+});

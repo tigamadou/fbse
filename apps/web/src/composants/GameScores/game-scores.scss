@@ -69,6 +69,12 @@
     font-weight: $weight-bold;
   }
 
+  // Les deux lignes existent avec les personnages : la manche et le score sont centrés sur les deux
+  &--personnages &__ligne &__manche,
+  &--personnages &__ligne &__score {
+    grid-row: 1 / span 2;
+  }
+
   @include mq(md) {
     display: table;
     table-layout: fixed;

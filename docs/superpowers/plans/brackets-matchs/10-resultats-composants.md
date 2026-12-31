@@ -29,13 +29,13 @@ ni identifiant sur un podium ; sans JavaScript ; captures 11a et 11b, fr et en ;
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 5
+Statut : ⬜ à faire · Prochaine tâche : 6
 
 - [x] **Tâche 1** Types, textes et places · `feature/brackets-matchs-10-resultats-composants`
 - [x] **Tâche 2** `c-podium` : places partagées, absentes, camps masqués
 - [x] **Tâche 3** `c-palmares` : places partagées
 - [x] **Tâche 4** `c-final-standings`
-- [ ] **Tâche 5** `c-result-feed`
+- [x] **Tâche 5** `c-result-feed`
 - [ ] **Tâche 6** Vérification du lot
 
 > Reprise : (vide)

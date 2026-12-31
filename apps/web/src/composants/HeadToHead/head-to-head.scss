@@ -58,6 +58,9 @@
   &__barre {
     display: flex;
     flex: 1 1 sp(20);
+
+    // Deux noms très longs passent à la ligne plutôt que d'écraser la barre et ses proportions
+    min-width: 40%;
     gap: sp(1);
     height: sp(2);
   }

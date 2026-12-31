@@ -60,3 +60,11 @@ test.describe('sans JavaScript', () => {
     );
   });
 });
+
+test('deux noms très longs laissent à la barre au moins un tiers de la largeur', async ({ page }) => {
+  await page.goto(ADRESSE);
+  const bilan = (await exemple(page, 'nuls').locator('.c-head-to-head__bilan').boundingBox())!;
+  const barre = (await exemple(page, 'nuls').locator('.c-head-to-head__barre').boundingBox())!;
+
+  expect(barre.width).toBeGreaterThanOrEqual(bilan.width / 3);
+});

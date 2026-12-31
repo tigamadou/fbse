@@ -51,8 +51,8 @@ l'adresse ; la demande peut aussi porter sur sa suppression. Des règles plus st
 Le responsable d'un lieu, ou une personne visible sur une photo, peut demander un retrait par le même formulaire.
 
 Dans un tournoi, la composition des teams n'est pas publiée. Une team qui n'avait pas assez de membres affichables pour ses titulaires n'est pas
-nommée : elle est seulement comptée. Un joueur mineur sans l'accord de son responsable légal n'est jamais nommé : inscrit en son nom, il est seulement
-compté.
+nommée : elle est seulement comptée. Un joueur mineur sans l'accord de son responsable légal n'est jamais nommé : inscrit en son nom, il est compté,
+et apparaît comme « Joueur non affiché » dans les tableaux, les matchs et les classements, avec ses scores et sa place.
 
 ### Qui reçoit vos données (`destinataires`)
 
@@ -114,7 +114,7 @@ les deux cas, vous pouvez demander le retrait.
 Un joueur mineur n'a pas de profil public et n'apparaît pas dans l'annuaire des joueurs. Sur la page de sa team, il est compté dans l'effectif sans être
 nommé.
 
-Dans un tableau de tournoi, un joueur mineur dont le responsable légal n'a pas donné son accord apparaît comme « Joueur non affiché ».
+Dans un tableau de tournoi, un joueur mineur apparaît comme « Joueur non affiché ».
 
 ### En cas de doute (`en-cas-de-doute`)
 

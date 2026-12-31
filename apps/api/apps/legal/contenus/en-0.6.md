@@ -52,8 +52,8 @@ the [Protection of minors](/protection-des-mineurs) page.
 The manager of a venue, or a person visible in a photo, may ask for removal through the same form.
 
 In a tournament, team line-ups are not published. A team that did not have enough members who can be shown to fill its starting places is not named:
-it is only counted. A minor player without the consent of their legal guardian is never named: when registered in their own name, they are only
-counted.
+it is only counted. A minor player without the consent of their legal guardian is never named: when registered in their own name, they are counted
+and appear as “Player not shown” in brackets, matches and standings, with their scores and placing.
 
 ### Who receives your data (`destinataires`)
 
@@ -116,7 +116,7 @@ its address. In both cases, you can ask for it to be removed.
 A player who is a minor has no public profile and does not appear in the player directory. On their team's page, they
 are counted in the roster without being named.
 
-In a tournament bracket, a minor player whose legal guardian has not given consent appears as “Player not shown”.
+In a tournament bracket, a minor player appears as “Player not shown”.
 
 ### In case of doubt (`en-cas-de-doute`)
 

@@ -247,21 +247,26 @@ def test_seules_les_modifications_de_la_0_5(langue: str) -> None:
     assert textes(f"{langue}-0.5") == [confidentialite]
 
 
-# Spec 4b, § 11 : un point sur les résultats des matchs et un paragraphe sur les tableaux, ajoutés
+# Spec 4b, § 11 (décision du porteur, 2026-12-31) : un point sur les résultats des matchs et un paragraphe sur les
+# tableaux, ajoutés ; la fin de la phrase sur les mineurs non nommés, réécrite
 CHANGEMENTS_0_6: dict[str, dict[str, str]] = {
     "fr": {
         "point": "les résultats de leurs matchs et leur palmarès ;",
-        "mineurs": (
-            "Dans un tableau de tournoi, un joueur mineur dont le responsable légal n'a pas donné son accord "
-            "apparaît comme « Joueur non affiché »."
+        "ancienne": "inscrit en son nom, il est seulement compté.",
+        "nouvelle": (
+            "inscrit en son nom, il est compté, et apparaît comme « Joueur non affiché » dans les tableaux, les "
+            "matchs et les classements, avec ses scores et sa place."
         ),
+        "mineurs": "Dans un tableau de tournoi, un joueur mineur apparaît comme « Joueur non affiché ».",
     },
     "en": {
         "point": "the results of their matches and their honours;",
-        "mineurs": (
-            "In a tournament bracket, a minor player whose legal guardian has not given consent appears as "
-            "“Player not shown”."
+        "ancienne": "when registered in their own name, they are only counted.",
+        "nouvelle": (
+            "when registered in their own name, they are counted and appear as “Player not shown” in brackets, "
+            "matches and standings, with their scores and placing."
         ),
+        "mineurs": "In a tournament bracket, a minor player appears as “Player not shown”.",
     },
 }
 
@@ -270,10 +275,15 @@ CHANGEMENTS_0_6: dict[str, dict[str, str]] = {
 def test_seules_les_modifications_de_la_0_6(langue: str) -> None:
     changements = CHANGEMENTS_0_6[langue]
     confidentialite = deepcopy(textes(f"{langue}-0.5")[0])
-    points = corps(confidentialite, "personnes-presentees")[1]["elements"]
+    personnes = corps(confidentialite, "personnes-presentees")
+    points = personnes[1]["elements"]
     # Juste après le point des tournois de la 0.5
     tournois = points.index([{"texte": CHANGEMENTS_0_5[langue]["point"]}])
     points.insert(tournois + 1, [{"texte": changements["point"]}])
+    # Le dernier paragraphe, celui des tournois de la 0.5
+    paragraphe = personnes[-1]["texte"][0]
+    assert paragraphe["texte"].endswith(changements["ancienne"])
+    paragraphe["texte"] = paragraphe["texte"].removesuffix(changements["ancienne"]) + changements["nouvelle"]
     # La page des mineurs part de sa dernière version, la 0.2
     mineurs = deepcopy(textes(f"{langue}-0.2")[1])
     corps(mineurs, "ce-que-le-site-publie").append({"type": "paragraphe", "texte": [{"texte": changements["mineurs"]}]})

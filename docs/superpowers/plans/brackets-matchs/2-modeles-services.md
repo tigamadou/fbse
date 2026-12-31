@@ -25,7 +25,7 @@ message clair ; deux saisies simultanées sans perte silencieuse ; enchaînement
 
 ## Avancement
 
-Statut : 🔄 en cours · Prochaine tâche : 9
+Statut : ✅ terminé · Prochaine tâche : aucune
 
 - [x] **Tâche 1** Modèles, contraintes et fabriques
 - [x] **Tâche 2** Lien court « b »
@@ -35,7 +35,7 @@ Statut : 🔄 en cours · Prochaine tâche : 9
 - [x] **Tâche 6** Correction et suites
 - [x] **Tâche 7** Disqualification
 - [x] **Tâche 8** Garde-fous en base
-- [ ] **Tâche 9** Vérification du lot
+- [x] **Tâche 9** Vérification du lot
 
 > Reprise : (vide)
 

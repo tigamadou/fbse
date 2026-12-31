@@ -1,0 +1,214 @@
+@use 'abstracts' as *;
+
+.c-bracket-canvas {
+  &__panneau {
+    overflow-y: auto;
+    padding: sp(5);
+    border: 1px solid $color-line;
+    border-radius: $radius-box;
+    background: $color-surface;
+
+    @include mq(lg) {
+      flex: none;
+      width: $bracket-panel-width;
+      max-height: calc(#{$bracket-canvas-height} + #{sp(22)});
+    }
+
+    > * + * {
+      margin-top: sp(4);
+      padding-top: sp(4);
+      border-top: 1px solid $color-line;
+    }
+  }
+
+  &__entete {
+    position: relative;
+    padding-right: calc(#{$tap-target} + #{sp(2)});
+  }
+
+  &__reference,
+  &__tete,
+  &__manches caption {
+    color: $color-ink-3;
+
+    @include type(meta);
+  }
+
+  &__intitule {
+    margin-top: sp(2);
+
+    @include display-title(h3);
+  }
+
+  &__statut {
+    display: inline-flex;
+    align-items: center;
+    gap: sp(2);
+    margin-top: sp(2);
+
+    @include type(label);
+
+    &::before {
+      content: '';
+      width: $bracket-dot;
+      height: $bracket-dot;
+      border-radius: $radius-pill;
+      background: currentcolor;
+    }
+
+    // Le rouge ne dit que le direct
+    &.is-direct {
+      color: $color-red-text;
+      font-weight: $weight-bold;
+    }
+  }
+
+  &__fermer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: $tap-target;
+    min-height: $tap-target;
+    border: 1px solid $color-line;
+    border-radius: $radius-button;
+    background: $color-surface;
+  }
+
+  &__camp {
+    display: flex;
+    align-items: center;
+    gap: sp(3);
+
+    & + & {
+      margin-top: sp(2);
+    }
+
+    &.is-winner :is(.c-bracket-canvas__nom, .c-bracket-canvas__score) {
+      font-weight: $weight-bold;
+    }
+  }
+
+  &__portrait {
+    flex: none;
+    width: $avatar-sm;
+    height: $avatar-sm;
+    overflow: hidden;
+    border-radius: $radius-pill;
+    background: $color-surface-neutral;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__identite {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  a.c-bracket-canvas__nom {
+    display: inline-flex;
+    align-items: center;
+    min-width: $tap-target;
+    min-height: $tap-target;
+  }
+
+  &__vainqueur {
+    font-weight: $weight-bold;
+
+    @include type(meta);
+  }
+
+  &__score {
+    flex: none;
+
+    @include type(bracket-score);
+  }
+
+  &__forfait {
+    margin-top: sp(3);
+
+    @include type(label);
+  }
+
+  &__manches {
+    width: 100%;
+
+    @include type(label);
+
+    caption {
+      margin-bottom: sp(2);
+      letter-spacing: $tracking-kicker;
+      text-align: left;
+      text-transform: uppercase;
+    }
+
+    th,
+    td {
+      padding: sp(2) sp(1);
+      font-weight: $weight-regular;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+
+    thead th {
+      padding-block: 0;
+    }
+
+    td:nth-last-child(-n + 2) {
+      width: sp(8);
+      text-align: right;
+    }
+
+    tbody tr {
+      border-top: 1px solid $color-line-soft;
+    }
+
+    td.is-winner {
+      font-weight: $weight-bold;
+    }
+  }
+
+  &__infos {
+    @include type(label);
+
+    div {
+      display: flex;
+      justify-content: space-between;
+      gap: sp(3);
+    }
+
+    div + div {
+      margin-top: sp(2);
+    }
+
+    dd {
+      text-align: right;
+    }
+  }
+
+  &__fiche {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: $control-lg;
+    border: 1px solid $color-ink;
+    border-radius: $radius-button;
+    font-weight: $weight-medium;
+    text-decoration: none;
+
+    @include type(label);
+  }
+
+  // La bordure haute du dernier bloc est déjà le cadre du lien
+  &__panneau > &__fiche {
+    padding-top: 0;
+    border-top: 1px solid $color-ink;
+  }
+}

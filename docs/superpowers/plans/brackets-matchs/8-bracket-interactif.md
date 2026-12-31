@@ -18,7 +18,7 @@ travail » ; elle fait autorité). Écrans 5a et 5c (`design/source/Bracket.dc.h
 
 ## Exécution
 
-- **Mission** : `brackets-matchs` · **Issue** : à compléter au lancement
+- **Mission** : `brackets-matchs` · **Issue** : #471
 - **Branche** : `feature/brackets-matchs-8-bracket-interactif` · **Base** : `feature/brackets-matchs` · **Profil** : complet
 - **Dépendances** (à fusionner avant) : `7-bracket-composants`.
 - `make` dans le worktree du lot. Un commit par tâche : Conventional Commits en français, une ligne, sans numéro
@@ -26,17 +26,21 @@ travail » ; elle fait autorité). Écrans 5a et 5c (`design/source/Bracket.dc.h
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 1
+Statut : ✅ fait, en revue · Prochaine tâche : aucune
 
-- [ ] **Tâche 1** Rafraîchissement · `feature/brackets-matchs-8-bracket-interactif`
-- [ ] **Tâche 2** Géométrie pure
-- [ ] **Tâche 3** Canevas : déplacer, zoomer, mini-carte, clavier
-- [ ] **Tâche 4** Panneau de détail
-- [ ] **Tâche 5** `c-bracket-canvas` : assemblage, rafraîchissement, démonstration
-- [ ] **Tâche 6** `c-bracket-display`
-- [ ] **Tâche 7** Vérification du lot
+- [x] **Tâche 1** Rafraîchissement · `feature/brackets-matchs-8-bracket-interactif`
+- [x] **Tâche 2** Géométrie pure
+- [x] **Tâche 3** Canevas : déplacer, zoomer, mini-carte, clavier
+- [x] **Tâche 4** Panneau de détail
+- [x] **Tâche 5** `c-bracket-canvas` : assemblage, rafraîchissement, démonstration
+- [x] **Tâche 6** `c-bracket-display`
+- [x] **Tâche 7** Vérification du lot
 
 > Reprise : (vide)
+
+**Écarts relevés à l’exécution** : nœud de 80 (et non 74) au pas de 248 × 88, la carte serrée mesurant 79 px, avec des
+rangées écartées d’autant quand le texte est agrandi ; `initial: Bracket | null` (contrat § 16) ; aide clavier sous le
+cadre, hors du tableau ; routes de démonstration `source` et `cible` sous `/demo/`.
 
 ## Arbitrages reçus
 
@@ -269,8 +273,8 @@ boolean` sur `BracketMatch` et `GroupTable` si le lot 7 ne permet pas d'agrandir
   autres au relais), sinon le prochain match, sinon la finale. Colonne de droite : `qr`, « Suivez le bracket sur votre
   téléphone » (écrit ici, jamais par la page), `lien` ; bloc entier absent si `lien` est vide.
 - Poules et championnat : `GroupTable`, sans lien.
-- Relais toutes les 15 s, arrêté onglet caché ; Espace met en pause, flèches changent d'écran, bouton « Pause » visible au
-  focus (WCAG 2.2.2) ; aucune animation.
+- Relais toutes les 15 s, arrêté onglet caché ; Espace met en pause, flèches changent d'écran, bouton « Pause » toujours
+  visible sous 768 px et sur écran tactile, ailleurs au survol et au focus (WCAG 2.2.2, revue de la PR #490) ; aucune animation.
 - Racine en `container-type: size`, hauteur `100dvh` ; tailles en `min(cqw, cqh)` rapportées à 1920 × 1080 (noms et scores
   32 px, direct 44 px, métadonnées 28 px). Sous 768 px : empilé, en `rem`.
 

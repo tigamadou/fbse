@@ -1,0 +1,192 @@
+@use 'sass:map';
+@use 'abstracts' as *;
+
+.c-bracket-canvas {
+  &__scene {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__barre {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: sp(2);
+    margin-bottom: sp(2);
+  }
+
+  &__zoom {
+    display: flex;
+    align-items: center;
+    gap: sp(1);
+  }
+
+  &__pourcent {
+    min-width: sp(14);
+    text-align: center;
+
+    @include type(bracket-nom);
+  }
+
+  &__outil {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: $tap-target;
+    min-height: $tap-target;
+    padding-inline: sp(3);
+    border: 1px solid $color-line;
+    border-radius: $radius-button;
+    background: $color-surface;
+    font-weight: $weight-medium;
+    text-decoration: none;
+
+    @include type(bracket-nom);
+
+    &:hover {
+      border-color: $color-line-strong;
+      color: $color-ink;
+    }
+  }
+
+  &__zone {
+    position: relative;
+  }
+
+  &__cadre {
+    position: relative;
+    height: $bracket-canvas-height;
+    overflow: hidden;
+    border: 1px solid $color-line;
+    border-radius: $radius-box;
+    background: $color-surface-alt;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  &__couche {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+
+    // Pour les boutons et le clavier : un glissement suit le doigt sans retard
+    &.is-anime {
+      transition: transform $dur-fast $ease-out;
+
+      @include reduced-motion {
+        transition: none;
+      }
+    }
+  }
+
+  &__traits {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none;
+    height: auto;
+    overflow: visible;
+    fill: none;
+    stroke: $color-line-strong;
+    stroke-width: 1px;
+  }
+
+  &__titre {
+    position: absolute;
+    color: $color-ink-3;
+    letter-spacing: $tracking-kicker;
+    text-transform: uppercase;
+    white-space: nowrap;
+
+    @include type(bracket-meta);
+
+    &--tableau {
+      color: $color-ink;
+      font-weight: $weight-bold;
+    }
+  }
+
+  &__noeud {
+    position: absolute;
+    width: $bracket-node-width;
+  }
+
+  // Le bouton couvre la carte, sans la contenir : son nom est la phrase du match
+  &__bouton {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: $radius-button;
+    background: transparent;
+    cursor: pointer;
+
+    // Le contour garde son épaisseur à l'écran quel que soit le zoom
+    &:focus-visible {
+      z-index: 1;
+      outline: $focus-ring;
+      outline-width: calc(#{$focus-ring-width} / var(--c-zoom, 1));
+    }
+  }
+
+  &__noeud.is-choisi .c-bracket-match__cadre {
+    border-color: $color-ink;
+    box-shadow: $bracket-selected-ring;
+  }
+
+  &__mini {
+    position: absolute;
+    bottom: sp(3);
+    left: sp(3);
+    z-index: 2;
+    width: map.get($minimap-size, 'width');
+    height: map.get($minimap-size, 'height');
+    padding: sp(1);
+    border: 1px solid $color-line;
+    border-radius: $radius-box;
+    background: $color-surface;
+
+    svg {
+      width: 100%;
+      overflow: visible;
+      height: 100%;
+      cursor: pointer;
+      touch-action: none;
+    }
+  }
+
+  &__repere {
+    fill: $color-line-strong;
+
+    &.is-exempt {
+      fill: $color-line;
+    }
+
+    &.is-choisi {
+      fill: $color-ink;
+    }
+
+    &.is-direct {
+      fill: $color-red;
+    }
+  }
+
+  &__champ {
+    fill: none;
+    stroke: $color-ink;
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  &__aide {
+    margin-top: sp(2);
+    color: $color-ink-3;
+    text-align: right;
+
+    @include type(meta);
+  }
+}

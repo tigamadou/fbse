@@ -1,11 +1,13 @@
 """Des lignes au moteur et retour. Tout s'appelle sous les verrous pris par les services.
 
-Les matchs s'écrivent ligne à ligne : des caches suivent leurs signaux.
+Les matchs s'écrivent ligne à ligne : des caches suivent leurs signaux. Seule leur version, servie par aucune page, se
+relève en une requête.
 """
 
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 
+from django.db import models
 from django.db.models import Max
 from django.utils import timezone
 
@@ -271,9 +273,9 @@ def faire_commencer(match: Match) -> None:
     precedents = Match.objects.filter(
         phase__epreuve=match.phase.epreuve_id, phase__ordre__lt=match.phase.ordre, etat=Match.Etat.TERMINE
     )
-    for ancien in (*(matchs[cle] for cle in sorted(sources)), *precedents):
-        ancien.version += 1
-        ancien.save(update_fields=["version"])
+    # En une requête, et sans signal : la version n'est servie par aucune page
+    anciens = models.Q(pk__in=[matchs[cle].pk for cle in sources]) | models.Q(pk__in=precedents.values("pk"))
+    Match.objects.filter(anciens).update(version=models.F("version") + 1)
 
 
 def _qualifies(phase: Phase) -> tuple[list[int], dict[int, int]]:

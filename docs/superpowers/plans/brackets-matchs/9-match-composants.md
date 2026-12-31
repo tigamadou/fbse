@@ -24,13 +24,13 @@ elle fait autorité). Écrans 6a et 6b (`design/source/Match.dc.html`, `design/s
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 5
+Statut : ⬜ à faire · Prochaine tâche : 6
 
 - [x] **Tâche 1** Types, textes, nom d'un camp · `feature/brackets-matchs-9-match-composants`
 - [x] **Tâche 2** Extension de `c-match-row`
 - [x] **Tâche 3** `c-match-header`
 - [x] **Tâche 4** `c-game-scores`
-- [ ] **Tâche 5** `c-head-to-head`
+- [x] **Tâche 5** `c-head-to-head`
 - [ ] **Tâche 6** `c-match-list`
 - [ ] **Tâche 7** Vérification du lot
 

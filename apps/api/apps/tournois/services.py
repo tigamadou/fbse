@@ -59,8 +59,10 @@ PAIRES = {
     "materiel": PRATIQUE_MAX,
     "spectateurs": PRATIQUE_MAX,
 }
+# Posé par la base : le nom est celui de l'app « matchs », jamais importée ici
+REFUS_FIN = {"tournois_matchs_restants": "statut : des matchs restent à jouer"}
 Statut = Tournoi.Statut
-# Les statuts qui peuvent suivre chacun, retours compris : aucun score avant la 4b
+# Les statuts qui peuvent suivre chacun, retours compris
 SUITES: dict[str, tuple[str, ...]] = {
     Statut.BROUILLON: (Statut.A_VENIR,),
     Statut.A_VENIR: (Statut.BROUILLON, Statut.INSCRIPTIONS_OUVERTES, Statut.EN_COURS, Statut.ANNULE),
@@ -410,7 +412,11 @@ def changer_statut(tournoi: Tournoi, statut: str, *, annulation_fr: str = "", an
     if statut != tournoi.statut and statut not in SUITES[tournoi.statut]:
         raise TournoiRefuse(f"statut : de « {tournoi.statut} » à « {statut} » n'est pas permis")
     tournoi.statut, tournoi.annulation_fr, tournoi.annulation_en = statut, francais, anglais
-    tournoi.save(update_fields=["statut", "annulation_fr", "annulation_en"])
+    try:
+        with transaction.atomic():
+            tournoi.save(update_fields=["statut", "annulation_fr", "annulation_en"])
+    except IntegrityError as erreur:
+        raise TournoiRefuse(motif_du_refus(erreur, REFUS_FIN)) from erreur
     _lier(tournoi)
     return tournoi
 

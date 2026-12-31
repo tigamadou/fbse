@@ -221,12 +221,17 @@ def test_une_disqualification_apres_un_forfait_saisi_le_laisse() -> None:
     assert etat(match(epreuve, 3)) == ("termine", "a", "b", True)
 
 
+def finir(epreuve: TournoiJeu) -> None:
+    par_les_tetes(epreuve, list(epreuve.inscriptions.order_by("tete_de_serie")))
+    passer(epreuve.tournoi, "termine")
+
+
 @pytest.mark.parametrize(
     ("preparer", "motif"),
     [
         (lambda e, i: disqualifier(i), "disqualification : déjà faite"),
         (lambda e, i: Inscription.objects.filter(pk=i.pk).update(etat="retiree"), "inscription : retirée"),
-        (lambda e, i: passer(e.tournoi, "termine"), "disqualification : le statut du tournoi"),
+        (lambda e, i: finir(e), "disqualification : le statut du tournoi"),
         (lambda e, i: TournoiJeu.objects.filter(pk=e.pk).update(tirage_le=None), "epreuve : pas encore tirée"),
     ],
     ids=["deux-fois", "retiree", "terminee", "non-tiree"],

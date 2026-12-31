@@ -10,13 +10,14 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from apps.actualites.blocs import ArticleRefuse, verifier_sans_balise
 from apps.images.models import Image
 from apps.inscriptions.models import Inscription
 from apps.inscriptions.nombres import COMPTEES
+from apps.joueurs.services import motif_du_refus
 from apps.matchs import calcul, captures, lecture
 from apps.matchs.models import ClassementFinal, Correction, Disqualification, Manche, Match, Phase, TirageAuSort
 from apps.matchs.moteur import Issue, Reglage, verifier_enchainement, verifier_score
@@ -30,6 +31,8 @@ NOM_MAX = 40
 SCORE_DE_MANCHE_MAX = 32767
 MOTIF_MAX = 300
 ROUVRIR = "statut : rouvrir d'abord le tournoi"
+# Posé par la base quand un match reviendrait à jouer
+REFUS = {"matchs_tournoi_termine": ROUVRIR}
 
 
 class SaisieRefusee(ValueError):
@@ -111,11 +114,14 @@ def _finir(tournoi: Tournoi) -> None:
 
 def _recalculer(epreuve: TournoiJeu, ecrire: Callable[[], None], *, effacer_suites: bool) -> dict[int, int]:
     """Écrit puis recalcule. Sans accord, rien ne reste si un match commencé devait s'effacer."""
-    with transaction.atomic():
-        ecrire()
-        effaces = calcul.recalculer(epreuve)
-        refuse = bool(effaces) and not effacer_suites
-        transaction.set_rollback(refuse)
+    try:
+        with transaction.atomic():
+            ecrire()
+            effaces = calcul.recalculer(epreuve)
+            refuse = bool(effaces) and not effacer_suites
+            transaction.set_rollback(refuse)
+    except IntegrityError as erreur:
+        raise SaisieRefusee(motif_du_refus(erreur, REFUS)) from erreur
     if refuse:
         raise SuitesCommencees(list(Match.objects.filter(pk__in=effaces).order_by("numero")))
     if epreuve.tournoi.statut == Statut.TERMINE and epreuve.phases.exclude(etat=Phase.Etat.FINIE).exists():

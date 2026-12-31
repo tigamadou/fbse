@@ -132,8 +132,8 @@ def test_un_tournoi_non_commence_ou_en_cours_se_tire(statut: str) -> None:
 
 @pytest.mark.parametrize("statut", ["brouillon", "termine", "annule"])
 def test_les_autres_statuts_ne_se_tirent_pas(statut: str) -> None:
+    # Le statut se juge avant les phases : un tournoi terminé n'en a plus à tirer
     epreuve, _ = creer_epreuve_inscrite(4)
-    configurer(epreuve, [SIMPLE])
     passer(epreuve.tournoi, statut)
 
     refuse("tirage : le statut du tournoi", lambda: tirer(epreuve))

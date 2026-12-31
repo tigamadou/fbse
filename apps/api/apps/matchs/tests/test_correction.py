@@ -1,6 +1,7 @@
 """Réécrire un résultat : ce qui en dépend est recalculé, ce qui a commencé ne s'efface que sur demande."""
 
 from collections.abc import Callable
+from functools import partial
 from typing import Any
 
 import pytest
@@ -346,8 +347,11 @@ def test_apres_la_fin_on_ne_laisse_ni_match_a_jouer_ni_egalite() -> None:
     par_les_tetes(epreuve, inscriptions)
     terminer(epreuve)
 
-    refuse("suites : ", lambda: gagner(epreuve, 1, "b", motif=MOTIF), SuitesCommencees)
-    refuse("statut : rouvrir d'abord le tournoi", lambda: gagner(epreuve, 1, "b", motif=MOTIF, effacer_suites=True))
+    for accord in (False, True):
+        refuse(
+            "statut : rouvrir d'abord le tournoi",
+            partial(gagner, epreuve, 1, "b", motif=MOTIF, effacer_suites=accord),
+        )
 
 
 def test_apres_la_fin_une_correction_qui_cree_une_egalite_est_refusee() -> None:

@@ -1,0 +1,115 @@
+@use 'abstracts' as *;
+
+.c-bracket-rounds {
+  max-width: $reading-width;
+  margin-inline: auto;
+
+  &__tableaux {
+    display: flex;
+    overflow: hidden;
+    border: 1px solid $color-line;
+    border-radius: $radius-button;
+  }
+
+  &__tableau {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-width: $tap-target;
+    min-height: $tap-target;
+    padding: sp(1) sp(2);
+    font-weight: $weight-medium;
+    text-align: center;
+    text-decoration: none;
+
+    @include type(bracket-nom);
+
+    // Contour rentré : le cadre couperait un contour extérieur
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    // Redit au survol : « a:hover » du socle l'emporterait
+    &.is-actif,
+    &.is-actif:hover {
+      background: $color-ink;
+      color: $color-on-dark;
+    }
+
+    &.is-actif:focus-visible {
+      outline: $focus-ring-on-dark;
+      outline-offset: -4px;
+    }
+  }
+
+  &__tours {
+    display: grid;
+    grid-template-columns: $tap-target 1fr $tap-target;
+    align-items: center;
+    gap: sp(2);
+    padding-block: sp(3);
+    border-bottom: 1px solid $color-line;
+  }
+
+  &__fleche {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: $tap-target;
+    height: $tap-target;
+    border: 1px solid $color-line;
+    border-radius: $radius-button;
+    text-decoration: none;
+
+    &:hover {
+      border-color: $color-line-strong;
+    }
+  }
+
+  &__repere {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: sp(2);
+    min-width: 0;
+    text-align: center;
+  }
+
+  &__titre {
+    overflow-wrap: anywhere;
+
+    @include display-title(h3);
+  }
+
+  &__points {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: sp(1);
+  }
+
+  &__point {
+    width: $bracket-dot;
+    height: $bracket-dot;
+    border-radius: $radius-pill;
+    background: $color-line-strong;
+
+    &.is-courant {
+      background: $color-ink;
+    }
+  }
+
+  & &__matchs {
+    display: flex;
+    flex-direction: column;
+    gap: sp(4);
+    margin-top: sp(4);
+  }
+
+  &__sous-titre {
+    margin-top: sp(6);
+
+    @include kicker;
+  }
+}

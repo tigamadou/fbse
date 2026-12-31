@@ -8,7 +8,7 @@ from collections.abc import Mapping, Sequence
 from django.db.models import Max
 from django.utils import timezone
 
-from apps.matchs import lecture
+from apps.matchs import captures, lecture
 from apps.matchs.models import ClassementFinal, Match, Phase
 from apps.matchs.moteur import (
     Issue,
@@ -17,6 +17,7 @@ from apps.matchs.moteur import (
     Reglage,
     Resolution,
     classer,
+    dependants,
     generer,
     qualifier,
     resoudre,
@@ -74,12 +75,12 @@ def commences(epreuve: TournoiJeu) -> bool:
 def tirer_phase(
     epreuve: TournoiJeu, phase: Phase, participants: Sequence[int], origines: Mapping[int, int] | None
 ) -> None:
-    poser(epreuve, phase, generer(participants, reglage(phase), origines))
+    poser(epreuve, phase, generer(participants, reglage(phase), origines), {})
     phase.tiree_le = timezone.now()
     phase.save(update_fields=["tiree_le"])
 
 
-def poser(epreuve: TournoiJeu, phase: Phase, prevus: Sequence[MatchPrevu]) -> None:
+def poser(epreuve: TournoiJeu, phase: Phase, prevus: Sequence[MatchPrevu], effaces: dict[int, int]) -> None:
     """Met les places de la phase au tracé prévu. Une place gardée, reconnue à sa clé, garde son numéro."""
     gardees = {match.cle: match for match in lignes(phase)}
     dernier = Match.objects.filter(tournoi=epreuve.tournoi_id).aggregate(Max("numero"))["numero__max"] or 0
@@ -110,6 +111,7 @@ def poser(epreuve: TournoiJeu, phase: Phase, prevus: Sequence[MatchPrevu]) -> No
                 setattr(match, champ, valeur)
             match.save()
     for match in gardees.values():
+        _noter(match, effaces)
         match.delete()
 
 
@@ -126,14 +128,62 @@ def _camps(resolution: Resolution, cle: int) -> tuple[int | None, int | None]:
     return a, b
 
 
-def avancer(phase: Phase) -> list[Match]:
+def _tient(resolution: Resolution, match: Match) -> bool:
+    """Vrai si le résultat de la ligne vaut encore : le match se joue toujours, entre les mêmes."""
+    return match.cle not in resolution.sans_objet and _camps(resolution, match.cle) == (
+        match.camp_a_id,
+        match.camp_b_id,
+    )
+
+
+def _issues(matchs: Sequence[Match], prevus: Sequence[MatchPrevu]) -> tuple[dict[int, Issue], Resolution]:
+    """Les résultats qui valent encore, et ce qu'ils donnent. Ils se reprennent des sources vers la suite : un camp qui
+    change emporte tout ce qui en dépendait.
+    """
+    tenus = {m.cle: (m, lu) for m in matchs if (lu := lecture.issue(m)) is not None and not m.d_office}
+    issues: dict[int, Issue] = {}
+    while True:
+        resolution = resoudre(prevus, issues)
+        ajout = {cle: lu for cle, (m, lu) in tenus.items() if cle not in issues and _tient(resolution, m)}
+        if not ajout:
+            return issues, resolution
+        issues |= ajout
+
+
+def _noter(match: Match, effaces: dict[int, int]) -> None:
+    """Retient, par clé primaire, le numéro d'un match commencé qu'on va effacer."""
+    if commence(match):
+        effaces[match.pk] = match.numero
+
+
+def _effacer(match: Match) -> None:
+    """Rend la ligne à jouer, sans l'enregistrer. Numéro, horaire et poste restent."""
+    match.etat, match.score_a, match.score_b = Match.Etat.A_VENIR, None, None
+    match.vainqueur, match.forfait, match.d_office = "", "", False
+    match.manches_jouees.all().delete()
+    captures.poser(match, None, False)
+
+
+def _enregistrer(match: Match, avant: tuple[object, ...]) -> None:
+    if tuple(getattr(match, champ) for champ in SUIVIS) != avant:
+        match.version += 1
+        match.save()
+
+
+def avancer(phase: Phase, effaces: dict[int, int]) -> list[Match]:
     """Fait avancer les camps d'une phase tirée, arrête son état et rend ses lignes."""
     matchs = lignes(phase)
     prevus = [lecture.prevu(match) for match in matchs]
-    issues = {match.cle: issue for match in matchs if (issue := lecture.issue(match)) is not None}
-    resolution = resoudre(prevus, issues)
+    issues, resolution = _issues(matchs, prevus)
     for match in matchs:
+        avant = tuple(getattr(match, champ) for champ in SUIVIS)
+        # Un résultat ou un direct dont les camps ne sont plus les mêmes
+        direct_perdu = match.etat == Match.Etat.EN_DIRECT and not _tient(resolution, match)
+        if match.cle not in issues and (lecture.issue(match) is not None or direct_perdu):
+            _noter(match, effaces)
+            _effacer(match)
         _ecrire(match, resolution, issues)
+        _enregistrer(match, avant)
     _poser_l_etat(phase, bool(resolution.jouables))
     return matchs
 
@@ -150,7 +200,6 @@ def _poser_l_etat(phase: Phase, a_jouer: bool) -> None:
 
 
 def _ecrire(match: Match, resolution: Resolution, issues: Mapping[int, Issue]) -> None:
-    avant = tuple(getattr(match, champ) for champ in SUIVIS)
     match.camp_a_id, match.camp_b_id = _camps(resolution, match.cle)
     # Le second match de grande finale n'est inutile qu'une fois le premier tranché
     premier = match.origine_b_valeur
@@ -162,9 +211,6 @@ def _ecrire(match: Match, resolution: Resolution, issues: Mapping[int, Issue]) -
         match.etat, match.vainqueur = Match.Etat.TERMINE, cote_vainqueur(issues[match.cle])
     elif match.etat != Match.Etat.EN_DIRECT:
         match.etat = Match.Etat.A_VENIR
-    if tuple(getattr(match, champ) for champ in SUIVIS) != avant:
-        match.version += 1
-        match.save()
 
 
 def faire_commencer(match: Match) -> None:
@@ -197,32 +243,59 @@ def _qualifies(phase: Phase) -> tuple[list[int], dict[int, int]]:
     return qualifier([par_poule[groupe] for groupe in sorted(par_poule)], phase.qualifies)
 
 
-def _tirer_la_suivante(epreuve: TournoiJeu, precedente: Phase, phase: Phase) -> list[int]:
+def _tirer_la_suivante(epreuve: TournoiJeu, precedente: Phase, phase: Phase, effaces: dict[int, int]) -> list[int]:
     """Met la phase au tracé que donnent les qualifiés ; rien ne change s'ils sont les mêmes."""
     participants, origines = _qualifies(precedente)
     # Écarter les joueurs d'une même poule n'a de sens qu'après des poules
     poules = precedente.format == Phase.Format.POULES
-    poser(epreuve, phase, generer(participants, reglage(phase), origines if poules else None))
+    poser(epreuve, phase, generer(participants, reglage(phase), origines if poules else None), effaces)
     if phase.tiree_le is None:
         phase.tiree_le = timezone.now()
         phase.save(update_fields=["tiree_le"])
     return participants
 
 
-def recalculer(epreuve: TournoiJeu) -> None:
-    """Chaque phase dans l'ordre, puis le classement final si toutes sont finies."""
+def _suspendre(phase: Phase, effaces: dict[int, int]) -> None:
+    """La phase précédente n'est plus finie : les places gardent leur numéro, sans participants connus."""
+    for match in lignes(phase):
+        _noter(match, effaces)
+        match.version += 1
+        exempte = match.etat == Match.Etat.EXEMPTE
+        _effacer(match)
+        if exempte:
+            match.etat = Match.Etat.EXEMPTE
+        match.camp_a_id, match.camp_b_id = None, None
+        if match.origine_a_genre == "participant":
+            match.origine_a_valeur = None
+        if match.origine_b_genre == "participant":
+            match.origine_b_valeur = None
+        match.save()
+    phase.tirages.all().delete()
+    phase.tiree_le, phase.etat = None, Phase.Etat.A_TIRER
+    phase.save(update_fields=["tiree_le", "etat"])
+
+
+def recalculer(epreuve: TournoiJeu) -> dict[int, int]:
+    """Chaque phase dans l'ordre, puis le classement final si toutes sont finies.
+
+    Rend les matchs commencés qui ont dû être effacés : clé primaire et numéro.
+    """
+    effaces: dict[int, int] = {}
     jouees: list[PhaseJouee] = []
     precedente: Phase | None = None
     phases = list(Phase.objects.select_for_update().filter(epreuve=epreuve).order_by("ordre"))
     for phase in phases:
         qualifies: list[int] = []
         if precedente is not None and precedente.etat == Phase.Etat.FINIE:
-            qualifies = _tirer_la_suivante(epreuve, precedente, phase)
+            qualifies = _tirer_la_suivante(epreuve, precedente, phase, effaces)
+        elif precedente is not None and phase.tiree_le is not None:
+            _suspendre(phase, effaces)
         if phase.tiree_le is not None:
-            jouees.append(_jouee(phase, avancer(phase), qualifies))
+            jouees.append(_jouee(phase, avancer(phase, effaces), qualifies))
         precedente = phase
     finie = all(phase.etat == Phase.Etat.FINIE for phase in phases)
     _classer(epreuve, jouees if finie else [])
+    return effaces
 
 
 def _jouee(phase: Phase, matchs: Sequence[Match], qualifies: Sequence[int]) -> PhaseJouee:
@@ -256,3 +329,12 @@ def _classer(epreuve: TournoiJeu, phases: Sequence[PhaseJouee]) -> None:
     ClassementFinal.objects.bulk_create(
         ClassementFinal(epreuve=epreuve, inscription_id=inscription, de=de, a=a) for inscription, de, a in sorted(voulu)
     )
+
+
+def suites(match: Match) -> list[Match]:
+    """Les matchs commencés qui dépendent de celui-ci, dans sa phase et les suivantes, par numéro."""
+    phase = Match.objects.filter(phase=match.phase_id).order_by("cle")
+    dependent = set(dependants([lecture.prevu(m) for m in phase], match.cle))
+    suivantes = Match.objects.filter(phase__epreuve=match.phase.epreuve_id, phase__ordre__gt=match.phase.ordre)
+    touches = [*(m for m in phase if m.cle in dependent), *suivantes]
+    return sorted((m for m in touches if commence(m)), key=lambda m: m.numero)

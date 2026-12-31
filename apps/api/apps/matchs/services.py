@@ -6,7 +6,7 @@ objet reçu en argument est relu après eux.
 
 import random
 import secrets
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -18,7 +18,7 @@ from apps.images.models import Image
 from apps.inscriptions.models import Inscription
 from apps.inscriptions.nombres import COMPTEES
 from apps.matchs import calcul, captures, lecture
-from apps.matchs.models import Manche, Match, Phase, TirageAuSort
+from apps.matchs.models import Correction, Manche, Match, Phase, TirageAuSort
 from apps.matchs.moteur import Issue, Reglage, verifier_enchainement, verifier_score
 from apps.matchs.moteur.resolution import cote_vainqueur
 from apps.tournois.models import Tournoi, TournoiJeu
@@ -28,6 +28,8 @@ Statut = Tournoi.Statut
 TIRABLES = (Statut.A_VENIR, Statut.INSCRIPTIONS_OUVERTES, Statut.EN_COURS)
 NOM_MAX = 40
 SCORE_DE_MANCHE_MAX = 32767
+MOTIF_MAX = 300
+ROUVRIR = "statut : rouvrir d'abord le tournoi"
 
 
 class SaisieRefusee(ValueError):
@@ -105,6 +107,20 @@ def _finir(tournoi: Tournoi) -> None:
     if tournoi.en_direct != en_direct:
         tournoi.en_direct = en_direct
         tournoi.save(update_fields=["en_direct"])
+
+
+def _recalculer(epreuve: TournoiJeu, ecrire: Callable[[], None], *, effacer_suites: bool) -> dict[int, int]:
+    """Écrit puis recalcule. Sans accord, rien ne reste si un match commencé devait s'effacer."""
+    with transaction.atomic():
+        ecrire()
+        effaces = calcul.recalculer(epreuve)
+        refuse = bool(effaces) and not effacer_suites
+        transaction.set_rollback(refuse)
+    if refuse:
+        raise SuitesCommencees(list(Match.objects.filter(pk__in=effaces).order_by("numero")))
+    if epreuve.tournoi.statut == Statut.TERMINE and epreuve.phases.exclude(etat=Phase.Etat.FINIE).exists():
+        raise SaisieRefusee(ROUVRIR)
+    return effaces
 
 
 @transaction.atomic
@@ -208,10 +224,10 @@ def _verifier_en_cours(tournoi: Tournoi) -> None:
         raise SaisieRefusee("statut : le tournoi n'est pas en cours")
 
 
-def _texte(champ: str, valeur: str) -> str:
+def _texte(champ: str, valeur: str, maximum: int = NOM_MAX) -> str:
     valeur = valeur.strip()
-    if len(valeur) > NOM_MAX:
-        raise SaisieRefusee(f"{champ} : {NOM_MAX} caractères au plus")
+    if len(valeur) > maximum:
+        raise SaisieRefusee(f"{champ} : {maximum} caractères au plus")
     try:
         verifier_sans_balise(valeur)
     except ArticleRefuse as refus:
@@ -265,6 +281,18 @@ def _manches(score: DonneesScore) -> list[Manche]:
     return lues
 
 
+def _resultat_ecrit(match: Match) -> dict[str, object]:
+    """Le résultat tel qu'il est écrit, pour la trace d'une correction."""
+    champs = ("vainqueur", "score_a", "score_b", "personnage_a", "personnage_b")
+    return {
+        "score_a": match.score_a,
+        "score_b": match.score_b,
+        "forfait": match.forfait,
+        "vainqueur": match.vainqueur,
+        "manches": list(match.manches_jouees.order_by("ordre").values(*champs)),
+    }
+
+
 def _capture(match: Match, score: DonneesScore) -> Image | None:
     if score.capture is None:
         if score.capture_publique:
@@ -316,30 +344,57 @@ def mettre_en_direct(match: Match, en_direct: bool = True) -> Match:
 
 @transaction.atomic
 def saisir(match: Match, score: DonneesScore, *, version: int, effacer_suites: bool = False, motif: str = "") -> Match:
-    """Écrit un résultat et fait avancer les camps. `version` : celle du match tel qu'il a été lu."""
+    """Écrit un résultat et fait avancer les camps. `version` : celle du match tel qu'il a été lu.
+
+    Sur un match terminé, c'est une correction : ce qui a commencé en aval ne s'efface qu'avec `effacer_suites`, et le
+    `motif` est obligatoire après la fin du tournoi.
+    """
     epreuve, lu = _reserver(match)
     if version != lu.version:
         raise SaisieConcurrente(lu)
-    _verifier_en_cours(epreuve.tournoi)
+    correction = lu.etat == Match.Etat.TERMINE
+    apres_la_fin = correction and epreuve.tournoi.statut == Statut.TERMINE
+    if not apres_la_fin:
+        _verifier_en_cours(epreuve.tournoi)
     _verifier_les_camps(lu)
+    motif = _texte("motif", motif, MOTIF_MAX)
+    if apres_la_fin and not motif:
+        raise SaisieRefusee("motif : obligatoire après la fin du tournoi")
     issue = _resultat(lu, score)
     manches = _manches(score)
     image = _capture(lu, score)
+    avant = _resultat_ecrit(lu)
+    change = (lu.score_a, lu.score_b, lu.forfait) != (score.a, score.b, score.forfait)
 
-    if not calcul.commence(lu):
-        calcul.faire_commencer(lu)
-    captures.poser(lu, image, score.capture_publique)
-    lu.etat, lu.score_a, lu.score_b, lu.forfait = Match.Etat.TERMINE, score.a, score.b, score.forfait
-    lu.vainqueur, lu.d_office = cote_vainqueur(issue), False
-    lu.version += 1
-    lu.save()
-    lu.manches_jouees.all().delete()
-    for manche in manches:
-        manche.match = lu
-        manche.save()
-    calcul.recalculer(epreuve)
+    def ecrire() -> None:
+        if not calcul.commence(lu):
+            calcul.faire_commencer(lu)
+        lu.etat, lu.score_a, lu.score_b, lu.forfait = Match.Etat.TERMINE, score.a, score.b, score.forfait
+        lu.vainqueur, lu.d_office = cote_vainqueur(issue), False
+        lu.version += 1
+        if correction:
+            lu.corrige_le = timezone.now()
+        lu.save()
+        lu.manches_jouees.all().delete()
+        for manche in manches:
+            manche.match = lu
+            manche.save()
+        # Le sort a départagé une autre table
+        if change and lu.groupe is not None:
+            TirageAuSort.objects.filter(phase=lu.phase, groupe=lu.groupe).delete()
+
+    effaces = _recalculer(epreuve, ecrire, effacer_suites=effacer_suites)
+    # La copie publique se fait une fois la saisie acquise : un refus ne laisse aucun fichier
+    ecrit = Match.objects.select_related("phase", "tournoi", "capture").get(pk=lu.pk)
+    captures.poser(ecrit, image, score.capture_publique)
+    ecrit.save(update_fields=["capture", "capture_publique"])
+    if correction:
+        Correction.objects.create(match=ecrit, motif=motif, avant=avant, effaces=sorted(effaces.values()))
+    if apres_la_fin:
+        epreuve.tournoi.corrige_le = timezone.now()
+        epreuve.tournoi.save(update_fields=["corrige_le"])
     _finir(epreuve.tournoi)
-    return lu
+    return ecrit
 
 
 @transaction.atomic
@@ -378,8 +433,16 @@ def departager(phase: Phase, groupe: int, ordre: Sequence[Inscription]) -> None:
         raise SaisieRefusee("departage : aucune égalité à départager")
     if sorted(inscription.pk for inscription in ordre) != sorted(ex_aequo):
         raise SaisieRefusee("ordre : exactement les ex æquo de la poule, chacun une fois")
-    TirageAuSort.objects.filter(phase=lue, groupe=groupe).delete()
-    for rang, inscription in enumerate(ordre, start=1):
-        TirageAuSort.objects.create(phase=lue, groupe=groupe, inscription=inscription, rang=rang)
-    calcul.recalculer(epreuve)
+
+    def ecrire() -> None:
+        TirageAuSort.objects.filter(phase=lue, groupe=groupe).delete()
+        for rang, inscription in enumerate(ordre, start=1):
+            TirageAuSort.objects.create(phase=lue, groupe=groupe, inscription=inscription, rang=rang)
+
+    _recalculer(epreuve, ecrire, effacer_suites=False)
     _finir(epreuve.tournoi)
+
+
+def suites(match: Match) -> list[Match]:
+    """Ce que `effacer_suites` pourrait effacer au plus."""
+    return calcul.suites(Match.objects.select_related("phase").get(pk=match.pk))

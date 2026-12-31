@@ -433,3 +433,40 @@ def test_une_capture_ne_se_publie_pas_avec_un_camp_non_affichable(cas: str) -> N
         "capture_publique : un des participants n'est pas affichable",
         lambda: saisir(match(epreuve, 1), avec_capture(True, image), version=1),
     )
+
+
+def test_retirer_la_publication_d_une_capture_gardee_supprime_la_copie(
+    django_capture_on_commit_callbacks: Capturer,
+) -> None:
+    epreuve, _ = epreuve_tiree(4)
+    with django_capture_on_commit_callbacks(execute=True):
+        publie = saisir(match(epreuve, 1), avec_capture(True, capture()), version=1)
+    assert publie.capture is not None
+
+    with django_capture_on_commit_callbacks(execute=True):
+        garde = saisir(publie, avec_capture(False, publie.capture), version=publie.version)
+
+    assert (garde.capture_id, garde.capture_publique) == (publie.capture_id, False)
+    assert not any(publics(publie.capture))
+
+
+def test_une_capture_deja_publiee_garde_son_adresse(django_capture_on_commit_callbacks: Capturer) -> None:
+    epreuve, _ = epreuve_tiree(4)
+    with django_capture_on_commit_callbacks(execute=True):
+        publie = saisir(match(epreuve, 1), avec_capture(True, capture()), version=1)
+    assert publie.capture is not None
+
+    with django_capture_on_commit_callbacks(execute=True):
+        relu = saisir(publie, avec_capture(True, publie.capture), version=publie.version)
+
+    assert relu.capture is not None
+    assert relu.capture.dossier == publie.capture.dossier
+    assert all(publics(relu.capture))
+
+
+def test_une_capture_disparue_est_refusee() -> None:
+    epreuve, _ = epreuve_tiree(4)
+    image = capture()
+    Image.objects.filter(pk=image.pk).delete()
+
+    refuse("capture : n'existe plus", lambda: saisir(match(epreuve, 1), avec_capture(False, image), version=1))

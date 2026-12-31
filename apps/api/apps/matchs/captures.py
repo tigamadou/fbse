@@ -52,18 +52,18 @@ def effacer_la_copie(image: Image) -> None:
 
 
 def poser(match: Match, image: Image | None, publique: bool) -> None:
-    """Change la capture d'un match, sans l'enregistrer."""
-    deja_publiee = match.capture_publique and image is not None and match.capture_id == image.pk
-    if match.capture_publique and not deja_publiee:
-        assert match.capture is not None  # noqa: S101 (publiée, donc posée)
-        effacer_la_copie(match.capture)
+    """Change la capture d'un match, sans l'enregistrer. Une copie publique n'existe que si `publique`."""
+    ancienne = match.capture if match.capture_publique else None
+    gardee = publique and ancienne is not None and image is not None and ancienne.pk == image.pk
     match.capture, match.capture_publique = image, publique
-    if image is None or (deja_publiee and publique):
+    if gardee:
         return
-    if publique:
-        ancienne = Image(dossier=image.dossier, largeurs_hauteurs=image.largeurs_hauteurs)
-        publier(image)
+    if ancienne is not None:
         effacer_la_copie(ancienne)
-    elif not deja_publiee:
-        # Une image tout juste envoyée a déjà des déclinaisons publiques
-        effacer_la_copie(image)
+    if image is None:
+        return
+    # Une image tout juste envoyée a déjà des déclinaisons publiques : elles partent dans tous les cas
+    neuve = Image(dossier=image.dossier, largeurs_hauteurs=image.largeurs_hauteurs)
+    if publique:
+        publier(image)
+    effacer_la_copie(neuve)

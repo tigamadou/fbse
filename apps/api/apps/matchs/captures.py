@@ -9,7 +9,7 @@ from django.core.files.storage import storages
 from django.db import models, transaction
 
 from apps.images.models import Image
-from apps.images.services import enregistrer_image
+from apps.images.services import enregistrer_image, publier_declinaisons
 from apps.inscriptions.models import Inscription
 from apps.inscriptions.nombres import teams_montrees
 from apps.joueurs.lecture import affichables
@@ -31,25 +31,9 @@ def montrable(match: Match) -> bool:
     return True
 
 
-def publier(image: Image) -> None:
-    """Fait une copie publique neuve depuis l'original ; l'image la désigne désormais."""
-    with image.original.open("rb") as original:
-        copie = enregistrer_image(original.read())
-    copie.original.delete(save=False)
-    dossier, dimensions = copie.dossier, copie.largeurs_hauteurs
-    # La ligne de passage part avant que son dossier, unique, change de mains
-    copie.delete()
-    image.dossier, image.largeurs_hauteurs = dossier, dimensions
-    image.save(update_fields=["dossier", "largeurs_hauteurs"])
-
-
 def envoyer(contenu: bytes) -> Image:
-    """Une image dont seul l'original, privé, subsiste : ses déclinaisons sont retirées sans attendre la validation,
-    pour qu'une transaction annulée n'en laisse pas.
-    """
-    image = enregistrer_image(contenu)
-    _supprimer(_chemins(image))
-    return image
+    """Une image dont seul l'original, privé, est écrit."""
+    return enregistrer_image(contenu, publier=False)
 
 
 def a_une_copie(image: Image) -> bool:
@@ -112,6 +96,6 @@ def publier_apres_validation(match: Match) -> None:
     if not montrable(lu):
         return
     assert match.capture is not None  # noqa: S101 (publication demandée avec sa capture)
-    publier(match.capture)
+    publier_declinaisons(match.capture)
     match.capture_publique = lu.capture_publique = True
     lu.save(update_fields=["capture_publique"])

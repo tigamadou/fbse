@@ -44,23 +44,46 @@ def preparer(contenu: bytes) -> ImagePIL.Image:
     return _ouvrir(contenu)[0]
 
 
-def enregistrer_image(contenu: bytes) -> Image:
+def enregistrer_image(contenu: bytes, *, publier: bool = True) -> Image:
     """Garde l'original en privé et publie ses déclinaisons WebP et son image de partage.
 
+    Sans `publier`, rien n'est écrit dans le stockage public : voir `publier_declinaisons`.
     Une image refusée n'écrit rien. Tout est calculé avant la première écriture.
     """
     source, format = _ouvrir(contenu)
     dimensions = _dimensions(*source.size)
-    fichiers = {f"{largeur}.webp": _webp(source, largeur, hauteur) for largeur, hauteur in dimensions}
-    fichiers["partage.jpg"] = _partage(source)
+    fichiers = _fichiers_publics(source, dimensions) if publier else {}
 
     identifiant = uuid4().hex
     image = Image(dossier=f"images/{identifiant}", largeurs_hauteurs=[list(taille) for taille in dimensions])
-    for nom, octets in fichiers.items():
-        storages["public"].save(f"{image.dossier}/{nom}", ContentFile(octets))
+    _deposer(image.dossier, fichiers)
     image.original.save(f"{identifiant}.{EXTENSIONS[format]}", ContentFile(contenu), save=False)
     image.save()
     return image
+
+
+def publier_declinaisons(image: Image) -> None:
+    """Publie les fichiers d'une image depuis son original, sous un dossier neuf que l'image désigne désormais."""
+    with image.original.open("rb") as original:
+        source, _ = _ouvrir(original.read())
+    dimensions = _dimensions(*source.size)
+    fichiers = _fichiers_publics(source, dimensions)
+
+    image.dossier = f"images/{uuid4().hex}"
+    image.largeurs_hauteurs = [list(taille) for taille in dimensions]
+    _deposer(image.dossier, fichiers)
+    image.save(update_fields=["dossier", "largeurs_hauteurs"])
+
+
+def _fichiers_publics(source: ImagePIL.Image, dimensions: list[tuple[int, int]]) -> dict[str, bytes]:
+    fichiers = {f"{largeur}.webp": _webp(source, largeur, hauteur) for largeur, hauteur in dimensions}
+    fichiers["partage.jpg"] = _partage(source)
+    return fichiers
+
+
+def _deposer(dossier: str, fichiers: dict[str, bytes]) -> None:
+    for nom, octets in fichiers.items():
+        storages["public"].save(f"{dossier}/{nom}", ContentFile(octets))
 
 
 def _ouvrir(contenu: bytes) -> tuple[ImagePIL.Image, str]:

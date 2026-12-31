@@ -24,10 +24,10 @@ noms de tours et la phrase d'un match (fr, en), et les tokens des lots 7 à 10. 
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 2
+Statut : ⬜ à faire · Prochaine tâche : 3
 
 - [x] **Tâche 1** Types, textes, noms de tours et phrase · `feature/brackets-matchs-7-bracket-composants`
-- [ ] **Tâche 2** Tokens du bracket, du match et des résultats
+- [x] **Tâche 2** Tokens du bracket, du match et des résultats
 - [ ] **Tâche 3** `c-bracket-match`
 - [ ] **Tâche 4** `c-bracket-rounds`
 - [ ] **Tâche 5** `c-group-table` et `c-phase-switch`

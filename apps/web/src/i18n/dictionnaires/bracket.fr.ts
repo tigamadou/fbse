@@ -114,6 +114,12 @@ const bracket = {
     format: 'Format',
     fiche: 'Fiche match complète',
   },
+  affichage: {
+    suivez: 'Suivez le bracket sur votre téléphone',
+    pause: 'Pause',
+    reprendre: 'Reprendre',
+    ecran: (n: number, total: number) => `Écran ${n} sur ${total}`,
+  },
   /** § 5 : la page l'écrit une fois sous les tableaux de poules */
   departage: [
     'Points ou victoires',
@@ -155,6 +161,12 @@ const bracket = {
       simple: 'Élimination simple',
       masque: 'Joueurs non affichés',
       cible: 'Adresse de démonstration',
+    },
+    affichage: {
+      titre: 'Mode affichage en salle',
+      plein: 'Plein écran',
+      poules: 'Poule de huit',
+      qr: 'QR code du bracket',
     },
     phases: { titre: 'Choix du jeu et de la phase', complet: 'Deux jeux et trois phases', seul: 'Un seul jeu' },
   },

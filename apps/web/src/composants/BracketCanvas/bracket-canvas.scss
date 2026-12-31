@@ -1,0 +1,31 @@
+@use 'abstracts' as *;
+
+.c-bracket-canvas {
+  &__retard {
+    color: $color-warn-text;
+
+    @include type(label);
+  }
+
+  &__corps {
+    display: flex;
+    flex-direction: column;
+    gap: sp(4);
+
+    @include mq(lg) {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+  }
+
+  &:fullscreen {
+    overflow: auto;
+    padding: sp(4);
+    background: $color-surface;
+  }
+
+  // La barre et l'aide restent à l'écran autour du tableau
+  &:fullscreen &__cadre {
+    height: calc(100dvh - #{sp(22)} - #{sp(22)});
+  }
+}

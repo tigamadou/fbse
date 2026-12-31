@@ -116,6 +116,12 @@ const bracket: Traduction<typeof fr> = {
     format: 'Format',
     fiche: 'Full match sheet',
   },
+  affichage: {
+    suivez: 'Follow the bracket on your phone',
+    pause: 'Pause',
+    reprendre: 'Resume',
+    ecran: (n: number, total: number) => `Screen ${n} of ${total}`,
+  },
   departage: [
     'Points or wins',
     'Results between the tied participants',
@@ -156,6 +162,12 @@ const bracket: Traduction<typeof fr> = {
       simple: 'Single elimination',
       masque: 'Players not shown',
       cible: 'Demonstration address',
+    },
+    affichage: {
+      titre: 'Venue display mode',
+      plein: 'Full page',
+      poules: 'Group of eight',
+      qr: 'Bracket QR code',
     },
     phases: { titre: 'Game and stage switch', complet: 'Two games and three stages', seul: 'A single game' },
   },

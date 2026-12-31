@@ -7,10 +7,11 @@ import pytest
 from apps.inscriptions.models import Inscription
 from apps.matchs import lecture
 from apps.matchs.models import ClassementFinal, Match, TirageAuSort
-from apps.matchs.services import DonneesPhase, SaisieRefusee, departager
+from apps.matchs.services import DonneesPhase, SaisieRefusee, departager, disqualifier
 from apps.matchs.tests.aides import (
     DOUBLE,
     SIMPLE,
+    camps,
     cycle,
     epreuve_tiree,
     forfait,
@@ -219,3 +220,48 @@ def test_la_lecture_passe_les_lignes_au_moteur() -> None:
     assert lecture.resolution(phase(epreuve, 2)).camps == {}
     par_les_tetes(epreuve, inscriptions)
     assert lecture.tables(phase(epreuve, 2)) == {}
+
+
+def test_les_matchs_annules_par_une_disqualification_ne_sont_plus_a_jouer() -> None:
+    epreuve, [un, *_] = epreuve_tiree(4, CHAMPIONNAT)
+
+    disqualifier(un)
+
+    siens = {m.cle for m in matchs(epreuve) if un.pk in (m.camp_a_id, m.camp_b_id)}
+    autres = [m.cle for m in matchs(epreuve) if m.cle not in siens]
+    assert (len(siens), len(autres)) == (3, 3)
+    resolution = lecture.resolution(phase(epreuve))
+    assert (set(resolution.jouables), resolution.finie) == (set(autres), False)
+    for cle in autres:
+        gagner(epreuve, cle)
+    resolution = lecture.resolution(phase(epreuve))
+    assert (set(resolution.jouables), resolution.finie) == (set(), True)
+
+
+def test_des_poules_a_l_elimination_les_camps_et_le_classement_sont_ceux_attendus() -> None:
+    """Poules {1, 4, 5} et {2, 3, 6}, deux qualifiés chacune : 1 et 4, 2 et 3."""
+    epreuve, inscriptions = epreuve_tiree(6, poules(2, 2), SIMPLE)
+    un, deux, trois, quatre, cinq, six = (inscription.pk for inscription in inscriptions)
+    par_les_tetes(epreuve, inscriptions)
+
+    def camps_de_la_phase() -> list[tuple[int | None, int | None]]:
+        return [camps(m) for m in matchs(epreuve, 2)]
+
+    # Aucune demie n'oppose deux joueurs d'une même poule
+    assert camps_de_la_phase() == [(un, trois), (deux, quatre), (None, None)]
+
+    gagner(epreuve, 1, "b", ordre=2)
+    gagner(epreuve, 2, "a", ordre=2)
+
+    assert camps_de_la_phase() == [(un, trois), (deux, quatre), (trois, deux)]
+
+    gagner(epreuve, 3, "b", ordre=2)
+
+    assert places(epreuve) == [
+        (deux, 1, 1),
+        (trois, 2, 2),
+        (un, 3, 4),
+        (quatre, 3, 4),
+        (cinq, 5, 6),
+        (six, 5, 6),
+    ]

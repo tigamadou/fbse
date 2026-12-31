@@ -8,9 +8,9 @@ from django.db.migrations.executor import MigrationExecutor
 
 from apps.inscriptions.tests.concurrence import devancer
 from apps.matchs.models import Match, Phase
-from apps.matchs.services import DonneesPhase, mettre_en_direct
+from apps.matchs.services import DonneesPhase, configurer, mettre_en_direct
 from apps.matchs.tests.aides import cycle, epreuve_tiree, gagner, match, par_les_tetes, passer
-from apps.matchs.tests.fabriques import creer_match, creer_phase
+from apps.matchs.tests.fabriques import creer_epreuve_inscrite, creer_match, creer_phase
 from apps.tournois.models import Tournoi
 from apps.tournois.services import TournoiRefuse, changer_statut
 from apps.tournois.tests.fabriques import creer_tournoi
@@ -50,13 +50,21 @@ def phase_non_tiree() -> Tournoi:
     return epreuve.tournoi
 
 
+def phase_jamais_tiree() -> Tournoi:
+    """Aucun match : seule la phase retient le tournoi."""
+    epreuve, _ = creer_epreuve_inscrite(4, statut="en-cours")
+    configurer(epreuve, [DonneesPhase(format="simple", manches=1)])
+    assert not Match.objects.exists()
+    return epreuve.tournoi
+
+
 def egalite() -> Tournoi:
     epreuve, inscriptions = epreuve_tiree(3, DonneesPhase(format="championnat", manches=1))
     cycle(epreuve, *inscriptions)
     return epreuve.tournoi
 
 
-@pytest.mark.parametrize("preparer", [a_jouer, en_direct, phase_non_tiree, egalite])
+@pytest.mark.parametrize("preparer", [a_jouer, en_direct, phase_non_tiree, phase_jamais_tiree, egalite])
 def test_un_tournoi_ne_finit_pas_avec_un_match_ou_un_departage_en_attente(preparer: Callable[[], Tournoi]) -> None:
     tournoi = preparer()
 

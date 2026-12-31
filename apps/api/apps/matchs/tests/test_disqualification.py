@@ -263,3 +263,15 @@ def test_une_elimination_finie_puis_rouverte_applique_le_forfait_d_office() -> N
     assert finaliste.pk in camps(finale)
     assert (finale.etat, finale.d_office) == ("termine", True)
     assert Disqualification.objects.get().epargnees == []
+
+
+def test_un_retirage_ne_garde_aucune_phase_epargnee() -> None:
+    epreuve, [un, deux] = epreuve_tiree(2, CHAMPIONNAT)
+    disqualifier(un)
+    # La phase est finie par le forfait du premier : le second l'épargne
+    disqualifier(deux)
+    assert lecture.exclus(phase(epreuve)) == {un.pk}
+
+    tirer(epreuve, graine=2)
+
+    assert lecture.exclus(phase(epreuve)) == {un.pk, deux.pk}

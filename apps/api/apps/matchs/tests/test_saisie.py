@@ -10,7 +10,7 @@ from django.core.files.storage import storages
 from apps.images.models import Image
 from apps.images.services import enregistrer_image
 from apps.images.tests.fabriques import cles_du_bucket, octets_image
-from apps.inscriptions.models import Inscription
+from apps.inscriptions.tests.donnees import rendre_montrable
 from apps.matchs import captures
 from apps.matchs.models import Manche, Match
 from apps.matchs.services import (
@@ -19,14 +19,17 @@ from apps.matchs.services import (
     DonneesScore,
     SaisieConcurrente,
     SaisieRefusee,
+    configurer,
     envoyer_capture,
     mettre_en_direct,
     planifier,
     retirer_capture,
     saisir,
+    tirer,
 )
 from apps.matchs.tests.aides import (
     DOUBLE,
+    SIMPLE,
     camps,
     epreuve_tiree,
     forfait,
@@ -37,6 +40,7 @@ from apps.matchs.tests.aides import (
     releve,
     saisir_score,
 )
+from apps.matchs.tests.fabriques import creer_epreuve_inscrite
 from apps.tournois.models import Tournoi
 
 pytestmark = pytest.mark.django_db
@@ -419,22 +423,28 @@ def test_une_capture_ne_sert_qu_a_un_match() -> None:
     )
 
 
-@pytest.mark.parametrize("cas", ["mineur", "jeunes"])
-def test_une_capture_ne_se_publie_pas_avec_un_camp_non_affichable(cas: str) -> None:
-    epreuve, inscriptions = epreuve_tiree(4)
-    if cas == "mineur":
-        joueur = Inscription.objects.get(pk=inscriptions[0].pk).joueur
-        assert joueur is not None
+@pytest.mark.parametrize("cas", ["a", "b", "jeunes"])
+def test_une_capture_ne_se_publie_pas_avec_un_camp_non_affichable(
+    cas: str, django_capture_on_commit_callbacks: Capturer
+) -> None:
+    """`a`, `b` : le côté du joueur mineur."""
+    epreuve, _ = epreuve_tiree(4)
+    if cas == "jeunes":
+        Tournoi.objects.update(categorie="jeunes")
+    else:
+        joueur = getattr(match(epreuve, 1), f"camp_{cas}").joueur
         joueur.mineur = True
         joueur.save()
-    else:
-        Tournoi.objects.update(categorie="jeunes")
+    avant = fichiers_publics()
     image = capture()
 
-    refuse(
-        "capture_publique : un des participants n'est pas affichable",
-        lambda: saisir(match(epreuve, 1), avec_capture(True, image), version=1),
-    )
+    def publier() -> None:
+        with django_capture_on_commit_callbacks(execute=True):
+            saisir(match(epreuve, 1), avec_capture(True, image), version=1)
+
+    refuse("capture_publique : un des participants n'est pas affichable", publier)
+
+    assert fichiers_publics() == avant
 
 
 def test_retirer_la_publication_d_une_capture_gardee_supprime_la_copie(
@@ -539,3 +549,80 @@ def test_une_publication_depassee_par_une_autre_saisie_ne_publie_rien() -> None:
     relu = match(epreuve, 1)
     assert (relu.capture_id, relu.capture_publique) == (None, False)
     assert not any(publics(image))
+
+
+def fichiers_publics() -> set[str]:
+    """Tout ce qu'un visiteur pourrait lire dans le bucket : les originaux sont sous le préfixe privé."""
+    return {cle for cle in cles_du_bucket() if "/originaux/" not in cle}
+
+
+@pytest.mark.parametrize("cote", ["a", "b"])
+@pytest.mark.parametrize("montrees", [(True, True), (False, True)], ids=["les-deux", "une-seule"])
+def test_une_capture_de_teams_demande_deux_teams_montrees(
+    cote: str, montrees: tuple[bool, bool], django_capture_on_commit_callbacks: Capturer
+) -> None:
+    """`montrees` : la team du camp `cote`, puis l'autre."""
+    epreuve, _ = creer_epreuve_inscrite(2, "teams", statut="en-cours")
+    configurer(epreuve, [SIMPLE])
+    tirer(epreuve, graine=1)
+    autre = "b" if cote == "a" else "a"
+    for camp, montree in zip((cote, autre), montrees, strict=True):
+        inscription = getattr(match(epreuve, 1), f"camp_{camp}")
+        if montree:
+            rendre_montrable(inscription.team, epreuve)
+    avant = fichiers_publics()
+    image = capture()
+
+    def publier() -> Match:
+        with django_capture_on_commit_callbacks(execute=True):
+            return saisir(match(epreuve, 1), avec_capture(True, image), version=1)
+
+    if all(montrees):
+        assert publier().capture_publique
+        assert all(publics(image))
+    else:
+        refuse("capture_publique : un des participants n'est pas affichable", publier)
+        assert fichiers_publics() == avant
+
+
+def test_rien_n_est_public_avant_la_validation_ni_apres_un_retrait(
+    django_capture_on_commit_callbacks: Capturer,
+) -> None:
+    epreuve, _ = epreuve_tiree(4)
+    avant = fichiers_publics()
+    image = capture()
+
+    with django_capture_on_commit_callbacks(execute=False) as apres:
+        saisi = saisir(match(epreuve, 1), avec_capture(True, image), version=1)
+
+    assert fichiers_publics() == avant
+    assert match(epreuve, 1).capture_publique is False
+    for rappel in apres:
+        rappel()
+    assert match(epreuve, 1).capture_publique
+    assert all(publics(image))
+
+    with django_capture_on_commit_callbacks(execute=True):
+        retirer_capture(saisi)
+
+    assert fichiers_publics() == avant
+
+
+@pytest.mark.parametrize("publique", [True, False], ids=["publiee", "privee"])
+def test_remplacer_une_capture_publiee_retire_les_fichiers_de_l_ancienne(
+    publique: bool, django_capture_on_commit_callbacks: Capturer
+) -> None:
+    epreuve, _ = epreuve_tiree(4)
+    with django_capture_on_commit_callbacks(execute=True):
+        publie = saisir(match(epreuve, 1), avec_capture(True, capture()), version=1)
+    assert publie.capture is not None
+    assert all(publics(publie.capture))
+    nouvelle = capture()
+
+    with django_capture_on_commit_callbacks(execute=True):
+        saisir(publie, avec_capture(publique, nouvelle), version=publie.version)
+
+    relu = match(epreuve, 1)
+    assert (relu.capture_id, relu.capture_publique) == (nouvelle.pk, publique)
+    assert not any(publics(publie.capture))
+    assert set(publics(nouvelle)) == {publique}

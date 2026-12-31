@@ -8,7 +8,6 @@ import pytest
 from django.core.files.storage import storages
 
 from apps.images.tests.fabriques import octets_image
-from apps.inscriptions.models import Inscription
 from apps.matchs import lecture
 from apps.matchs.models import Correction, Manche, Match, TirageAuSort
 from apps.matchs.services import (
@@ -249,6 +248,7 @@ def test_une_egalite_nee_d_une_correction_suspend_la_phase_suivante() -> None:
     )
     suspendue = match(epreuve, 1, 2)
     assert (suspendue.numero, suspendue.etat, suspendue.score_a) == (finale.numero, "a-venir", None)
+    assert suspendue.version == finale.version + 1
     assert (suspendue.origine_a_genre, suspendue.origine_a_valeur, *camps(suspendue)) == (
         "participant",
         None,
@@ -433,19 +433,66 @@ def test_les_tirages_au_sort_d_une_poule_suivante_refaite_sont_effaces() -> None
     secondes = DonneesPhase(format="poules", manches=1, poules=2, qualifies=1)
     epreuve, inscriptions = epreuve_tiree(8, premieres, secondes, FINALE)
     par_les_tetes(epreuve, inscriptions)
-    # La poule 1 des secondes réunit les têtes 1, 3 et 5 : chacun bat le suivant
-    un, trois, cinq = (inscriptions[k].pk for k in (0, 2, 4))
-    for gagnant, perdant in ((un, trois), (trois, cinq), (cinq, un)):
-        joue = next(m for m in matchs(epreuve, 2) if {m.camp_a_id, m.camp_b_id} == {gagnant, perdant})
-        gagner(epreuve, joue.cle, "a" if joue.camp_a_id == gagnant else "b", ordre=2)
-    for joue in matchs(epreuve, 2):
-        if joue.groupe == 2:
-            gagner(epreuve, joue.cle, ordre=2)
-    departager(phase(epreuve, 2), 1, [Inscription.objects.get(pk=pk) for pk in (un, trois, cinq)])
-    assert TirageAuSort.objects.filter(phase=phase(epreuve, 2)).count() == 3
+    # Les poules des secondes réunissent les têtes 1, 3, 5 et 2, 4, 6 : chacun y bat le suivant
+    for groupe, tetes in ((1, (0, 2, 4)), (2, (1, 3, 5))):
+        ex_aequo = [inscriptions[k] for k in tetes]
+        for gagnant, perdant in zip(ex_aequo, ex_aequo[1:] + ex_aequo[:1], strict=True):
+            joue = next(m for m in matchs(epreuve, 2) if {m.camp_a_id, m.camp_b_id} == {gagnant.pk, perdant.pk})
+            gagner(epreuve, joue.cle, "a" if joue.camp_a_id == gagnant.pk else "b", ordre=2)
+        departager(phase(epreuve, 2), groupe, ex_aequo)
+    assert TirageAuSort.objects.filter(phase=phase(epreuve, 2)).count() == 6
 
     # La tête 8 passe devant la tête 5 : elle prend sa place dans la poule 1
     renverser(epreuve, inscriptions[4].pk, inscriptions[7].pk, effacer_suites=True)
 
     assert inscriptions[7].pk in {camp for m in matchs(epreuve, 2) if m.groupe == 1 for camp in camps(m)}
     assert not TirageAuSort.objects.filter(phase=phase(epreuve, 2), groupe=1).exists()
+    assert TirageAuSort.objects.filter(phase=phase(epreuve, 2), groupe=2).count() == 3
+
+
+def test_une_premiere_saisie_ne_date_aucune_correction() -> None:
+    epreuve = huit()
+
+    gagner(epreuve, 1)
+
+    assert match(epreuve, 1).corrige_le is None
+    assert Tournoi.objects.get().corrige_le is None
+
+
+def test_une_correction_pendant_le_tournoi_ne_date_que_le_match() -> None:
+    epreuve = huit(1)
+
+    gagner(epreuve, 1, "b")
+
+    assert match(epreuve, 1).corrige_le is not None
+    assert Tournoi.objects.get().corrige_le is None
+
+
+def tirage_de_la_poule(epreuve: TournoiJeu, groupe: int) -> list[tuple[int, int, int]]:
+    lignes = TirageAuSort.objects.filter(phase=phase(epreuve), groupe=groupe).order_by("rang")
+    return list(lignes.values_list("pk", "inscription_id", "rang"))
+
+
+def test_corriger_puis_redepartager_une_poule_garde_le_tirage_de_l_autre() -> None:
+    """Poules {1, 4, 5} et {2, 3, 6} : chacune finit à égalité."""
+    epreuve, inscriptions = epreuve_tiree(6, POULES, FINALE)
+    premiere = [inscriptions[0], inscriptions[3], inscriptions[4]]
+    seconde = [inscriptions[1], inscriptions[2], inscriptions[5]]
+    cycle(epreuve, *premiere)
+    cycle(epreuve, *seconde)
+    departager(phase(epreuve), 1, premiere)
+    departager(phase(epreuve), 2, seconde)
+    gardees = tirage_de_la_poule(epreuve, 1)
+    assert len(gardees) == 3
+    deux, trois, _ = seconde
+
+    gagner_entre(epreuve, trois, deux)
+
+    assert tirage_de_la_poule(epreuve, 2) == []
+    assert tirage_de_la_poule(epreuve, 1) == gardees
+    # L'égalité revient : le sort se refait, pour cette poule seule
+    gagner_entre(epreuve, deux, trois)
+    departager(phase(epreuve), 2, seconde[::-1])
+
+    assert [inscription for _, inscription, _ in tirage_de_la_poule(epreuve, 2)] == [i.pk for i in seconde[::-1]]
+    assert tirage_de_la_poule(epreuve, 1) == gardees

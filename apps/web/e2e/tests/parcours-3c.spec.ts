@@ -184,10 +184,18 @@ for (const { prefixe, langue, tout, rejoindre, signaler, itineraire, declarer, r
       }
     });
 
-    test('la confidentialité est en version 0.5', async ({ page }) => {
+    test('la confidentialité publiée parle des lieux', async ({ page, request }) => {
+      // Le numéro exact est celui de legal.spec.ts : ici, la version servie, au moins celle qui parle des lieux (0.4)
+      const { numero } = await lire<{ numero: string }>(request, `legal/confidentialite?langue=${langue}`);
+      const [majeur, mineur] = numero.split('.').map(Number);
+      expect(majeur > 0 || mineur >= 4, numero).toBe(true);
+
       await page.goto(`${prefixe}/confidentialite`);
 
-      await expect(page.locator('.c-legal-layout__numero-version')).toHaveText('version 0.5');
+      await expect(page.locator('.c-legal-layout__numero-version')).toHaveText(`version ${numero}`);
+      await expect(page.locator('main')).toContainText(
+        langue === 'fr' ? "pour les lieux de l'annuaire" : 'for venues in the directory',
+      );
     });
   });
 

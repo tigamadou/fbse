@@ -168,6 +168,17 @@ describe('poules et championnat', () => {
     expect(html.match(/<ol /g)).toHaveLength(2);
   });
 
+  test('le championnat d’une autre phase ne retire pas les titres des poules affichées', () => {
+    const donnees = bracket({
+      phase: 2,
+      phases: [...phase('championnat'), { ordre: 2, format: 'poules', manches: 3, finie: false }],
+      matchs: [poule(1, 1, 1, 'poules'), poule(2, 2, 1, 'poules')],
+    });
+    const html = rendre(donnees, { tableau: 'poule', tour: 1 });
+
+    expect(sousTitres(html)).toEqual(['Poule 1', 'Poule 2']);
+  });
+
   test('aucun titre de poule en championnat', () => {
     const donnees = bracket({ phases: phase('championnat'), matchs: [poule(1, 1, 1, 'championnat')] });
     const html = rendre(donnees, { tableau: 'poule', tour: 1 });
@@ -175,6 +186,13 @@ describe('poules et championnat', () => {
     expect(sousTitres(html)).toEqual([]);
     expect(html.match(/<ol /g)).toHaveLength(1);
   });
+});
+
+test('au-delà de neuf tours, ils se suivent dans l’ordre des nombres', () => {
+  const html = rendre(double(128), { tableau: 'perdants', tour: 2 });
+
+  expect(html).toContain('<p class="u-sr-only">Tour 2 sur 12</p>');
+  expect(toursVoisins(html)).toEqual(['?tableau=perdants&amp;tour=1', '?tableau=perdants&amp;tour=3']);
 });
 
 test.each([

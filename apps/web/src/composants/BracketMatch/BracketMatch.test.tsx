@@ -54,10 +54,34 @@ test('un camp non affichable ne laisse passer ni nom, ni tête de série, ni ide
   expect(camps(html)[0]?.textes).toEqual(['', 'Joueur non affiché', '2']);
 });
 
-test('ni nom civil ni département d’un camp montré', () => {
-  const a = joueur('Kpakpato', 1, { nom_civil: 'Nom Civil', departement: { cle: 'littoral', nom: 'Littoral' } });
+test('ni nom civil, ni département, ni image, ni team d’un camp montré', () => {
+  const a = joueur('Kpakpato', 1, {
+    nom_civil: 'Nom Civil',
+    departement: { cle: 'littoral', nom: 'Littoral' },
+    image: {
+      adresse: '/medias/portrait.webp',
+      largeur: 320,
+      hauteur: 320,
+      partage: '/medias/portrait-partage.webp',
+      declinaisons: [],
+    },
+    team: { slug: 'les-amazones', nom: 'Les Amazones', tag: 'AMZ' },
+  });
 
-  expect(rendre({ a })).not.toMatch(/Nom Civil|Littoral|<img/);
+  expect(rendre({ a })).not.toMatch(/Nom Civil|Littoral|<img|portrait|amazones|AMZ/i);
+});
+
+test('une team montre sa tête de série et son nom', () => {
+  const equipe = { ...(joueur('Amazones', 3) as Extract<Camp, { slug: string }>), genre: 'team' as const };
+  const [a] = camps(rendre({ a: equipe }));
+
+  expect(a?.textes).toEqual(['3', 'Amazones', '2']);
+});
+
+test('un score de zéro s’écrit', () => {
+  const [, b] = camps(rendre({ score: [2, 0] }));
+
+  expect(b?.textes).toEqual(['8', 'Ayaba', '0']);
 });
 
 test('un camp en attente dit d’où il vient', () => {

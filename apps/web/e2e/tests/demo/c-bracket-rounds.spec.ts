@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { verifierDemo } from '../../outils/demo';
 import { zonesTropPetites } from '../../outils/zone-tactile';
 
@@ -6,6 +6,17 @@ const ADRESSE = '/demo/composants/c-bracket-rounds';
 const exemple = (page: Page, cas = 'double') => page.locator(`[data-cas="${cas}"] .c-bracket-rounds`);
 const debordement = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+/** Au clavier : un contour visible, et rentré pour que le cadre ne le coupe pas. */
+async function contourRentre(page: Page, lien: Locator) {
+  await lien.focus();
+  // Un aller-retour au clavier, pour que « :focus-visible » ne doive rien au focus posé par le test
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(lien).toBeFocused();
+  await expect(lien).not.toHaveCSS('outline-style', 'none');
+  expect(await lien.evaluate((a) => parseFloat(getComputedStyle(a).outlineOffset))).toBeLessThan(0);
+}
 
 test('conforme en FR et EN', async ({ page }, info) => {
   await verifierDemo(page, info, 'c-bracket-rounds');
@@ -51,6 +62,12 @@ test('aucun débordement, en anglais non plus', async ({ page }) => {
     await page.goto(`${prefixe}${ADRESSE}?tableau=grande-finale&tour=2`);
     expect(await debordement(page)).toBe(0);
   }
+});
+
+test('le contour du focus d’un tableau, courant ou non, reste dans le sélecteur', async ({ page }) => {
+  await page.goto(ADRESSE);
+
+  for (const nom of ['Gagnants', 'Perdants']) await contourRentre(page, exemple(page).getByRole('link', { name: nom }));
 });
 
 test.describe('sans JavaScript', () => {

@@ -69,6 +69,18 @@ test('un championnat montre les nuls et les points, sous son nom', () => {
   expect(html).toMatch(/<h2[^>]*>Championnat<\/h2>/);
 });
 
+test('chaque valeur tombe sous sa colonne', () => {
+  const html = rendre(
+    [ligne(5, { joues: 9, gagnes: 4, nuls: 3, perdus: 2, manches: [11, 6], points: 15, camp: joueur('Ayaba', 5) })],
+    { format: 'championnat', qualifies: 0 },
+  );
+  const cellules = [...html.matchAll(/<(td|th scope="row")[^>]*>(.*?)<\/(?:td|th)>/g)].map(([, , contenu = '']) =>
+    contenu.replace(/<[^>]+>/g, ''),
+  );
+
+  expect(cellules).toEqual(['5', 'Ayaba', '9', '4', '3', '2', '11–6', '15']);
+});
+
 test('l’abréviation visible est cachée et doublée du mot entier', () => {
   expect(rendre(trois)).toContain(
     '<abbr title="Joués" aria-hidden="true">J</abbr><span class="u-sr-only">Joués</span>',

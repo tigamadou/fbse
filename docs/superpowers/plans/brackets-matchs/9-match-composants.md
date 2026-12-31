@@ -24,7 +24,7 @@ elle fait autorité). Écrans 6a et 6b (`design/source/Match.dc.html`, `design/s
 
 ## Avancement
 
-Statut : ⬜ à faire · Prochaine tâche : 7
+Statut : ✅ fait · Prochaine tâche : aucune
 
 - [x] **Tâche 1** Types, textes, nom d'un camp · `feature/brackets-matchs-9-match-composants`
 - [x] **Tâche 2** Extension de `c-match-row`
@@ -32,7 +32,7 @@ Statut : ⬜ à faire · Prochaine tâche : 7
 - [x] **Tâche 4** `c-game-scores`
 - [x] **Tâche 5** `c-head-to-head`
 - [x] **Tâche 6** `c-match-list`
-- [ ] **Tâche 7** Vérification du lot
+- [x] **Tâche 7** Vérification du lot
 
 > Reprise : (vide)
 
@@ -298,11 +298,11 @@ l'API). Par ligne :
 **Critères couverts** (§ 13) : vainqueur lisible en noir et blanc, rouge réservé au direct ; camp non affichable sans pseudo
 ni identifiant ; blocs vides sans trou ; captures à 375 et 1440 px (comparer à `Match.jpg`), § 4 compris ; FR, EN, AA.
 
-- [ ] `make lint` et `make typecheck` verts.
-- [ ] `make test-cible T="apps/web/src/api apps/web/src/i18n apps/web/src/composants apps/web/src/app/[langue]/(demo)"`.
-- [ ] `make coverage-diff BASE=feature/brackets-matchs` : 100 % du code modifié.
-- [ ] `make check-generated`, `make migrations-check` : sans objet.
-- [ ] `make e2e` des cinq fichiers du lot (et `tests/demo/planche.spec.ts`), avec le jeton e2e du superviseur.
-- [ ] Périmètre : `make devteam-perimetre LOT=9-match-composants PLAN=docs/superpowers/plans/brackets-matchs/9-match-composants.md BASE=origin/feature/brackets-matchs` ; « Périmètre OK ».
-- [ ] Rapport final : `Statut: DONE|PARTIAL|BLOCKED`, tâches, commits, commandes et résultats, points à signaler (dont les
+- [x] `make lint` et `make typecheck` verts.
+- [x] `make test-cible T="apps/web/src/api apps/web/src/i18n apps/web/src/composants apps/web/src/app/[langue]/(demo)"`.
+- [x] `make coverage-diff BASE=feature/brackets-matchs` : 100 % du code modifié.
+- [x] `make check-generated`, `make migrations-check` : sans objet.
+- [x] `make e2e` des cinq fichiers du lot (et `tests/demo/planche.spec.ts`), avec le jeton e2e du superviseur.
+- [x] Périmètre : `make devteam-perimetre LOT=9-match-composants PLAN=docs/superpowers/plans/brackets-matchs/9-match-composants.md BASE=origin/feature/brackets-matchs` ; « Périmètre OK ».
+- [x] Rapport final : `Statut: DONE|PARTIAL|BLOCKED`, tâches, commits, commandes et résultats, points à signaler (dont les
   deux ajouts au contrat, à transmettre aux lots 13 et 15).

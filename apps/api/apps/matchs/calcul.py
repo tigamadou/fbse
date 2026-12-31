@@ -3,7 +3,8 @@
 Les matchs s'écrivent ligne à ligne : des caches suivent leurs signaux.
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
+from dataclasses import dataclass
 
 from django.db.models import Max
 from django.utils import timezone
@@ -16,6 +17,7 @@ from apps.matchs.moteur import (
     PhaseJouee,
     Reglage,
     Resolution,
+    annules,
     classer,
     dependants,
     generer,
@@ -136,17 +138,48 @@ def _tient(resolution: Resolution, match: Match) -> bool:
     )
 
 
-def _issues(matchs: Sequence[Match], prevus: Sequence[MatchPrevu]) -> tuple[dict[int, Issue], Resolution]:
-    """Les résultats qui valent encore, et ce qu'ils donnent. Ils se reprennent des sources vers la suite : un camp qui
-    change emporte tout ce qui en dépendait.
-    """
+@dataclass(frozen=True, kw_only=True)
+class _Lecture:
+    """Ce que donne une phase : les résultats qui valent, forfaits d'office compris."""
+
+    resolution: Resolution
+    issues: Mapping[int, Issue]
+    # Saisis à la main : ceux qui existaient, et ceux qui valent encore
+    saisis: frozenset[int]
+    repris: frozenset[int]
+    annulees: frozenset[int]
+
+
+def _forfaits_d_office(resolution: Resolution, cles: Collection[int], exclus: Collection[int]) -> dict[int, Issue]:
+    """Le disqualifié perd dès que ce camp est connu ; deux disqualifiés, double forfait."""
+    forfaits = {}
+    for cle in cles:
+        a, b = (camp.valeur in exclus for camp in resolution.camps[cle])
+        if a or b:
+            forfaits[cle] = Issue(a=0, b=0, forfait="double" if a and b else "a" if a else "b")
+    return forfaits
+
+
+def _lire(matchs: Sequence[Match], exclus: Collection[int]) -> _Lecture:
+    """Les résultats se reprennent des sources vers la suite : un camp qui change emporte tout ce qui en dépendait."""
+    prevus = [lecture.prevu(match) for match in matchs]
     tenus = {m.cle: (m, lu) for m in matchs if (lu := lecture.issue(m)) is not None and not m.d_office}
+    annulees = annules(prevus, {cle: lu for cle, (_, lu) in tenus.items()}, exclus)
     issues: dict[int, Issue] = {}
+    repris: set[int] = set()
     while True:
         resolution = resoudre(prevus, issues)
         ajout = {cle: lu for cle, (m, lu) in tenus.items() if cle not in issues and _tient(resolution, m)}
+        repris |= set(ajout)
+        ajout = ajout or _forfaits_d_office(resolution, resolution.jouables - annulees, exclus)
         if not ajout:
-            return issues, resolution
+            return _Lecture(
+                resolution=resolution,
+                issues=issues,
+                saisis=frozenset(tenus),
+                repris=frozenset(repris),
+                annulees=frozenset(annulees),
+            )
         issues |= ajout
 
 
@@ -173,18 +206,19 @@ def _enregistrer(match: Match, avant: tuple[object, ...]) -> None:
 def avancer(phase: Phase, effaces: dict[int, int]) -> list[Match]:
     """Fait avancer les camps d'une phase tirée, arrête son état et rend ses lignes."""
     matchs = lignes(phase)
-    prevus = [lecture.prevu(match) for match in matchs]
-    issues, resolution = _issues(matchs, prevus)
+    lu = _lire(matchs, lecture.exclus(phase))
     for match in matchs:
         avant = tuple(getattr(match, champ) for champ in SUIVIS)
         # Un résultat ou un direct dont les camps ne sont plus les mêmes
-        direct_perdu = match.etat == Match.Etat.EN_DIRECT and not _tient(resolution, match)
-        if match.cle not in issues and (lecture.issue(match) is not None or direct_perdu):
+        saisi_perdu = match.cle in lu.saisis and match.cle not in lu.repris
+        direct_perdu = match.etat == Match.Etat.EN_DIRECT and not _tient(lu.resolution, match)
+        office_perdu = match.d_office and match.cle not in lu.issues
+        if saisi_perdu or direct_perdu or office_perdu:
             _noter(match, effaces)
             _effacer(match)
-        _ecrire(match, resolution, issues)
+        _ecrire(match, lu)
         _enregistrer(match, avant)
-    _poser_l_etat(phase, bool(resolution.jouables))
+    _poser_l_etat(phase, bool(lu.resolution.jouables - lu.annulees))
     return matchs
 
 
@@ -199,7 +233,8 @@ def _poser_l_etat(phase: Phase, a_jouer: bool) -> None:
     phase.save(update_fields=["etat"])
 
 
-def _ecrire(match: Match, resolution: Resolution, issues: Mapping[int, Issue]) -> None:
+def _ecrire(match: Match, lu: _Lecture) -> None:
+    resolution, issues = lu.resolution, lu.issues
     match.camp_a_id, match.camp_b_id = _camps(resolution, match.cle)
     # Le second match de grande finale n'est inutile qu'une fois le premier tranché
     premier = match.origine_b_valeur
@@ -207,8 +242,12 @@ def _ecrire(match: Match, resolution: Resolution, issues: Mapping[int, Issue]) -
         match.etat, match.camp_a_id, match.camp_b_id = Match.Etat.ANNULE, None, None
     elif match.cle in resolution.exemptes:
         match.etat = Match.Etat.EXEMPTE
+    elif match.cle in lu.annulees:
+        match.etat = Match.Etat.ANNULE
     elif match.cle in issues:
         match.etat, match.vainqueur = Match.Etat.TERMINE, cote_vainqueur(issues[match.cle])
+        if match.cle not in lu.repris:
+            match.forfait, match.d_office = issues[match.cle].forfait, True
     elif match.etat != Match.Etat.EN_DIRECT:
         match.etat = Match.Etat.A_VENIR
 

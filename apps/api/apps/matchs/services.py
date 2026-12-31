@@ -18,7 +18,7 @@ from apps.images.models import Image
 from apps.inscriptions.models import Inscription
 from apps.inscriptions.nombres import COMPTEES
 from apps.matchs import calcul, captures, lecture
-from apps.matchs.models import Correction, Manche, Match, Phase, TirageAuSort
+from apps.matchs.models import ClassementFinal, Correction, Disqualification, Manche, Match, Phase, TirageAuSort
 from apps.matchs.moteur import Issue, Reglage, verifier_enchainement, verifier_score
 from apps.matchs.moteur.resolution import cote_vainqueur
 from apps.tournois.models import Tournoi, TournoiJeu
@@ -176,6 +176,8 @@ def tirer(epreuve: TournoiJeu, *, graine: int | None = None) -> None:
     for phase in suivantes:
         calcul.vider(phase)
     premiere.tirages.all().delete()
+    # Aucune phase n'est plus finie : les disqualifications valent partout
+    Disqualification.objects.filter(inscription__epreuve=epreuve).update(epargnees=[])
     calcul.tirer_phase(epreuve, premiere, participants, None)
     epreuve.tirage_le = timezone.now()
     epreuve.save(update_fields=["tirage_le"])
@@ -192,6 +194,8 @@ def annuler_tirage(epreuve: TournoiJeu) -> None:
     _refuser_si_commence(epreuve)
     for phase in Phase.objects.filter(epreuve=epreuve):
         calcul.vider(phase)
+    Disqualification.objects.filter(inscription__epreuve=epreuve).delete()
+    ClassementFinal.objects.filter(epreuve=epreuve).delete()
     epreuve.tirage_le = None
     epreuve.save(update_fields=["tirage_le"])
     _finir(epreuve.tournoi)
@@ -357,6 +361,8 @@ def saisir(match: Match, score: DonneesScore, *, version: int, effacer_suites: b
     if not apres_la_fin:
         _verifier_en_cours(epreuve.tournoi)
     _verifier_les_camps(lu)
+    if lu.d_office:
+        raise SaisieRefusee("match : résultat d'office")
     motif = _texte("motif", motif, MOTIF_MAX)
     if apres_la_fin and not motif:
         raise SaisieRefusee("motif : obligatoire après la fin du tournoi")
@@ -446,3 +452,28 @@ def departager(phase: Phase, groupe: int, ordre: Sequence[Inscription]) -> None:
 def suites(match: Match) -> list[Match]:
     """Ce que `effacer_suites` pourrait effacer au plus."""
     return calcul.suites(Match.objects.select_related("phase").get(pk=match.pk))
+
+
+@transaction.atomic
+def disqualifier(inscription: Inscription) -> None:
+    """Écarte un participant d'une épreuve tirée. L'inscription ne change pas ; les phases finies non plus."""
+    epreuve_pk = Inscription.objects.filter(pk=inscription.pk).values_list("epreuve_id", flat=True).first()
+    if epreuve_pk is None:
+        raise SaisieRefusee("inscription : n'existe plus")
+    epreuve = _verrouiller(epreuve_pk)
+    lue = Inscription.objects.get(pk=inscription.pk)
+    if epreuve.tournoi.statut not in TIRABLES:
+        raise SaisieRefusee("disqualification : le statut du tournoi ne le permet pas")
+    if epreuve.tirage_le is None:
+        raise SaisieRefusee("epreuve : pas encore tirée")
+    if lue.etat not in COMPTEES:
+        raise SaisieRefusee("inscription : retirée")
+    if Disqualification.objects.filter(inscription=lue).exists():
+        raise SaisieRefusee("disqualification : déjà faite")
+
+    def ecrire() -> None:
+        finies = epreuve.phases.filter(etat=Phase.Etat.FINIE).values_list("pk", flat=True)
+        Disqualification.objects.create(inscription=lue, epargnees=list(finies))
+
+    _recalculer(epreuve, ecrire, effacer_suites=False)
+    _finir(epreuve.tournoi)

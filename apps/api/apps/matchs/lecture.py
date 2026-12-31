@@ -3,6 +3,8 @@
 Règle de visibilité non comprise : qui est montré se juge à la sérialisation.
 """
 
+from dataclasses import replace
+
 from django.db.models import QuerySet
 
 from apps.matchs.models import ClassementFinal, Disqualification, Match, Phase, TirageAuSort
@@ -88,4 +90,7 @@ def resolution(phase: Phase) -> Resolution:
     """Camps, matchs exemptés, sans objet et à jouer d'une phase ; rien avant son tirage."""
     matchs = _matchs(phase) if phase.tiree_le is not None else []
     issues = {match.cle: lu for match in matchs if (lu := issue(match)) is not None}
-    return resoudre([prevu(match) for match in matchs], issues)
+    lue = resoudre([prevu(match) for match in matchs], issues)
+    # Le moteur ignore les disqualifiés : les matchs annulés ne sont plus à jouer
+    jouables = lue.jouables - {match.cle for match in matchs if match.etat == Match.Etat.ANNULE}
+    return replace(lue, jouables=jouables, finie=not jouables)

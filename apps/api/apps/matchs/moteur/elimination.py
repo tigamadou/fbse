@@ -174,12 +174,7 @@ def _coupler(places: Sequence[int], joueurs: Sequence[int], permises: Sequence[S
         return False
 
     restants = [i for i, place in enumerate(places) if prises.get(place) != i and not placer(i, set())]
-    # Sans adversaire possible, chacun reprend sa place si elle est libre, sinon la première restée libre
-    for i in restants:
-        if places[i] not in prises:
-            prises[places[i]] = i
-    libres = [place for place in places if place not in prises]
-    for i in restants:
-        if i not in prises.values():
-            prises[libres.pop(0)] = i
+    # Dans un rang, les poules sont toutes différentes : leurs places interdites sont disjointes. Un joueur ne reste
+    # sans place que si toutes lui sont interdites ; les autres gardent alors la leur, et la sienne est libre.
+    prises.update({places[i]: i for i in restants})
     return [joueurs[prises[place]] for place in places]

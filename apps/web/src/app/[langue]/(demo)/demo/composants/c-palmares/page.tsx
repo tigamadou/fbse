@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { Resultat } from '@/api/selections';
 import { Exemple, PageDemo } from '@/composants/Demo/Demo';
-import { Palmares } from '@/composants/Palmares/Palmares';
+import { Palmares, type ResultatAffiche } from '@/composants/Palmares/Palmares';
 import { choisir } from '@/i18n/dictionnaire';
 import { estLangue, type Langue } from '@/i18n/langues';
 import { metadonnees } from '@/i18n/metadonnees';
@@ -33,6 +33,18 @@ function resultats(langue: Langue): Resultat[] {
   ];
 }
 
+/** Places partagées, avec liens : une des trois premières et deux au-delà, sans jeu ni catégorie. */
+function partages(langue: Langue): ResultatAffiche[] {
+  const { competitions } = choisir(langue, { fr, en });
+  const commun = { langue, mois: '2026-02', href: '#competition' };
+
+  return [
+    { ...commun, rang: 3, a: 4, competition: competitions.afrique, joueur: 'Zangbéto' },
+    { ...commun, rang: 9, a: 12, competition: competitions.mondial, joueur: 'Dossou_FC' },
+    { ...commun, rang: 65, a: 128, competition: competitions.longue, joueur: null },
+  ];
+}
+
 export default async function DemoPalmares({ params }: Proprietes) {
   const { langue } = await params;
   if (!estLangue(langue)) notFound();
@@ -45,6 +57,9 @@ export default async function DemoPalmares({ params }: Proprietes) {
       </Exemple>
       <Exemple titre={textes.exemples.sans}>
         <Palmares resultats={resultats(langue)} langue={langue} />
+      </Exemple>
+      <Exemple titre={textes.exemples.partagees}>
+        <Palmares resultats={partages(langue)} langue={langue} />
       </Exemple>
     </PageDemo>
   );

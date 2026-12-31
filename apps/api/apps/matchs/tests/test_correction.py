@@ -376,3 +376,15 @@ def test_apres_la_fin_on_ne_saisit_qu_une_correction() -> None:
         "statut : le tournoi n'est pas en cours",
         lambda: saisir(annule, DonneesScore(a=2), version=annule.version),
     )
+
+
+def test_une_phase_suspendue_garde_ses_byes() -> None:
+    trois_poules = DonneesPhase(format="poules", manches=1, poules=3, qualifies=1)
+    epreuve, inscriptions = epreuve_tiree(9, trois_poules, FINALE)
+    par_les_tetes(epreuve, inscriptions)
+    [bye] = [m for m in matchs(epreuve, 2) if m.etat == "exempte"]
+
+    renverser(epreuve, inscriptions[0].pk, inscriptions[6].pk)
+
+    suspendu = match(epreuve, bye.cle, 2)
+    assert (suspendu.etat, suspendu.numero, *camps(suspendu)) == ("exempte", bye.numero, None, None)

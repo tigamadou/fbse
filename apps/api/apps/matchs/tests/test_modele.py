@@ -1,6 +1,7 @@
 """Ce que la base refuse de l'app « matchs », contrainte par contrainte."""
 
 from collections.abc import Callable
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
@@ -8,7 +9,15 @@ from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
 
 from apps.inscriptions.tests.fabriques import creer_epreuve, creer_inscription
-from apps.matchs.models import ClassementFinal, Manche, Match, Phase, TirageAuSort
+from apps.matchs.models import (
+    ClassementFinal,
+    Correction,
+    Disqualification,
+    Manche,
+    Match,
+    Phase,
+    TirageAuSort,
+)
 from apps.matchs.tests.fabriques import creer_epreuve_inscrite, creer_match, creer_phase
 from apps.tournois.models import TournoiJeu
 
@@ -118,3 +127,20 @@ def test_une_epreuve_sans_inscription_emporte_ses_phases() -> None:
 
     assert not Phase.objects.exists()
     assert not Match.objects.exists()
+
+
+def test_chaque_ligne_se_nomme() -> None:
+    epreuve, [inscription] = creer_epreuve_inscrite(1)
+    phase = creer_phase(epreuve)
+    match = creer_match(phase, numero=28)
+    lignes = [
+        (phase, f"{epreuve} : phase 1"),
+        (match, "M28"),
+        (Manche(match=match, ordre=2), "M28, manche 2"),
+        (ClassementFinal(inscription=inscription, de=3), f"{inscription} : 3"),
+        (TirageAuSort(phase=phase, groupe=1, inscription=inscription), f"{phase}, poule 1 : {inscription}"),
+        (Disqualification(inscription=inscription), str(inscription)),
+        (Correction(match=match, le=datetime(2027, 3, 6, tzinfo=UTC)), "M28, 2027-03-06"),
+    ]
+
+    assert [str(ligne) for ligne, _ in lignes] == [nom for _, nom in lignes]

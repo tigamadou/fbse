@@ -3,8 +3,17 @@
 import pytest
 
 from apps.inscriptions.tests.concurrence import devancer
-from apps.matchs.services import DonneesScore, SaisieConcurrente, saisir
-from apps.matchs.tests.aides import camps, epreuve_tiree, match
+from apps.matchs.services import (
+    DonneesScore,
+    SaisieConcurrente,
+    SaisieRefusee,
+    annuler_tirage,
+    configurer,
+    saisir,
+)
+from apps.matchs.tests.aides import SIMPLE, camps, epreuve_tiree, match
+from apps.matchs.tests.fabriques import creer_epreuve_inscrite
+from apps.tournois.models import Tournoi, TournoiJeu
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -40,3 +49,26 @@ def test_deux_matchs_voisins_saisis_ensemble_remplissent_le_suivant() -> None:
 
     assert erreur is None
     assert camps(match(epreuve, 3)) == (un.pk, deux.pk)
+
+
+def test_une_saisie_attend_l_annulation_du_tirage_et_ne_trouve_plus_le_match() -> None:
+    epreuve, _ = epreuve_tiree(4)
+    lu = match(epreuve, 1)
+
+    erreur = devancer(lambda: annuler_tirage(epreuve), lambda: saisir(lu, DonneesScore(a=2, b=0), version=1))
+
+    assert isinstance(erreur, SaisieRefusee), erreur
+    assert str(erreur) == "match : n'existe plus"
+
+
+def test_un_reglage_attend_le_retrait_de_l_epreuve_et_la_refuse() -> None:
+    epreuve, _ = creer_epreuve_inscrite(0)
+
+    def retirer_l_epreuve() -> None:
+        Tournoi.objects.select_for_update().get(pk=epreuve.tournoi_id)
+        TournoiJeu.objects.get(pk=epreuve.pk).delete()
+
+    erreur = devancer(retirer_l_epreuve, lambda: configurer(epreuve, [SIMPLE]))
+
+    assert isinstance(erreur, SaisieRefusee), erreur
+    assert str(erreur) == "epreuve : n'existe plus"

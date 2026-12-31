@@ -59,7 +59,9 @@ export function BracketCanvas({ initial, langue, source, base }: Proprietes): Re
     racine.current!.querySelector<HTMLElement>(`[data-numero="${selection}"]`)!.focus({ preventScroll: true });
   };
 
-  if (!donnees || donnees.matchs.length === 0) return <p>{rounds.aucunMatch}</p>;
+  // Rien de lu encore : le dire, sans annoncer un tableau vide
+  if (!donnees) return <p role="status">{retard ? canevas.retard : canevas.chargement}</p>;
+  if (donnees.matchs.length === 0) return <p>{rounds.aucunMatch}</p>;
 
   return (
     <div

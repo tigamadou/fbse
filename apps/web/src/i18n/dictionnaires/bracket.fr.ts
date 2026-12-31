@@ -98,6 +98,7 @@ const bracket = {
     clavier:
       'Flèches, Origine et Fin pour passer d’un match à l’autre. Entrée pour ouvrir le détail. Plus, moins et zéro pour zoomer et ajuster.',
     retard: 'Mise à jour interrompue',
+    chargement: 'Chargement du bracket…',
   },
   panneau: {
     fermer: 'Fermer le panneau',

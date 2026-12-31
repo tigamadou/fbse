@@ -100,6 +100,7 @@ const bracket: Traduction<typeof fr> = {
     clavier:
       'Arrows, Home and End to go from match to match. Enter to open the details. Plus, minus and zero to zoom and fit.',
     retard: 'Updates interrupted',
+    chargement: 'Loading the bracket…',
   },
   panneau: {
     fermer: 'Close panel',

@@ -136,12 +136,27 @@ test('retard signalé, affichage gardé', async () => {
   expect(bouton(9)).toBeTruthy();
 });
 
-test('sans données au départ, puis le tableau', async () => {
+test('sans données au départ : un chargement, puis le tableau', async () => {
   rendre(null);
 
-  expect(document.body.textContent).toContain('Aucun match pour le moment.');
+  expect(screen.getByRole('status').textContent).toBe('Chargement du bracket…');
+  expect(document.body.textContent).not.toContain('Aucun match');
   await relire(direct);
   expect(bouton(9)).toBeTruthy();
+});
+
+test('sans données et hors réseau : le retard est dit', async () => {
+  demander.mockRejectedValueOnce(new TypeError('réseau'));
+  rendre(null);
+
+  await relire(direct);
+  expect(screen.getByRole('status').textContent).toBe('Mise à jour interrompue');
+});
+
+test('un bracket sans match le dit', () => {
+  rendre({ ...direct, matchs: [] });
+
+  expect(document.body.textContent).toContain('Aucun match pour le moment.');
 });
 
 test('une nouvelle source ne garde rien de l’ancienne', () => {

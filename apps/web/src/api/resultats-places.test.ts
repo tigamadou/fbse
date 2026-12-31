@@ -1,8 +1,8 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import bracketEn from '@/i18n/dictionnaires/bracket.en';
 import bracketFr from '@/i18n/dictionnaires/bracket.fr';
-import type { Camp } from './resultats';
-import { libellePlace, nomCamp } from './resultats-places';
+import type { Camp, PlaceFinale } from './resultats';
+import { libellePlace, nomCamp, placesPodium } from './resultats-places';
 
 const connu = {
   slug: 'kpakpato',
@@ -67,3 +67,75 @@ test.each<Camp>([{ genre: 'exempt' }, { genre: 'attente', issue: null, match: nu
     expect(nomCamp(camp, 'fr')).toBeNull();
   },
 );
+
+const image = {
+  adresse: '/a.webp',
+  largeur: 960,
+  hauteur: 960,
+  partage: '/a.jpg',
+  declinaisons: [
+    { largeur: 64, adresse: '/a-64.webp' },
+    { largeur: 128, adresse: '/a-128.webp' },
+  ],
+};
+const departement = { cle: 'littoral', nom: 'Littoral' };
+const adresseCamp = (camp: Camp) => ('slug' in camp ? `/joueurs/${camp.slug}` : undefined);
+
+test('le podium garde les places de tête, avec leur borne quand elles sont partagées', () => {
+  const places: PlaceFinale[] = [
+    { de: 1, a: 1, camp: { genre: 'joueur', ...connu, departement, image } },
+    { de: 2, a: 2, camp: { ...team, departement } as Camp },
+    { de: 3, a: 4, camp: joueur },
+    { de: 5, a: 8, camp: joueur },
+  ];
+
+  expect(placesPodium(places, 'fr', adresseCamp)).toStrictEqual([
+    {
+      rang: 1,
+      nom: 'Kpakpato',
+      href: '/joueurs/kpakpato',
+      detail: 'Littoral',
+      image: { src: '/a.webp', srcSet: '/a-64.webp 64w, /a-128.webp 128w', sizes: '64px' },
+    },
+    { rang: 2, nom: 'Atlantique Lions', href: '/joueurs/lions', detail: 'Littoral', image: undefined },
+    { rang: 3, a: 4, nom: 'Kpakpato', href: '/joueurs/kpakpato', detail: undefined, image: undefined },
+  ]);
+});
+
+test('une image sans déclinaison n’a pas de srcSet', () => {
+  const camp: Camp = { genre: 'joueur', ...connu, image: { ...image, declinaisons: [] } };
+
+  expect(placesPodium([{ de: 1, a: 1, camp }], 'fr', () => undefined)[0]).toMatchObject({
+    href: undefined,
+    image: { src: '/a.webp', srcSet: undefined, sizes: '64px' },
+  });
+});
+
+test('d’un camp masqué, rien ne passe, et son adresse n’est jamais demandée', () => {
+  const adresse = vi.fn(adresseCamp);
+  const camp = { genre: 'masque', ...connu, departement, image } as Camp;
+
+  const places = placesPodium(
+    [
+      { de: 1, a: 2, camp },
+      { de: 3, a: 3, camp },
+    ],
+    'fr',
+    adresse,
+  );
+
+  expect(places).toStrictEqual([
+    { rang: 1, a: 2, masque: true },
+    { rang: 3, masque: true },
+  ]);
+  expect(adresse).not.toHaveBeenCalled();
+});
+
+test('les camps exemptés ou en attente sont écartés du podium', () => {
+  const places: PlaceFinale[] = [
+    { de: 1, a: 1, camp: { genre: 'exempt' } },
+    { de: 2, a: 2, camp: { genre: 'attente', issue: null, match: null } },
+  ];
+
+  expect(placesPodium(places, 'fr', adresseCamp)).toEqual([]);
+});

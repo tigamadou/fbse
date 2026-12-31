@@ -8,6 +8,7 @@ import cartesFr from '@/i18n/dictionnaires/cartes.fr';
 import { estLangue } from '@/i18n/langues';
 import { metadonnees } from '@/i18n/metadonnees';
 import { ILLUSTRATION } from '../c-card/illustration';
+import { en, fr } from './textes';
 
 type Proprietes = { params: Promise<{ langue: string }> };
 
@@ -29,6 +30,7 @@ export default async function DemoPodium({ params }: Proprietes) {
   const { langue } = await params;
   if (!estLangue(langue)) notFound();
   const textes = choisir(langue, { fr: cartesFr, en: cartesEn }).demo.podium;
+  const places = choisir(langue, { fr, en });
 
   const exemples: [string, Place[]][] = [
     [textes.trois, [OR, ARGENT, BRONZE]],
@@ -44,6 +46,18 @@ export default async function DemoPodium({ params }: Proprietes) {
         { rang: 3, nom: 'Association sportive d’Abomey-Calavi', href: '#troisieme', image },
       ],
     ],
+    [places.partagee, [OR, ARGENT, { ...BRONZE, a: 4 }, { rang: 3, a: 4, nom: 'Mawuena' }]],
+    [places.sansVainqueur, [{ ...OR, a: 2 }, { ...ARGENT, rang: 1, a: 2 }, BRONZE]],
+    [
+      places.masque,
+      [
+        { rang: 1, a: 2, masque: true },
+        { rang: 1, a: 2, masque: true },
+        { rang: 3, a: 4, masque: true },
+        { rang: 3, a: 4, masque: true },
+      ],
+    ],
+    [places.absent, [ARGENT, BRONZE]],
   ];
 
   return (

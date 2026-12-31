@@ -52,3 +52,38 @@ test('aucun nom ne déborde et chaque lien offre 44 px de haut', async ({ page }
     expect((await boite(lien)).height).toBeGreaterThanOrEqual(44);
   }
 });
+
+/** Chaque mot tient sur une ligne, dans sa boîte et dans l'écran : le texte se lit en entier. */
+const entier = (element: Locator) =>
+  element.evaluate((e) => {
+    const noeud = e.firstChild!;
+    const mots = [...noeud.textContent!.matchAll(/\S+/g)].map(({ 0: mot, index }) => {
+      const etendue = document.createRange();
+      etendue.setStart(noeud, index);
+      etendue.setEnd(noeud, index + mot.length);
+      const rects = Array.from(etendue.getClientRects());
+      return rects.length === 1 && rects[0]!.left >= 0 && rects[0]!.right <= document.documentElement.clientWidth;
+    });
+    return mots.every(Boolean) && e.scrollWidth <= e.clientWidth;
+  });
+
+for (const [prefixe, texte, partagee] of [
+  ['', 'Joueur non affiché', '1er\u20132e'],
+  ['/en', 'Player not shown', '1st\u20132nd'],
+] as const) {
+  test(`« ${texte} » se lit en entier, à 320 px comme ailleurs`, async ({ page }, info) => {
+    for (const largeur of [320, Number(info.project.name)]) {
+      await page.setViewportSize({ width: largeur, height: 800 });
+      await page.goto(`${prefixe}${ADRESSE}`);
+      const noms = page.locator('.c-podium__nom--masque');
+      await expect(noms).toHaveCount(4);
+      await expect(noms).toHaveText([texte, texte, texte, texte]);
+      for (const nom of await noms.all()) expect(await entier(nom)).toBe(true);
+      await expect(page.locator('.c-podium__numero [aria-hidden]', { hasText: partagee }).first()).toBeVisible();
+      const debordements = await page
+        .locator('.c-podium__rang')
+        .evaluateAll((colonnes) => colonnes.filter((c) => c.scrollWidth > c.clientWidth).length);
+      expect(debordements).toBe(0);
+    }
+  });
+}

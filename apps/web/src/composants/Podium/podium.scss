@@ -58,6 +58,12 @@
     font-weight: $weight-bold;
   }
 
+  // « Joueur non affiché » se lit en entier : il passe à la ligne entre les mots, jamais dans un mot
+  &__nom--masque {
+    color: $color-ink-2;
+    overflow-wrap: normal;
+  }
+
   a#{&}__nom {
     display: inline-flex;
     align-items: center;
@@ -82,6 +88,7 @@
   }
 
   &__numero {
+    white-space: nowrap;
     font-family: $font-display;
     font-weight: $weight-bold;
     font-variant-numeric: tabular-nums;

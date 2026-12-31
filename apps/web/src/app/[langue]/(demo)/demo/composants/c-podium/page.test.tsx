@@ -21,7 +21,7 @@ test.each([
   expect(html).toContain(`>${titre}</h1>`);
   expect(html).toContain(`>${exemple}</h2>`);
   expect(html).toContain(`>${exAequo}<`);
-  expect(html.match(/<ol class="c-podium"/g)).toHaveLength(6);
+  expect(html.match(/<ol class="c-podium"/g)).toHaveLength(10);
   expect(html).toContain('<img');
 });
 
@@ -38,4 +38,15 @@ test('une langue inconnue répond 404', async () => {
 
   await expect(DemoPodium({ params: params('de') })).rejects.toMatchObject(introuvable);
   await expect(generateMetadata({ params: params('de') })).rejects.toMatchObject(introuvable);
+});
+
+test.each([
+  ['fr', '3e\u20134e', 'Joueur non affiché', 'Sans vainqueur'],
+  ['en', '3rd\u20134th', 'Player not shown', 'No winner'],
+])('montre les places partagées et les camps masqués en %s', async (langue, partagee, masque, sansVainqueur) => {
+  const html = renderToStaticMarkup(await DemoPodium({ params: params(langue) }));
+
+  expect(html).toContain(`>${partagee}</span>`);
+  expect(html).toContain(`>${sansVainqueur}</h2>`);
+  expect(html.split(masque).length - 1).toBe(4);
 });

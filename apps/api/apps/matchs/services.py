@@ -9,6 +9,7 @@ import secrets
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
+from functools import partial
 
 from django.db import IntegrityError, transaction
 from django.utils import timezone
@@ -400,6 +401,9 @@ def saisir(match: Match, score: DonneesScore, *, version: int, effacer_suites: b
     ecrit = Match.objects.select_related("phase", "tournoi", "capture").get(pk=lu.pk)
     captures.poser(ecrit, image, score.capture_publique)
     ecrit.save(update_fields=["capture", "capture_publique"])
+    if score.capture_publique and not ecrit.capture_publique:
+        # Aucun fichier public avant la validation, ni après une transaction annulée, celle de l'appelant comprise
+        transaction.on_commit(partial(captures.publier_apres_validation, ecrit), robust=True)
     if correction:
         Correction.objects.create(match=ecrit, motif=motif, avant=avant, effaces=sorted(effaces.values()))
     if apres_la_fin:
@@ -413,10 +417,11 @@ def saisir(match: Match, score: DonneesScore, *, version: int, effacer_suites: b
 def retirer_capture(match: Match) -> None:
     """Supprime la copie publique de la capture ; l'original reste. Sans effet si rien n'est publié.
 
-    Ne réserve que le match : ses appelants tiennent des joueurs ou des passages, que le verrou du tournoi croiserait.
+    Ne réserve que le match, pas le tournoi : ses appelants tiennent des joueurs ou des passages, que le verrou du
+    tournoi croiserait. Le drapeau se lit après le verrou : une saisie en cours est attendue.
     """
-    lu = Match.objects.select_for_update(of=("self",)).filter(pk=match.pk, capture_publique=True).first()
-    if lu is None:
+    lu = Match.objects.select_for_update(of=("self",)).filter(pk=match.pk).first()
+    if lu is None or not lu.capture_publique:
         return
     assert lu.capture is not None  # noqa: S101 (publiée, donc posée)
     captures.effacer_la_copie(lu.capture)

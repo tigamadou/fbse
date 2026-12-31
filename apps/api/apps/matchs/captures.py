@@ -4,14 +4,16 @@ La copie est faite des déclinaisons de l'image, sous un dossier au nom tiré au
 """
 
 from django.core.files.storage import storages
-from django.db import transaction
+from django.db import models, transaction
 
 from apps.images.models import Image
 from apps.images.services import enregistrer_image
 from apps.inscriptions.models import Inscription
 from apps.inscriptions.nombres import teams_montrees
 from apps.joueurs.lecture import affichables
+from apps.joueurs.models import Joueur
 from apps.matchs.models import Match
+from apps.teams.models import Passage, Team
 from apps.tournois.models import Tournoi
 
 
@@ -52,18 +54,49 @@ def effacer_la_copie(image: Image) -> None:
 
 
 def poser(match: Match, image: Image | None, publique: bool) -> None:
-    """Change la capture d'un match, sans l'enregistrer. Une copie publique n'existe que si `publique`."""
+    """Change la capture d'un match, sans l'enregistrer. La copie publique est retirée ici ; elle ne se fait qu'après
+    validation, par `publier_apres_validation`. Une copie gardée reste publiée.
+    """
     ancienne = match.capture if match.capture_publique else None
     gardee = publique and ancienne is not None and image is not None and ancienne.pk == image.pk
-    match.capture, match.capture_publique = image, publique
-    if gardee:
-        return
-    if ancienne is not None:
+    match.capture, match.capture_publique = image, gardee
+    if ancienne is not None and not gardee:
         effacer_la_copie(ancienne)
-    if image is None:
+    elif image is not None and not gardee:
+        # Une image tout juste envoyée a déjà des déclinaisons publiques
+        effacer_la_copie(image)
+
+
+def _reserver_les_camps(match: Match) -> None:
+    """Réserve ce qui décide qu'un camp est montré : un masquage en cours est attendu, un suivant attendra.
+
+    Dans l'ordre des services des teams : team, joueurs, passages. Toujours avant le match : un masquage tient déjà un
+    joueur quand il vient retirer la capture.
+    """
+    camps = [camp for camp in (match.camp_a_id, match.camp_b_id) if camp is not None]
+    inscrites = Inscription.objects.filter(pk__in=camps)
+    teams = [team for team in inscrites.values_list("team_id", flat=True) if team is not None]
+    list(Team.objects.select_for_update(no_key=True).filter(pk__in=teams).order_by("pk"))
+    passages = Passage.objects.filter(team__in=teams)
+    concernes = models.Q(pk__in=inscrites.values("joueur_id")) | models.Q(pk__in=passages.values("joueur_id"))
+    list(Joueur.objects.select_for_update(no_key=True).filter(concernes).order_by("pk"))
+    list(passages.select_for_update(no_key=True).order_by("pk"))
+
+
+@transaction.atomic
+def publier_apres_validation(match: Match) -> None:
+    """Publie la capture d'une saisie validée, si elle vaut encore et si les deux camps sont toujours montrés.
+
+    `match` reflète la publication faite.
+    """
+    _reserver_les_camps(match)
+    lu = Match.objects.select_for_update(of=("self",)).select_related("tournoi").filter(pk=match.pk).first()
+    saisi = (match.capture_id, match.camp_a_id, match.camp_b_id)
+    if lu is None or (lu.capture_id, lu.camp_a_id, lu.camp_b_id) != saisi or lu.capture_publique:
         return
-    # Une image tout juste envoyée a déjà des déclinaisons publiques : elles partent dans tous les cas
-    neuve = Image(dossier=image.dossier, largeurs_hauteurs=image.largeurs_hauteurs)
-    if publique:
-        publier(image)
-    effacer_la_copie(neuve)
+    if not montrable(lu):
+        return
+    assert match.capture is not None  # noqa: S101 (publication demandée avec sa capture)
+    publier(match.capture)
+    match.capture_publique = lu.capture_publique = True
+    lu.save(update_fields=["capture_publique"])

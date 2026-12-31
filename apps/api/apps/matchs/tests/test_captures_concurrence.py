@@ -7,7 +7,6 @@ from django.core.files.storage import storages
 from django.db import transaction
 
 from apps.images.models import Image
-from apps.images.services import enregistrer_image
 from apps.images.tests.fabriques import cles_du_bucket, octets_image
 from apps.inscriptions.models import Inscription
 from apps.inscriptions.tests.concurrence import devancer
@@ -15,7 +14,7 @@ from apps.inscriptions.tests.donnees import rendre_montrable
 from apps.joueurs.models import Joueur
 from apps.matchs import captures
 from apps.matchs.models import Match
-from apps.matchs.services import DonneesScore, configurer, retirer_capture, saisir, tirer
+from apps.matchs.services import DonneesScore, configurer, envoyer_capture, retirer_capture, saisir, tirer
 from apps.matchs.tests.aides import SIMPLE, epreuve_tiree, match
 from apps.matchs.tests.fabriques import creer_epreuve_inscrite
 from apps.teams.models import Passage
@@ -32,7 +31,7 @@ def preparer() -> tuple[Match, Joueur, Image]:
     epreuve, inscriptions = epreuve_tiree(4)
     joueur = Inscription.objects.get(pk=inscriptions[0].pk).joueur
     assert joueur is not None
-    return match(epreuve, 1), joueur, enregistrer_image(octets_image())
+    return match(epreuve, 1), joueur, envoyer_capture(octets_image())
 
 
 def publier_le_score(joue: Match, image: Image) -> Callable[[], object]:
@@ -108,7 +107,7 @@ def test_un_depart_de_la_team_en_cours_retient_la_publication() -> None:
         rendre_montrable(inscription.team, epreuve)
     configurer(epreuve, [SIMPLE])
     tirer(epreuve, graine=1)
-    joue, image = match(epreuve, 1), enregistrer_image(octets_image())
+    joue, image = match(epreuve, 1), envoyer_capture(octets_image())
     passage = Passage.objects.filter(team=inscriptions[0].team).order_by("pk")[0]
 
     erreur = devancer(lambda: supprimer_passage(passage), publier_le_score(joue, image))

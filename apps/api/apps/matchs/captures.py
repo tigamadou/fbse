@@ -3,6 +3,8 @@
 La copie est faite des déclinaisons de l'image, sous un dossier au nom tiré au sort à chaque publication.
 """
 
+from functools import partial
+
 from django.core.files.storage import storages
 from django.db import models, transaction
 
@@ -41,16 +43,32 @@ def publier(image: Image) -> None:
     image.save(update_fields=["dossier", "largeurs_hauteurs"])
 
 
+def envoyer(contenu: bytes) -> Image:
+    """Une image dont seul l'original, privé, subsiste : ses déclinaisons sont retirées sans attendre la validation,
+    pour qu'une transaction annulée n'en laisse pas.
+    """
+    image = enregistrer_image(contenu)
+    _supprimer(_chemins(image))
+    return image
+
+
+def a_une_copie(image: Image) -> bool:
+    return storages["public"].exists(f"{image.dossier}/partage.jpg")
+
+
+def _chemins(image: Image) -> list[str]:
+    noms = [*(f"{largeur}.webp" for largeur, _ in image.largeurs_hauteurs), "partage.jpg"]
+    return [f"{image.dossier}/{nom}" for nom in noms]
+
+
+def _supprimer(chemins: list[str]) -> None:
+    for chemin in chemins:
+        storages["public"].delete(chemin)
+
+
 def effacer_la_copie(image: Image) -> None:
     """Après validation seulement : une transaction annulée laisse tout en place."""
-    noms = [*(f"{largeur}.webp" for largeur, _ in image.largeurs_hauteurs), "partage.jpg"]
-    chemins = [f"{image.dossier}/{nom}" for nom in noms]
-
-    def effacer() -> None:
-        for chemin in chemins:
-            storages["public"].delete(chemin)
-
-    transaction.on_commit(effacer)
+    transaction.on_commit(partial(_supprimer, _chemins(image)))
 
 
 def poser(match: Match, image: Image | None, publique: bool) -> None:
@@ -62,9 +80,6 @@ def poser(match: Match, image: Image | None, publique: bool) -> None:
     match.capture, match.capture_publique = image, gardee
     if ancienne is not None and not gardee:
         effacer_la_copie(ancienne)
-    elif image is not None and not gardee:
-        # Une image tout juste envoyée a déjà des déclinaisons publiques
-        effacer_la_copie(image)
 
 
 def _reserver_les_camps(match: Match) -> None:

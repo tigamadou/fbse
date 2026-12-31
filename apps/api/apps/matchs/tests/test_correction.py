@@ -7,7 +7,6 @@ from typing import Any
 import pytest
 from django.core.files.storage import storages
 
-from apps.images.services import enregistrer_image
 from apps.images.tests.fabriques import octets_image
 from apps.matchs import lecture
 from apps.matchs.models import Correction, Manche, Match, TirageAuSort
@@ -19,6 +18,7 @@ from apps.matchs.services import (
     SaisieRefusee,
     SuitesCommencees,
     departager,
+    envoyer_capture,
     mettre_en_direct,
     saisir,
     suites,
@@ -155,7 +155,7 @@ def test_le_detail_seul_ne_touche_rien_en_aval() -> None:
 def test_la_capture_d_un_match_efface_disparait(django_capture_on_commit_callbacks: Any) -> None:
     epreuve = huit(1, 2)
     demie = match(epreuve, 5)
-    image = enregistrer_image(octets_image())
+    image = envoyer_capture(octets_image())
     with django_capture_on_commit_callbacks(execute=True):
         publie = saisir(
             demie,

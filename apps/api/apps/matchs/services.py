@@ -16,6 +16,7 @@ from django.utils import timezone
 
 from apps.actualites.blocs import ArticleRefuse, verifier_sans_balise
 from apps.images.models import Image
+from apps.images.services import ImageRefusee
 from apps.inscriptions.models import Inscription
 from apps.inscriptions.nombres import COMPTEES
 from apps.joueurs.services import motif_du_refus
@@ -315,9 +316,21 @@ def _capture(match: Match, score: DonneesScore) -> Image | None:
         raise SaisieRefusee("capture : n'existe plus")
     if Match.objects.exclude(pk=match.pk).filter(capture=image).exists():
         raise SaisieRefusee("capture : déjà celle d'un autre match")
+    # La copie publiée de ce match est la seule admise : une autre image publiée sert peut-être ailleurs
+    publiee_ici = match.capture_publique and match.capture_id == image.pk
+    if not publiee_ici and captures.a_une_copie(image):
+        raise SaisieRefusee("capture : à envoyer par envoyer_capture")
     if score.capture_publique and not captures.montrable(match):
         raise SaisieRefusee("capture_publique : un des participants n'est pas affichable")
     return image
+
+
+def envoyer_capture(contenu: bytes) -> Image:
+    """La seule entrée de `DonneesScore.capture` : rien de public tant que la publication n'est pas acceptée."""
+    try:
+        return captures.envoyer(contenu)
+    except ImageRefusee as refus:
+        raise SaisieRefusee(f"capture : {refus}") from refus
 
 
 @transaction.atomic

@@ -9,7 +9,7 @@ from django.core.files.storage import storages
 
 from apps.images.models import Image
 from apps.images.services import enregistrer_image
-from apps.images.tests.fabriques import octets_image
+from apps.images.tests.fabriques import cles_du_bucket, octets_image
 from apps.inscriptions.models import Inscription
 from apps.matchs.models import Manche, Match
 from apps.matchs.services import (
@@ -18,6 +18,7 @@ from apps.matchs.services import (
     DonneesScore,
     SaisieConcurrente,
     SaisieRefusee,
+    envoyer_capture,
     mettre_en_direct,
     planifier,
     retirer_capture,
@@ -341,7 +342,7 @@ def test_on_ne_planifie_ni_un_bye_ni_un_tournoi_annule() -> None:
 
 
 def capture() -> Image:
-    return enregistrer_image(octets_image())
+    return envoyer_capture(octets_image())
 
 
 def publics(image: Image) -> list[bool]:
@@ -470,3 +471,46 @@ def test_une_capture_disparue_est_refusee() -> None:
     Image.objects.filter(pk=image.pk).delete()
 
     refuse("capture : n'existe plus", lambda: saisir(match(epreuve, 1), avec_capture(False, image), version=1))
+
+
+def test_une_capture_envoyee_n_a_que_son_original_prive() -> None:
+    image = envoyer_capture(octets_image())
+
+    assert not any(publics(image))
+    assert storages["default"].exists(image.original.name)
+
+
+def test_un_envoi_illisible_est_refuse() -> None:
+    refuse("capture : Ce fichier n'est pas une image", lambda: envoyer_capture(b"texte"))
+
+
+@pytest.mark.parametrize(
+    ("score", "motif"),
+    [
+        ({"a": 3, "b": 0, "capture_publique": True}, "score : Score impossible"),
+        ({"a": 2, "b": 0, "capture_publique": True}, "capture_publique : un des participants"),
+    ],
+    ids=["score", "non-affichable"],
+)
+def test_apres_un_refus_aucun_fichier_public_ne_subsiste(score: dict[str, Any], motif: str) -> None:
+    epreuve, _ = epreuve_tiree(4)
+    Tournoi.objects.update(categorie="jeunes")
+    avant = {cle for cle in cles_du_bucket() if "/originaux/" not in cle}
+    image = capture()
+
+    refuse(motif, lambda: saisir(match(epreuve, 1), DonneesScore(capture=image, **score), version=1))
+
+    assert {cle for cle in cles_du_bucket() if "/originaux/" not in cle} == avant
+
+
+def test_une_image_deja_publiee_ailleurs_n_est_pas_une_capture() -> None:
+    epreuve, _ = epreuve_tiree(4)
+    image = enregistrer_image(octets_image())
+
+    refuse(
+        "capture : à envoyer par envoyer_capture",
+        lambda: saisir(match(epreuve, 1), avec_capture(False, image), version=1),
+    )
+
+    # Elle sert peut-être un article : ses déclinaisons restent
+    assert all(publics(image))

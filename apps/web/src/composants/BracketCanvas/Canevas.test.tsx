@@ -412,6 +412,8 @@ test('des cartes mesurées plus hautes gardent le match de départ à l’écran
   mesurer();
   expect(hautAEcran(29)).toBeGreaterThanOrEqual(0);
   expect(hautAEcran(29) + 190).toBeLessThanOrEqual(CADRE.hauteur);
+  // Sans transition : la carte ne doit pas paraître bouger
+  expect(couche().className).not.toContain('is-anime');
 });
 
 test('une vue déplacée par le lecteur n’est plus ramenée sur le départ', () => {
@@ -554,6 +556,22 @@ const auCentre = (): number => {
   return Number(boutons().sort((a, b) => ecart(a) - ecart(b))[0]!.dataset.numero);
 };
 
+/** Le match visible dont la rangée est la plus éloignée de celle du match donné. */
+const autreRangee = (numero: number): number => {
+  const haut = (n: number) => parseFloat(bouton(n).parentElement!.style.top);
+  const [, x = '0', , z] = transformation().match(/translate\((-?[\d.]+)px(?:, (-?[\d.]+)px)?\) scale\((.*)\)/)!;
+  const [choisi] = boutons()
+    .map((b) => Number(b.dataset.numero))
+    .filter((n) => {
+      const gauche = parseFloat(bouton(n).parentElement!.style.left) * Number(z) + Number(x);
+      const dessus = hautAEcran(n);
+      return gauche + 196 > 0 && gauche < CADRE.largeur && dessus + 80 > 0 && dessus < CADRE.hauteur;
+    })
+    .sort((a, b) => Math.abs(haut(b) - haut(numero)) - Math.abs(haut(a) - haut(numero)));
+  expect(haut(choisi!)).not.toBe(haut(numero));
+  return choisi!;
+};
+
 /** 128 joueurs, des cartes dont le test change la hauteur ; la vue est descendue loin du haut. */
 function loinDuHaut(selection: number | null = null) {
   const mesurer = observateur();
@@ -561,9 +579,10 @@ function loinDuHaut(selection: number | null = null) {
   vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(() => carte.hauteur);
   const vue = rendre(doubleElimination(128), selection);
   mesurer();
+  // Vers les premiers tours, où les matchs sont serrés : le cadre en montre plusieurs rangées
   pointeur('pointerDown', cadre(), 600, 500);
-  pointeur('pointerMove', cadre(), 500, -2500);
-  pointeur('pointerUp', cadre(), 500, -2500);
+  pointeur('pointerMove', cadre(), 3100, -500);
+  pointeur('pointerUp', cadre(), 3100, -500);
   const changer = (hauteur: number) => {
     carte.hauteur = hauteur;
     mesurer();
@@ -587,8 +606,7 @@ test('le pas change : le match au centre de la vue garde sa place, sans transiti
 
 test('le pas change : le match qui a le focus garde sa place, même loin du centre', () => {
   const { changer } = loinDuHaut();
-  const regarde = auCentre();
-  const voisin = regarde - 2;
+  const voisin = autreRangee(auCentre());
   act(() => bouton(voisin).focus());
   const place = hautAEcran(voisin);
 
@@ -597,12 +615,25 @@ test('le pas change : le match qui a le focus garde sa place, même loin du cent
 });
 
 test('le pas change : le match choisi, à l’écran, garde sa place', () => {
-  const premier = loinDuHaut();
-  const choisi = auCentre() - 2;
-  premier.vue.unmount();
-
-  const { changer } = loinDuHaut(choisi);
+  const { vue, changer } = loinDuHaut();
+  const choisi = autreRangee(auCentre());
+  vue.rerender(
+    <Canevas
+      bracket={doubleElimination(128)}
+      langue="fr"
+      textes={fr.canevas}
+      selection={choisi}
+      onChoisir={onChoisir}
+      lienAffichage="/affichage"
+    />,
+  );
+  // Entier à l’écran, et sur une autre rangée que le match du centre
   const place = hautAEcran(choisi);
+  expect(place).toBeGreaterThanOrEqual(0);
+  expect(place + 80).toBeLessThanOrEqual(CADRE.hauteur);
+  const rangee = (n: number) => bouton(n).parentElement!.style.top;
+  expect(rangee(auCentre())).not.toBe(rangee(choisi));
+
   changer(98);
   expect(hautAEcran(choisi)).toBeCloseTo(place);
 });
@@ -611,13 +642,14 @@ test('à l’ouverture aussi, le pas qui change laisse le match de départ à sa
   const mesurer = observateur();
   const carte = { hauteur: 98 };
   vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(() => carte.hauteur);
-  rendre(bas);
+  // M64, dernier du premier tour : le centre du cadre est plusieurs rangées plus haut
+  rendre(avec(doubleElimination(128), { 64: { etat: 'en-direct', vainqueur: null } }));
   mesurer();
-  const place = hautAEcran(29);
+  const place = hautAEcran(64);
 
   carte.hauteur = 80;
   mesurer();
-  expect(hautAEcran(29)).toBeCloseTo(place);
+  expect(hautAEcran(64)).toBeCloseTo(place);
 });
 
 test('le pas change : un match du cadre est suivi avant un match plus central mais dehors', () => {
